@@ -170,6 +170,7 @@ function remember(w: World): void {
   prev.set("player", [w.player.x, w.player.y]);
   for (const n of w.npcs) if (!n.hidden) prev.set(n.id, [n.x, n.y]);
   for (const c of w.cats) prev.set(c.id, [c.x, c.y]);
+  for (const c of w.dogs ?? []) prev.set(c.id, [c.x, c.y]);
 }
 
 /** Set the player walking to a spot; `aim` is what to do on getting there. */
@@ -680,7 +681,7 @@ function frame(now: number): void {
     shown = Object.assign(Object.create(w) as World, {
       tick: (dayOf(m0) * DAY + photo.tod - START_MIN) * TPM,
       weather: { kind: photo.weather, from: 0, to: photo.weather === "rain" ? Number.MAX_SAFE_INTEGER : 0 },
-      ...(photo.people ? {} : { npcs: [], cats: [] }),
+      ...(photo.people ? {} : { npcs: [], cats: [], dogs: [] }),
     });
     scene.showPlayer = scene.showPlayer && photo.people;
     scene.plain = true;
@@ -1045,6 +1046,7 @@ function deed(t: Target): { icon: string; verb: string; of: string } {
   if (t.kind === "cook") return { icon: "pisir", verb: "Pişir", of: touching() ? t.label.split(" · ")[1] : t.label };
   if (t.kind === "job") return { icon: "is", verb: t.label.split(" · ")[0].replace(/^(Paketi |Eşyaları |Teslim )/, "").replace(/^./, (x) => x.toLocaleUpperCase("tr")), of: touching() ? t.label.split(" · ")[1] : t.label };
   if (t.kind === "dolap") return { icon: "dolap", verb: "Giyin", of: touching() ? "dolap" : t.label };
+  if (t.id.startsWith("kopek:")) return { icon: "pati", verb: /çıkar$/.test(t.label) ? "Gezdir" : / ver$/.test(t.label) ? "Doyur" : "Sev", of: touching() ? t.label.split(" · ")[0] : t.label };
   if (t.id === "yukle") return { icon: "cep", verb: "Yükle", of: touching() ? t.label.split(" · ")[1] + " kasa" : t.label };
   if (t.kind === "use" && t.id === "not") return { icon: "mercek", verb: "Buraya bak", of: touching() ? "" : t.label.split(" · ")[1] };
   if (t.kind === "use" && t.id === "kiyi") return { icon: "mercek", verb: "Kıyıda ara", of: touching() ? "" : "yağmurdan sonra" };

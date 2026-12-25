@@ -3,12 +3,13 @@
 // first screen (core/late.ts).
 import type { Look, Npc, World } from "../core/types.ts";
 import { dateText, hm, minuteOf, todOf } from "../core/time.ts";
-import { cat, faceLook } from "../render/folk.ts";
+import { cat, dog, faceLook } from "../render/folk.ts";
 import { Pix, blend, dk, hex, lt } from "../render/pix.ts";
 import { HARITA, ROZETLER, TAKIMLAR } from "../world/shelf.ts";
 import { HAREKETLER } from "../world/wave.ts";
 import { clubOf } from "../sim/club.ts";
 import { clueOf, hasPart, haveOf } from "../sim/shelf.ts";
+import { kopekOf } from "../sim/kopek.ts";
 import { petOf } from "../sim/pet.ts";
 import { here } from "../sim/party.ts";
 import { emptyQuarter } from "../sim/quarter.ts";
@@ -78,6 +79,76 @@ function mat(w: World, coat: number, night: boolean): string {
     put();
     stamp(c, p.look, 82, 52, { dir: 0, pose: "idle", step: hop(0) });
     c.drawImage(cat(coat, "sit", i % 2, false), 82, 50);
+  });
+}
+
+// ---- a dog --------------------------------------------------------------------------------------------------------------------------------------------------------------
+/** Where a dog is, there is a story: the first step of the stairs, a butcher's window, a lamp post with somebody holding on to it, a boat upside down, the stairs. */
+function withDog(w: World, coat: number, what: string, other: Look | null, night: boolean): string {
+  const p = w.player,
+    dark = night || what === "kacti";
+  return film(`kopek|${coat}|${what}|${dark}|${sig(p.look)}|${other ? sig(other) : ""}|${petOf(w)?.coat ?? ""}`, (g, c, i, hop, put) => {
+    const home = ["havlama", "yatak", "hasta", "ikisi", "kveda"].includes(what),
+      wag = i % 2;
+    if (home) {
+      chamber(g, dark ? "#3f4a7a" : "#b8c8b0", dark ? "#5a3a4a" : "#a8785a");
+      nightWindow(g, 14, 8, dark);
+      if (what === "yatak") g.r(64, 34, 84, 20, hex("#fff2d0")).r(64, 40, 84, 14, hex("#5a8ad8")).r(64, 40, 84, 2, hex("#8ab4f0")).r(66, 34, 16, 8, hex("#ffffff")).r(146, 28, 4, 28, hex("#7a4a2c")).r(62, 28, 4, 28, hex("#7a4a2c"));
+      else g.r(62, 30, 56, 18, hex("#2f8a7a")).r(58, 34, 8, 18, hex("#246a5e")).r(114, 34, 8, 18, hex("#246a5e")).r(66, 38, 48, 10, hex("#4fb0a0")).r(60, 52, 60, 2, hex("#14302c"));
+      g.e(96, 62, 42, 6, hex(dark ? "#4a2a3a" : "#c07a5a")).e(96, 62, 36, 4, hex(dark ? "#5e384a" : "#d8987a"));
+      if (dark) lampOf(g, 132, 26);
+      if (what === "havlama") g.r(150, 6, 20, 46, hex("#8a5230")).r(152, 8, 16, 44, hex("#a86a3a")).r(153, 52, 12, 2, hex("#fff6ea")).r(155, 52, 8, 1, hex("#8a8298"));
+      if (what === "ikisi") g.r(142, 16, 26, 36, hex("#7a4a2c")).r(144, 18, 11, 32, hex("#96603a")).r(156, 18, 10, 32, hex("#96603a"));
+    } else if (what === "incik") {
+      chamber(g, "#e8e0d4", "#9a90a8", 50);
+      g.r(20, 4, 100, 46, hex("#fff6ea")).r(24, 14, 92, 30, hex("#bcd8ea")).r(20, 4, 100, 8, hex("#c0344a"));
+      for (let k = 0; k < 10; k++) g.r(20 + k * 10, 12, 10, 4, hex(k % 2 ? "#fff6ea" : "#c0344a"));
+      for (const x of [36, 54, 72]) g.r(x, 16, 1, 6, hex("#8a8298")).e(x, 28, 4, 7, hex("#d8646a")).e(x, 25, 3, 3, hex("#f0b0a8"));
+      g.r(94, 24, 13, 14, hex("#fff6ea")).r(96, 27, 9, 1, hex("#5a4a6a")).r(96, 30, 7, 1, hex("#5a4a6a")).r(96, 33, 8, 1, hex("#5a4a6a")).r(100, 23, 2, 2, hex("#f2445a"));
+    } else if (what === "kacti") {
+      for (let y = 0; y < H; y++) g.r(0, y, W, 1, y < 30 ? blend(hex("#1c1650"), hex("#4a3a8a"), y / 30) : y < 44 ? hex("#22306a") : hex("#8a7a9a"));
+      for (let k = 0; k < 8; k++) g.r((k * 23 + 5) % W, 32 + ((k * 5) % 10), 9, 1, hex("#5a7ac8"));
+      // somebody's team has won
+      for (const [x, y, ink] of [[40, 10, "#ffd23f"], [120, 14, "#ff4fa3"], [84, 6, "#4fe3e0"]] as const) for (let k = 0; k < 8; k++) g.p(Math.round(x + Math.cos((k * Math.PI) / 4) * (3 + i * 2)), Math.round(y + Math.sin((k * Math.PI) / 4) * (3 + i)), hex(ink));
+      g.e(112, 58, 34, 12, hex("#8a4a30")).r(78, 58, 68, 12, hex("#8a7a9a")).r(80, 56, 64, 2, hex("#5a2e20")).r(84, 47, 56, 1, hex("#b06a44")).r(106, 45, 12, 2, hex("#b06a44"));
+    } else if (what === "basamak") {
+      chamber(g, "#c8b8a8", "#8a7a86", 56);
+      for (let k = 0; k < 7; k++) g.r(90 + k * 12, 56 - k * 7, W - 90 - k * 12, 7, hex(k % 2 ? "#a89a90" : "#b8aaa0")).r(90 + k * 12, 56 - k * 7, W - 90 - k * 12, 1, hex("#e0d4c8"));
+      for (let k = 0; k < 7; k++) g.r(92 + k * 12, 34 - k * 7, 1, 22, hex("#5a4a56"));
+      g.l(90, 33, 172, -14, hex("#7a4426"));
+    } else {
+      // a pavement, and what stands on it
+      chamber(g, "#d89a78", "#a8a0b8", 48);
+      for (let k = 0; k < 4; k++) g.r(8 + k * 44, 6, 26, 24, hex("#7a4a2c")).r(10 + k * 44, 8, 22, 20, hex(night ? "#ffd98a" : "#9adcff")).r(20 + k * 44, 8, 2, 20, hex("#7a4a2c"));
+      g.r(0, 47, W, 2, hex("#6f6a86"));
+      if (what === "korkan") g.r(138, 0, 4, 62, hex("#4a4256")).r(136, 60, 8, 3, hex("#3a3246"));
+      if (what === "kapida") g.r(66, 0, 40, 48, hex("#5a3422")).r(70, 3, 32, 45, hex("#8a5230")).r(74, 8, 24, 14, hex("#9adcff")).r(58, 48, 56, 5, hex("#c8bcd4")).r(54, 53, 64, 5, hex("#b0a4c0")).r(96, 30, 2, 3, hex("#ffd23f"));
+      if (night) for (let k = 0; k < g.d.length; k++) g.d[k] = blend(g.d[k], hex("#1c1650"), 0.34);
+    }
+    put();
+    if (what === "kacti") {
+      stamp(c, p.look, 70, 64, { dir: 2, pose: "idle", step: hop(0) });
+      // two eyes under it, for whoever looks twice
+      if (i !== 2) {
+        c.fillStyle = "#ffd23f";
+        c.fillRect(103, 55, 2, 1);
+        c.fillRect(108, 55, 2, 1);
+      }
+      return;
+    }
+    if (what === "korkan" && other) stamp(c, other, 131, 62, { dir: 2, flip: true, pose: "idle", step: hop(1) });
+    if (what === "ikisi") c.drawImage(cat(petOf(w)?.coat ?? 0, "sit", hop(1), true), 146, 1);
+    const [x, y, act, flip, px, py]: [number, number, "walk" | "sit" | "nap", boolean, number, number] =
+      what === "kapida" ? [76, 33, "sit", true, 40, 62] : what === "yatak" ? [92, 26, "nap", false, 40, 60] : what === "hasta" || what === "kveda" ? [104, 44, "nap", true, 86, 58] : what === "ikisi" ? [112, 42, "sit", false, 80, 56]
+      : what === "incik" ? [82, 41, "sit", false, 62, 62] : what === "basamak" ? [84, 34, "sit", false, 70, 62] : what === "korkan" ? [84, 40, "sit", false, 70, 61] : what === "havlama" ? [120, 42, "sit", false, 84, 57] : [92, 42, "sit", true, 72, 62];
+    stamp(c, p.look, px, py, { dir: what === "kveda" || what === "hasta" ? 0 : 2, pose: what === "hasta" || what === "kveda" || what === "ikisi" ? "sit" : "idle", step: hop(0) });
+    c.drawImage(dog(coat, act, act === "nap" ? 0 : wag, flip, what !== "kapida"), x, y);
+    if (what === "cuzdan") {
+      c.fillStyle = "#7a4426";
+      c.fillRect(88, 62, 8, 5);
+      c.fillStyle = "#ffd23f";
+      c.fillRect(91, 63, 2, 2);
+    }
   });
 }
 
@@ -285,6 +356,8 @@ export function mahPic(w: World): string {
     look = n ? faceLook(n.id, n.look) : v.who.look;
   if (k === "geldi") return mat(w, w.cats.find((c) => c.id === a)?.coat ?? 0, night);
   if (k === "hal" || k === "veda") return parlour(w, petOf(w)?.coat ?? 0, k === "veda" ? "veda" : a, night);
+  if (k === "kapida") return withDog(w, w.dogs?.find((c) => c.id === a)?.coat ?? 0, "kapida", null, night);
+  if (k === "kopek" || k === "kveda") return withDog(w, kopekOf(w)?.coat ?? 0, k === "kveda" ? "kveda" : a, n ? look : null, night);
   if (k === "kulup") return roomPic(w, a, night);
   if (k === "kur") return roomPic(w, "kur", true);
   if (k === "sandik") return school(w, false);

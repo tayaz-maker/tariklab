@@ -21,6 +21,7 @@ import { remember } from "./memory.ts";
 import { say, visible } from "./npc.ts";
 import { train } from "./rpg.ts";
 import { panik } from "./sokak.ts";
+import { pencerede } from "./kopek.ts";
 import { bump } from "./stats.ts";
 import { chanceOf } from "./story.ts";
 import { armed, has, hold } from "./vice.ts";
@@ -204,6 +205,12 @@ export function begin(w: World): string {
   c.now = { k: q.k, style: s, m, sec: 0, limit: STAY[s] + (q.facts.includes("saat") ? 150 : 0), noise: (s === "sert" ? 26 : s === "kilik" ? 6 : 0) + (3 - q.facts.length) * 7, bag: 0, trace: q.seen + (s === "sert" ? 2 : s === "kilik" ? 1 : 0), deck, facts: q.facts, kit, hands, good: goodNight(q.k, m) };
   p.career.at = { k: "isbasi", id: q.k, m, step: 0, what: deck[0] };
   p.done.buyukis = (p.done.buyukis ?? 0) + 1;
+  // whoever lies at the corner of a night
+  const dog = pencerede(w, p.x, p.y);
+  if (dog) {
+    c.now!.noise = clamp(c.now!.noise + dog.v, 0, 95);
+    w.toast = { text: dog.t, tick: w.tick };
+  }
   return "";
 }
 /** How whoever stands behind that counter would take it: always the same for the same person. */

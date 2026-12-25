@@ -5,6 +5,7 @@ import { calledBy } from "../core/name.ts";
 import { allHere } from "../core/late.ts";
 import { extrasAt, outAt } from "../world/fairs.ts";
 import { kareliler, soforOf } from "../sim/dama.ts";
+import { havlar, kosar } from "../sim/kopek.ts";
 import { bagirir } from "../sim/sokak.ts";
 import { gorusNow } from "../sim/gorus.ts";
 import { gozler, lantern, lanternInk, laidOut, quayside, strung } from "./feast.ts";
@@ -23,7 +24,7 @@ import type { Target } from "../sim/player.ts";
 import { TOPS, daylight } from "./palette.ts";
 import { BOARDS, type Board, CH, CW, DOORS, type Front, type House, ROOM, STYLES, frontOfShop, mat, paintHouse, paintRoom, plate, roomWindows, beyond } from "./buildings.ts";
 import { BX, BY, WAVE, isSea, paintBlock, quayWall, sea } from "./ground.ts";
-import { bedroll, cot, sizeOf, type Dir, FEET, FH, FW, type Figure, type Pose, cat, fallen, flare, halo, person, pigeon, sleeper } from "./folk.ts";
+import { bedroll, cot, sizeOf, type Dir, FEET, FH, FW, type Figure, type Pose, cat, dog, fallen, flare, halo, person, pigeon, sleeper } from "./folk.ts";
 import { type Thing, bunting, ferry, thing, tram, treeFor } from "./things.ts";
 import { DIKILI, YER } from "./yer.ts";
 import { type Fx, createFx } from "./fx.ts";
@@ -612,6 +613,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       blob(X(ax) + 1, Y(ay), 8, 3);
     };
     for (const n of w.npcs) if (!n.hidden && !n.rides) foot(n.id, n.x, n.y);
+    for (const q of w.dogs ?? []) if (!venueAt(q.x, q.y)) blob(X(f.at(q.id, q.x, q.y)[0]), Y(f.at(q.id, q.x, q.y)[1]), 9, 3);
     for (const q of w.cats) if (!venueAt(q.x, q.y)) blob(X(f.at(q.id, q.x, q.y)[0]), Y(f.at(q.id, q.x, q.y)[1]), 6, 2);
     if (f.showPlayer && !w.player.sleepUntil && w.player.on === null) foot("player", w.player.x, w.player.y);
     /** Every vehicle on the street and whoever is on it: where it is just now, and which way it points. */
@@ -1393,6 +1395,15 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       if (room && room !== openRoom) continue;
       if (seen(X(ax) - 10, Y(ay) - 15, 20, 16)) (room ? within : nodes).push({ d: ay * CH, draw: () => c.drawImage(cv, X(ax) - 10, Y(ay) - 14) });
     }
+    // the dogs of the street, and the one of the house; none of them gets on a scooter
+    if (w.dogs && allHere()) for (const q of w.dogs) {
+      const [ax, ay] = f.at(q.id, q.x, q.y),
+        moving = kosar(q),
+        cv = dog(q.coat, moving ? "walk" : q.act === "nap" ? "nap" : "sit", Math.floor(t / (moving ? 130 : 420)) % 2, q.fx < 0, w.player.mah?.kopek?.id === q.id),
+        room = venueAt(q.x, q.y);
+      if (room && room !== openRoom) continue;
+      if (seen(X(ax) - 16, Y(ay) - 22, 32, 24)) (room ? within : nodes).push({ d: ay * CH, draw: () => c.drawImage(cv, X(ax) - 16, Y(ay) - 21) });
+    }
 
     // ---- draw it: the street; then, if the player is indoors, a veil over it and the room on top ----
     if (mirrors.length) reflect(c, 0.85);
@@ -1776,6 +1787,10 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       if (d < 5.5 && t - last > 100000) greeted.set(n.id, t);
       const age = t - (greeted.get(n.id) ?? -1e9);
       if (age < 2600) bubble(n.x, n.y, `${hello} ${calledBy(w.player.name)}!`, Math.min(1, age / 250, (2600 - age) / 400));
+    }
+    if (w.dogs && allHere()) for (const q of w.dogs) {
+      const cry = havlar(w, q);
+      if (cry && shown(q.x, q.y)) bubble(q.x, q.y + 0.4, cry, 1);
     }
     for (const fl of f.floats) {
       const k = (t - fl.born) / 1500;

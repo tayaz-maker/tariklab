@@ -217,7 +217,7 @@ const pocket = (w: World): [string, string][] => [["Cebindeki", tl(w.player.mone
 
 const LISTED = "Adın listede. Listeyi sen yazdırmıştın; adam da seni tanıyor, listeyi de";
 /** What a thing in the bag is called. */
-const name = (k: string): string => STUFF[k]?.label.split(" (")[0] ?? ({ kondom: "Prezervatif", erzak: "Erzak", kitap: "Roman", yuzuk: "Tektaş yüzük" } as Record<string, string>)[k] ?? k;
+const name = (k: string): string => STUFF[k]?.label.split(" (")[0] ?? ({ kondom: "Prezervatif", erzak: "Erzak", kitap: "Roman", yuzuk: "Tektaş yüzük", mama: "Köpek maması" } as Record<string, string>)[k] ?? k;
 
 export function nightView(w: World, svc: string): View {
   const p = w.player,
@@ -231,7 +231,7 @@ export function nightView(w: World, svc: string): View {
         : [],
     };
   if (svc === "canta") {
-    const lines: [string, string][] = Object.keys(p.inv).map((k) => [k === "erzak" ? "Erzak · evde ocakta pişer" : name(k), `${p.inv[k]} ${k === "erzak" ? "öğünlük" : STUFF[k]?.verb && !STUFF[k].illegal ? "kullanımlık" : "adet"}`]);
+    const lines: [string, string][] = Object.keys(p.inv).map((k) => [k === "erzak" ? "Erzak · evde ocakta pişer" : name(k), `${p.inv[k]} ${k === "erzak" || k === "mama" ? "öğünlük" : STUFF[k]?.verb && !STUFF[k].illegal ? "kullanımlık" : "adet"}`]);
     const habits = habitLines(w);
     const items = Object.keys(p.inv);
     return {

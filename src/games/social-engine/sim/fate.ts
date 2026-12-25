@@ -29,6 +29,7 @@ import { arar, kayitBakildi, kayitVar } from "./saat.ts";
 import { inCare } from "./habit.ts";
 import { sansEk } from "./ad.ts";
 import { clinicOpen } from "./clinic.ts";
+import { sobada } from "./kopek.ts";
 import { dismount } from "./wheels.ts";
 
 const clamp = (v: number, lo = 0, hi = 1): number => Math.max(lo, Math.min(hi, v));
@@ -214,7 +215,7 @@ function yakindakiler(w: World, o: Omur, day: number): [Cause, number][] {
     return out;
   }
   if (p.held && p.held !== "mesai") return out;
-  if (usesStove(p) && (p.coal ?? 0) > 0 && lodos(w, day - 1) && !f.alarm && day - (f.baca ?? -999) > 365) out.push(["soba", 1 / 20]);
+  if (usesStove(p) && (p.coal ?? 0) > 0 && lodos(w, day - 1) && !f.alarm && day - (f.baca ?? -999) > 365) out.push(["soba", sobada(w) / 20]);
   if ((p.body.dep.sigara ?? 0) >= 18 && !f.duman && !f.yatak) out.push(["yangin", drunk ? 1 / 45 : 1 / 480]);
   if (worked) out.push(["is", 1 / 430]);
   if (age >= 64 && !f.kol) out.push(["dusme", Math.min(1 / 260, (age - 60) / 8200)]);

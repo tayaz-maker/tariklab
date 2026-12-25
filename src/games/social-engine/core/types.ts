@@ -119,6 +119,9 @@ export type Cat = {
   until: number;
 };
 
+/** A dog of the street, or of the house: like a cat, but where it walks along with somebody it goes over their steps (sim/kopek.ts). */
+export type Dog = Cat & { iz?: number[] };
+
 export type Met = {
   n: number; day: number; facts: number; small: number; news: number; treat?: number; shovel?: number;
   /** The day small talk was made a second time, and the day the player was told only what everybody knows. */
@@ -1074,6 +1077,10 @@ export type Fame = {
 export type Quarter = {
   okus: Record<string, number[]>;
   kedi: { id: string; m: number; yas: number; sev: number; iyi: number; ac: number; kum: number; mama: number; tur: string; oyun: number; asi: number; had: Record<string, number>; next: number; emanet?: number } | null;
+  /** The dog at home: since when, its age then in days, how fond, how it is, days of food and of which sort, minutes it has been out today. */
+  kopek?: { id: string; m: number; yas: number; sev: number; iyi: number; mama: number; tur: string; yuru: number; asi: number; had: Record<string, number>; next: number; emanet?: number; bek?: number } | null;
+  /** On which days which dog of the street has been fed. */
+  besle?: Record<string, number[]>;
   kulup: Record<string, { m: number; n: number; kaci: number; bag: number; son: number; had: string[]; basi?: 1 }>;
   kur: { id: string; m: number; uye: string[]; n: number; bag: number; son: number; had: string[] } | null;
   secim: { y: number; st: 1 | 2 | 3; ben: string; soz: string[]; oy: number; rakip: string; had: string[]; next: number; kazanan?: string } | null;
@@ -1189,6 +1196,7 @@ export type World = {
   player: Player;
   npcs: Npc[];
   cats: Cat[];
+  dogs?: Dog[];
   /** spot id → occupant id */
   spots: Record<string, string>;
   chats: Chat[];

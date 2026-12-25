@@ -58,6 +58,7 @@ import { gorusNow, haneNear } from "./gorus.ts";
 import { listen, overheard, secretOptions, secretSay } from "./secret.ts";
 import { binTaksi, kareliAl, kareliNear, taksiNear } from "./dama.ts";
 import { stroked } from "./pet.ts";
+import { MAMA_N, buyMama, dogKnown, dogLabel, dogTouch, mamaPrice } from "./kopek.ts";
 import { roomOver } from "./quarter.ts";
 import { clueOf, digUp, nearClue, shore, shoreOpen } from "./shelf.ts";
 import { sayStreet, streetWave, wave } from "./wave.ts";
@@ -555,6 +556,10 @@ export function findTarget(w: World): Target | null {
     const d = Math.sqrt((c.x - p.x) ** 2 + (c.y - p.y) ** 2);
     offer({ kind: "cat", id: c.id, label: `${c.name} · kediyi sev`, x: c.x, y: c.y }, d, 1.15);
   }
+  if (w.dogs && allHere()) for (const c of w.dogs) {
+    const says = dogLabel(w, c);
+    if (says) offer({ kind: "use", id: `kopek:${c.id}`, label: says, x: c.x, y: c.y }, Math.hypot(c.x - p.x, c.y - p.y), 1.25);
+  }
   for (const id in SPOTS) {
     const s = SPOTS[id];
     const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);
@@ -669,7 +674,7 @@ export function interact(w: World): boolean {
   }
   if (t.kind === "off") return dismount(w);
   if (t.kind === "use") {
-    const said = t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "not" ? digUp(w) : t.id === "kiyi" ? shore(w) : t.id === "sokak" ? sayStreet(w) : t.id === "taksi" ? binTaksi(w) : t.id.startsWith("kareli:") ? kareliAl(w, Number(t.id.slice(7))) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : t.id === "cuma" ? cumaDur(w) : doThing(w, Number(t.id));
+    const said = t.id.startsWith("kopek:") ? dogTouch(w, t.id.slice(6)) : t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "not" ? digUp(w) : t.id === "kiyi" ? shore(w) : t.id === "sokak" ? sayStreet(w) : t.id === "taksi" ? binTaksi(w) : t.id.startsWith("kareli:") ? kareliAl(w, Number(t.id.slice(7))) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : t.id === "cuma" ? cumaDur(w) : doThing(w, Number(t.id));
     if (said) w.toast = { text: said, tick: w.tick };
     return p.held !== null;
   }
@@ -801,6 +806,7 @@ function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   if (canShovel(w, n, m)) o.push({ id: "shovel", label: "Dükkânın önündeki karı küreyeyim mi?" });
   if (atWork(n) && canHelpAtMarket(n, m) && p.done.marketDay !== dayOf(m)) o.push({ id: "pazarIs", label: `Tezgâha yardım edeyim mi? · öğlene kadar, ${tl(MARKET_HAND.pay)}` });
   if (atWork(n) && groceryPrice(n)) o.push({ id: "erzak", label: `${groceryPrice(n) === GROCERY_PRICE.pazar ? "Haftalık pazar erzakı" : "Bir haftalık erzak"} (${GROCERY_MEALS} öğün) · ${tl(groceryPrice(n))}` });
+  if (allHere() && atWork(n) && groceryPrice(n) && dogKnown(w)) o.push({ id: "mama", label: `Köpek maması (${MAMA_N} öğün) · ${tl(mamaPrice(w))}` });
   if (atWork(n) && tillOf(n) === "balik" && p.fish) o.push({ id: "sell", label: `Balıkları sat (${p.fish}) · ${tl(p.fish * FISH_PRICE)}` });
   if (atWork(n) && L.PARCEL[tillOf(n)] && !p.errand) o.push({ id: "job", label: "Yapılacak bir iş var mı?" });
   if (n.act.type === "tea" && !moving(n)) o.push({ id: "treat", label: `Bir çay ısmarla · ${tl(ITEMS.cay.price)}` });
@@ -1191,6 +1197,9 @@ function choose(w: World, optId: string): boolean {
     text = said;
   } else if (optId === "erzak") {
     text = buyGroceries(w, n);
+    custom();
+  } else if (optId === "mama") {
+    text = buyMama(w);
     custom();
   } else if (optId === "shovel") {
     const said = shovel(w, n, m);

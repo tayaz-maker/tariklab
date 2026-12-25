@@ -25,6 +25,7 @@ import type { View } from "./finance.ts";
 import { spend } from "./purse.ts";
 import { powerOn, waterOn } from "./bills.ts";
 import { allHere } from "../core/late.ts";
+import { bekci, kovdu } from "./kopek.ts";
 import { evdenGider } from "./saat.ts";
 
 export type Furn = {
@@ -518,6 +519,14 @@ function burglar(w: World, m: number): void {
     h = p.house,
     home = atHome(w);
   if (rnd2(w) >= burglarOdds(w)) return;
+  // somebody at the door who does not ask who it is
+  if (allHere() && bekci(w) < 1 && rnd2(w) >= bekci(w)) {
+    const said = kovdu(w);
+    if (home) w.toast = { text: said, tick: w.tick };
+    else sms(w, "not", said);
+    p.done.kovdu = (p.done.kovdu ?? 0) + 1;
+    return;
+  }
   if (h.up.alarm && rnd2(w) < 0.8) {
     if (home) w.toast = { text: "Alarm çaldı! Merdivende koşan ayak sesleri; kapı sağlam.", tick: w.tick };
     else sms(w, "karakol", "Evinizdeki alarm çaldı, ekip yönlendirildi. Kapıda zorlama izi var, içeri girilmemiş.");

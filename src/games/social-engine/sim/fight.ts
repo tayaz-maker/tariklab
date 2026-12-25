@@ -2,6 +2,7 @@ import type { Fight, Npc, World } from "../core/types.ts";
 import { dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { rnd, rint } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
+import { kapusonlu, yanimda } from "./kopek.ts";
 import { panik } from "./sokak.ts";
 import { bump } from "./stats.ts";
 import { brawn, train } from "./rpg.ts";
@@ -276,6 +277,10 @@ export function fightMinute(w: World, m: number): void {
   if (p.law.racon >= 40 || (p.nizam?.unvan ?? 0) >= 2 || w.npcs.some((n) => (n.job?.route === "patrol" || n.job?.route === "devriye") && n.hidden === null && (n.x - p.x) ** 2 + (n.y - p.y) ** 2 < 100)) return;
   if (rnd(w) >= 0.02) return;
   p.done.muggedDay = dayOf(m);
+  if (allHere() && yanimda(w)) {
+    w.toast = { text: kapusonlu(w), tick: w.tick };
+    return;
+  }
   if (allHere() && vazgecti(w)) {
     w.toast = { text: "Kapüşonlu biri önüne çıktı, yüzüne baktı, saatini kurdu, yoluna gitti.", tick: w.tick };
     return;

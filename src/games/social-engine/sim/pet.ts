@@ -13,6 +13,7 @@ import type { View as Sheet } from "./finance.ts";
 import { unQuiet } from "./fame.ts";
 import { atHome } from "./house.ts";
 import { findPath } from "./path.ts";
+import { dogFriend } from "./kopek.ts";
 import { text } from "./phone.ts";
 import { fromPurse } from "./estate.ts";
 import { ask, mahOf, partsOf, type At } from "./quarter.ts";
@@ -280,4 +281,4 @@ export function afterPet(w: World, m: number): void {
   if (q?.f.veda !== undefined && dayOf(m) - q.f.veda === 7 && todOf(m) === hm(20)) w.toast = { text: VEDA_SONRA, tick: w.tick };
 }
 /** Whether there is somebody at home who is glad of one: then an evening alone is not one (sim/habit.ts: halt). */
-export const companion = (w: World): boolean => (w.player.mah?.kedi?.sev ?? 0) >= 40 && !w.player.mah?.kedi?.emanet;
+export const companion = (w: World): boolean => ((w.player.mah?.kedi?.sev ?? 0) >= 40 && !w.player.mah?.kedi?.emanet) || dogFriend(w);
