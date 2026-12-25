@@ -734,7 +734,7 @@ body[data-touch] #hud .lvl.has { background: none; color: var(--pink-soft); }
 body[data-touch] #hud .lvl span { display: none; }
 body[data-touch] #hud .lvl::before { content: "Sv"; }
 body[data-touch] .me .row { min-height: 22px; margin-bottom: 20px; }
-body[data-touch] .sleep.ride { inset: 150px 0 auto 0; }
+body[data-touch] .sleep.ride { inset: 150px 0 auto 0; z-index: 1; }
 body[data-touch] .horn { right: calc(136px + var(--sar)); bottom: calc(84px + var(--sab)); }
 body[data-touch] .dash { bottom: calc(202px + var(--sab)); left: auto; right: calc(14px + var(--sar)); transform: none; padding: 0 4px; gap: 6px; }
 body[data-touch] .dash b { min-width: 42px; font-size: 26px; }
@@ -1236,3 +1236,46 @@ body[data-touch] #kol-alt { font-variant-numeric: tabular-nums; }
 .yuz-say { margin: 0; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
 .egri { display: block; width: 100%; height: 52px; margin: 4px 0 0; }
 .egri-saat { display: flex; justify-content: space-between; margin: 0 0 8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* The balcony: pictures on a washing line, held by two pegs; the matchbox; the paper. */
+.bk-step { margin: 2px 4px 8px; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+.bk-step b { color: var(--gold); }
+.bk-new { margin: 0 0 6px; padding: 8px; background: #1b1235; }
+.bk-new h4 { margin: 0 2px 6px; }
+.bk-new > button { display: block; width: 100%; min-height: 48px; margin: 0 0 4px; padding: 6px 10px; background: #2a1c52; border: 0; color: var(--paper); font: 600 14px/1.35 var(--sans); text-align: left; overflow-wrap: anywhere; }
+.bk-new > button small { display: block; color: var(--gold); font-size: 12px; }
+.bk-can { display: flex; flex-wrap: wrap; gap: 6px; }
+.bk-can button { min-height: 44px; margin: 0; padding: 0 12px; background: #2a1c52; border: 0; color: var(--paper); font: 700 14px var(--sans); }
+.bk-line { margin-top: 12px; border-top: 2px solid #c8bcae; }
+.bk-line figure { position: relative; margin: 0 0 18px; padding: 0; }
+.bk-line figure i { position: absolute; z-index: 1; top: -6px; left: calc(50% - 74px); width: 6px; height: 16px; background: linear-gradient(90deg, #f0b868 0 50%, #a8693c 50%); }
+.bk-line figure i + i { left: calc(50% + 68px); }
+.bk-line figure > img { display: block; width: 176px; height: 176px; margin: 0 auto; padding: 6px 6px 0; background: var(--paper); image-rendering: pixelated; box-sizing: border-box; object-fit: cover; }
+.bk-line figcaption { display: flex; justify-content: space-between; gap: 8px; width: 176px; margin: 0 auto 6px; padding: 6px 8px; background: var(--paper); color: var(--ink); font-size: 12.5px; box-sizing: border-box; }
+.bk-line figure p { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 8px; align-items: center; margin: 4px 2px; font-size: 14px; line-height: 1.35; }
+.bk-line figure p.ph-none { display: block; text-align: center; }
+.bk-line .face { width: 32px; height: 32px; image-rendering: pixelated; background: #2a1c52; }
+.bk-line p span { min-width: 0; overflow-wrap: anywhere; }
+.bk-line p b { color: var(--cyan); }
+.bk-down { position: absolute; top: 4px; right: 0; width: 44px; height: 44px; margin: 0; padding: 0; background: none; border: 0; }
+.kb-kim { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0 0 8px; }
+.kb-kim button { min-height: 44px; margin: 0; padding: 0; background: #1b1235; border: 0; color: var(--muted); font: 700 13.5px var(--sans); }
+.kb-kim button.on { background: #3a2570; color: #fff; }
+.kb-card { padding: 12px 12px 14px; background: linear-gradient(180deg, #c0344a 0 14px, #2a1c52 14px); text-align: center; }
+.kb-card .face { width: 108px; height: 108px; margin-top: 12px; image-rendering: pixelated; }
+.kb-card h3 { margin: 6px 0; color: #fff; }
+.kb-card p { margin: 6px 0; padding-top: 6px; border-top: 1px solid #3f2c78; font-size: 14.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.kb-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+.kb-yaz { display: grid; gap: 6px; margin: 8px 0; }
+.kb-say { margin: 10px 4px; font-size: 15px; line-height: 1.45; }
+.posta { margin: 8px 0 12px; padding: 12px 14px; background: #efe4cc; color: #2a1f14; font: 15px/1.45 Georgia, "Times New Roman", serif; }
+.posta header { padding-bottom: 6px; border-bottom: 3px double #2a1f14; text-align: center; }
+.posta h2 { margin: 2px 0; color: #2a1f14; font: 800 clamp(20px, 6.4vw, 30px)/1.1 Georgia, "Times New Roman", serif; letter-spacing: 0.02em; text-shadow: none; }
+.posta small { color: #5a4a34; font-size: 12.5px; }
+.posta h3 { margin: 12px 0 4px; color: #2a1f14; font: 800 22px/1.15 Georgia, "Times New Roman", serif; text-shadow: none; overflow-wrap: anywhere; }
+.posta h4 { margin: 10px 0 2px; color: #2a1f14; font: 800 14px/1.2 Georgia, "Times New Roman", serif; letter-spacing: 0.02em; }
+.posta p { margin: 0; color: #2a1f14; }
+.posta .iki { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 16px; margin-top: 8px; border-top: 1px solid #a8987c; }
+.posta .tashih, .posta .ilan { margin-top: 10px; padding: 8px 10px; border: 1px solid #2a1f14; }
+.posta footer { display: grid; gap: 2px; margin-top: 12px; padding-top: 8px; border-top: 1px solid #a8987c; color: #5a4a34; font-size: 13.5px; font-style: italic; }
+.posta.kapali { text-align: center; }
+.posta.kapali p { color: #5a4a34; }

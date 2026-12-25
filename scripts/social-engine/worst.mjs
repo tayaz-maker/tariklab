@@ -11,9 +11,9 @@ import { step } from "../../src/games/social-engine/sim/engine.ts";
 import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
 import { makeKid } from "../../src/games/social-engine/sim/child.ts";
 
-export const COUNTERS = "canta huy hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus hane:kamil zula".split(" ");
-export const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk"];
-export const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log"];
+export const COUNTERS = "canta sir huy hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus hane:kamil zula".split(" ");
+export const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk", "balkon", "kibrit"];
+export const TABS = ["goals", "self", "skills", "stories", "bag", "life", "people", "log", "gazete"];
 
 /** A shop with two hands in it, opened by the game's own rules; the worst of the three lives swells it afterwards. */
 const SHOP = (() => {
@@ -104,6 +104,14 @@ export const LIVES = {
       k: Object.fromEntries(them.map((k, i) => [k, { n: 4321, since: 0, top: 99, days: i % 2 ? seven : [], birak: i % 4 === 0 ? m - 1234 * 1440 : 0, slip: -99 }])), istek: 99, kim: "eroin", next: 0, son: 1e9, had: {}, cevap: ["sadece", "hakettin", "berbat", "kontrol", "anlamaz", "cuma", "para", "batti", "uyku", "davet", "kimse", "hedef", "hissetme"], gece: 1234, en: 1234, rozet: [1, 7, 30, 90, 180],
       iz: Object.fromEntries(["karaciger", "kalp", "akciger", "bobrek", "dis", "kilo", "uyku", "mesane", "hafiza", "cokuntu"].map((k) => [k, { st: 1, known: true, since: 0 }])), suphe: {}, bilen: { es: 1, anne: 1, patron: 1, doktor: 1, muzeyyen: 1, nurettin: 1, gulsum: 1, okan: 1 }, yalan: {}, borc: { sum: 1234567.89, since: 0, asked: m }, tedavi: { k: "ilac", m, until: m + 90000, n: 3, miss: 1 },
       bu: { gun: -1, is: 0, adim: 0, yer: {} }, komsu: {}, f: { ilk: 1e12, kontrol: m + 9000 },
+    };
+    // a city that looks, twelve things on the line, everybody's secret, somebody at the other end of a match, and a paper that has got it wrong
+    p.un = {
+      bakan: 1234567.8, top: 9876543.2, son: {}, olay: {}, once: {}, iste: {}, ind: { hatice: m + 9000, elden: m + 9000 }, yan: [], had: {}, next: 1e12, f: { id: 99, asDay: Math.floor(m / 1440), asN: 1, sonm: m, yanM: 0 },
+      as: ["para", "dugun", "arac", "bebek", "diploma", "ev", "kavga", "gece", "temiz", "kedi", "batim", "kar"].map((k, i) => ({ id: i + 1, k, ton: i % 3, m: m - 1440 * i - 60, q: 1, n: 1234567, y: [["muzeyyen", 0, 2], ["feride", 2, 2], ["nurettin", 4, 0]], ...(i % 4 === 0 ? { r: 1 + (i % 8 ? 1 : 0) } : {}) })),
+      sir: ["muzeyyen", "nurettin", "gulsum", "hikmet", "sukran", "gulay", "hatice", "meltem"].map((id, i) => ({ id, m: 0, st: i % 4 === 3 ? 1 : 2, ...(i % 3 === 0 ? { bilir: 1 } : {}), ...(i % 3 === 1 ? { dedi: m } : {}) })), ric: { muzeyyen: Math.floor(m / 1440) + 1, gulsum: Math.floor(m / 1440) + 9 },
+      kibrit: { ad: "pencere kenarı", kim: 0, bu: "ece", m, st: 1, step: 1, iyi: 1, soz: [[2, "\"Kaptan mısın, pilot mu? İkisini de yazmışsın.\""]], had: {}, next: m },
+      posta: { n: 1234, m: m - 1440, abone: true, al: 1234, ben: { id: "unlu", m, n: 1234567, yan: 1 }, tashih: "bütün malını bağışlamış", kose: m, oku: 1234 },
     };
     p.licence = { st: 3, at: 0 };
     p.house.box = ["tv", "kanepe", "akvaryum", "hali", "pikap", "bitki", "lamba"];
@@ -199,6 +207,7 @@ export const LIVES = {
     delete p.golge;
     delete p.nizam;
     delete p.huy;
+    delete p.un;
     p.body.dep = {};
     delete p.kogus;
     delete p.law.hat;
@@ -252,6 +261,10 @@ export const LIVES = {
     p.school.at = { id: "aof", term: 0, since: m - 1440, steps: 1, exam: m + 1440, again: 0, paid: 1e9, frozen: 0, day: 0, read: -1, marks: [1], burs: true, pals: ["nuri"] };
     p.body.dep = { sigara: 5 };
     p.huy = { k: { sigara: { n: 1, since: m, top: 5, days: [Math.floor(m / 1440)], birak: m - 1440, slip: -99 } }, istek: 1, kim: "", next: 0, son: 1e9, had: {}, cevap: ["para"], gece: 1, en: 1, rozet: [1], iz: { uyku: { st: 0.1, known: true, since: m } }, suphe: {}, bilen: { nuri: m }, yalan: {}, borc: { sum: 1, since: m, asked: 0 }, tedavi: { k: "randevu", m, until: m + 61, n: 0, miss: 0 }, bu: { gun: -1, is: 0, adim: 0, yer: {} }, komsu: {}, f: { ilk: 1e12 } };
+    p.un = {
+      bakan: 1, top: 1, as: [{ id: 1, k: "cay", ton: 0, m: m - 1440, q: 0, n: 1, y: [["cemal", 6, 0]] }], son: {}, olay: {}, once: {}, sir: [{ id: "nuri", m, st: 1 }], iste: {}, ric: {}, ind: {}, yan: [], had: {}, next: 1e12, f: { id: 1, sonm: m },
+      kibrit: { ad: "limonlu", kim: 2, bu: "", m, st: 0, step: 0, iyi: 0, soz: [], had: {}, next: m + 61 }, posta: { n: 1, m: m - 1440, al: 0, ben: null, kose: 0, oku: 0 },
+    };
     p.fish = 1;
     p.coal = 1;
     p.care = { ills: [{ k: "diz", st: 0.1, known: true, pill: true, since: 0, seen: m }], teeth: 60, talk: null, floor: 1, check: 0, next: 1e9, f: {} };

@@ -181,6 +181,7 @@ function end(w: World, how: string): true {
   if (how === "yendi") {
     l.racon = clamp(l.racon + (f.why === "soygun" ? 5 : f.why === "cemo" ? 10 : f.why === "kose" || f.why === "baskin" ? 6 : 2), 0, 100);
     bump(p, "guc", 0.8);
+    p.done.kavga = (p.done.kavga ?? 0) + 1;
     train(w, "beden", 8);
     if (n) n.rel.player = clamp((n.rel.player ?? 0) - 55, -100, 100);
     if (f.why === "darp") bump(p, "itibar", -5);

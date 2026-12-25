@@ -378,6 +378,38 @@ test("a second pair of eyes finds nothing that time went past without a word", (
   }
 });
 
+test("money that comes to an end in the middle of the night is told in the middle of the night", () => {
+  // asleep where they stood, and somebody has been through their pockets
+  const w = createWorld(16),
+    p = w.player,
+    at = 6 * DAY + hm(21);
+  while (minuteOf(w) < at) {
+    stepMany(w, 60 * TPM);
+    Object.assign(p, { hunger: 20, energy: 80, sleepUntil: 0, seat: null, held: null });
+    p.career.at = null;
+    w.convo = w.fight = null;
+  }
+  Object.assign(p, { x: 20.5, y: 14.5, energy: 0, hunger: 20, money: 30, held: "kaldirim", sleepUntil: at + 300 });
+  p.fin.bank = 0;
+  const pass = beginPass(w, at + 11 * 60),
+    stops: Stop[] = [];
+  let gone = 0;
+  while (minuteOf(w) < pass.to) {
+    const had = p.money;
+    const now = passMinute(w, pass);
+    // whatever it is they wake up without
+    if (!gone && !p.held) {
+      gone = minuteOf(w);
+      p.money = 3;
+    } else if (gone && !stops.some((s) => /^Paran bitti/.test(s.text))) assert.ok(minuteOf(w) <= gone + 1 || now.some((s) => /^Paran bitti/.test(s.text)), `${had}: nothing was said at ${todOf(minuteOf(w))}`);
+    stops.push(...now);
+    if (now.length) resumePass(w, pass);
+  }
+  assert.ok(gone && todOf(gone) < hm(7), String(todOf(gone)));
+  const said = stops.find((s) => /^Paran bitti/.test(s.text));
+  assert.ok(said && said.k === "hal" && said.m <= gone + 1, JSON.stringify([gone, said]));
+});
+
 test("the story tells of what happened, in a few sentences, and of nothing else", () => {
   for (const seed of [2, 6, 19]) {
     const w = friends(createWorld(seed, "Ada")),

@@ -566,6 +566,8 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
 - **Bakılmayan düşünür.** Altı günden sonra tayfa kapıyı kimin çaldığını sayar; içerideki bir gece konuşabilir ve dosyana bir satır girer. Bakılan ağzını açmaz, çıkınca önce senin kapına gelir.
 - **Tersi de olur:** sen içerideyken sana bağlı bir tayfa her cuma evine ₺90 bırakır; kapıda bunu ilk söylenen sözden öğrenirsin.
 
+**Sonuç (D8b):** 695 sınama. Bu paketin sayfaları üç tarayıcıda 918, en geniş harfle 306 bakışta sorunsuz; en geniş harfle en kötü üç hayatta 4.570 bakışta sorun yok. 364 izlenen hayatta 9.718 haberin biri kaçıyordu: gece kaldırımda uyanıp cebini boş bulan oyuncuya "Paran bitti" denmiyordu (D1'den beri); artık saat kaç olursa olsun söyleniyor. Her akşam bir şey asan bir yılda 520 bakana ulaşıyor ve reklamdan ₺288 kazanıyor: ün bir geçim kapısı değil, bir hal.
+
 **Sonuç (D8a):** 670 sınamanın hepsi geçti; üç tarayıcıda 960 bakışta sorun yok (yalnız bu paketin sayfaları); en geniş harfle en kötü üç hayatta 4.470 bakışta sorun yok; 351 izlenen hayatta kaçan haber yok. Tek başına bırakan çoğu kez düşe kalka çıkıyor (içkide ilk seferde %8, yarım yılda %96), perşembeye giden ve arayacak biri olan çoğu kez ilk seferde. İçmeye devam eden kâtip altı ay sonunda ₺7.903 ile, bırakan ₺11.736 ile, hiç içmeyen ₺11.936 ile duruyor.
 
 **Sonuç (D7d):** 636 sınamanın hepsi geçti; üç tarayıcıda 642 bakışta sorun yok (yalnız bu paketin sayfaları); en geniş harfle en kötü üç hayatta 4.430 bakışta sorun yok; 338 izlenen hayatta kaçan haber yok. Başkasının ocağında ilk basamak on yedinci gün, sağ kolluk altmışıncı gün geliyor; ayda ₺1.705 bırakıyor, yarım yılda maneviyattan 19 götürüyor. Kapıya ilk basamakta ayda iki, beşincide beşe yakın rica geliyor. Bedava yolu seçen de ad kazanıyor; iyi yolu seçen ayda ₺241–1.027 verip iki üç katını alıyor. Adamların hayatından ayda üç olay çıkıyor.
@@ -757,7 +759,7 @@ GTA 6'da golf, drone yarışı ve gösteri atlayışı → W4; The Sims'te bozuk
 
 ## D8 Çevre ve ün
 
-İki parçadır; her biri ayrı PR ve ayrı yayındır: **D8a Bağımlılık**, sonra **D8b Çevre ve ün**.
+Üç parçadır; her biri ayrı PR ve ayrı yayındır: **D8a Bağımlılık** ✓, **D8b Ün ve sır** ✓, sonra **D8c Mahalle hayatı**. (D8b büyüdüğü için ikiye ayrıldı **[Öneri]**: önce telefonun ve ağızların işi, sonra kapının, kaldırımın ve evin işi.)
 
 ### D8a Bağımlılık (ADDICTED'ın tamamı)
 
@@ -847,6 +849,24 @@ kimse bu sahnelerde yoktur. Yardım satırları (112, 191, 115) yardım sayfası
 yalnız başına bırakandan belirgin biçimde sık başarır; metin taraması doz, yöntem ve temin izi bulamaz; `ties.test.ts` iş, aşk, sağlık ve para bağını sınar.
 
 ### D8b Çevre ve ün
+
+**İlk yarısı yapıldı, canlıda (25 Aralık 2026, PR #549): akış ve ün, sır ve iyilik borcu, kulak misafirliği, tanışma uygulaması, gazete, yankı, taksi uygulaması ve dakikayla motosiklet.** Kodun notları HANDOFF.md "D8b" bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Akışın adı "Balkon"dur** ve bir çamaşır ipidir: gönderi asılır, beğeni "mandal"dır, takip edene "bakan" denir. Yalnız **olmuş bir şey** asılabilir (yirmi beş çeşit; yeni ceket ceket alındıysa, balık tutulduysa, düğün olduysa). Üç tonu vardır, günde en çok iki asılır, aynı şey ikinci sefer az
+  eder.
+- **Bakan sayısı** apartmandan başlar; beş eşiği vardır (40, 250, 1.500, 8.000, 30.000). Dokuz gün susanı mahalle unutmaya başlar (günde yüzde bir buçuk).
+- **Ün kapı açar ve kapatır:** 250 bakandan sonra üç dört haftada bir reklam teklifi (parasını alıp söyleyerek ya da söylemeden asmak; söylemeden asanı biri fark eder), tezgâhta küçük indirim, iş görüşmesinde bir tanıyan; öte yandan karakolda da tanınırsın, eski sevgili görür, patron görür. Altı günde en çok bir şey
+  çıkar. Beş ayrı biçimde de rezil olunur ve hepsinin bir çıkışı vardır.
+- **Canlı yayın** on beş bakandan sonra, dört günde bir; altı ayrı an. Tutarsa sevinilir, tutmazsa üstüne müzik konur.
+- **Sır otuz tanedir**; her birinin sahibi, bilmesi canını sıkacak biri ve bir sonucu vardır. Kulak misafiri olunca cümlenin yarısı duyulur, öbür yarısı başka bir gün; fazla duran görülür. Birinin arkasından yürümek dokuz dakika sürer ve **sevilen kişinin arkasından yürünmez**. Bir sır saklanır, sahibine
+  söylenir, birine taşınır ya da para istenir; sahibi yarı yarıya öğrenir. Beş kişi sır toplar.
+- **İyilik borcu yazılmaz ama istenir:** aynı kişiden kırk beş günde bir; istenen altı şeyden biri. Yapılmış iyilik on vakanın altısında geri istenir.
+- **Tanışma uygulaması "Kibrit"**: herkes yetişkindir. Günde birkaç kart; dörtte biri takma adla çıkan bir komşudur. İki cümle yazılır, sonra bir akşam buluşulur; bazısı gelmez, bazısı fotoğrafına benzemez. Birine bağlıyken girmenin bir bedeli vardır.
+- **Gazete "Mahalle Postası"dır**: İsmet Bey'in iki yaprağı cumartesi çıkar, ₺1'dir (abone olunur). Olanı yazar, üçte birinde yanlış yazar; düzeltme istenir, haftaya küçük puntoyla çıkar. İlan ₺14; yirmi beş günde bir köşe yazılır.
+- **Kararın yankısı:** kapıda, işte, masada verilmiş bir cevap iki ile beş ay sonra bir kez geri gelir ve **kaynağını söyler** ("Nisanda yaptığın bir şey bugün geri geldi").
+- **Taksi uygulaması "Dama"dır.** En kısa yol ₺8,75; 7 Eylül 2017'den sonra ₺10, 28 Ağustos 2019'dan sonra ₺13 (İstanbul tarifesi: TRT Haber 7.9.2017, Medyascope 27.8.2019, Posta 28.12.2016), sonrası bütün fiyatlarla birlikte. Araba Selvi Yokuşu'nun tepesinden kendi iner, altı dakika bekler. Bekleme dört
+  dakikadır; iş çıkışı, yağmur, bayram ve gece uzatır. Yıldızı düşen bekler; çağırıp binmeyene üç seferden sonra ertesi güne kadar kimse gelmez. Sekiz şoför vardır; yolculukların üçte birinde bir şey çıkar. Nakdi olmayan ve aranan her seferinde sorulur.
+- **Dakikayla motosiklet "Kareli"dir:** dört noktada durur; açılışı ₺2, dakikası ₺0,60. Unutulan kırk beş dakika sonra toplanır, ₺15 de cezası vardır; polis ehliyet sorar.
+- Bu yarıdan kalan her şey aşağıda **D8c**'dedir.
 
 - **Sosyal akış** (telefonda; adı kurgu): gönderi olmuş bir olaydan doğar (yeni ceket, düğün, balık). Takipçi komşudan başlar, dışarıdan gelir.
   Ün kapı açar (iş teklifi, indirim) ve kapatır (polis tanır, eski sevgili görür). Canlı yayın bir an'dır; rezil de olunur.
