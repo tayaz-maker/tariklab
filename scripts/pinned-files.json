@@ -185,5 +185,7 @@
  "public/games/tc-sim/js/yearly-goals.js": "dbbcfd193710f5f8a43651b7535639657c916ba8e8da1be4c6e86227f27597b4",
  "public/games/tc-sim/region-map.css": "6a86b8ed1ebe076e01ed44363609e010f28ebc4023fc26661cce16a51210b3ff",
  "public/games/tc-sim/styles.css": "ab49535382aba880b4f973bbae108aa216dfd95d3ad94afe94d52887933f5f37",
- "public/games/tc-sim/ui-shell.css": "d28ff614a67c2231a4a5368ef8c08054b2b0602555d8a2b6207218990e609d9f"
+ "public/games/tc-sim/ui-shell.css": "d28ff614a67c2231a4a5368ef8c08054b2b0602555d8a2b6207218990e609d9f",
+ "public/games/son-100-gun/eski/pov-data.js": "7242a972deceb0fcf90750ee5a645900ed7b050cacb5ef3702174ae1a5ab1c75",
+ "public/games/son-100-gun/eski/pov.js": "47bdc7b14fa09e182688b021efef957724e5578cc14057251fa53b9c3c5eb173"
 }

@@ -258,6 +258,7 @@ export const CATALOG_EN: Record<string, { title: string; subtitle: string }> = {
     subtitle: "After Ankara the throne stands empty. Four princes, eleven years; one remains.",
   },
   addicted: { title: "ADDICTED", subtitle: "18+ · Thirty days, one addiction. Resist, or keep the mask on? Nobody will know, until they do. Game in Turkish." },
+  "son-100-gun": { title: "Son 100 Gün", subtitle: "18+ · A hundred days, three things to do, nine ends. Mind who knocks, who sulks, and what goes into the book." },
   "tc-sim": { title: "TC SIM", subtitle: "Classic TC SIM: one life that starts at 18 in Istanbul. Weekly choices, years of fallout." },
   "tc-sim-boardworld": { title: "TC SIM: Boardworld", subtitle: "Three cities, 31 real districts. Find work, rent a home, meet people; build a life hour by hour." },
   apartman: {
@@ -281,6 +282,7 @@ export const CATALOG_PL: Record<string, { title: string; subtitle: string }> = {
   racon: { title: "Racon Manager", subtitle: "Ludzie umierają. Imię zostaje." },
   fetret: { title: "FETRET 1402-1413", subtitle: "Po Ankarze tron stoi pusty. Czterech książąt, jedenaście lat; zostaje jeden." },
   addicted: { title: "ADDICTED", subtitle: "18+ · Trzydzieści dni, jedno uzależnienie. Opierać się czy nosić maskę? Nikt się nie dowie, dopóki się nie dowie. Gra po turecku." },
+  "son-100-gun": { title: "Son 100 Gün", subtitle: "18+ · Sto dni, trzy sprawy, dziewięć końców. Uważaj, kto puka, kto się obraża i co trafia do księgi." },
   "tc-sim": { title: "TC SIM", subtitle: "Klasyczny TC SIM: jedno życie od 18. roku życia w Stambule. Tygodniowe wybory, lata konsekwencji." },
   "tc-sim-boardworld": { title: "TC SIM: Boardworld", subtitle: "Trzy miasta, 31 prawdziwych dzielnic. Znajdź pracę, wynajmij dom, poznaj ludzi; buduj życie godzina po godzinie." },
   apartman: { title: "Apartman", subtitle: "Szesnastu sąsiadów, jedna winda, zebranie co tydzień. Pukaj, obiecuj, zbieraj głosy." },

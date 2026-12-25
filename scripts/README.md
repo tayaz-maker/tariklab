@@ -12,7 +12,7 @@ One flat folder on purpose: the name says whose a file is, and the checks on a p
 | `old-branches.mjs` | What the button "Eski dalları sil" under Actions may delete |
 
 Prefixes: `cete`, `hanedanian`, `racon`, `fetret`, `tc-sim`, `boardworld`, `apartman`, `son-koy` and `son-kasaba`, `addicted`,
-`social-engine`, `daramcik` (texts several games share), `ihtilal` (out of the catalogue, still open). `closed-games` and
+`social-engine`, `son100` (Son 100 Gün), `daramcik` (texts several games share), `ihtilal` (out of the catalogue, still open). `closed-games` and
 `pinned-files` watch the closed games and the files that may only change on purpose.
 
 ## Things that make pictures, maps and texts
@@ -24,6 +24,7 @@ Whatever they write is in the repository already; run one only to change its res
 | [`kapak-studyo/`](kapak-studyo/README.md) | The ten books of the home page and their cabinet |
 | `brand/logo.mjs` | The golden T: marks, tab icon, app icons |
 | `ip/render-original-art.mjs` | The pictures of a shared link |
+| [`son100-gravur/`](son100-gravur/README.md) | Son 100 Gün's scenes and portraits |
 | [`apartman-studyo/`](apartman-studyo/README.md) | Apartman's neighbours, rooms, covers |
 | `tc-sim-resim/` | TC SIM's small photographs of things |
 | [`fetret-arazi/`](fetret-arazi/README.md), `fetret-harita-*-uret.*`, `fetret-*-donustur.*` | FETRET's relief, maps and converted pictures |

@@ -46,7 +46,7 @@ const site = () => {
     .case { background-position-x: calc(50% + ${19.55 * cm}px) }
     .top { position: absolute; inset: 0 0 auto; height: 176px; background: linear-gradient(#0b0705 72%, rgba(11, 7, 5, 0)); display: flex; flex-direction: column; align-items: center; justify-content: center }
     .logo { font-size: 78px } p { margin-top: 8px; font-size: 30px }`,
-    `<div class="case">${books.join("")}</div><div class="top">${logo}<p>On oyun, hepsi tarayıcıda.</p></div>`);
+    `<div class="case">${books.join("")}</div><div class="top">${logo}<p>On bir oyun, hepsi tarayıcıda.</p></div>`);
 };
 
 const game = ({ slug, title, subtitle }) => {

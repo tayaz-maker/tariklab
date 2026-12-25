@@ -31,7 +31,7 @@ self.addEventListener("activate", (event) => {
 });
 
 function isRetiredJitem(url) {
-  const archived = ["tc-sim-devlet", "kayip-telefon", "son-100-gun", "veto-h", "gett-oh", "satranc", "amiral-batti", "peg-solitaire", "labirent", "bukucu", "esik"];
+  const archived = ["tc-sim-devlet", "kayip-telefon", "veto-h", "gett-oh", "satranc", "amiral-batti", "peg-solitaire", "labirent", "bukucu", "esik"];
   if (archived.some(slug => url.pathname === `/oyna/${slug}` || url.pathname === `/oyna/${slug}/` || url.pathname === `/games/${slug}` || url.pathname.startsWith(`/games/${slug}/`))) return true;
   return url.pathname === "/oyna/jitem-derin-ag" || url.pathname === "/oyna/jitem-derin-ag/" ||
     url.pathname === "/games/jitem-derin-ag" || url.pathname.startsWith("/games/jitem-derin-ag/");
@@ -58,6 +58,7 @@ function isAsset(url) {
 const MODULE_GAME_PATHS = [
   "/games/tc-sim/",
   "/games/tc-sim-boardworld/",
+  "/games/son-100-gun/",
   "/games/social-engine/",
   "/games/next-wave.js",
   "/games/next-wave/",

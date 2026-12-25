@@ -143,6 +143,25 @@ const SCENES: Record<string, ReactNode> = {
       ))}
     </g>
   ),
+  // The door at the top of the stairs breathes, embers glow at the foot, and leaves of the calendar go down past the lantern.
+  "son-100-gun": (
+    <>
+      <Glow id="l-son" x={504} y={225} r={150} tall={230} colour="#fff0c0" />
+      <Glow id="l-son-kor" x={412} y={770} r={110} colour="#ff8a3a" delay={0.3} name="flicker" />
+      <Glow id="l-son-fener" x={412} y={478} r={46} colour="#ffd98a" delay={0.15} name="lamp" />
+      {[
+        { x: 250, y: 120, turn: 18, delay: 0.1 },
+        { x: 600, y: 380, turn: -22, delay: 0.6 },
+        { x: 170, y: 330, turn: 34, delay: 1.1 },
+      ].map(({ x, y, turn, delay }) => (
+        <g key={x} className="life-page" style={step(delay)}>
+          <g transform={`translate(${x} ${y}) rotate(${turn})`}>
+            <path d={PAGE} fill="#f3e6c4" fillRule="evenodd" />
+          </g>
+        </g>
+      ))}
+    </>
+  ),
   addicted: (
     <>
       <circle className="life-pupil" cx={388} cy={430} r={51} fill="#0d0720" stroke="#c9a4ff" strokeWidth="1.6" />

@@ -74,10 +74,10 @@ test("resources catalog stays aligned with the canonical game catalog", () => {
       /\{\s*slug: "([^"]+)",[\s\S]*?title: "([^"]+)",[\s\S]*?status: "(live|soon|archived)",[\s\S]*?href: (?:"([^"]+)"|null),[\s\S]*?\}/g,
     ),
   ].map((m) => ({ slug: m[1], title: m[2], status: m[3], href: m[4] || null }));
-  assert.equal(games.length, 11);
-  assert.equal(games.filter((g) => g.status === "live").length, 10);
+  assert.equal(games.length, 12);
+  assert.equal(games.filter((g) => g.status === "live").length, 11);
   assert.deepEqual(games.filter((g) => g.status === "soon").map((g) => g.slug), []);
-  assert.match(html, /data-live-count="10" data-soon-count="0"/);
+  assert.match(html, /data-live-count="11" data-soon-count="0"/);
   assert.equal(games.filter(g => g.status === "archived").length, 1);
   for (const game of games) {
     if (game.status === "archived") {
@@ -206,7 +206,7 @@ test("resources show only verified licences and record how the portal pictures a
   assert.match(tr, /data-chain="review"/);
   // The covers' engravings are AI drawings, and every language says so, names the model and its licence.
   for (const text of [tr, i18n]) assert.doesNotMatch(text, /provenance pending/);
-  assert.match(tr, /on gravürü yapay zekâ çizdi[^\n]*FLUX\.2 klein 4B[^\n]*Apache 2\.0[^\n]*gravur\.json/);
+  assert.match(tr, /on bir gravürü yapay zekâ çizdi[^\n]*FLUX\.2 klein 4B[^\n]*Apache 2\.0[^\n]*gravur\.json/);
   assert.match(i18n, /engravings on the covers were drawn by artificial intelligence[^"]*FLUX\.2 klein 4B[^"]*Apache 2\.0[^"]*gravur\.json/);
   assert.match(i18n, /rycin na okładkach narysowała sztuczna inteligencja[^"]*FLUX\.2 klein 4B[^"]*Apache 2\.0[^"]*gravur\.json/);
   const engravings = JSON.parse(read("scripts/kapak-studyo/gravur.json"));
