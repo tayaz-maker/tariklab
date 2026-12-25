@@ -363,11 +363,14 @@ test("an errand is offered by a tradesman, carried across the square and paid on
   const standing = w.player.stats.itibar;
 
   // a second parcel that is never delivered is taken back, at a small cost in goodwill
-  assert.ok(walkTo(w, 4.5, 15.5, 6000));
   const riza = w.npcs.find((n) => n.id === "riza")!;
-  assert.ok(talkStart(w, "riza"));
-  talkChoose(w, "job");
-  talkChoose(w, "bye");
+  for (let i = 0; i < 4 && !w.player.errand; i++) {
+    if (i) stepMany(w, 10 * TPM); // at a minute when everybody is on their feet there is nobody to send it to
+    assert.ok(walkTo(w, 4.5, 15.5, 6000));
+    assert.ok(talkStart(w, "riza"));
+    talkChoose(w, "job");
+    talkChoose(w, "bye");
+  }
   assert.ok(w.player.errand, "a second errand");
   const rel = riza.rel.player ?? 0;
   stepMany(w, 125 * TPM);

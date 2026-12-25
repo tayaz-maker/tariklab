@@ -308,6 +308,100 @@ Gelenin cezası son iki ayda geçirilenin yüzde elli beşi: en hızlı yol, en 
 
 **Köprü altı.** Kırk hayat, on üçer hafta; en iyi mal seçilir, panelvanla taşınır, çarşıya azar azar satılır, kimse yakalanmaz: haftada ortalama ₺263, onda biri ₺149'un altında, onda biri ₺457'nin üstünde. Asgari ücretin haftalığı ₺327'ydi. Yakalananın kasaları da gider.
 
+## Dosya ve kameralar (D7c'nin kalanı)
+
+**Suç yolu, 10'ar hayat, 180 gün** (`tests/lives.ts suc`, tohum 1–10, ikisinde de aynı). Bot boyunluk takmaz, kutuya bakmaz, avukata satır ayıklatmaz; kör giden birinin farkı budur:
+
+| | Kutular asılmadan | Sonra |
+|---|---:|---:|
+| Altı ay sonunda elindeki (ortanca) | ₺14.465 | ₺12.581 |
+| İçeride geçen gün (ortanca) | 82 | 92 |
+| Gözaltı (ortalama) | 4,5 | 5,1 |
+
+**Bir işten sonra üç hafta** (200'er tohum; günde dört saat sokakta, gerisi evde; bakkalın kapısında, dükkâncı görürken):
+
+| | Yakalanan | Dosyadaki delil |
+|---|---:|---:|
+| Gece kepengi, yüzü açık | %100 (ilk gün) | 0,75 |
+| Gece kepengi, boyunlukla | %9 | 0,46 |
+| … sonra montunu da değiştirdi | %2 | 0,46 |
+| Gasp, yüzü açık | %100 (ilk gün) | 0,96 |
+| Gasp, boyunlukla | %98 (ilk gün) | 0,53 |
+| … sonra montunu da değiştirdi | %42 | 0,56 |
+
+Yani boyunluk küçük işi örter, büyüğünü örtmez; büyüğünde mont da değişmeli, asıl çare evde oturmaktır. Karşılığı: örtülü birinin raconu yarısından az artar (adını kimse bilmez), haraç toplayamaz, üniforma görünce açması istenir.
+
+**Avukatın satırları** (`world/tani.ts: TUR`): hâkim yüzü yüzde 50, montu 68, plakayı 46, kamerayı 60, saati 64 ihtimalle dosyadan çıkarır; ağır suçta sekiz puan eksik, tanıdığı çok olana biraz fazla.
+
+**İçeridekinin evi** (200'er hayat, kırk gün içeride, başlangıç sadakati 58):
+
+| | Konuşan | Çıkarken sadakati | Dışarıdaki arkadaşının sadakati |
+|---|---:|---:|---:|
+| Kapısını kimse çalmadı | %94 | 58 | 56 |
+| Cuma zarfı söz verildi | %18 | 78 | 66 |
+| Zarf ve her pazar görüş | %8 | 100 | 72 |
+
+Yeniden ölçmek: `node --experimental-strip-types src/games/social-engine/tests/lives.ts suc 180 1 10`; ötekiler `tani.test.ts` ve `gorus.test.ts` içindeki sınırlarla korunur.
+
+## Ömür (E1)
+
+**Dört yol, 200'er tohum** (`tests/omur.ts`; yirmi beş yaşından sonuna kadar, her gün oyunun kendi kurallarından geçerek; sorular oyuncunun bastığı düğmelerle cevaplanır). Yirmi beşindeki birinin ülkedeki ortalaması 79,9 (kadın 82,3, erkek 77,4):
+
+| Yol | Ortalama | Onda biri şundan önce | Ortanca | Onda biri şundan sonra | Ömürde sorulan | Can pazarı | Habersiz | En çok neden |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Dikkatli: sigara yok, hareketli, yılda bir kontrol | 87,4 | 77 | 88 | 98 | 20 | 0,5 | %4 | yaşlılık 171, kalp 13, kanser 7, felç 7 |
+| Sıradan: üçte biri sigara içer, arada bir hareket | 77,8 | 64 | 80 | 91 | 46 | 1,9 | %3 | yaşlılık 91, felç 25, kalp 23, kanser 21, zatürre 15 |
+| Bağımlı: eroin, sigara, içki; arada temiz aylar | 49,1 | 29 | 49 | 69 | 25 | 5,8 | %3 | aşırı doz 74, kanser 29, kalp 24, felç 23, zatürre 19 |
+| Suçlu: elli sekizine kadar kavga, bölge, husumet | 46,9 | 27 | 41 | 76 | 64 | 7,7 | %1 | bıçak 51, hesaplaşma 38, husumet 35, kurşun 15 |
+
+"Habersiz": önünde hiçbir işaret, tehdit ya da görünen tehlike olmadan biten hayat. "Can pazarı": ömür boyu kaç kere son şansa kalındığı. Aynı tohum aynı ömrü ve aynı nedeni verir.
+
+**Zemin: ülkenin tablosu.** Bin kişiden kaçı bir yıl sonrasını görmez (TÜİK, Hayat Tabloları 2017–2019, bülten 33711; tek yaşlık tablo `world/fate.ts: TABLO`):
+
+| Yaş | Erkek | Kadın | Bunun dış nedenlere düşen payı |
+| ---: | ---: | ---: | ---: |
+| 20 | 0,66 | 0,26 | %51 |
+| 30 | 0,74 | 0,30 | %28 |
+| 40 | 1,21 | 0,67 | %15 |
+| 50 | 3,56 | 1,76 | %8 |
+| 60 | 10,87 | 4,86 | %4 |
+| 70 | 27,80 | 14,77 | %2 |
+| 80 | 74,80 | 53,72 | %2 |
+
+Dış nedenlerin payı: 15–24 yaşta yüzde 50,9 (TÜİK, İstatistiklerle Gençlik 2017), yetmişlerde kırkta bir (TÜİK, Ölüm Nedeni İstatistikleri 2017). Kaza ve şiddet bu yüzden zemine değil, oyuncunun yaptıklarına bağlıdır; hastalığın payı (kalan) aşağıdakilerle çarpılır.
+
+**Üstüne konan.** Her satır ülkenin ortalamasına göredir (1 = herkes gibi); hepsi üst üste binince çarpım 8'de durur.
+
+| Ne | Oyunda | Kaynak |
+|---|---|---|
+| Sigara | hiç içmeyen 0,64, çok içen 1,79 (2,8 kat) | Jha ve ark. 2013, NEJM 368:341: 2,8–3,0 kat, en az on yıl; kırktan önce bırakan neredeyse hepsini geri alır |
+| İçki | 0,96 – 2,02 | Wood ve ark. 2018, Lancet 391:1513: haftada 350 gramın üstü kırk yaşında dört beş yıl kısaltır |
+| Eroin ve ötekiler | en çok 2,5 kat; aşırı doz ayrıca | Larney ve ark. 2020, JAMA Psychiatry: yüz kişi-yılda 1,6 ölüm, on kat |
+| Kilo | beden kitle endeksi 25'in üstünde her 5 için 1,29 kat | Prospective Studies Collaboration 2009, Lancet 373:1083 |
+| Hareket | 1,18 – 0,78 | Arem ve ark. 2015, JAMA Intern Med 175:959: önerilen kadarı 0,69 |
+| Uyku | az uyuyan 1,14 kat | Cappuccio ve ark. 2010, Sleep 33:585: 1,12 |
+| Uzun mutsuzluk | 1,55 kat | Cuijpers ve ark. 2014, Am J Psychiatry: 1,52 (düzeltilmiş) |
+| Ağır iş | 1,16 kat | DSÖ ve ILO 2021: haftada 55 saatten çoğunda felç %35, kalp %17 fazla |
+| Şeker, tansiyon, kalp, nefes | her basamak için bakılmayanda +0,36, bakılanda +0,10 | ERFC 2011, NEJM 364:829: şekerde 1,8 kat |
+| Yılda bir kontrol | 0,92 | oyunun kendi sayısı [Öneri] |
+| Borç ve husumet | en çok 1,28 kat; tehdit ayrıca | oyunun kendi sayısı [Öneri] |
+
+**Son şans.** Çoğu nedenin yaşama ihtimali yüzde 55 ile 90 arasında başlar; doğru yol çoğu zaman 10–14 puan ekler, "geçer" demek 12–44 puan götürür. Yanında biri varsa +4, yoksa −5; kendiliğinden 112'yi arayan saat kalabalıkta +6, yalnızken +14; bedenin iyiyse artar, elli beşten sonra her yıl
+0,6 puan eksilir. En iyisi yüzde 96, en kötüsü yüzde 5.
+
+**Bulaşıcı hastalıklar.**
+
+| | Belirti kaçıncı gün | Hiç belirti vermez (kadın, erkek) | Kondom ne kadar düşürür | Kaynak |
+|---|---|---|---|---|
+| Belsoğukluğu | 1–14 | %60, %25 | %71 | CDC, Gonorrhea Detailed Fact Sheet; USAID 2015 |
+| Klamidya | 7–21 | %75, %50 | %75 | Utah Sağlık Dairesi (CDC'nin bilgisi); USAID 2015 |
+| Frengi | 10–90, çoğu 21 | %50, %30 | %66 | CDC, Syphilis Detailed Fact Sheet; Holmes ve ark. 2004 (DSÖ Bülteni) |
+| Uçuk | 2–12 | %80, %80 | %50 | CDC herpes bilgi notları; Wald ve ark. 2005 |
+
+Bir gecede karşıdakinde olma ihtimali oyunun kendi sayısıdır [Öneri]: pavyon %9, Sokhane'den biri %6, Amhane %5, otel %2.
+
+Yeniden ölçmek: `node --experimental-strip-types src/games/social-engine/tests/omur.ts 200` (bu makinede iki dakika).
+
 ## Askerlik
 
 Yüz genç erkek (22 yaşında, lokantada on üç aydır kadrolu, bir sevgilisi var) sevk gününden terhise kadar dakika dakika yaşandı (`SE_N=100`, `tests/school.test.ts`):

@@ -16,11 +16,11 @@ concurrency:
 jobs:
   # Twenty consecutive runs, on ten runners at once instead of one after another. (Five took four each until the suite had
   # grown so that a slow machine ran out of its quarter of an hour.) The limit is there to stop a run that hangs, not to
-  # fail one on a slow machine: the same two runs take eight minutes on one of GitHub's machines and sixteen on another.
+  # fail one on a slow machine: the same two runs of 613 tests took twelve minutes on one of GitHub's machines and twenty-four on another.
   repeat:
     name: repeat (${{ matrix.shard }} of 10)
     runs-on: ubuntu-24.04
-    timeout-minutes: 28
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -36,7 +36,7 @@ jobs:
           echo "shard ${{ matrix.shard }}: 2/2 runs passed"
   static:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/ci-node
@@ -58,9 +58,11 @@ jobs:
         run: |
           echo "repeat: ${{ needs.repeat.result }}, static: ${{ needs.static.result }}"
           test "${{ needs.repeat.result }}" = "success" && test "${{ needs.static.result }}" = "success"
+  # Every package adds a page to look at in eight sizes. The last run said "all well" twenty milliseconds before half an hour was over and was
+  # cut off; as above, the limit is there to stop a run that hangs.
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/ci-node

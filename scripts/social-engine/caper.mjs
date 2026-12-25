@@ -56,6 +56,7 @@ export async function caperChecks(browser, base, out) {
         Object.assign(p, { held: null, sleepUntil: 0, seat: null, on: null, hunger: 10, energy: 90, money: 4000, x: at[0], y: at[1] });
         Object.assign(p.rent, { owed: 0, due: m + 90000 });
         p.phone.plan = p.career.next = p.family.next = 1e12;
+        if (p.care) p.care.next = 1e12; // at seven in the evening a body may have something of its own to say
         p.service.st = "yapti";
         p.law.racon = 40;
         p.inv.levye = p.inv.bicak = 1;
@@ -178,6 +179,7 @@ export async function caperChecks(browser, base, out) {
   await se(() => {
     const w = window.__se.world();
     w.player.law.charges = [{ k: "gasp", m: 0, proof: 0.85, who: "nuri" }];
+    w.player.law.heat = 0; // (nobody is looking for him while he talks, however long that takes)
     Object.assign(w.npcs.find((n) => n.id === "nuri"), { hidden: null, x: 25.6, y: 20.5, path: [], pi: 0, act: { type: "idle", until: window.__se.minute() + 600 } });
     window.__se.talk("nuri");
   });
@@ -195,6 +197,7 @@ export async function caperChecks(browser, base, out) {
     const w = window.__se.world(),
       m = window.__se.minute();
     w.player.law.hat = { since: m, paid: 0, said: 0, miss: 0 };
+    w.player.law.heat = 0;
     // (he stays where he stands, however long a slow browser takes to look at him)
     Object.assign(w.npcs.find((n) => n.id === "kenan"), { hidden: null, x: 25.6, y: 20.5, path: [], pi: 0, act: { type: "idle", until: m + 600 } });
     window.__se.talk("kenan");

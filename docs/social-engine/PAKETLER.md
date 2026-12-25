@@ -553,6 +553,21 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
   dokuz, panelvanla yirmi kasa. Altı kasadan çok yükleyene devriye denk gelebilir. Gelmezsen yarısı geri gider. Toptan ucuza, çarşıya azar azar daha iyi fiyata satılır; çarşının fiyatı her hafta değişir.
 - **"Seneye geç"** Sabri'ye borcu, Münir'de emaneti ya da köprü altında deposu olana açılmaz; nedenini söyler.
 
+**D7c'nin kalanı, neyle tanındığın ve içeridekinin evi: yapıldı, canlıda (25 Aralık 2026, PR #546).** Sahibinin 24 Aralık akşamı eklediği iki satır (aşağıda, "Sahibinin eklediği satırlar"); kodun notları HANDOFF.md
+"D7c'nin kalanı" bölümünde, sayılar BALANCE.md "Dosya ve kameralar" bölümünde. Yaparken verilen kararlar, hepsi **[Öneri]**:
+- **Dosyadaki her suçun altında ne bildikleri yazar:** yüz, mont, plaka, bileğindeki saat, kamera. Yıldızların altında tek cümleyle durur: "Yüzünü biliyorlar", "Montunu arıyorlar", "Plakanı arıyorlar", "Kimi aradıklarını bilmiyorlar". Yüzünü bilmeyenin seni bulma ihtimali dörtte
+  bire iner; montunu değiştirmek, plakalı araçtan inmek gerçekten işe yarar.
+- **On gri kutu:** bakkal, lokanta, pasaj, eczane, nalbur, fırın, bankanın iki yanı, meydandaki direk, karakol. Hangisinin hangi köşeyi gördüğü bellidir, sokakta görünür. Dükkânın görüntüsü bir iki gün cihazda durur (belediyeninki bir gün), sonra dosyaya girer: delil güçlenir, yüzün
+  yazılır. O süre içinde sahibiyle konuşulur: rica (zar) ya da para (₺90 ve suçun ağırlığına göre; bankada iki buçuk katı ve her zaman tutmaz). Seni seven esnafın cihazı kendiliğinden bozulur. Meydandaki direğin görüntüsü yalnız Komiser Kenan'la hattı olana, ₺380.
+- **Kutuyu kör etmek:** dibinde, zarla; beş ile dokuz gün kapalı kalır, dükkâncının cebinden ₺140 çıkar, sokak bunu konuşur. Tutmazsa kutu seni görmüştür: "Mala zarar verme". Nasıl yapıldığı yazmaz.
+- **Boyunluk** (Değirmen Giyim, ₺18): yüzün dosyaya girmez, kimse adını söyleyemez, dargınlık doğmaz. Karşılığı: haraç yüzle yapılır, örtülüye kimse iyilik yapmaz, üniformalı biri beş adım yakındaysa açtırır. Kışın herkeste vardır; kimse bakmaz.
+- **Avukatla dosya ayıklama:** Selim Bey dosyadan bir satırı çıkarmak için dilekçe verir; teker teker, altı dokuz günde. Yüz ₺300, mont ₺160, plaka ₺260, kamera ₺340, saat ₺380. Hâkimin bıraktığı satır bir daha konuşulmaz. Dilekçenin cevabı ajandada durur.
+- **İçerideki adamının evi haritada bir kapıdır.** İlk gün annesi yazar. Cuma zarfı (haftalığının onda yedisi; elden ya da söz verilirse kasadan), evde biten bir şey, haber götürene bir çay. Pazar 07:30–10:30 İskele Meydanı'ndan **görüş minibüsü** kalkar: dört saat, camda söylenecek tek bir cümle.
+- **Bakılmayan düşünür.** Altı günden sonra tayfa kapıyı kimin çaldığını sayar; içerideki bir gece konuşabilir ve dosyana bir satır girer. Bakılan ağzını açmaz, çıkınca önce senin kapına gelir.
+- **Tersi de olur:** sen içerideyken sana bağlı bir tayfa her cuma evine ₺90 bırakır; kapıda bunu ilk söylenen sözden öğrenirsin.
+
+**Sonuç (D7c'nin kalanı):** 613 sınamanın hepsi geçti; üç tarayıcıda 204 bakışta sorun yok; en geniş harfle en kötü üç hayatta 4.400 bakışta sorun yok; 325 izlenen hayatta kaçan haber yok. Suç yolunun altı aylık ortancası ₺14.465'ten ₺12.581'e indi, içeride geçen gün 82'den 92'ye çıktı; kapısı çalınan adam yüzde 8–18, çalınmayan yüzde 94 ihtimalle konuşuyor.
+
 18+ sınırları HANDOFF 1. bölümdekiyle aynıdır: yöntem öğretilmez, madde dozu ve temin yolu yazılmaz, suç hep bedellidir.
 
 - **Büyük iş** altı adımdır (Racon'dan): keşif, ekip, alet, yaklaşma, temas, kaçış. Her adım haritada bir yerdir ve ertelenebilir. Keşfedilmeyen
@@ -580,7 +595,7 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
 
 **Sahibinin eklediği satırlar [Karar] (24 Aralık 2026, akşam)**
 - *D7c'ye:* **maske, kıyafet ve kameralar** (GTA 6): polis seni neyle tanıdı (yüz, mont, araç, kamera) görünür; kamera bozulur, görüntü sildirilir. **Avukatla dosya ayıklama** ve **içerideki adamın ailesine bakma** (Racon). D7c bu satırlar istenmeden önce bitmişti;
-  E1'den sonraki ilk iş budur.
+  E1'den sonra ayrı bir paket olarak yapıldı ✓ (PR #546).
 - *D7d'ye:* **suç profili** (GTA 6): işi nasıl yaptığın (sessiz, sert, kanlı) polisin ve sokağın sana davranışını değiştirir. **Taşıma sınırı:** üstünde az şey, kalanı bagajda ya da evde; yelek ve ilk yardım çantası.
   **Lakap ve ad** (Racon): sokağın sana taktığı isim; karşı masa, arabulucu, cuma çıkışı sözü.
 
@@ -594,9 +609,13 @@ Yaparken verilen kararlar, hepsi **[Öneri]**:
 **Sıra [Karar] (sahibinin sözü, 24 Aralık 2026):** elde olan D7c bitirilip yayınlandı; sonra **E1 → D7c'nin eklenen satırları → D7d → D8a → D8b → D9 → D10 → W1**. "Bunlar eksiksiz tamamsa diğer semtlere, şehirlere ve ilerlemelere
 devam edebiliriz." D10 kapısı kapanmadan W1 başlamaz.
 
+**Yapıldı, canlıda (25 Aralık 2026, PR #545).** Aşağıda sahibinin sözü olduğu gibi durur; nasıl yapıldığı ve yaparken verilen kararlar her bölümün altındadır. Kodun notları HANDOFF.md "E1" bölümünde, sayılar BALANCE.md "Ömür" bölümünde.
+
+**Sonuç (E1):** 594 sınamanın hepsi geçti; üç tarayıcıda 942 bakışta sorun yok; en geniş harfle en kötü üç hayatta 4330 bakışta sorun yok; 312 izlenen hayatta kaçan haber yok. Dört yolun ömrü (200'er tohum): dikkatli 87,4, sıradan 77,8, bağımlı 49,1, suçlu 46,9; ülkenin ortalaması 79,9.
+
 ### E1-A Ölmek için yaşlanmak gerekmez
 
-**Bugün:** `heir.ts: lastOdds` 74 yaşından önce 0'dır; yalnız aşırı doz (`vice.ts`) ve bıçak (`fight.ts`) öldürür. **[Karar]** Bu değişir:
+**Önce:** `heir.ts: lastOdds` 74 yaşından önce 0'dı; yalnız aşırı doz (`vice.ts`) ve bıçak (`fight.ts`) öldürüyordu. **[Karar]** Değişen:
 
 1. Kimse 74'ü görecek diye bir kural kalmaz. Kendine bakan, dikkatli yaşayan genelde uzun yaşar; bakmayan erken ölebilir; nadiren iyi bakan da ölür.
 2. Yaşa bağlı temel risk **TÜİK Hayat Tabloları**'ndan bakılır ve kaynağıyla yazılır; akıldan sayı yazılmaz. Üstüne oyuncunun hâli eklenir: sağlık, uzun hastalık, sigara, içki, madde, kilo, uyku, uzun mutsuzluk, ağır iş, borç, husumet.
@@ -617,6 +636,21 @@ devam edebiliriz." D10 kapısı kapanmadan W1 başlamaz.
 **Kanıt [Karar]:** 200 tohumda dikkatli, sıradan, bağımlı ve suçlu yolların ömür dağılımı BALANCE.md'de; dikkatli yol TÜİK ortalamasının üstünde, bağımlı ve suçlu yollar belirgin altında. Aynı tohum aynı ölümü verir. Her sebep için bir test.
 Eski kayıtlar açılır; açılır açılmaz kimse ölmez.
 
+**Nasıl yapıldı ([Öneri] olanlar geliştiricinindir):**
+- **Otuz iki sebep, beş aile:** beden (kalp, felç, kanser, şeker, tansiyon, zatürre, geç kalınan ameliyat, yaşlılık), el (bıçak, kurşun, husumet, hesaplaşma, tefeci, cezaevi, tutulmayan söz, polis), madde (aşırı doz, karışım, ara verip dönmek, yoksunluk
+  nöbeti), yol (alkollü, uykusuz, kasksız, kemersiz, kovalamaca, yaya), ev ve iş (soba, yangın, iş kazası, düşme, sıcak, deniz). Yirmi beşi önce bir işaret verir; işareti olmayan altısı oyuncunun gözü önünde olur (elinde bıçak olan biri, iğnenin ucu, arkadaki siren); yaşlılığın haberi bir mevsim önceden gelir.
+- **Üç basamak.** *İşaret:* gündelik bir cümle ("Göğsüne biri oturmuş gibi. Bir dakika sonra kalktı, özür dilemeden.") ve üç dört cevap. Dinleyende iş çoğu zaman orada biter; geçiştirene işin kendisi günler sonra bir daha sorar. *Can pazarı:* her yolun yanında yaşama
+  ihtimali yazar. *Sonuç:* hastane günleri, eksilen can, kapanmayan bir yer; ya da son sayfa. Aynı tehlike, dinlendikten sonra aylarca bir daha gelmez.
+- **İhtimali değiştiren:** ne seçtiğin, yanında biri olup olmadığı, bedeninin hâli, elli beşten sonra yaş, yolda kask ve kemer, kendiliğinden 112'yi arayan bir saat. Kimse yüzde yüz değildir, kimse sıfır da değildir.
+- **Uyarının dört yolu vardır:** beden, saat (E1-B), insanlar (eşin "gitme" der, Dr. Sibel, tehdit mesajı), kâğıt (kontrolde çıkan). Yıllık kontrole giden, hastalıkları işaretinden önce öğrenir.
+- **"Zaman geçir":** işaret gününde durur, sorar; düzenine "küçük şeylere ben bakarım" demiş bir karakter bile buna kendi başına cevap veremez. "Seneye geç"in anlatılan aylarında da durur.
+- **Ölüm geri alınmaz [Öneri]:** hayat bittiği anda yazılır; aynı hayatın önceki saatini taşıyan kayıtlar silinmez ama açılmaz ("bu hayat 3 Mart günü bitti"). Dosyadan açılan hayat bundan ayrıdır.
+- **Ayar:** Mola › Ömür: "Gerçekçi" (varsayılan) ya da "Yalnız yaşlılıktan". İkincisinde kaza ve hastalık hastanede biter; son yalnız yaşla gelir.
+- **Son sayfa:** hayatın özeti, neyin götürdüğü, kaç kere haber verildiği ve ne yapıldığı, geride kalanlar, paylaşım kartı; sonra "Çocuğunla devam et" ya da "Yeni hayat". Çocuk küçükse büyüyene kadarki yıllar anlatılır.
+- **Komşular da:** aynı tablo, kendi yaşları ve kendi hayatlarıyla (içen, balığa çıkan, borçlu olan). Sokak bir hafta konuşur, cenaze kalkar, sevenleri aylarca başka konuşur, dükkânı ve evi bir süre boş kalır, yerine yenisi gelir. Eşin ölümünde bir kereye
+  mahsus onun kesesi kalır [Öneri]. Memleketteki anne baba da erken ölebilir.
+- **Sınır [Öneri]:** çocuk, büyümüş olsa bile, hiçbir zaman tehlikede değildir. Bıçak, silah ve madde anlarında nasıl yapıldığı değil, sonra ne yapılacağı yazar: 112, komşu, kıpırdamamak.
+
 ### E1-B Akıllı saat
 
 **[Karar]** Telefon kalır; kolda bir de akıllı saat olur. Gerçek marka adı, logosu ya da arayüzü kopyalanmaz. Kural şuralardan okunur, kod taşınmaz: ADDICTED v16 (`saglikVeri`), Boardworld `watch.mjs`, TC SIM'deki saat.
@@ -628,6 +662,17 @@ Eski kayıtlar açılır; açılır açılmaz kimse ölmez.
 - Oyuna sade bir saatle başlanır; daha iyisi alınır, kayışı değişir, Elden'de satılır. Suçta iz bırakır: konumu ve nabzı dosyaya girebilir, çıkarmak akıllıcadır.
 
 **Kanıt [Karar]:** değerler zar atmadan oyunun durumundan hesaplanır. Sekiz telefon boyunda, küçük ekranda hiçbir düğmeyi kapatmaz.
+
+**Nasıl yapıldı:**
+- **Yeri [Öneri]:** alt sıranın solunda, sol alt köşede canlı nabız ve saat; orada hiçbir şeyin üstünü örtmez. Dokununca açılır; klavyede **B**.
+- **Üç saat [Öneri]:** Çark Bant (₺120, altı gün şarj; herkes bununla başlar), Çark Koşu (₺690, üç gün; ritim, stres, su, idman, pusula ve uyarı), Çark Usta (₺1.850, iki gün; oksijen, ateş ve düşünce 112). Altı renk kayış, ₺40. Marka uydurmadır. Hepsi Sahaf
+  Pasajı'nın merdiven altında Saatçi Nubar'da; pazar kapalı. Kullanılmışı Elden'de alınır, satılır.
+- **On dört sayfa:** nabız, stres, uyku, adım, oksijen, ateş, su ve açlık, idman, nefes, ilaç ve kontrol, ajanda, mesaj, pusula ve **Ömür**: "böyle giderse" kaç yaş, eksilten ve artıran üç şey. Nabzın yanında neyin oynattığı yazar ("korku, içki"); saatin yüzünde o an neyin iyi geleceği
+  ("bir bardak su"). Bu ikisi TC SIM: Boardworld'ün saatinden alınan fikirdir.
+- **Uyarı:** her tehlike için bir kere, mesaj olarak: "Ritim düzensiz görünüyor. Teşhis koyamam." Cevabı "Yarın ilk iş doktora" ya da "Geçer". Kaydı olan saatle doktora gidenin teşhisi kaçmaz.
+- **112:** cevap alamayan saat on saniye bekler, arar. Yanında kimse olmayana daha çok yarar.
+- **İz:** suç işlenirken bilekteki saat dosyaya "saatin de oradaymış, nabız 141" diye girer. Çıkarıp cebe koymak yeter. Soyulurken bileğinden alınabilir, kötü bir gecede çalınabilir, eve giren hırsız şarjdakini götürebilir; içeri girerken emanete alınır.
+- **Su** yeni bir küçük ihtiyaçtır: çay, su, yemek ve çeşme doldurur; susuzluk nabzı oynatır, öldürmez.
 
 ### E1-C Daramcık'ın yer adları
 
@@ -654,6 +699,31 @@ Yerler öneridir; daha iyi yakışan varsa değişir ama hiçbir ad eksik kalmaz
 - **Cinsel yolla bulaşan hastalık** bugünkü tek `ill` işaretinden çıkar: belsoğukluğu, klamidya, frengi, uçuk; kuluçka, belirtisiz gidebilme, tahlil, tedavi, eşe bulaşma, kondomun riski çok düşürmesi, uçuğun geri gelmesi. Kuralın hazır hâli
   `src/games/daramcik-pack/daramcik-pack.mjs` içindeki STI tablosudur (TC SIM ile Boardworld'ün ortak paketi).
 - **[Öneri]** Çocukların oynadığı Değirmen Parkı'nın adı değişmez; Amısulu, kanal boyunda ayrı ve küçük bir parktır.
+
+**Nasıl yapıldı:** on ikisinin de haritada yeri, tabelası, büyük haritada adı ve listede satırı var; yirmiye yakın komşu bu adları kendi işinden söz ederken söyler.
+
+| Ad | Adresi | Ne yapılır |
+|---|---|---|
+| Amhane | Amvere Çıkmazı No: 2, 21:00–04:00 | Geceyi geçirmek; salonda Nermin Hanım'la bir kahve. Kondomsuz olmaz; hastalığını bilen önce doktora gönderilir (ortak paketteki kural) |
+| Sokhane | Sokkum Sokak No: 1, bodrum; perşembe, cuma, cumartesi | Kapıda Tırtıl Metin; pist, bar, biriyle tanışmak. D9'da büyür |
+| Sokkum Sokak, Amvere Çıkmazı | Kanalın iki yanındaki üst sokaklar | Sokak adı, levhası |
+| Amcıklı Yokuşu | Selvili'nin doğusu, basamaklı | Sokak adı, levhası |
+| Amağacı Çay Bahçesi | Halı sahanın deniz tarafı, çınarın altı | Çay, gözleme, gölge, oradakiyle bir masa |
+| Amgülü Çiçekçilik | İskele Meydanı | Birine çiçek göndermek, küsle barışmak, eve bir demet |
+| Amıvar Tekel | Yokuşun dibi | Tekel, soğuk su, yazın dondurma |
+| Amısulu Parkı | Kanal boyu | Havuz, bank; mahallelinin uğradığı yer |
+| Ampınar Çeşmesi | İskele Meydanı | Bedava su; haftada bir lira ve bir dilek |
+| Sikkale | Selvili Rıhtımı'nın ucu, denizin içi | Doksan altı basamak; yukarıdan kim nerede görünür |
+| Kangele İskelesi | Selvili Rıhtımı | Suya bakmak; motor, Daramcık İskelesi'ne |
+
+**Bulaşıcı hastalıklar.** Dördü ayrı ayrı: kuluçkası, sessiz geçme payı, belirtisi, tahlili (Köşe Han'ın girişinde, ₺35, iki günde, telefonda isim söylenmez), tedavisi, eşe geçmesi ve "Söyle / Söyleme". Frenginin yarası kapanır ama geçmez; uçuk geri gelir,
+her yıl daha seyrek. Bel soğukluğu ile klamidya yarım yıl bırakılırsa çocuk ihtimalini kalıcı düşürür. Yıllık kontrol sessiz olanı bulur. Düzen, main'e giren ortak paketteki (`daramcik-pack.mjs: STI`) düzenle aynıdır; günler ve oranlar sağlık kurumlarının yayınlarındandır (BALANCE.md).
+Bir yerde kapma ihtimali oyunun kendi sayısıdır [Öneri].
+
+---
+
+**E1'e başlarken yedi oyun bir kez daha tarandı.** Depodaki dörtten yeni gelen: TC SIM, Boardworld ve ADDICTED'ın saatleri ve telefonları (nabzın nedeni ve "şimdi iyi gelir" buraya alındı), beş oyunun ortak Amhane'si (kapıdaki kural alındı), Racon'un telefonu. Güncel listelerden:
+GTA 6'da golf, drone yarışı ve gösteri atlayışı → W4; The Sims'te bozuk yemekten zehirlenmek → D9. İkisi de 12. bölümdeki satırlara eklendi.
 
 ---
 
