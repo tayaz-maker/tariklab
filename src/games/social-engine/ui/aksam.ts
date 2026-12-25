@@ -9,6 +9,7 @@ import { yazlik } from "../sim/gezi.ts";
 import { rakip } from "../sim/ring.ts";
 import { FILMLER, GRUPLAR, KOMIKLER, OYUNLAR } from "../world/gezi.ts";
 import { METIN, RAKIPLER } from "../world/ring.ts";
+import { cimende, sandalda } from "./dis.ts";
 import { film } from "./nizam.ts";
 import { chamber, lampOf } from "./quarter.ts";
 import { PH as H, PW as W, stamp } from "./scene.ts";
@@ -430,6 +431,8 @@ export function aksPic(w: World): string {
   if (k !== "gez" || !q) return "";
   if (a === "cikis") return cikista(w, who, yazlik(q.m));
   if (a === "sofra") return sofra(w, who);
+  if (a === "piknik") return cimende(w, who, Number(b));
+  if (a === "sandal") return sandalda(w, who, Number(b));
   const once = b === "0";
   if (a === "sinema") return sinema(w, once, yazlik(q.m), FILMLER.find((f) => f[0] === q.id)?.[2] ?? "komedi", who);
   if (a === "tiyatro") return sahne(w, once, OYUNLAR.find((f) => f[0] === q.id)?.[2] ?? "komedi", who);

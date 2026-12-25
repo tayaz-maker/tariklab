@@ -234,6 +234,19 @@ const DRAW: Record<string, (g: Pix) => void> = {
   demir: (g) => {
     g.r(4, 7, 8, 2, C.grey).r(4, 7, 8, 1, C.cream).r(3, 4, 2, 8, C.pink).r(11, 4, 2, 8, C.pink).r(1, 5, 2, 6, C.cyan).r(13, 5, 2, 6, C.cyan).r(3, 4, 2, 1, lt(C.pink)).r(11, 4, 2, 1, lt(C.pink));
   },
+  // a ball; a stick with a ball at the end of it; two oars; a wheel with four buckets
+  top: (g) => {
+    g.e(8, 8, 6, 6, C.gold).e(7, 7, 5, 5, hex("#ff8a3a")).r(2, 8, 12, 1, C.ink).r(8, 2, 1, 12, C.ink).l(4, 3, 4, 13, C.ink).l(12, 3, 12, 13, C.ink).p(5, 5, C.cream);
+  },
+  istaka: (g) => {
+    g.l(2, 13, 10, 5, C.brown).l(3, 13, 11, 5, C.gold).p(11, 4, C.cyan).e(12, 11, 2.6, 2.6, C.cream).p(11, 10, hex("#ffffff")).e(5, 5, 2, 2, C.pink);
+  },
+  kurek: (g) => {
+    g.l(3, 13, 11, 3, C.brown).l(4, 13, 12, 3, C.gold).l(13, 13, 5, 3, C.brown).l(12, 13, 4, 3, C.gold).r(10, 1, 4, 4, C.cream).r(2, 1, 4, 4, C.cream).r(1, 13, 14, 1, C.cyan);
+  },
+  cark: (g) => {
+    g.e(8, 7, 6, 6, C.pink).e(8, 7, 4.6, 4.6, C.ink).r(8, 2, 1, 11, C.cream).r(3, 7, 11, 1, C.cream).l(8, 7, 4, 15, C.grey).l(8, 7, 12, 15, C.grey).r(7, 0, 3, 3, C.gold).r(13, 6, 3, 3, C.cyan).r(7, 12, 3, 3, C.green).r(0, 6, 3, 3, C.violet);
+  },
   // a tall case behind glass, with tonight in it
   afis: (g) => {
     g.r(3, 1, 10, 13, C.ink).r(4, 2, 8, 11, C.violet).e(8, 6, 2.6, 2.6, C.gold).r(5, 10, 6, 1, C.cream).r(5, 11, 4, 1, C.cream).r(5, 14, 1, 2, C.grey).r(10, 14, 1, 2, C.grey);

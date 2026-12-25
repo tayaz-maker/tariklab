@@ -19,7 +19,8 @@ import { readAtHome } from "./school.ts";
 import { handIn, hasTool, sitDown } from "./orders.ts";
 import { craftOf } from "../world/orders.ts";
 import { schoolOf } from "../world/schools.ts";
-import { serviceAct } from "./services.ts";
+import { serviceAct, serviceView } from "./services.ts";
+import { vardir as disBos } from "./dis.ts";
 import { answer, canDo, gigStop, hasNumber, open, renewPlan, rentByPhone, takeGig, wayOf } from "./phone.ts";
 import { COAL_DAY, COAL_ORDERS, FLU_CURE, hasFlu, heatingSeason, usesStove } from "./winter.ts";
 import { DRILL, GROCERY_MAX, GROCERY_MEALS, PITCH, pitchOpen } from "./selvili.ts";
@@ -418,6 +419,8 @@ function train(w: World, r: Routine, m: number): Chore | null {
 const OWN: Record<string, string> = { saz: "elle:muzik", boya: "tuval", saksi: "sula", tezgahcik: "elle:tamir" };
 const HAND: Record<string, "muzik" | "resim" | "bahce" | "tamir"> = { saz: "muzik", boya: "resim", saksi: "bahce", tezgahcik: "tamir" };
 const own = (k: string): boolean => k in OWN;
+/** A wish for a game, the counter it is played at, and what is pressed there, the first of them that can be (sim/dis.ts). */
+const OYUNA: Record<string, [string, ...string[]]> = { masa: ["jeton", "bilardozar", "masa"], pota: ["pota", "tekezar", "sut"], kar: ["kar", "adam", "topu", "kizak"], luna: ["luna", "donme"] };
 /** Why it is not for tonight: once a day is enough for whoever does it alone. */
 function elWhy(w: World, k: string): string {
   const h = w.player.hobi,
@@ -483,6 +486,7 @@ function leisure(w: World, r: Routine, m: number): Chore {
         if (i) w.toast = { text: door(w, "", "serviceAct", "program", `bilet:${i}`, 0), tick: w.tick };
         giveUp(r, "gece", m + DAY);
       }
+      else if (q.id in OYUNA && !late && idle > 70 && disBos(OYUNA[q.id][0], m) && again(r, "oyuna", m)) c = chore("oyuna", m, 100, { who: q.id });
       if (c) return c;
     }
     return null;
@@ -796,6 +800,22 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
       if ((c.n || hasTrait(p, "okumus")) && (p.gezi?.kitap.length ?? 0) < 1) door(w, "", "serviceAct", "kutup", `al:${raftaki(w)[0][0]}`, 0);
     }
     giveUp(r, "kutup", m + 240);
+    return true;
+  },
+  /** For the fun of it: a table under the draper's, the hoop, the snow, the wheel. Whatever of it is to be had, one goes and has. */
+  oyuna: (w, c, r, m) => {
+    const p = w.player,
+      [svc, ...ways] = OYUNA[c.who!],
+      s = service(p, svc)!;
+    if (p.held) return true;
+    const at = go(w, c, s.x, s.y);
+    if (at === 0) return false;
+    if (at === 1) {
+      const open = serviceView(w, svc).groups.flatMap((g) => g.actions).filter((a) => !a.off).map((a) => a.id),
+        a = ways.find((q) => open.includes(q));
+      if (a) w.toast = { text: door(w, "", "serviceAct", svc, a, 0), tick: w.tick };
+    }
+    giveUp(r, "oyuna", m + 300);
     return true;
   },
   /** Home, and fifty minutes with whatever was brought from there. */

@@ -171,7 +171,7 @@ const BLOCK: Record<string, number> = {
   stall: 1, goal: 1, fence: 1, oven: 1,
   tree: 1, statue: 1, cart: 1, crate: 1, books: 1, table: 1, ttable: 1, counter: 1, shelf: 1, fridge: 1,
   bed: 1, sofa: 1, wardrobe: 1, stove: 1, booth: 1, barrier: 1, cathouse: 1, trays: 1, samovar: 1, planter: 1,
-  bikes: 1, kitchen: 1, atm: 1, pump: 1, rack: 1, chair: 2, stool: 2, bench: 2, cicekci: 1, bufe: 1, cesme: 1, havuz: 1,
+  bikes: 1, kitchen: 1, atm: 1, pump: 1, rack: 1, chair: 2, stool: 2, bench: 2, cicekci: 1, bufe: 1, cesme: 1, havuz: 1, hoop: 1,
 };
 function prop(k: string, x: number, y: number, a = 0): void {
   PROPS.push({ k, x, y, a });
@@ -462,6 +462,7 @@ bench("bs7", 110, 24, "y");
 prop("planter", 95, 13, 0);
 prop("planter", 105, 22, 1);
 prop("cathouse", 103, 23);
+prop("hoop", 102, 13);
 prop("bikes", 115, 13);
 [[87, 26], [95, 26], [103, 26], [112, 26]].forEach(([x, y], i) => spot(`fish${i + 12}`, "fish", x + 0.5, y + 0.62, 0, 1));
 spot("meet7", "meet", 104.5, 18.5, -1, 0);
@@ -518,6 +519,12 @@ export const SERVICES: { id: string; label: string; x: number; y: number }[] = [
   { id: "salon", label: "Spor salonuna in", x: 71.4, y: 9.6 },
   { id: "program", label: "Köşk'ün afişine bak", x: 41, y: 24.7 },
   { id: "kutup", label: "Kütüphaneye çık", x: 99.5, y: 9.6 },
+  // under the house with the draper's, at the edge of the market place, at the end of the second pier; and two that are there for a while only
+  { id: "jeton", label: "Jeton'a in", x: 77.3, y: 9.6 },
+  { id: "pota", label: "Potanın altına geç", x: 102.5, y: 15.3 },
+  { id: "sandal", label: "Sandalcı Dursun", x: 98.7, y: 29.7 },
+  { id: "luna", label: "Lunaparka gir", x: 94.5, y: 21.2 },
+  { id: "kar", label: "Karda oyna", x: 27.6, y: 17.6 },
   { id: "cicekci", label: "Amgülü'nden çiçek al", x: 41, y: 15.5 },
   { id: "cesme", label: "Ampınar'dan iç", x: 11, y: 24.4 },
   { id: "agac", label: "Amağacı'nda otur", x: 110.5, y: 23.5 },

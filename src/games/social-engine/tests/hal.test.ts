@@ -356,7 +356,10 @@ const COMES: Record<string, (w: World, ad: string) => void> = {
   hediye: (w) => void (w.player.done.hediye = 1), dans: (w) => duy(w, "dans"), hobi: (w) => void (w.player.hobi!.f.saat = 1), tabak: (w, ad) => void (w.player.mutfak!.f[`t:${ad}`] = 1), derman: (w) => void (w.player.done.wish = 1), bulus: (w, ad) => void (w.player.met[ad].n += 3),
   ozur: (w, ad) => void (w.npcs.find((n) => n.id === ad)!.rel.player = 6), uyku: (w) => duy(w, "uykunaldin"), kule: (w) => void (w.player.done.kule = 5), motor: (w) => void (hevesOf(w).f.motor = 1), sus: (w) => void (hevesOf(w).f.borcsuz = (hevesOf(w).f.borcsuz ?? 0) + 1),
   gece: (w) => void (w.player.done.gezi = 1), odunc: (w) => void (w.player.done.odunc = 1), elden: (w) => void (w.player.done.elden = 1), bilek: (w) => void (w.player.done.bilek = 1),
+  masa: (w) => void (w.player.done.bilardo = 1), pota: (w) => void (w.player.done.sut = 1), kar: (w) => void (w.player.done.kardan = 1), luna: (w) => void (w.player.done.luna = 1), cimen: (w) => void (w.player.done.piknik = 1),
 };
+/** Two of them have their weeks: when it has snowed, and while the lamps are up on the market place. */
+const GUNU: Record<string, number> = { kar: 271, luna: 98 };
 const wish = (w: World, id: string): Heves => {
   const h = hevesOf(w);
   // whatever it takes for it to come up is there; then only this one is new
@@ -376,11 +379,11 @@ function full(day = 80, tod = hm(15)): World {
   return w;
 }
 
-test("forty wishes: each can come up, says whom and how much, and comes about however it comes about", () => {
-  assert.equal(ISTEKLER.length, 40);
-  assert.equal(new Set(ISTEKLER.map((i) => i.t)).size, 40);
+test("forty-five wishes: each can come up, says whom and how much, and comes about however it comes about", () => {
+  assert.equal(ISTEKLER.length, 45);
+  assert.equal(new Set(ISTEKLER.map((i) => i.t)).size, 45);
   for (const i of ISTEKLER) {
-    const w = full(),
+    const w = full(GUNU[i.id]),
       h: Heves = wish(w, i.id);
     h.next = 0;
     hevesMinute(w, now(w), () => undefined);

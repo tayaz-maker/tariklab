@@ -8,14 +8,20 @@ import { Pix, blend, dk, hex, lt } from "../render/pix.ts";
 import { ATES, KABLO, TEL, TEZGAH, elsiz, fazi, istek, kabloY, kasikta, yolu, type Ates, type Giris, type Kablo, type OyunId, type Tel, type Tezgah } from "../sim/el.ts";
 import { yakindakiler } from "../sim/hobi.ts";
 import { agirlik, bilekRessam, pistRessam, poligonRessam } from "./el2.ts";
+import { bilardoRessam, potaRessam, yarisRessam } from "./el3.ts";
+import { kulacRessam, kurekRessam, tirtilRessam, vapurRessam } from "./el4.ts";
 import { esc } from "./esc.ts";
 import { TEN, label, r, type Is, type Ressam } from "./ressam.ts";
 import { stamp } from "./scene.ts";
 
 type Ctx = CanvasRenderingContext2D;
-let now: { id: OyunId; s: object; g: Giris; on: boolean; quit: () => void; begin: () => void } | null = null;
+let now: { id: OyunId; s: object; g: Giris; on: boolean; oto: boolean; quit: () => void; begin: () => void } | null = null;
 export const elOynuyor = (): boolean => !!now;
-/** What is going on, and what somebody who knows would do: for whoever looks on (the automatic player). */
+/** Left to play itself to its end: for whoever looks on (the automatic player). */
+export const elKendi = (): void => {
+  if (now) now.oto = true;
+};
+/** What is going on, and what somebody who knows would do, for the same purpose. */
 export const elDurum = (): { id: OyunId; s: object; on: boolean; ister: Giris; keys: string[] } | null => {
   if (!now) return null;
   const t = TEZGAH[now.id] as unknown as Tezgah<object>;
@@ -35,6 +41,7 @@ export function elKey(code: string, down: boolean, again = false): boolean {
   const i = (TEZGAH[now.id] as unknown as Tezgah<object>).tus(now.s).findIndex((q) => q.keys.includes(code));
   if (i < 0) return code.startsWith("Arrow") || code === "Space";
   if (down && !again) now.g.vur[i] = true;
+  if (down) now.g.yer = null; // whoever turns it by the keys is no longer pointing
   now.g.tut[i] = down;
   return true;
 }
@@ -251,7 +258,10 @@ const kutu: Ressam = {
   },
   say: (s: Kablo) => (s.oldu ? (s.yanlis.length ? "Bu sefer o." : "Ta kendisi.") : `Kutu ${Math.min(KABLO.tur, s.tur + 1)}/${KABLO.tur}${s.yanlis.length ? " · o değil, bir daha bak" : ""}`),
 };
-const RESSAM: Record<OyunId, Ressam> = { ates: ocak, tel: teller, kablo: kutu, demir: agirlik, dans: pistRessam, bilek: bilekRessam, nisan: poligonRessam };
+const RESSAM: Record<OyunId, Ressam> = {
+  ates: ocak, tel: teller, kablo: kutu, demir: agirlik, dans: pistRessam, bilek: bilekRessam, nisan: poligonRessam,
+  get bilardo() { return bilardoRessam; }, get basket() { return potaRessam; }, get yaris() { return yarisRessam; }, get kulac() { return kulacRessam; }, get kurek() { return kurekRessam; }, get vapur() { return vapurRessam; }, get tirtil() { return tirtilRessam; },
+};
 
 /** What is written on a key, for whoever has keys. */
 const TUS: Record<string, string> = { ArrowLeft: "←", ArrowRight: "→", ArrowUp: "↑", ArrowDown: "↓", Space: "Boşluk" };
@@ -266,7 +276,7 @@ export function elOyna(w: World, o: Is, done: (score: number | null) => void): v
     buttons = (): string => t.tus(s).map((q, i) => `<button type="button" class="btn" data-el="${i}">${esc(q.ad)}${TUS[q.keys[0]] ? ` <kbd>${TUS[q.keys[0]]}</kbd>` : ""}</button>`).join("");
   if ("titre" in s) (s as Ates).titre = Math.min(1.1, (w.player.body.alkol ?? 0) / 70);
   el.innerHTML = `<div class="sheet card an el el-${o.oyun}"><p class="eyebrow">${esc(o.ad)}</p>
-    <div class="el-alan" style="--oran:${t.en}/${t.boy}"><canvas aria-label="${esc(t.ad)}"></canvas><p class="yuz-bas">${esc(t.kural)}</p></div>
+    <div class="el-alan" style="--oran:${t.en}/${t.boy}"><canvas aria-label="${esc(t.ad)}"></canvas><p class="yuz-bas">${esc(t.fare && matchMedia("(hover: hover) and (pointer: fine)").matches ? t.fare.kural : t.kural)}</p></div>
     <p class="yuz-say" role="status"></p><div class="el-tus"></div>
     <div class="menu"><button type="button" data-el="basla" class="primary">Başla</button><button type="button" data-el="dur">Zarla geç</button></div></div>`;
   const cv = el.querySelector("canvas")!,
@@ -290,7 +300,7 @@ export function elOyna(w: World, o: Is, done: (score: number | null) => void): v
     last = 0,
     ended = 0,
     k = 1;
-  const live = { id: o.oyun, s, g, on: false, quit: (): void => stop(null), begin: (): void => begin() };
+  const live = { id: o.oyun, s, g, on: false, oto: false, quit: (): void => stop(null), begin: (): void => begin() };
   const fit = (): void => {
       const width = cv.parentElement!.clientWidth,
         dpr = Math.min(3, window.devicePixelRatio || 1);
@@ -328,6 +338,7 @@ export function elOyna(w: World, o: Is, done: (score: number | null) => void): v
       now = null;
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("click", press);
+      window.removeEventListener("pointermove", slide);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
       window.removeEventListener("blur", letGo);
@@ -342,14 +353,15 @@ export function elOyna(w: World, o: Is, done: (score: number | null) => void): v
       const dt = Math.min(0.05, (at - last) / 1000);
       last = at;
       if (live.on && !ended) {
-        for (let left = dt; left > 1e-6; left -= 1 / 60) {
-          t.adim(s, Math.min(left, 1 / 60), g);
+        // `oto`: it plays itself, four times as fast; for a check that wants to see how it ends without sitting it out
+        for (let left = live.oto ? dt * 4 : dt; left > 1e-6; left -= 1 / 60) {
+          t.adim(s, Math.min(left, 1 / 60), live.oto ? t.kendi(s as never) : g);
           g.vur.length = 0;
         }
         if (t.bitti(s)) ended = at;
       }
       draw();
-      if (ended && at - ended > 700) return stop(t.puan(s));
+      if (ended && at - ended > 700) return stop(t.sayi ? t.sayi(s) : t.puan(s)); // a machine keeps a count, and so does the glass over it
       requestAnimationFrame(loop);
     },
     begin = (): void => {
@@ -358,8 +370,13 @@ export function elOyna(w: World, o: Is, done: (score: number | null) => void): v
       el.querySelector(".yuz-bas")?.remove();
       el.querySelector<HTMLElement>('[data-el="basla"]')!.style.visibility = "hidden"; // its place stays, so that nothing moves under a thumb
     };
-  /** Which finger holds which button. */
+  /** Which finger holds which button, and which of them lies on the picture. */
   const held = new Map<number, number>();
+  let isaret = -1;
+  const yeri = (e: PointerEvent): [number, number] => {
+    const q = cv.getBoundingClientRect();
+    return [((e.clientX - q.left) / q.width) * t.en, ((e.clientY - q.top) / q.height) * t.boy];
+  };
   const strike = (i: number, id: number): void => {
       if (i < 0) return;
       g.vur[i] = true;
@@ -372,20 +389,32 @@ export function elOyna(w: World, o: Is, done: (score: number | null) => void): v
         if (!Number.isInteger(Number(b.dataset.el))) return;
         e.preventDefault();
         begin();
+        if (isaret < 0) g.yer = null;
         return strike(Number(b.dataset.el), e.pointerId);
       }
       if (!(e.target as Element).closest(".el-alan")) return;
       e.preventDefault();
       if (!live.on) return begin();
-      const q = cv.getBoundingClientRect();
-      strike(t.nokta(s, ((e.clientX - q.left) / q.width) * t.en, ((e.clientY - q.top) / q.height) * t.boy), e.pointerId);
+      const at = yeri(e);
+      g.yer = at;
+      isaret = e.pointerId;
+      strike(t.fare && e.pointerType === "mouse" ? t.fare.tus : t.nokta(s, at[0], at[1]), e.pointerId);
+    },
+    slide = (e: PointerEvent): void => {
+      // a mouse points without being pressed; a finger only while it lies there
+      if (live.on && (isaret === e.pointerId || (e.pointerType === "mouse" && (e.target as Element).closest?.(".el-alan")))) g.yer = yeri(e);
     },
     up = (e: PointerEvent): void => {
+      if (isaret === e.pointerId) {
+        isaret = -1;
+        g.yer = null;
+      }
       const i = held.get(e.pointerId);
       held.delete(e.pointerId);
       if (i !== undefined && ![...held.values()].includes(i)) g.tut[i] = false;
     },
     letGo = (): void => {
+      g.yer = null;
       held.clear();
       g.tut.length = 0;
     },
@@ -402,6 +431,7 @@ export function elOyna(w: World, o: Is, done: (score: number | null) => void): v
     };
   el.addEventListener("pointerdown", down);
   el.addEventListener("click", press);
+  window.addEventListener("pointermove", slide);
   window.addEventListener("pointerup", up);
   window.addEventListener("pointercancel", up);
   window.addEventListener("blur", letGo);

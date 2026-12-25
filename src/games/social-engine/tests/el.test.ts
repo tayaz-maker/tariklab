@@ -3,9 +3,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DEMIR, NISAN, PIST, demirHiz, halka, itis, salinim, solukta, type Bilek, type Dans, type Demir, type Nisan } from "../sim/el2.ts";
+import { BILARDO, enIyi, type Bilardo } from "../sim/el3.ts";
+import { ONDA, YETER } from "../sim/oyun.ts";
+import { hash } from "../core/rng.ts";
 import { ATES, KABLO, TEL, TEZGAH, elsiz, istek, kabloY, kasikta, oyna, yolu, type Ates, type Giris, type Kablo, type OyunId, type Tel, type Tezgah } from "../sim/el.ts";
 
-const ALL = Object.keys(TEZGAH) as OyunId[],
+/** The seven of a cellar, a hoop, a road and the water (sim/el3.ts, sim/el4.ts) are asked the same things further down, against what it takes to win them. */
+const DIS = ["bilardo", "basket", "yaris", "kulac", "kurek", "vapur", "tirtil"] as const satisfies readonly OyunId[],
+  ALL = (Object.keys(TEZGAH) as OyunId[]).filter((id): id is Exclude<OyunId, (typeof DIS)[number]> => !(DIS as readonly string[]).includes(id)),
   HARD = [0, 1, 2, 3, 4, 5],
   mean = (l: number[]): number => l.reduce((a, b) => a + b, 0) / l.length,
   own = (id: OyunId): ((s: never) => Giris) => (TEZGAH[id] as unknown as Tezgah<never>).kendi,
@@ -13,7 +18,7 @@ const ALL = Object.keys(TEZGAH) as OyunId[],
   hand = (id: OyunId, z: number): number => (id === "tel" ? (z % 3) * 4 : z);
 
 /** Somebody at it: sees what is there `late` seconds after, is `off` seconds beside the beat. */
-function somebody(seed: number, late: number, off: number): Record<OyunId, (s: never) => Giris> {
+function somebody(seed: number, late: number, off: number): Record<(typeof ALL)[number], (s: never) => Giris> {
   let r = seed;
   const u = (): number => (r = (Math.imul(r, 1103515245) + 12345) & 0x7fffffff) / 0x7fffffff,
     n = (): number => Math.sqrt(-2 * Math.log(u() + 1e-9)) * Math.cos(6.283 * u()),
@@ -274,4 +279,88 @@ test("a breath held steadies a hand and held too long unsteadies it; ten is in t
   }
   // both thumbs have a half of the picture of their own
   assert.deepEqual([t.nokta(s, 20, 40), t.nokta(s, 120, 40)], [0, 1]);
+});
+
+// ---- a cellar, a hoop, a road, the water -------------------------------------------------------------------------------------------------------------------------
+/** What it takes to have won, as the rules have it (sim/oyun.ts, sim/su.ts); a boat and two machines are not won, they are done well. */
+const CIZGI: Record<(typeof DIS)[number], (z: number) => number> = { bilardo: (z) => YETER[z], basket: (z) => ONDA[z], yaris: () => 0.62, kulac: () => 0.62, kurek: () => 0.7, vapur: () => 0.6, tirtil: () => 0.6 };
+test("the seven out of doors: whoever knows wins them as a rule, however hard; whoever does nothing or leans on a button never does", () => {
+  for (const id of DIS) for (const z of HARD) {
+    const got = Array.from({ length: 12 }, (_, s) => oyna(id, (s + 1) * 7919, z, z, own(id)));
+    // (what a race is worth is the lead, and nobody leads the last of them by much)
+    assert.ok(got.filter((v) => v >= CIZGI[id](z)).length >= 8 && mean(got) >= (id === "yaris" ? 0.7 : 0.82), `${id} ${z}: ${got.map((v) => v.toFixed(2)).join(" ")}`);
+    for (const s of [1, 2, 3]) {
+      assert.ok(oyna(id, s * 7919, z, z, () => elsiz()) <= 0.16, `${id} ${z}: nothing`);
+      assert.ok(oyna(id, s * 7919, z, z, () => ({ tut: [true, true, true, true, true], vur: [] })) <= 0.16, `${id} ${z}: leaning`);
+    }
+  }
+});
+
+test("the seven out of doors: the same seed is the same evening; and a machine that shows fewer pictures is neither better nor worse to play on", () => {
+  for (const id of DIS) {
+    assert.equal(oyna(id, 4242, 3, 3, own(id)), oyna(id, 4242, 3, 3, own(id)), id);
+    // a ball that is a hair's breadth off is another evening: it is the evenings together that must come to the same
+    const at = (dt: number): number => mean([1, 3].flatMap((z) => Array.from({ length: 20 }, (_, s) => oyna(id, (s + 1) * 101, z, z, own(id), dt))));
+    const [a, b, c] = [1 / 60, 1 / 30, 1 / 120].map(at);
+    assert.ok(Math.abs(a - b) < 0.06 && Math.abs(a - c) < 0.06, `${id}: ${a.toFixed(3)} at sixty, ${b.toFixed(3)} at thirty, ${c.toFixed(3)} at a hundred and twenty`);
+  }
+});
+
+test("the seven out of doors: a hand that is late and lets go now and then does worse, and beats the first of them all the same", () => {
+  const play = (id: OyunId, seed: number, z: number, late: number, slip: number): number => {
+    const g = TEZGAH[id] as unknown as Tezgah<object>,
+      s = g.kur(seed, z, z),
+      was: Giris[] = [];
+    for (let i = 0; i < 100 * 60 && !g.bitti(s); i++) {
+      was.push(g.kendi(s));
+      const u = was[Math.max(0, was.length - 1 - Math.round(late * 60))],
+        gone = slip > 0 && hash(seed, Math.floor(i / 12), 9987) < slip;
+      g.adim(s, 1 / 60, { tut: gone ? [] : [...u.tut], vur: gone ? [] : [...u.vur], yer: u.yer ?? null });
+    }
+    return g.puan(s);
+  };
+  for (const id of ["basket", "yaris", "kulac", "vapur", "tirtil"] as const) {
+    const got = ([[0.02, 0], [0.07, 0.02], [0.14, 0.08]] as const).map(([late, slip]) => mean([0, 3, 5].flatMap((z) => Array.from({ length: 12 }, (_, s) => play(id, (s + 1) * 7919, z, late, slip)))));
+    assert.ok(got[0] > got[1] - 0.03 && got[1] > got[2] + 0.06, `${id}: ${got.map((v) => v.toFixed(2)).join(" ")}`);
+    if (id !== "tirtil") assert.ok(Array.from({ length: 12 }, (_, s) => play(id, (s + 1) * 7919, 0, 0.14, 0.08)).filter((v) => v >= CIZGI[id](0)).length >= 8, id);
+  }
+  // the boat forgives everybody; it is an hour on the water
+  for (const z of [0, 5]) assert.ok(play("kurek", 7919, z, 0.14, 0.08) >= 0.75);
+});
+
+test("a green table with a finger on it: a steady hand beats all eight of them, a shaky one the first three, and nobody the owner without luck", () => {
+  const bell = (a: number, b: number, c: number): number => Math.sqrt(-2 * Math.log(hash(a, b, c) + 1e-9)) * Math.cos(6.283 * hash(a, b, c + 50)),
+    // somebody who sees the right stroke and is `deg` degrees and `pw` of the strength beside it
+    evening = (e: number, z: number, deg: number, pw: number): number => {
+      const g = TEZGAH.bilardo as unknown as Tezgah<Bilardo>,
+        s = g.kur(e * 7919, z, Math.min(6, z));
+      let shot = 0,
+        want = 0,
+        ready = false;
+      for (let i = 0; i < BILARDO.sure * 60 && !g.bitti(s); i++) {
+        if (s.yuruyor) {
+          ready = false;
+          g.adim(s, 1 / 60, elsiz());
+          continue;
+        }
+        if (!ready) {
+          const q = enIyi(s),
+            aim = q.aci + (bell(e, ++shot, 1) * deg * Math.PI) / 180;
+          want = Math.max(0.12, Math.min(0.98, q.guc * (1 + bell(e, shot, 2) * pw)));
+          ready = true;
+          g.adim(s, 1 / 60, { tut: [], vur: [], yer: [s.top[0].x + Math.cos(aim) * 30, s.top[0].y + Math.sin(aim) * 30] });
+        }
+        g.adim(s, 1 / 60, { tut: [false, s.guc < want && !(s.gerili && s.yon < 0)], vur: [], yer: null });
+      }
+      return g.puan(s);
+    },
+    won = (z: number, deg: number, pw: number): number => mean(Array.from({ length: 40 }, (_, e) => (evening(e + 1, z, deg, pw) >= YETER[z] ? 1 : 0)));
+  const steady = HARD.map((z) => won(z, 0.7, 0.05)),
+    usual = HARD.map((z) => won(z, 1.4, 0.1)),
+    shaky = HARD.map((z) => won(z, 2.8, 0.18)),
+    all = [steady, usual, shaky].map((l) => l.map((v) => v.toFixed(2)).join(" ")).join(" | ");
+  assert.ok(steady[0] >= 0.95 && steady[5] >= 0.35, all);
+  assert.ok(usual[0] >= 0.85 && usual[5] >= 0.1 && usual[5] <= 0.6, all);
+  assert.ok(shaky[0] >= 0.7 && shaky[2] >= 0.4 && shaky[5] <= 0.3, all);
+  assert.ok(mean(steady) > mean(usual) + 0.05 && mean(usual) > mean(shaky) + 0.05, all);
 });

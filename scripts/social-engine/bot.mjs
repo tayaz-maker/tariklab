@@ -34,6 +34,7 @@ import { meclisChecks } from "./meclis.mjs";
 import { sokakChecks } from "./sokak.mjs";
 import { halChecks } from "./hal.mjs";
 import { aksamChecks } from "./aksam.mjs";
+import { disChecks } from "./dis.mjs";
 import { heirChecks } from "./heir.mjs";
 import { shopChecks } from "./shop.mjs";
 import { crewChecks } from "./crew.mjs";
@@ -791,6 +792,8 @@ try {
   report.checks.hal = await halChecks(browser, base, out);
   // a body and an evening: a cellar, a ring, ink, a poster, a library, a gift, a floor; four more small games (aksam.mjs)
   report.checks.aksam = await aksamChecks(browser, base, out);
+  // a cellar, a hoop, a cup, a road, the water, the fair, the snow; seven more of the small games (dis.mjs)
+  report.checks.dis = await disChecks(browser, base, out);
   // days set once and let go by, stopped, answered, and lived by hand again
   report.checks.time = await timeChecks(browser, base, out);
   // a life on a card and on a film, and a moment of the street: handed over

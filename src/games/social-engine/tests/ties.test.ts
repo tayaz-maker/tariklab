@@ -45,6 +45,10 @@ import { govdeMinute, govdeOf, idman, salonPress } from "../sim/govde.ts";
 import { davet, davetSans, gelecek, geziOf, geziOptions, kapi, kutupPress, ver, zevkler } from "../sim/gezi.ts";
 import { bilekGures, geceGunu, poligonAt, ringOf } from "../sim/ring.ts";
 import { dansEt } from "../sim/pist.ts";
+import { bilardoOyna, cvPay, disOf, net, potaPress, yarisYap } from "../sim/oyun.ts";
+import { karPress, lunaPress, suPress } from "../sim/su.ts";
+import { disBench } from "../sim/dis.ts";
+import { makeKid } from "../sim/child.ts";
 import { ARMAGAN, RAF } from "../world/gezi.ts";
 import { moveChance, startFight } from "../sim/fight.ts";
 import { soyle, yakin } from "../sim/sokak.ts";
@@ -1129,4 +1133,77 @@ test("hands against hands, a sheet of paper and a floor: a name in the street, s
   w.tick = ((night - 2) * 1440 + 12 * 60 - 300) * TPM;
   ringOf(w).galip = 1;
   assert.ok(agenda(w).some((q) => dayOf(q.m) === night && q.id === "aks:ring"));
+});
+test("a cellar, a hoop and a road: a neighbour's pocket and heart, a mind, a school, an interview; a breath; a name, a car, a file and a fear", () => {
+  const w = calm(5, 60, hm(19)),
+    p = w.player,
+    emre = by(w, "emre");
+  emre.money = 50;
+  emre.rel.player = 5;
+  const learnt = JSON.stringify(p.rpg);
+  bilardoOyna(w, 1);
+  assert.ok(emre.money < 50 && emre.rel.player > 5 && p.duygu?.l.some((q) => q[1] === "kazandin"));
+  assert.notEqual(JSON.stringify(p.rpg), learnt, "angles are learnt in the head");
+  // four computers: a sheet for whoever is asked why one should be taken, an hour for whoever has something to hand in
+  Object.assign(p, { held: null, sleepUntil: 0 });
+  assert.equal(cvPay(w), 0);
+  net(w, "is");
+  assert.ok(cvPay(w) > 0);
+  Object.assign(p, { held: null, sleepUntil: 0 });
+  p.school.at = { dal: "isletme", steps: 2, read: -1 } as never;
+  net(w, "odev");
+  assert.ok((p.school.at as unknown as { steps: number }).steps > 2 && p.held === "kitap");
+  // ten throws are a run's worth of breath, and a clean shirt less
+  Object.assign(p, { held: null, sleepUntil: 0, energy: 90, x: 102.5, y: 15.5 });
+  w.tick = (62 * DAY + hm(12) - 300) * TPM;
+  p.stats.saglik = 90;
+  govdeOf(w);
+  const breath = p.govde!.kon,
+    shirt = p.closet.kir;
+  potaPress(w, "teke:1");
+  assert.ok(p.govde!.kon > breath && p.closet.kir > shirt);
+  // and what a wheel is good for at that hour
+  Object.assign(p, { held: null, sleepUntil: 0, energy: 90, money: 900 });
+  p.cars = [makeWheels(w, "araba", p.x + 1, p.y, "own", { tax: 1e9 })];
+  const racon = p.law.racon,
+    tin = p.cars[0].cond;
+  yarisYap(w, 0.1);
+  assert.ok(p.law.racon > racon && p.cars[0].cond < tin - 20 && p.stats.saglik < 90 && (hevesOf(w).kork.direksiyon?.g ?? 0) > 0, "a wing, a rib and a wheel one does not like to hold");
+});
+test("water, lamps and snow: arms, a hook, a face; a child and a marriage; four neighbours round a man with a carrot", () => {
+  const w = calm(5, 85, hm(12)), // the twelfth of July
+    p = w.player;
+  for (let i = 0; i < 12 && suPress(w, "kulac:1") === "Bugün olmaz."; i++) w.tick += DAY * TPM;
+  assert.ok(p.done.yuzdu === 25 && p.held === "deniz", "a calm day comes");
+  Object.assign(p, { held: null, sleepUntil: 0, energy: 90 });
+  assert.equal(disBench(w, "deniz", "kulac")!.zor, 1, "the next one lies further out");
+  // too long in the sun with a fresh line on one's arm: it is the same back that goes to work tomorrow
+  p.done.denizDay = -1;
+  p.govde = { ...govdeOf(w), dovme: [{ id: "karga", yer: "kol", m: 0, iyi: 0 }] } as never;
+  const blood = p.stats.saglik;
+  for (let i = 0; i < 2; i++) {
+    w.tick = (dayOf(minuteOf(w)) * DAY + hm(12) + i * 60 - 300) * TPM;
+    Object.assign(p, { held: null, sleepUntil: 0 });
+    suPress(w, "havlu");
+  }
+  assert.ok(disOf(w).f.yanik > minuteOf(w) && p.stats.saglik < blood);
+  // two weeks of lamps
+  w.tick = (100 * DAY + hm(20) - 300) * TPM;
+  Object.assign(p, { held: null, sleepUntil: 0, money: 200 });
+  p.love.kids = [makeKid(w, minuteOf(w) - 8 * 365 * DAY, "elif", "Ada")];
+  Object.assign(p.love, { who: "elif", stage: 4, huzur: 40 });
+  Object.assign(by(w, "elif"), { hidden: null, x: p.x + 1, y: p.y });
+  const joy = p.love.kids[0].nese;
+  lunaPress(w, "cocuk", () => assert.fail("nothing is asked of a child"));
+  lunaPress(w, "donme", () => undefined);
+  assert.ok(p.love.kids[0].nese > joy && p.love.huzur > 40);
+  // and in January
+  w.tick = (272 * DAY + hm(13) - 300) * TPM;
+  Object.assign(p, { held: null, sleepUntil: 0, energy: 90 });
+  const near = ["riza", "hatice"].map((id) => by(w, id));
+  for (const [i, n] of near.entries()) Object.assign(n, { hidden: null, x: p.x + 1 + i, y: p.y });
+  const hearts = near.map((n) => n.rel.player ?? 0),
+    name = p.stats.itibar;
+  karPress(w, "adam", () => undefined);
+  assert.ok(near.every((n, i) => (n.rel.player ?? 0) > hearts[i]) && p.stats.itibar > name);
 });

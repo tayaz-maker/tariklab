@@ -60,6 +60,7 @@ export const FURN: Record<string, Furn> = {
   halter: { name: "Ağırlık sehpası", price: 650, w: 2, h: 1, rahat: 0, zevk: 0, goz: 2, not: "Kaldırdıkça Beden büyür.", use: ["Ağırlık çalış", 40] },
   camasir: { name: "Çamaşır makinesi", price: 1100, w: 1, h: 1, rahat: 1, zevk: 0, goz: 2, not: "Bütün dolabı yıkar. Sıkarken yürür.", use: ["Çamaşır yıka", 60] },
   bilgisayar: { name: "Masaüstü bilgisayar", price: 1450, w: 1, h: 1, rahat: 0, zevk: 1, goz: 4, not: "Tasarım ve yazılım siparişi bunda yapılır.", use: ["Bilgisayarı aç", 60] },
+  konsol: { name: "Oyun konsolu", price: 1180, w: 1, h: 1, rahat: 1, zevk: 1, goz: 4, not: "Televizyonun altına. İki kol, bir kavga sebebi.", use: ["Oyun oyna", 0] },
   dikis: { name: "Dikiş makinesi", price: 620, w: 1, h: 1, rahat: 0, zevk: 1, goz: 2, not: "Dikiş siparişi bunda yapılır. Gece çalışmaz; komşu var.", use: ["Makinenin başına geç", 60] },
   tezgahcik: { name: "Tamir tezgâhı", price: 380, w: 2, h: 1, rahat: 0, zevk: 0, goz: 1, not: "Tamir siparişi bunda yapılır. Vidalar kavanozda, kavanoz kapaksız.", use: ["Tezgâhın başına geç", 60] },
   bolme: { name: "Ara duvar", price: 90, w: 1, h: 1, rahat: 0, zevk: 0, goz: 0, not: "Üçü yan yana bir oda eder. Kapı senin hayal gücün." },
@@ -90,8 +91,8 @@ export const cellsOf = (k: string, x: number, y: number): [number, number][] => 
   return out;
 };
 export const sumOf = (p: Player, what: "rahat" | "zevk" | "goz"): number =>
-  // what has given up neither pleases nor eases; what one has painted oneself hangs beside what was bought
-  p.house.items.reduce((s, i) => s + (what !== "goz" && p.ev?.boz.some((q) => q.id === i.id) ? 0 : FURN[i.k][what]), what === "zevk" ? (p.hobi?.resim ?? []).reduce((s, r) => s + (r.as ? 1 + Math.round(r.q * 3) : 0), 0) : 0) + (what === "goz" ? 0 : Object.keys(p.house.up).reduce((s, k) => s + (BETTER[k]?.[what] ?? 0), 0) + madeOf(p, what));
+  // what has given up neither pleases nor eases; what one has painted oneself hangs beside what was bought, and up to three tin cups stand on a shelf
+  p.house.items.reduce((s, i) => s + (what !== "goz" && p.ev?.boz.some((q) => q.id === i.id) ? 0 : FURN[i.k][what]), what === "zevk" ? (p.hobi?.resim ?? []).reduce((s, r) => s + (r.as ? 1 + Math.round(r.q * 3) : 0), 0) + Math.min(3, (p.dis?.kupa ?? []).filter((q) => q.yer === 1).length) : 0) + (what === "goz" ? 0 : Object.keys(p.house.up).reduce((s, k) => s + (BETTER[k]?.[what] ?? 0), 0) + madeOf(p, what));
 /** Whether a corner of the flat has been walled off: three pieces side by side make a room. */
 export const divided = (p: Player): boolean => {
   const at = new Set(p.house.items.filter((i) => i.k === "bolme").map((i) => i.y * W + i.x));

@@ -199,6 +199,16 @@ export const FURNITURE: Record<string, (a: number) => Made> = {
     };
     return stand(draw(a === 1), draw(true));
   },
+  /** A low shelf, a black box with one green eye, two pads that have been thrown. */
+  konsol: (a) => {
+    const g = new Pix(22, 24),
+      k = hex("#2a2a3c");
+    block(g, 1, 11, 20, 4, 7, c.wood);
+    g.r(3, 16, 7, 4, dk(c.wood, 2)).r(12, 16, 7, 4, dk(c.wood, 2)).r(4, 17, 1, 3, c.red).r(5, 17, 1, 3, c.gold).r(6, 17, 1, 3, c.blue).r(8, 17, 1, 3, c.white);
+    g.r(3, 6, 12, 6, k).r(3, 6, 12, 1, lt(k, 2)).r(3, 11, 12, 1, dk(k, 2)).r(5, 9, 6, 1, lt(k)).p(13, 9, a ? hex("#7dffb0") : hex("#3f9a5a"));
+    g.r(12, 12, 6, 3, hex("#f4ecff")).p(13, 13, k).p(16, 13, c.red).r(2, 13, 6, 3, hex("#8d63ea")).p(3, 14, k).p(6, 14, c.gold).l(8, 14, 12, 11, k);
+    return stand(g);
+  },
   dikis: (a) => {
     const g = new Pix(22, 34),
       k = hex("#2a2a3c");

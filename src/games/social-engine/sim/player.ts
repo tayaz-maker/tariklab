@@ -46,7 +46,8 @@ import { doWhy, isKid, near as nearSwings } from "./child.ts";
 import { legsOf, nightOf } from "./age.ts";
 import { powerOn, waterOn } from "./bills.ts";
 import { canDuck, duck, duckOdds } from "./chase.ts";
-import { atDoor, garageAct, meetNow } from "./garage.ts";
+import { atDoor, garageAct } from "./garage.ts";
+import { vardir } from "./dis.ts";
 import { allHere } from "../core/late.ts";
 import { GRUDGE, begin, lookAround, lookNow, readyNow } from "./caper.ts";
 import { KASA } from "../world/capers.ts";
@@ -641,7 +642,7 @@ export function findTarget(w: World): Target | null {
     else if (f) offer({ kind: "use", id: "kesif", label: "Etrafa bak", x: p.x, y: p.y }, -1, 9);
   }
   for (const s of SERVICES) {
-    if (s.id === "bulusma" && !(allHere() && meetNow(minuteOf(w)))) continue; // one night a month
+    if ((s.id === "bulusma" || s.id === "luna" || s.id === "kar") && !(allHere() && vardir(s.id, minuteOf(w)))) continue; // one night a month, two weeks of a summer, while it lies
     if (s.id === "gorus" && !(allHere() && (gorusNow(w) || w.player.crew.cam))) continue; // of a Sunday, while one of one's own is inside
     if (s.id === "deniz" && !(allHere() && inSeason(minuteOf(w)))) continue; // a quarter of the year
     const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);

@@ -43,6 +43,15 @@ export interface Neden {
 export const NEDEN: Record<string, Neden> = {
   // ---- nese
   kahvede: { k: "nese", g: 24, h: 3, t: "Sohbet iyiydi; kalkarken kimse saate bakmadı." },
+  oyunda: { k: "nese", g: 22, h: 3, t: "Oyundan kalktın, elin hâlâ kolda. Baş parmağın bir şeye basmak istiyor." },
+  ekran: { k: "biktim", g: 34, h: 9, t: "Günlerdir ekran. Gözünü kapatınca harita, açınca tavan." },
+  denizde: { k: "huzur", g: 40, h: 9, t: "Tuz kurudu, ses kesildi. İçinde bir parça deniz kaldı." },
+  yandin: { k: "gergin", g: 26, h: 20, t: "Sırtın sana ait değil bugün; güneşe ait." },
+  karda: { k: "nese", g: 38, h: 6, t: "Burnun kırmızı, eldivenin ıslak, yaşın dokuz." },
+  lunada: { k: "nese", g: 40, h: 7, t: "En tepeden baktın. Her şey küçüktü, dertler de." },
+  kupa: { k: "gurur", g: 62, h: 40, t: "Kupa tenekeden. Sen değilsin." },
+  gazladin: { k: "nese", g: 36, h: 5, t: "Yol bitti, kalbin bitmedi. Ellerin hâlâ direksiyonu tutuyor." },
+  cimende: { k: "huzur", g: 36, h: 8, t: "Pantolonunda çimen izi. Çıkmayacak; çıkmasın." },
   kazandin: { k: "nese", g: 38, h: 5, t: "Kazandın. Zar iyiydi ama onu söylemeyeceksin." },
   saha: { k: "nese", g: 34, h: 5, t: "Halı saha. Dizin ağrıyor, yüzün gülüyor." },
   misafir: { k: "nese", g: 32, h: 6, t: "Evde misafir vardı; bardaklar lavaboda, iyi ki." },

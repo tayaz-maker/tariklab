@@ -89,6 +89,11 @@ export const ISTEKLER: Istek[] = [
   { id: "odunc", t: "Kütüphaneden bir kitap al", gun: 7, huy: ["okumus", "tutumlu"] },
   { id: "elden", t: "Birine kendi seçtiğin bir şeyi elinle ver", gun: 9, huy: ["comert"], hal: ["ask", "nese"] },
   { id: "bilek", t: "Kıraathanede birinin bileğini yatır", gun: 7, huy: ["kavgaci"], hal: ["ofke"] },
+  { id: "masa", t: "Jeton'da bir el bilardo oyna", gun: 7, huy: ["kurnaz"], hal: ["biktim"] },
+  { id: "pota", t: "Selvili Potası'nda on şut at", gun: 5, huy: ["sabirli"] },
+  { id: "kar", t: "Karda bir çocukluk yap", gun: 5, hal: ["biktim", "nese"] },
+  { id: "luna", t: "Lunaparkta en tepeye çık", gun: 6, hal: ["ask", "nese", "biktim"] },
+  { id: "cimen", t: "Biriyle çimende bir öğle geçir", gun: 9, huy: ["dilbaz", "comert"], hal: ["ask", "huzur"] },
 ];
 /** What is said when it has come about. */
 export const OLDU = ["Olmuş. Küçük bir şeydi; üstünde büyük durdu.", "İstedin, oldu. Sıraya bir yenisi girdi bile.", "Bunu haftalardır istiyormuşsun; yeni öğrendin.", "Oldu. Kimse alkışlamadı, gerek de yoktu.", "Bir tane eksildi listeden; liste buna alınmaz.", "Oldu işte. Beklerken daha büyüktü, olunca daha güzel.", "Tesadüf sayılır; sen yine de üstüne al.", "Bugün sen istedin, dünya da müsaitmiş."];

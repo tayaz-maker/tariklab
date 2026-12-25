@@ -5,6 +5,7 @@ import type { Career, Heves, Npc, Player, World } from "../core/types.ts";
 import { DAY, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { priced, tl } from "../core/money.ts";
 import { venueAt } from "../world/map.ts";
+import { isWinter } from "../core/season.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { AMACLAR, BIRAKIR, HUYLAR, ISTEKLER, KORKULAR, OLDU, type Amac, type Istek, type Korku } from "../world/heves.ts";
 import type { View } from "./career.ts";
@@ -156,6 +157,11 @@ function olcu(w: World, id: string, ad = ""): number {
     case "odunc": return v("odunc");
     case "elden": return v("elden");
     case "bilek": return v("bilek");
+    case "masa": return v("bilardo") + v("bilardoCalis");
+    case "pota": return v("sut");
+    case "kar": return v("kardan") + v("kartopu") + v("kizak");
+    case "luna": return v("luna");
+    case "cimen": return v("piknik");
     default: return h.f.borcsuz ?? 0;
   }
 }
@@ -196,6 +202,11 @@ function olur(w: World, i: Istek, m: number): { ad?: string; n?: number; b?: num
     case "odunc": return (p.gezi?.kitap.length ?? 0) < 2 ? {} : null;
     case "elden": return p.money + p.fin.bank >= 90 && friends(w, 12).length ? {} : null;
     case "bilek": return p.stats.saglik >= 50 && p.bio.age < 66 && !p.done.bilekTepe ? {} : null;
+    case "masa": return p.money + p.fin.bank >= 40 ? {} : null;
+    case "pota": return p.stats.saglik >= 50 && p.bio.age < 62 && !isWinter(m) ? {} : null;
+    case "kar": return isWinter(m) ? {} : null;
+    case "luna": return (mo === 7 && dateOf(m).d >= 19) || (mo === 8 && dateOf(m).d <= 2) ? {} : null;
+    case "cimen": return mo >= 5 && mo <= 8 && friends(w, 16).length ? {} : null;
     default: return {};
   }
 }

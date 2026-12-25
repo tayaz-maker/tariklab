@@ -11,6 +11,8 @@ import {
   ARMAGAN, CIKIS, DAVET, FILMLER, GORDUN, GRUPLAR, KENAR, KOMIKLER, KUTUPHANE, OYUNLAR, PERDE, RAF, SALON_YERI, SOFRA, TUR, VERINCE, ZEVK, type Film, type TurId, type Zevk,
 } from "../world/gezi.ts";
 import { konserGunu } from "../world/fairs.ts";
+import { CIMENDE, SANDAL, SANDALDA } from "../world/su.ts";
+import { sunset } from "../core/season.ts";
 import type { Tale, Way } from "../world/nizam.ts";
 import type { Action, Group, View as Sheet } from "./finance.ts";
 import type { View } from "./career.ts";
@@ -27,6 +29,7 @@ import { train } from "./rpg.ts";
 import { chanceOf } from "./story.ts";
 import { bump, unwind } from "./stats.ts";
 import { clamp, leave, up, who } from "./told.ts";
+import { dalgali } from "./sea.ts";
 import { hold } from "./vice.ts";
 
 type At = NonNullable<Career["at"]>;
@@ -43,11 +46,17 @@ export const geziOf = (w: World): Gezi => (w.player.gezi ??= emptyGezi());
 export const yazlik = (m: number): boolean => [6, 7, 8, 9].includes(dateOf(m).mo);
 const week = (day: number): number => Math.floor((day + 1) / 7); // it changes on a Monday
 const pick = <T>(w: World, l: readonly T[], n: number, step: number, salt: number): T => l[(((n * step + Math.floor(hash(w.seed, salt) * l.length)) % l.length) + l.length) % l.length];
-export const FIYAT: Record<Tur_, number> = { sinema: 14, tiyatro: 22, gulme: 18, konser: 0, sofra: 0, dans: 20 };
-export const SAAT: Record<Tur_, number> = { sinema: hm(20, 30), tiyatro: hm(20), gulme: hm(21), konser: hm(19, 30), sofra: hm(19, 30), dans: hm(22, 30) };
+export const FIYAT: Record<Tur_, number> = { sinema: 14, tiyatro: 22, gulme: 18, konser: 0, sofra: 0, dans: 20, piknik: 0, sandal: 15 };
+export const SAAT: Record<Tur_, number> = { sinema: hm(20, 30), tiyatro: hm(20), gulme: hm(21), konser: hm(19, 30), sofra: hm(19, 30), dans: hm(22, 30), piknik: hm(13), sandal: hm(19) };
 /** Nobody sits down there with less: there is always one thing on the menu for it. */
 export const MASA = 80;
-const SURE: Record<Tur_, number> = { sinema: 115, tiyatro: 125, gulme: 80, konser: 100, sofra: 70, dans: 0 };
+const SURE: Record<Tur_, number> = { sinema: 115, tiyatro: 125, gulme: 80, konser: 100, sofra: 70, dans: 0, piknik: 95, sandal: 60 };
+/** Three moments, one after another, with nothing to sit through and nobody to clap for: a table, a cloth on the grass, a rowing boat. */
+const UCLU = new Set<string>(["sofra", "piknik", "sandal"]);
+const uclu = (k: string): Sahne[][] => (k === "sofra" ? SOFRA : k === "piknik" ? CIMENDE : SANDALDA) as Sahne[][];
+/** Sundays from May to September there is a cloth to be spread; from April to October a boat to be had, an hour before the sun goes down. */
+export const piknikGunu = (m: number): boolean => dowOf(m) === 6 && dateOf(m).mo >= 5 && dateOf(m).mo <= 9;
+export const sandalAyi = (m: number): boolean => dateOf(m).mo >= 4 && dateOf(m).mo <= 10;
 export function program(w: World, day: number): Olay[] {
   const m = day * DAY,
     dow = dowOf(m),
@@ -62,10 +71,12 @@ export function program(w: World, day: number): Olay[] {
   return out;
 }
 export const film = (id: string): Film | undefined => FILMLER.find((f) => f[0] === id) ?? OYUNLAR.find((f) => f[0] === id);
-export const olayAd = (o: { k: Tur_; id: string }): string => (o.k === "sofra" ? "İki kişilik masa" : o.k === "dans" ? "Sokhane" : (film(o.id)?.[1] ?? KOMIKLER.find((q) => q[0] === o.id)?.[1] ?? GRUPLAR.find((q) => q[0] === o.id)?.[1] ?? ""));
-const TUR_AD: Record<Tur_, string> = { sinema: "Sinema", tiyatro: "Tiyatro", gulme: "Stand-up", konser: "Konser", sofra: "Yemek", dans: "Gece" };
+export const olayAd = (o: { k: Tur_; id: string }): string => (o.k === "sofra" ? "İki kişilik masa" : o.k === "piknik" ? "Çimende bir örtü" : o.k === "sandal" ? "Bir saatlik sandal" : o.k === "dans" ? "Sokhane" : (film(o.id)?.[1] ?? KOMIKLER.find((q) => q[0] === o.id)?.[1] ?? GRUPLAR.find((q) => q[0] === o.id)?.[1] ?? ""));
+const TUR_AD: Record<Tur_, string> = { sinema: "Sinema", tiyatro: "Tiyatro", gulme: "Stand-up", konser: "Konser", sofra: "Yemek", dans: "Gece", piknik: "Piknik", sandal: "Sandal" };
 export const turAd = (o: { k: Tur_; id: string }): string => TUR_AD[o.k];
 export const olayNot = (o: Olay): string => {
+  if (o.k === "piknik") return "Bir örtü, bir sepet, bir öğle. Dolabında pişmiş bir şey varsa o gider, yoksa bakkal.";
+  if (o.k === "sandal") return "Günün son ışığında bir saat. Kürek sende, laf onda.";
   const f = film(o.id);
   return f ? `${up(o.k === "sinema" ? TUR[f[2]] : f[2] === "ask" ? "duygusal" : TUR[f[2]].replace(" filmi", "").replace(" film", ""))}. ${f[3]}` : o.k === "gulme" ? `${up(KOMIKLER.find((q) => q[0] === o.id)![2])}. ${KOMIKLER.find((q) => q[0] === o.id)![4]}` : o.k === "konser" ? `${up(GRUPLAR.find((q) => q[0] === o.id)![2])}. ${GRUPLAR.find((q) => q[0] === o.id)![4]}` : "";
 };
@@ -82,7 +93,7 @@ export function gelecek(w: World, days = 9, gece = false): Olay[] {
 }
 /** Where one goes in. */
 export function kapi(o: { k: Tur_; m: number }): { x: number; y: number; name: string } {
-  return o.k === "gulme" ? { x: 8.6, y: 16.4, name: SALON_YERI.gulme } : o.k === "konser" ? { x: 24.5, y: 18.5, name: SALON_YERI.konser } : o.k === "sofra" ? { x: 34.5, y: 10.2, name: SALON_YERI.sofra } : o.k === "dans" ? { x: 43.5, y: 4.4, name: "Sokhane" }
+  return o.k === "piknik" ? { x: 53.6, y: 22.4, name: "Amısulu Parkı" } : o.k === "sandal" ? { x: 98.9, y: 30.4, name: "Kangele İskelesi" } : o.k === "gulme" ? { x: 8.6, y: 16.4, name: SALON_YERI.gulme } : o.k === "konser" ? { x: 24.5, y: 18.5, name: SALON_YERI.konser } : o.k === "sofra" ? { x: 34.5, y: 10.2, name: SALON_YERI.sofra } : o.k === "dans" ? { x: 43.5, y: 4.4, name: "Sokhane" }
     : { x: 38.5, y: 22.8, name: o.k === "sinema" && yazlik(o.m) ? SALON_YERI.sinema[1] : SALON_YERI.sinema[0] };
 }
 
@@ -106,7 +117,7 @@ export function davetWhy(w: World, n: Npc, o: Olay): string {
   const p = w.player;
   if (p.gezi?.plan) return PLANLI;
   if (n.age < 16) return "ailesine sor";
-  if ((n.rel.player ?? 0) < (o.k === "sofra" ? 20 : o.k === "dans" ? 14 : 8)) return "o kadar tanışmıyorsunuz";
+  if ((n.rel.player ?? 0) < (o.k === "sofra" || o.k === "sandal" ? 20 : o.k === "dans" ? 14 : o.k === "piknik" ? 12 : 8)) return "o kadar tanışmıyorsunuz";
   if (o.k === "dans" && (n.age < 18 || n.age > 60)) return "o saatte uyuyor";
   if ((p.gezi?.f[`d:${n.id}`] ?? -99) >= dayOf(minuteOf(w)) - 2) return "geçen gün sordun";
   return "";
@@ -196,7 +207,25 @@ export function geziGir(w: World, ask: Ask): string {
     p.money = Math.round((p.money + take) * 100) / 100;
   }
   if (q.k === "sofra" && p.money < MASA) return `Garson menüyü uzattı, sonra yüzüne baktı, geri aldı. Bu masa en az ${tl(MASA)} ister.`;
-  if (!fromPurse(w, geziFiyat(q, two), "eğlence")) return `Bilet ${tl(geziFiyat(q, two))}. Gişedeki "yarın da var," dedi; yarın yoktu.`;
+  if (q.k === "sandal" && (dalgali(w, m) || !two)) {
+    // the sea says no, or nobody has come: a boat for two is not rowed alone
+    const sea = dalgali(w, m);
+    g.plan = null;
+    if (n && sea) n.rel.player = clamp((n.rel.player ?? 0) + 2, -100, 100);
+    return sea ? `${SANDAL.dalga}${n && two ? ` ${n.title} "çay da olur" dedi. Oldu.` : ""}` : "Dursun bir sana baktı, bir sandala. \"İki kişilik,\" dedi. Bir kişilik beklemek zor geldi, gittin.";
+  }
+  if (q.k === "piknik") {
+    // out of one's own kitchen, if there is anything in it; or out of a paper bag
+    const dish = p.mutfak?.dolap[0];
+    if (dish) {
+      if (--dish.n <= 0) p.mutfak!.dolap.shift();
+      g.f.sepet = 1;
+    } else {
+      if (!fromPurse(w, SEPET, "yemek")) return `Bakkaldan sepete üç şey koydun, birini geri bıraktın, sonra hepsini: ${tl(SEPET)}.`;
+      g.f.sepet = 0;
+    }
+  }
+  if (!fromPurse(w, geziFiyat(q, false) * (q.k === "sandal" ? 1 : two ? 2 : 1), "eğlence")) return q.k === "sandal" ? `Dursun avucunu açtı: ${tl(SANDAL.tl)}. Avucu bir süre öyle kaldı.` : `Bilet ${tl(geziFiyat(q, two))}. Gişedeki "yarın da var," dedi; yarın yoktu.`;
   if (n && !two) {
     n.rel.player = clamp((n.rel.player ?? 0) - 3, -100, 100);
     if (hasNumber(w, n.id)) text(w, n.id, "Geldim, girmişsin. Neyse, ben de bir çay içip döndüm", { kind: "kotu" });
@@ -234,7 +263,7 @@ export function sahneler(w: World, q: NonNullable<Gezi["plan"]>, adim: number): 
     g = geziOf(w),
     two = !!q.who,
     love = two && p.love.who === q.who && p.love.stage >= 2,
-    list = q.k === "sofra" ? (SOFRA[adim] ?? []) : q.k === "dans" ? [] : adim === 0 ? PERDE[q.k].once : PERDE[q.k].icinde;
+    list = UCLU.has(q.k) ? (uclu(q.k)[adim] ?? []) : q.k === "dans" ? [] : adim === 0 ? PERDE[q.k as keyof typeof PERDE].once : PERDE[q.k as keyof typeof PERDE].icinde;
   return list.filter((s) => (!s.need || (s.need === "iki" ? two : s.need === "tek" ? !two : s.need === "sevgili" ? love : s.need === "yaz" ? q.k !== "sinema" || yazlik(q.m) : s.need === "kis" ? !yazlik(q.m) : s.need === "on" ? !!g.f.on : true)) && (two || !s.t.includes("{o}")));
 }
 function sahneAc(w: World, adim: number, ask: Ask): void {
@@ -253,7 +282,7 @@ function sahneAc(w: World, adim: number, ask: Ask): void {
 }
 const sahne = (at: At): Sahne | undefined => {
   const [, k, , id] = at.id.split(":");
-  return [...(k === "sofra" ? SOFRA.flat() : [...(PERDE[k as keyof typeof PERDE]?.once ?? []), ...(PERDE[k as keyof typeof PERDE]?.icinde ?? [])])].find((s) => s.id === id);
+  return [...(UCLU.has(k) ? uclu(k).flat() : [...(PERDE[k as keyof typeof PERDE]?.once ?? []), ...(PERDE[k as keyof typeof PERDE]?.icinde ?? [])])].find((s) => s.id === id);
 };
 const kenarda = (w: World): Npc | undefined => {
   const l = KENAR.eller.map((id) => who(w, id)).filter((n): n is Npc => !!n && n.hidden !== "away");
@@ -287,7 +316,7 @@ export function geziView(w: World, at: At): Omit<View, "k"> | null {
   const t = geziTale(w, at);
   if (!t) return null;
   const ways = waysOf(p, t.ways, fill).filter((y) => n || !t.ways[Number(y.id)][0].includes("{o}"));
-  return { title: k === "kenar" ? KUTUPHANE.ad : q ? (at.id.split(":")[2] === "0" && q.k !== "sofra" ? `${turAd(q)} · ${olayAd(q)}` : q.k === "sofra" ? SALON_YERI.sofra : olayAd(q)) : "Akşam", who: k === "kenar" ? { name: kenarda(w)?.title ?? "", look: kenarda(w)?.look ?? p.look } : face, text: fill(t.text), ways };
+  return { title: k === "kenar" ? KUTUPHANE.ad : q ? (at.id.split(":")[2] === "0" && !UCLU.has(q.k) ? `${turAd(q)} · ${olayAd(q)}` : UCLU.has(q.k) ? kapi(q).name : olayAd(q)) : "Akşam", who: k === "kenar" ? { name: kenarda(w)?.title ?? "", look: kenarda(w)?.look ?? p.look } : face, text: fill(t.text), ways };
 }
 /** "'ın", "'in", "'un", "'ün" after a name, with the n a vowel asks for. */
 function ek(t: string): string {
@@ -328,12 +357,12 @@ export function geziAct(w: World, at: At, way: number, ok: boolean): string {
   }
   if (q) {
     const left = Math.max(10, (g.f.bit ?? m) - m),
-      last = q.k === "sofra" ? SOFRA.length : 2;
+      last = UCLU.has(q.k) ? uclu(q.k).length : 2;
     if (q.adim < last) {
-      hold(w, "gezi", q.k === "sofra" ? 24 : Math.max(12, Math.round(left * (q.adim === 1 ? 0.45 : 0.5))));
+      hold(w, "gezi", UCLU.has(q.k) ? 24 : Math.max(12, Math.round(left * (q.adim === 1 ? 0.45 : 0.5))));
       g.f.ara = p.sleepUntil;
     } else {
-      hold(w, "gezi", q.k === "sofra" ? 12 : left);
+      hold(w, "gezi", UCLU.has(q.k) ? 12 : left);
       g.f.ara = p.sleepUntil;
     }
   }
@@ -431,11 +460,15 @@ export function geziSay(w: World, n: Npc, opt: string): { text: string; opts?: C
     [, verb, a, b] = opt.split(":");
   if (verb === "cagir") {
     const l = gelecek(w, 8, true).filter((o) => davetWhy(w, n, o) === "").slice(0, 4),
-      masa: ConvoOpt[] = (n.rel.player ?? 0) >= 20 ? [{ id: "gez:yer:sofra:1", label: `Yemek · yarın ${clockText(SAAT.sofra)} · Rıhtım Lokantası` }] : [];
-    return { text: `${n.title} takvimi açtı: telefonu değil, kafasındakini.`, opts: [...l.map((o, i) => ({ id: `gez:yer:${i}`, label: `${turAd(o)}: ${olayAd(o)} · ${dateText(o.m, false)} ${clockText(o.m)} · 🎲 %${Math.round(davetSans(w, n, o) * 100)}` })), ...masa, { id: "gez:bos", label: "Boş ver" }] };
+      masa: ConvoOpt[] = (n.rel.player ?? 0) >= 20 ? [{ id: "gez:yer:sofra:1", label: `Yemek · yarın ${clockText(SAAT.sofra)} · Rıhtım Lokantası` }] : [],
+      disari: ConvoOpt[] = (["piknik", "sandal"] as const).flatMap((k) => {
+        const o = disOlay(w, k);
+        return o && davetWhy(w, n, o) === "" ? [{ id: `gez:yer:${k}`, label: `${turAd(o)} · ${dateText(o.m, false)} ${clockText(o.m)} · 🎲 %${Math.round(davetSans(w, n, o) * 100)}` }] : [];
+      });
+    return { text: `${n.title} takvimi açtı: telefonu değil, kafasındakini.`, opts: [...l.map((o, i) => ({ id: `gez:yer:${i}`, label: `${turAd(o)}: ${olayAd(o)} · ${dateText(o.m, false)} ${clockText(o.m)} · 🎲 %${Math.round(davetSans(w, n, o) * 100)}` })), ...disari, ...masa, { id: "gez:bos", label: "Boş ver" }] };
   }
   if (verb === "yer") {
-    const o = a === "sofra" ? masaOlay(w) : gelecek(w, 8, true).filter((q) => davetWhy(w, n, q) === "")[Number(a)];
+    const o = a === "sofra" ? masaOlay(w) : a === "piknik" || a === "sandal" ? disOlay(w, a) : gelecek(w, 8, true).filter((q) => davetWhy(w, n, q) === "")[Number(a)];
     return { text: o ? davet(w, n, o) : "Program değişmiş." };
   }
   if (verb === "film" && a) {
@@ -459,6 +492,20 @@ export function geziSay(w: World, n: Npc, opt: string): { text: string; opts?: C
   return { text: "" };
 }
 const masaOlay = (w: World): Olay => ({ k: "sofra", id: "sofra", m: (dayOf(minuteOf(w)) + 1) * DAY + SAAT.sofra });
+const SEPET = 18;
+/** The next Sunday with grass to sit on; tomorrow's last hour of light on the water. */
+export function disOlay(w: World, k: "piknik" | "sandal"): Olay | null {
+  const day = dayOf(minuteOf(w));
+  if (k === "sandal") {
+    const m = (day + 1) * DAY;
+    return sandalAyi(m) ? { k, id: k, m: m + Math.round((sunset(day + 1) - 55) / 5) * 5 } : null;
+  }
+  for (let d = day; d < day + 8; d++) {
+    const m = d * DAY + SAAT.piknik;
+    if (piknikGunu(m) && m > minuteOf(w) + 90) return { k, id: k, m };
+  }
+  return null;
+}
 /** Put into somebody's hand. */
 export function ver(w: World, n: Npc, id: string): string {
   const p = w.player,
@@ -656,12 +703,19 @@ export function kutupPress(w: World, id: string): string {
 
 // ---- the poster, and a shop on the second floor -------------------------------------------------------------------------------------------------------------------
 const cagrilir = (w: World): Npc[] => w.npcs.filter((n) => hasNumber(w, n.id) && (n.rel.player ?? 0) >= 8 && n.age >= 16 && n.hidden !== "away").sort((a, b) => (b.rel.player ?? 0) - (a.rel.player ?? 0)).slice(0, 8);
+/** What is not on any poster, under numbers of its own: a cloth on the grass, a boat for an hour. */
+const DISARI: Record<number, "piknik" | "sandal"> = { 91: "piknik", 92: "sandal" };
+const secilen = (w: World, n: number): Olay | undefined => (DISARI[n] ? (disOlay(w, DISARI[n]) ?? undefined) : gelecek(w, 9).slice(0, 8)[n - 1]);
 export function programSheet(w: World): Sheet {
   const p = w.player,
     g = geziOf(w),
     q = g.plan,
     l = gelecek(w, 9).slice(0, 8),
-    sec = g.f.sec ? l[g.f.sec - 1] : undefined,
+    sec = g.f.sec ? secilen(w, g.f.sec) : undefined,
+    disari = [91, 92].flatMap((n) => {
+      const o = secilen(w, n);
+      return o ? [[n, o] as const] : [];
+    }),
     all = p.money + p.fin.bank;
   return {
     title: "Köşk'ün programı", sub: "Meydan Köşkü'nün camında bir afiş, altında bir başka afiş. Telefonda da var.",
@@ -673,20 +727,19 @@ export function programSheet(w: World): Sheet {
           const why = davetWhy(w, n, sec);
           return { id: `davet:${g.f.sec}:${n.id}`, label: `${n.title} · 🎲 %${Math.round(davetSans(w, n, sec) * 100)}`, ...(why ? { off: why } : {}) };
         }),
-        { id: `bilet:${g.f.sec}`, label: `Tek başıma · ${FIYAT[sec.k] ? tl(FIYAT[sec.k]) : "bedava"}`, ...(all < FIYAT[sec.k] ? { off: "yetmiyor" } : {}) }, { id: "sec:0", label: "Başka bir akşam" },
-      ] }] : l.filter((o, i) => l.findIndex((x) => x.k === o.k && x.id === o.id) === i).map((o): Group => ({
+        ...(DISARI[g.f.sec] ? [] : [{ id: `bilet:${g.f.sec}`, label: `Tek başıma · ${FIYAT[sec.k] ? tl(FIYAT[sec.k]) : "bedava"}`, ...(all < FIYAT[sec.k] ? { off: "yetmiyor" } : {}) }]), { id: "sec:0", label: "Başka bir şey" },
+      ] }] : [...(disari.length ? [{ title: "Dışarıda, iki kişi", note: "Amısulu Parkı'nda bir örtü, ya da Kangele'den bir saatliğine bir sandal. Biletsiz, perdesiz.", actions: disari.map(([n, o]): Action => ({ id: `sec:${n}`, label: `${olayAd(o)} · ${dateText(o.m, false)} ${clockText(o.m)} · ${tl(o.k === "piknik" ? SEPET : SANDAL.tl)}`, ...(q ? { off: "sözün var" } : {}) })) }] : []), ...l.filter((o, i) => l.findIndex((x) => x.k === o.k && x.id === o.id) === i).map((o): Group => ({
         // one film, and under it the evenings on which it is shown
         title: `${turAd(o)}: ${olayAd(o)}`, note: `${up(kapi(o).name)}. ${olayNot(o)}${g.gordu[o.id] ? " Bunu gördün." : ""}`,
         actions: l.flatMap((x, i): Action[] => (x.k !== o.k || x.id !== o.id ? [] : [{ id: `sec:${i + 1}`, label: `${DAY_NAMES[dowOf(x.m)]} ${dateText(x.m, false)}, ${clockText(x.m)} · ${FIYAT[o.k] ? tl(FIYAT[o.k]) : "bedava"}`, ...(q ? { off: "sözün var" } : {}) }])),
-      }))),
+      }))]),
     ],
   };
 }
 export function programPress(w: World, id: string): string {
   const g = geziOf(w),
-    l = gelecek(w, 9).slice(0, 8),
     [verb, a, b] = id.split(":"),
-    o = l[Number(a) - 1];
+    o = secilen(w, Number(a));
   if (verb === "sec") {
     g.f.sec = Number(a);
     return "";
@@ -786,17 +839,24 @@ export function geziMinute(w: World, m: number, ask: Ask): void {
   }
   // ---- inside: the next thing comes up when its time has come ----
   if (p.career.at || m < (g.f.ara ?? 0)) return;
-  const last = q.k === "sofra" ? SOFRA.length : 2;
+  const last = UCLU.has(q.k) ? uclu(q.k).length : 2;
   if (q.adim < last) {
     q.adim++;
     return sahneAc(w, q.adim - 1, ask);
   }
-  if (q.k === "sofra") {
+  if (UCLU.has(q.k)) {
     const n = who(w, q.who),
       love = !!n && p.love.who === n.id && p.love.stage >= 1;
     g.plan = null;
-    p.hunger = Math.max(0, p.hunger - 55);
-    p.done.sofraya = (p.done.sofraya ?? 0) + 1;
+    p.hunger = Math.max(0, p.hunger - (q.k === "sofra" ? 55 : q.k === "piknik" ? 42 : 0));
+    const sayac = q.k === "sofra" ? "sofraya" : q.k;
+    p.done[sayac] = (p.done[sayac] ?? 0) + 1;
+    if (q.k !== "sofra") {
+      duy(w, q.k === "piknik" ? "cimende" : "denizde");
+      // what one has cooked oneself is remembered longer than what came out of a bag
+      if (q.k === "piknik" && g.f.sepet && n) n.rel.player = clamp((n.rel.player ?? 0) + 3, -100, 100);
+      if (q.k === "sandal") train(w, "beden", 4);
+    }
     if (n) {
       cikar(w, n, p.x + 0.9, p.y, 18);
       n.rel.player = clamp((n.rel.player ?? 0) + 4, -100, 100);

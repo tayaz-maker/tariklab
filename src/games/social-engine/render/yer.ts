@@ -5,7 +5,7 @@ import { block, c, planks } from "./kit.ts";
 import { wordWidth, write } from "./font.ts";
 import { OUT, Pix, dk, hex, lt, type Ink } from "./pix.ts";
 
-type Made = { g: Pix; ox: number; oy: number; sh?: [number, number, number, number]; lit?: Pix };
+type Made = { g: Pix; ox: number; oy: number; sh?: [number, number, number, number]; lit?: Pix; /** What of it shines by itself at night: where, how large, and the colour it throws on the street. */ neon?: [number, number, number, number, string] };
 /** What the plates say, in two lines. */
 export const LEVHA: [string, string][] = [["SOKKUM", "SOKAK"], ["AMVERE", "ÇIKMAZI"], ["AMCIKLI", "YOKUŞU"], ["AMISULU", "PARKI"], ["KANGELE", "İSKELESİ"], ["AMAĞACI", "ÇAY BAHÇESİ"]];
 const BLUE = hex("#1d4fae"),
@@ -166,7 +166,30 @@ const AKSAM: Record<string, (a: number) => Made> = {
       plaque(g, 25, 1, "SİNEMA", "#1f6f8a", "#fff2d0");
       return g.line(OUT);
     };
-    return { g: draw(false), lit: draw(true), ox: -25, oy: -56, sh: [0, 0, 20, 3] };
+    return { g: draw(false), lit: draw(true), ox: -25, oy: -56, sh: [0, 0, 20, 3], neon: [4, 14, 42, 30, "#ffe0a0"] };
+  },
+  /** The way down to a cellar that glows: an arrow of bulbs and a token as large as a plate. */
+  jeton: () => {
+    const draw = (on: boolean): Pix => {
+      const g = new Pix(54, 34),
+        ink = on ? hex("#ff4fa3") : hex("#b8246a");
+      for (const x of [8, 44]) g.r(x, 20, 2, 11, c.iron).r(x, 20, 1, 11, lt(c.iron, 1.6));
+      g.r(2, 5, 50, 17, hex("#1a1040")).r(2, 5, 50, 1, ink).r(2, 21, 50, 1, ink).r(2, 5, 1, 17, ink).r(51, 5, 1, 17, ink);
+      write(g, 6, 9, "JETON", on ? c.white : c.cream);
+      g.e(45, 13, 4.4, 4.4, c.gold).e(45, 13, 2.6, 2.6, dk(c.gold)).r(44, 11, 2, 4, lt(c.gold, 2));
+      g.r(23, 23, 8, 2, c.gold).r(24, 25, 6, 1, c.gold).r(25, 26, 4, 1, c.gold).r(26, 27, 2, 1, c.gold);
+      return g.line(OUT);
+    };
+    return { g: draw(false), lit: draw(true), ox: -27, oy: -30, sh: [0, 0, 21, 2], neon: [2, 5, 50, 17, "#ff6fb8"] };
+  },
+  /** A small boat, two oars, and a price nobody has changed since it was painted. */
+  sandal: () => {
+    const g = new Pix(74, 44);
+    g.r(63, 12, 3, 30, c.woodD).r(63, 12, 1, 30, c.wood);
+    for (let j = 0; j < 9; j++) g.r(3 + j, 28 + j, 46 - j * 2 + (j < 3 ? 3 - j : 0), 1, j < 2 ? c.white : j < 6 ? c.teal : dk(c.teal));
+    g.r(8, 26, 34, 3, c.woodD).r(8, 26, 34, 1, c.wood).r(15, 23, 4, 5, c.wood).r(31, 23, 4, 5, c.wood).l(20, 29, 5, 18, c.cream).l(28, 29, 44, 17, c.cream).r(2, 16, 4, 4, c.cream).r(43, 15, 4, 4, c.cream).l(48, 30, 63, 32, c.cream);
+    plaque(g, 50, 1, "SANDAL", "#1f6f8a", "#fff2d0");
+    return { g: g.line(OUT), ox: -64, oy: -40 };
   },
   kitaplik: () => {
     const g = new Pix(64, 50);
@@ -182,8 +205,18 @@ const AKSAM: Record<string, (a: number) => Made> = {
   },
 };
 Object.assign(YER, AKSAM);
+/** A hoop where the market place meets the road: a board everything has been thrown at, a ring, what is left of a net. */
+YER.hoop = () => {
+  const g = new Pix(48, 72);
+  g.r(15, 66, 17, 4, c.stone).r(15, 66, 17, 1, lt(c.stone, 2)).r(22, 26, 3, 41, c.steel).r(22, 26, 1, 41, c.white).r(24, 26, 1, 41, dk(c.steel, 1.4)).l(18, 24, 22, 34, c.iron).l(29, 24, 25, 34, c.iron);
+  g.r(2, 2, 43, 26, c.cream).r(2, 2, 43, 1, c.white).r(2, 27, 43, 1, dk(c.cream, 1.6)).r(3, 3, 41, 1, c.red).r(3, 26, 41, 1, c.red).r(3, 3, 1, 24, c.red).r(43, 3, 1, 24, c.red);
+  g.r(15, 12, 17, 12, c.red).r(17, 14, 13, 9, c.cream).r(8, 7, 5, 1, dk(c.cream)).r(35, 9, 4, 1, dk(c.cream)).l(36, 20, 40, 24, dk(c.cream, 1.4));
+  g.r(15, 26, 17, 3, hex("#ff5a2a")).r(15, 26, 17, 1, hex("#ff9a6a")).r(16, 28, 15, 1, dk(hex("#ff5a2a"), 1.6));
+  for (let y = 0; y < 9; y++) for (let x = 0; x < 6; x++) if (!(x === 4 && y > 4)) g.p(17 + x * 2 + Math.round((y / 9) * (2.5 - x) * 0.7) + (y % 2), 29 + y, c.white);
+  return { g: g.line(OUT), ox: -13, oy: -60, sh: [10, 11, 13, 4] };
+};
 /** The six plates and the tower: which, where they stand. Nothing here is in anybody's way. */
 export const DIKILI: { k: string; x: number; y: number; a?: number }[] = [
   { k: "levha", x: 44, y: 8.3, a: 0 }, { k: "levha", x: 50.2, y: 9.35, a: 1 }, { k: "levha", x: 119, y: 13.5, a: 2 }, { k: "levha", x: 50, y: 19.7, a: 3 }, { k: "levha", x: 97.2, y: 26.2, a: 4 }, { k: "levha", x: 112.9, y: 21.95, a: 5 },
-  { k: "kule", x: 115.3, y: 33 }, { k: "salon", x: 70.4, y: 9.42 }, { k: "afis", x: 41, y: 24.1 }, { k: "kitaplik", x: 100.6, y: 9.42 },
+  { k: "kule", x: 115.3, y: 33 }, { k: "salon", x: 70.4, y: 9.42 }, { k: "afis", x: 41, y: 24.1 }, { k: "kitaplik", x: 100.6, y: 9.42 }, { k: "jeton", x: 79.4, y: 9.42 }, { k: "sandal", x: 97.75, y: 31.6 },
 ];

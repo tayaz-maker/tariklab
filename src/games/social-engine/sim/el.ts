@@ -4,10 +4,12 @@
 // how it is proved that it can be won. Nothing here knows of a screen (ui/el.ts draws them). It comes after the first screen (core/late.ts).
 import { hash } from "../core/rng.ts";
 import { bilek, dans, demir, nisan } from "./el2.ts";
+import { basket, bilardo, yaris } from "./el3.ts";
+import { kulac, kurek, tirtil, vapur } from "./el4.ts";
 
 const clamp = (v: number, a = 0, b = 1): number => Math.max(a, Math.min(b, v));
-/** By button: held down just now; struck since the last slice. */
-export type Giris = { tut: boolean[]; vur: boolean[] };
+/** By button: held down just now; struck since the last slice. And, for the few that want to know, where a finger lies on the picture. */
+export type Giris = { tut: boolean[]; vur: boolean[]; yer?: [number, number] | null };
 export const elsiz = (): Giris => ({ tut: [], vur: [] });
 export interface Tezgah<S> {
   /** What it is called, and what is to be done, in a sentence or two. */
@@ -25,6 +27,10 @@ export interface Tezgah<S> {
   /** How far along it is, from nought to one. */
   yol: (s: S) => number;
   puan: (s: S) => number;
+  /** For what is pointed at: which button a mouse means when it is pressed on the picture, and how it is said to whoever has one. */
+  fare?: { tus: number; kural: string };
+  /** For whatever is counted for its own sake: the number itself. */
+  sayi?: (s: S) => number;
   /** What somebody who knows would do now. */
   kendi: (s: S) => Giris;
 }
@@ -228,7 +234,11 @@ const kablo: Tezgah<Kablo> = {
   kendi: (s) => ({ tut: [], vur: Array.from({ length: s.n }, (_, i) => !s.oldu && i === s.son && s.t - s.m > 1.5) }),
 };
 
-export const TEZGAH = { ates, tel, kablo, demir, dans, bilek, nisan };
+/** All of them. The seven out of doors come in parcels of their own (core/late.ts) and are taken out when somebody plays. */
+export const TEZGAH = {
+  ates, tel, kablo, demir, dans, bilek, nisan,
+  get bilardo() { return bilardo; }, get basket() { return basket; }, get yaris() { return yaris; }, get kulac() { return kulac; }, get kurek() { return kurek; }, get vapur() { return vapur; }, get tirtil() { return tirtil; },
+};
 export type OyunId = keyof typeof TEZGAH;
 /** One of them from beginning to end, played by whoever `kim` is: for the tests, and for nobody else. */
 export function oyna(id: OyunId, seed: number, zor: number, el: number, kim: (s: never) => Giris, dt = 1 / 60): number {

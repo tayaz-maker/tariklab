@@ -10,7 +10,7 @@ import { SHOPFIT } from "./shopfit.ts";
 import { YER } from "./yer.ts";
 
 /** A picture, where its top left corner goes from the corner of its cell, and the shadow it throws (x, y, rx, ry from there). */
-export type Thing = { cv: HTMLCanvasElement; g: Pix; ox: number; oy: number; sh?: [number, number, number, number]; lit?: HTMLCanvasElement };
+export type Thing = { cv: HTMLCanvasElement; g: Pix; ox: number; oy: number; sh?: [number, number, number, number]; lit?: HTMLCanvasElement; neon?: [number, number, number, number, string] };
 
 const fruit = (g: Pix, x: number, y: number, ink: Ink): void => {
   g.r(x, y, 3, 3, ink).p(x, y, lt(ink, 2)).p(x + 2, y + 2, dk(ink)).p(x + 1, y + 2, dk(ink, 0.6));

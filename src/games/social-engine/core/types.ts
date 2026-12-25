@@ -422,7 +422,7 @@ export type Career = {
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
    *  an examination (sim/school.ts); something about military service (sim/service.ts); something in one's own shop
    *  (sim/shop.ts), with the neighbour it is about for its id; or at home and from home (sim/family.ts, household.ts, wedding.ts). */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "can" | "nizam" | "huy" | "un" | "mah" | "hal" | "aks"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "can" | "nizam" | "huy" | "un" | "mah" | "hal" | "aks" | "dis"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -602,6 +602,8 @@ export type Player = {
   govde?: Govde;
   gezi?: Gezi;
   ring?: Ring;
+  /** What is played, and what is done out of doors (sim/oyun.ts, sim/su.ts). */
+  dis?: Dis;
   /** Who looks, what is known, what comes back (sim/fame.ts). */
   un?: Fame;
   /** What the drivers think of one, how many rides there have been, what has come up in them and when (sim/dama.ts). */
@@ -690,13 +692,27 @@ export type Govde = {
 /** An evening that has been arranged: what, when, with whom, and how far it has come. What has been seen and what one thinks of it (1 liked, −1 not);
  *  the books one has on loan and has read; what is known of whom; what is in the bag to be given. */
 export type Gezi = {
-  plan: { k: "sinema" | "tiyatro" | "gulme" | "konser" | "sofra" | "dans"; id: string; m: number; who: string; st: "soz" | "icinde"; adim: number } | null;
+  plan: { k: "sinema" | "tiyatro" | "gulme" | "konser" | "sofra" | "dans" | "piknik" | "sandal"; id: string; m: number; who: string; st: "soz" | "icinde"; adim: number } | null;
   gordu: Record<string, number>;
   kitap: { id: string; by: number; n: number }[];
   okudu: string[];
   bilir: Record<string, string[]>;
   paket: { id: string; m: number }[];
   verdi: Record<string, string[]>;
+  f: Record<string, number>;
+};
+/** Who has been beaten at the green table and under the hoop; how many of them on the road along the sea; what a machine remembers one by; the cups on
+ *  a shelf, and the one that is being played for: how many rounds are won, when the next one is, against whom. How far one swims (world/su.ts, a rung). What
+ *  stands in the square with a cap on: since when. */
+export type Dis = {
+  bil: string[];
+  pota: string[];
+  yaris: number;
+  rekor: Record<string, number>;
+  kupa: { id: string; m: number; yer: 1 | 2 }[];
+  tur: { id: "tavla" | "bilardo" | "saha"; n: number; m: number; el: string[] } | null;
+  yuz: number;
+  kar: { m: number; k: number } | null;
   f: Record<string, number>;
 };
 /** How far up one has come in a cellar, who has been beaten at a table, and the best sheet of paper. */

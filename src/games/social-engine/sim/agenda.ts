@@ -40,6 +40,7 @@ import { fameDates } from "./fame.ts";
 import { quarterDates } from "./quarter.ts";
 import { halDates } from "./hal.ts";
 import { aksDates } from "./aksam.ts";
+import { disDates } from "./dis.ts";
 import { allHere } from "../core/late.ts";
 import { billDates } from "./bills.ts";
 import { gunDate } from "./nest.ts";
@@ -316,7 +317,7 @@ export function agenda(w: World, days = 31): Entry[] {
   if (allHere()) for (const q of fameDates(w)) add(`un:${q.id}`, q.m, "davet", q.title, q.note, { heavy: q.heavy });
   if (allHere()) for (const q of quarterDates(w)) add(`mah:${q.id}`, q.m, "davet", q.title, q.note, { heavy: q.heavy });
   if (allHere()) for (const q of halDates(w)) add(`hal:${q.id}`, q.m, "davet", q.title, q.note, { heavy: q.heavy });
-  if (allHere()) for (const q of aksDates(w)) add(`aks:${q.id}`, q.m, "davet", q.title, q.note);
+  if (allHere()) for (const q of [...aksDates(w), ...disDates(w)]) add(`aks:${q.id}`, q.m, "davet", q.title, q.note);
   if (allHere()) for (const q of wheelDates(w)) add(q.id, q.m, q.id === "bulusma" ? "yildiz" : "arac", q.title, q.note);
   if (p.licence.st === 1) add("kurs", p.licence.at, "arac", "Sürücü kursu bitiyor", "sonra sınav");
   if (p.law.trial) add("dava", p.law.trial, "polis", "Duruşma", p.law.lawyer === 2 ? "Av. Selim Bey hazır" : p.law.lawyer ? "baro avukatı bakacak" : "avukatın yok", { heavy: true });
