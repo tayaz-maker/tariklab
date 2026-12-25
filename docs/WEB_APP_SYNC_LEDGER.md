@@ -3384,3 +3384,13 @@ and saves are untouched. What was found and repaired:
 - **Unchanged:** the look, the save version (11). An older save opens with an empty shelf and nothing written against it.
 - **Proof:** two new test files (`tests/zanaat`, `trafik`) and a small chess engine that plays the twelve boards; more in `el`, `oyun`, `ring`, `vefa` and `ties`; a new browser check (`zanaat`); a new kind of life in `watcher`; `docs/social-engine/BALANCE.md`.
 - Native follow-up: no.
+
+## 2026-12-25 — ADDICTED and Çete Savaşları: what was worth keeping from the Grok pack
+
+- **Why:** the owner asked to take what is useful from the draft pack (#551, 47 files of ideas and lines) and to throw the rest away.
+- **How it was chosen:** every pack was read against the code. SOCIAL ENGINE had already taken its part in its own work. In Racon, Apartman, Son Köy Manager, FETRET and Hanedanian the proposals were there already in another form (Nuri at the door, Fazıl's rounding, the ladder in the storm, the changed sign, the book as a gift, the counsels that are read). TC SIM and Boardworld proposals were written without reading their event files and repeat existing choices. Çete scenes assumed daily wages for perks, which the game does not have. Sayings without a known source stay out.
+- **ADDICTED:** four scenes, rewritten to fit the rules: shaking hands at work, Nuri's book on the eve of the Friday cut, the empty chair after Kaan's death, and Deniz who counts the days too. Kaan's debt can be paid by half, once. One proposal was refused because it contradicts the code (the old debt to Sami: it is cancelled when Cemo goes).
+- **Çete Savaşları:** three street lines reworded (one named a real messaging app), in Turkish, English and Polish; the old sentences keep their translations, so an old log still reads right.
+- **Saves:** new optional fields only (`kaanYarim`, `nuriAtla`); old saves open as before.
+- **Proof:** ADDICTED `hepsi.py --hizli` 11/11 with new checks for every scene, consistency audit over 880 games without a finding, endings over 600 random games in the same proportions as before; the scenes looked at on 390 x 632, 320, sideways and desktop; Çete 83/83.
+- Native follow-up: no.
