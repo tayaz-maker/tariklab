@@ -161,6 +161,12 @@ export function playerMinute(w: World, m: number): void {
       w.toast = { text: shiftOver(w), tick: w.tick };
       return;
     }
+    if (m >= p.sleepUntil && p.held === "yolda") {
+      // got off: where, has been said already (sim/gecis.ts)
+      p.sleepUntil = 0;
+      p.held = null;
+      return;
+    }
     if (m >= p.sleepUntil) {
       if (p.held === "cezaevi" || p.held === "nezaret") p.done.freedAt = m;
       const met = p.held === "cezaevi" && allHere() ? gate(w) : "";

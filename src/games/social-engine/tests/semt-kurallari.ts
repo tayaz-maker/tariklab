@@ -1,0 +1,163 @@
+// What a quarter has to have before anybody may be sent there. It says everything that is wrong at once, so that whoever is writing one can go down
+// the list: `node --experimental-strip-types --no-warnings src/games/social-engine/tests/semt-kurallari.ts <file> [district]`.
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import type { Semt } from "../world/areas/semt.ts";
+import { FIRST, H, HERE, SERVICES, SPOTS, W, VENUES, isGround, isOpen, lay, roomAt, tileAt } from "../world/district.ts";
+import { SEMTLER, ekle } from "../world/areas/index.ts";
+import { PEOPLE } from "../world/people.ts";
+import { ilceOf } from "../world/turkiye.ts";
+import { T } from "../world/plan.ts";
+import { createWorld } from "../sim/create.ts";
+import { gec } from "../sim/gecis.ts";
+import { findPath } from "../sim/path.ts";
+import { serviceView } from "../sim/services.ts";
+import { CH, CW, signSpot } from "../render/buildings.ts";
+import { TONES } from "../render/ground.ts";
+import { isThing } from "../render/things.ts";
+
+/** At least so many of each. */
+export const EN_AZ = { bina: 12, mekan: 4, komsu: 18, is: 3, kedi: 2, ev: 4, soz: 12, kapi: 1, bank: 4, lamba: 10 } as const;
+/** The largest a quarter's file may be, as it is written; what is fetched is a third of it. */
+export const EN_COK = 240_000;
+
+/** Everything that is wrong with it. The quarter is taken in under its name while it is looked at, and Daramcık is laid out again afterwards. */
+export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): string[] {
+  const out: string[] = [],
+    no = (ok: unknown, text: string): void => void (ok || out.push(text)),
+    q = s.plan,
+    mine = (k: string, what: string): void => no(k.startsWith(s.on), `${what} "${k}" adı "${s.on}" ile başlamalı`),
+    two = (l: string[], what: string): void => l.forEach((k, i) => no(l.indexOf(k) === i, `${what} "${k}" iki kez yazılmış`));
+  no(/^[a-z]{2,4}\.$/.test(s.on), `ön ek "${s.on}" iki ile dört küçük harf ve bir nokta olmalı`);
+  no(ilceOf(ilce), `"${ilce}" diye bir ilçe yok (world/turkiye.ts)`);
+  if (file) no(readFileSync(file).length <= EN_COK, `dosya ${EN_COK / 1000} KB'yi geçiyor`);
+
+  // ---- how much there is ----
+  const venues = q.buildings.filter((b) => b.venue),
+    jobs = new Set(s.kisiler.flatMap((n) => (n.job ? [n.job.label] : [])));
+  no(q.buildings.length >= EN_AZ.bina, `${q.buildings.length} bina var, en az ${EN_AZ.bina}`);
+  no(venues.length >= EN_AZ.mekan, `${venues.length} girilen mekân var, en az ${EN_AZ.mekan}`);
+  no(s.kisiler.length >= EN_AZ.komsu, `${s.kisiler.length} komşu var, en az ${EN_AZ.komsu}`);
+  no(jobs.size >= EN_AZ.is, `${jobs.size} ayrı iş var, en az ${EN_AZ.is}`);
+  no(s.kediler.length >= EN_AZ.kedi && (q.naps ?? []).length >= s.kediler.length, "kedi az ya da kediden az uyku yeri var");
+  no(s.kapilar.length >= EN_AZ.kapi, "çıkış kapısı yok");
+  no((q.benches ?? []).length >= EN_AZ.bank, `en az ${EN_AZ.bank} bank`);
+  no(q.lamps.length >= EN_AZ.lamba, `en az ${EN_AZ.lamba} lamba`);
+  no(q.homes.length >= EN_AZ.ev, `homes en az ${EN_AZ.ev} büyüklükte ev saymalı`);
+  no(Object.values(s.imza).every((t) => t.trim().length > 3), "imzanın bir satırı boş");
+  no(!q.tram?.length, "tramvay yalnız Daramcık'ta çalışır; tram boş kalmalı");
+  no(q.names.length > 1, "names: her sokağın ve meydanın bir adı olmalı");
+
+  // ---- names that nobody else has ----
+  two([...q.buildings.map((b) => b.id), ...s.kisiler.map((n) => n.id), ...s.kediler.map((c) => c[0])], "kimlik");
+  for (const b of q.buildings) mine(b.id, "bina");
+  for (const n of s.kisiler) mine(n.id, "komşu");
+  for (const c of s.kediler) mine(c[0], "kedi");
+  const known = new Set(PEOPLE.map((n) => n.name));
+  for (const n of s.kisiler) no(!known.has(n.name), `${n.name} adında biri Daramcık'ta oturuyor`);
+  two(s.kisiler.map((n) => n.name), "isim");
+  two(s.kisiler.map((n) => n.title), "hitap");
+
+  // ---- the houses ----
+  for (const b of q.buildings) {
+    no(b.x0 >= 0 && b.y0 >= 0 && b.x1 <= W && b.y1 <= H && b.x1 - b.x0 >= 3 && b.y1 - b.y0 >= 3, `${b.id} haritaya sığmıyor ya da çok küçük`);
+    for (const o of q.buildings) if (o !== b && o.id > b.id) no(b.x1 <= o.x0 || o.x1 <= b.x0 || b.y1 <= o.y0 || o.y1 <= b.y0, `${b.id} ile ${o.id} üst üste`);
+    no(q.look.houses[b.id], `${b.id} için look.houses yok`);
+    const sign = q.look.houses[b.id] && signSpot(b, q.look.houses[b.id]);
+    no(!sign || (sign.x >= b.x0 * CW && sign.x + sign.w <= b.x1 * CW && sign.y >= b.y0 * CH && sign.y + sign.h <= b.y1 * CH), `${b.id}: tabela binaya sığmıyor, yazıyı kısalt`);
+    if (b.venue) {
+      no(b.door, `${b.id} girilen bir yer ama kapısı yok`);
+      no(q.look.floors[b.id], `${b.id} için look.floors yok`);
+    }
+  }
+  for (const k of Object.keys(q.look.houses)) no(q.buildings.some((b) => b.id === k), `look.houses: ${k} diye bir bina yok`);
+  for (const k of Object.keys(q.look.tones ?? {})) no(TONES.has(k), `look.tones: "${k}" diye bir renk yok`);
+  for (const [k, x, y] of [...q.props, ...q.look.decor.map((d): [string, number, number] => [d.k, d.x, d.y])]) no(isThing(k) && x >= 0 && x < W && y >= 0 && y < H, `"${k}" (${x},${y}) çizilemiyor ya da haritanın dışında`);
+  if (out.length) return out;
+
+  // ---- on the ground: everything can be walked to from the first gate ----
+  try {
+    ekle(id, s);
+    lay(id);
+    const [gx, gy] = [s.kapilar[0].x, s.kapilar[0].y],
+      reach = (x: number, y: number, what: string): void => no(Math.hypot(x - gx, y - gy) < 1 || findPath(gx, gy, x, y).length > 0, `${what} (${x},${y}) kapıdan yürünerek ulaşılmıyor`),
+      clear = (x: number, y: number, what: string): void => no(isOpen(Math.floor(x), Math.floor(y)), `${what} (${x},${y}) boş bir hücrede değil`);
+    for (const k of s.kapilar) {
+      clear(k.x, k.y, k.ad);
+      reach(k.x, k.y, k.ad);
+      no(k.tur !== "iskele" || q.sea, `${k.ad}: deniz olmayan yerde iskele olmaz`);
+    }
+    for (const b of q.buildings) {
+      if (b.door) {
+        const [ox, oy] = b.door.out,
+          [ix, iy] = b.door.in;
+        no(Math.abs(ox - ix) + Math.abs(oy - iy) === 1 && roomAt(ox, oy) === 0 && VENUES[roomAt(ix, iy) - 1]?.id === b.id, `${b.id}: kapının içi binada, dışı sokakta ve yan yana olmalı`);
+        reach(ix + 0.5, iy + 0.5, `${b.id} kapısının içi`);
+      }
+      if (b.res) {
+        clear(b.res[0] + 0.5, b.res[1] + 0.5, `${b.id} sokak kapısı`);
+        reach(b.res[0] + 0.5, b.res[1] + 0.5, `${b.id} sokak kapısı`);
+      }
+    }
+    for (const k in SPOTS) {
+      const v = SPOTS[k];
+      no(isGround(v.cx, v.cy), `yer "${k}" (${v.x},${v.y}) zeminde değil`);
+      if (v.t !== "bed") reach(v.x, v.y, `yer "${k}"`);
+    }
+    for (const [x, y] of q.stroll) reach(x + 0.5, y + 0.5, "stroll");
+    for (const k in q.routes ?? {}) for (const [x, y] of q.routes![k]) reach(x + 0.5, y + 0.5, `yol "${k}"`);
+    for (const [x, y] of q.naps ?? []) clear(x, y, "kedi uykusu");
+    for (const [x, y] of q.lamps) no(tileAt(Math.floor(x), Math.floor(y)) !== T.SEA, `lamba (${x},${y}) denizde`);
+    for (const v of q.services) reach(v.x, v.y, `tezgâh "${v.id}"`);
+
+    // ---- everybody has a bed and a place to be ----
+    for (const n of s.kisiler) {
+      const home = q.buildings.find((b) => b.id === n.home),
+        j = n.job;
+      no(home?.res, `${n.id}: evi "${n.home}" yok ya da sokak kapısı (res) yazılmamış`);
+      no(n.age >= 18, `${n.id}: komşular yetişkin olur`);
+      no(j?.kind !== "commute", `${n.id}: vapurla işe gitmek Daramcık'ta var; buradan çıkan kapalı bir işe yaz (hiddenJob, kapı: durak)`);
+      if (j?.kind === "vendor" || j?.kind === "busk") no(j.spot && Object.hasOwn(SPOTS, j.spot), `${n.id}: iş yeri "${j.spot}" diye bir yer yok`);
+      if (j?.kind === "hidden") {
+        no(j.door, `${n.id}: kapalı işin kapısı yok`);
+        if (j.door) reach(j.door[0] + 0.5, j.door[1] + 0.5, `${n.id} iş kapısı`);
+      }
+      if (j?.kind === "route") no(q.routes?.[j.route!], `${n.id}: "${j.route}" yolu yok`);
+      if (j?.kind === "waiter") for (let i = 0; i < 5; i++) no(Object.hasOwn(SPOTS, `w.garson${i}`), `garson için w.garson${i} yok`);
+    }
+    const need: [string, string[]][] = [["cay", ["w.cay"]], ["bakkal", ["w.bakkal", "c.bakkal"]], ["lokanta", ["w.lokanta", "c.lokanta"]]];
+    for (const [k, l] of need) if (q.hours?.[k]) for (const v of l) no(Object.hasOwn(SPOTS, v), `hours "${k}" diyor ama "${v}" yeri yok`);
+    no(q.hours?.cay && Object.values(SPOTS).filter((v) => v.t === "teaIn" || v.t === "teaOut").length >= 4, "çay içilecek en az dört yer ve hours.cay");
+    no(q.hours?.lokanta && Object.values(SPOTS).filter((v) => v.t === "lok").length >= 4, "yemek yenecek en az dört yer ve hours.lokanta");
+    for (const h of new Set(q.homes)) for (const v of ["bed", "seat", "cook", "dolap", "misafir"]) no(Object.hasOwn(SPOTS, `${h}.${v}`), `ev ${h}: "${h}.${v}" yeri yok`);
+
+    // ---- what they say ----
+    const said = Object.keys(s.own).length;
+    no(said >= Math.min(EN_AZ.soz, s.kisiler.length) || s.on === "orn.", `${said} komşunun kendi sözü var, en az ${EN_AZ.soz}`);
+    for (const k of [...Object.keys(s.own), ...Object.keys(s.bio), ...s.kadinlar]) no(s.kisiler.some((n) => n.id === k), `söz ya da kadinlar: ${k} diye biri yok`);
+    for (const [k, l] of [...Object.entries(s.own), ...Object.entries(s.bio)]) for (const t of l) no(t.length > 12 && t.length < 130 && !/\s$|^\s/.test(t), `${k}: söz çok kısa, çok uzun ya da boşluklu: "${t}"`);
+
+    // ---- its counters open ----
+    const w = createWorld(3);
+    gec(w, id);
+    for (const v of q.services) {
+      const page = serviceView(w, v.id);
+      no(page?.title && page.groups, `tezgâh "${v.id}" açılmıyor`);
+    }
+    no(SERVICES.some((v) => v.id === "kapi" && v.x > 0), "çıkış kapısı tezgâhlarda görünmüyor");
+    no(HERE.id === id, "semt serilemedi");
+  } catch (err) {
+    out.push(`hata: ${String((err as Error).stack).split("\n").slice(0, 3).join(" ")}`);
+  }
+  lay(FIRST);
+  return out;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [file, ilce = "kadikoy"] = process.argv.slice(2),
+    { semt } = (await import(pathToFileURL(file).href)) as { semt: Semt };
+  SEMTLER.push({ id: "bakilan", ad: "Bakılan", ilce });
+  const bad = semtHatalari("bakilan", ilce, semt, file);
+  console.log(bad.length ? bad.map((t) => `- ${t}`).join("\n") : `Tamam: ${semt.plan.buildings.length} bina, ${semt.kisiler.length} komşu, ${Object.keys(semt.own).length} kişinin kendi sözü.`);
+  process.exit(bad.length ? 1 : 0);
+}

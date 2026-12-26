@@ -54,8 +54,9 @@ export type Look = {
   flags?: [x: number, y: number, length: number][];
   /** Where the pigeons are. */
   birds?: [number, number];
-  /** Names for the big map, where the full one is too long. */
+  /** Names for the big map, where the full one is too long; and what is written on its ground (left out: every stretch of ground by its name). */
   short?: Record<string, string>;
+  labels?: [x: number, y: number, text: string][];
 };
 /** All that a quarter is while nobody is in it. world/map.ts holds the one that is lived in. */
 export type AreaMap = {
@@ -202,7 +203,8 @@ export function mapOf(q: Taslak): AreaMap {
   for (const v of q.lamps) p.lamp(...v);
   return p.done({
     services: q.services, homes: q.homes, shopRooms: q.shopRooms ?? {}, rear: q.rear ?? {}, bins: q.bins, stroll: q.stroll, routes: q.routes ?? {}, naps: q.naps ?? [],
-    hours: q.hours ?? {}, boxes: q.boxes ?? [], tram: q.tram ?? [], canal: q.canal ?? [NOWHERE, NOWHERE], gangway: q.gangway ?? [NOWHERE, NOWHERE], sea: !!q.sea, look: q.look,
+    hours: q.hours ?? {}, boxes: q.boxes ?? [], tram: q.tram ?? [], canal: q.canal ?? [NOWHERE, NOWHERE], gangway: q.gangway ?? [NOWHERE, NOWHERE], sea: !!q.sea,
+    look: { ...q.look, labels: q.look.labels ?? q.names.slice(0, -1).map(([x0, y0, x1, y1, name]) => [(x0 + x1) / 2, (y0 + y1) / 2, name]) },
     name: (x, y) => (q.names.find((r) => inside(r, x, y)) ?? q.names.at(-1)!)[4],
     shelter: (x, y) => (q.shelter ?? []).some((r) => inside(r, x, y)),
   });

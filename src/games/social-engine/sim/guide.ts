@@ -1,6 +1,8 @@
+import { burasi, disarida } from "./yer.ts";
+import { kapilarOf } from "../world/areas/index.ts";
 import type { Npc, World } from "../core/types.ts";
 import { clockText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { BUILDINGS, SERVICES, SPOTS, buildingById, homeOfTier, homeSpots, isOpenAt, venueAt } from "../world/district.ts";
+import { BUILDINGS, SERVICES, SPOTS, buildingById, homeOfTier, homeSpots, isHere, isOpenAt, venueAt } from "../world/district.ts";
 import { ITEMS } from "../world/people.ts";
 import { ROOMS } from "../world/shops.ts";
 import { GOALS, goalMet, nextGoal, type Goal } from "./goals.ts";
@@ -173,6 +175,15 @@ function workLead(w: World): Lead | null {
 /** What to do next: the first morning, then something being carried, then the goals in their order. `held` is the goal the
  *  player is already on the way to: as long as it can be had it stays, so that nobody is sent back and forth. */
 export function leadOf(w: World, held = ""): Lead | null {
+  const lead = leadAt(w, held);
+  if (!lead?.at || !disarida(w)) return lead;
+  const n = lead.npc ? w.npcs.find((q) => q.id === lead.npc) : undefined;
+  if (n && visible(n)) return lead;
+  // it is about something in Daramcık: the way there begins at the gate
+  const k = [...kapilarOf(burasi(w))].sort((a, b) => far(w, a.x, a.y) - far(w, b.x, b.y))[0];
+  return { ...lead, chapter: `${lead.chapter} · Daramcık`, at: k && [k.x, k.y], npc: undefined, svc: k && "kapi" };
+}
+function leadAt(w: World, held: string): Lead | null {
   const p = w.player,
     m = minuteOf(w),
     morning = openingLead(w),
@@ -210,6 +221,10 @@ export function leadOf(w: World, held = ""): Lead | null {
 export type Need = { id: "aclik" | "yorgun" | "hasta" | "moral" | "soguk"; text: string; at?: [number, number]; npc?: string; svc?: string; opts?: string[] };
 /** The one thing the body cannot wait for, if there is one: what it is and where it is put right. */
 export function needOf(w: World): Need | null {
+  const need = needAt(w);
+  return need?.at && !isHere({ x: need.at[0] }) ? { ...need, at: undefined } : need;
+}
+function needAt(w: World): Need | null {
   const p = w.player;
   if (p.held || p.sleepUntil) return null;
   if (p.hunger >= 75) return { id: "aclik", text: p.hunger >= 92 ? "Açlıktan başın dönüyor" : "Karnın acıktı", ...(seller(w, "ate") ?? {}) };

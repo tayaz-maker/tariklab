@@ -1,6 +1,7 @@
 // Work of one's own at one's own table: neighbours ask, a day is agreed, the hours are put in at home, and what is handed
 // over comes back or does not. And whoever comes to the door: the courier with the dinner, the woman who cleans, the man
 // with the spanner, all of whom live here and have eyes.
+import { uzaktasin } from "./yer.ts";
 import type { Npc, Order, Player, World } from "../core/types.ts";
 import { DAY, clockText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { whenWord } from "./agenda.ts";
@@ -214,6 +215,7 @@ export function orderFood(w: World, id: string): string {
     m = minuteOf(w),
     d = DISHES.find((q) => q[0] === id);
   if (!d) return "Menüde yok.";
+  if (uzaktasin(w)) return "Kurye Barış Daramcık'tan çıkmıyor; orası ona şehir dışı.";
   if (h.call) return h.call.k === "yemek" ? "Bir sipariş yolda. İkincisi birincisini kıskanır." : "Bugün eve biri geliyor; önce o gelsin.";
   if (todOf(m) < hm(10, 30) || todOf(m) > hm(23, 15)) return "Mutfaklar kapalı. Mutfağın açık, orada sen varsın.";
   const sum = d[2] + 2;

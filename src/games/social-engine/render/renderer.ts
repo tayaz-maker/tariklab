@@ -209,7 +209,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     }
     for (let gy = Math.floor(y0 / BY); gy <= Math.floor(y1 / BY); gy++)
       for (let gx = Math.floor(x0 / BX); gx <= Math.floor(x1 / BX); gx++) {
-        if (gy * BY >= H) continue;
+        if (gy * BY >= (HERE.sea ? H : H + BY)) continue;
         const k = `${gx},${gy}`;
         let b = blocks.get(k);
         if (!b) blocks.set(k, (b = paintBlock(gx, gy, season)));
@@ -485,7 +485,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         glows.push([tx + 6, ty + 44, 62, "#ffb45a", dark], [tx + 6, ty + 8, 20, "#ffe0a0", dark]);
         if (wet > 0) mirrors.push([tx + 6, ty + 46, 7, 34, "#ffd48a", wet * dark]);
         // the lamps along the quay stand in the sea as well
-        if (p.y > 23.5) mirrors.push([tx + 6, Y(27) + 13, 8, 52, "#ffd48a", dark * 0.9]);
+        if (HERE.sea && p.y > 23.5) mirrors.push([tx + 6, Y(27) + 13, 8, 52, "#ffd48a", dark * 0.9]);
       } else if (on && p.k === "pump") {
         bright.push([tx + 4, ty + 2, 11, 11]);
         glows.push([tx + 9, ty + 8, 34, "#ffe0a0", dark], [tx + 9, ty + 42, 46, "#ffb45a", dark * 0.8]);

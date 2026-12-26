@@ -5,6 +5,7 @@
 //
 // No dice are thrown here. Where one evening should differ from the next, the date and the seed decide (`hash`), so that
 // living by the routine does not change what the street rolls for itself.
+import { disarida } from "./yer.ts";
 import type { Chore, Convo, Npc, Player, Routine, World } from "../core/types.ts";
 import { DAY, TPM, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
 import { ekmekSaati, evdeKal } from "../core/genelge.ts";
@@ -1171,6 +1172,8 @@ export function handOver(w: World, on: boolean): void {
   const p = w.player,
     r = p.routine;
   if (r.on === on) return;
+  // the routine knows the streets of Daramcık and no other
+  if (on && disarida(w)) return void (w.toast = { text: "Günlük düzen Daramcık'a göre kurulu. Önce dön.", tick: w.tick });
   r.on = on;
   r.at = null;
   p.mx = p.my = 0;

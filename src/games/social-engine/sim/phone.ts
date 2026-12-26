@@ -2,6 +2,8 @@
 // player well enough; whoever has the player's writes, asks, invites, borrows and warns. Work comes over it, money goes
 // over it, and a promise made on it has to be kept: somebody will really be sitting there at seven. Nothing here is a
 // network: every message is written by the neighbourhood's own rules.
+import { burasi, semtiOf, uzaktasin } from "./yer.ts";
+import { semtAdi } from "../world/areas/index.ts";
 import type { BillKind, ConvoOpt, Gig, Meet, Msg, Npc, Phone, Player, Stop, World } from "../core/types.ts";
 import { raiseRent, sueForRent } from "./estate.ts";
 import { sayYes } from "./party.ts";
@@ -13,7 +15,7 @@ import { crewAnswer } from "./crew.ts";
 import { DAY, TPM, clockText, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { hash, pick2, rint2, rnd2 } from "../core/rng.ts";
-import { BUILDINGS, SPOTS, areaName, buildingById, homeOfTier } from "../world/district.ts";
+import { BUILDINGS, FIRST, SPOTS, areaName, buildingById, homeOfTier } from "../world/district.ts";
 import { PEOPLE } from "../world/people.ts";
 import { isWinter } from "../core/season.ts";
 import { evdeKal, kapaliMi } from "../core/genelge.ts";
@@ -27,7 +29,7 @@ import { office } from "./service.ts";
 import { callOver, isRaining, moving, say, visible, visitHome } from "./npc.ts";
 import { VISIT_AT, atHome, welcome } from "./house.ts";
 import { LANDLORD, talkStart } from "./player.ts";
-import { ablative, atTime, dative, genitive } from "../core/suffix.ts";
+import { ablative, atTime, dative, genitive, locative } from "../core/suffix.ts";
 import { dueScene } from "./story.ts";
 import { record } from "./crime.ts";
 import { exam, nameOf, rideOf } from "./wheels.ts";
@@ -395,6 +397,7 @@ export function presence(w: World, id: string): string {
   if (!n) return "numara kullanılmıyor";
   const a = n.act.type;
   if (a === "sleep") return "uyuyor";
+  if (semtiOf(n) !== burasi(w)) return `${locative(semtAdi(semtiOf(n)))}`;
   if (n.hidden === "away") return "karşıda";
   if (a === "work" || a === "patrol" || a === "sweep" || a === "busk") return "işte";
   if (a === "nobet") return (allHere() && yerSoz(w, n)) || "köşede";
@@ -482,7 +485,7 @@ export function callChoose(w: World, opt: string): string {
     words = { genc: "aynı ya, koşturmaca. aradığın iyi oldu, bugün kimseyle doğru düzgün konuşmadım", orta: "Ne olsun, yuvarlanıp gidiyoruz. Sesini duymak iyi geldi.", yasli: "Şükür, ağrılar sızılar… Sen arayınca unuttum onları da." }[y];
   } else if (opt === "nerede") {
     ph.seen[n.id] = m + 60;
-    words = n.hidden === "away" ? "Karşıdayım, akşam vapuruyla dönerim." : n.hidden && n.hidden !== "tramvay" ? buildingById(n.hidden) ? `${buildingById(n.hidden)!.name}. İçerideyim, gel istersen.` : "Evdeyim." : `${areaName(n.x, n.y)} taraflarındayım.${y === "genc" ? " konum attım" : ""}`;
+    words = semtiOf(n) !== burasi(w) ? `${semtAdi(semtiOf(n))}, her zamanki yer. Asıl sen neredesin?` : n.hidden === "away" ? "Karşıdayım, akşam vapuruyla dönerim." : n.hidden && n.hidden !== "tramvay" ? buildingById(n.hidden) ? `${buildingById(n.hidden)!.name}. İçerideyim, gel istersen.` : "Evdeyim." : `${areaName(n.x, n.y)} taraflarındayım.${y === "genc" ? " konum attım" : ""}`;
   } else if (opt === "bulus" || opt === "misafir") {
     const at = Math.ceil((m + 45) / 30) * 30,
       t = todOf(at);
@@ -491,6 +494,7 @@ export function callChoose(w: World, opt: string): string {
     else if (opt === "misafir" && kapaliMi(at)) words = "Genelge var ya, ev gezmesi olmaz. Kapına bir tabak bırakırım.";
     else if ((n.rel.player ?? 0) < 12) words = "Bugün zor. Başka zaman inşallah.";
     else if (n.job && n.job.kind !== "commute" && t >= n.job.start && t < n.job.end && n.job.kind !== "route") words = `İşteyim o saatte. ${clockText(dayOf(m) * DAY + n.job.end)} sonrası olur.`;
+    else if (semtiOf(n) !== burasi(w)) words = semtiOf(n) === FIRST ? "Sen dönünce içeriz. Orada da çay vardır herhalde; bizimki kadar değildir." : "Oraya bugün gelemem; yolun düşerse buradayım.";
     else if (n.hidden === "away" || (n.flu ?? 0) > m || (n.hurt ?? 0) > m) words = "Bugün gelemem; halim yok dışarı çıkmaya.";
     else {
       const home = homeOfTier(p.home.tier),
@@ -689,6 +693,7 @@ export function makeGig(w: World, m: number, kind: string, from = ""): Gig | nul
 export function canDo(w: World, g: Gig): string | null {
   const p = w.player;
   if (p.phone.gig) return "elinde bir iş var";
+  if (uzaktasin(w)) return "iş Daramcık'ta, sen değilsin";
   const other = g.kind === "vardiya" ? engaged(w, g.start!, g.start! + g.mins) : "";
   if (other) return `o saatte ${other}`;
   const cars = p.cars.filter((c) => !c.towed);

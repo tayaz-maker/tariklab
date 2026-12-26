@@ -8,7 +8,7 @@ import { hm, minuteOf, todOf } from "../core/time.ts";
 import { ferryAt } from "../sim/ferry.ts";
 import { tramCar, tramRuns } from "../sim/tram.ts";
 import { rideOf } from "../sim/wheels.ts";
-import { CANAL, venueAt } from "../world/district.ts";
+import { HERE, CANAL, venueAt } from "../world/district.ts";
 
 const STORE = "tariklab.social-engine.sound";
 const MUSIC = "tariklab.social-engine.music";
@@ -485,13 +485,13 @@ export function createAudio() {
       muffle = inside ? 0.35 : 1,
       // how near the water: the south shore and the canal
       toSea = Math.min(Math.max(0, 27 - p.y), Math.abs(p.x - (CANAL[0] + CANAL[1]) / 2)),
-      sea = Math.max(0.12, 1 - toSea / 14),
+      sea = HERE.sea ? Math.max(0.12, 1 - toSea / 14) : 0,
       near = w.npcs.filter((n) => n.hidden === null && (n.x - p.x) ** 2 + (n.y - p.y) ** 2 < 60).length;
     // the score: by mood, quieter indoors and near the busker, the pavyon or the title screen's street
     {
       const ozan = w.npcs.find((n) => n.id === "ozan"),
         busk = ozan && ozan.act.type === "busk" && ozan.hidden === null && Math.hypot(ozan.x - p.x, ozan.y - p.y) < 16,
-        pavyon = (tod >= hm(20, 30) || tod < hm(2, 30)) && Math.hypot(54 - p.x, 8 - p.y) < 14,
+        pavyon = !HERE.look && (tod >= hm(20, 30) || tod < hm(2, 30)) && Math.hypot(54 - p.x, 8 - p.y) < 14,
         want: Mood = (w.fight && !w.fight.done) || w.chase ? "fight" : tod >= hm(20) || tod < hm(5, 30) ? "night" : "day";
       // levels found by measuring the mix: the score sits a little under the street, never over it
       score(want, w.over ? 0 : (want === "fight" ? 3 : busk || pavyon ? 1 : (want === "night" ? 5 : 3.6) * (inside ? 0.72 : 1)) * (playing ? 1 : 0.7));

@@ -37,6 +37,8 @@ const K = {
   snowD: hex("#cfe0f8"),
   wall: hex("#6f7fb4"),
 };
+/** The colours of the ground a quarter may bring along, by name. */
+export const TONES: ReadonlySet<string> = new Set(Object.keys(K));
 type Tones = Record<string, Ink | Ink[]>;
 const DARAMCIK: Tones = { ...K };
 /** Daramcık's own stones, and what is laid into them; any other quarter brings its colours along and has no rose round a statue. */

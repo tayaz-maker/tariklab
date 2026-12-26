@@ -1,7 +1,7 @@
 import type { World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { dayOf, hm, minuteOf } from "../core/time.ts";
-import { BUILDINGS, CANAL, W, type Building, isOpenAt, isHome, homeOfTier, isShopRoom } from "../world/district.ts";
+import { HERE, BUILDINGS, CANAL, W, type Building, isOpenAt, isHome, homeOfTier, isShopRoom } from "../world/district.ts";
 import { CH, CW, DOORS, type Front, type House, frontOfShop, mat, paintHouse, plate, beyond, styleOf } from "./buildings.ts";
 import { DEEDS, DOOR_OF } from "../world/lease.ts";
 import { isOpenNow, shopName } from "../sim/shop.ts";
@@ -24,6 +24,8 @@ export function backdropOf(): void {
   for (const gy of [-18, -11, -4]) for (let gx = -26; gx + 6 <= W + 18; gx += 7) if (gx + 6 <= CANAL[0] || gx >= CANAL[1]) BACKDROP.push({ id: `bn${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 6, floors: 3 });
   for (const gx of [-26, -19, -12, -5]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `bw${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
   for (const gx of [W + 1, W + 8, W + 15]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `be${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
+  // inland the city goes on to the south as well; on the water there is the water
+  if (!HERE.sea) for (const gy of [27, 34, 41]) for (let gx = -26; gx + 6 <= W + 18; gx += 7) BACKDROP.push({ id: `bs${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 2 });
   BACKDROP.sort((a, b) => a.y1 - b.y1);
 }
 backdropOf();
@@ -157,7 +159,7 @@ export function createFacades() {
       }
     }
     // the agent's papers beside the doors behind which something is for sale, or is the player's and to let
-    for (const id in DEEDS) {
+    if (!HERE.look) for (const id in DEEDS) {
       const q = DEEDS[id],
         word = w.player.props.some((x) => x.ask && DOOR_OF[x.id] === id) ? "KİRALIK" : FORSALE[id].some((k) => !w.player.props.some((x) => x.id === k)) ? "SATILIK" : "";
       if (!word || !seen(X(q.x) - 30, Y(q.y) - 40, 60, 40)) continue;

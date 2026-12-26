@@ -3,6 +3,7 @@
 // gets out at the other end drier, less tired and eight liras lighter; whoever called and does not come is remembered with stars. Now and then
 // something comes up, and it is a question on the page of an evening (`career.at.k === "un"`, id "taksi:<which>"). The mopeds stand about in
 // chequered pairs; the clock on one of them runs until it is left. The words are in world/dama.ts. It comes after the first screen (core/late.ts).
+import { disarida } from "./yer.ts";
 import type { Career, Player, Wheels, World } from "../core/types.ts";
 import { DAY, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
@@ -68,6 +69,7 @@ export function damaWhy(w: World, m = minuteOf(w)): string {
   const p = w.player,
     d = book(p);
   if (!planOn(w)) return "hattın kapalı";
+  if (disarida(w)) return "durak Daramcık'ın durağı, buraya araba göndermiyor";
   if (w.taksi) return "bir tanesi zaten yolda";
   if (p.held || p.sleepUntil || p.on !== null || w.chase || w.fight) return "şimdi olmaz";
   if ((d.f.kus ?? 0) > m) return "durak sana küs, yarın dene";

@@ -1,9 +1,11 @@
 // Daramcık from above: the little window in the corner and the big map that opens from it. The ground is painted once
 // for each size; people, marks and the player go on top.
 import type { World } from "../core/types.ts";
-import { BUILDINGS, H, PROPS, SERVICES, T, W, homeOfTier, tileAt, venueAt, type Building, buildingById } from "../world/district.ts";
+import { CANAL, HERE, TRAM_XS, isHere, isHome, BUILDINGS, H, PROPS, SERVICES, T, W, homeOfTier, tileAt, venueAt, type Building, buildingById } from "../world/district.ts";
 import { hash } from "../core/rng.ts";
-import { STYLES } from "../render/buildings.ts";
+import { styleOf } from "../render/buildings.ts";
+import { kapilarOf } from "../world/areas/index.ts";
+import { burasi, disarida } from "../sim/yer.ts";
 import { TRAM_STOPS } from "../sim/tram.ts";
 import { iconUrl } from "./icons.ts";
 import { TURFS, colourOf, rivalDef } from "../world/turf.ts";
@@ -30,7 +32,9 @@ function paint(k: number): HTMLCanvasElement {
   };
   // The same shore at both scales. All the masonry, reflections and roof tiles are baked into the map.
   const wide = k >= 12;
-  box(-MARGIN, -MARGIN, W + MARGIN, H + MARGIN, COL.sea);
+  const own = !HERE.look;
+  box(-MARGIN, -MARGIN, W + MARGIN, H + MARGIN, HERE.sea ? COL.sea : COL.yard);
+  if (HERE.sea) {
   box(-MARGIN, 33, W + MARGIN, H + MARGIN, "#143e83");
   box(-MARGIN, 37, W + MARGIN, H + MARGIN, COL.deep);
   for (let y = 27; y < H + MARGIN; y++) for (let x = -MARGIN; x < W + MARGIN; x += 3) {
@@ -38,15 +42,17 @@ function paint(k: number): HTMLCanvasElement {
     if (n % 3) box(a, y + 0.4, a + 0.3 + (n % 13) / 10, y + 0.6, y < 30 && n % 2 ? "#7de7e4" : y < 34 ? "#3184c9" : "#215499");
     if (wide && !(n % 5)) box(a + 0.3, y + 0.75, a + 1, y + 0.9, "#529fce");
   }
-  box(-MARGIN, -MARGIN, 45, 27, COL.yard);
-  box(48, -MARGIN, W + MARGIN, 27, COL.yard);
-  box(-MARGIN, 27, W + MARGIN, 27.6, "#111e46");
-  box(-MARGIN, 27.6, W + MARGIN, 27.8, "#55d1dc");
+    // the land, on either side of the canal if there is one
+    box(-MARGIN, -MARGIN, CANAL[0] < 0 ? W + MARGIN : CANAL[0], 27, COL.yard);
+    if (CANAL[0] >= 0) box(CANAL[1], -MARGIN, W + MARGIN, 27, COL.yard);
+    box(-MARGIN, 27, W + MARGIN, 27.6, "#111e46");
+    box(-MARGIN, 27.6, W + MARGIN, 27.8, "#55d1dc");
+  }
   const cols: Record<number, string> = { [T.COBBLE]: COL.cobble, [T.ALLEY]: COL.alley, [T.PLAZA]: COL.plaza, [T.QUAY]: COL.quay, [T.PIER]: COL.pier, [T.GRASS]: COL.grass, [T.BRIDGE]: COL.bridge };
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       const t = tileAt(x, y);
-      if (cols[t]) box(x, y, x + 1, y + 1, x >= 9 && x < 16 && y >= 13 && y < 23 && t === T.PLAZA ? COL.tea : cols[t]);
+      if (cols[t]) box(x, y, x + 1, y + 1, own && x >= 9 && x < 16 && y >= 13 && y < 23 && t === T.PLAZA ? COL.tea : cols[t]);
       if (!wide || !cols[t]) continue;
       if (t === T.PIER) {
         box(x, y, x + 1, y + 0.14, "#794856");
@@ -60,18 +66,20 @@ function paint(k: number): HTMLCanvasElement {
       }
     }
   // A gold ring around the statue and the sleepers on the tram line.
-  if (wide) for (let y = -42; y <= 42; y++) {
+  if (wide && own) for (let y = -42; y <= 42; y++) {
     const a = Math.round(Math.sqrt(42 * 42 - y * y) / 2) / 5, b = 18 + y / 10;
     for (const x of [25 - a, 25 + a]) box(x - 0.14, b, x + 0.14, b + 0.23, "#fce199");
   }
+  if (TRAM_XS.length) {
   box(8, 10, 45, 12, COL.road);
   box(51, 10, W, 12, COL.road);
   if (wide) {
     for (let x = 8; x < W; x++) box(x, 10.35, x + 0.25, 11.65, "#725385");
     for (const y of [10.52, 11.28]) box(8, y, W, y + 0.18, COL.rail);
   } else box(8, 10.85, W, 11.15, COL.rail);
+  }
   for (const b of BUILDINGS) {
-    const st = STYLES[b.id];
+    const st = styleOf(b.id);
     if (wide) box(b.x0 + 0.4, b.y0 + 0.3, b.x1 + 0.4, b.y1 + 0.45, "#19112d69");
     box(b.x0, b.y0, b.x1, b.y1, "#130b1b");
     box(b.x0 + 0.25, b.y0 + 0.25, b.x1 - 0.25, b.y1 - 0.25, st.top);
@@ -106,7 +114,10 @@ function paint(k: number): HTMLCanvasElement {
 }
 
 const bases = new Map<number, HTMLCanvasElement>();
+let drawn = -1;
 const base = (k: number): HTMLCanvasElement => {
+  if (drawn !== HERE.n) bases.clear();
+  drawn = HERE.n;
   let b = bases.get(k);
   if (!b) bases.set(k, (b = paint(k)));
   return b;
@@ -118,7 +129,7 @@ function dots(c: CanvasRenderingContext2D, w: World, marks: Mark[], k: number, a
     c.fillRect(Math.round(x - r), Math.round(y - r), Math.round(r * 2), Math.round(r * 2));
   };
   const s = Math.max(1, k / 5);
-  for (const st of TRAM_STOPS) {
+  if (TRAM_XS.length) for (const st of TRAM_STOPS) {
     const [X, Y] = at(st.x, 9.6);
     sq(X, Y, 2.4 * s, "#130b1b");
     sq(X, Y, 1.5 * s, "#ff4fa3");
@@ -185,6 +196,7 @@ export function drawMini(cv: HTMLCanvasElement, w: World, marks: Mark[], now: nu
 /** The four quarters in their holders' colours: a wash over the ground, stronger the firmer it is held, and a line where one ends. */
 const AREA: Record<string, [number, number, number, number]> = { carsi: [0, 2, 48, 20], rihtim: [0, 20, 48, 27], degirmen: [48, 2, 83, 27], selvili: [83, 2, 120, 27] };
 function wash(c: CanvasRenderingContext2D, w: World, at: (x: number, y: number) => [number, number], line: number, deep = 1): void {
+  if (disarida(w)) return;
   for (const t of TURFS) {
     const s = w.turf[t.id],
       col = colourOf(s.who);
@@ -257,8 +269,8 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
     c.fillStyle = fg;
     c.fillText(text, X, Y + 0.5 * dpr);
   };
-  BUILDINGS.forEach((bl: Building, i) => tag((bl.x0 + bl.x1) / 2, bl.y0 + (bl.y1 - bl.y0) * (i % 2 ? 0.62 : 0.3), bl.id === own ? `Evin` : SHORT[bl.id], bl.id === own ? "#ffc93f" : "#2b1d52", bl.id === own ? "#2a1604" : "#f6efff"));
-  for (const [x, y, t] of [[25, 21.5, "İskele Meydanı"], [12.3, 18.2, "Çay Bahçesi"], [65.5, 17, "Park"], [96, 21.2, "Pazaryeri"], [112, 18, "Halı Saha"], [25, 31.5, "İskele"], [30, 11.9, "Çarşı Sokağı"], [70, 11.9, "Değirmen Caddesi"], [100, 11.9, "Pazar Caddesi"], [60, 25.6, "Rıhtım"],
+  BUILDINGS.forEach((bl: Building, i) => tag((bl.x0 + bl.x1) / 2, bl.y0 + (bl.y1 - bl.y0) * (i % 2 ? 0.62 : 0.3), bl.id === own ? `Evin` : (HERE.look?.short?.[bl.id] ?? SHORT[bl.id] ?? bl.name), bl.id === own ? "#ffc93f" : "#2b1d52", bl.id === own ? "#2a1604" : "#f6efff"));
+  for (const [x, y, t] of HERE.look?.labels ?? [[25, 21.5, "İskele Meydanı"], [12.3, 18.2, "Çay Bahçesi"], [65.5, 17, "Park"], [96, 21.2, "Pazaryeri"], [112, 18, "Halı Saha"], [25, 31.5, "İskele"], [30, 11.9, "Çarşı Sokağı"], [70, 11.9, "Değirmen Caddesi"], [100, 11.9, "Pazar Caddesi"], [60, 25.6, "Rıhtım"],
     [43.6, 6, "Sokkum|Sokak"], [49.6, 6, "Amvere|Çıkmazı"], [118.6, 17.6, "Amcıklı|Yokuşu"], [53.3, 21.6, "Amısulu|Parkı"], [111, 23.4, "Amağacı"], [99, 34, "Kangele"], [117.4, 31, "Sikkale"], [41, 15.4, "Amgülü"], [11, 24.6, "Ampınar"], [118.4, 22.4, "Amıvar"]] as [number, number, string][]) {
     const lines = t.split("|"), size = lines.length > 1 || /^(Am|Kan|Sik)/.test(t) ? 10 : 11;
     c.font = `800 ${size * dpr}px system-ui, sans-serif`;
@@ -272,7 +284,7 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
       c.fillText(line, X, top);
     });
   }
-  for (const t of TURFS) {
+  if (!disarida(w)) for (const t of TURFS) {
     const s = w.turf[t.id];
     tag(t.corner[0], t.corner[1] + 1.5, `${t.name}: ${s.who === "sen" ? "senin" : s.who ? rivalDef(s.who).name : "sahipsiz"}${s.who ? ` %${Math.round(s.grip)}` : ""}`, s.who ? colourOf(s.who) : "#cfc4ec", s.who === "keten" ? "#ffffff" : "#1a0f2c", 11);
   }
@@ -288,6 +300,11 @@ export const cityX = (x: number, k: number): number => (x + MARGIN) * k;
 export type Place = { id: string; name: string; icon: string; x: number; y: number; act?: boolean };
 /** Where the player can ask to be walked to. */
 export function places(w: World): Place[] {
+  if (disarida(w)) return [
+    ...kapilarOf(burasi(w)).map((k, i): Place => ({ id: `kapi-${i}`, name: k.ad, icon: "bin", x: k.x, y: k.y, act: true })),
+    ...BUILDINGS.filter((b) => b.door && !isHome(b.id)).map((b): Place => ({ id: b.id, name: b.name, icon: "saat", x: b.door!.in[0] + 0.5, y: b.door!.in[1] + 0.5 })),
+    ...SERVICES.filter((s) => isHere(s) && s.id !== "kapi").map((s, i): Place => ({ id: `s${i}-${s.id}`, name: s.label, icon: "git", x: s.x, y: s.y, act: true })),
+  ];
   const door = (id: string): [number, number] => {
     const b = buildingById(id);
     return [b.door!.in[0] + 0.5, b.door!.in[1] + 0.5];

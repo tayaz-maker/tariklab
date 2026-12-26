@@ -5,6 +5,8 @@ import { LANDLORD } from "../sim/player.ts";
 import type { Lead } from "../sim/guide.ts";
 import type { Mark } from "./citymap.ts";
 import { iconCanvas } from "./icons.ts";
+import { disarida } from "../sim/yer.ts";
+import { isHere } from "../world/district.ts";
 import { allHere } from "../core/late.ts";
 import { edebIz } from "../sim/edebiyat.ts";
 import { faceLook, portrait } from "../render/folk.ts";
@@ -34,9 +36,9 @@ export const mapMarks = (w: World, lead: Lead | null): Mark[] => {
     if (!pic) faces.set(key, (pic = portrait(faceLook(id, n.look)).canvas()));
     out.push({ x: n.x, y: n.y, col: "#5fd07a", pic });
   }
-  for (const c of w.player.cars) if (!c.towed && c.id !== w.player.on) out.push({ x: c.x, y: c.y, col: "#4fe3e0", pic: iconCanvas("arac") });
+  for (const c of w.player.cars) if (!c.towed && isHere(c) && c.id !== w.player.on) out.push({ x: c.x, y: c.y, col: "#4fe3e0", pic: iconCanvas("arac") });
   // a stone in a park that has been moved (sim/edebiyat.ts)
-  const iz = allHere() ? edebIz(w) : null;
+  const iz = allHere() && !disarida(w) ? edebIz(w) : null;
   if (iz) out.push({ x: iz[0], y: iz[1], col: "#ffc93f" });
   // the yellow car that has been called, and where it is to stand
   const cab = w.taksi;

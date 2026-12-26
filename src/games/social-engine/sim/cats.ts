@@ -33,7 +33,8 @@ export function catMinute(w: World, c: Cat, i: number, m: number): void {
   if (m < c.until) return;
   const rain = isRaining(w, m);
   if (rain || rnd(w) < 0.45) {
-    const naps = rain ? CAT_NAPS.filter(([x, y]) => isSheltered(x, y)) : CAT_NAPS;
+    const dry = rain ? CAT_NAPS.filter(([x, y]) => isSheltered(x, y)) : [],
+      naps = dry.length ? dry : CAT_NAPS; // where there is no awning, a cat is wet like everybody else
     const [x, y] = pick(w, naps);
     const taken = w.cats.some((o) => o !== c && Math.abs(o.x - x) + Math.abs(o.y - y) < 0.6);
     if (!taken && send(c, x, y, "nap", m + rint(w, 40, 150))) return;

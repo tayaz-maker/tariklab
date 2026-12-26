@@ -83,7 +83,7 @@ const OUT: [number, number] = [NOWHERE, NOWHERE];
 function setApart(id: string): void {
   const out = { houses: {} as Record<string, Building>, spots: {}, rooms: {} },
     /** Found when it is asked for by name, and passed over by whoever goes through the list. */
-    hide = (to: object, k: string, value: unknown): void => void Object.defineProperty(to, k, { value });
+    hide = (to: object, k: string, value: unknown): void => void Object.defineProperty(to, k, { value, writable: true });
   for (const other in known) if (other !== id) {
     const q = known[other];
     for (const b of q.buildings) out.houses[b.id] = { ...b, x0: NOWHERE, y0: NOWHERE, x1: NOWHERE, y1: NOWHERE, res: b.res && OUT, door: b.door && { out: OUT, in: OUT } };
@@ -93,8 +93,9 @@ function setApart(id: string): void {
   }
   Object.assign(elsewhere, out);
   // at home nothing is asked for that is not here, and the lists stay as plain as they were
-  Object.setPrototypeOf(SPOTS, id === FIRST ? Object.prototype : out.spots);
-  Object.setPrototypeOf(SHOP_ROOMS, id === FIRST ? Object.prototype : out.rooms);
+  if (id === FIRST) return;
+  Object.setPrototypeOf(SPOTS, out.spots);
+  Object.setPrototypeOf(SHOP_ROOMS, out.rooms);
 }
 /** Where every life begins. */
 export const FIRST = "daramcik";
@@ -108,6 +109,8 @@ export function lay(id: string): void {
       Object.assign(to, from);
     };
   const q = known[id];
+  // (what is far away is written so that it cannot be written over: it goes first)
+  for (const to of [SPOTS, SHOP_ROOMS]) Object.setPrototypeOf(to, Object.prototype);
   now = q;
   ({ tiles, rooms, blocked, doors } = q);
   Object.assign(HERE, { id, n: HERE.n + 1, sea: q.sea, look: q.look });
@@ -136,7 +139,7 @@ export function lay(id: string): void {
 
 // ---- queries --------------------------------------------------------------------------
 /** Whether a place is in this quarter at all. */
-export const isHere = (q: { x: number }): boolean => q.x > NOWHERE;
+export const isHere = (q: { x: number }): boolean => q.x > NOWHERE + 9;
 export const inMap = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < W && y < H;
 export const tileAt = (x: number, y: number): number => (inMap(x, y) ? tiles[idx(x, y)] : T.SEA);
 export const roomAt = (x: number, y: number): number => (inMap(x, y) ? rooms[idx(x, y)] : 0);

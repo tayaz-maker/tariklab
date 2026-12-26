@@ -16,6 +16,7 @@ import { emptyHouse } from "./house.ts";
 import { emptyCloset } from "./wear.ts";
 import { streetAtStart } from "./wheels.ts";
 import { emptyTalk } from "./gossip.ts";
+import { yerles } from "./yer.ts";
 import { giveAims } from "./aims.ts";
 import { fitNpc } from "./npc.ts";
 import { serviceAtStart } from "./service.ts";
@@ -83,6 +84,7 @@ export function createWorld(seed: number, name = "Ada", look: Look = DEFAULT_LOO
     rivals: rivalsAtStart(),
     talk: emptyTalk(),
   };
+  yerles(w); // every life begins in Daramcık, wherever another one on this page may be
   w.street = streetAtStart(w);
   // twelve of them come later, by the ferry (sim/edebiyat.ts)
   for (const d of PEOPLE) if (!EDEBIYAT.includes(d.id)) w.npcs.push(makeNpc(w, d));

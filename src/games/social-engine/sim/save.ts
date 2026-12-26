@@ -4,6 +4,7 @@ import { emptyTalk } from "./gossip.ts";
 import { moveIn } from "./shop.ts";
 import { settleIn } from "./estate.ts";
 import { SALES } from "./life.ts";
+import { yerles } from "./yer.ts";
 import { giveAims } from "./aims.ts";
 import type { World } from "../core/types.ts";
 import { hashStr } from "../core/rng.ts";
@@ -75,6 +76,7 @@ const OPENS = [9, 10, 11];
  * saved between two updates of the same version is completed too. */
 export function bringForward(w: World): World {
   const p = w.player;
+  yerles(w);
   w.rng2 ??= (w.seed ^ 0x5ee0d1a) >>> 0;
   fitPhone(w);
   p.cars ??= [];

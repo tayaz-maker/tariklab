@@ -2,6 +2,7 @@
 // player is watching, with the routine at the wheel. What this file adds is an eye that looks the street and the
 // player's affairs over once a minute, and says "stop" when something has come up that is theirs to decide; and a
 // notebook, from which the story of the days is told afterwards (sim/diary.ts).
+import { disarida } from "./yer.ts";
 import type { Msg, World } from "../core/types.ts";
 import { DAY, TPM, dayOf, minuteOf, todOf } from "../core/time.ts";
 import { level } from "../core/prices.ts";
@@ -284,6 +285,7 @@ export function passWhy(w: World): string | null {
   if (w.over) return "Bu hayat bitti.";
   if (w.fight) return "Kavganın ortasındasın.";
   if (w.convo) return "Önce konuşmanı bitir.";
+  if (disarida(w)) return "Başka semttesin. Günler evde geçirilir; önce dön.";
   if (p.opening?.at || (p.opening && dayOf(minuteOf(w)) < 1)) return "Bugün ilk günün; bugünü kendin yaşa.";
   return null;
 }

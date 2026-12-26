@@ -58,6 +58,8 @@ import { esc } from "./esc.ts";
 import { posta, postaPress } from "./fame.ts";
 import { raf } from "./quarter.ts";
 import { uzakta } from "./yol.ts";
+import { burasi, yerles } from "../sim/yer.ts";
+import { seferVar, semtAdi, semtiGetir } from "../world/areas/index.ts";
 import { sozBas, sozCiz, sozTus } from "./soz.ts";
 import { book } from "./book.ts";
 import { counterPage, type Counter } from "./counter.ts";
@@ -350,7 +352,7 @@ function tapWorld(w: World, tx: number, ty: number): void {
   const inside = venueAt(p.x, p.y),
     b = BUILDINGS.find((q) => tx >= q.x0 && tx < q.x1 && ty >= q.y0 - q.floors * 0.9 && ty < q.y1);
   if (!b || (inside && inside.id === b.id)) {
-    for (const s of SERVICES) if ((s.id !== "bulusma" && s.id !== "gorus") || (allHere() && (s.id === "gorus" ? gorusNow(w) : meetNow(minuteOf(w))))) offer(s.x, s.y);
+    for (const s of SERVICES) if (s.id === "kapi" ? seferVar(burasi(w)) : (s.id !== "bulusma" && s.id !== "gorus") || (allHere() && (s.id === "gorus" ? gorusNow(w) : meetNow(minuteOf(w))))) offer(s.x, s.y);
     for (const id in SPOTS) if (/^(bench|teaOut|teaIn|aga|lok|home|bed|cook|fish)$/.test(SPOTS[id].t) && !w.spots[id]) offer(SPOTS[id].x, SPOTS[id].y);
   }
   if (spot) {
@@ -672,6 +674,7 @@ function hud(w: World, now: number): void {
   $("weather").classList.toggle("plain", !raining && !winter && w.weather.kind !== "rain");
   drawMini($<HTMLCanvasElement>("mini"), w, mapMarks(w, lead), now);
   $("mini-label").textContent = area;
+  $("hud-district").textContent = semtAdi(burasi(w)).toLocaleUpperCase("tr");
   $("mini-open").hidden = !!inside && touching(); // a phone's screen belongs to the room
   $("hud-name").textContent = p.name;
   // the wrist: how fast, and what time it is
@@ -888,7 +891,7 @@ function hud(w: World, now: number): void {
   }
   $("sleep").hidden = !(p.sleepUntil > 0) || p.held === "dukkan";
   counterStrip(w, now);
-  $("sleep").classList.toggle("ride", p.held === "tramvay" || p.held === "taksi");
+  $("sleep").classList.toggle("ride", p.held === "tramvay" || p.held === "taksi" || p.held === "yolda");
   // a week by the sea is not a dark screen
   const far = p.held === "uzak" && p.yol?.at && allHere() ? uzakta(w) : null,
     view = $("sleep-pic");
@@ -1414,13 +1417,13 @@ function openPanel(name: string, tab = "goals"): void {
     if (logEl) logEl.scrollTop = logEl.scrollHeight;
     return;
   } else if (name === "pause") {
-    el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>Daramcık seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
+    el.innerHTML = `<div class="sheet card"><h2>Mola</h2><p>${esc(semtAdi(burasi(w)))} seni bekliyor; saat ${clockText(minuteOf(w))}.</p>
       <div class="menu even"><button class="primary wide" data-a="close">Devam et</button><button data-a="saves">Kaydet / Yükle</button><button data-a="journal">Defter</button><button data-a="map">Harita</button><button data-a="help">Nasıl oynanır</button><button class="half" data-a="photo">Fotoğraf modu</button><button class="half" data-a="share">Bir ömür Daramcık</button><button data-a="sound" aria-pressed="${audio.isOn()}">Ses: ${audio.isOn() ? "açık" : "kapalı"}</button><button data-a="music" aria-pressed="${audio.musicOn()}">Müzik: ${audio.musicOn() ? "açık" : "kapalı"}</button><button data-a="way" aria-pressed="${showWay}">Yol işareti: ${showWay ? "açık" : "kapalı"}</button><button data-a="harsh" aria-pressed="${isHarsh()}" title="18+: Kaan, Cemo ve Sedat Reis küfürlü konuşur">Sert dil: ${isHarsh() ? "açık" : "kapalı"}</button><button class="wide" data-a="quit">Ana menü</button></div>
       <h3>Ömür</h3><p class="note">${onlyOld(w) ? "Kimse yaşlanmadan ölmez; kaza ve hastalık hastanede biter." : "Kendine bakan uzun yaşar; bakmayana beden, yol ve sokak önce haber verir, sonra hesap sorar."}</p><div class="menu even" role="group" aria-label="Ömür"><button data-a="omur:gercek" class="${onlyOld(w) ? "" : "on"}" aria-pressed="${!onlyOld(w)}">Gerçekçi</button><button data-a="omur:yasli" class="${onlyOld(w) ? "on" : ""}" aria-pressed="${onlyOld(w)}">Yalnız yaşlılıktan</button></div>
       <h3>Görüntünün boyu</h3><div class="menu even three"><button data-z="out" aria-label="Uzaklaş">−</button><button data-z="reset">Eski boyu</button><button data-z="in" aria-label="Yaklaş">+</button></div></div>`;
   } else if (name === "map") {
-    el.innerHTML = `<div class="sheet card city"><h2>Harita <span>Daramcık</span></h2><p>Gitmek istediğin yere dokun, oraya yürü.</p>
-      <div class="city-scroll"><canvas id="city" aria-label="Daramcık sokakları"></canvas></div>
+    el.innerHTML = `<div class="sheet card city"><h2>Harita <span>${esc(semtAdi(burasi(w)))}</span></h2><p>Gitmek istediğin yere dokun, oraya yürü.</p>
+      <div class="city-scroll"><canvas id="city" aria-label="${esc(semtAdi(burasi(w)))} sokakları"></canvas></div>
       <div class="place-row">${places(w).map((q) => `<button data-place="${q.id}">${placeIcon(q)}${esc(q.name)}</button>`).join("")}</div></div>`;
     const cv = $<HTMLCanvasElement>("city"),
       box = cv.parentElement!;
@@ -1659,6 +1662,15 @@ function load(slot: string): boolean {
 
 // ---- title and character creation ----------------------------------------------------------
 function begin(w: World, inherited = false): void {
+  // a life that was put away in another quarter waits until that quarter has come
+  if (!yerles(w)) {
+    $("boot").textContent = `${semtAdi(burasi(w))} yolda…`;
+    semtiGetir(burasi(w)).then(
+      () => begin(w, inherited),
+      () => ($("boot").textContent = "Bağlantı koptu. Sayfayı yenileyip yeniden dene."),
+    );
+    return;
+  }
   if (!inherited) trackSave();
   world = w;
   mode = "play";

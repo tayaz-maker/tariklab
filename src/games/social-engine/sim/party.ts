@@ -1,6 +1,7 @@
 // An evening at one's own place: who comes, what is on the table, what is played; then three or four moments, and a staircase with an opinion. And once in
 // six weeks, of a Sunday, three chairs before the Martı block, on which a tailor, somebody who draws and somebody who rolls out dough look at what one has
 // on. The words are in world/party.ts. It comes after the first screen (core/late.ts).
+import { uzaktasin } from "./yer.ts";
 import type { Npc, Quarter, World } from "../core/types.ts";
 import { DAY, clockText, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
@@ -44,6 +45,7 @@ export function partyWhy(w: World): string {
     d = dayOf(minuteOf(w)),
     since = d - (q?.f.parti ?? -99);
   if (p.held && p.held !== "ev") return "şimdi değil";
+  if (uzaktasin(w)) return "önce eve dön";
   if (kapaliMi(d * DAY + AT)) return "genelge var, ev gezmesi yok";
   if (since < 10) return `komşular ${10 - since} gün daha dinlensin`;
   if (friends(w).length < FEW) return `üç ahbabın olsun (${friends(w).length})`;

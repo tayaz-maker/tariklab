@@ -1,4 +1,4 @@
-import { ALL, L, P, SIX, WEEK, commute, hiddenJob, vendor, type PersonDef } from "./kisi.ts";
+import { ALL, P, SIX, WEEK, commute, hiddenJob, vendor, type PersonDef } from "./kisi.ts";
 export type { PersonDef } from "./kisi.ts";
 import { hm } from "../core/time.ts";
 
