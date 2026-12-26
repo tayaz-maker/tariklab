@@ -1,0 +1,1 @@
+export{V as gec}from"./world-DHMCkeHc.js";
