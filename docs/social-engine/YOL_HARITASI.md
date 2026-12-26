@@ -13,10 +13,10 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
 **Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün ikinci mahallesi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
 
-> **Şu an neredeyiz (25 Aralık 2026):** **D1–D9, E1 ve E2 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536, #539, #541, #542, #545, #546, #547, #548, #549, #550, #553, #555, #556, #557): günlük düzen, zaman geçirme, ajanda; on işyeri,
+> **Şu an neredeyiz (26 Aralık 2026):** **D1–D10, E1 ve E2 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536, #539, #541, #542, #545, #546, #547, #548, #549, #550, #553, #555, #556, #557, #561): günlük düzen, zaman geçirme, ajanda; on işyeri,
 > maaş, terfi, emeklilik; on okul, askerlik; dükkân; mülk, kiracı, tadilat, evden iş; memleketteki aile, ev arkadaşı, eşin kendi hayatı, düğün; çocuk; yaşlanma, uzun hastalık, "Seneye geç"; ömrün
 > sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik; kovalamaca, kaporta, garaj, araç buluşması; hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat; cezaevinde yaşanan günler, kara para, rehinci, tefeci, köprü altı deposu; her yaşta ölüm ve onun haberi, kolda bir saat, on iki yer adı, bulaşıcı hastalıklar. polisin seni neyle tanıdığı, içeridekinin evi; unvan, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, sokağın taktığı ad; on üç alışkanlık, iç ses, perşembe, poliklinik; akış, sır, tanışma, gazete, yankı, taksi; kedi, köpek, kulüp, seçim, meclis, apartman, ev partisi, sokakta söz, kart; duygu hâli, istek ve korku, mutfak, tamirat, hobi; salon, dövme, sinema, kütüphane, dövüş gecesi; bilardo, pota, kupa, gece yarışı, deniz, lunapark, kar; gazete, çekçek, on dört yer, pasaport, sokakta olanlar; takvimin kendi günleri, kesintiler; kefil, senet, evde bakılan anne, koruyucu aile, vasiyet; on iki edebiyat komşusu, cönk, gece radyosu; ikinci raf, kiler, tahtalar, dizi seti, masa tenisi, karaoke, yolun cezaları. Sıradaki iş **D10 Daramcık tamam**
-> (PAKETLER.md, D10; sıra sahibinindir). Sırada D10 kapısı. **D9g Eller ve oyunlar** ve **E2 Edebiyat komşuları** canlıdadır. Başlamadan önce `git branch -r | grep social-engine` ile açık dal var mı bak.
+> (PAKETLER.md, D10; sıra sahibinindir). **D10'un bizim yapabileceğimiz her maddesi kapandı.** Sırada **C1 Cila ve hata avı** var: sahibinin sözüyle (26 Aralık 2026, 01:14) **ChatGPT Codex Astra 6.3 Ultra** yapar (PAKETLER.md, C1; mesajı 11. bölümde). O bitince sahibi telefonunda oynar, "Daramcık tamam" der ve W1 başlar. Başlamadan önce `git branch -r | grep social-engine` ile açık dal var mı bak.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
 |---|---|---|---|
@@ -50,7 +50,8 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | D9f | Verilen sözler: kefil, senet, görücü, düşen anne baba, koruyucu aile, vasiyet, yuvarlak yaşlar | **Bitti, canlıda** | 6 var |
 | D9g | Eller ve oyunlar: ikinci raf, kiler, tahtalar, dizi seti, masa tenisi, karaoke, yolun mektupları | **Bitti, canlıda** | 11 var |
 | **E2** | Edebiyat komşuları: on iki kişi, aynı saate düşen iki şey, cönk, gece radyosu | **Bitti, canlıda** | 5 var |
-| D10 | "Daramcık tamam" kapısı | Başlamadı | |
+| D10 | "Daramcık tamam" kapısı: tekrar eden sözler, uzun ölçüm, üç tarayıcı, az parça | **Bitti, canlıda; sahibinin sözü bekleniyor** | |
+| **C1** | **Cila ve hata avı (ChatGPT Codex Astra 6.3 Ultra):** görünüm, his, akıcılık, hatalar, kodu genişlemeye hazırlamak | **Sırada** | |
 | W1–W3 | İkinci mahalle, taşınma, uzaktan mülk | Kapı açılınca | 4 yok |
 | W4–W8 | İstanbul, Ankara, İzmir, Türkiye | Sonra | 2 yok |
 
@@ -94,7 +95,10 @@ Ankara'da memur, İzmir'de kafe sahibi, Ümraniye'de atölyeci olursun. Dünya s
 - **[Karar]** **Ölmek için yaşlanmak gerekmez** (24 Aralık 2026): herkes, her yaşta, kendi hayatının sebebiyle ölebilir; ölüm önce haber verir, karar oyuncunundur, geri alınmaz. İntihar ve çocuk ölümü oyunda yoktur.
 - **[Karar]** Telefonun yanında bir **akıllı saat** vardır; Daramcık'ın on iki yer adı daha haritaya girer (24 Aralık 2026, PAKETLER.md E1).
 - **[Karar]** **Harman kuralı:** hiçbir ek yalnız menü olmaz; yeri, süresi, bedeli, sonucu olur, en az iki sistemi değiştirir; aynı işi yapan iki sistem olmaz.
-- **[Karar]** **Sıra:** E1 → D7c'nin kalanı → D7d → D8a → D8b (iki yayın: D8b, D8c) → D9 → D10 → W1. D10 kapısı kapanmadan W1 başlamaz.
+- **[Karar]** **Sıra:** E1 → D7c'nin kalanı → D7d → D8a → D8b (iki yayın: D8b, D8c) → D9 → D10 → **C1** → W1. D10 kapısı kapanmadan W1 başlamaz.
+- **[Karar] Önce cila, sonra dünya** (sahibinin sözü, 25 Aralık 2026, 22:16): "oyunu diğer semtlere şehirlere yaymaya başlamadan önceki tüm işleri tamamla. diğer semtlere geçmeden önce fable ile cila atalım istiyorum ki bir sonraki zorlu işlerimiz için de kolaylık olur hem."
+- **[Karar] Cilayı ve hata avını Codex yapar** (26 Aralık 2026, 01:14): "cila ve bug fix'i chat gpt codex astra 6.3 ultra'ya yaptıralım." **[Öneri]** Codex tek bir PR açar; Claude eski kayıtları, dengeyi ve kuralları denetleyip yayına alır.
+- **[Karar] Asıl mesele dünyadır** (25 Aralık 2026, 21:50): "asıl mevzu zaten burada başlayacak. tüm eksikleri kapattıktan sonra haritayı genişleteceğiz. oyun formatına uygun şekilde. oyunu diğer semtlere şehirlere yayacağız."
 - **[Karar]** (25 Aralık, sahibi) "Hataları düzeltiriz. Önemli olan eksik olmasın." Önce eksiksizlik: 12. bölümün her satırı ve sahibinin 24 Aralık listesi madde madde
   kapanır. Baştan sona uzun prova (otomatik oyuncu, on tekrar) GitHub'da koşar, burada kısa prova yapılır; hiçbir sınama atlanmaz, gevşetilmez.
 - **[Karar]** Canlı yapay zekâ yok; oyun içi akıllı sistem var. 18+ sınırları HANDOFF.md 1. bölümdedir.
@@ -104,50 +108,33 @@ Ankara'da memur, İzmir'de kafe sahibi, Ümraniye'de atölyeci olursun. Dünya s
 
 ## 2. Bugün oyunda ne var
 
-Yükseltmenin son koduna bakılarak yazıldı (23 Aralık 2026; sayılar E–H birleşirken yeniden sayıldı). "Bulunamadı", kod
-taramasında izi çıkmadı demektir; işe başlarken bir kez daha doğrula.
+Koda bakılarak yeniden yazıldı (D10). "Eksik" sütununda yalnız başka semt ve şehirlerin işi kalır; satır satır döküm 12. bölümdedir.
 
-| Alan | Durum | Nerede, ne var | Eksik |
-|---|---|---|---|
-| Karakter, nitelik, yetenek, çanta | Var | `rpg.ts`: 6 nitelik, 10 huy, 6×3 ağaç | |
-| Konuşma, ilişki, hafıza, dedikodu | Var | `memory.ts`, `gossip.ts`, `aims.ts`, `group.ts` | |
-| Hikâyeler | Var | `story.ts`, `tales.ts`: 11 hikâye zinciri | Daramcık dışına uzanan hikâye |
-| Telefon | Var | `phone.ts`: arama, mesaj, buluşma ve misafir, iş, banka, harita, dolandırıcı, mahalle grubu | Sosyal akış (profil, takipçi) bulunamadı |
-| Araç | Kısmen | `wheels.ts`: sürme, yakıt, sigorta, ehliyet, çevirme, çalma | Araçlı kovalamaca bulunamadı; uzun yol |
-| Ev içi | Var | `house.ts`: 14 eşya, yerleştirme, rahatlık, misafir, hırsız | |
-| Kiralık ve satılık | Kısmen | `life.ts`: 5 kiralık, 13 satılık, konut kredisi, kiraya verme; yedi adlı apartman sokağın arkasında görünür (`map.ts: REAR`) | Arsa haritanın dışında (W3) |
-| Kıyafet | Var | `wear.ts`: 16 parça; tarz zara, ada ve kışa işler; suçtan sonra kılık değiştirme | |
-| Tayfa ve bölge | Var | `crew.ts`, `turf.ts`: 4 bölge, 2 rakip, 11 işe alınabilir kişi | |
-| Suç ve adalet | Kısmen | `crime.ts`, `fight.ts`: tanık, delil, dava, ceza | Planlı büyük iş; cezaevi günleri özet geçiyor |
-| Gece, kumar, alışkanlık | Kısmen | `night.ts`, `vice.ts`, `gamble.ts` | ADDICTED'ın iç sesi ve akşam yüzleşmesi |
-| Banka, piyasa, borç, icra | Var | `finance.ts`, `market.ts` | |
-| İkinci el ticaret | Var | `trade.ts`: Elden, onarım, pazarlık | |
-| İşletme | Var | `shop.ts`, `world/shops.ts`: üç dükkân yeri, sekiz iş, stok, fiyat, veresiye, eleman, reklam, denetim, batma; `life.ts: TRADES`: seyyar tezgâh, ithalat ofisi | Aynı anda ikinci dükkân |
-| Çalışma | Var | Emanet, paket, kurye, nakliye, saatlik vardiya; `career.ts`, `world/jobs.ts`: 10 işyeri, 9 meslek yolu, görüşme, deneme, maaş, izin, terfi, kovulma, kıdem, işsizlik, emeklilik | |
-| Eğitim | Var | `school.ts`, `world/schools.ts`: açık lise, üç kurs, ustalık, kamu sınavı, ön lisans, iki üniversite, açık öğretim; ders, evde çalışma, sınav, harç, burs, belge | Çocuğun okulu (D5) |
-| Askerlik | Var | `service.ts`, `world/barracks.ts`: yoklama, tecil, mazeret, sevk, on iki ya da altı ay, ayda bir an, bedelli, kaçaklık, dönüş | Yedek subaylık ayrı oynanmıyor |
-| Aşk, evlilik, boşanma | Var | `life.ts`: flört, nikâh, huzur, nafaka; `wedding.ts`: tanışma, isteme, nişan, kına, düğün; `household.ts`: eşin işi, kesesi, sırrı | |
-| Aile, ev arkadaşı | Var | `family.ts`: memleket, telefon, ziyaret, borç, altın; `household.ts`: evdeki insanlar, ev arkadaşı | Çocuk (D5b), yaşlanma ve ölüm (D5c) |
-| Çocuk | Var | `child.ts`: doğum, büyüme, bakım, okul, kurs, velayet; `render/folk.ts`: altı boy | |
-| Beden ve yıllar | Var | `clinic.ts`: uzun hastalık, kontrol, diş, terapi; `age.ts`: saç, hız, güç; `years.ts`: "Seneye geç" | |
-| Kuşak ve değişen mahalle | Var | `heir.ts`: ömrün sonu, miras, çocukla devam, anahtarı vermek, soyağacı; `comers.ts`: komşuların yaşlanması, ölmesi, taşınması, evlenmesi | |
-| Çocuk ve kuşak | Kısmen | Çocuk doğar, masrafı işler | Büyümesi, okulu, onunla devam etmek; anne baba |
-| Sağlık ve ömür | Var | Hastane, eczane, grip, soğuk; `clinic.ts`; `fate.ts`: otuz üç sebep, işaret, son şans; `saat.ts`: koldaki saat; `bulas.ts`: bulaşıcı hastalıklar | Bağımlılığın ayrıntısı (D8a) |
-| Mahalle siyaseti | Kısmen | Muhtar, dernek, nüfuz | Muhtarlık seçimi |
-| Hayvan | Kısmen | Sokak kedileri | Sahiplenmek |
-| Yıllar ve enflasyon | Var | `core/prices.ts`, `sim/prices.ts`: fiyat, asgari ücret, tabela, konut; duran paranın erimesi. `dues.ts`: kiranın yılı, dava, 2018 yazı. `bills.ts`, `card.ts`, `nest.ts`: fatura, kart, birikim. `days.ts`: takvim, yılın hedefi, şenlik | |
-| Zamanı ilerletme | Var | `routine.ts` günlük düzen, `pass.ts` geçirme ve durma, `diary.ts` hikâye, `ui/time.ts` ekran; işi olanın günü mesaiye göre kurulur | |
-| Ajanda ve söz | Var | `agenda.ts`: söz, saat önerme, erteleme, iptal, gelmeme, çakışma uyarısı | Birlikte dışarı çıkma (D9) |
-| Dünya | Kısmen | Tek harita, üç mahalle; on dokuz yer adı (yedi apartman, on iki yer) | Başka ilçe ve şehir yok |
-| Ses, fotoğraf, kart, GIF | Var | `audio.ts`, `share.ts`, `gif.ts`, `send.ts` | |
-| Denge | Var | `lives.ts`, BALANCE.md: 8 yol ve "yalnız zaman geçirme" × 200 tohum × 180 gün, ayrıca 24 tohum × 2 yıl; GitHub'da elle başlatılan ölçüm | |
-| Kayıt | Var | `save.ts`, `keep.ts`: sürüm 9, 10 ve 11 açılır; dolu, kapalı ve bozuk depo; dosyaya alma, dosyadan açma | |
-| Telefon ekranı ve tarayıcılar | Var | `phone.mjs` (8 boy), `worst.mjs` (en kötü veri), `tour.mjs` (WebKit, Firefox, Chromium) | Gerçek iPhone'da elle tur |
-| Dil | Türkçe | | İngilizce, Lehçe |
-
-**Ölçüler:** harita 120×36 karo, 25 bina (8'ine girilir), 49 komşu. Yeni kayıt 65 KB. Bir oyun günü gerçek zamanda 24
-dakika; aynı günü ekransız hesaplamak bu makinede yaklaşık 0,3 saniye. Oyun betiği 965 KB, telefona 384 KB olarak gider. Denge:
-[BALANCE.md](BALANCE.md).
+| Alan | Nerede, ne var | Eksik |
+|---|---|---|
+| Karakter, nitelik, huy, çanta | `rpg.ts`, `habit.ts`, `duygu.ts`, `heves.ts`: 6 nitelik, 6×3 ağaç, on bir ruh hâli, on büyük istek, elli üç küçük istek, dokuz korku | |
+| Beden, sağlık, ömür | `clinic.ts`, `age.ts`, `govde.ts`, `bulas.ts`, `tani.ts`, `fate.ts`, `saat.ts`: uzun hastalık, spor salonu, bulaşıcı hastalıklar, otuz üç ölüm sebebi ve son şans, koldaki saat | |
+| Konuşma, ilişki, hafıza, dedikodu | `memory.ts`, `gossip.ts`, `aims.ts`, `secret.ts`, `sokak.ts`, `edebiyat.ts`, `ses.ts`: selam, sataşma, sır, tanıklık, arkadaş grupları; on iki edebiyat komşusu; gençle yaşlının ayrı konuştuğu, hemen geri gelmeyen sözler | |
+| Hikâyeler | `story.ts`, `tales.ts`, `world/` altındaki sahneler | Daramcık dışına uzanan hikâye |
+| Aşk, evlilik, çocuk, kuşak | `life.ts`, `match.ts`, `wedding.ts`, `household.ts`, `child.ts`, `family.ts`, `heir.ts`, `vefa.ts`: tanışma, düğün, eşin işi, çocuğun büyümesi ve okulu, anne babaya bakmak, koruyucu aile, miras, çocukla devam | |
+| Çalışma | `career.ts`, `world/jobs.ts`: on işyeri, meslek yolları, görüşme, terfi, kovulma, işsizlik, emeklilik; gazete, çekçek, kurye, nakliye | Başka semtin işleri (W2) |
+| İşletme | `shop.ts`, `orders.ts`, `life.ts`: üç dükkân yeri, sekiz iş, stok, veresiye, eleman, denetim, batma; seyyar tezgâh, ithalat ofisi | Şube (W3) |
+| Eğitim, askerlik | `school.ts`, `service.ts`: açık lise, kurslar, ustalık, kamu sınavı, üniversite; yoklama, tecil, sevk, bedelli | |
+| Banka, piyasa, borç, fatura | `finance.ts`, `market.ts`, `card.ts`, `bills.ts`, `nest.ts`, `dues.ts`, `prices.ts`: kredi, kart, birikim, altın günü, icra, elektrik ve su, kefil, senet, enflasyon | |
+| Ev | `house.ts`, `ev.ts`, `quarter.ts`, `bina.ts`: yirmi altı eşya, yirmi dört yemek, arıza ve yangın, ev arkadaşı, aidat, apartman kavgası, oda yarışması, ev toplanması | |
+| Kiralık ve satılık | `life.ts`, `estate.ts`: daireler, ofis, konut kredisi, kiracı, tadilat, vergi | Arsa, uzaktan mülk (W3) |
+| Kıyafet, tarz, dövme | `wear.ts`, `govde.ts`: on altı parça, terzi, kılık değiştirme, dövme ve sakal | |
+| Araç | `wheels.ts`, `garage.ts`, `chase.ts`, `trafik.ts`, `dama.ts`: dört araç, modifiye, garaj, kovalamaca, yarış, taksi, kareli moped, ceza ve muayene | Uzun yol (W4) |
+| Suç, polis, adalet | `crime.ts`, `caper.ts`, `chase.ts`, `witness.ts`, `jail.ts`: on dokuz suç türü, planlı işler, maske ve kamera, tanık, delil, dava, cezaevi günleri, avukatla dosya | Bölgeye göre ayrı aranma (W3) |
+| Tayfa ve bölge | `crew.ts`, `nizam.ts`, `shade.ts`: dört bölge, iki rakip, on bir kişi, karşı masa, arabulucu, faizci, emanetçi | Başka semtin tayfası (W3) |
+| Gece, kumar, alışkanlık | `night.ts`, `vice.ts`, `gamble.ts`, `habit.ts`, `sabah.ts`, `yuzles.ts`, `gorus.ts`: Sokhane, Yıldız Pavyon, Amhane, on madde, iç ses, sabah niyeti, polikliniğe başvuru, perşembe halkası | |
+| Telefon ve ün | `phone.ts`, `fame.ts`, `share.ts`, `trade.ts`: arama, mesaj, akış, takipçi, reklam, Elden, ödünç, dolandırıcı | |
+| Mahalle | `meclis.ts`, `club.ts`, `kart.ts`, `kopek.ts`, `days.ts`: muhtarlık seçimi, meclis, dernek, gönüllülük, altı kulüp, kart, köpek ve kedi, bayram, düğün, cenaze | |
+| Uğraş ve eğlence | `hobi.ts`, `zanaat.ts`, `gezi.ts`, `ring.ts`, `oyun.ts`, `su.ts`, `yol.ts`: yedi uğraş, beş kurs, sinema ve sahne, kütüphane, bilek ve ring, bilardo, pota, masa tenisi, kupalar, deniz, lunapark, on dört yere yolculuk; on sekiz el oyunu | Mini golf, yamaç paraşütü (W4) |
+| Takvim ve dünya | `season.ts`, `donem.ts`, `olay.ts`: mevsim, dolu, sarsıntı, iki kapalı yıl, elektrik kesintisi, sokakta kendiliğinden olan on sekiz olay | Yerel hava (W4) |
+| Zamanı ilerletme, ajanda | `routine.ts`, `pass.ts`, `years.ts`, `agenda.ts`, `diary.ts`: günlük düzen, geçirme ve durma, "Seneye geç", söz, erteleme, çakışma | |
+| Harita | Tek harita, üç mahalle, yirmi sekiz bina, elli dört kapı, on dokuz yer adı, tramvay ve vapur | Başka ilçe ve şehir (W1–W8) |
+| Kayıt ve ölçüm | `save.ts`, `keep.ts`: sürüm 9, 10 ve 11 açılır, dosyaya alınır; `lives.ts`, BALANCE.md | |
 
 ## 3. Hangi oyundan ne alınıyor
 
@@ -168,13 +155,13 @@ yeniden yazılır.
 
 Dünya bu listenin **hepsi** işaretlenmeden büyümez.
 
-- [ ] 2. bölümdeki her satır ve 12. bölümde D paketlerine bağlı her mekanik "Var".
-- [ ] Her sistem para, zaman, itibar ya da ilişkiden en az ikisine bağlı. Yalnız menüden ibaret sistem yok.
-- [ ] Beş yaşam yolu (dürüst iş, ticaret, suç, kumar, karışık) ve yeni **kariyer** ile **esnaf** yolları 200 tohum × 180
+- [x] 2. bölümdeki her satır ve 12. bölümde D paketlerine bağlı her mekanik "Var".
+- [x] Her sistem para, zaman, itibar ya da ilişkiden en az ikisine bağlı. Yalnız menüden ibaret sistem yok.
+- [x] Beş yaşam yolu (dürüst iş, ticaret, suç, kumar, karışık) ve yeni **kariyer** ile **esnaf** yolları 200 tohum × 180
       günde dengeli; bir yol ikinciyi iki kattan fazla geçmiyor.
-- [ ] En az 30 tohum × 5 oyun yılı takılmadan, hatasız, sonsuz para olmadan akıyor.
-- [ ] Yeni oyuncu açıklama okumadan ilk günü bitiriyor (`eyes.mjs`).
-- [ ] Masaüstü ve telefonda her ekran geçiyor; Chromium, WebKit ve Firefox turu temiz (`tour.mjs`).
+- [x] En az 30 tohum × 5 oyun yılı takılmadan, hatasız, sonsuz para olmadan akıyor.
+- [x] Yeni oyuncu açıklama okumadan ilk günü bitiriyor (`eyes.mjs`).
+- [x] Masaüstü ve telefonda her ekran geçiyor; Chromium, WebKit ve Firefox turu temiz (`tour.mjs`).
 - [ ] Sahibi oyunu kendi telefonunda oynayıp "Daramcık tamam" dedi.
 
 ## 5. Aşamalar
@@ -199,7 +186,8 @@ Her paket bir ya da iki PR'dır ve canlıya çıkar. **Ayrıntılı plan [PAKETL
 | **E1 Ömür, saat, adlar** ✓ [Karar] | Her yaşta, kendi sebebiyle ölüm ve onun haberi; akıllı saat; on iki yer adı; bulaşıcı hastalıklar | Dört yolun ömür dağılımı 200 tohumda ölçülür; her sebep için bir test; aynı tohum aynı ölümü verir; eski kayıtta açılınca kimse ölmez |
 | **D8 Çevre ve ün** | Sosyal akış ve ün, sır ve iyilik borcu, ev partisi, hayvan sahiplenme, bağımlılığın iç sesi ve temiz günler, muhtarlık seçimi | Her biri en az iki başka sistemi değiştirir |
 | **D9 Beden ve boş zaman** | Spor salonu, bedenin görünüşe yansıması, hobiler, birlikte dışarı çıkma, oyunlar ve turnuvalar | Hiçbiri yalnız menü değil: yeri, süresi, bedeli ve getirisi var |
-| **D10 Kusursuzluk** | 4. bölümdeki kapı listesi: denge, uzun ömür, üç tarayıcı, telefon, metin | Listenin hepsi işaretli |
+| **D10 Kusursuzluk** ✓ | 4. bölümdeki kapı listesi: denge, uzun ömür, üç tarayıcı, telefon, metin | Listenin hepsi işaretli (son satır sahibinin) |
+| **C1 Cila ve hata avı** | ChatGPT Codex Astra 6.3 Ultra ile: görünüm, his, akıcılık, hatalar, kodun genişlemeye hazırlığı (PAKETLER.md) | Aynı ölçümler daha iyi, hiçbir sınama gevşemedi, bulunan her hatanın sınaması var |
 
 ### Aşama 2: dünyanın iskeleti [Öneri]
 
@@ -363,6 +351,20 @@ Cevap gelene kadar parantezdeki varsayılanla ilerle.
 5. Portal kartındaki "Prototip" yazısı kalksın mı? (Aşama 0 canlıya çıkınca sahibine sorulur.)
 
 ## 11. Yeni sohbetin ilk mesajı
+
+**Sıradaki iş (C1) için, ChatGPT Codex Astra 6.3 Ultra'ya:**
+
+```
+Depo: github.com/tayaz-maker/tariklab. Oyun: SOCIAL ENGINE (src/games/social-engine). İşin: C1, cila ve hata avı.
+Önce şunları oku: AGENTS.md; docs/social-engine/YOL_HARITASI.md 0, 1, 4 ve 8. bölümler; docs/social-engine/HANDOFF.md 0-5. bölümler; docs/social-engine/PAKETLER.md içindeki "C1 Cila ve hata avı".
+O bölümdeki listeyi sırayla yap: önce hata avı, sonra görünüm ve his, sonra akıcılık, en son kodun genişlemeye hazırlığı. Yeni mekanik ekleme. Görünümü değiştirme: piksel sanatı, düz üstten, neon. Resim, ses, font dosyası ekleme.
+Hiçbir sınamayı atlama, kapatma, gevşetme. Bulduğun her hataya onu yakalayan bir sınama yaz. Eski kayıtlar açılmaya devam etsin.
+Yalnız src/games/social-engine, scripts/social-engine, docs/social-engine ve derlemenin yazdığı public/games/social-engine dosyalarına dokun. Başka oyunlara, ana sayfaya, başkasının dalına ve PR'ına dokunma.
+Bütün işi kendi ortamında bitir ve dene; dala tek sefer gönder, tek PR aç, başlığı İngilizce olsun. Birleştirme: PR yeşil olunca bana haber ver.
+Bana sade ve kısa Türkçe yaz. Başlamadan en fazla 8 satır: ne yapacaksın, nasıl kanıtlayacaksın. Sonunda: ne buldun, ne düzelttin, neyi denemedin.
+```
+
+**Sonraki paketler için genel mesaj:**
 
 ```
 SOCIAL ENGINE'e devam. Repo: github.com/tayaz-maker/tariklab
@@ -537,6 +539,7 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
+- **26 Aralık 2026:** D10 bitti (PR #561): son kontrol. Yedi yüzden fazla yeni söz; yasak aylarında herkesin parasını eriten kural ve alışveriş yapamayan düzen düzeldi; üç yüzden fazla dosya yerine sekiz parça; uzun ölçüm ve üç tarayıcı turu temiz. Sırada Codex ile cila ve hata avı.
 - **25 Aralık 2026:** D9g bitti (PR #557): eller ve oyunlar. Bir daktilo, iki şiş, on iki kare, on iki kuş, on iki tahta; avluda beton bir masa, perşembe bir mikrofon, postada bir fotoğraf.
 - **25 Aralık 2026:** E2 canlıda (PR #556): edebiyat komşuları. On iki kişi, bir köfte tezgâhı, bir taş, bir yeşil ışık, kırk gece, on beş cümle.
 - **25 Aralık 2026:** D9e ve D9f bitti (PR #555): yılların izi ve verilen sözler. On bir gün, on mektup, bir çanta; bir imza, altı senet, üç bardak çay, bir sırt çantası ve bir taş.

@@ -1,0 +1,1 @@
+import{ca as R}from"./chunk-4XHPPDI5.js";var A,L,e,m,o,r;R(import("./parcel-3-44NOHRCN.js").then(({m11:t})=>{({AMACLAR:A,ISTEKLER:L,OLDU:e,HUYLAR:m,BIRAKIR:o,KORKULAR:r}=t)}));export{A as a,L as b,e as c,m as d,o as e,r as f};

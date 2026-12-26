@@ -1,1 +1,0 @@
-import{ca as l}from"./chunk-FGW3HWTP.js";var a,i,r,e,o,h,n,p,u,c,m;l(import("./parcel-0-SLRTZ4VO.js").then(({m18:t})=>{({tasir:a,gece:i,kap:r,bulasMinute:e,onceDoktor:o,sonucVar:h,tahlilGrup:n,yillikTahlil:p,tahlilAct:u,tahlilErrand:c,bulasSatir:m}=t)}));export{i as a,e as b,o as c,n as d,p as e,u as f,c as g,m as h};

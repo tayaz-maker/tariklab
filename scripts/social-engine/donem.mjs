@@ -133,6 +133,16 @@ export async function donemChecks(browser, base, out) {
   await page.waitForTimeout(500);
   await look("a street without a light", "karanlik", [[390, 844], [844, 390], [1280, 800]]);
 
+  // ---- the corner says when nobody may be out of doors: before it begins, on a long weekend, and at the hour for bread ----
+  for (const [iso, tod, says, picture] of [["2020-12-11", 20 * 60 + 30, /Yasak başlıyor: 21:00/, "yasak-yakin"], ["2020-12-11", 21 * 60 + 10, /Sokak yasak · bitişi Pazartesi 05:00/, "yasak"], ["2020-12-12", 12 * 60, /Sokak yasak · ekmek saati/, "ekmek"], ["2020-12-14", 12 * 60, null, ""]]) {
+    await to(no(iso) * DAY + tod, OUT, { fish: 3, inv: { erzak: 2 } });
+    await page.waitForTimeout(250);
+    const said = await page.textContent("#bag");
+    if (says) assert.match(said, says, iso);
+    else assert.doesNotMatch(said, /asak/, iso);
+    await look(`the corner, ${iso} ${tod}`, picture, picture ? SIZES : SMALL);
+  }
+
   // ---- a paper on the glass ----
   for (const id of ["kahve", "hamam", "salon", "jeton", "halisaha", "program", "acente"]) {
     await to(no("2020-04-20") * DAY + 15 * 60, OUT);

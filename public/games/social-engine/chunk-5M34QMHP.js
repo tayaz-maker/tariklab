@@ -1,1 +1,0 @@
-import{ca as i}from"./chunk-FGW3HWTP.js";var a,o,e,l,r,k,m,u,c;i(import("./parcel-4-CKBKBFWB.js").then(({m2:t})=>{({gok:a,bulut:o,deniz:e,evi:l,yolPic:r,uzakta:k,arkasi:m,olayPic:u,ufakPic:c}=t)}));export{a,o as b,e as c,l as d,r as e,k as f,m as g,u as h,c as i};

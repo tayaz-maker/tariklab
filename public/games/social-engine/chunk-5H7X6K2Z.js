@@ -1,0 +1,1 @@
+import{ca as a}from"./chunk-4XHPPDI5.js";var e,t,o,r,d,m,s,p,y,f,g,k,l,P;a(import("./parcel-4-GA36KWZU.js").then(({m4:i})=>{({satir:e,masa:t,bardak:o,kapi:r,kiyi:d,telefon:m,gazete:s,odaIsigi:p,sig:y,yuzOf:f,edebPic:g,EDEB_PICS:k,radyoPic:l,radyoBas:P}=i)}));export{e as a,t as b,o as c,r as d,d as e,m as f,s as g,p as h,y as i,f as j,g as k,P as l};

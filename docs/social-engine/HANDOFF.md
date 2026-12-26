@@ -426,6 +426,11 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Kapılar:* imza, sergi, set `zanCall/zanNow/zanDo` ile öbür saatli kapılara katılır; an `career.at` içinde ilk sözcüğü `zan`dır.
   - *Yol:* `sim/trafik.ts`; `wheels.ts` erken gelir, bu yüzden onu yalnız `allHere()` ile çağırır. Ceza tutarı `cezaTl`'dedir, tek yerde.
   - *Kanıt:* `zanaat.test.ts` (içinde `tests/satranc.ts` motoru), `trafik.test.ts`, `el.test.ts`, `oyun.test.ts`, `ring.test.ts`, `vefa.test.ts`, `ties.test.ts`; `scripts/social-engine/zanaat.mjs`; `watcher.ts` → "rafli".
+- **D10 bitti: son kontrol (26 Aralık 2026).**
+  - *Her gün duyulan sözler:* `world/lines.ts`'teki ilk birkaç söz hemen vardır (ortak pakete de gider); kalanı `world/ses.ts`'te, sonradan iner. Çekmek için `soz(w, r, ilkler, anahtar, n)` (kendi şansını sen verirsin) ya da `sozAt(w, m, n, …)` (şans harcamaz). `<` genç, `>` yaşlı ağzıdır. `player.duyulan` son kırk sözün sayısıdır; eski kayıtta yoktur, ilk sözde doğar.
+    **Yeni bir yerde tek cümle yazma:** her gün görülen şeyin en az beş sözü olsun (`ses.test.ts` sayar). `HABER`: mahallenin küçük haberi; yazdığın şey o anda doğru olmalı (`ev`, `is`, `dis`).
+  - *Yasak saatleri:* takvim `core/genelge.ts`'tedir (`evdeKal`, `ekmekSaati`, `yasak`), kimin sokakta olabileceği `sim/donem.ts nedeni`'nde. Sokağa çıkaran yeni bir iş eklersen ikisine de bak: hem oyuncunun sebebi sayılmalı mı, hem düzen o saatte onu yapmaya kalkar mı.
+  - *Parçalar:* `LATE` listesindekiler `build.mjs PARCELS` (sekiz) parçada iner; kural aynıdır (HANDOFF "Parça kuralı").
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
   malların adında miktar ve kullanım biçimi geçiyordu.
