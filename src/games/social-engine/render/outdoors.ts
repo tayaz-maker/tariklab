@@ -3,7 +3,7 @@ import { type Piece, strung } from "./feast.ts";
 import type { World } from "../core/types.ts";
 import { hash } from "../core/rng.ts";
 import { START_MIN, TPM } from "../core/time.ts";
-import { BINS, TRAM_XS, W, isOpen, isOpenAt } from "../world/district.ts";
+import { BINS, HERE, TRAM_XS, W, isOpen, tileAt, T, isOpenAt } from "../world/district.ts";
 import { ferryAt } from "../sim/ferry.ts";
 import { tramCar } from "../sim/tram.ts";
 import { CH, CW } from "./buildings.ts";
@@ -31,15 +31,28 @@ const DECOR: Decor[] = [
 ];
 const FLAGS: [number, number, number][] = [[10, 12.6, 8], [18, 12.6, 8], [26, 12.6, 8], [34, 12.6, 7.4], [86, 13.4, 9], [95, 13.4, 9]];
 
+const BUOYS: [number, number, number][] = [[31, 36, 0], [41, 31.5, 1], [17, 33, 0], [70, 33, 1], [92, 35, 0]];
+/** What stands and floats about in another quarter: what it brings along, its own bins and stops, and posts along a quay if it has one. */
+let kept: { n: number; q: ReturnType<typeof look> } | null = null;
+const about = (): ReturnType<typeof look> => (kept?.n === HERE.n ? kept.q : (kept = { n: HERE.n, q: look() }).q);
+const look = (): { decor: Decor[]; posts: [number, number][]; boats: typeof BOATS; buoys: typeof BUOYS; flags: typeof FLAGS } => {
+  const q = HERE.look;
+  if (!q) return { decor: DECOR, posts: BOLLARDS, boats: BOATS, buoys: BUOYS, flags: FLAGS };
+  const posts: [number, number][] = [];
+  for (let x = 1.5; x < W; x += 3) if (HERE.sea && tileAt(Math.floor(x), 26) === T.QUAY && tileAt(Math.floor(x), 27) === T.SEA) posts.push([x, 26.7]);
+  return { decor: [...q.decor, ...BINS.map(([x, y]) => ({ k: "bin", x, y })), ...TRAM_XS.map((x) => ({ k: "stop", x: x + 1.7, y: 9.84 }))], posts, boats: q.boats ?? [], buoys: [], flags: q.flags ?? [] };
+};
+
 type Bird = { x: number; y: number; tx: number; ty: number; fx: number; fy: number; mode: number; k: number; wait: number; dir: number };
 const BIRDS: Bird[] = Array.from({ length: 10 }, (_, i) => ({ x: 27 + (i % 4) * 0.7, y: 19.5 + Math.floor(i / 4) * 0.6, tx: 0, ty: 0, fx: 0, fy: 0, mode: 1, k: 0, wait: 1000 + i * 300, dir: 1 }));
 const birdSpot = (): [number, number] => {
   for (let i = 0; i < 20; i++) {
-    const x = 17 + Math.random() * 20,
-      y = 14 + Math.random() * 9;
+    const [cx, cy] = HERE.look?.birds ?? [27, 18.5],
+      x = cx - 10 + Math.random() * 20,
+      y = cy - 4.5 + Math.random() * 9;
     if (isOpen(Math.floor(x), Math.floor(y))) return [x, y];
   }
-  return [28, 20];
+  return HERE.look?.birds ?? [28, 20];
 };
 
 /** The pigeons mind their own business until someone walks into them. */
@@ -74,20 +87,22 @@ function flock(w: World, f: Frame, dt: number, raining: boolean, dark: number, i
 }
 
 /** Also used by the shadow pass before the street is drawn. */
-export const createDecorations = () => DECOR.map((d) => ({ ...d, th: thing(d.k, d.a ?? 0) }));
+export const createDecorations = () => about().decor.map((d) => ({ ...d, th: thing(d.k, d.a ?? 0) }));
 
 export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof createDecorations>, laid: Piece[]): void {
   const { w, f, t, dt, tod, now, day, dark, kesik, raining, pv, ix, iy, X, Y, c, seen, nodes, bright, glows } = scene;
-  for (const [bx, by] of BOLLARDS) {
+  const { posts, boats, buoys, flags } = about(),
+    own = !HERE.look;
+  for (const [bx, by] of posts) {
     const th = thing("bollard");
     if (seen(X(bx) + th.ox, Y(by) + th.oy, 9, 11)) nodes.push({ d: by * CH, draw: () => c.drawImage(th.cv, X(bx) + th.ox, Y(by) + th.oy) });
   }
-  for (const [bx, by, a] of BOATS) {
+  for (const [bx, by, a] of boats) {
     const th = thing("boat", a),
       up = Math.round(Math.sin(t / 900 + bx));
     if (seen(X(bx) - 24, Y(by) - 16, 48, 30)) nodes.push({ d: by * CH, draw: () => c.drawImage(th.cv, X(bx) + th.ox, Y(by) + th.oy + up) });
   }
-  for (const [bx, by, a] of [[31, 36, 0], [41, 31.5, 1], [17, 33, 0], [70, 33, 1], [92, 35, 0]]) {
+  for (const [bx, by, a] of buoys) {
     const th = thing("buoy", a);
     if (seen(X(bx) - 8, Y(by) - 14, 16, 20)) nodes.push({ d: by * CH, draw: () => c.drawImage(th.cv, X(bx) + th.ox, Y(by) + th.oy + Math.round(Math.sin(t / 700 + bx))) });
   }
@@ -115,7 +130,7 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
       glows.push([dx + u, dy + v, 13, col, dark]);
     });
   }
-  for (const [bx, by, len] of FLAGS) {
+  for (const [bx, by, len] of flags) {
     const hung = day?.over ? strung(day.over, Math.round(len * CW)) : null,
       cv = hung?.cv ?? bunting(Math.round(len * CW));
     if (!seen(X(bx), Y(by) - 44, cv.width, 20)) continue;
@@ -128,7 +143,7 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
   }
   // bulbs over the tea garden, lit while the tea house is open
   const bulbs = dark > 0.08 && !kesik && isOpenAt("cay", now);
-  for (const [ax, ay, az, bx, by, bz] of [[8.1, 14.2, 34, 11.5, 15.5, 48], [11.5, 15.5, 48, 14.5, 19.5, 48], [14.5, 19.5, 48, 9, 21.6, 36], [11.5, 15.5, 48, 15.6, 13.4, 40]]) {
+  if (own) for (const [ax, ay, az, bx, by, bz] of [[8.1, 14.2, 34, 11.5, 15.5, 48], [11.5, 15.5, 48, 14.5, 19.5, 48], [14.5, 19.5, 48, 9, 21.6, 36], [11.5, 15.5, 48, 15.6, 13.4, 40]]) {
     if (!seen(X(Math.min(ax, bx)), Y(Math.min(ay, by)) - 60, Math.abs(bx - ax) * CW + 10, 120)) continue;
     nodes.push({ d: Math.max(ay, by) * CH + 1, draw: () => {
       const n = Math.round(Math.abs(bx - ax) * CW + Math.abs(by - ay) * 6);
@@ -164,7 +179,7 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
 
   // ---- the ferry and the tram ----
   const fer = ferryAt(tod % 1440);
-  if (fer.phase && !f.posed) {
+  if (own && fer.phase && !f.posed) {
     const ease = fer.phase === 1 ? 1 - (1 - fer.k) ** 2 : fer.phase === 3 ? 1 - fer.k ** 2 : 1,
       th = ferry(dark > 0.3),
       sx = Math.round((27.4 + (1 - ease) * 34) * CW) - ix,
@@ -181,7 +196,7 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
       }
     }
   }
-  if (!f.posed) {
+  if (TRAM_XS.length && !f.posed) {
     const tx = tramCar(START_MIN + (w.tick + f.alpha) / TPM).x,
       th = tram(dark > 0.3),
       sx = Math.round(tx * CW) + th.ox - ix,

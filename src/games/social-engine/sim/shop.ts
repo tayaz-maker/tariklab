@@ -12,7 +12,7 @@ import { wageLevel } from "./prices.ts";
 import { genitive, locative } from "../core/suffix.ts";
 import { isWinter } from "../core/season.ts";
 import { musteriPayi } from "../core/genelge.ts";
-import { SHOP_ROOMS, SPOTS, W, buildingById, fixedAt, isGround, isShopRoom, roomAt, setFurniture, setSpots, venueAt, type Spot } from "../world/district.ts";
+import { FIRST, HERE, SHOP_ROOMS, SPOTS, W, buildingById, fixedAt, isGround, isShopRoom, roomAt, setFurniture, setSpots, venueAt, type Spot } from "../world/district.ts";
 import { FIX, HANDS, NEEDS, ROOMS, SHOPS, STEPS, kindOf, roomOf, type Trade, type Ware } from "../world/shops.ts";
 import { COUNTER, type Counter } from "../world/counter.ts";
 import { turfAt } from "../world/turf.ts";
@@ -115,11 +115,11 @@ let last: World | null = null,
 /** Tell the map what stands in the shop, and where one stands or sits in it. Asked before every step. */
 export function fitShop(w: World): void {
   const s = w.player.shop,
-    key = s ? `${s.at}|${s.since}|${s.rev}` : "";
+    key = s ? `${HERE.n}|${s.at}|${s.since}|${s.rev}` : `${HERE.n}`;
   if (last === w && fitted === key) return;
   last = w;
   fitted = key;
-  if (!s) {
+  if (!s || HERE.id !== FIRST) {
     setFurniture([], "dukkan");
     setSpots([]);
     return;

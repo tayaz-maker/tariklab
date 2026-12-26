@@ -12,12 +12,12 @@ import { hash } from "../core/rng.ts";
 import { TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { DOLU } from "../core/genelge.ts";
 import { seasonShown } from "../core/season.ts";
-import { BUILDINGS, CANAL, PROPS, SPOTS, T, VENUES, W, H, tileAt, isOpenAt, venueAt, homeOfTier, isShopRoom } from "../world/district.ts";
+import { BUILDINGS, CANAL, HERE, PROPS, SPOTS, T, VENUES, W, H, tileAt, isOpenAt, venueAt, homeOfTier, isShopRoom } from "../world/district.ts";
 import { marketOpen } from "../sim/selvili.ts";
 import { falling, onGround, reflection } from "./weather.ts";
 import { daylight } from "./palette.ts";
 import { BOARDS, CH, CW, ROOM, roomSize, paintRoom, plate, roomWindows } from "./buildings.ts";
-import { BX, BY, WAVE, paintBlock, quayWall, sea } from "./ground.ts";
+import { BX, BY, WAVE, groundOf, paintBlock, quayWall, sea } from "./ground.ts";
 import { type Thing, thing, treeFor } from "./things.ts";
 import { YER } from "./yer.ts";
 import { type Fx, createFx } from "./fx.ts";
@@ -29,7 +29,8 @@ import { blend, css, hex } from "./pix.ts";
 import { type Cues, type Frame, type Scene, type View, goalSpot } from "./frame.ts";
 import { gull, pic, pool } from "./sprites.ts";
 import { queueTraffic, streetTraffic } from "./traffic.ts";
-import { createFacades } from "./facades.ts";
+import { doorsOf } from "./buildings.ts";
+import { backdropOf, createFacades } from "./facades.ts";
 import { queueInteriors, shopBoards } from "./interiors.ts";
 import { createDecorations, queueOutdoors } from "./outdoors.ts";
 import { queueActors } from "./actors.ts";
@@ -48,6 +49,20 @@ const kofteci = (w: World): number => (w.npcs.some((n) => n.id === "sadik") ? (w
 const MIN = 1.5,
   MAX = 6;
 
+/** The piers wide enough to have legs of their own, from where to where and how far out. */
+function piersOf(): [number, number, number][] {
+  const out: [number, number, number][] = [];
+  for (let x = 0, a = -1; HERE.sea && x <= W; x++) {
+    const plank = x < W && tileAt(x, 27) === T.PIER;
+    if (plank && a < 0) a = x;
+    if (plank || a < 0) continue;
+    let y = 27;
+    while (y < H && tileAt(a, y) === T.PIER) y++;
+    if (x - a > 2) out.push([a, x, y]);
+    a = -1;
+  }
+  return out;
+}
 /** `studio`: a picture of so many of the game's own pixels, one to one, for whoever wants to frame it. */
 export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, number]) {
   const mc = canvas.getContext("2d")!,
@@ -82,16 +97,33 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
 
   // A shop chair does not change rooms between frames. Keep the anchor, the room and the
   // sprite together. Only the season, a vendor and the player's upgrades can change the picture.
-  const props = PROPS.map((p, i) => ({ p, i }))
+  const placed = () => PROPS.map((p, i) => ({ p, i }))
     .filter(({ p }) => !(p.k === "rug" || (p.k === "statue" && p.a !== 3) || (p.a && (p.k === "bed" || p.k === "sofa" || p.k === "oven" || p.k === "rack" || p.k in YER))))
     .map(({ p, i }) => ({
       p, i, room: venueAt(p.x, p.y),
       x: Math.round((p.k === "lamp" ? p.x : Math.floor(p.x)) * CW),
       y: Math.round((p.k === "lamp" ? p.y : Math.floor(p.y)) * CH),
       th: p.k === "tree" ? treeFor((p.a ?? 0) + Math.floor(p.x) * 3, [0, 0, 0, 0]) : thing(p.k === "chair" ? "stool" : p.k, p.a ?? 0),
-    })),
-    visible: typeof props = [],
+    }));
+  let props = placed(),
+    decorations = createDecorations(),
+    piers = piersOf(),
+    drawn = HERE.n;
+  const visible: typeof props = [];
+  /** Another quarter: its stones, its houses and what stands about are painted afresh, and nothing of the last one is kept. */
+  function arrive(): void {
+    drawn = HERE.n;
+    groundOf();
+    doorsOf();
+    backdropOf();
+    blocks.clear();
+    facades.clear();
+    for (const k in cut) delete cut[k];
+    for (const k in treeFade) delete treeFade[k];
+    piers = piersOf();
+    props = placed();
     decorations = createDecorations();
+  }
 
   function resize(): void {
     dpr = studio ? 1 : Math.min(3, window.devicePixelRatio || 1);
@@ -106,6 +138,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
 
   function draw(w: World, view: View, t: number, f: Frame): void {
     if (!Wp) resize();
+    if (drawn !== HERE.n) arrive();
     const dt = Math.min(100, Math.max(0, t - lastT));
     lastT = t;
     fx.tick(t);
@@ -170,7 +203,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       x1 = Math.ceil((ix + aw) / CW) + 1,
       y0 = Math.floor(iy / CH) - 1,
       y1 = Math.ceil((iy + ah) / CH) + 1;
-    if (y1 >= 27 || (x1 >= CANAL[0] && x0 <= CANAL[1])) {
+    if ((HERE.sea && y1 >= 27) || (x1 >= CANAL[0] && x0 <= CANAL[1])) {
       const wave = sea(Math.floor(t / 190));
       for (let y = Math.floor(iy / WAVE) * WAVE; y < iy + ah; y += WAVE) for (let x = Math.floor(ix / WAVE) * WAVE; x < ix + aw; x += WAVE) c.drawImage(wave, x - ix, y - iy);
     }
@@ -184,9 +217,12 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       }
     // the quay's face, and foam where the water meets it
     const wy = 27 * CH - iy;
-    if (wy < ah && wy > -12) {
+    if (HERE.sea && wy < ah && wy > -12) {
       const face = quayWall();
-      for (const [a, b] of [[-40, 23], [27, 45], [48, W + 40]])
+      // the wall stands wherever neither a pier nor the canal goes through it
+      const gaps = [...piers.map(([a, b]): number[] => [a, b]), ...(CANAL[0] < 0 ? [] : [[CANAL[0], CANAL[1]]])].sort((p, q) => p[0] - q[0]),
+        edges = [-40, ...gaps.flat(), W + 40];
+      for (const [a, b] of edges.flatMap((e, i) => (i % 2 ? [] : [[e, edges[i + 1]]])))
         for (let x = a * CW; x < b * CW; x += 48) {
           const sx = x - ix,
             ww = Math.min(48, b * CW - x);
@@ -195,7 +231,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       c.fillStyle = "#d8f4ff";
       for (let x = Math.floor(ix / 6) * 6; x < ix + aw; x += 6) {
         const cx = x / CW;
-        if ((cx > 23 && cx < 27) || (cx > 45 && cx < 48)) continue;
+        if (gaps.some(([a, b]) => cx > a && cx < b)) continue;
         const h = hash(x, Math.floor(t / 420 + hash(x, 1) * 5), 2);
         if (h > 0.35) c.fillRect(x - ix, wy + 11 + (h > 0.7 ? 1 : 0), 3 + Math.floor(h * 4), 1);
       }
@@ -203,10 +239,10 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     c.fillStyle = css(hex("#4f5f94"));
     for (const cx of [CANAL[0], CANAL[1]]) if (cx >= x0 && cx <= x1) for (let y = Math.max(y0, -24); y < 27; y++) if ((y < 10 || y >= 12) && (y < 25 || y >= 26)) c.fillRect(X(cx) - (cx === CANAL[0] ? 0 : 3), Y(y), 3, CH);
     // the pier's own legs
-    if (seen(X(23), Y(34), 80, 10)) {
+    for (const [a, b, y] of piers) if (seen(X(a), Y(y), (b - a) * CW, 10)) {
       c.fillStyle = "#6b3f24";
-      c.fillRect(X(23), Y(34), 4 * CW, 4);
-      for (let x = 23; x < 27; x++) c.fillRect(X(x) + 7, Y(34) + 4, 5, 5);
+      c.fillRect(X(a), Y(y), (b - a) * CW, 4);
+      for (let x = a; x < b; x++) c.fillRect(X(x) + 7, Y(y) + 4, 5, 5);
     }
 
     // a wet street: the ground darkens, water stands in the low places and gives the lights back

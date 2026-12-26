@@ -4,7 +4,7 @@ import type { Act, Job, Npc, World } from "../core/types.ts";
 import { hash, hashStr, rnd, rint, pick } from "../core/rng.ts";
 import { sozAt } from "./ses.ts";
 import { DAY, TPM, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
-import { SPOTS, STROLL, ROUTES, buildingById, isOpenAt, roomAt, isSheltered } from "../world/district.ts";
+import { HERE, SPOTS, STROLL, ROUTES, buildingById, isOpenAt, roomAt, isSheltered } from "../world/district.ts";
 import { findPath } from "./path.ts";
 import { nextFerry } from "./ferry.ts";
 import { marketOpen } from "./selvili.ts";
@@ -41,8 +41,16 @@ export function walkers(w: World): Npc[] {
   return afoot;
 }
 /** The places of each kind, in the order of the map. */
-const KIND: Record<string, string[]> = {};
-for (const id in SPOTS) (KIND[SPOTS[id].t] ??= []).push(id);
+let KIND: Record<string, string[]> = {},
+  sorted = -1;
+function kindsHere(): typeof KIND {
+  if (sorted === HERE.n) return KIND;
+  sorted = HERE.n;
+  KIND = {};
+  // (what stands in the player's shop comes and goes; it has kinds of its own, and nobody looks for it here)
+  for (const id of Object.keys(SPOTS)) if (!/^(w\.dk|c\.dk|dk\.)/.test(id)) (KIND[SPOTS[id].t] ??= []).push(id);
+  return KIND;
+}
 
 const MEALS: [number, number, number][] = [
   [hm(6), hm(9, 45), 22],
@@ -211,7 +219,7 @@ function goHome(w: World, n: Npc, goal: Act): void {
 function freeSpot(w: World, n: Npc, type: string): string | null {
   const free: string[] = [],
     paired: string[] = [];
-  for (const id of KIND[type] ?? []) {
+  for (const id of kindsHere()[type] ?? []) {
     if (w.spots[id]) continue;
     free.push(id);
     const last = id[id.length - 1];

@@ -96,7 +96,7 @@ const scene = (w: World): Place | null => {
   let best: Place | null = null,
     bd = 1e9;
   for (const n of w.npcs) {
-    const b = n.hidden && dueScene(w, n) ? BUILDINGS.find((q) => q.id === n.hidden) : undefined,
+    const b = n.hidden && dueScene(w, n) ? buildingById(n.hidden) : undefined,
       d = b?.door ?? null,
       to: [number, number] | null = d ? [d.out[0] + 0.5, d.out[1] + 0.5] : b?.res ? [b.res[0] + 0.5, b.res[1] + 0.5] : null;
     if (to && far(w, to[0], to[1]) < bd) {
@@ -117,7 +117,7 @@ const rent = (w: World): Place | null => (w.player.rent.owed && w.player.money >
 /** Where each goal is to be had. A goal that is only a matter of time, or of many small things, has no place. */
 const WHERE: Record<string, (w: World) => Place | null> = {
   out: (w) => {
-    const [x, y] = BUILDINGS.find((b) => b.id === homeId(w))!.door!.out;
+    const [x, y] = buildingById(homeId(w)).door!.out;
     return { at: [x + 0.5, y + 0.5] };
   },
   met: stranger,

@@ -6,7 +6,7 @@ import type { Career, Edeb, Npc, World } from "../core/types.ts";
 import { DAY, dateOf, dayOf, dowOf, hm, minuteOf, nextMonthStart, todOf } from "../core/time.ts";
 import { hash } from "../core/rng.ts";
 import { evdeKal } from "../core/genelge.ts";
-import { BUILDINGS, isSheltered, venueAt } from "../world/district.ts";
+import { isSheltered, venueAt, buildingById } from "../world/district.ts";
 import type { Tale } from "../world/nizam.ts";
 import { CAKISMA, KORKTU, SONRADAN, type Cakis } from "../world/cakisma.ts";
 import { PASAPORT } from "../world/yol.ts";
@@ -54,7 +54,7 @@ const yanda = (w: World, id: string, r = 5): Npc | undefined => {
   return n && visible(n) && Math.hypot(n.x - w.player.x, n.y - w.player.y) < r ? n : undefined;
 };
 const kapida = (w: World, id: string, r: number): boolean => {
-  const o = BUILDINGS.find((b) => b.id === id)?.door?.out;
+  const o = buildingById(id)?.door?.out;
   return !!o && Math.hypot(o[0] + 0.5 - w.player.x, o[1] + 1 - w.player.y) < r;
 };
 const taze = (e: Edeb, id: string, d: number, ara = TEKRAR): boolean => d - (gorulen(e)[id] ?? -999) >= ara;

@@ -2,7 +2,7 @@ import type { World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { dayOf, hm, minuteOf } from "../core/time.ts";
 import { BUILDINGS, CANAL, W, type Building, isOpenAt, isHome, homeOfTier, isShopRoom } from "../world/district.ts";
-import { CH, CW, DOORS, type Front, type House, STYLES, frontOfShop, mat, paintHouse, plate, beyond } from "./buildings.ts";
+import { CH, CW, DOORS, type Front, type House, frontOfShop, mat, paintHouse, plate, beyond, styleOf } from "./buildings.ts";
 import { DEEDS, DOOR_OF } from "../world/lease.ts";
 import { isOpenNow, shopName } from "../sim/shop.ts";
 import type { Scene } from "./frame.ts";
@@ -19,10 +19,14 @@ const SHOP_HOURS: Record<string, [number, number]> = {
 
 // The city beyond the slice: rows to the north, columns to the west and the east.
 export const BACKDROP: Building[] = [];
-for (const gy of [-18, -11, -4]) for (let gx = -26; gx + 6 <= W + 18; gx += 7) if (gx + 6 <= CANAL[0] || gx >= CANAL[1]) BACKDROP.push({ id: `bn${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 6, floors: 3 });
-for (const gx of [-26, -19, -12, -5]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `bw${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
-for (const gx of [W + 1, W + 8, W + 15]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `be${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
-BACKDROP.sort((a, b) => a.y1 - b.y1);
+export function backdropOf(): void {
+  BACKDROP.length = 0;
+  for (const gy of [-18, -11, -4]) for (let gx = -26; gx + 6 <= W + 18; gx += 7) if (gx + 6 <= CANAL[0] || gx >= CANAL[1]) BACKDROP.push({ id: `bn${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 6, floors: 3 });
+  for (const gx of [-26, -19, -12, -5]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `bw${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
+  for (const gx of [W + 1, W + 8, W + 15]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `be${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
+  BACKDROP.sort((a, b) => a.y1 - b.y1);
+}
+backdropOf();
 
 /** The cache belongs to one renderer. Snow on the roofs invalidates it. */
 export function createFacades() {
@@ -48,7 +52,7 @@ export function createFacades() {
       }
     }
     let h = houses.get(b.id);
-    if (!h) houses.set(b.id, (h = paintHouse(b, stranger ? beyond(b, hashStr(b.id)) : STYLES[b.id], snow)));
+    if (!h) houses.set(b.id, (h = paintHouse(b, stranger ? beyond(b, hashStr(b.id)) : styleOf(b.id), snow)));
     return h;
   }
 
@@ -145,7 +149,7 @@ export function createFacades() {
       // the mat at every door one can go in by
       const d = DOORS[b.id];
       if (d && (!isHome(b.id) || homeOfTier(w.player.home.tier) === b.id)) {
-        const side = !!STYLES[b.id].side,
+        const side = !!styleOf(b.id).side,
           own = isHome(b.id),
           mine = isShopRoom(b.id) && w.player.shop?.at !== b.id,
           cv = pic(own ? "matHome" : mine ? "matBos" : "mat", () => mat(own ? "EVİN" : mine ? "BOŞ" : "GİRİŞ"));
@@ -158,10 +162,13 @@ export function createFacades() {
         word = w.player.props.some((x) => x.ask && DOOR_OF[x.id] === id) ? "KİRALIK" : FORSALE[id].some((k) => !w.player.props.some((x) => x.id === k)) ? "SATILIK" : "";
       if (!word || !seen(X(q.x) - 30, Y(q.y) - 40, 60, 40)) continue;
       const cv = pic(`kagit${word}`, () => plate(word, word === "SATILIK" ? "#c22a2a" : "#ffc93f", word === "SATILIK" ? "#fff2d0" : "#3a1f14")),
-        side = !!STYLES[id].side;
+        side = !!styleOf(id).side;
       nodes.push({ d: q.y * CH, draw: () => put(cv, X(q.x) - (cv.width >> 1) + (side ? 14 : 0), Y(q.y) - (side ? 12 : 27)) });
     }
   }
 
-  return { queue, clear: () => houses.clear() };
+  return { queue, clear: () => {
+    houses.clear();
+    for (const id in dressed) delete dressed[id];
+  } };
 }

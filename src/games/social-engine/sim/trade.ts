@@ -17,7 +17,7 @@ import { atHome } from "./house.ts";
 import { open, planOn, text } from "./phone.ts";
 import { remember } from "./memory.ts";
 import { rumour } from "./gossip.ts";
-import { BUILDINGS } from "../world/district.ts";
+import { buildingById } from "../world/district.ts";
 import { GOODS, OWN_WHY, RANKS, SHADY } from "../world/goods.ts";
 
 export { emptyElden } from "./bare.ts";
@@ -58,7 +58,7 @@ const star = (e: Elden, v: number): void => {
 };
 /** Somebody's street door. */
 export function doorOf(n: Npc): { x: number; y: number; name: string } {
-  const b = BUILDINGS.find((q) => q.id === n.home)!,
+  const b = buildingById(n.home),
     d = b.res ?? b.door?.out ?? [b.x0, b.y1];
   return { x: d[0] + 0.5, y: d[1] + 0.5, name: b.name };
 }

@@ -4,7 +4,7 @@ import type { World } from "../core/types.ts";
 import { FURN, SECOND_HAND, boxesWaiting, canPut, put, sellThing, sumOf, takeUp, tasteWord, unpackAll } from "../sim/house.ts";
 import { atShop, canFit, layOut, lookOf, putFix, sellFix, shopName, takeFix } from "../sim/shop.ts";
 import { FIX } from "../world/shops.ts";
-import { BUILDINGS, homeOfTier, venueAt } from "../world/district.ts";
+import { homeOfTier, venueAt, buildingById } from "../world/district.ts";
 import type { Frame } from "../render/renderer.ts";
 import { icon } from "./icons.ts";
 import { fixPic, thingPic } from "./wares.ts";
@@ -72,7 +72,7 @@ let memo = "",
 export function decorFrame(w: World): Frame["decor"] {
   const r = roomNow(w),
     k = decor.hand?.k,
-    b = BUILDINGS.find((q) => q.id === r.id)!,
+    b = buildingById(r.id),
     key = `${r.key}|${k}|${skip()}|${b.id}`;
   if (key !== memo) {
     memo = key;

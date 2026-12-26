@@ -7,7 +7,7 @@ import { ageOf } from "../sim/career.ts";
 import { LEVELS } from "../world/schools.ts";
 import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
 import { netWorth } from "../sim/finance.ts";
-import { BUILDINGS, homeOfTier } from "../world/district.ts";
+import { homeOfTier, buildingById } from "../world/district.ts";
 import { FERRIES } from "../sim/ferry.ts";
 import { yearLines } from "../sim/days.ts";
 import { FAITHS, ORIGINS, PEOPLE, isi } from "../world/people.ts";
@@ -104,7 +104,7 @@ export function book(w: World, tab: string, svc: Counter, lead: Lead | null, per
       })
       .join("");
     const said = w.talk.list.filter((q) => q.who === "sen" && w.talk.heard.includes(q.id) && !q.k.startsWith("akla")).slice(-3).reverse();
-    body = `<h2>Mahalle</h2>${seg([["people", "Tanıdıklar"], ["log", "Haberler"], ["gazete", "Posta"]])}<p>${esc(BUILDINGS.find((b) => b.id === homeOfTier(p.home.tier))!.name)} · ${Object.keys(p.met).length}/${PEOPLE.length} komşuyla tanıştın</p>
+    body = `<h2>Mahalle</h2>${seg([["people", "Tanıdıklar"], ["log", "Haberler"], ["gazete", "Posta"]])}<p>${esc(buildingById(homeOfTier(p.home.tier)).name)} · ${Object.keys(p.met).length}/${PEOPLE.length} komşuyla tanıştın</p>
       ${said.length ? `<h3>Hakkında konuşulan</h3><div class="list">${said.map((q) => `<div class="item"><span>${reach(w, q)} kişi biliyor</span><q>${esc(q.text)}</q></div>`).join("")}</div><h3>Tanıdıkların</h3>` : ""}
       <div class="list">${people || "<p>Henüz kimseyle tanışmadın. Birinin yanına git, konuş.</p>"}</div>`;
   } else {

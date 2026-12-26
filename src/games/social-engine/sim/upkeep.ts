@@ -16,7 +16,7 @@ import { hold } from "./vice.ts";
 import { satDown } from "./orders.ts";
 import { coldNight, heated, winterAwake } from "./winter.ts";
 import { rentalNow } from "./life.ts";
-import { SPOTS, VENUES, areaName, venueAt } from "../world/district.ts";
+import { SPOTS, areaName, venueAt, buildingById } from "../world/district.ts";
 import { isRaining, say } from "./npc.ts";
 import { shiftOver, text as sms } from "./phone.ts";
 import { homeComfort, houseDone, packUp } from "./house.ts";
@@ -294,7 +294,7 @@ export function rentMinute(w: World, m: number): void {
 export function moveOver(w: World, tier: number, m: number): void {
   const p = w.player,
     inside = venueAt(p.x, p.y)?.id === homeId(w),
-    door = VENUES.find((v) => v.id === homeId(w))!.door!.out;
+    door = buildingById(homeId(w)).door!.out;
   if (!p.held && p.seat) {
     delete w.spots[p.seat];
     p.seat = null;

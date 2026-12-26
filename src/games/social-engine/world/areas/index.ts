@@ -1,0 +1,45 @@
+// The list of quarters: which there are, in which district, and which file each is in. A quarter is one line here and one file beside the others of
+// its district (world/areas/<city>/<district>/<quarter>.ts); the build makes a parcel of its own of each, and it is fetched when somebody goes there.
+import { FIRST, isKnown, know } from "../district.ts";
+import { mapOf } from "../plan.ts";
+import type { Kapi, Semt } from "./semt.ts";
+
+export type Kayit = { id: string; ad: string; ilce: string; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }> };
+export const SEMTLER: Kayit[] = [
+  { id: FIRST, ad: "Daramcık", ilce: "kadikoy" },
+  // { id: "…", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
+];
+export const semtAdi = (id: string): string => SEMTLER.find((s) => s.id === id)?.ad ?? id;
+export const kayitOf = (id: string): Kayit | undefined => SEMTLER.find((s) => s.id === id);
+
+/** What has been fetched so far, whole. Daramcık is not among them: its people, cats and words stand where they always have. */
+const gelen: Record<string, Semt> = {};
+export const semtOf = (id: string): Semt | undefined => gelen[id];
+/** What somebody who lives elsewhere tells about themselves, and says of their own days. */
+export const BIOLAR: Record<string, [string, string, string]> = {};
+export const OWNLAR: Record<string, string[]> = {};
+
+const ILK: Kapi[] = [{ tur: "iskele", ad: "Daramcık İskelesi", x: 25.5, y: 28.5 }, { tur: "durak", ad: "Kanal durağı", x: 42.5, y: 9.5 }];
+export const kapilarOf = (id: string): Kapi[] => (id === FIRST ? ILK : (gelen[id]?.kapilar ?? []));
+
+/** Take a quarter in: from here on one can go there. */
+export function ekle(id: string, s: Semt): void {
+  gelen[id] = s;
+  Object.assign(BIOLAR, s.bio);
+  Object.assign(OWNLAR, s.own);
+  know(id, mapOf(s.plan));
+}
+const yolda: Record<string, Promise<void>> = {};
+/** Fetch it, once; whoever asks again while it is on its way waits for the same one, and a road that was closed is tried again. */
+export function semtiGetir(id: string): Promise<void> {
+  if (isKnown(id)) return Promise.resolve();
+  const from = kayitOf(id)?.getir;
+  if (!from) return Promise.reject(new Error("Böyle bir semt yok."));
+  return (yolda[id] ??= from().then(
+    (m) => ekle(id, m.semt),
+    (err: unknown) => {
+      delete yolda[id];
+      throw err;
+    },
+  ));
+}

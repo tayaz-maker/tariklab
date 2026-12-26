@@ -2,7 +2,7 @@
 // its windows, one big sign and one plain door. Every house has a colour of its own, so a street is known at a glance.
 import { hash, hashStr } from "../core/rng.ts";
 import { FLOOR_INK, WALL_INK } from "../world/lease.ts";
-import { BUILDINGS, REAR, SERVICES, isShopRoom, type Building } from "../world/district.ts";
+import { HERE, BUILDINGS, REAR, SERVICES, isShopRoom, type Building } from "../world/district.ts";
 import { SHOPS } from "../world/shops.ts";
 import { LINE, wordWidth, write } from "./font.ts";
 import { CLEAR, OUT, Pix, blend, css, dk, hex, lt, rgb, type Ink } from "./pix.ts";
@@ -66,11 +66,15 @@ export const STYLES: Record<string, Style> = {
   han: { wall: "#c9a0e0", trim: "#f6eaff", roof: "flat", top: "#7a5ab0", sign: ["OTO GALERİ", "#43257a", "#ffe9a8"], awning: ["#7f4fd0", "#fff6df"], goods: "tools" },
 };
 
+/** How a house is painted, and what one walks on inside it, in whichever quarter it stands. */
+export const styleOf = (id: string): Style => HERE.look?.houses[id] ?? STYLES[id];
+const floorOf = (id: string): [string, string] => HERE.look?.floors[id] ?? FLOORS[id] ?? ["#d89a5a", "#c4854a"];
+
 /** The room under a house that can be let: empty, with the fitters in, open, or shut for the night. */
 export type Front = { st: "bos" | "usta" | "acik" | "kapali"; kind?: string; name?: string };
 /** The house as it looks with that behind its window. */
 export function frontOfShop(id: string, f: Front): Style {
-  const st = STYLES[id],
+  const st = styleOf(id),
     t = SHOPS.find((q) => q.id === f.kind);
   if (!t || f.st === "bos") return { ...st, sign: ["DEVREN", "#fff2d0", "#c22a2a"], goods: "plain", shut: "gazete", awning: ["#b8a890", "#d8ccb8"] };
   return { ...st, sign: [f.name || t.board, ...t.ink], goods: t.goods, awning: t.awning, shut: f.st === "usta" ? "gazete" : f.st === "kapali" ? "demir" : undefined };
@@ -209,11 +213,15 @@ function stripes(g: Pix, x: number, y: number, w: number, a: string, b: string):
 
 /** The front doors a player can walk up to: cell, by building. */
 export const DOORS: Record<string, [number, number]> = {};
-for (const b of BUILDINGS) if (b.door) DOORS[b.id] = b.door.out;
-for (const [id, at] of [["sahaf", "pasaj"], ["eczane", "eczane"], ["pavyon", "gece"], ["kahve", "kahve"], ["karakol", "karakol"], ["cami", "ibadet"], ["hamam", "hamam"], ["muhtar", "muhtar"]]) {
-  const s = SERVICES.find((q) => q.id === at)!;
-  DOORS[id] = [Math.floor(s.x), Math.floor(s.y)];
+export function doorsOf(): void {
+  for (const id in DOORS) delete DOORS[id];
+  for (const b of BUILDINGS) if (b.door) DOORS[b.id] = b.door.out;
+  for (const [id, at] of [["sahaf", "pasaj"], ["eczane", "eczane"], ["pavyon", "gece"], ["kahve", "kahve"], ["karakol", "karakol"], ["cami", "ibadet"], ["hamam", "hamam"], ["muhtar", "muhtar"]]) {
+    const s = SERVICES.find((q) => q.id === at);
+    if (s && !DOORS[id]) DOORS[id] = [Math.floor(s.x), Math.floor(s.y)];
+  }
 }
+doorsOf();
 
 /** Where a building's one sign hangs on the map, in picture pixels: over the ground floor, or on the roof of a shop
  * whose door is round the side. */
@@ -441,7 +449,7 @@ const BOARD: Record<string, [string, string]> = {
 };
 const NAMED: Record<string, Style["sign"]> = Object.fromEntries(Object.entries(REAR).map(([id, r]) => [r.at, [`${r.name.split(" ")[0].toLocaleUpperCase("tr")} APT`, ...BOARD[id]]]));
 /** A house of the city beyond: nobody's in particular, unless it is one of those with a name. */
-export const beyond = (b: Building, seed: number): Style => ({ ...strangerStyle(seed), sign: NAMED[b.id] });
+export const beyond = (b: Building, seed: number): Style => ({ ...strangerStyle(seed), sign: HERE.look ? undefined : NAMED[b.id] });
 function strangerStyle(seed: number): Style {
   const walls = ["#e8b48a", "#9fc4e8", "#f0d48a", "#c8a8e0", "#a8d8b0", "#f0a8a8"],
     tops = ["#c4523f", "#7a5ab0", "#3f7fb8", "#a8688e", "#4f9a7a", "#b86a34"];
@@ -509,7 +517,7 @@ export function paintRoom(b: Building, kind = "", look: { wall?: string; floor?:
     own = isShopRoom(b.id) ? SHOP_LOOK[kind] : null, // an empty one is as the last shop left it
     laid = FLOOR_INK[look.floor ?? ""],
     papered = WALL_INK[look.wall ?? ""],
-    [f0, f1] = (own?.f ?? (laid ? [laid[1], laid[2]] : FLOORS[b.id])).map(hex),
+    [f0, f1] = (own?.f ?? (laid ? [laid[1], laid[2]] : floorOf(b.id))).map(hex),
     [w0, w1] = (own?.w ?? (papered ? [papered[1], papered[2]] : WALLS[b.id])).map(hex),
     x0 = WALL + 1,
     y0 = WALL + 1;

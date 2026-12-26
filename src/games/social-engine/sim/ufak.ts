@@ -6,7 +6,7 @@ import type { Career, Gig, Npc, Stop, World } from "../core/types.ts";
 import { DAY, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
-import { BINS, BUILDINGS } from "../world/district.ts";
+import { BINS, BUILDINGS, buildingById } from "../world/district.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { Sahne } from "../world/oyun.ts";
 import { CEKCEK, COPTE, DESTE, KAPIDA, KILO, type Tur } from "../world/ufak.ts";
@@ -35,7 +35,7 @@ export const desteVar = (w: World, m: number): boolean => todOf(m) >= BAS && tod
 const KAPILAR: [string[], string[]] = [["bakkal", "lokanta", "fener", "marti", "eczane", "cay", "poyraz", "sahaf"], ["kahve", "berber", "ruzgar", "tepe", "firin", "muhtar", "lale", "cinar"]];
 export function kapilar(yaka: 0 | 1): Stop[] {
   return KAPILAR[yaka].map((id) => {
-    const b = BUILDINGS.find((q) => q.id === id)!;
+    const b = buildingById(id);
     return { x: b.res![0] + 0.5, y: b.res![1] + 0.5, name: b.name };
   });
 }

@@ -1,4 +1,4 @@
-import { W, H, isGround, canCross, solid, furnished } from "../world/district.ts";
+import { HERE, W, H, isGround, canCross, solid, furnished } from "../world/district.ts";
 
 // A* on the neighbourhood's grid, 8-way, with reusable buffers. Seat cells (block level 2) can be
 // a goal or a start but are never walked through, so nobody strolls across a chair.
@@ -19,7 +19,12 @@ const STEP = DX.map((dx, d) => DY[d] * W + dx);
 const ways = new Uint8Array(N),
   XS = new Uint8Array(N),
   YS = new Uint8Array(N);
-for (let y = 0; y < H; y++)
+let charted = -1;
+/** Once for every quarter one comes to. */
+function chart(): void {
+  charted = HERE.n;
+  ways.fill(0);
+  for (let y = 0; y < H; y++)
   for (let x = 0; x < W; x++) {
     XS[y * W + x] = x;
     YS[y * W + x] = y;
@@ -31,6 +36,7 @@ for (let y = 0; y < H; y++)
       if (d < 4 ? canCross(x, y, nx, ny) : isGround(nx, y) && isGround(x, ny) && canCross(x, y, nx, y) && canCross(x, y, x, ny) && canCross(nx, y, nx, ny) && canCross(x, ny, nx, ny)) ways[y * W + x] |= 1 << d;
     }
   }
+}
 
 /** Ways already found, for as long as nobody moves the furniture: the same errand is walked over and over. */
 const known = new Map<number, number[]>();
@@ -88,8 +94,10 @@ const FROM = new Uint32Array(N + 1),
   prior = new Uint8Array(N);
 
 function refresh(): void {
+  const moved = charted !== HERE.n;
+  if (moved) chart();
   // Fitting another home or shop can leave every cell unchanged.
-  const last = asOf;
+  const last = moved ? -1 : asOf;
   asOf = furnished();
   let i = 0;
   while (i < N && prior[i] === solid[i]) i++;
