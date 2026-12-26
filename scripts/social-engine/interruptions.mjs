@@ -121,6 +121,22 @@ export async function interruptionChecks(browser, base, out) {
       for (const error of [...overlaps, ...await se(audit), ...await se(misread)]) problems.push(`${width}×${height} ${error}`);
       await page.screenshot({ path: join(out, `turn-${width}-${height}.png`) });
     }
+    // The cards reach further and further down until nothing is left between them and the message: the announcement still covers neither it nor the button.
+    for (const [width, height] of [[320, 568], [375, 553], [390, 632]]) for (const down of [120, 170, 210]) {
+      await page.setViewportSize({ width, height });
+      const free = await se((down) => {
+        const s = window.__se, w = s.world(), left = document.querySelector(".leftcol");
+        w.toast = { text: "Kapının kilidi değişmiş. Kira borcun icrada, eşyaların kutularla bodrum kata indi. Orası ayda yedi yüz elli.", tick: w.tick };
+        left.style.paddingTop = `${down}px`;
+        s.banner("MAHALLENİN BÜYÜĞÜ", "Bölüm tamam");
+        return new Promise((ok) => setTimeout(() => {
+          const box = (q) => document.querySelector(q).getBoundingClientRect(), b = box("#banner");
+          left.style.paddingTop = "";
+          ok(["#toast", "#prompt"].filter((q) => { const t = box(q); return Math.min(b.bottom, t.bottom) > Math.max(b.top, t.top) + 2 && Math.min(b.right, t.right) > Math.max(b.left, t.left) + 2; }));
+        }, 260));
+      }, down);
+      for (const q of free) problems.push(`${width}×${height}, cards ${down} lower: #banner overlaps ${q}`);
+    }
     // A long street message must make way immediately, even when opening the book pauses the next HUD update.
     const covered = await se(() => {
       const toast = document.querySelector("#toast");

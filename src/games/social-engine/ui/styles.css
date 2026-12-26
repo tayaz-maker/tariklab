@@ -775,6 +775,9 @@ body[data-touch] .bag > div + div { margin-top: 3px; }
 body[data-touch] .banner { top: 46%; gap: 3px; }
 body[data-touch] .banner canvas { height: auto !important; max-width: 86vw; max-height: 34px; }
 body[data-touch] .banner span { font-size: 13px; padding: 1px 6px; }
+/* beside the button (116px and its 14px of edge), where the button is in the way */
+body[data-touch] .banner.yan { left: calc(50vw - 65px); grid-auto-flow: row; gap: 2px; }
+body[data-touch] .banner.yan canvas { max-width: calc(100vw - 150px); }
 body[data-touch]:has(.banner:not([hidden])) :is(.mini, .feed, .ping) { display: none; }
 @media (max-height: 610px) {
   body[data-touch] .banner canvas { max-height: 22px; }
