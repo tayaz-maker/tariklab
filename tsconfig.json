@@ -35,8 +35,10 @@
   // The Daramcık pack is a plain ES module copied byte-for-byte into the static
   // games (see scripts/daramcik-pack-sync.mjs); its tests cover it instead.
   // ADDICTED is plain browser JS joined by its own build.py; scripts/addicted.test.mjs covers the result.
+  // Irrevocable is plain browser JS too; scripts/irrevocable-oyun.test.mjs builds and checks it.
   "exclude": [
     "src/games/daramcik-pack",
-    "src/games/addicted"
+    "src/games/addicted",
+    "src/games/irrevocable"
   ]
 }

@@ -68,6 +68,7 @@
   ::view-transition-group(kitap-addicted) {
     animation-delay: 0.14s;
   }
+  ::view-transition-group(kitap-irrevocable),
   ::view-transition-group(kitap-son-100-gun) {
     animation-delay: 0.175s;
   }

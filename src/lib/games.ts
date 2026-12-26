@@ -13,8 +13,8 @@ export type GameCategory = "strategy" | "life";
 
 /** Portal-only grouping: the two shelves of the home page. Routes and saves stay with the catalogue below. */
 export const GAME_CATEGORIES: ReadonlyArray<{ id: GameCategory; slugs: readonly string[] }> = [
-  // A throne, a gang, a dynasty, a neighbourhood, a village: you hold something together and answer for it.
-  { id: "strategy", slugs: ["fetret", "cete-savaslari", "hanedanian", "racon", "son-kasaba"] },
+  // A throne, a gang, a dynasty, a neighbourhood, a village, a camper: you hold something together and answer for it.
+  { id: "strategy", slugs: ["fetret", "cete-savaslari", "hanedanian", "racon", "son-kasaba", "irrevocable"] },
   // One life among neighbours.
   { id: "life", slugs: ["social-engine", "tc-sim", "tc-sim-boardworld", "apartman", "addicted", "son-100-gun"] },
 ];
@@ -30,6 +30,7 @@ export const HTML5_SLUGS = [
   "fetret",
   "addicted",
   "son-100-gun",
+  "irrevocable",
 ] as const;
 
 export type Html5Slug = (typeof HTML5_SLUGS)[number];
@@ -111,6 +112,15 @@ export const GAMES: CatalogGame[] = [
     href: "/oyna/son-100-gun",
     icon: "son-100-gun",
     meta: { genre: "Hayat · hikâye · 18+", pace: "20 hafta · 30-40 dakika", accent: "#b9742c", badge: "Yeni" },
+  },
+  {
+    slug: "irrevocable",
+    title: "Irrevocable",
+    subtitle: "18+ · Bir karavan, bir köpek, altmış bir durak. New York'tan Alaska'ya, oradan dünyanın ucuna; dönüş yok.",
+    status: "live",
+    href: "/oyna/irrevocable",
+    icon: "irrevocable",
+    meta: { genre: "Yol · yaşam · 18+", pace: "61 durak · 3-5 saat", accent: "#c8762c", badge: "Yeni" },
   },
   {
     slug: "tc-sim",

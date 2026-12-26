@@ -31,6 +31,9 @@ const PAGES = [
   { x: 520, y: 20, turn: 40, delay: 0.95 },
 ];
 
+/** Where the wheels throw up dust. */
+const DUST = [[206, 716, 0], [424, 734, 0.35], [236, 722, 0.8], [410, 738, 1.15], [196, 712, 1.6], [432, 730, 1.95]];
+
 const SCENES: Record<string, ReactNode> = {
   fetret: (
     <>
@@ -159,6 +162,34 @@ const SCENES: Record<string, ReactNode> = {
             <path d={PAGE} fill="#f3e6c4" fillRule="evenodd" />
           </g>
         </g>
+      ))}
+    </>
+  ),
+  // The sun burns, the tail lamps come on, and the wheels leave dust on the road.
+  irrevocable: (
+    <>
+      <clipPath id="l-irr-sky">
+        <path d="M44 0H724V330L622 236L506 345L470 338L322 330L270 345L152 240L44 330Z" />
+      </clipPath>
+      <radialGradient id="l-irr-dust">
+        <stop offset="0" stopColor="#ffcf92" stopOpacity="0.75" />
+        <stop offset="0.5" stopColor="#ffb870" stopOpacity="0.3" />
+        <stop offset="1" stopColor="#ffb870" stopOpacity="0" />
+      </radialGradient>
+      <g clipPath="url(#l-irr-sky)">
+        <g transform="translate(386 252)">
+          <g className="life-rays">
+            {RAYS.map((turn) => (
+              <path key={turn} d="M0 -118L5 -360H-5Z" transform={`rotate(${turn})`} fill="#ffa14a" />
+            ))}
+          </g>
+        </g>
+      </g>
+      <Glow id="l-irr-sun" x={386} y={244} r={290} colour="#ffdf96" />
+      <Glow id="l-irr-a" x={176} y={638} r={92} colour="#ff4a2a" delay={0.1} name="lamp" />
+      <Glow id="l-irr-b" x={377} y={644} r={92} colour="#ff4a2a" delay={0.1} name="lamp" />
+      {DUST.map(([x, y, delay]) => (
+        <circle key={x} className="life-dust" cx={x} cy={y} r={26} fill="url(#l-irr-dust)" style={step(delay)} />
       ))}
     </>
   ),
