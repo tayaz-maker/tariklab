@@ -84,7 +84,7 @@ const GELIR: Record<string, (w: World, m: number, tod: number, dow: number) => s
     const p = w.player,
       left = p.rent.due - m,
       q = p.gezi?.plan;
-    return p.home.rent > 0 && !p.home.prop && !p.rent.owed && left >= 36 && left <= 76 && !!q?.who && Math.abs(q.m - p.rent.due) <= 100 && p.money + p.fin.bank >= p.home.rent && atHome(w) && kim(w, LANDLORD) ? LANDLORD : "";
+    return p.home.rent > 0 && !p.home.prop && !p.home.semt && !p.rent.owed && left >= 36 && left <= 76 && !!q?.who && Math.abs(q.m - p.rent.due) <= 100 && p.money + p.fin.bank >= p.home.rent && atHome(w) && kim(w, LANDLORD) ? LANDLORD : "";
   },
   paca(w, m) {
     const q = w.player.gezi?.plan;

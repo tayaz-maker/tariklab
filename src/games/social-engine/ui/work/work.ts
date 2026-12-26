@@ -1,17 +1,20 @@
 // Everything about a wage on the screen: what comes up at work and across an interviewer's desk, and the two pages of the
 // telephone that go with it, the posts to be had and the post one has. What any of it means is decided in sim/work/career.ts.
 import type { World } from "../../core/types.ts";
-import { clockText, dateText, dayOf, minuteOf } from "../../core/time.ts";
+import { dateText, dayOf, minuteOf } from "../../core/time.ts";
 import { count, tl } from "../../core/money.ts";
 import { ATTR_LABELS } from "../../sim/rpg.ts";
 import { PENSION, ageOf, apply, askBooks, askDole, bossOf, entryRung, insured, lacks, mateOf, momentAct, momentView, nerede, nextShift, pensionAge, resign, retire, rungOf, severance, takeLeave, tellOn, terms, vacancies, withdraw, type WayOut } from "../../sim/work/career.ts";
 import { WAYS, postOf, type Post } from "../../world/work/jobs.ts";
 import { whenWord } from "../../sim/time/agenda.ts";
 import { faceLook, portrait } from "../../render/folk.ts";
+import { saati } from "../../sim/yer.ts";
 import { esc } from "../esc.ts";
 import { feastPic } from "../scene.ts";
 import { kidPic } from "../family/kids.ts";
 import { caperPic, wardPic } from "../crime/caper.ts";
+import { tasinPic } from "../family/tasinma.ts";
+import { kulupPic } from "../play/kayip.ts";
 import { nizamPic } from "../crime/nizam.ts";
 import { habitPic } from "../body/habit.ts";
 import { unPic } from "../street/fame.ts";
@@ -41,11 +44,11 @@ export function workPage(w: World, line: (label: string) => string, rich: (t: st
   const v = momentView(w),
     at = w.player.career.at,
     pic = (): string => (desk.pic ? `<div class="an-sahne" aria-hidden="true" style="--kare:url(${desk.pic})"><i></i><i></i><i></i><i></i></div>` : "");
-  if (v && !desk.over) desk.pic = at?.k === "aile" && at.id === "dugun" ? feastPic(w, at.what!) : at?.k === "isbasi" ? caperPic(w) : at?.k === "icerde" ? wardPic(w) : at?.k === "nizam" ? nizamPic(w) : at?.k === "huy" ? habitPic(w) : at?.k === "un" ? unPic(w) : at?.k === "mah" ? mahPic(w) : at?.k === "hal" ? halPic(w) : at?.k === "aks" ? aksPic(w) : at?.k === "dis" ? disPic(w) : "";
+  if (v && !desk.over) desk.pic = at?.k === "aile" && at.id === "dugun" ? feastPic(w, at.what!) : at?.k === "isbasi" ? caperPic(w) : at?.k === "icerde" ? wardPic(w) : at?.k === "nizam" ? nizamPic(w) : at?.k === "huy" ? habitPic(w) : at?.k === "un" ? unPic(w) : at?.k === "mah" ? mahPic(w) : at?.k === "hal" ? halPic(w) : at?.k === "aks" ? aksPic(w) : at?.k === "dis" ? disPic(w) : at?.k === "tasin" ? tasinPic(w) : at?.k === "kulup" ? kulupPic(w) : "";
   if (!v || desk.over) return `<div class="sheet card an"><p class="eyebrow">${esc(desk.title)}</p>${pic()}<p class="an-son" role="status">${rich(desk.said)}</p><div class="menu"><button class="primary" data-w="kapat">Devam</button></div></div>`;
   desk.title = v.title;
   const bars = v.bars ? `<div class="an-cubuk">${v.bars.map(([name, part, tone]) => `<span class="${tone ?? ""}"><b>${esc(name)}</b><i class="gauge"><u style="transform:scaleX(${Math.max(0.02, part).toFixed(2)})"></u></i></span>`).join("")}</div>` : "";
-  return `<div class="sheet card an"><p class="eyebrow">${esc(v.title)} · ${clockText(minuteOf(w))}</p>${tahtaOf(w) || pic()}${bars}
+  return `<div class="sheet card an"><p class="eyebrow">${esc(v.title)} · ${saati(w)}</p>${tahtaOf(w) || pic()}${bars}
     ${desk.said ? `<p class="said" role="status">${rich(desk.said)}</p>` : ""}
     <div class="an-kisi">${v.who.kid ? kidPic(v.who.look) : faceOf(v.who)}<div><h2>${esc(v.who.name)}</h2><p>${esc(v.text)}</p></div></div>${v.soz ? alinti(v.soz.t, v.soz.dil, v.soz.eser) : ""}
     <div class="menu an-yol">${v.ways.map((o, i) => `<button data-w="yol:${esc(o.id)}"><span>${line(o.label + oddsOf(o))}</span><i class="n">${i + 1}</i></button>`).join("")}</div></div>`;

@@ -22,8 +22,8 @@ import { heart, remember } from "../people/memory.ts";
 import { sar } from "./ad.ts";
 import { rumour } from "../people/gossip.ts";
 import type { View } from "../money/finance.ts";
-import { SPOTS, isOpen, venueAt } from "../../world/district.ts";
-import { RIVALS, TURFS, colourOf, rivalDef, turfAt, turfDef } from "../../world/crime/turf.ts";
+import { FIRST, HERE, SPOTS, isOpen, spotsOf, venueAt } from "../../world/district.ts";
+import { RIVALS, TURFS, bolge, colourOf, rivalDef, turfAt, turfDef } from "../../world/crime/turf.ts";
 import type { Look } from "../../core/types.ts";
 
 /** What a raise is, by the week. */
@@ -91,16 +91,18 @@ const note = (w: World, m: number, words: string): void => {
 const each = (w: World, v: number, except = ""): void => {
   for (const h of w.player.crew.hands) if (h.id !== except) h.sadik = clamp(h.sadik + v, 0, 100);
 };
-/** The shops of a quarter, one keeper for each. */
+/** The shops of one of Daramcık's four, one keeper for each: they are there while one is somewhere else, too. */
 export function keepers(w: World, turf: string): Npc[] {
   const seen = new Set<string>(),
     out: Npc[] = [];
+  const yazili = spotsOf(FIRST);
   for (const n of w.npcs) {
     const j = n.job;
-    if (!j || (j.kind !== "vendor" && j.kind !== "hidden") || j.label === "muhtar" || j.label === "iskele görevlisi") continue;
-    const at = j.spot ? [SPOTS[j.spot].x, SPOTS[j.spot].y] : j.door!,
+    if (n.area || !j || (j.kind !== "vendor" && j.kind !== "hidden") || j.label === "muhtar" || j.label === "iskele görevlisi") continue;
+    const s = j.spot ? (SPOTS[j.spot] && HERE.id === FIRST ? SPOTS[j.spot] : yazili[j.spot]) : undefined,
+      at = s ? [s.x, s.y] : j.door,
       place = (j.spot ?? j.place ?? "").replace(/\d$/, "");
-    if (turfAt(at[0], at[1]) !== turf || seen.has(place)) continue;
+    if (!at || bolge(at[0], at[1]) !== turf || seen.has(place)) continue;
     seen.add(place);
     out.push(n);
   }

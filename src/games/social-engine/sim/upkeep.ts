@@ -1,4 +1,6 @@
 // Each minute of the player's day, from sleep and meals to shifts, rent and moving house.
+import { semtOf } from "../world/areas/index.ts";
+import { kirasi } from "./family/tasinma.ts";
 import { genitive } from "../core/suffix.ts";
 import { tramArrive, tramMinute } from "./street/tram.ts";
 import { isWinter } from "../core/season.ts";
@@ -36,7 +38,15 @@ import { homeId } from "./movement.ts";
 
 export const BUCKET = 8;
 export const LANDLORD = "sukran";
-const LANDLORD_TITLE = "Şükran Hanım";
+/** Whoever the rent goes to: Şükran Hanım, or whoever the rooms belong to in the quarter one lives in. */
+export function evSahibi(w: World): string {
+  const id = w.player.home.semt;
+  if (!id) return LANDLORD;
+  const own = semtOf(id)?.evSahibi;
+  if (own && w.npcs.some((n) => n.id === own)) return own;
+  return w.npcs.filter((n) => n.area === id).sort((a, b) => b.age - a.age)[0]?.id ?? LANDLORD;
+}
+const sahip = (w: World): string => (w.player.home.semt ? (w.npcs.find((n) => n.id === evSahibi(w))?.title ?? "Ev sahibin") : "Şükran Hanım");
 const CATCH = ["Bir istavrit", "Bir çinekop", "Bir izmarit", "Bir kefal", "Bir istavrit"];
 
 /** Where people are let out: the hospital and the prison are across the water, so their ferry lands them in the square,
@@ -284,16 +294,16 @@ export function rentMinute(w: World, m: number): void {
       if (!p.rent.owed) p.rent.since = m;
       p.rent.owed += p.home.rent;
       mateRent(w);
-      say(w, m, `Ayın biri, kira günü: ${LANDLORD_TITLE} aylık kirayı bekliyor (${tl(p.home.rent)}).`);
+      say(w, m, `Ayın biri, kira günü: ${sahip(w)} aylık kirayı bekliyor (${tl(p.home.rent)}).`);
       const months = Math.round(p.rent.owed / p.home.rent);
-      if (months === 2) sms(w, LANDLORD, "Evladım iki kira oldu. Ben de o parayla geçiniyorum. Üçüncüsü de böyle geçerse kilidi değiştiririm, kusura bakma.");
+      if (months === 2) sms(w, evSahibi(w), "Evladım iki kira oldu. Ben de o parayla geçiniyorum. Üçüncüsü de böyle geçerse kilidi değiştiririm, kusura bakma.");
       if (months >= 3) evict(w, m);
     }
   } else if (p.rent.owed && m - p.rent.since === 2 * DAY) {
-    const lord = w.npcs.find((x) => x.id === LANDLORD)!;
+    const lord = w.npcs.find((x) => x.id === evSahibi(w))!;
     lord.rel.player = Math.max(0, (lord.rel.player ?? 0) - 6);
     bump(p, "itibar", -4);
-    say(w, m, `${LANDLORD_TITLE} kirasını hâlâ alamamış; apartmanda konuşuluyor.`);
+    say(w, m, `${sahip(w)} kirasını hâlâ alamamış; apartmanda konuşuluyor.`);
   }
 }
 /** Out of the rooms one lived in and into others that are to let: the boxes go along, and whoever was inside stands at the door. */
@@ -306,7 +316,7 @@ export function moveOver(w: World, tier: number, m: number): void {
     p.seat = null;
   }
   packUp(w);
-  p.home = { kind: "kira", tier, rent: rentalNow(w, tier), prop: null, since: m };
+  p.home = { kind: "kira", tier, rent: p.home.semt ? kirasi(w, tier, p.home.semt) : rentalNow(w, tier), prop: null, since: m, ...(p.home.semt ? { semt: p.home.semt } : {}) };
   if (inside && !p.held) {
     p.sleepUntil = 0;
     [p.x, p.y] = [door[0] + 0.5, door[1] + 0.5];
@@ -315,7 +325,7 @@ export function moveOver(w: World, tier: number, m: number): void {
 /** Three rents behind: the lock is changed, the debt goes to the enforcement office, and there is a cellar for whoever has nowhere. */
 function evict(w: World, m: number): void {
   const p = w.player,
-    lord = w.npcs.find((x) => x.id === LANDLORD)!,
+    lord = w.npcs.find((x) => x.id === evSahibi(w))!,
     debt = p.rent.owed;
   if (p.fin.icra) p.fin.icra.debt = r2(p.fin.icra.debt + debt);
   else p.fin.icra = { debt, since: m, stage: 1 };
@@ -325,9 +335,9 @@ function evict(w: World, m: number): void {
   bump(p, "itibar", -10);
   bump(p, "moral", -10);
   if (p.home.tier !== 0) moveOver(w, 0, m);
-  say(w, m, `${LANDLORD_TITLE}, üç aydır kirasını alamadığı ${genitive(p.name)} kilidini değiştirmiş.`);
-  sms(w, LANDLORD, `Kilidi değiştirdim evladım. Eşyaların kutularda. Borcun ${tl(debt)}, icraya verdim; içim yanarak verdim.`);
-  w.toast = { text: `Kapının kilidi değişmiş. ${tl(debt)} kira borcun icrada; eşyaların kutularla bodrum kata indi. Orası ayda ${tl(rentalNow(w, 0))}.`, tick: w.tick };
+  say(w, m, `${sahip(w)}, üç aydır kirasını alamadığı ${genitive(p.name)} kilidini değiştirmiş.`);
+  sms(w, evSahibi(w), `Kilidi değiştirdim evladım. Eşyaların kutularda. Borcun ${tl(debt)}, icraya verdim; içim yanarak verdim.`);
+  w.toast = { text: `Kapının kilidi değişmiş. ${tl(debt)} kira borcun icrada; eşyaların kutularla bodrum kata indi. Orası ayda ${tl(p.home.rent)}.`, tick: w.tick };
 }
 
 /** Food and hot drinks keep a body going, but not in place of sleep: this much in a day, and no more. */

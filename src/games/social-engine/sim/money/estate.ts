@@ -8,7 +8,7 @@ import { hash, hashStr, pick2, rint2, rnd2 } from "../../core/rng.ts";
 import { genitive } from "../../core/suffix.ts";
 import { DEEDS, DOOR_OF, FAULTS, WALL_INK, FLOOR_INK, WORKS } from "../../world/money/lease.ts";
 import { LEASE, TENANTS, type Lease, type TenantKind } from "../../world/money/tenancy.ts";
-import { homeOfTier } from "../../world/district.ts";
+import { FIRST, homeOfTier } from "../../world/district.ts";
 import { isWinter } from "../../core/season.ts";
 import { isRaining } from "../people/npc.ts";
 import { bump } from "../stats.ts";
@@ -21,6 +21,9 @@ import { sender, text } from "../phone.ts";
 import type { View, WayOut } from "../work/career.ts";
 import { rentCap } from "./prices.ts";
 import { spend } from "./purse.ts";
+import { burasi } from "../yer.ts";
+import { evi, kapisi, nerede, uzakMi, yeri } from "./uzak.ts";
+import { bakar, kiraGeldi, mudurCevap, mudurGunu, mudurMinute, mudurYazdi, mudurZam } from "./mudur.ts";
 
 /** A month's rent on a place, as a share of what it is worth, when it is asked for at the going rate. */
 export const YIELD = 0.0042;
@@ -59,10 +62,11 @@ export const valueOf = (w: World, p: Property): number => worthOf(w, p.base, con
 export const rentOf = (w: World, p: Property): number => whole(valueOf(w, p) * YIELD);
 export const propOf = (p: Player, id: string): Property | undefined => p.props.find((q) => q.id === id);
 /** The larger the place, the more of everything it takes. */
-const sizeOf = (p: Property): number => (p.kind !== "daire" ? 1.25 : p.base < 250000 ? 0.85 : p.base < 330000 ? 1 : p.base < 500000 ? 1.35 : 1.8);
+const boyu = (p: Property): number => p.tier ?? (p.base < 250000 ? 0 : p.base < 330000 ? 1 : p.base < 500000 ? 2 : 3),
+  sizeOf = (p: Property): number => (p.kind !== "daire" ? 1.25 : [0.85, 1, 1.35, 1.8, 1.35][boyu(p)]);
 export const costOf = (p: Property, k: string): number => Math.round((WORKS[k].cost * sizeOf(p)) / 10) * 10;
 /** Which tenants a place is for. */
-const fitOf = (p: Property): number => (p.kind === "dukkan" ? 9 : p.kind === "ofis" ? 8 : p.base < 250000 ? 0 : p.base < 330000 ? 1 : p.base < 500000 ? 2 : 3);
+const fitOf = (p: Property): number => (p.kind === "dukkan" ? 9 : p.kind === "ofis" ? 8 : [0, 1, 2, 3, 2][boyu(p)]);
 
 // ---- letting -----------------------------------------------------------------------------------------------------------------------------
 export const isLiving = (p: Player, id: string): boolean => p.home.prop === id;
@@ -246,7 +250,7 @@ export function mend(w: World, id: string, k: string, how: "usta" | "kendin"): s
     if (!fromPurse(w, cost, "tamir")) return `Usta ${tl(cost)} istiyor; peşin.`;
     x.by = (dayOf(m) + (todOf(m) < hm(11) ? 0 : 1)) * DAY + hm(15);
     if (x.by <= m) x.by += DAY;
-    return `Nalbur Hasan ${dateText(x.by, false)} günü geliyor. ${tl(cost)}, malzeme içinde.`;
+    return `${uzakMi(id) ? `${nerede(id)} bir usta` : "Nalbur Hasan"} ${dateText(x.by, false)} günü geliyor. ${tl(cost)}, malzeme içinde.`;
   }
   if (id !== "ev" && !isLiving(p, id) && !atDeed(w, id)) return "Alet çantan burada, arıza orada. Önce kapısına git.";
   if (p.energy < 22) return "Bu yorgunlukla tornavidayı ters tutarsın.";
@@ -354,7 +358,7 @@ export function warnStairs(w: World, id: string): string {
 }
 /** Whoever lives behind that door hears it. */
 const onStairs = (w: World, id: string): Npc[] => {
-  const door = id === "ev" ? homeOfTier(w.player.home.tier) : DOOR_OF[id];
+  const door = id === "ev" ? homeOfTier(w.player.home.tier) : uzakMi(id) ? evi(id) : DOOR_OF[id];
   return w.npcs.filter((n) => n.home === door);
 };
 function workDay(w: World, id: string, work: NonNullable<Property["work"]>): void {
@@ -387,7 +391,8 @@ function finish(w: World, id: string, q: Property | null, work: NonNullable<Prop
 
 // ---- the door, and standing before it ----------------------------------------------------------------------------------------------------
 export function atDeed(w: World, id: string): boolean {
-  const d = DEEDS[DOOR_OF[id] ?? ""],
+  const far = kapisi(w, { id }),
+    d = far ? { x: far[0], y: far[1] } : burasi(w) === FIRST ? DEEDS[DOOR_OF[id] ?? ""] : undefined,
     p = w.player;
   return !!d && Math.hypot(p.x - d.x, p.y - d.y) < 3;
 }
@@ -398,12 +403,14 @@ export const tenantLook = (id: string): View["who"]["look"] => FACE(tenantKind(i
 /** The neighbour on the stairs who does the talking: always the same one for the same place. */
 const stairs = (w: World, id: string): Npc | undefined => {
   const list = onStairs(w, id).filter((n) => n.id !== "muzeyyen");
-  return list.length ? list[hashStr(id) % list.length] : npcOf(w, "muzeyyen");
+  return list.length ? list[hashStr(id) % list.length] : uzakMi(id) ? undefined : npcOf(w, "muzeyyen");
 };
 const fitting = (w: World, q: Property): Lease[] => {
   const t = q.tenant!,
     mo = dateOf(minuteOf(w)).mo;
-  return LEASE.filter((x) => (x.only !== "daire" || q.kind === "daire") && (x.only !== "is" || q.kind !== "daire") && (!x.months || x.months.includes(mo)) && (x.if !== "memnun" || t.mood >= 66) && !t.f[`an:${x.id}`]);
+  // what happens on a flight of stairs one is not on is not rung about
+  const uzak = yeri(q.id) !== burasi(w);
+  return LEASE.filter((x) => (!uzak || !(x.text.includes("{k}") || x.id === "oda" || x.id === "asure")) && (x.only !== "daire" || q.kind === "daire") && (x.only !== "is" || q.kind !== "daire") && (!x.months || x.months.includes(mo)) && (x.if !== "memnun" || t.mood >= 66) && !t.f[`an:${x.id}`]);
 };
 const said = (w: World, q: Property, t: string): string => priced(t).replaceAll("{n}", q.tenant ? tenantKind(q.tenant.id).name : "Kiracın").replaceAll("{k}", stairs(w, q.id)?.title ?? "Bir komşu");
 export function leaseView(w: World): View | null {
@@ -421,14 +428,17 @@ export function leaseView(w: World): View | null {
 }
 export function leaseAct(w: World, id: string, ok: boolean): string {
   const p = w.player,
-    at = p.career.at!,
-    q = propOf(p, at.id)!,
+    at = p.career.at!;
+  p.career.at = null;
+  return answer(w, propOf(p, at.id)!, LEASE.find((y) => y.id === at.what)!, Number(id), ok);
+}
+/** What comes of answering a tenant this way, whoever has answered. */
+function answer(w: World, q: Property, x: Lease, id: number, ok: boolean): string {
+  const p = w.player,
     t = q.tenant!,
-    x = LEASE.find((y) => y.id === at.what)!,
-    way = x.ways[Number(id)],
+    way = x.ways[id],
     fx = ok ? way[3] : (way[5] ?? ""),
     out = said(w, q, (ok ? way[2] : way[4]) ?? "");
-  p.career.at = null;
   t.f[`an:${x.id}`] = dayOf(minuteOf(w));
   for (const y of fx.split(" ")) {
     const v = Number(y.slice(1));
@@ -450,7 +460,7 @@ export function leaseAct(w: World, id: string, ok: boolean): string {
     else if (y[0] === "m") bump(p, "moral", v);
     else if (y[0] === "e") p.energy = Math.max(4, p.energy + v);
   }
-  if (x.id === "yarim" && id === "0") t.f.yari = 2;
+  if (x.id === "yarim" && id === 0) t.f.yari = 2;
   return out;
 }
 
@@ -462,10 +472,12 @@ function rentDay(w: World, q: Property): void {
     due = r2(t.f.yari ? t.rent / 2 : t.rent);
   if (t.f.yari) t.f.yari--;
   if (minuteOf(w) - t.since < 20 * DAY) return; // paid for on the day the key was handed over
-  if (rnd2(w) < kind.pay + (t.mood - 60) / 260) toBank(w, due);
-  else {
+  if (rnd2(w) < kind.pay + (t.mood - 60) / 260) {
+    if (bakar(w, q)) kiraGeldi(w, q, due);
+    else toBank(w, due);
+  } else {
     t.owed = r2(t.owed + due);
-    text(w, "kiraci", `${kind.name} (${q.label}): ${pick2(w, ["Maaş geç yattı, ayın beşinde bende. Yani sende.", "Havale takılmış. Banka takmış, ben değil.", "Bu ay biraz karışık. Geçen ay da karışıktı ama o başka karışıktı.", "Üç gün, söz. İş günü."])}`, { kind: "bilgi", ref: `mulk:${q.id}` });
+    if (!bakar(w, q)) text(w, "kiraci", `${kind.name} (${q.label}): ${pick2(w, ["Maaş geç yattı, ayın beşinde bende. Yani sende.", "Havale takılmış. Banka takmış, ben değil.", "Bu ay biraz karışık. Geçen ay da karışıktı ama o başka karışıktı.", "Üç gün, söz. İş günü."])}`, { kind: "bilgi", ref: `mulk:${q.id}` });
   }
 }
 function daily(w: World, q: Property, m: number, day: number): void {
@@ -480,7 +492,7 @@ function daily(w: World, q: Property, m: number, day: number): void {
       const v = viewer(w, q);
       if (v) {
         q.offers = [...came, v.id];
-        text(w, "nevzat", `${q.label} için bakan var: ${v.name}, ${v.job}. "${v.say}" ${v.clue}`, { kind: "bilgi", ref: `mulk:${q.id}` });
+        if (!bakar(w, q)) text(w, "nevzat", `${q.label} için bakan var: ${v.name}, ${v.job}. "${v.say}" ${v.clue}`, { kind: "bilgi", ref: `mulk:${q.id}` });
       }
     } else if (came.length && rnd2(w) < 0.07) q.offers = came.slice(1);
     return;
@@ -510,6 +522,7 @@ function daily(w: World, q: Property, m: number, day: number): void {
   }
   // a year is up: the owner is asked
   if (day - dayOf(t.since) > 0 && (day - dayOf(t.since)) % 365 === 355) {
+    if (bakar(w, q)) return mudurZam(w, q);
     const { law, market } = yearRent(w, q),
       far = market > law * 1.2;
     text(w, "nevzat", `${kind.name} (${q.label}) on gün sonra bir yılı dolduruyor. Kanunun tavanı yüzde ${num(rentCap(m, q.kind === "daire") * 100, 1)}. Kira ${tl(t.rent)}${far ? `, aynısı bugün ${tl(market)} ediyor` : ""}; ne yapalım?`, {
@@ -524,6 +537,7 @@ export function estateMinute(w: World, m: number): void {
   const p = w.player,
     tod = todOf(m),
     day = dayOf(m);
+  mudurMinute(w, m);
   if (!p.props.length && !p.house.work && !(p.house.faults ?? []).length && tod !== hm(9, 20)) return;
   // the workmen, and the man who mends things
   if (tod % 5 === 0) {
@@ -540,7 +554,10 @@ export function estateMinute(w: World, m: number): void {
   }
   if (tod === hm(9) && dateOf(m).d === 1) for (const q of p.props) if (q.tenant) rentDay(w, q);
   if (tod === hm(9, 20)) {
-    for (const q of p.props) daily(w, q, m, day);
+    for (const q of p.props) {
+      daily(w, q, m, day);
+      if (bakar(w, q)) mudurGunu(w, q);
+    }
     // the rented flat: the landlady's pipes, the landlady's man, in the landlady's time
     if (!p.home.prop && p.held !== "asker" && p.held !== "memleket" && p.held !== "uzak") {
       const list = (p.house.faults ??= []);
@@ -553,7 +570,11 @@ export function estateMinute(w: World, m: number): void {
     if (q) {
       const list = fitting(w, q);
       q.tenant!.f.an = m + rint2(w, 24, 46) * DAY;
-      if (list.length) p.career.at = { k: "kiraci", id: q.id, m, what: pick2(w, list).id };
+      if (list.length) {
+        const x = pick2(w, list);
+        if (bakar(w, q)) mudurYazdi(w, q, answer(w, q, x, mudurCevap(w, x), true));
+        else p.career.at = { k: "kiraci", id: q.id, m, what: x.id };
+      }
     }
   }
 }
@@ -562,7 +583,7 @@ function mended(w: World, id: string, q: Property | null, m: number): void {
   for (const x of list.filter((y) => y.by && m >= y.by)) {
     list.splice(list.indexOf(x), 1);
     if (q?.tenant) q.tenant.mood = Math.min(100, q.tenant.mood + 6);
-    text(w, "hasan", `${FAULTS[x.k].name} tamam${q ? ` (${q.label})` : ""}. ${pick2(w, ["Eskisini attım, eskisi zaten atılmıştı.", "Bir daha bozulmaz. Bozulursa ben bozmadım.", "Çayınızı içtim."])}`, { kind: "bilgi", read: !q });
+    text(w, uzakMi(id) ? "oranin" : "hasan", `${FAULTS[x.k].name} tamam${q ? ` (${q.label})` : ""}. ${pick2(w, ["Eskisini attım, eskisi zaten atılmıştı.", "Bir daha bozulmaz. Bozulursa ben bozmadım.", "Çayınızı içtim."])}`, { kind: "bilgi", read: !q });
   }
 }
 /** The landlady sees to what is hers, when she gets round to it. */

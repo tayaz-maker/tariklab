@@ -16,6 +16,7 @@ import type { Fx } from "./fx.ts";
 import { meetNow } from "../sim/street/garage.ts";
 import { STANDERS } from "../world/street/garage.ts";
 import { handOf, rivalLook, standers } from "../sim/crime/crew.ts";
+import { yerStanders } from "../sim/crime/yerkose.ts";
 import { soulOf } from "../sim/family/household.ts";
 import { BIT } from "../sim/body/wear.ts";
 import { hex } from "./pix.ts";
@@ -190,6 +191,7 @@ export function queueActors(scene: Scene, fx: Fx, on: Cues, sealed: boolean): [n
     for (const q of ayakta) stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: q.pose, step: q.step, blink: (t / 3300 + q.x) % 1 < 0.045, low: q.low, umb: raining && q.pose !== "sit" && q.pose !== "hurt" && q.pose !== "walk" });
     if (yatan) nodes.push({ d: yatan.y * CH, draw: () => c.drawImage(fallen(yatan.look, season[3] > 0.5), X(yatan.x) - 21, Y(yatan.y) - 20) });
   }
+  if (!openRoom && allHere()) for (const q of yerStanders(w)) if (!(bp && fight!.why === "yer" && q.id.endsWith(":0"))) stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: "idle", step: Math.floor(t / 900 + q.x) % 2, blink: (t / 3300 + q.x) % 1 < 0.045, umb: raining, low: 0 });
   if (!openRoom && allHere()) for (const q of standers(w)) if (!(bp && q.id.startsWith(fight!.why === "kose" ? "kose" : "baskin") && q.id.endsWith(":0") && Math.hypot(q.x - w.player.x, q.y - w.player.y) < 6)) stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: "idle", step: 0, blink: (t / 3300 + q.x) % 1 < 0.045, umb: raining, low: 0 });
   if (f.showPlayer) {
     const p = w.player;
@@ -232,7 +234,7 @@ export function queueActors(scene: Scene, fx: Fx, on: Cues, sealed: boolean): [n
     const fg = fight!,
       nb = w.npcs.find((q) => q.id === fg.foe),
       h = hashStr(fg.foe + fg.name),
-      look: Look = nb ? nb.look : fg.by ? rivalLook(fg.by) : /^(Maskeli|Kapüşonlu)/.test(fg.name) ? { skin: 2, hair: 0, style: 0, top: 1, bottom: 0, build: 1, extra: BIT.kapuson } : { ...PEOPLE[h % PEOPLE.length].look, build: 2, top: 3 + (h % 3) },
+      look: Look = nb ? nb.look : fg.look ? fg.look : fg.by ? rivalLook(fg.by) : /^(Maskeli|Kapüşonlu)/.test(fg.name) ? { skin: 2, hair: 0, style: 0, top: 1, bottom: 0, build: 1, extra: BIT.kapuson } : { ...PEOPLE[h % PEOPLE.length].look, build: 2, top: 3 + (h % 3) },
       [ex, ey] = bp.foe;
     if (fg.done === "yendi" && brawl.told > 2) nodes.push({ d: ey * CH, draw: () => c.drawImage(fallen(look, season[3] > 0.5), X(ex) - 21, Y(ey) - 20) });
     else if (fg.done !== "kacti" && fg.done !== "korkuttu" && fg.done !== "verdi") {

@@ -2,6 +2,7 @@
 // Saturday and has a paper with a stamp on it after a while, which counts at a job and in a court. On the first Thursday of a month the quarter sits
 // together: what it settles is built three weeks later, stands in the street from then on, and changes something there. And whoever has a word in the
 // quarter is asked, once in a long while, to lend it to a pavement. The words are in world/street/meclis.ts. It comes after the first screen (core/late.ts).
+import { disarida } from "../yer.ts";
 import type { Look, Quarter, World } from "../../core/types.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { hash, rnd2 } from "../../core/rng.ts";
@@ -81,7 +82,7 @@ export function yapiUse(w: World, id: string): string {
 function balik(w: World): void {
   const p = w.player,
     f = p.mah?.f;
-  if (yapili(w, "resim") !== 1 || p.x < 92 || p.x > 97.5 || p.y < 19.4 || p.y > 22.2 || f?.balik === dayOf(minuteOf(w))) return;
+  if (disarida(w) || yapili(w, "resim") !== 1 || p.x < 92 || p.x > 97.5 || p.y < 19.4 || p.y > 22.2 || f?.balik === dayOf(minuteOf(w))) return;
   mahOf(w).f.balik = dayOf(minuteOf(w));
   bump(p, "moral", 0.8);
 }

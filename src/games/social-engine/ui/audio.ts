@@ -15,21 +15,24 @@ const MUSIC = "tariklab.social-engine.music";
 
 // The score: made on the spot, never the same twice, and quiet under the street. Three moods share
 // one clock: by day a saz picking through Uşşak over a warm pad; after dark a slow neon synth with a
-// round bass in Hicaz; in a fight a tight pulse with a low drum. A mood fades into the next at a bar line.
-type Mood = "day" | "night" | "fight";
+// round bass in Hicaz; in a fight a tight pulse with a low drum; behind
+// the seventh machine a gramophone: a bass that walks, a brush, and a scratch. A mood fades into the next at a bar line.
+type Mood = "day" | "night" | "fight" | "kulup";
 const MAKAM: Record<Mood, number[]> = {
   // semitone steps from the tonic: Uşşak (a touch sad, a touch hopeful), Hicaz (the night's colour)
   day: [0, 1.5, 3, 5, 7, 8, 10, 12, 13.5, 15],
   night: [0, 1, 4, 5, 7, 8, 10, 12, 13, 16],
   fight: [0, 1, 4, 5, 7, 8, 10, 12],
+  kulup: [0, 2, 3, 5, 7, 9, 10, 12, 14, 15, 17],
 };
 const CHORDS: Record<Mood, number[][]> = {
   day: [[0, 7, 15], [-2, 5, 12], [-4, 3, 10], [-2, 5, 14]],
   night: [[0, 7, 16], [1, 8, 13], [-2, 5, 13], [0, 7, 12]],
   fight: [[0, 7], [1, 8], [0, 7], [-2, 5]],
+  kulup: [[0, 3, 10, 14], [5, 9, 15, 19], [-2, 2, 9, 12], [3, 7, 14, 17], [-4, 0, 7, 10], [2, 5, 8, 12], [-5, -1, 5, 8], [0, 3, 10, 14]],
 };
-const TEMPO: Record<Mood, number> = { day: 76, night: 84, fight: 132 };
-const ROOT: Record<Mood, number> = { day: 146.8, night: 130.8, fight: 110 };
+const TEMPO: Record<Mood, number> = { day: 76, night: 84, fight: 132, kulup: 72 };
+const ROOT: Record<Mood, number> = { day: 146.8, night: 130.8, fight: 110, kulup: 130.8 };
 type Bed = { gain: GainNode; want: number };
 
 export function createAudio() {
@@ -57,6 +60,7 @@ export function createAudio() {
     musicOn = true,
     music: GainNode | null = null,
     mood: Mood = "day",
+    plak = 0,
     nextBeat = 0,
     beat = 0,
     walk = 4;
@@ -251,6 +255,21 @@ export function createAudio() {
           note(at + (Math.random() < 0.5 ? 0 : spb / 2), hz(root * 2, sc[walk]), 1.4, 0.022, "sine", 0.005, 4000, Math.sin(beat) * 0.5);
         }
         if (inBar === 1 || inBar === 3) note(at, 2200, 0.05, 0.006, "square", 0.002, 6000, 0.3);
+      } else if (mood === "kulup") {
+        // four records: the others are the same band at another pace, a tone up or down; the last has no label and nothing on it but the scratch
+        const long = spb * 0.64;
+        for (let k = 0; k < 3; k++) if (Math.random() < 0.5) note(at + Math.random() * spb, 1800 + Math.random() * 2600, 0.02, 0.004 + Math.random() * 0.006, "square", 0.001, 7000, Math.random() - 0.5);
+        if (plak !== 3) {
+          const tone = root * [1, 1.125, 0.891][Math.max(0, plak) % 3];
+          if (inBar === 0) for (const [i, st] of chord.entries()) note(at + (bar % 2) * long, hz(tone, st), spb * 3.3, 0.012, "triangle", 0.03, 1500, (i - 1.5) * 0.2, i * 3);
+          note(at, hz(tone / 2, [chord[0], chord[1], chord[2], chord[0] + (bar % 2 ? 1 : -1)][inBar] - (inBar === 2 ? 12 : 0)), spb * 0.92, 0.055, "sine", 0.012, 520);
+          if (inBar % 2) note(at, 5200, 0.09, 0.005, "square", 0.004, 7000, 0.25);
+          if (Math.random() < 0.5) note(at + long, 5200, 0.04, 0.003, "square", 0.002, 7000, 0.25);
+          if (Math.random() < 0.42) {
+            walk = Math.max(0, Math.min(sc.length - 1, walk + Math.round((Math.random() - 0.5) * 4)));
+            note(at + (Math.random() < 0.5 ? 0 : long), hz(tone * 2, sc[walk]), 0.9, 0.02, "sine", 0.004, 3600, -0.25);
+          }
+        }
       } else {
         // the fight: a drum on every beat, a low ostinato on eighths, a sting on the bar
         drum(at, inBar === 0 ? 92 : 70, inBar === 0 ? 0.32 : 0.2);
@@ -492,9 +511,10 @@ export function createAudio() {
       const ozan = w.npcs.find((n) => n.id === "ozan"),
         busk = ozan && ozan.act.type === "busk" && ozan.hidden === null && Math.hypot(ozan.x - p.x, ozan.y - p.y) < 16,
         pavyon = !HERE.look && (tod >= hm(20, 30) || tod < hm(2, 30)) && Math.hypot(54 - p.x, 8 - p.y) < 14,
-        want: Mood = (w.fight && !w.fight.done) || w.chase ? "fight" : tod >= hm(20) || tod < hm(5, 30) ? "night" : "day";
+        want: Mood = (w.fight && !w.fight.done) || w.chase ? "fight" : inside?.gizli ? "kulup" : tod >= hm(20) || tod < hm(5, 30) ? "night" : "day";
+      if (inside?.gizli) plak = (p.kayip?.plak ?? 0) % 10;
       // levels found by measuring the mix: the score sits a little under the street, never over it
-      score(want, w.over ? 0 : (want === "fight" ? 3 : busk || pavyon ? 1 : (want === "night" ? 5 : 3.6) * (inside ? 0.72 : 1)) * (playing ? 1 : 0.7));
+      score(want, w.over ? 0 : (want === "fight" ? 3 : want === "kulup" ? 5 : busk || pavyon ? 1 : (want === "night" ? 5 : 3.6) * (inside ? 0.72 : 1)) * (playing ? 1 : 0.7));
     }
     const set = (name: string, v: number) => {
       const b = beds[name];

@@ -36,6 +36,9 @@ import { furnish, houseMinute } from "./family/house.ts";
 import { crewMinute } from "./crime/crew.ts";
 import { aimsMinute } from "./people/aims.ts";
 import { gossipMinute } from "./people/gossip.ts";
+import { tasinMinute } from "./family/tasinma.ts";
+import { kayipMinute } from "./play/kayip.ts";
+import { yerkoseMinute } from "./crime/yerkose.ts";
 import { eldenMinute } from "./money/trade.ts";
 import { routineTick } from "./time/routine.ts";
 import { careerMinute } from "./work/career.ts";
@@ -73,7 +76,7 @@ import { aksMinute } from "./play/aksam.ts";
 import { disMinute, disTick } from "./play/dis.ts";
 import { dogMinute, dogTick } from "./people/kopek.ts";
 import { secretStep } from "./people/secret.ts";
-import { burasi, disarida, semtiOf, yerles } from "./yer.ts";
+import { burasi, disarida, evdenUzak, semtiOf, yerles } from "./yer.ts";
 import { gunMinute } from "./semtgunu.ts";
 import { gec, semtHaberi, yoldaMinute } from "./gecis.ts";
 
@@ -115,7 +118,7 @@ export function step(w: World): void {
     for (const c of w.cats) catTick(c);
     if (w.dogs && allHere()) dogTick(w);
   }
-  if (w.player.house.folk?.length && !disarida(w)) folkTick(w);
+  if (w.player.house.folk?.length && !evdenUzak(w)) folkTick(w);
   if (w.player.house.sokak || w.player.house.yan) kidTick(w);
   if (w.tick % TPM === 0) minute(w, m);
 }
@@ -175,7 +178,7 @@ function minute(w: World, m: number): void {
   semtHaberi(w, m);
   estateMinute(w, m);
   ordersMinute(w, m);
-  doorMinute(w, m);
+  if (!evdenUzak(w)) doorMinute(w, m);
   familyMinute(w, m);
   householdMinute(w, m);
   weddingMinute(w, m);
@@ -211,13 +214,15 @@ function minute(w: World, m: number): void {
   comersMinute(w, m);
   heirMinute(w, m);
   wheelsMinute(w, m);
-  houseMinute(w, m);
+  if (!evdenUzak(w)) houseMinute(w, m);
   crewMinute(w, m);
   aimsMinute(w, m);
   talesMinute(w, m);
   gossipMinute(w, m);
   eldenMinute(w, m);
   goalsMinute(w, m);
+  if (w.player.tasin || w.player.done["tasin:soz"]) tasinMinute(w, m);
+  if (w.player.kose) yerkoseMinute(w, m);
 }
 
 /** A minute in another quarter. What is about the player goes on wherever they are: hunger, money, papers, the telephone, a conversation. What is
@@ -274,11 +279,20 @@ function elsewhere(w: World, m: number): void {
   aimsMinute(w, m);
   goalsMinute(w, m);
   gunMinute(w, m);
+  if (!evdenUzak(w)) {
+    // one lives here: the door, the rooms and whoever is in them
+    doorMinute(w, m);
+    weddingMinute(w, m);
+    houseMinute(w, m);
+  }
   if (disarida(w) && Math.abs(p.x - x) + Math.abs(p.y - y) > 3) {
     const at = { x: p.x, y: p.y };
     gec(w, FIRST);
     Object.assign(p, at);
   }
+  tasinMinute(w, m); // (which puts one down before a door of this quarter)
+  yerkoseMinute(w, m);
+  kayipMinute(w, m); // (and so does this one, when the red lamp goes out)
 }
 
 /** The same for days that are only told of (sim/time/years.ts): everything with a date of its own, and nothing that walks. */

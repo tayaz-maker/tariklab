@@ -70,7 +70,7 @@ export function createFacades() {
       const hx = h.x - ix,
         hy = h.y - iy,
         hours = SHOP_HOURS[b.id],
-        open = kesik ? false : isShopRoom(b.id) ? w.player.shop?.at === b.id && isOpenNow(w) : b.venue ? b.id !== "marti" && isOpenAt(b.id, now) : !!hours && now >= hours[0] && now < hours[1],
+        open = kesik ? false : isShopRoom(b.id) ? w.player.shop?.at === b.id && isOpenNow(w) : b.venue ? b.id !== "marti" && isOpenAt(b.id, now) || (!!b.gizli && now >= hm(9) && now < hm(21)) : !!hours && now >= hours[0] && now < hours[1],
         k = Math.min(1, dark * 1.6),
         res = h.windows.filter((q) => !q.shop),
         lit = kesik ? (hash(hashStr(b.id) + dayOf(m), 77) < 0.45 ? 1 : 0) : stranger ? Math.round(res.length * evening) : Math.min(res.length, (isHome(b.id) && pv === b ? 0 : (home[b.id] ?? 0) * 2) + Math.round(res.length * evening * 0.7)),
@@ -96,7 +96,21 @@ export function createFacades() {
         bright.push([hx + q.x - 1, hy + q.y - 1, q.w + 2, q.h + 2]);
         for (let u = 12; u < q.w; u += 34) glows.push([hx + q.x + u, hy + q.y + q.h + 4, 34, "#ffb45a", k * 0.8]);
       }
-      const burns = isShopRoom(b.id) ? (open || (w.player.shop?.at === b.id && w.player.shop.up.tabela) ? 1 : 0.12) : open || b.venue || !hours || b.id === "eczane" ? 1 : 0.22;
+      // of the machines in the window the last one is lit, at an hour when nobody washes anything
+      const son = b.gizli && !kesik && (now >= b.gizli[0] || now < b.gizli[1]) ? h.windows.filter((q) => q.shop).at(-1) : undefined;
+      if (son) {
+        const cx = Math.round(hx + son.x + 1 + Math.floor((son.w - 10) / 10) * 10 + 3),
+          cy = Math.round(hy + son.y + son.h - 4);
+        c.globalAlpha = 1;
+        c.fillStyle = "#ff9a3c";
+        c.fillRect(cx - 2, cy - 1, 5, 3);
+        c.fillRect(cx - 1, cy - 2, 3, 5);
+        c.fillStyle = Math.floor(t / 700) % 3 ? "#ffe9a8" : "#ffd27a";
+        c.fillRect(cx - 1, cy - 1, 3, 3);
+        bright.push([cx - 2, cy - 2, 5, 5]);
+        glows.push([cx, cy + 5, 24, "#ffb45a", k]);
+      }
+      const burns = isShopRoom(b.id) ? (open || (w.player.shop?.at === b.id && w.player.shop.up.tabela) ? 1 : 0.12) : b.gizli && !open ? 0.1 : open || b.venue || !hours || b.id === "eczane" ? 1 : 0.22;
       if (h.neon && !kesik) {
         c.globalAlpha = Math.min(1, dark * 2) * burns;
         c.drawImage(h.neon, hx, hy);
@@ -133,7 +147,7 @@ export function createFacades() {
       const h = houseOf(b, false, season[3], w),
         a = b.venue ? cut[b.id] : 0;
       if (!seen(h.x - ix, h.y - iy, h.w, h.h)) continue;
-      if (wet > 0 && dark > 0.12 && h.neon && h.sign && a < 0.5 && !kesik) {
+      if (wet > 0 && dark > 0.12 && h.neon && h.sign && a < 0.5 && !kesik && !b.gizli) {
         const hours = SHOP_HOURS[b.id];
         if (isShopRoom(b.id) ? w.player.shop?.at === b.id && isOpenNow(w) : b.venue || !hours || b.id === "eczane" || (now >= hours[0] && now < hours[1])) mirrors.push([h.x - ix + h.sign.x + h.sign.w / 2, Y(b.y1) + 5, h.sign.w * 0.9, 62, h.sign.ink, wet * Math.min(1, dark * 1.8)]);
       }
@@ -156,7 +170,7 @@ export function createFacades() {
       } });
       // the mat at every door one can go in by
       const d = DOORS[b.id];
-      if (d && (!isHome(b.id) || homeOfTier(w.player.home.tier) === b.id)) {
+      if (d && !b.gizli && (!isHome(b.id) || homeOfTier(w.player.home.tier) === b.id)) {
         const side = !!styleOf(b.id).side,
           own = isHome(b.id),
           mine = isShopRoom(b.id) && w.player.shop?.at !== b.id,

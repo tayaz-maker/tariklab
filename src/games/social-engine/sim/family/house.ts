@@ -9,7 +9,7 @@ import type { ConvoOpt, House, Npc, Placed, Player, World } from "../../core/typ
 import { DAY, clockText, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { r2, tl } from "../../core/money.ts";
 import { pick2, rint2, rnd2 } from "../../core/rng.ts";
-import { FIRST, HERE, W, blockAt, buildingById, comfortOf, fixedAt, homeOfTier, homeSpots, isGround, roomAt, setFurniture, SPOTS, venueAt } from "../../world/district.ts";
+import { HERE, W, blockAt, buildingById, comfortOf, fixedAt, homeOfTier, homeSpots, evYeri, isGround, roomAt, setFurniture, SPOTS, venueAt } from "../../world/district.ts";
 import { accusative } from "../../core/suffix.ts";
 import { bump, unwind } from "../stats.ts";
 import { hold } from "../body/vice.ts";
@@ -127,7 +127,7 @@ export function furnish(w: World): void {
   lastRev = h.rev;
   lastHome = home;
   lastHere = HERE.n;
-  if (HERE.id !== FIRST) return; // it stands where one lives, and that is somewhere else
+  if (HERE.id !== evYeri()) return; // it stands where one lives, and that is somewhere else
   setFurniture(h.items.flatMap((i) => (FURN[i.k].flat ? [] : cellsOf(i.k, i.x, i.y).map(([x, y]) => y * W + x))));
 }
 

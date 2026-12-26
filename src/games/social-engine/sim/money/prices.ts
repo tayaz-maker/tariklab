@@ -159,6 +159,11 @@ export function fade(w: World, k: number): void {
   less(f.coin, "cost");
   p.bills?.due.forEach((q) => less(q, "sum"));
   less(p.crew, "kasa");
+  if (p.mudur) {
+    less(p.mudur, "fazla");
+    less(p.mudur.ay, "gelir", "gider", "pay");
+    less(p.mudur.son, "gelir", "gider", "pay");
+  }
   p.crew.hands.forEach((h) => less(h, "ucret"));
   // the board is written in lira as well; what it says overnight has not changed
   const e = w.eco;

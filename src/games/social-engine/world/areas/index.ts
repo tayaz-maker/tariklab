@@ -10,10 +10,10 @@ import type { Moment } from "../work/moments.ts";
 import type { Hikaye } from "./hikaye.ts";
 import type { Kapi, Semt } from "./semt.ts";
 
-export type Kayit = { id: string; ad: string; ilce: string; /** The coaches from other cities stop there: one place in each city. */ otogar?: true; /** What every name in it begins with. */ on?: string; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }>; /** What the paper of the street prints about it, once, to whoever has not been there. */ haber?: string };
+export type Kayit = { id: string; ad: string; ilce: string; /** The coaches from other cities stop there: one place in each city. */ otogar?: true; /** What rooms cost there against the rest of its district: the middle of it is dearer. */ kat?: number; /** What every name in it begins with. */ on?: string; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }>; /** What the paper of the street prints about it, once, to whoever has not been there. */ haber?: string };
 export const SEMTLER: Kayit[] = [
   { id: FIRST, ad: "Daramcık", ilce: "kadikoy", otogar: true },
-  { id: "kadikoy", on: "kad.", ad: "Kadıköy", ilce: "kadikoy", getir: () => import("./istanbul/kadikoy/kadikoy.ts"),
+  { id: "kadikoy", on: "kad.", ad: "Kadıköy", ilce: "kadikoy", kat: 1.2, getir: () => import("./istanbul/kadikoy/kadikoy.ts"),
     haber: "Kadıköy'e artık her yerden yol var: iskeleden vapur, Kanal durağından otobüs, rıhtımdan yürüyerek on sekiz dakika. Boğa yerinde duruyor, plakçı eleman arıyor." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
 ];
@@ -76,7 +76,9 @@ export function ekle(id: string, s: Semt): void {
   for (const h of s.hikayeler ?? []) HIKAYELER[h.kim] = h;
   for (const k of s.kadinlar) (WOMEN as Set<string>).add(k);
   know(id, mapOf(s.plan));
-  addServices(id, gates(s.kapilar));
+  // a paper on the door of the cheapest house: rooms to let
+  const ev = s.plan.buildings.find((b) => b.id === s.plan.homes[0])?.res;
+  addServices(id, [...gates(s.kapilar), ...(ev && !s.plan.services.some((v) => v.id === "emlak") ? [{ id: "emlak", label: "Camdaki ilanı oku", x: ev[0] + 0.5, y: ev[1] + 0.5 }] : [])]);
 }
 const yolda: Record<string, Promise<void>> = {};
 /** Fetch it, once; whoever asks again while it is on its way waits for the same one, and a road that was closed is tried again. */

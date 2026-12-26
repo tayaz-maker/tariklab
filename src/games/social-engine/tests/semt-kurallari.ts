@@ -49,6 +49,8 @@ function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: st
   no((s.soylenti ?? []).length >= GERCEK.soylenti, `soylenti: en az ${GERCEK.soylenti}`);
   no((s.sohbet ?? []).length >= GERCEK.sohbet, `sohbet: en az ${GERCEK.sohbet}`);
   no((q.park?.arabalar ?? []).length >= 3 && (q.park?.motorlar ?? []).length >= 2, "park: dışarıdan gelenlerin bırakacağı en az üç araba, iki motor yeri (Taslak.park)");
+  no(q.homes.length === 5, "homes: gerçek yerde beş boy ev olur (bodrum, 1+1, 2+1, 3+1, arka sokakta 2+1); oyuncu bunlara taşınır");
+  no(s.evSahibi, "evSahibi: kirayı kim alacak");
   no(s.gunu, "gunu: yılda bir günü yok");
   for (const n of s.kisiler) no(s.own[n.id] && s.bio[n.id], `${n.id}: ${s.own[n.id] ? "bio" : "own"} yok; gerçek yerde herkesin sözü ve hikâyesi olur`);
   const left = /Sabri Kocataş|Nermin Bulut|Refik Soylu|Kestane Apartmanı|Durak Çay Ocağı|Kayıt Dairesi|Saat Meydanı|İğde Parkı|Memur Caddesi/;
@@ -93,6 +95,12 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
   const venues = q.buildings.filter((b) => b.venue),
     jobs = new Set(s.kisiler.flatMap((n) => (n.job ? [n.job.label] : [])));
   no(q.buildings.length >= EN_AZ.bina, `${q.buildings.length} bina var, en az ${EN_AZ.bina}`);
+  if (s.kose) {
+    const [x, y] = s.kose.at;
+    no(x > 2 && x < W - 2 && y > 9 && y < 27 && s.kose.kuvvet >= 3 && s.kose.kuvvet <= 9 && /^#[0-9a-f]{6}$/.test(s.kose.renk), "kose: yeri haritada, kuvveti 3–9, rengi #rrggbb olmalı");
+    no(s.kose.look.length === 2 && s.kose.soz.selam.length >= 3 && s.kose.soz.dost.length >= 3, "kose: iki kişi, en az üç selam ve üç dost sözü");
+    no(!s.kisiler.some((n) => n.title === s.kose!.reis), "kose: reis semtin komşusu olamaz");
+  }
   no(venues.length >= EN_AZ.mekan, `${venues.length} girilen mekân var, en az ${EN_AZ.mekan}`);
   no(s.kisiler.length >= EN_AZ.komsu, `${s.kisiler.length} komşu var, en az ${EN_AZ.komsu}`);
   no(jobs.size >= EN_AZ.is, `${jobs.size} ayrı iş var, en az ${EN_AZ.is}`);
@@ -101,6 +109,7 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
   no((q.benches ?? []).length >= EN_AZ.bank, `en az ${EN_AZ.bank} bank`);
   no(q.lamps.length >= EN_AZ.lamba, `en az ${EN_AZ.lamba} lamba`);
   no(q.homes.length >= EN_AZ.ev, `homes en az ${EN_AZ.ev} büyüklükte ev saymalı`);
+  if (s.evSahibi) no(s.kisiler.some((n) => n.id === s.evSahibi), `evSahibi: ${s.evSahibi} diye bir komşu yok`);
   no(Object.values(s.imza).every((t) => t.trim().length > 3), "imzanın bir satırı boş");
   if (q.hat) no(q.hat.duraklar.length >= 3 && q.hat.duraklar.every(([x], i, l) => x > 2 && x < W - 2 && (!i || x - l[i - 1][0] >= 8)) && q.hat.soz.length > 10, "hat: tramvayın en az üç durağı, aralarında en az sekiz karo ve bir cümlesi olmalı");
   no(q.names.length > 1, "names: her sokağın ve meydanın bir adı olmalı");
@@ -133,6 +142,12 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
     const sign = q.look.houses[b.id] && signSpot(b, q.look.houses[b.id]);
     no(!sign || (sign.x >= b.x0 * CW && sign.x + sign.w <= b.x1 * CW && sign.y >= b.y0 * CH && sign.y + sign.h <= b.y1 * CH), `${b.id}: tabela binaya sığmıyor, yazıyı kısalt`);
     if (b.venue) {
+      if (b.gizli) {
+        // a house that nobody is told of: it has no hours, and the quarter says what is in it (Semt.kulup)
+        no(s.kulup?.ev === b.id && !q.hours?.[b.id] && b.ic, `${b.id}: gizli bir yerin kulup'u ve içeriden adı olur, hours'u olmaz`);
+        no(b.door && q.look.floors[b.id], `${b.id}: kapısı ya da zemini yok`);
+        continue;
+      }
       const [from, to] = q.hours?.[b.id] ?? [0, 1440];
       no(from >= 0 && to <= 1440 && to - from >= 240, `hours: ${b.id} ${from}–${to}; gece yarısından sayılan dakika olmalı ve en az dört saat açık kalmalı`);
       no(q.hours?.[b.id] || q.homes.includes(b.id), `${b.id} girilen bir yer ama hours içinde saati yok (ev değilse yazılır)`);

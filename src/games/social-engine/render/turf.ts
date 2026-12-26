@@ -11,12 +11,12 @@ const SIGNS: Record<string, string[]> = {
 };
 const made = new Map<string, HTMLCanvasElement>();
 export const EMBLEM: [number, number] = [46, 30];
-export function emblem(who: string): HTMLCanvasElement {
-  let cv = made.get(who);
+export function emblem(who: string, col = colourOf(who)): HTMLCanvasElement {
+  let cv = made.get(who + col);
   if (cv) return cv;
   const [w, h] = EMBLEM,
     g = new Pix(w, h),
-    ink = hex(colourOf(who) || "#d8cff0"),
+    ink = hex(col || "#d8cff0"),
     pale = lt(ink, 2);
   for (let a = 0; a < 150; a++) {
     const t = (a / 150) * Math.PI * 2,
@@ -28,7 +28,8 @@ export function emblem(who: string): HTMLCanvasElement {
       g.p(Math.round(w / 2 + Math.cos(t) * (20 - k)), Math.round(h / 2 + Math.sin(t) * (12.4 - k * 0.7)), k === 1 ? pale : ink);
     }
   }
-  const sign = SIGNS[who];
+  // (a crew of another quarter has a door for its sign: one is let in or one is not)
+  const sign = SIGNS[who] ?? (who ? ["..xxxxxxxxx..", "..xx.....xx..", "..xx.....xx..", "..xx.....xx..", "..xx...x.xx..", "..xx.....xx..", "..xx.....xx..", "..xx.....xx..", "xxxxxxxxxxxxx"] : undefined);
   if (sign) {
     const x0 = Math.round((w - 13) / 2),
       y0 = Math.round((h - 9) / 2);
@@ -42,6 +43,6 @@ export function emblem(who: string): HTMLCanvasElement {
     }
   }
   cv = g.canvas();
-  made.set(who, cv);
+  made.set(who + col, cv);
   return cv;
 }

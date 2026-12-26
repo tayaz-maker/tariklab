@@ -24,6 +24,7 @@ import { type Fx, createFx } from "./fx.ts";
 import { SIZE, beam } from "./wheels.ts";
 import { lookAt } from "../sim/money/estate.ts";
 import { TURFS, colourOf } from "../world/crime/turf.ts";
+import { kimin, koseBurada } from "../sim/crime/yerkose.ts";
 import { EMBLEM, emblem } from "./turf.ts";
 import { blend, css, hex } from "./pix.ts";
 import { type Cues, type Frame, type Scene, type View, goalSpot } from "./frame.ts";
@@ -373,6 +374,16 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       indoors = inside > 0.01 && !!openRoom;
     const marks = (): void => {
       // whose corner it is, sprayed on the ground
+      const yer = allHere() ? koseBurada(w) : undefined;
+      if (yer) {
+        const ex = X(yer.at[0]) - (EMBLEM[0] >> 1),
+          ey = Y(yer.at[1]) - (EMBLEM[1] >> 1);
+        if (seen(ex, ey, EMBLEM[0], EMBLEM[1])) {
+          c.globalAlpha = 0.85;
+          c.drawImage(kimin(w) === "sen" ? emblem("sen") : emblem("yer", yer.renk), ex, ey);
+          c.globalAlpha = 1;
+        }
+      }
       if (inDaramcik) for (const q of TURFS) {
         const ex = X(q.corner[0]) - (EMBLEM[0] >> 1),
           ey = Y(q.corner[1]) - (EMBLEM[1] >> 1);
@@ -460,7 +471,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     visible.forEach(({ p, i, th, x, y, room }) => {
       const tx = x - ix + th.ox, ty = y - iy + th.oy;
       const cy = Math.floor(p.y),
-        d = p.k === "lamp" ? p.y * CH : p.k === "bench" && !p.a ? cy * CH + 5 : p.k === "bench" ? cy * CH + 2 : p.k === "stool" || p.k === "chair" ? cy * CH + 4 : p.k === "bed" || p.k === "shelf" || p.k === "fridge" || p.k === "wardrobe" || p.k === "oven" ? cy * CH + 6 : cy * CH + 13;
+        d = p.k === "lamp" ? p.y * CH : HERE.look?.resimler?.[p.k]?.arka ? cy * CH + 1 : p.k === "bench" && !p.a ? cy * CH + 5 : p.k === "bench" ? cy * CH + 2 : p.k === "stool" || p.k === "chair" ? cy * CH + 4 : p.k === "bed" || p.k === "shelf" || p.k === "fridge" || p.k === "wardrobe" || p.k === "oven" ? cy * CH + 6 : cy * CH + 13;
       let fade = 1;
       if (p.k === "tree") {
         const Y0 = cy + 0.8,

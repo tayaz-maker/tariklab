@@ -84,6 +84,8 @@ export type Npc = {
   rides?: boolean;
   dodge?: number;
   /** A tram journey under way: waiting at stop `a` (or aboard, once `on`), bound for stop `b`, and the walk to finish after. */
+  /** The post they had before the player moved to another quarter with them. */
+  isi?: Job | null;
   tram?: { a: number; b: number; x: number; y: number; goal: Act; exact: boolean; on: boolean } | null;
   /** What they remember of the player: what it was, when, and how it weighs (−10 to 10). */
   mem?: Mem[];
@@ -350,6 +352,13 @@ export type House = {
   /** What came of the half hour with a child that is just going by. */
   laf?: string;
 };
+/** The closed house in Kadıköy (sim/play/kayip.ts): nights listened at its door and the last of them; since when a member, and which answer was given; nights
+ *  inside and the last one; broadcasts, the last one, and how many listen; which callers have been answered (`id:1` well, `id:0` not) and when; which piece comes
+ *  next; how far the third line has come, how near, and how it ended; what has gone back to whom from the shelf, and what one carries of it. */
+export type Kayip = {
+  duydu: number; son: number; uye?: number; ne: number; geldi: number; iceri: number; yayin: number; yayinGece: number; dinleyen: number;
+  arayan: Record<string, number>; soz: number; sessiz: number; y: number; bitti?: string; raf: string[]; el?: string; donus?: 1; plak?: number; dinledi?: number; rutbe: number;
+};
 /** Work asked for by a neighbour: which craft and what, for how much, how many minutes it takes and how many are in it, and by when. `st`: 0 asked,
  *  1 taken. `polish`: hours put in after it was finished; `back`: it has come back once. */
 export type Order = { id: number; craft: string; who: string; what: number; pay: number; need: number; done: number; due: number; st: 0 | 1; polish: number; back: number; took?: number };
@@ -428,7 +437,7 @@ export type Career = {
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
    *  an examination (sim/work/school.ts); something about military service (sim/work/service.ts); something in one's own shop
    *  (sim/work/shop.ts), with the neighbour it is about for its id; or at home and from home (sim/family/family.ts, household.ts, wedding.ts). */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "can" | "nizam" | "huy" | "un" | "mah" | "hal" | "aks" | "dis"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "can" | "nizam" | "huy" | "un" | "mah" | "hal" | "aks" | "dis" | "tasin" | "kulup"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -554,6 +563,12 @@ export type Player = {
   /** An unpaid gas bill: while it stands the boiler is cut off (boiler-heated flats). */
   gas?: number;
   home: Home;
+  /** A move to another quarter that has been signed for (sim/family/tasinma.ts): where to, what size of rooms, for how much, when the lorry is at the door;
+   *  `adim` 1: on the way; `mulk`: a flat of one's own; `soz`: who was promised a visit. */
+  kayip?: Kayip;
+  mudur?: Mudurun;
+  kose?: Record<string, YerKose>;
+  tasin?: { to: string; tier: number; rent: number; at: number; adim?: 1; mulk?: string; soz?: string };
   props: Property[];
   love: Love;
   biz: Biz | null;
@@ -1033,6 +1048,8 @@ export type Bills = {
 /** Where the player lives. A tenant pays `rent` on the 1st; an owner pays nothing. */
 export type Home = {
   kind: "kira" | "mulk"; tier: number; rent: number; prop: string | null;
+  /** Which quarter it is in, for whoever has moved away; left out for Daramcık. */
+  semt?: string;
   /** The minute the contract began, nought for the first one. In `f` (sim/money/dues.ts): the years that have been spoken of (yil), when the landlady may
    *  need the flat herself (ihtiyac), when a court will have spoken (dava, tespit), the day to be out by (cik), and when a court last did (son). */
   since?: number;
@@ -1050,7 +1067,17 @@ export type Works = { k: string; arg: string; from: number; until: number; said?
 export type Property = {
   id: string; kind: string; label: string; base: number; paid: number; let: boolean;
   cond?: number; faults?: Broken[]; tenant?: Tenant | null; ask?: number; offers?: string[]; work?: Works | null; done?: Record<string, number>; look?: { wall?: string; floor?: string }; f?: Record<string, number>;
+  /** Away from Daramcık: which size it is, since its price does not say. And whether the manager sees to it. */
+  tier?: number; mud?: 1;
 };
+/** Whoever sees to one's places (sim/money/mudur.ts): how far one has not offended him, this month's account and the last, what he has kept, when he was last asked. */
+export type Mudurun = {
+  id: string; since: number; guven: number; fazla: number; sor?: number;
+  ay: { gelir: number; gider: number; pay: number; fazla: number; not: string[] }; son?: { gelir: number; gider: number; pay: number };
+};
+/** The corner of a quarter away from Daramcık (sim/crime/yerkose.ts): whether it is the player's; how one stands with whoever holds it; the last day one spoke,
+ *  treated, stood there, fought and took the week's money; whether two of the street's own stand there for pay; and the night they come to have it back. */
+export type YerKose = { sen?: 1; rel: number; selam: number; cay: number; nobet: number; kavga: number; zarf: number; adam?: 1; gelen?: number };
 /** A child of the player's (sim/family/child.ts). Out of a hundred: how close, how glad, how school goes, the weight of lessons and of
  *  friends, and whether they are open, easy, curious. Abilities are out of ten: `gen` is what they were born with. */
 export type Kid = {
@@ -1414,12 +1441,14 @@ export type Fight = {
   armed: number;
   round: number;
   log: string[];
-  why: "darp" | "cemo" | "soygun" | "hirsiz" | "kose" | "baskin" | "hesap" | "husumet" | "ring";
+  why: "darp" | "cemo" | "soygun" | "hirsiz" | "kose" | "baskin" | "hesap" | "husumet" | "ring" | "yer";
   /** Between ropes: how one was when the bell rang. Somebody says stop long before a street would. */
   bas?: number;
   /** Which quarter it is over, and who stands with the player. */
   turf?: string;
   with?: string[];
+  /** How he looks, when he is nobody one knows. */
+  look?: Look;
   /** Whose people they are, and how many have come. */
   by?: string;
   men?: number;
@@ -1494,7 +1523,7 @@ export type World = {
    *  has kept for the day somebody comes back (sim/gecis.ts). */
   place?: string;
   yolda?: { to: string; how: string; at: number; kapi: number } | null;
-  areas?: Record<string, { m: number; cats: Cat[]; dogs?: Dog[]; street: Wheels[]; kareli?: World["kareli"]; cars: [id: number, x: number, y: number][] }>;
+  areas?: Record<string, { m: number; cats: Cat[]; dogs?: Dog[]; street: Wheels[]; kareli?: World["kareli"]; cars: [id: number, x: number, y: number][]; /** The name one has there (sim/street/yeradi.ts). */ ad?: [itibar: number, tanin: number, heat: number] }>;
   chase?: Chase | null;
   /** The boxes over the doors that see nothing just now, and until when (sim/crime/tani.ts). */
   kor?: Record<string, number>;
