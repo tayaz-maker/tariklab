@@ -5,7 +5,7 @@ import { basename } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { Semt } from "../world/areas/semt.ts";
 import { FIRST, H, HERE, SERVICES, SPOTS, W, VENUES, isGround, isOpen, lay, roomAt, tileAt } from "../world/district.ts";
-import { SEMTLER, ekle } from "../world/areas/index.ts";
+import { SEMTLER, ekle, kayitOf } from "../world/areas/index.ts";
 import { FAITHS, PEOPLE } from "../world/people.ts";
 import { ilceOf } from "../world/turkiye.ts";
 import { T, mapOf } from "../world/plan.ts";
@@ -109,6 +109,11 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
   if (s.ibadet || q.services.some((v) => v.id === "ibadet")) no(s.ibadet && q.services.some((v) => v.id === "ibadet") && Object.keys(s.ibadet).every((k) => FAITHS.some(([f]) => f === k)), "ibadet: hem kapıda \"ibadet\" hizmeti hem de inançlara göre yer adı olmalı");
 
   if (s.on !== "orn.") gercekYer(s, file, no);
+  const kayit = kayitOf(id);
+  if (kayit && kayit.id !== "bakilan" && s.on !== "orn.") {
+    no(!!kayit.otogar === s.kapilar.some((k) => k.tur === "otogar"), `otogar: listede "otogar: true" yazan yerin otogar kapısı olur, yazmayanın olmaz`);
+    no(!s.kapilar.some((k) => k.tur === "iskele") || ilceOf(ilce)?.kiyi, "iskele: bu ilçe world/turkiye.ts içinde deniz kıyısında değil");
+  }
 
   // ---- names that nobody else has ----
   two([...q.buildings.map((b) => b.id), ...s.kisiler.map((n) => n.id), ...s.kediler.map((c) => c[0])], "kimlik");

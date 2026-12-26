@@ -19,6 +19,8 @@ if (index.includes(`id: "${id}"`) || index.includes(`on: "${on}."`)) die(`"${id}
 const file = `${root}/world/areas/${il}/${ilce}/${id}.ts`;
 if (existsSync(file)) die(`${file} zaten var.`);
 
+// the coaches from other cities stop in one place of each city: the first that is written there
+const gar = !index.split("\n").some((l) => l.includes("otogar: true") && [...table.matchAll(new RegExp(`q\\("${il}", "([a-z]+)"`, "g"))].some((m) => l.includes(`ilce: "${m[1]}"`)));
 const body = readFileSync(`${root}/tests/fixtures/ornek-semt.ts`, "utf8")
   .replace(/^(\/\/.*\n)+/, "")
   .replaceAll('"../../core/', '"../../../../core/')
@@ -50,7 +52,7 @@ export const YAPILAR: Record<string, Resim> = {
 `);
 const mark = "  // { id: \"…\"";
 if (!index.includes(mark)) die("Listede örnek satır bulunamadı; satırı elle ekle.");
-writeFileSync(list, index.replace(mark, `  { id: "${id}", on: "${on}.", ad: "${ad}", ilce: "${ilce}", getir: () => import("./${il}/${ilce}/${id}.ts"),\n    haber: "İki cümle: nasıl gidilir, orada ne var." },\n${mark}`));
+writeFileSync(list, index.replace(mark, `  { id: "${id}", on: "${on}.", ad: "${ad}", ilce: "${ilce}",${gar ? " otogar: true," : ""} getir: () => import("./${il}/${ilce}/${id}.ts"),\n    haber: "İki cümle: nasıl gidilir, orada ne var." },\n${mark}`));
 console.log(`Hazır:
   ${file.slice(root.length + 1)}
   ${file.slice(root.length + 1).replace(/\.ts$/, ".yapilar.ts")}

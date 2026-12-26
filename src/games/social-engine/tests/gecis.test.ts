@@ -108,12 +108,14 @@ test("one asks at the stop, pays, and gets off at the other end; and back again,
   assert.equal(Object.keys(w.areas!).join(), "ornek");
 });
 test("a coach goes to another city from its own gate, and from no other", () => {
-  SEMTLER.push({ id: "bozkir", ad: "Bozkır", ilce: "cankaya", getir: async () => ({ semt: ornek }) });
+  SEMTLER.push({ id: "bozkir", ad: "Bozkır", ilce: "cankaya", otogar: true, getir: async () => ({ semt: ornek }) });
   const w = createWorld(7);
   stepMany(w, 60 * TPM);
   w.player.money = 200;
   Object.assign(w.player, { x: 118.6, y: 12.5 });
-  assert.deepEqual(kapiView(w).groups.map((g) => g.title), ["Çankaya"]);
+  SEMTLER.push({ id: "yamac", ad: "Yamaç", ilce: "mamak", getir: async () => ({ semt: ornek }) });
+  assert.deepEqual(kapiView(w).groups.map((g) => g.title), ["Çankaya"], "the rest of that city is reached from where the coach stops");
+  SEMTLER.pop();
   assert.match(kapiView(w).groups[0].actions[0].label, /şehirlerarası otobüsle · 360 dk · ₺65/);
   Object.assign(w.player, { x: 42.5, y: 9.5 });
   assert.deepEqual(kapiView(w).groups.map((g) => g.title), ["Kadıköy", "Üsküdar"]);

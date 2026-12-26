@@ -10,9 +10,9 @@ import type { Moment } from "../work/moments.ts";
 import type { Hikaye } from "./hikaye.ts";
 import type { Kapi, Semt } from "./semt.ts";
 
-export type Kayit = { id: string; ad: string; ilce: string; /** What every name in it begins with. */ on?: string; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }>; /** What the paper of the street prints about it, once, to whoever has not been there. */ haber?: string };
+export type Kayit = { id: string; ad: string; ilce: string; /** The coaches from other cities stop there: one place in each city. */ otogar?: true; /** What every name in it begins with. */ on?: string; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }>; /** What the paper of the street prints about it, once, to whoever has not been there. */ haber?: string };
 export const SEMTLER: Kayit[] = [
-  { id: FIRST, ad: "Daramcık", ilce: "kadikoy" },
+  { id: FIRST, ad: "Daramcık", ilce: "kadikoy", otogar: true },
   { id: "kadikoy", on: "kad.", ad: "Kadıköy", ilce: "kadikoy", getir: () => import("./istanbul/kadikoy/kadikoy.ts"),
     haber: "Kadıköy'e artık her yerden yol var: iskeleden vapur, Kanal durağından otobüs, rıhtımdan yürüyerek on sekiz dakika. Boğa yerinde duruyor, plakçı eleman arıyor." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
@@ -41,9 +41,10 @@ export const semtinden = (name: string): string => SEMTLER.find((s) => s.on && n
 const ILK: Kapi[] = [{ tur: "iskele", ad: "Daramcık İskelesi", x: 25.5, y: 28.5 }, { tur: "durak", ad: "Kanal durağı", x: 42.5, y: 9.5 }, { tur: "otogar", ad: "Rüzgâr Turizm servisi", x: 118.6, y: 12.5 }, { tur: "yaya", ad: "Sahil yolu", x: 1.5, y: 25.5 }];
 export const kapilarOf = (id: string): Kapi[] => (id === FIRST ? ILK : (gelen[id]?.kapilar ?? []));
 
-/** Whether a way out leads anywhere: a coach goes to another city, a boat to where there is water, the rest within the city. */
+/** Whether a way out leads anywhere: a coach goes to another city, to where the coaches stop there (the rest of that city is reached from it), a boat to where there is water, the rest within the city. */
 export const gider = (from: string, k: Kapi, to: Kayit): boolean =>
   to.id !== from && (ilceOf(to.ilce)?.il !== ilceOf(kayitOf(from)?.ilce ?? "")?.il) === (k.tur === "otogar") &&
+  (k.tur !== "otogar" || !!to.otogar) &&
   (k.tur !== "yaya" || to.ilce === kayitOf(from)?.ilce) &&
   (k.tur !== "iskele" || (kapilarOf(to.id).length ? kapilarOf(to.id).some((q) => q.tur === "iskele") : !!ilceOf(to.ilce)?.kiyi));
 /** The same for the way out that stands at a place. */

@@ -1,1 +1,0 @@
-export{tn as gec}from"./street-CeBbyaoj.js";

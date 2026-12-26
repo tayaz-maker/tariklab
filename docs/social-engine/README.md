@@ -10,6 +10,7 @@ eskisinin yerine geçti: `/oyna/social-engine` adresi bu oyunu açar, dosyaları
 | **[PAKETLER.md](PAKETLER.md)** | Her paketin ayrıntılı planı: kurallar, sayılar, bakılacak kod, kanıt, kaynaklar |
 | **[DOSYALAR.md](DOSYALAR.md)** | Neyi değiştirmek istersen hangi dosya |
 | **[SEMT_REHBERI.md](SEMT_REHBERI.md)** | Haritaya yeni semt nasıl yazılır, nasıl denetlenir |
+| **[YERLER.md](YERLER.md)** | Otuz ilçenin yerleri: adı, kimliği, tanınacak yapıları, sırası |
 | [GAME_DESIGN.md](GAME_DESIGN.md) | Oyunun ne olduğu, dünya, oyuncu ne yapar |
 | [SOCIETY_ENGINE.md](SOCIETY_ENGINE.md) | Mahallelinin nasıl yaşadığı |
 | [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md) | Klasörler, derleme, test, yayın |

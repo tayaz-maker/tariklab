@@ -17,13 +17,14 @@ aynı adla durur. Örnek: fatura → `sim/money/bills.ts`, `world/money/bills.ts
 
 **Klasörsüz duranlar herkesin kullandığı temeldir.** `sim/`: `engine.ts` (bir dakika), `create.ts` ve `save.ts` (hayatın başı ve kaydı), `player.ts`, `reach.ts` (neye uzanılır), `services.ts` (tezgâhlar),
 `phone.ts`, `rpg.ts`, `yer.ts` (hangi semtte), `gecis.ts` (semtten semte). `world/`: `district.ts` (haritanın tek kapısı), `plan.ts` (bir semt neden yapılır), `turkiye.ts` (şehir, ilçe, katsayı, yol),
-`people.ts` ve `lines.ts` (Daramcık'ın komşuları ve sözleri), `areas/` (semtler). `ui/`: `app.ts` (ekran), `phone.ts`, `book.ts`, `citymap.ts`, `icons.ts`, `styles.css`. `render/`: çizim. `core/`: zaman, para, rastgelelik, türler.
+`people.ts` ve `lines.ts` (Daramcık'ın komşuları ve sözleri), `areas/` (semtler: `<il>/<ilçe>/<yer>.ts`, listesi `index.ts`). `ui/`: `app.ts` (ekran), `phone.ts`, `book.ts`, `citymap.ts`, `icons.ts`, `styles.css`. `render/`: çizim. `core/`: zaman, para, rastgelelik, türler.
 
 ## Sık istenenler
 
 | İstek | Dosya | Denetim |
 |---|---|---|
-| Yeni semt | `world/areas/…` ve listede bir satır: [SEMT_REHBERI.md](SEMT_REHBERI.md) | `tests/gecis.test.ts` |
+| Yeni semt | `scripts/social-engine/semt-yeni.mjs` dosyalarını kurar (`world/areas/…`, listede bir satır), `semt-bak.mjs` denetler ve resimlerini çıkarır: [SEMT_REHBERI.md](SEMT_REHBERI.md); hangileri: [YERLER.md](YERLER.md) | `tests/semt-kurallari.ts`, `tests/gecis.test.ts`, `tests/semtler.test.ts`, sayfada `semtler.mjs` |
+| Bir yerin yapısı, cami, heykel, otobüs | Yerin kendi `….yapilar.ts` dosyası; herkesin kullandığı `world/areas/ortak.yapilar.ts`; yeni çizim komutu `world/plan.ts: Komut` ve `render/resim.ts` | `tests/semt-kurallari.ts` |
 | Bir ilçenin kira, satış, geçim katsayısı, yol süresi | `world/turkiye.ts` | `tests/gecis.test.ts` |
 | Yeni iş | `world/work/jobs.ts` bir satır, anları `world/work/moments.ts` | `tests/career.test.ts` |
 | Yeni kurs, okul | `world/work/schools.ts` | `tests/school.test.ts` |

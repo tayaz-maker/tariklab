@@ -20,7 +20,7 @@ kaynağı en alttadır.
 | D8 | Sosyal medya, ün, sır, bağımlılığın sesi, seçim | [D8](#d8-çevre-ve-ün) |
 | D9 | Spor salonu, hobi, birlikte dışarı çıkma, turnuva | [D9](#d9-beden-ve-boş-zaman) |
 | D10 | "Daramcık tamam" kapısı | [D10](#d10-kusursuzluk) |
-| W1–W3 | Dünyanın iskeleti (**W1 bitti**), **Kadıköy (W2 bitti)**, taşınma, uzaktan mülk; A1 Çankaya | [W1–W3](#w1w3-dünyanın-iskeleti) |
+| W1–W3 | Dünyanın iskeleti (**W1 bitti**), **Kadıköy (W2 bitti)**, taşınma, uzaktan mülk; A1–A5 diğer yerler (Astra) | [W1–W3](#w1w3-dünyanın-iskeleti) |
 | W4–W8 | İstanbul'un ilçeleri, Ankara, İzmir, diğer şehirler | [W4–W8](#w4w8-büyük-dünya) |
 
 ## 0. Her pakette aynı olan
@@ -1293,14 +1293,22 @@ WebKit’te 320 pikselde haritayı örten kovalamaca şeridi daraltıldı. “Du
 - **Kayıt:** yeni alan yok. İşi başka yerde olan bir hayat açılırken oranın dosyası beklenir; hat yoksa oyun onsuz açılır, bozulmaz.
 - **Kaynak:** düzen ve yapılar ansiklopedi maddeleri, tramvay durak listesi ve açık lisanslı fotoğraflara bakılarak kuruldu. Haydarpaşa: ana hat Ocak 2012'de, banliyö 19 Haziran 2013'te durdu; Son tren hikâyesi buna uyar.
 - **Kanıt:** `tests/kadikoy.test.ts` (dokuz sınama: bir ay orada çalışıp burada oturmak, her anın her yolu, her hikâyenin her sonu, 3 Haziran, yürüyüş), denetçiye iş, hikâye, gün, hat, yapı ve ibadet kuralları, `scripts/social-engine/semtler.mjs` (telefonda ve masaüstünde yaşanan bir sabah).
+- **Son bakışta düzelenler:** başka semtte bir odaya girince çizim duruyordu (duvar rengi yalnız Daramcık'ın odalarında vardı); dükkânların saatleri yanlış yazılmıştı; dışarıdan gelenlerin arabaları Daramcık'ın yerlerine, burada binaların içine park ediyordu
+  (`Taslak.park`); 320 × 568'de haber şeridi düğmenin üstüne biniyordu. Dördünün de sınaması var.
+- **Diğer yerler için kurulan:** `semt-yeni.mjs`, `semt-bak.mjs`, `tests/semtler.test.ts` (listedeki her yer: işlerin anları, hikâyelerin yolları, iki gün sohbet), sayfada her yerin kısa turu, `Kayit.otogar` (her şehirde bir yer), [YERLER.md](YERLER.md).
 - **Kalan:** kiralık evi, tayfası ve karakol düzeni W3'te. Kapalı yapıların içi (opera gecesi, sahne) sonra **[Öneri]**.
 
-### A1 Çankaya: Kızılay ve Ayrancı tarafı (Ankara) [Öneri] (ChatGPT Codex Astra 6.3 Ultra)
+### A1–A5 Diğer yerler (ChatGPT Codex Astra 6.3 Ultra) [Karar]
 
-[SEMT_REHBERI.md](SEMT_REHBERI.md)'ye, en çok da **gerçek yer kuralına** göre. Uydurma mahalle değil, Kızılay'ın kendisi: Güvenpark ve anıtı, Atatürk Bulvarı, Sakarya ve Konur sokakları, Kocatepe'nin dört minaresi, yukarıda Kuğulu Park, ufukta Atakule.
-Memurluk, dershane, avukatlık; akşam beşte boşalan cadde, kuru ayaz; sıra, evrak, tanıdık. Deniz yok. 24–40 komşu, 16–26 bina, 5–6 girilen mekân; sabah 08.30 ile akşam 17.30 arası başka, sonrası başka. Üç-dört iş, üç-beş hikâye ve oranın günü de aynı dosyadadır.
-Satılık ve kiralık ev bu pakette yoktur (altyapısı W3'te).
-**Kabul:** denetçi "Tamam" der; `gecis.test.ts` geçer; Ankara'yı bilen biri resimlere bakınca en az altı yeri tanır; boş, bozuk ya da Kadıköy'e benzeyen yer yok; Claude oynar, cilalar, yayınlar.
+> (sahibi, 26 Aralık 2026, 21:37) "iyi olmuş kadıköy fena değil. daha iyileştir. … astra aynı formatta diğer şehir ve semtleri halletsin sen gerekli altyapıyı falan kurduktan sonra. asıl harita ve görsel yükü astraya verelim.
+> astra görsel üretme konusunda daha hızlı. ama astra formattan dışarı çıkmasın ona göre talimatı verelim."
+
+- **Astra:** haritalar, yapılar, eşya, ışık, komşular, sözler, işler, hikâyeler. Yalnız yerin kendi dosyalarında. **Claude:** altyapı, denetim, cila, oynama, yayın; Kadıköy'de öğrenileni rehbere yazmak.
+- **Hangi yerler, hangi sırayla:** [YERLER.md](YERLER.md). Otuz ilçenin adı, kimliği, ön eki, denizi, tanınacak yapıları ve 2017'de farklı olanları orada. A1 Çankaya tek başına gelir; onaydan sonra A2 Ankara'nın kalanı, A3 İzmir, A4–A5 İstanbul.
+- **Nasıl:** [SEMT_REHBERI.md](SEMT_REHBERI.md). `semt-yeni.mjs` boş yeri kurar, `semt-bak.mjs` denetler, biçimin dışına çıkılmışsa söyler, iki gün yaşar ve sekiz resim çıkarır.
+- **Kabul:** `semt-bak` üç satırda "tamam" der; `gecis`, `semtler`, `sim` sınamaları ve GitHub yeşil; orayı bilen biri resimlere bakınca en az altı yeri tanır; boş, bozuk ya da başka yere benzeyen köşe yok. Claude oynar, düzeltir, yayınlar.
+- **A1 Çankaya:** Kızılay'ın kendisi; Güvenpark ve anıtı, Atatürk Bulvarı, Sakarya ve Konur sokakları, Kocatepe, yukarıda Kuğulu Park, ufukta Atakule. Memurluk, dershane, avukatlık; akşam beşte boşalan cadde, kuru ayaz; sıra, evrak, tanıdık. Sabah 08.30 ile akşam 17.30 arası başka, sonrası başka.
+- Satılık ve kiralık ev yazılmaz (altyapısı W3'te gelir ve aynı dosyaya eklenir).
 
 **W1 Bölge altyapısı (ilk plan).** Oyuncu hiçbir fark görmez. `world/map.ts` tek harita olmaktan çıkar, `AreaDef` listesinin ilk satırı olur (tasarım yol
 haritası 6. bölümde). Sıra:
@@ -1325,6 +1333,8 @@ dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
 
 **Kural [Karar]:** yerler **gerçektir**; ilçenin kendi meydanı, caddesi, yapısı, kendi sırasıyla. Dükkânlar ve insanlar uydurmadır. Birebir kopya değil, tanınan ve tutarlı bir piksel hâli ([SEMT_REHBERI.md](SEMT_REHBERI.md), 4. bölüm). Her yer başka bir **hayat**
 sunar, başka renkte aynı sokağı değil. Tablodaki yapılar başlangıç listesidir; yazan, kaynaktan doğrular ve tamamlar.
+
+Otuz yerin tamamı, kimlikleri ve 2017 notlarıyla [YERLER.md](YERLER.md) içindedir; W4–W7 yerlerini Astra A2–A5 paketlerinde yazar.
 
 | Paket | İlçe | Tanınacak yerler | Geçim | Düzeni |
 |---|---|---|---|---|

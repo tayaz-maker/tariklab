@@ -1,5 +1,5 @@
 // The country as the game knows it: three cities, thirty-one districts, what life costs in each against Kadıköy, and how long the road between two of
-// them is. City and district names are real; the quarters in them (world/areas) are made up, and so is everybody who lives there.
+// them is. City and district names are real, and so are the places in them (world/areas), but for Daramcık; everybody who lives there is made up.
 // The figures are the game's own coefficients and not measurements: the seventeen first ones were turned from TC SIM (public/games/tc-sim/js), the
 // others set on the same scale; the roads and their minutes are Boardworld's (expansion-geography.mjs). A figure stands here and nowhere else.
 export type Il = { id: string; ad: string };

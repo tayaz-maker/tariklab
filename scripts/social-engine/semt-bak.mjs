@@ -39,7 +39,9 @@ try {
 const own = relative(root, resolve(file, "..")).replaceAll("\\", "/"),
   list = "src/games/social-engine/world/areas/index.ts",
   touched = [...new Set([...git("diff", "--name-only", since), ...git("ls-files", "--others", "--exclude-standard")])].filter((f) => f !== "node_modules"),
-  alien = touched.filter((f) => !f.startsWith(`${own}/`) && f !== list && !f.startsWith("public/games/social-engine/")),
+  // several new places may be written in one go: a folder that main does not have yet is somebody's own as well
+  fresh = (f) => f.startsWith("src/games/social-engine/world/areas/") && !git("ls-tree", "--name-only", since, `${f.slice(0, f.lastIndexOf("/"))}/`).length,
+  alien = touched.filter((f) => !f.startsWith(`${own}/`) && !fresh(f) && f !== list && !f.startsWith("public/games/social-engine/")),
   lost = git("diff", "--unified=0", since, "--", list).filter((l) => /^-(?!--)/.test(l));
 if (alien.length || lost.length) {
   bad++;
@@ -48,7 +50,7 @@ if (alien.length || lost.length) {
 if (wrong.some((t) => t.startsWith("hata:"))) process.exit(1);
 
 // ---- 3. lived in for two days ----
-const lived = spawnSync(process.execPath, ["--test", "--experimental-strip-types", "--no-warnings", `${game}/tests/semtler.test.ts`], { cwd: root, env: { ...process.env, SE_SEMT: id }, encoding: "utf8" });
+const lived = spawnSync(process.execPath, ["--test", "--experimental-strip-types", "--no-warnings", `${game}/tests/semtler.test.ts`], { cwd: root, env: { ...process.env, SE_YER: id }, encoding: "utf8" });
 if (lived.status) {
   bad++;
   console.log(`3. HAYAT: işler, hikâyeler ya da sohbet takılıyor\n${lived.stdout.split("\n").filter((l) => /not ok|error:|^\s+[+-] /.test(l)).slice(0, 24).join("\n")}`);

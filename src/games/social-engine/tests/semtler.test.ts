@@ -1,6 +1,6 @@
 // Every place on the list (world/areas/index.ts), whoever wrote it: what can come up in its posts, every way through its stories, and what its people say
 // when they are asked anything at all. That its tables are whole is semt-kurallari.ts; how it looks is scripts/social-engine/semt-bak.mjs.
-//   SE_SEMT=cankaya node --test … src/games/social-engine/tests/semtler.test.ts      (only that one)
+//   SE_YER=cankaya node --test … src/games/social-engine/tests/semtler.test.ts      (only that one)
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DAY, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
@@ -20,7 +20,7 @@ import type { Semt } from "../world/areas/semt.ts";
 import { FIRST, isOpen } from "../world/district.ts";
 import { postOf } from "../world/work/jobs.ts";
 
-const only = process.env.SE_SEMT;
+const only = process.env.SE_YER;
 for (const { id, ad, getir } of SEMTLER) {
   if (!getir || (only && only !== id)) continue;
   await semtiGetir(id);
