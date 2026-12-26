@@ -120,3 +120,22 @@ test("one text scale: no rule writes a size of its own, and nothing is smaller t
   assert.ok(steps.length >= 11);
   for (const [name, size] of steps) assert.ok(size >= (name[0] === "a" ? 15 : 12), `${name} ${size}`);
 });
+
+test("e-Vatandaş reads the save, and its petition strikes one old piece of evidence, for a fee, once in four weeks", () => {
+  const g = oyun('S.week=20;S.evidence=[{id:"a",kind:"iz",streetId:"st_fevzi",week:18,weight:3},{id:"b",kind:"ihbar",streetId:"st_fevzi",week:9,weight:2},{id:"c",kind:"iz",streetId:"st_fevzi",week:11,weight:4}];recalcDosya()');
+  g.ev('act("nav",{id:"vatandas"})');
+  const before = g.ev("JSON.stringify(S)");
+  const page = g.html("telefon");
+  assert.match(page, /Belgelerin/); assert.match(page, /tapu yok/); assert.match(page, /3 delil/); assert.doesNotMatch(page, /<input|<form|şifre|e-?devlet/i);
+  g.ev("render()"); assert.equal(g.ev("JSON.stringify(S)"), before, "reading changes nothing");
+  const dosya = g.ev("S.dosya");
+  g.ev('act("dilekce",{})');
+  assert.deepEqual(g.ev("S.evidence.map(function(e){return e.id;})").join(), "a,c", "the oldest one goes");
+  assert.equal(g.ev("S.kasa"), 49000); assert.ok(g.ev("S.dosya") <= dosya);
+  g.ev('act("dilekce",{})'); assert.equal(g.ev("S.evidence.length"), 2, "not twice"); assert.equal(g.ev("S.kasa"), 49000);
+  g.ev("S.week=24;render()"); g.ev('act("dilekce",{})'); assert.equal(g.ev("S.evidence.map(function(e){return e.id;}).join()"), "a");
+  g.ev("S.week=25;S.flags.dilekceHafta=0;render()"); g.ev('act("dilekce",{})'); assert.equal(g.ev("S.evidence.length"), 1, "fresh evidence stays");
+  g.ev("S.estates.push(EMLAK[0].id);S.inventory.push(SHOP.filter(function(x){return x.kind==='arac';})[0].id);S.debt=5000;render()");
+  assert.match(g.html("telefon"), /1 tapu/); assert.doesNotMatch(g.html("telefon"), /Üstüne kayıtlı araç yok/); assert.match(g.html("telefon"), /Bakman gereken/);
+  g.ev('act("nav",{id:"emniyet"})'); assert.equal(g.ev("S.screen"), "emniyet");
+});

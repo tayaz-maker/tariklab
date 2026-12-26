@@ -324,6 +324,9 @@ if (typeof globalThis.document?.addEventListener === "function")
   );
 
 /** `only` prints just those counters under the line about the week; `without` leaves counters to another screen. */
+/** What the police desk of the quarter has written about the player. */
+export const daramcikSicili = (state) => packOf(state)?.law?.sabika || 0;
+
 export function renderDaramcikShelf(state, { escapeText, lang = "tr", only = null, without = [] }) {
   const L = (text) => escapeText(localize(String(text ?? ""), lang));
   const pk = packOf(state);

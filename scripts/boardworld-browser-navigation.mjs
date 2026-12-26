@@ -11,7 +11,7 @@ const PHONE_APPS = {
   "expansion-world": ["Harita", "Map", "Mapa"], rides: ["Ulaşım", "Transport", "Transport"], people: ["Kişiler", "Contacts", "Kontakty"], stories: ["Hikâyeler", "Stories", "Historie"],
   wallet: ["Banka", "Bank", "Bank"], invest: ["Yatırım", "Invest", "Inwestycje"], shop: ["Alışveriş", "Shopping", "Zakupy"], "expansion-finance": ["Emlak", "Property", "Mieszkania"],
   plan: ["Ajanda", "Schedule", "Plan"], gamble: ["Kumar", "Gambling", "Hazard"], night: ["Yeraltı", "Underworld", "Podziemie"], daramcik: ["Mahalle", "Local life", "Okolica"],
-  civic: ["Kurumlar", "Offices", "Urzędy"], log: ["Günlük", "Journal", "Dziennik"], search: ["Hamle ara", "Find a move", "Znajdź ruch"],
+  civic: ["e-Vatandaş", "e-Citizen", "e-Obywatel"], log: ["Günlük", "Journal", "Dziennik"], search: ["Hamle ara", "Find a move", "Znajdź ruch"],
 };
 // The city table before the phone (2026-12-23): four areas, each with its own row of pages.
 const tableAreaFor = {

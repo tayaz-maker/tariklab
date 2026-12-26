@@ -3435,6 +3435,22 @@ and saves are untouched. What was found and repaired:
 - **Next:** polish and a hunt for faults by ChatGPT Codex, before the map grows (the owner's word of 26 December 2026; `docs/social-engine/PAKETLER.md`, C1).
 - Native follow-up: no.
 
+## 2026-12-26 — e-Vatandaş: every telephone has the public service
+
+- **Why:** the owner asked whether every game with a telephone has an app like the state's own service, and to add one where it is missing, each in its game's manner.
+- **What it is:** a made-up service, e-Vatandaş (e-Citizen, e-Obywatel). It uses neither the name nor the look of the real one, has no sign-in and asks for nothing to be typed. Every line on it is read from the save, a line that hurts is marked with words as well as colour, and most lines lead to the page that deals with them.
+- **TC SIM and Boardworld:** the same papers under the same names (civil record, work, diploma, address and deeds, vehicle, debts, criminal record, military service where the game has them), then petitions, which are weekly decisions or moves that existed already, then the four offices of the quarter. In Boardworld it takes the place of "Kurumlar", so the phone keeps its sixteen squares. In TC SIM the page is called "Devlet dairesi" before the smartphone (2008).
+- **ADDICTED:** papers, the doctor's appointment and the block on betting. The sixteenth square was the settings'; they moved to a cogwheel in the corner of the home screen.
+- **Apartman:** the building's papers, and two applications once in twelve weeks: the lift inspection (the same one the season sends, red label included) and the municipality's free pest control (+4 cleanliness).
+- **Racon Manager:** papers and one petition: a piece of evidence older than eight weeks is struck from the file, ₺1.000, once in four weeks.
+- **Çete Savaşları:** papers and a statement at the station: heat −6, once in three days, from 20 up.
+- **Son Köy Manager:** the village's papers and two of the desk's own moves (public housing, support for businesses).
+- **Son 100 Gün:** it has no telephone to open, so one event card: a night on e-Vatandaş.
+- **Not touched:** SOCIAL ENGINE, which is being worked on in its own chat. Hanedanian and FETRET have no telephones in their time.
+- **Saves:** optional fields only (`tel.ilaclama`, `flags.dilekceHafta`, `ifadeGun`); no key renamed, old saves open as before.
+- **Words:** the notices in TC SIM and ADDICTED that named the real service carry the made-up name now.
+- **Proof:** `scripts/tc-sim-evatandas.test.mjs`, `scripts/boardworld-evatandas.test.mjs`, `src/game/evatandas.test.ts`, new cases in `apartman-telefon`, `racon-telefon`, `son-koy-phone` and ADDICTED `v16`; the phone checks in a browser of Apartman (five sizes, three languages), Racon (122), Çete (133 pages) and ADDICTED; every page looked at on 390 x 632, 320 and sideways.
+
 ## 2026-12-26 — Irrevocable: a twelfth game and a twelfth book
 
 - **Why:** the owner's own game about a one-way journey from New York to Ushuaia by way of Alaska, in a camper, with a dog; he played it and gave the word to publish.

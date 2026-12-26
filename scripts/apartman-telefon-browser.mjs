@@ -62,7 +62,7 @@ try {
     for (const lang of ["tr", "en", "pl"]) {
       const { context, page, errors } = await open({ w, h, lang });
       assert.deepEqual(await kusur(page), [], `home ${w} ${lang}`);
-      for (const uyg of ["mesaj", "rehber", "banka", "bina", "pazar", "garaj", "sans"]) {
+      for (const uyg of ["mesaj", "rehber", "banka", "bina", "pazar", "garaj", "sans", "vatandas"]) {
         await page.click(`.tel-uygular [data-uyg=${uyg}]`);
         await page.waitForSelector(`.telefon[data-uygulama=${uyg}]`);
         assert.deepEqual(await kusur(page), [], `${uyg} ${w} ${lang}`);

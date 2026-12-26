@@ -212,7 +212,7 @@ test("a save from before the phone gets one, and keeps everything it had", () =>
 test("every app is drawn in three languages, whatever has just happened", () => {
   const s = yeni();
   s.apt.tel.cuzdan = 1e5;
-  const isler = ["al:gitar", "al:kitap", "al:mama", "sat:0", "al:pikap", "ara:r0", "hediye:r1:mama", "arac:motor", "vade:1", "vade:boz", "vade:0", "bagis:0", "zar:kucuk:1", "zar:yedi:1", "kart", ...Object.keys(s.apt.borc).map((id) => `hatirlat:${id}`)];
+  const isler = ["al:gitar", "al:kitap", "al:mama", "sat:0", "al:pikap", "ara:r0", "hediye:r1:mama", "arac:motor", "vade:1", "vade:boz", "vade:0", "bagis:0", "zar:kucuk:1", "zar:yedi:1", "kart", "muayene", "ilaclama", ...Object.keys(s.apt.borc).map((id) => `hatirlat:${id}`)];
   const sayfalar = [null, ...UYGULAMALAR.map((x) => x.id), ...Object.keys(KAPI_NO).filter((id) => M.kisi(s, id)).map((id) => `kisi-${id}`)];
   for (const is of [null, ...isler]) {
     if (is) tel(s, is);
@@ -229,4 +229,22 @@ test("every app is drawn in three languages, whatever has just happened", () => 
     }
   }
   lang = "tr";
+});
+
+test("e-Vatandaş reads the building as it is, and its two applications do what they say, no more often than they say", () => {
+  const s = yeni(), sayfa = () => telefon(s, { uyg: "vatandas" }), oku = () => sayfa().replace(/<[^>]+>/g, " ");
+  const once = JSON.stringify(s); sayfa(); assert.equal(JSON.stringify(s), once, "opening it changes nothing");
+  assert.match(oku(), /Henüz muayene yok/); assert.doesNotMatch(sayfa(), /<input|<form|şifre|e-?devlet/i);
+  const temiz = s.building.parts.find((p) => p.id === "temizlik"), t0 = temiz.condition, kasa = s.finance.cash, cuzdan = s.apt.tel.cuzdan;
+  tel(s, "ilaclama"); const t1 = s.building.parts.find((p) => p.id === "temizlik").condition;
+  assert.ok(t1 > t0 && t1 <= t0 + 4); tel(s, "ilaclama"); assert.equal(s.building.parts.find((p) => p.id === "temizlik").condition, t1, "once in twelve weeks");
+  assert.deepEqual([s.finance.cash, s.apt.tel.cuzdan], [kasa, cuzdan], "free of charge");
+  // The label is the one the season's own inspection would give, and a red one closes the lift.
+  for (const [hal, renk] of [[80, "yesil"], [60, "mavi"], [45, "sari"], [20, "kirmizi"]]) {
+    const b = yeni(); b.building.parts.find((p) => p.id === "asansor").condition = hal; tel(b, "muayene");
+    assert.equal(b.apt.etiket.renk, renk); assert.equal((b.apt.kapali.asansor || 0) >= b.week, renk === "kirmizi");
+    const g = b.residents.map((r) => r.trust); tel(b, "muayene"); assert.deepEqual(b.residents.map((r) => r.trust), g, "not twice in a season");
+    assert.equal(T.muayeneBekle(b), T.MUAYENE_ARA); b.week += T.MUAYENE_ARA; assert.equal(T.muayeneBekle(b), 0);
+  }
+  const eski = kopya(yeni()); delete eski.apt.tel.ilaclama; delete eski.apt.etiket; assert.equal(T.ilaclamaBekle(M.normalize("apartman", eski)), 0, "an old save may apply at once");
 });

@@ -605,6 +605,8 @@
     if (code === "kahve-turu" && S.flags.kahveHafta===S.week) return "Bu haftanın turu tamam.";
     if (code === "gozdagi" && S.flags.lastGozdagi===S.week) return "Bu hafta gözdağı verildi.";
     if (code === "adam-ara" && S.flags.aramaHafta===S.week) return "Bu hafta aradın; haftaya yenilenir.";
+    if (code === "dilekce" && !eskiDelil()) return "Dosyada sekiz haftayı geçmiş delil yok.";
+    if (code === "dilekce" && dilekceBekle() > 0) return "Son dilekçen işlemde; dört haftada bir verilir.";
     if (code === "zarf" && !S.evidence.length) return "Dosyada çıkarılacak delil yok.";
     if (code === "zarf" && zarfHakki() <= 0) return "Bu hafta iki zarf gitti; fazlası göze batar.";
     if (code === "soz" && (S.flags.soz||!S.rel||S.rel.id!==p.id||S.rel.yakin<70)) return "Söz için mevcut ilişkide yakınlık 70 olmalı; yalnız bir kez verilir.";
@@ -4582,7 +4584,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
   ];
   var NAV_ANA = ["olaylar", "adamlar", "isler"];
   /* These screens live in the phone: the menu and every link to them open it. */
-  var TEL_APP = ["harita", "rehber", "kasa", "pazar", "arac", "emlak", "kumar"];
+  var TEL_APP = ["harita", "rehber", "kasa", "pazar", "arac", "emlak", "kumar", "vatandas"];
   function darMi() {
     return !!(window.matchMedia && window.matchMedia("(max-width:900px)").matches);
   }
@@ -4628,6 +4630,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
   function telAd(id) {
     if (id === "kasa") return tx("Banka", "Bank", "Bank");
     if (id === "pazar") return tx("Al-Sat", "Trade", "Handel");
+    if (id === "vatandas") return tx("e-Vatandaş", "e-Citizen", "e-Obywatel");
     return raconNavLabel(navBul(id));
   }
   /* What the phone wants the player to see: notes of hand due this week, and a debt on their name. */
@@ -6090,7 +6093,34 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       }).join("") + "</div>" : '<div class="uc">' + kapiKartlari() + "</div>";
     return telSekmeler(bolumler) + govde;
   }
+  /* e-Vatandaş: a made-up public service with no sign-in and nothing to type. Every line is read from the save;
+     the one petition asks for what the file would lose anyway: a piece of evidence older than eight weeks. */
+  var DILEKCE_HARC = 1000;
+  function eskiDelil() { return S.evidence.filter(function (e) { return S.week - e.week >= 8; }).sort(function (a, b) { return a.week - b.week; })[0] || null; }
+  function dilekceBekle() { return Math.max(0, num(S.flags.dilekceHafta, -9) + 4 - S.week); }
+  function drawVatandas() {
+    var ev = streetBy(S.streetHome), arac = S.inventory.map(itemBy).filter(function (x) { return x && x.kind === "arac"; }), tapu = S.estates.length, delil = S.evidence.length;
+    var satir = [
+      ["harita", tx("Adres", "Address", "Adres"), esc(ev ? ev.ad : "")],
+      ["kasa", tx("Çalışma dökümü", "Work record", "Historia zatrudnienia"), S.flags.aklamaFront ? esc(AKLAMA_FRONT[S.flags.aklamaFront].ad) : esc(tx("Kayıtlı işin yok", "No registered job", "Brak zarejestrowanej pracy"))],
+      ["emlak", tx("Tapu", "Deeds", "Akty własności"), esc(tapu ? tx(tapu + " tapu", tapu === 1 ? "1 deed" : tapu + " deeds", "Akty: " + tapu) : tx("tapu yok", "no deeds", "brak aktów"))],
+      ["arac", tx("Araç tescili", "Vehicle registration", "Rejestracja pojazdu"), arac.length ? "<b>" + esc(arac[0].ad) + "</b>" + (arac.length > 1 ? " +" + (arac.length - 1) : "") : esc(tx("Üstüne kayıtlı araç yok", "No vehicle in your name", "Brak pojazdu na ciebie"))],
+      ["kasa", tx("Borç ve icra", "Debts and enforcement", "Długi i egzekucja"), S.debt ? lira(S.debt) : esc(tx("Açık dosya yok", "No open file", "Brak otwartych spraw")), !!S.debt],
+      ["emniyet", tx("Karakol dosyası", "Police file", "Akta policyjne"), esc(delil ? tx("%" + Math.round(S.dosya) + ", " + delil + " delil", Math.round(S.dosya) + "%, " + delil + (delil === 1 ? " piece of evidence" : " pieces of evidence"), Math.round(S.dosya) + "%, dowody: " + delil) : tx("Delil yok", "No evidence", "Brak dowodów")), S.dosya >= 40]
+    ];
+    var kotu = satir.filter(function (x) { return x[3]; }).length, bekle = dilekceBekle(), eski = eskiDelil();
+    return '<p class="dim vatandas-soz">' + esc(kotu ? tx("Bakman gereken " + kotu + " kayıt var.", kotu === 1 ? "One entry needs your attention." : kotu + " entries need your attention.", "Wpisy wymagające uwagi: " + kotu + ".") : delil ? tx("Kuyruk yok, sıra no yok. Acil bir kaydın da yok.", "No queue, no ticket, and nothing urgent on record.", "Bez kolejki i numerka. Nic pilnego w aktach.") : tx("Kuyruk yok, sıra no yok. Kayıtların temiz.", "No queue, no ticket. Your records are in order.", "Bez kolejki i numerka. Wszystko w porządku.")) + "</p>" +
+      '<div class="card"><h3>' + esc(tx("Belgelerin", "Your papers", "Twoje dokumenty")) + "</h3>" + satir.map(function (x) {
+        return '<button type="button" class="row tel-kisi belge" data-act="nav" data-id="' + x[0] + '"><span><b>' + esc(x[1]) + "</b></span><span" + (x[3] ? ' class="minus"' : "") + ">" + x[2] + "</span></button>";
+      }).join("") + "</div>" +
+      '<div class="card"><h3>' + esc(tx("Dilekçe", "Petition", "Wniosek")) + '</h3><p class="dim">' + esc(tx("Sekiz haftayı geçmiş bir delilin dosyadan düşmesini istersin. Dört haftada bir, harcı var.", "You ask for one piece of evidence older than eight weeks to be struck from the file. Once in four weeks, for a fee.", "Prosisz o usunięcie z akt jednego dowodu starszego niż osiem tygodni. Raz na cztery tygodnie, za opłatą.")) + "</p>" +
+      '<div class="acts"><button type="button" class="btn" data-act="dilekce"' + (!eski || bekle || S.kasa < DILEKCE_HARC ? " disabled" : "") + ">" + esc(tx("Dilekçe ver", "File it", "Złóż")) + " · " + lira(DILEKCE_HARC) + "</button></div>" +
+      '<p class="dim">' + (bekle ? esc(tx(bekle + " hafta sonra yeniden verebilirsin.", "You can file again in " + bekle + (bekle === 1 ? " week." : " weeks."), "Ponownie za " + bekle + " tyg.")) :
+        eski ? esc(tx("Uygun delil: ", "Evidence that qualifies: ", "Kwalifikujący się dowód: ")) + "<b>" + esc(KIND_TR[eski.kind] || eski.kind) + "</b>" + esc(", " + tx(eski.week + ". hafta", "week " + eski.week, "tydzień " + eski.week) + ".") :
+        esc(tx("Şu an buna uygun delil yok.", "Nothing in the file qualifies now.", "Teraz nic się nie kwalifikuje."))) + "</p></div>";
+  }
   function telGovde(id) {
+    if (id === "vatandas") return drawVatandas();
     if (id === "harita") return drawHarita(true);
     if (id === "kasa") return telBanka();
     if (id === "arac") return drawPazar("arac");
@@ -7442,6 +7472,19 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
         pushInbox("Kahvede laf.", "İsmail bir şey duymuş.");
       }
       persist(); render(); return;
+    }
+    if (code === "dilekce") {
+      var eskimis = eskiDelil();
+      if (!eskimis || dilekceBekle() > 0 || S.kasa < DILEKCE_HARC) return;
+      cashChange(-DILEKCE_HARC);
+      S.flags.dilekceHafta = S.week;
+      S.evidence = S.evidence.filter(function (x) { return x.id !== eskimis.id; });
+      defter("dilekçe harcı · " + fmtPara(-DILEKCE_HARC));
+      recalcDosya();
+      pushInbox("Dilekçe kabul edildi.", "Süresi geçmiş bir delil dosyadan düştü.");
+      persist();
+      render();
+      return;
     }
     if (code === "zarf") {
       var zbedel = zarfBedeli();

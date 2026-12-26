@@ -56,3 +56,25 @@ export function renderShop({ actions, card, header, counters }) {
   const buy = actions.filter((a) => /^buy:/.test(a.id)), daily = /^buy:(groceries|snack|medicine)$/;
   return `${header}${group(say("Market", "Groceries", "Codzienne zakupy"), buy.filter((a) => daily.test(a.id)), card)}${group(say("Eşya ve hediye", "Things and gifts", "Rzeczy i prezenty"), buy.filter((a) => !daily.test(a.id)), card)}${group(say("Evin için", "For your home", "Do domu"), actions.filter((a) => /^household:buy:/.test(a.id)), card)}<section class="daramcik-group"><h3 data-localized>${say("Mahalle esnafı", "Shops of the neighborhood", "Sklepy w okolicy")}</h3>${counters(["carsi", "pazar", "tekel", "eczane", "soba"])}</section><section class="needs-action-group"><h3 data-localized>${say("Al, sat, kirala", "Buy, sell, rent", "Kup, sprzedaj, wynajmij")}</h3>${link("expansion-finance", "key", pageName("expansion-finance"), say("Ev al, sat, kirala", "Homes to buy, sell or rent", "Mieszkania: kupno, sprzedaż, najem"))}${link("invest", "growth", pageName("invest"), say("Döviz, altın ve hisse", "Currency, gold and shares", "Waluty, złoto i akcje"))}</section>`;
 }
+
+/** Petitions of e-Vatandaş: moves of the engine that settle a debt with the landlord or the bank. */
+const PETITION = /^(arrears:pay|repay:all|finance:debt-plan)$/;
+/** The papers of a life, always read from it. `now` holds what the page already knows in the player's language. */
+export function papersOf(state, now) {
+  const money = now.money, shifts = Object.values(state.deep?.career?.experience || {}).reduce((sum, n) => sum + n, 0), late = (state.housing.arrears || 0) + (now.familyArrears || 0), debt = state.debt || 0, wanted = now.record || 0;
+  return [
+    { id: "nufus", tab: "expansion", icon: "contact", name: say("Nüfus kaydı", "Civil record", "Akta stanu cywilnego"), note: [now.age ? say(`${now.age} yaşında`, `Aged ${now.age}`, `Wiek ${now.age}`) : "", now.city].filter(Boolean).join(", "), end: now.partner ? say("evli", "married", "w małżeństwie") : say("bekâr", "single", "stan wolny") },
+    { id: "calisma", tab: "work", icon: "work", name: say("Çalışma dökümü", "Work record", "Historia zatrudnienia"), note: now.job || say("Kayıtlı işin yok", "No registered job", "Brak zarejestrowanej pracy"), end: say(`${shifts} vardiya`, shifts === 1 ? "1 shift" : `${shifts} shifts`, `Zmiany: ${shifts}`) },
+    { id: "diploma", tab: "study", icon: "school", name: say("Mezuniyet belgesi", "Diploma", "Dyplom"), note: now.education, end: now.certificates ? say(`${now.certificates} sertifika`, now.certificates === 1 ? "1 certificate" : `${now.certificates} certificates`, `Certyfikaty: ${now.certificates}`) : "" },
+    { id: "adres", tab: "expansion-finance", icon: "home", name: say("Adres ve tapu", "Address and deeds", "Adres i własność"), note: now.home, end: now.deeds ? say(`${now.deeds} tapu`, now.deeds === 1 ? "1 deed" : `${now.deeds} deeds`, `Akty: ${now.deeds}`) : say("tapu yok", "no deeds", "brak aktów") },
+    { id: "borc", tab: "wallet", icon: "bank", bad: late > 0, name: say("Borç ve icra", "Debts and enforcement", "Długi i egzekucja"), note: late ? say("Gecikmiş ödemen var", "You have an overdue payment", "Masz zaległość") : debt ? say("Vadesi gelmemiş borcun var", "You have a debt that is not overdue", "Masz dług przed terminem") : say("Açık dosya yok", "No open file", "Brak otwartych spraw"), end: late || debt ? money(late || debt) : "" },
+    { id: "sicil", tab: "log", icon: "office", bad: wanted > 0, name: say("Adli sicil", "Criminal record", "Rejestr karny"), note: wanted ? say("İşveren bunu görür", "Employers see this", "Pracodawcy to widzą") : say("Kaydın temiz", "Your record is clean", "Czysta kartoteka"), end: wanted ? say(`${wanted} kayıt`, wanted === 1 ? "1 entry" : `${wanted} entries`, `Wpisy: ${wanted}`) : "" },
+  ];
+}
+/** e-Vatandaş: a made-up public service, with no sign-in and nothing to type. Papers, petitions, then the offices themselves. */
+export function renderCitizen({ state, now, actions, card, header, offices }) {
+  const papers = papersOf(state, now), bad = papers.filter((p) => p.bad).length;
+  return `${header}<section class="papers" data-localized><p class="papers-word">${bad ? say(`Bakman gereken ${bad} kayıt var.`, bad === 1 ? "One entry needs your attention." : `${bad} entries need your attention.`, `Wpisy wymagające uwagi: ${bad}.`) : say("Kuyruk yok, sıra no yok. Kayıtların temiz.", "No queue, no ticket. Your records are in order.", "Bez kolejki i numerka. Wszystko w porządku.")}</p>
+    <h3>${say("Belgelerin", "Your papers", "Twoje dokumenty")}</h3><ul>${papers.map((p) => `<li><button class="link-row paper${p.bad ? " is-bad" : ""}" data-paper="${p.id}" data-tab="${p.tab}">${icon(p.icon)}<span><strong>${esc(p.name)}</strong><small>${esc(p.note)}</small></span>${p.end ? `<b>${esc(p.end)}</b>` : ""}</button></li>`).join("")}</ul></section>
+    ${group(say("Dilekçeler", "Petitions", "Wnioski"), actions.filter((a) => PETITION.test(a.id) && !a.disabled), card)}${offices}`;
+}

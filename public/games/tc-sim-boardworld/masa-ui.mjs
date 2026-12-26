@@ -70,7 +70,7 @@ export const pageName = (id) => ({
   watch: say("Saat", "Watch", "Zegarek"), phone: say("Telefon", "Phone", "Telefon"), "expansion-world": say("Harita", "Map", "Mapa"), rides: say("Ulaşım", "Transport", "Transport"), people: say("Kişiler", "Contacts", "Kontakty"), stories: say("Hikâyeler", "Stories", "Historie"),
   wallet: say("Banka", "Bank", "Bank"), invest: say("Yatırım", "Invest", "Inwestycje"), shop: say("Alışveriş", "Shopping", "Zakupy"), "expansion-finance": say("Emlak", "Property", "Mieszkania"),
   plan: say("Ajanda", "Schedule", "Plan"), gamble: say("Kumar", "Gambling", "Hazard"), night: say("Yeraltı", "Underworld", "Podziemie"), daramcik: say("Mahalle", "Local life", "Okolica"),
-  civic: say("Kurumlar", "Offices", "Urzędy"), log: say("Günlük", "Journal", "Dziennik"), search: say("Hamle ara", "Find a move", "Znajdź ruch"),
+  civic: say("e-Vatandaş", "e-Citizen", "e-Obywatel"), log: say("Günlük", "Journal", "Dziennik"), search: say("Hamle ara", "Find a move", "Znajdź ruch"),
 })[id] || id;
 export function renderNav(tab, badges = {}) {
   const area = areaOf(tab);

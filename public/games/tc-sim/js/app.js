@@ -32,9 +32,10 @@ import { yasamOzeti, yilKarari, yilSeridi } from "../ekran/yil.js?v=10";
 import { sonBagla } from "../ekran/son.js?v=10";
 import { acilisBagla, acilisDurdur, acilisHtml, kurulumHtml } from "../ekran/acilis.js?v=10";
 import { kat, kunye, olcer, satir } from "../ekran/parca.js?v=10";
-import { TELEFONDAN, bildirimler, hizliArama, telefonGovdesi, telefonHtml, telefonSimgesi } from "../ekran/telefon.js?v=10";
+import { TELEFONDAN, bildirimler, hizliArama, telefonGovdesi, telefonHtml, telefonSimgesi, telefonTuru } from "../ekran/telefon.js?v=10";
 import { SAATTEN, saatBagla, saatHtml } from "../ekran/saat.js?v=10";
 import { kumarHtml } from "../ekran/kumar.js?v=10";
+import { DILEKCELER, KURUMLAR, evatandasHtml } from "../ekran/evatandas.js?v=10";
 import { omurCizgisi } from "../ekran/album.js?v=10";
 import { olayYeri } from "./olay-yeri.js?v=10";
 import { portre } from "../ekran/portre.js?v=10";
@@ -119,7 +120,7 @@ import {
 } from "./education.js?v=10";
 import { PRESENT_DAY_ERA_ID, getEraById } from "./eras.js?v=10";
 import { PHONE_APPS, getNavigationTarget, screenTitle, screenFromLocation } from "./navigation.js?v=10";
-import { daramcikAct, localize as localizeDaramcik, processDaramcikWeek, renderDaramcikShelf } from "./daramcik-tc.js?v=10";
+import { daramcikAct, daramcikSicili, localize as localizeDaramcik, processDaramcikWeek, renderDaramcikShelf } from "./daramcik-tc.js?v=10";
 import {
   RELATIONSHIP_STAGES,
   applySocialAction,
@@ -1328,7 +1329,17 @@ function renderGambling() {
   return screenHead("kumar") + kumarHtml(state, { money, bets, result: notice ? renderResult() : "", tables: renderDaramcikShelf(state, { escapeText, lang: window.tlabI18n?.getLang?.() || "tr", only: BET_COUNTERS }) });
 }
 
+/** The state's side of the life: papers, petitions and the four offices (ekran/evatandas.js). */
+function renderEvatandas() {
+  const job = getJobById(state.career.jobId), car = state.wealth.vehicle, lang = window.tlabI18n?.getLang?.() || "tr";
+  const todo = getAvailableDecisions(state).filter((d) => DILEKCELER.includes(d.id) && canApplyDecision(state, d.id).ok).sort((a, b) => DILEKCELER.indexOf(a.id) - DILEKCELER.indexOf(b.id));
+  return screenHead("evatandas") + evatandasHtml(state, { money, akilli: telefonTuru(state) === "akilli", todo, result: notice ? renderResult() : "", sicil: daramcikSicili(state),
+    ad: { is: job ? escapeText(job.title) : "", okul: escapeText(getEducationLevelLabel(state.education.level)), ev: escapeText(getHomeById(state.household.homeId).title), arac: car ? escapeText(VEHICLES[car.tier].label) : "" },
+    counters: renderDaramcikShelf(state, { escapeText, lang, only: KURUMLAR }) });
+}
+
 const VIEW_RENDERERS = {
+  evatandas: renderEvatandas,
   telefon: renderPhone,
   saat: renderWatch,
   esya: renderGoods,

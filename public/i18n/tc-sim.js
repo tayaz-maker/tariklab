@@ -1142,7 +1142,7 @@
     ["Banka daha yüksek limitli bir kart öneriyor. Teklif, tuzak gibi duruyor. Henüz hesabında bir değişiklik yok.", "The bank offers a card with a higher limit. The offer looks like a trap. Nothing has changed on your account yet.", "Bank proponuje kartę z wyższym limitem. Wygląda jak pułapka. Na koncie nic się jeszcze nie zmieniło."],
     ["Limit düşürmeyi planla", "Plan to lower the limit", "Zaplanuj obniżenie limitu"],
     ["31 Aralık, asansör ışığı", "31 December, lift light", "31 grudnia, światło windy"],
-    ["e-Devlet bildirimi", "An e-Devlet notice", "Powiadomienie z e-Devlet"],
+    ["e-Vatandaş bildirimi", "An e-Citizen notice", "Powiadomienie z e-Obywatela"],
     ["Emre, 'kısa bir şey'", "Emre, 'a short thing'", "Emre, „coś krótkiego”"],
     ["Aynı ı'sız cümle. Bu sefer 'kısa.' Kısa, geçen sefer de kısaydı. Kapı yine aralık.", "The same sentence in small letters. This time 'short.' It was short last time too. The door is ajar again.", "To samo zdanie małymi literami. Tym razem „krótko”. Ostatnio też było krótko. Drzwi znów uchylone."],
     ["İsimlik, silik", "The nameplate, faded", "Tabliczka na drzwiach, wytarta"],

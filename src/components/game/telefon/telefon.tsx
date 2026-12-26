@@ -19,6 +19,7 @@ const Tezgah = lazy(() => import("./dukkan").then((m) => ({ default: m.Tezgah })
 const Oto = lazy(() => import("./dukkan").then((m) => ({ default: m.Oto })));
 const Emlak = lazy(() => import("./emlak"));
 const Bahis = lazy(() => import("./bahis"));
+const Vatandas = lazy(() => import("./vatandas"));
 
 /** How long a line stands at the top of the screen. */
 const BILDIRIM = 5200;
@@ -108,6 +109,7 @@ export default function Telefon({
           {ekran === "oto" ? <Oto player={player} /> : null}
           {ekran === "emlak" ? <Emlak player={player} /> : null}
           {ekran === "bahis" ? <Bahis player={player} /> : null}
+          {ekran === "vatandas" ? <Vatandas player={player} ac={ac} /> : null}
           {ekran === "defter" ? <Defter /> : null}
         </Suspense>
       </div>

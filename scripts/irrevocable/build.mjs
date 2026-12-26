@@ -27,7 +27,8 @@ export function dictionary(code, texts) {
 /** Every built file with its contents, nothing written. */
 export async function bake() {
   const game = await build({ entryPoints: [at(SOURCE + "main.js")], bundle: true, minify: true, charset: "utf8", format: "iife", target: "es2020", write: false, tsconfigRaw: "{}" });
-  const files = { "oyun.js": game.outputFiles[0].text };
+  // three.js carries its shaders as text with stray blanks at the ends of lines; the repository takes none (git diff --check)
+  const files = { "oyun.js": game.outputFiles[0].text.replace(/[ \t]+\n/g, "\n").replace(/\n[ \t]*\t/g, (indent) => indent.replaceAll(" ", "")) };
   for (const code of ["en", "pl"]) files[`dil/${code}.js`] = dictionary(code, JSON.parse(readFileSync(at(`${SOURCE}sozluk/${code}.json`), "utf8")));
   return files;
 }

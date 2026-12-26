@@ -877,3 +877,12 @@
     display: none;
   }
 }
+
+/* e-Vatandaş: a line for each paper; the ones that hurt carry words and a red mark */
+.papers-word { margin: 0 0 14px; }
+.papers ul { margin: 0; padding: 0; list-style: none; }
+.papers li + li { border-top: 1px solid var(--line); }
+.paper > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.paper > b { flex: none; max-width: 42%; text-align: right; overflow-wrap: anywhere; }
+.paper::after { margin-left: 0; }
+.paper.is-bad > .icon, .paper.is-bad > b { color: var(--coral); }

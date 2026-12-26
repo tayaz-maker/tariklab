@@ -61,9 +61,9 @@ try {
   await context.addInitScript(f=>{if(!localStorage.getItem('quality-seeded')){localStorage.setItem('tariklab::racon:1',JSON.stringify(f));localStorage.setItem('tariklab::racon:active','1');localStorage.setItem('quality-seeded','1');}},fixture);
   const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));page.setDefaultTimeout(12000);
   await page.goto(origin+'/games/racon/index.html');await page.screenshot({path:`${out}/menu-${width}.png`});await page.locator('#menu-home [data-act="yardim-ac"]').click();await page.locator('[data-act="yardim-kapat"]').click();assert.equal(await page.locator('#yardim').isVisible(),false);await page.locator('#btn-devam').click();
-  // Compact navigation exposes its remaining destinations through the existing toggle, and seven of them through the phone.
+  // Compact navigation exposes its remaining destinations through the existing toggle, and eight of them through the phone.
   const nav=walker(page);
-  for(const id of ['olaylar','takvim','adamlar','harita','isler','pazar','emlak','hayat','emniyet','husumet','kasa','siralama','rehber','arac','kumar']){
+  for(const id of ['olaylar','takvim','adamlar','harita','isler','pazar','emlak','hayat','emniyet','husumet','kasa','siralama','rehber','arac','kumar','vatandas']){
    await nav(id);await layout(page,`${width}:${id}`);if(width===390||width===1440)await reachable(page,`${width}:${id}`);
    if(['adamlar','harita','kasa'].includes(id))await page.screenshot({path:`${out}/${id}-${width}.png`});
    if(id==='kasa')assert.match(await page.locator('.cash-outlook').innerText(),/Yatırım geliri ₺1.200/);
@@ -79,7 +79,7 @@ try {
    const till=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('tariklab::racon:1')).kasa),before=await till();
    await nav('pazar');await page.locator('#telefon [data-act="buy"]:not([disabled])').first().click();assert.ok(await till()<before);
    assert.equal(await page.evaluate(()=>document.querySelector('#stage').inert),width===390,'on a phone the page behind waits, on a monitor it does not');
-   await page.locator('#telefon [data-act="tel-ana"]').click();assert.equal(await page.locator('.tel-uyg').count(),7);await page.screenshot({path:`${out}/phone-${width}.png`});
+   await page.locator('#telefon [data-act="tel-ana"]').click();assert.equal(await page.locator('.tel-uyg').count(),8);await page.screenshot({path:`${out}/phone-${width}.png`});
    await page.keyboard.press('Escape');assert.equal(await page.locator('#telefon').isVisible(),false);assert.equal(await page.evaluate(()=>document.activeElement.dataset.act),'telefon','focus returns to the button that opened it');
   }
   const purse=await page.evaluate(()=>JSON.parse(localStorage.getItem('tariklab::racon:1')).kasa);
@@ -100,7 +100,7 @@ try {
   await context.addInitScript(f=>{localStorage.setItem('tariklab::racon:1',f);localStorage.setItem('tariklab::racon:active','1');},seed);
   const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));page.setDefaultTimeout(12000);
   await page.goto(origin+'/games/racon/index.html');await page.locator('#btn-devam').click();const walk=walker(page);
-  for(const id of ['olaylar','takvim','adamlar','harita','isler','pazar','emlak','hayat','emniyet','husumet','kasa','siralama','rehber','arac','kumar']){
+  for(const id of ['olaylar','takvim','adamlar','harita','isler','pazar','emlak','hayat','emniyet','husumet','kasa','siralama','rehber','arac','kumar','vatandas']){
    await walk(id);
    await layout(page,`${width}:worst:${id}`);await unbroken(page,`${width}:worst:${id}`);
   }
