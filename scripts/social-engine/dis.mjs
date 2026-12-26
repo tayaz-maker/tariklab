@@ -358,7 +358,8 @@ export async function disChecks(browser, base, out) {
     } else if (await shutIt.count()) await shutIt.tap();
     else await se(() => {
       const w = window.__se.world();
-      if (w.player.sleepUntil > window.__se.minute() + 2) w.tick = (w.player.sleepUntil - 2 - 300) * 20;
+      // a few minutes at a time: whoever jumps to the end jumps over whatever was to be asked on the way
+      if (w.player.sleepUntil > window.__se.minute() + 5) w.tick += 3 * 20;
     });
     await page.waitForTimeout(160);
   }
