@@ -12,6 +12,7 @@ import { hold } from "../body/vice.ts";
 import { an } from "../body/fate.ts";
 import { burglarOver } from "../family/house.ts";
 import { crewFightOver } from "./crew.ts";
+import { kollanir, yerKavga } from "./yerkose.ts";
 import { rnd2, rint2 } from "../../core/rng.ts";
 import { rumour } from "../people/gossip.ts";
 import { soil } from "../body/wear.ts";
@@ -199,7 +200,7 @@ function end(w: World, how: string): true {
   }
   const feed = (text: string) => w.feed.push({ m, text });
   if (how === "yendi") {
-    l.racon = clamp(l.racon + (f.why === "soygun" ? 5 : f.why === "cemo" ? 10 : f.why === "kose" || f.why === "baskin" ? 6 : 2), 0, 100);
+    l.racon = clamp(l.racon + (f.why === "soygun" ? 5 : f.why === "cemo" ? 10 : f.why === "kose" || f.why === "baskin" || f.why === "yer" ? 6 : 2), 0, 100);
     bump(p, "guc", 0.8);
     p.done.kavga = (p.done.kavga ?? 0) + 1;
     train(w, "beden", 8);
@@ -241,7 +242,7 @@ function end(w: World, how: string): true {
   const proof = (f.seen ? 0.8 : 0.45) + (f.dirty ? 0.08 : 0);
   if (f.why === "darp" && !f.charged) charge(w, "darp", proof, f.seen ? 14 : 8);
   // over a corner nobody calls the police; but if one is standing there, that is another matter
-  if (f.why === "kose" && f.seen) charge(w, "darp", 0.5, 9);
+  if ((f.why === "kose" || f.why === "yer") && f.seen) charge(w, "darp", 0.5, 9);
   if (f.weapon) charge(w, f.weapon >= 3 && !p.inv.ruhsatli ? "silah" : "darp", f.seen ? 0.85 : 0.5, 16);
   if (allHere()) {
     if (f.weapon) tarzYaz(w, "kanli", f.weapon >= 3 ? 3.2 : 2.2);
@@ -250,6 +251,10 @@ function end(w: World, how: string): true {
   soil(p, 12);
   if (f.why === "hirsiz") f.log.push(burglarOver(w, how === "yendi" || how === "korkuttu"));
   if (f.why === "soygun" && how === "yendi") rumour(w, "cesur", "sen", `${p.name} gece yolunu kesen soyguncuyu yere sermiş.`, 4, ["cemal", "derya", "cemil", "ismet"]);
+  if (f.why === "yer") {
+    const said = yerKavga(w, how);
+    if (said) f.log.push(said);
+  }
   if (f.why === "kose" || f.why === "baskin" || f.why === "hesap") {
     const said = crewFightOver(w, f, how);
     if (said) f.log.push(said);
@@ -295,6 +300,10 @@ export function fightMinute(w: World, m: number): void {
   // a lamp, a whistle: what the council has put up (nothing is drawn where nothing stands)
   if (w.yapi && allHere() && geceTehlike(w) < 1 && rnd2(w) >= geceTehlike(w)) return;
   p.done.muggedDay = dayOf(m);
+  if (allHere() && kollanir(w)) {
+    w.toast = { text: "Kapüşonlu biri önüne çıktı. Köşeden bir ıslık geldi; kapüşonlu kapüşonunu düzeltip gitti.", tick: w.tick };
+    return;
+  }
   if (allHere() && yanimda(w)) {
     w.toast = { text: kapusonlu(w), tick: w.tick };
     return;

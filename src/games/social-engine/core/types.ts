@@ -567,6 +567,7 @@ export type Player = {
    *  `adim` 1: on the way; `mulk`: a flat of one's own; `soz`: who was promised a visit. */
   kayip?: Kayip;
   mudur?: Mudurun;
+  kose?: Record<string, YerKose>;
   tasin?: { to: string; tier: number; rent: number; at: number; adim?: 1; mulk?: string; soz?: string };
   props: Property[];
   love: Love;
@@ -1074,6 +1075,9 @@ export type Mudurun = {
   id: string; since: number; guven: number; fazla: number; sor?: number;
   ay: { gelir: number; gider: number; pay: number; fazla: number; not: string[] }; son?: { gelir: number; gider: number; pay: number };
 };
+/** The corner of a quarter away from Daramcık (sim/crime/yerkose.ts): whether it is the player's; how one stands with whoever holds it; the last day one spoke,
+ *  treated, stood there, fought and took the week's money; whether two of the street's own stand there for pay; and the night they come to have it back. */
+export type YerKose = { sen?: 1; rel: number; selam: number; cay: number; nobet: number; kavga: number; zarf: number; adam?: 1; gelen?: number };
 /** A child of the player's (sim/family/child.ts). Out of a hundred: how close, how glad, how school goes, the weight of lessons and of
  *  friends, and whether they are open, easy, curious. Abilities are out of ten: `gen` is what they were born with. */
 export type Kid = {
@@ -1437,12 +1441,14 @@ export type Fight = {
   armed: number;
   round: number;
   log: string[];
-  why: "darp" | "cemo" | "soygun" | "hirsiz" | "kose" | "baskin" | "hesap" | "husumet" | "ring";
+  why: "darp" | "cemo" | "soygun" | "hirsiz" | "kose" | "baskin" | "hesap" | "husumet" | "ring" | "yer";
   /** Between ropes: how one was when the bell rang. Somebody says stop long before a street would. */
   bas?: number;
   /** Which quarter it is over, and who stands with the player. */
   turf?: string;
   with?: string[];
+  /** How he looks, when he is nobody one knows. */
+  look?: Look;
   /** Whose people they are, and how many have come. */
   by?: string;
   men?: number;

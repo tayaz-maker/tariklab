@@ -20,7 +20,9 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 > **W1 bitti:** harita artık tek değil. Semt tek dosya veridir, gidilince iner; oraya vapurla, otobüsle, kendi aracınla gidilir, kayıt orada da alınır. Daramcık'ta hiçbir şey değişmedi: 620 kayıt bayt bayt, 20 noktadan görüntü piksel piksel aynı.
 > **W2 bitti: Kadıköy oynanıyor.** Uydurma bir mahalle değil, Kadıköy'ün kendisi: iskele ve meydan, Altıyol'da Boğa, Çarşı, Bahariye ve tramvayı, Süreyya Operası, Kadife Sokak, Moda; suyun ötesinde Haydarpaşa. 30 bina, 45 komşu, dört kadrolu iş, beş hikâye, kendi günü (3 Haziran).
 > Otobüsle, vapurla, metroyla ya da rıhtımdan yürüyerek gidilir; orada çalışıp Daramcık'ta oturulur. İş, hikâye, gün, tramvay ve büyük yapılar da artık **veridir** ([W2](PAKETLER.md)).
-> Telefona **e-Vatandaş** geldi. Kod konu klasörlerine ayrıldı ([DOSYALAR.md](DOSYALAR.md)). **Sırada:** Astra, Ankara · **Çankaya**'dan başlayarak otuz ilçenin haritasını, yapılarını ve insanlarını yazar ([YERLER.md](YERLER.md), [SEMT_REHBERI.md](SEMT_REHBERI.md)); Claude W3'ü (taşınma, uzaktan mülk, kiralık evler) yapar, Astra'nın her PR'ını denetler, cilalar, yayınlar.
+> Telefona **e-Vatandaş** geldi. Kod konu klasörlerine ayrıldı ([DOSYALAR.md](DOSYALAR.md)).
+> **K1 ve W3a–d bitti:** Kadıköy'de Kaybolanlar Kulübü (yalnız orada); başka semte taşınma; uzakta daire, kiracı ve müdür; her yerde ayrı itibar, tanınırlık ve aranma; Kadife Sokak'ta bir köşe ve onu tutanlar. Köşe dışındakileri yeni yazılan her yer kendiliğinden alır.
+> **Sırada:** Astra, Ankara · **Çankaya**'dan başlayarak otuz ilçenin haritasını, yapılarını ve insanlarını yazar ([YERLER.md](YERLER.md), [SEMT_REHBERI.md](SEMT_REHBERI.md)). Claude onun her PR'ını denetler, cilalar, yayınlar; arada W3e'yi yapar (başka semtte şube, yerin kendi karakolu).
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
 |---|---|---|---|
@@ -63,7 +65,8 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **K1** | Kaybolanlar Kulübü: yalnız Kadıköy'de, çamaşırhanenin yedinci makinesinin arkasında gece yayını | **Bitti, canlıda** | 1 var |
 | **W3b** | Uzaktan mülk: her yerde beş boy satılık daire, kiracısı ve ustası telefondan, bir de müdür | **Bitti, canlıda** | 1 var |
 | **W3c** | Her yerde ayrı itibar, tanınırlık ve aranma | **Bitti, canlıda** | 1 var |
-| W3d | Yerin kendi tayfası, köşesi, karakolu; başka semtte şube | **Sırada (Claude)** | |
+| **W3d** | Yerin kendi köşesi ve tayfası: tanışılır, istenir, tutulur, kaybedilir | **Bitti, canlıda** | |
+| W3e | Başka semtte şube, yerin kendi karakolu | **Sırada (Claude)** | |
 | **A1** | Ankara · Çankaya (Kızılay): harita, yapılar, komşular, sözler, işler, hikâyeler | **Sırada (Astra)** | |
 | **A2–A5** | Ankara'nın kalan yedisi; İzmir'in sekizi; İstanbul'un on dördü ([YERLER.md](YERLER.md)) | A1 onaylanınca (Astra) | |
 | W4–W8 | İlçelerin kendi düzeni ve ekonomisi, yolda yaşananlar, spor ve su, yeni şehirler | Sonra (Claude) | 2 yok |
@@ -587,7 +590,7 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
   yalnız sınamalar için yazılmış bir semtte 45 türlü hayat üçer gün yaşadı, 2.089 düğmeye basıldı, hiçbiri çökmedi ya da oyuncuyu duvara koymadı. 250 dosya konu klasörlerine taşındı.
 - **26 Aralık 2026, C1 incelemesi.** Eski kayıtlar, iki sekme, borç, kapanışlar ve arka planda geçen süre için sınamalar eklendi. Defter, yardım, harita ve hareketler elden geçti. Açılış 26 betikten 4’e indi. Kod ayrılınca 620 kayıt ve 36 sabit görüntü değişmedi.
 
-- **27 Aralık 2026, W3b.** Kadıköy'de daire alınır, gitmeden kiraya verilir. Yüzde sekize üç müdür: biri yavaş, biri sert, birinin fişleri şişman. **W3c:** itibar, tanınırlık ve aranma her yerde ayrı; Kadıköy'de seni kimse tanımaz, Daramcık'ta arayan orada yarım arar.
+- **27 Aralık 2026, W3b.** Kadıköy'de daire alınır, gitmeden kiraya verilir. Yüzde sekize üç müdür: biri yavaş, biri sert, birinin fişleri şişman. **W3c:** itibar, tanınırlık ve aranma her yerde ayrı; Kadıköy'de seni kimse tanımaz, Daramcık'ta arayan orada yarım arar. **W3d:** Kadife Sokak'ın köşesinde Listeciler duruyor; adın listede yok, liste de yok.
 - **26 Aralık 2026, K1.** Sahibi: "sadece kadıköy'e özel: oyuna kadıköyde bir exclusive logde ekle yarat. “kaybolanlar kulübü”. “kaybedenler kulubu”den ilham alınarak yap ekle." Tabelası, işareti, haritada adı yok. Köpük Çamaşırhane'nin yedinci makinesi
   bozuk, ama gece ışığı yanıyor. Üç gece dinleyen, bir soruya cevap veren girer. İçeride saat yok; iki mikrofon, on altı arayan, hiç konuşmayan bir üçüncü hat, sahibini bekleyen on iki eşya. Kişiler, sözler ve şarkı adları bizim; programdan söz alınmadı **[Öneri]**.
 - **26 Aralık 2026, W3a.** Taşınılıyor. Nevzat'tan ya da kapıdaki kâğıttan ev tutulur, ertesi sabah Satılmış Usta'nın kamyoneti gelir, biri kapıda tabakla bekler, yeni kapıda biri merdivenden bakar. Orada uyunur, işe duraktan gidilir, kira Huriye Hanım'a. 37 türlü hayat on sekizer gün Kadıköy'de yaşadı.

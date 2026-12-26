@@ -95,6 +95,12 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
   const venues = q.buildings.filter((b) => b.venue),
     jobs = new Set(s.kisiler.flatMap((n) => (n.job ? [n.job.label] : [])));
   no(q.buildings.length >= EN_AZ.bina, `${q.buildings.length} bina var, en az ${EN_AZ.bina}`);
+  if (s.kose) {
+    const [x, y] = s.kose.at;
+    no(x > 2 && x < W - 2 && y > 9 && y < 27 && s.kose.kuvvet >= 3 && s.kose.kuvvet <= 9 && /^#[0-9a-f]{6}$/.test(s.kose.renk), "kose: yeri haritada, kuvveti 3–9, rengi #rrggbb olmalı");
+    no(s.kose.look.length === 2 && s.kose.soz.selam.length >= 3 && s.kose.soz.dost.length >= 3, "kose: iki kişi, en az üç selam ve üç dost sözü");
+    no(!s.kisiler.some((n) => n.title === s.kose!.reis), "kose: reis semtin komşusu olamaz");
+  }
   no(venues.length >= EN_AZ.mekan, `${venues.length} girilen mekân var, en az ${EN_AZ.mekan}`);
   no(s.kisiler.length >= EN_AZ.komsu, `${s.kisiler.length} komşu var, en az ${EN_AZ.komsu}`);
   no(jobs.size >= EN_AZ.is, `${jobs.size} ayrı iş var, en az ${EN_AZ.is}`);

@@ -671,8 +671,29 @@ export const semt: Semt = {
   bilir: ["rıhtım", "iskele", "vapur", "martı", "deniz", "lodos", "Çarşı", "sahaf", "balık", "kayık", "karşı yaka", "karşıya", "tramvay", "sahil", "cami", "heykel"],
   evSahibi: "kad.huriye",
   kulup: KULUP,
+  kose: {
+    yer: "Kadife köşesi", tayfa: "Listeciler", reis: "Listeci Kürşat", renk: "#ff9f43", at: [73.4, 16.4], kuvvet: 6,
+    look: [{ skin: 2, hair: 0, style: 0, top: 0, bottom: 0, build: 2, extra: 2 }, { skin: 3, hair: 1, style: 2, top: 7, bottom: 0, build: 1, extra: 1 }],
+    soz: {
+      tanimaz: "\"Adın?\" dedi. Söyledin. Listeye baktı. \"Yok,\" dedi. Elinde liste de yok.",
+      selam: [
+        "Başını yarım eğdi. Öbür yarısı sabaha.", "\"Kiminlesin?\" dedi. \"Kendimle.\" \"O da listede yok.\"", "\"Buradan içeri girilmez,\" dedi. Sokaktaydınız. Haklıydı, içerisi yoktu.",
+      ],
+      dost: [
+        "Kürşat listeyi çıkardı, boş kâğıda senin adını yazdı. İlk ad seninki.", "\"Bu gece sakin,\" dedi. \"Sakin geceye de biri bakmalı.\"", "Seni görünce ipi kaldırdı. İp yoktu, kaldırdı yine de.",
+      ],
+      cay: "Altı çay geldi, dört kişiydiler. Kürşat ikisini içti, ikisini listeye yazdı.",
+      nobet: "İki saat durdun. On dört kişiye \"yer yok\" dedin, üçü sana teşekkür etti. Bir ara kendine de yer olmadığını düşündün.",
+      yendi: "Kürşat kaldırıma oturdu, listeyi uzattı. \"Al,\" dedi. \"Boş zaten.\" Kadife köşesi bu gece senin.",
+      yenildi: "\"Adın hâlâ yok,\" dedi Kürşat, seni ceketinden kaldırırken. Ceketini de düzeltti.",
+      senin: "Köşede senin ışığın yanıyor. Geçenler listede olup olmadığını soruyor; sen de bilmiyorsun.",
+      geldi: "Kürşat haber yollamış: \"Listemi geri istiyorum.\"",
+      aldi: "Listeciler köşeye dönmüş. Kürşat senin adını yazmış, üstünü çizmiş.",
+    },
+  },
   ibadet: { sunni: "İskele Camii", alevi: "Kadıköy Cemevi", hristiyan: "Aya Triada Kilisesi", yahudi: "Yeldeğirmeni Sinagogu" },
   soylenti: [
+    "Kadife Sokak'ın köşesinde bir liste var. Kimse görmedi, herkes adını soruyor.",
     "Gece yarısından sonra radyoda iki kişi konuşuyor. Kanalı arayan bulamıyor, aramayan dinliyor.",
     "Köpük'ün yedinci makinesi bozuk. Ama geceleri ışığı yanıyor. Fişi de yok diyorlar.",
     "Tek kalan çoraplar nereye gidiyor bilen yok. Zübeyde Abla biliyor da söylemiyor.",

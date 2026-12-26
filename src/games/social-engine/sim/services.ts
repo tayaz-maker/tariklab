@@ -33,6 +33,7 @@ import { HAL, halPress, halSheets } from "./body/hal.ts";
 import { AKS, aksPress, aksSheets } from "./play/aksam.ts";
 import { KAPI, kapiAct, kapiView } from "./gecis.ts";
 import { semtEvView } from "./money/uzak.ts";
+import { YERKOSE, yerkoseAct, yerkoseView } from "./crime/yerkose.ts";
 import { KAYIP, kayipAct, kayipView } from "./play/kayip.ts";
 import { DIS, disEk, disEkPress, disPress, disSheets } from "./play/dis.ts";
 
@@ -73,6 +74,7 @@ function sheetOf(w: World, id: string): View {
   if (AKS.has(id)) return aksSheets(w, id);
   if (DIS.has(id)) return disSheets(w, id);
   if (KAYIP.has(id)) return kayipView(w, id);
+  if (YERKOSE.has(id)) return yerkoseView(w);
   if (GARAGE.has(id)) return withKit(w, id, garageView(w, id));
   if (id === "kose") {
     const v = cornerView(w);
@@ -129,6 +131,7 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (AKS.has(id)) return aksPress(w, id, action);
   if (DIS.has(id)) return disPress(w, id, action);
   if (KAYIP.has(id)) return kayipAct(w, id, action);
+  if (YERKOSE.has(id)) return yerkoseAct(w, action);
   if (GARAGE.has(id)) return garageAct(w, id, action);
   if (id === "kose") return (allHere() ? cornerMoreAct(w, action) : null) ?? cornerAct(w, action);
   if (id === "saglik") return clinicAct(w, action);

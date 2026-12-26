@@ -99,6 +99,7 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
   `levha` (x yazının ortasıdır), `satir`. **Yapılar için:** `tas` kesme taş, `almasik` taşla tuğla sıra sıra, `cam` ve `kemer` pencere, `govde` yuvarlak kule, `kubbe` kurşun kubbe, `kulah` sivri külah (`kavis` 0 düz, 1 çan gibi), `cati` eğik çatı
   (`arduvaz` ya da `kiremit`), `alinlik` üçgen, `sutun`, `korkuluk` (`world/plan.ts: Komut`). Akşam pencerelerin üçte ikisi kendiliğinden yanar; `gece` akşam üstüne çizilen, `parlak` karanlıkta sönmeyen yer, `projektor` taşa vuran ışıktır.
   Dış çizgi kendiliğinden gelir, çevrede bir piksel pay bırak. Bir karo 20 × 15 pikseldir; `ox`, `oy` resmin sol üst köşesinin karonun köşesine göre yeridir.
+- **`kose`** (isteğe bağlı): yerin akşam köşesi ve onu tutanlar. Biçimi `world/areas/kose.ts`, örneği Kadıköy'ün `kose`si: yeri, tayfası, reisi, rengi, iki kişinin görünüşü, reisin kuvveti (3–9), sözleri. Levhanın ya da ağacın arkasına koyma; semtin komşusu reis olmaz; ne iş yaptıkları anlatılmaz.
 - **Kullanma:** `gizli`, `ic`, `kulup` yalnız Kadıköy'ündür (sahibinin sözü, 26 Aralık 2026). Bir odada oturulan koltuk ya da duvardaki resim için `Resim.arka: true` serbesttir; oturan önde kalır.
 - **Girilmeyen büyük yapı** (cami, opera, kilise, gar) bir binadır: `buildings` içinde yeri, `look.houses` içinde `anit: "resmin adı"`. Ayağı binanın güney kenarına, ortaya oturur; büyük haritaya da kendisi çizilir. Karşı kıyıda ya da suyun içinde duran
   yapı `look.decor`a yazılır, haritanın biraz dışına da taşabilir. Yerde duran küçük anıtın hücrelerini `solid` alanına yaz.
@@ -141,9 +142,9 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
 
 | Çalışıyor (W1) | Sonraki paketlerde |
 |---|---|
-| Yürümek, girmek, oturmak, konuşmak, tanışmak, telefon numarası, alışveriş, garson, çay, yemek, kedi | Orada kendi tayfan ve şuben (W3d) |
-| Semtin kendi işleri, hikâyeleri, yılda bir günü, söylentisi (W2) | Semtin tayfası, köşeleri, karakol düzeni (W3d) |
-| Semtin kendi gündüzü ve gecesi, yağmur, kar, ışıklar, köşe haritası, büyük harita; oraya taşınmak, orada kirada oturmak (W3a) | Orada dükkân (W3d) |
+| Yürümek, girmek, oturmak, konuşmak, tanışmak, telefon numarası, alışveriş, garson, çay, yemek, kedi | Orada şuben (W3e) |
+| Semtin kendi işleri, hikâyeleri, yılda bir günü, söylentisi (W2) | Yerin kendi karakolu (W3e) |
+| Semtin kendi gündüzü ve gecesi, yağmur, kar, ışıklar, köşe haritası, büyük harita; oraya taşınmak, orada kirada oturmak (W3a) | Orada dükkân (W3e) |
 | Kendi tramvayı, büyük yapıları, gece ışıkları (W2) | |
 | Vapur, otobüs, metro, şehirler arası otobüs (6 saat), yürüyerek (aynı ilçe), kendi aracınla gidiş dönüş; kayıt orada da alınır | Yolda yaşananlar (W4) |
 | Daramcık'taki kira, borç, dava, telefon işlemeye devam eder | |

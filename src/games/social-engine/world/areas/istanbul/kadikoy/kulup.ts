@@ -169,7 +169,7 @@ export const KULUP: Kulup = {
       ways: [
         ["\"Oku\"", null, "Okudu. Buraya yazmıyoruz; hak ona ait. Yalnız içinde bir şemsiye vardı.", "d26 m5"],
         ["\"İkincisini biz yazalım\"", ["zihin", 5], "Nevra yazdı, Vecdi Abi sildi, sen tamamladın. Şair ağladı. Sonra beğenmedi. Şairmiş.", "d38 m4 r3", "Yazdık. Kafiye tuttu, şiir kaçtı.", "d12 m-1"],
-        ["\"Biri yeter\"", null, "\"Yeter mi?\" dedi. On dokuz yıldır kimse bunu dememiş.", "d30 m6"],
+        ["\"Biri yeter\"", null, "\"Yeter mi?\" dedi. O günden beri kimse bunu dememiş.", "d30 m6"],
       ],
       sonra: ["Şair aradı: ikinci mısra gelmiş. Birincisini silmiş.", "Şair aradı: mısrasını bir duvara yazmış. Kuşdili'nde. Altına biri \"aynen\" yazmış."] },
     { id: "cocuk", kim: "Emekli bir ilkokul öğretmeni", look: L(1, 5, 6, 5, 5, 1, 580), text: "\"Otuz yılda dokuz yüz çocuk okuttum. Bu gece hepsinin adını sayacağım. Yarısını bile getiremedim.\"",

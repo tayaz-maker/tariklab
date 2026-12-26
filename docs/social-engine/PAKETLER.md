@@ -1349,7 +1349,13 @@ dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
    - İtibar, tanınırlık ve aranma bulunduğun yerindir. Giderken orada kalır, dönünce yerinde bulunur. Yeni yere aynı şehirde adının beşte ikisi, aranmanın yarısı gider; başka şehre daha azı **[Öneri]**. Yokken aranma günde 1,6 düşer. Orada karıştırdığın iş eve de gelir.
    - Sicil, dava, borç, kredi notu her yerde aynıdır. Defter'in Ben sayfası her yerdeki adını söyler; hayatın sonunda en iyi adın anlatılır.
    - Eski kayıt Daramcık'taki adını aynen korur (`areas[…].ad?`). Kanıt: `tests/yeradi.test.ts`; 620 kayıt bayt bayt aynı.
-4. **W3d Yerin kendi düzeni.** Yerin kendi tayfası, köşesi ve karakolu; başka semtte şube açmak. Alanlar isteğe bağlı olur, yazılmış yerler bozulmaz.
+4. **W3d Yerin kendi köşesi: bitti** (27 Aralık 2026). Veri: `Semt.kose?` (`world/areas/kose.ts`), kurallar `sim/crime/yerkose.ts`. İsteğe bağlıdır; yazılmamış yer köşesiz kalır, bir şey bozulmaz.
+   - **Kadıköy:** Kadife köşesi, Listeciler, reisleri Listeci Kürşat. Akşam altıdan gece ikiye iki kişi durur; yerde kendi işaretleri vardır.
+   - **Tanışmak:** selam, bir tur çay, iki saat kapıda durmak (₺170 **[Öneri]**). Aranız iyiyse o semtin dar sokağında önün kesilmez.
+   - **Köşeyi istemek:** racon 12 ister, reisle kavgadır. Kazanınca haftada ₺340 × ilçenin geçim katsayısı **[Öneri]**, tayfanın kasasına. İki kişi bekletmek haftada ₺190.
+   - **Geri gelirler:** bir gün önceden haber yollarlar. O akşam orada olmayan köşeyi kaybeder; bekletilen ikisi bazen tutar. İstenirse geri verilir, araları düzelir.
+   - Kanıt: `tests/yerkose.test.ts` (dört sınama), `scripts/social-engine/uzak.mjs`.
+5. **W3e Şube ve karakol.** Başka semtte dükkân şubesi; yerin kendi karakolu (bugün orada yakalanan Daramcık'a getirilir).
 
 **K1 Kaybolanlar Kulübü: bitti** (26 Aralık 2026). Yalnız Kadıköy'de. Veri: `world/areas/kulup.ts` (biçim), `world/areas/istanbul/kadikoy/kulup.ts` (içi). Kurallar `sim/play/kayip.ts`, resimler `ui/play/kayip.ts`.
    - **Nerede:** Köpük Çamaşırhane, Şifa Sokak. Gündüz çamaşırhanedir (₺9 **[Öneri]**, kırk dakika, üstün temizlenir). Gece 23.30–02.30 arası yedinci makinenin camı yanar; önünden geçen iki kişinin konuştuğunu duyar. Harita, kapı paspası ve liste bir şey söylemez.

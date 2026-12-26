@@ -38,6 +38,7 @@ import { aimsMinute } from "./people/aims.ts";
 import { gossipMinute } from "./people/gossip.ts";
 import { tasinMinute } from "./family/tasinma.ts";
 import { kayipMinute } from "./play/kayip.ts";
+import { yerkoseMinute } from "./crime/yerkose.ts";
 import { eldenMinute } from "./money/trade.ts";
 import { routineTick } from "./time/routine.ts";
 import { careerMinute } from "./work/career.ts";
@@ -221,6 +222,7 @@ function minute(w: World, m: number): void {
   eldenMinute(w, m);
   goalsMinute(w, m);
   if (w.player.tasin || w.player.done["tasin:soz"]) tasinMinute(w, m);
+  if (w.player.kose) yerkoseMinute(w, m);
 }
 
 /** A minute in another quarter. What is about the player goes on wherever they are: hunger, money, papers, the telephone, a conversation. What is
@@ -289,6 +291,7 @@ function elsewhere(w: World, m: number): void {
     Object.assign(p, at);
   }
   tasinMinute(w, m); // (which puts one down before a door of this quarter)
+  yerkoseMinute(w, m);
   kayipMinute(w, m); // (and so does this one, when the red lamp goes out)
 }
 

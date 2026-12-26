@@ -75,6 +75,26 @@ export async function uzakChecks(browser, base, out) {
   await page.waitForTimeout(300);
   await page.getByText(/her yerde ayrıdır/).first().scrollIntoViewIfNeeded();
   await look("the names one has", "ad");
+  for (let i = 0; i < 4 && (await se(() => !document.querySelector("#panel").hidden)); i++) await page.keyboard.press("Escape");
+  // the corner there, of an evening: who stands at it, what is said, and what it comes to
+  await se(() => {
+    const s = window.__se, p = s.world().player;
+    s.skipTo(20 * 60 + 30);
+    Object.assign(p, { x: 73.4, y: 17.1, seat: null, held: null, sleepUntil: 0, hunger: 10, energy: 95 });
+    p.law.racon = 30;
+    p.law.heat = 0;
+  });
+  await page.waitForTimeout(600);
+  assert.equal(await se(() => window.__se.target()?.id), "yerkose");
+  await look("the corner", "kose");
+  await se(() => window.__se.open("svc:yerkose"));
+  await page.waitForTimeout(300);
+  await press('[data-svc="selam"]');
+  await look("what is said there", "selam");
+  await press('[data-svc="iste"]');
+  await page.waitForFunction(() => window.__se.world().fight?.why === "yer", null, { timeout: 5000 });
+  await page.waitForTimeout(900);
+  await look("over the corner", "kavga");
   const errors = errs.slice();
   await ctx.close();
   return { looked, problems, errors };
