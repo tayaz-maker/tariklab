@@ -460,7 +460,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     visible.forEach(({ p, i, th, x, y, room }) => {
       const tx = x - ix + th.ox, ty = y - iy + th.oy;
       const cy = Math.floor(p.y),
-        d = p.k === "lamp" ? p.y * CH : p.k === "bench" && !p.a ? cy * CH + 5 : p.k === "bench" ? cy * CH + 2 : p.k === "stool" || p.k === "chair" ? cy * CH + 4 : p.k === "bed" || p.k === "shelf" || p.k === "fridge" || p.k === "wardrobe" || p.k === "oven" ? cy * CH + 6 : cy * CH + 13;
+        d = p.k === "lamp" ? p.y * CH : HERE.look?.resimler?.[p.k]?.arka ? cy * CH + 1 : p.k === "bench" && !p.a ? cy * CH + 5 : p.k === "bench" ? cy * CH + 2 : p.k === "stool" || p.k === "chair" ? cy * CH + 4 : p.k === "bed" || p.k === "shelf" || p.k === "fridge" || p.k === "wardrobe" || p.k === "oven" ? cy * CH + 6 : cy * CH + 13;
       let fade = 1;
       if (p.k === "tree") {
         const Y0 = cy + 0.8,

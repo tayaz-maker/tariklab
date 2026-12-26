@@ -352,6 +352,13 @@ export type House = {
   /** What came of the half hour with a child that is just going by. */
   laf?: string;
 };
+/** The closed house in Kadıköy (sim/play/kayip.ts): nights listened at its door and the last of them; since when a member, and which answer was given; nights
+ *  inside and the last one; broadcasts, the last one, and how many listen; which callers have been answered (`id:1` well, `id:0` not) and when; which piece comes
+ *  next; how far the third line has come, how near, and how it ended; what has gone back to whom from the shelf, and what one carries of it. */
+export type Kayip = {
+  duydu: number; son: number; uye?: number; ne: number; geldi: number; iceri: number; yayin: number; yayinGece: number; dinleyen: number;
+  arayan: Record<string, number>; soz: number; sessiz: number; y: number; bitti?: string; raf: string[]; el?: string; donus?: 1; plak?: number; dinledi?: number; rutbe: number;
+};
 /** Work asked for by a neighbour: which craft and what, for how much, how many minutes it takes and how many are in it, and by when. `st`: 0 asked,
  *  1 taken. `polish`: hours put in after it was finished; `back`: it has come back once. */
 export type Order = { id: number; craft: string; who: string; what: number; pay: number; need: number; done: number; due: number; st: 0 | 1; polish: number; back: number; took?: number };
@@ -430,7 +437,7 @@ export type Career = {
   /** What has come up and waits for an answer: a moment at work, a question at an interview, an empty chair, the new year;
    *  an examination (sim/work/school.ts); something about military service (sim/work/service.ts); something in one's own shop
    *  (sim/work/shop.ts), with the neighbour it is about for its id; or at home and from home (sim/family/family.ts, household.ts, wedding.ts). */
-  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "can" | "nizam" | "huy" | "un" | "mah" | "hal" | "aks" | "dis" | "tasin"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
+  at: { k: "an" | "gorusme" | "terfi" | "zam" | "sinav" | "asker" | "dukkan" | "kiraci" | "kapi" | "aile" | "para" | "takvim" | "isbasi" | "icerde" | "can" | "nizam" | "huy" | "un" | "mah" | "hal" | "aks" | "dis" | "tasin" | "kulup"; id: string; m: number; what?: string; step?: number; score?: number; rung?: number } | null;
   /** The minute of today's moment, 0 for none. */
   next: number;
   /** An interview agreed on, and who put in a word. */
@@ -558,6 +565,7 @@ export type Player = {
   home: Home;
   /** A move to another quarter that has been signed for (sim/family/tasinma.ts): where to, what size of rooms, for how much, when the lorry is at the door;
    *  `adim` 1: on the way; `mulk`: a flat of one's own; `soz`: who was promised a visit. */
+  kayip?: Kayip;
   tasin?: { to: string; tier: number; rent: number; at: number; adim?: 1; mulk?: string; soz?: string };
   props: Property[];
   love: Love;

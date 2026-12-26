@@ -34,6 +34,7 @@ import { duyguSay } from "../body/duygu.ts";
 import { evSay } from "../family/ev.ts";
 import { hobiSay } from "../play/hobi.ts";
 import { zanSay } from "../play/zanaat.ts";
+import { kayipSor } from "../play/kayip.ts";
 import { geziSay } from "../play/gezi.ts";
 import { edebHaber, edebSatis, edebSay } from "./edebiyat.ts";
 import { buyMama } from "./kopek.ts";
@@ -89,6 +90,13 @@ function choose(w: World, optId: string): boolean {
     c.text = secretSay(w, w.npcs.find((x) => x.id === c.npc)!, optId);
     c.turns++;
     c.opts = [{ id: "bye", label: optId.startsWith("sir:iz") ? "(Yürü)" : "Kalsın aramızda." }];
+    return true;
+  }
+  if (optId === "kayip") {
+    const o = w.npcs.find((x) => x.id === c.npc)!;
+    c.text = kayipSor(w, o);
+    c.turns++;
+    c.opts = options(w, o, false);
     return true;
   }
   if (/^(?:duy|ev|hob|zan):/.test(optId)) {

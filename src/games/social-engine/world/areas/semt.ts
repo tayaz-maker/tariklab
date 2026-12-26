@@ -6,6 +6,7 @@ import type { PersonDef } from "../kisi.ts";
 import type { Post } from "../work/jobs.ts";
 import type { Moment } from "../work/moments.ts";
 import type { Hikaye } from "./hikaye.ts";
+import type { Kulup } from "./kulup.ts";
 
 /** Where one comes in and goes out: a pier, a bus stop, a station under the ground, a coach station, or the
  *  end of a street from where one goes on foot to the next quarter of the same district (yaya). `x`, `y`: where one stands. */
@@ -35,6 +36,8 @@ export type Semt = {
   gunu?: Gun;
   /** Words of Daramcık's that are true here as well (sim/people/yerel.ts: YER): neighbours who live here say them too. */
   bilir?: string[];
+  /** A closed house with a broadcast of its own (sim/play/kayip.ts). Kadıköy's alone. */
+  kulup?: Kulup;
   /** Who the rooms to let belong to; left out: the eldest of them. */
   evSahibi?: string;
   /** Where one prays here, by faith (sunni, alevi, hristiyan, yahudi). Goes with a service called `ibadet` at the door. */

@@ -189,7 +189,7 @@ export function venueAt(x: number, y: number): Building | null {
 
 export function areaName(x: number, y: number): string {
   const v = venueAt(x, y);
-  return v ? v.name : now.name(x, y, tileAt(Math.floor(x), Math.floor(y)));
+  return v ? (v.ic ?? v.name) : now.name(x, y, tileAt(Math.floor(x), Math.floor(y)));
 }
 /** Covered ground: awnings, the fishmonger's porch and every interior. */
 export const isSheltered = (x: number, y: number): boolean => !!venueAt(x, y) || now.shelter(x, y);

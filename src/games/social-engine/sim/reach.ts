@@ -7,7 +7,7 @@ import { shopTarget, tend } from "./work/shop.ts";
 import { wired } from "./body/vice.ts";
 import { DEEDS } from "../world/money/lease.ts";
 import { cook } from "./street/selvili.ts";
-import { SERVICES, SPOTS, isOpen, canCross, roomAt, homeSpots } from "../world/district.ts";
+import { SERVICES, SPOTS, isOpen, canCross, roomAt, homeSpots, venueAt } from "../world/district.ts";
 import { moving, visible } from "./people/npc.ts";
 import { gigDo, gigStop } from "./phone.ts";
 import { dismount, mount, nameOf, rideOf, wheelsNear } from "./street/wheels.ts";
@@ -45,7 +45,7 @@ import { gunDo, gunNear } from "./semtgunu.ts";
 
 export type Target = { kind: "npc" | "zil" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook" | "job" | "wheels" | "steal" | "off" | "use" | "dolap" | "aile"; id: string; label: string; x: number; y: number };
 
-const SEATS = new Set(["bench", "teaOut", "teaIn", "aga", "lok", "home"]);
+const SEATS = new Set(["bench", "teaOut", "teaIn", "aga", "lok", "home", "kulup"]);
 
 export function findTarget(w: World): Target | null {
   const p = w.player;
@@ -198,6 +198,9 @@ export function findTarget(w: World): Target | null {
     if (s) offer({ kind: "use", id: "isbasi", label: "İçeri gir", x: p.x, y: p.y }, -1, 9);
     else if (f) offer({ kind: "use", id: "kesif", label: "Etrafa bak", x: p.x, y: p.y }, -1, 9);
   }
+  // behind the seventh machine: between the shelf and the table
+  const ic = !own ? venueAt(p.x, p.y) : null;
+  if (ic?.gizli) offer({ kind: "svc", id: "kayip", label: "Yayın masası, pikap, kayıp rafı", x: ic.x0 + 1.5, y: ic.y0 + 1.6 }, Math.hypot(ic.x0 + 1.5 - p.x, ic.y0 + 1.6 - p.y) - 0.3, 1.5);
   for (const s of SERVICES) {
     if ((s.id === "bulusma" || s.id === "luna" || s.id === "kar" || s.id === "deste") && !(allHere() && vardir(s.id, minuteOf(w)))) continue; // one night a month, two weeks of a summer, while it lies, before it is light
     if (s.id === "gorus" && !(allHere() && (gorusNow(w) || w.player.crew.cam))) continue; // of a Sunday, while one of one's own is inside

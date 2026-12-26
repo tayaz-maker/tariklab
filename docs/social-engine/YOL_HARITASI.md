@@ -18,7 +18,7 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 > sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik; kovalamaca, kaporta, garaj, araç buluşması; hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat; cezaevinde yaşanan günler, kara para, rehinci, tefeci, köprü altı deposu; her yaşta ölüm ve onun haberi, kolda bir saat, on iki yer adı, bulaşıcı hastalıklar. polisin seni neyle tanıdığı, içeridekinin evi; unvan, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, sokağın taktığı ad; on üç alışkanlık, iç ses, perşembe, poliklinik; akış, sır, tanışma, gazete, yankı, taksi; kedi, köpek, kulüp, seçim, meclis, apartman, ev partisi, sokakta söz, kart; duygu hâli, istek ve korku, mutfak, tamirat, hobi; salon, dövme, sinema, kütüphane, dövüş gecesi; bilardo, pota, kupa, gece yarışı, deniz, lunapark, kar; gazete, çekçek, on dört yer, pasaport, sokakta olanlar; takvimin kendi günleri, kesintiler; kefil, senet, evde bakılan anne, koruyucu aile, vasiyet; on iki edebiyat komşusu, cönk, gece radyosu; ikinci raf, kiler, tahtalar, dizi seti, masa tenisi, karaoke, yolun cezaları. Sıradaki iş **D10 Daramcık tamam**
 > (PAKETLER.md, D10). **C1 bitti** (ChatGPT Codex Astra, PR #562): kayıt, para, düzen ve telefon hataları, görünüm ve hız ([C1 bölümü](PAKETLER.md)).
 > **W1 bitti:** harita artık tek değil. Semt tek dosya veridir, gidilince iner; oraya vapurla, otobüsle, kendi aracınla gidilir, kayıt orada da alınır. Daramcık'ta hiçbir şey değişmedi: 620 kayıt bayt bayt, 20 noktadan görüntü piksel piksel aynı.
-> **W2 bitti: Kadıköy oynanıyor.** Uydurma bir mahalle değil, Kadıköy'ün kendisi: iskele ve meydan, Altıyol'da Boğa, Çarşı, Bahariye ve tramvayı, Süreyya Operası, Kadife Sokak, Moda; suyun ötesinde Haydarpaşa. 30 bina, 43 komşu, dört kadrolu iş, beş hikâye, kendi günü (3 Haziran).
+> **W2 bitti: Kadıköy oynanıyor.** Uydurma bir mahalle değil, Kadıköy'ün kendisi: iskele ve meydan, Altıyol'da Boğa, Çarşı, Bahariye ve tramvayı, Süreyya Operası, Kadife Sokak, Moda; suyun ötesinde Haydarpaşa. 30 bina, 45 komşu, dört kadrolu iş, beş hikâye, kendi günü (3 Haziran).
 > Otobüsle, vapurla, metroyla ya da rıhtımdan yürüyerek gidilir; orada çalışıp Daramcık'ta oturulur. İş, hikâye, gün, tramvay ve büyük yapılar da artık **veridir** ([W2](PAKETLER.md)).
 > Telefona **e-Vatandaş** geldi. Kod konu klasörlerine ayrıldı ([DOSYALAR.md](DOSYALAR.md)). **Sırada:** Astra, Ankara · **Çankaya**'dan başlayarak otuz ilçenin haritasını, yapılarını ve insanlarını yazar ([YERLER.md](YERLER.md), [SEMT_REHBERI.md](SEMT_REHBERI.md)); Claude W3'ü (taşınma, uzaktan mülk, kiralık evler) yapar, Astra'nın her PR'ını denetler, cilalar, yayınlar.
 
@@ -60,6 +60,7 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **W1** | Bölge altyapısı: semt veri dosyası, semtten semte yol, 31 ilçenin tablosu, denetçi, konu klasörleri | **Bitti, canlıda** | |
 | **W2** | Kadıköy: gerçek düzeni ve yapılarıyla; kendi işi, hikâyesi, günü, tramvayı, yürüyerek gitmek | **Bitti, canlıda** | |
 | **W3a** | Taşınma: gidilen yerde kiralık ev, taşınma günü, orada günlük düzen, ilçeye göre kira | **Bitti, canlıda** | 1 var |
+| **K1** | Kaybolanlar Kulübü: yalnız Kadıköy'de, çamaşırhanenin yedinci makinesinin arkasında gece yayını | **Bitti, canlıda** | 1 var |
 | W3b–c | Uzaktan mülk ve müdür; ilçeye göre aranma ve ün, semtin tayfası ve karakolu | **Sırada (Claude)** | 2 yok |
 | **A1** | Ankara · Çankaya (Kızılay): harita, yapılar, komşular, sözler, işler, hikâyeler | **Sırada (Astra)** | |
 | **A2–A5** | Ankara'nın kalan yedisi; İzmir'in sekizi; İstanbul'un on dördü ([YERLER.md](YERLER.md)) | A1 onaylanınca (Astra) | |
@@ -569,6 +570,7 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Mini golf ve golf, yamaç paraşütü, ganimetli dalış, drone yarışı, gösteri atlayışı | GTA 6 | Yok | W4 |
 | Telefonda kamu uygulaması: kayıtlar, borç ve sicil, başvuru | TC SIM, Boardworld | **Var** | EV |
 | Başka ilçeye ve şehre taşınma | TC SIM, Boardworld | **Var** (W3a: `tasinma.ts`) | |
+| Gizli kulüp, gece yayını, arayanlar, kayıp rafı (yalnız Kadıköy) | Sahibinin sözü | **Var** (K1: `kayip.ts`) | |
 | Uzaktan mülk, müdür | TC SIM, Boardworld | Yok | W3b |
 | Başka yıldan başlama (1980'ler, 1999) | TC SIM | Yok | Dünya tamamlanınca |
 
@@ -583,6 +585,8 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
   yalnız sınamalar için yazılmış bir semtte 45 türlü hayat üçer gün yaşadı, 2.089 düğmeye basıldı, hiçbiri çökmedi ya da oyuncuyu duvara koymadı. 250 dosya konu klasörlerine taşındı.
 - **26 Aralık 2026, C1 incelemesi.** Eski kayıtlar, iki sekme, borç, kapanışlar ve arka planda geçen süre için sınamalar eklendi. Defter, yardım, harita ve hareketler elden geçti. Açılış 26 betikten 4’e indi. Kod ayrılınca 620 kayıt ve 36 sabit görüntü değişmedi.
 
+- **26 Aralık 2026, K1.** Sahibi: "sadece kadıköy'e özel: oyuna kadıköyde bir exclusive logde ekle yarat. “kaybolanlar kulübü”. “kaybedenler kulubu”den ilham alınarak yap ekle." Tabelası, işareti, haritada adı yok. Köpük Çamaşırhane'nin yedinci makinesi
+  bozuk, ama gece ışığı yanıyor. Üç gece dinleyen, bir soruya cevap veren girer. İçeride saat yok; iki mikrofon, on altı arayan, hiç konuşmayan bir üçüncü hat, sahibini bekleyen on iki eşya. Kişiler, sözler ve şarkı adları bizim; programdan söz alınmadı **[Öneri]**.
 - **26 Aralık 2026, W3a.** Taşınılıyor. Nevzat'tan ya da kapıdaki kâğıttan ev tutulur, ertesi sabah Satılmış Usta'nın kamyoneti gelir, biri kapıda tabakla bekler, yeni kapıda biri merdivenden bakar. Orada uyunur, işe duraktan gidilir, kira Huriye Hanım'a. 37 türlü hayat on sekizer gün Kadıköy'de yaşadı.
 - **26 Aralık 2026:** Kadıköy'ün son turu ve Astra'nın hazırlığı. Sahibi: "iyi olmuş kadıköy fena değil. daha iyileştir … asıl harita ve görsel yükü astraya verelim." Bütün odalara girildi, bütün sokaklara sabah, akşam, gece, karda bakıldı; dört hata bulundu, sınamasıyla düzeldi.
   Yeni yer artık iki komutla yazılır (`semt-yeni`, `semt-bak`); otuz ilçenin listesi YERLER.md'de, Astra'ya verilecek mesaj 11. bölümde.

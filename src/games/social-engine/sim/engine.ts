@@ -37,6 +37,7 @@ import { crewMinute } from "./crime/crew.ts";
 import { aimsMinute } from "./people/aims.ts";
 import { gossipMinute } from "./people/gossip.ts";
 import { tasinMinute } from "./family/tasinma.ts";
+import { kayipMinute } from "./play/kayip.ts";
 import { eldenMinute } from "./money/trade.ts";
 import { routineTick } from "./time/routine.ts";
 import { careerMinute } from "./work/career.ts";
@@ -288,6 +289,7 @@ function elsewhere(w: World, m: number): void {
     Object.assign(p, at);
   }
   tasinMinute(w, m); // (which puts one down before a door of this quarter)
+  kayipMinute(w, m); // (and so does this one, when the red lamp goes out)
 }
 
 /** The same for days that are only told of (sim/time/years.ts): everything with a date of its own, and nothing that walks. */

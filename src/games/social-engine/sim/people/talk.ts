@@ -43,6 +43,7 @@ import { evOptions } from "../family/ev.ts";
 import { hobiOptions } from "../play/hobi.ts";
 import { zanOptions } from "../play/zanaat.ts";
 import { geziOptions } from "../play/gezi.ts";
+import { kayipOption } from "../play/kayip.ts";
 import { edebOptions, edebSelam, edebSoz, kart } from "./edebiyat.ts";
 import { gorduSoz } from "../body/govde.ts";
 import { MAMA_N, dogKnown, mamaPrice } from "./kopek.ts";
@@ -66,7 +67,7 @@ export function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
     ...gossipOptions(w, n),
     ...ask("about", "Biraz kendinden bahsetsene."),
     ...crewOptions(w, n),
-    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...araOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n), ...secretOptions(w, n), ...duyguOptions(w, n), ...evOptions(w, n), ...hobiOptions(w, n), ...zanOptions(w, n), ...geziOptions(w, n), ...edebOptions(w, n), ...(tkmWhy(w, n) || atWork(n) ? [] : [{ id: "tkm", label: "Taş kâğıt makas? İki alan kazanır." }])] : []),
+    ...(allHere() ? [...witnessOptions(w, n), ...copOptions(w, n), ...araOptions(w, n), ...besideOptions(w, n), ...habitOption(w, n), ...secretOptions(w, n), ...duyguOptions(w, n), ...evOptions(w, n), ...hobiOptions(w, n), ...zanOptions(w, n), ...geziOptions(w, n), ...edebOptions(w, n), ...kayipOption(w, n), ...(tkmWhy(w, n) || atWork(n) ? [] : [{ id: "tkm", label: "Taş kâğıt makas? İki alan kazanır." }])] : []),
     ...numberOption(w, n),
   ];
   const p = w.player;

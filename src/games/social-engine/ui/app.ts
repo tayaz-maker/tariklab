@@ -58,7 +58,7 @@ import { esc } from "./esc.ts";
 import { posta, postaPress } from "./street/fame.ts";
 import { raf } from "./street/quarter.ts";
 import { uzakta } from "./play/yol.ts";
-import { bagliSemtler, beklenen, burasi, yerles } from "../sim/yer.ts";
+import { bagliSemtler, beklenen, burasi, saati, yerles } from "../sim/yer.ts";
 import { seferVar, semtAdi, semtiGetir } from "../world/areas/index.ts";
 import { sozBas, sozCiz, sozTus } from "./people/soz.ts";
 import { book } from "./book.ts";
@@ -660,7 +660,7 @@ function hud(w: World, now: number): void {
     p = w.player,
     inside = venueAt(p.x, p.y),
     area = inside && inside.id === homeOfTier(p.home.tier) ? `Evin · ${homeName(p.home)}` : inside && p.shop?.at === inside.id ? shopName(p.shop) : areaName(p.x, p.y);
-  $("clock").textContent = clockText(m);
+  $("clock").textContent = saati(w);
   $("date").textContent = `${dateText(m)} · ${DAY_NAMES[dowOf(m)]}`;
   const raining = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to;
   const winter = isWinter(m);
@@ -1628,7 +1628,7 @@ $("panel").addEventListener("click", (e) => {
       if (diff) floats.push({ text: `${diff > 0 ? "+" : "−"}${tl(Math.abs(diff))}`, x: world.player.x, y: world.player.y, born: now, col: diff > 0 ? "#9be7a8" : "#ffd27a" });
       // whatever takes the player away for a while (a tram ride, a match, the bath-house, a cell) happens out in the
       // world, not at a counter: close the panel and say what happened in a toast
-      if (world.fight || ["isbasi", "nizam", "huy", "un", "mah", "hal", "aks", "dis"].includes(world.player.career.at?.k ?? "")) closePanel(); // what comes next has a page of its own
+      if (world.fight || ["isbasi", "nizam", "huy", "un", "mah", "hal", "aks", "dis", "kulup"].includes(world.player.career.at?.k ?? "")) closePanel(); // what comes next has a page of its own
       else if (world.player.held && world.player.held !== away) {
         world.toast = { text: said, tick: world.tick };
         closePanel();

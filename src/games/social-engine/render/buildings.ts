@@ -23,7 +23,7 @@ export type Style = {
   /** Stripes of the awning. */
   awning?: [string, string];
   /** What stands in the shop window. */
-  goods?: "food" | "books" | "tea" | "bread" | "cloth" | "tools" | "drug" | "hair" | "stars" | "paper" | "home" | "plain";
+  goods?: "food" | "books" | "tea" | "bread" | "cloth" | "tools" | "drug" | "hair" | "stars" | "paper" | "home" | "makine" | "plain";
   shutter?: string;
   balcony?: boolean;
   chimney?: boolean;
@@ -186,7 +186,10 @@ function goods(g: Pix, x: number, y: number, w: number, h: number, kind: Style["
     else if (kind === "tools") g.r(X + 1, floor - 7, 1, 7, hex("#b5713f")).r(X, floor - 8, 3, 2, steel);
     else if (kind === "drug") g.r(X, floor - 3, 4, 4, hex("#ffffff")).r(X + 1, floor - 2, 2, 1, hex("#2fbf5a")).r(X, floor - 8, 3, 3, k);
     else if (kind === "hair") g.r(X, floor - 8, 4, 6, steel).r(X + 1, floor - 7, 1, 4, hex("#ffffff"));
-    else if (kind === "stars") g.p(X + 1, y + 3 + (i % 3), hex("#ffd23f")).p(X + 3, y + 7 - (i % 2), hex("#ff5fc0")).r(X, floor - 1, 4, 1, hex("#ff5fc0"));
+    else if (kind === "makine") {
+      // a row of washing machines, a round window in each
+      if (i % 10 === 0 && i + 9 < w) g.r(X - 1, floor - 8, 9, 9, hex("#f4f8ff")).r(X - 1, floor - 8, 9, 2, hex("#c8d4e8")).p(X, floor - 8, hex("#ff5f6d")).e(X + 3.5, floor - 2.5, 3, 3, hex("#8a98b4")).e(X + 3.5, floor - 2.5, 2, 2, hex("#5fc8f0")).p(X + 3, floor - 4, hex("#ffffff"));
+    } else if (kind === "stars") g.p(X + 1, y + 3 + (i % 3), hex("#ffd23f")).p(X + 3, y + 7 - (i % 2), hex("#ff5fc0")).r(X, floor - 1, 4, 1, hex("#ff5fc0"));
     else if (kind === "home") {
       const q = (i / 5) % 3;
       if (q === 0) g.r(X, floor - 8, 4, 3, hex("#ffd98a")).r(X + 1, floor - 9, 2, 1, hex("#fff2d0")).r(X + 1, floor - 5, 1, 5, hex("#b5713f")).r(X, floor, 3, 1, hex("#7a4a24"));
@@ -533,6 +536,7 @@ export const roomSize = (b: Building): [number, number] => [(b.x1 - b.x0) * CW +
 /** The windows in a room's north wall: how far along it each begins. Daylight falls through them on to the floor. */
 export const roomWindows = (b: Building): number[] => {
   const W = (b.x1 - b.x0) * CW;
+  if (b.gizli) return [];
   return (W > 90 ? [0.16, 0.74] : [0.6]).map((u) => Math.round(W * u) - 9);
 };
 /** Words set into the floor, as old shops had them at the threshold: which room, the cell they are centred on, the ink. */

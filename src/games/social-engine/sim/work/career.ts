@@ -51,6 +51,7 @@ import { canAct, canView } from "../body/fate.ts";
 import { remembered } from "../people/echo.ts";
 import { unAct, unOwn, unView } from "../street/fame.ts";
 import { tasinAct, tasinView } from "../family/tasinma.ts";
+import { kulupAct, kulupView } from "../play/kayip.ts";
 import { mahAct, mahOwn, mahView, quarterCall, quarterDo, quarterStop } from "../street/quarter.ts";
 import { HAL_LABELS, halAct, halCall, halDo, halOwn, halStop, halView } from "../body/hal.ts";
 import { aksAct, aksCall, aksDo, aksLabel, aksOwn, aksStop, aksView } from "../play/aksam.ts";
@@ -424,6 +425,7 @@ function askedView(w: World): View | null {
   if (at.k === "un") return unView(w);
   if (at.k === "mah") return mahView(w);
   if (at.k === "tasin") return tasinView(w);
+  if (at.k === "kulup") return kulupView(w);
   if (at.k === "hal") return halView(w);
   if (at.k === "aks") return aksView(w);
   if (at.k === "dis") return disView(w);
@@ -496,7 +498,7 @@ export function bestWay(w: World): string {
   const v = momentView(w);
   if (!v) return "";
   const c = w.player.career.at!,
-    sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" || c.k === "dukkan" || c.k === "kiraci" || c.k === "aile" || c.k === "para" || c.k === "takvim" || c.k === "nizam" || c.k === "huy" || c.k === "un" || c.k === "mah" || c.k === "hal" || c.k === "aks" || c.k === "dis" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
+    sure = v.ways.filter((q) => (q.chance ?? 0) >= (c.k === "an" || c.k === "dukkan" || c.k === "kiraci" || c.k === "aile" || c.k === "para" || c.k === "takvim" || c.k === "nizam" || c.k === "huy" || c.k === "un" || c.k === "mah" || c.k === "hal" || c.k === "aks" || c.k === "dis" || c.k === "kulup" ? 0.62 : 0.3) && !(q.check?.[0] === "maske")).sort((a, b) => b.chance! - a.chance!)[0];
   if (v.k === "terfi") return v.ways.filter((q) => q.check).sort((a, b) => b.chance! - a.chance!)[0].id;
   const calm = v.k === "takvim" ? calmDay(w) : v.k === "huy" ? huyCalm(w) : null;
   if (calm) return calm;
@@ -549,6 +551,7 @@ export function momentAct(w: World, id: string): string {
   if (at.k === "un") return cast + unAct(w, id, ok);
   if (at.k === "mah") return cast + mahAct(w, id, ok);
   if (at.k === "tasin") return cast + tasinAct(w, id, ok);
+  if (at.k === "kulup") return cast + kulupAct(w, id, ok);
   if (at.k === "hal") return cast + halAct(w, id, ok);
   if (at.k === "aks") return cast + aksAct(w, id, ok);
   if (at.k === "dis") return cast + disAct(w, id, ok);

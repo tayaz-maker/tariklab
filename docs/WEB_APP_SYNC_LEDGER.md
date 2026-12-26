@@ -3504,3 +3504,11 @@ and saves are untouched. What was found and repaired:
 - **Saves:** optional fields only (`home.semt`, `tasin`, a neighbour's `isi`). A life that has not moved is the same byte for byte: 620 saves of twenty lives. The version stays 11.
 - **Proof:** `tests/tasinma.test.ts`, `scripts/social-engine/tasinma.mjs` in the page checks; thirty-seven kinds of life lived eighteen days each in Kadıköy.
 - Native follow-up: no.
+
+## 2026-12-26 — SOCIAL ENGINE: a closed house in Kadıköy (package K1)
+
+- **What:** Kaybolanlar Kulübü, asked for by the owner for Kadıköy alone. Behind the seventh machine of a laundry two people broadcast from half past eleven to half past two. One listens at the glass for three nights, answers a question, and is let in: three callers a night, a third line that never speaks, a shelf of lost things to be carried back to whoever lost them. People, words and record titles are the game's own.
+- **How:** data beside the quarter (`world/areas/istanbul/kadikoy/kulup.ts`), rules in `sim/play/kayip.ts`. A building may now be `gizli`: no hours, no mat, no mark on the map, and its door does not open to whoever pushes it.
+- **Saves:** one optional field (`player.kayip`), written at the first night one listens. Two new neighbours move into Kadıköy the next time a life is there. A life that never leaves Daramcık is the same byte for byte. The version stays 11.
+- **Proof:** `tests/kayip.test.ts`, `scripts/social-engine/kayip.mjs` in the page checks.
+- Native follow-up: no.

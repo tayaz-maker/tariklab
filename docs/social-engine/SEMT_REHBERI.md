@@ -32,7 +32,7 @@ Hangi yerler yazılacak, adları, kimlikleri, ön ekleri ve tanınacak yapılar�
 - **Denetçi gevşetilmez.** Denetçinin yanlış olduğunu düşünüyorsan PR'a yaz.
 
 Denetçinin gerçek yer için istediği en az: 22 bina (6'sı girilir), 28 komşu (hepsinin `own` ve `bio`su var), 90 pikselden büyük 5 yapı, 8 kendi resmi, 3 iş, 3 hikâye, 10 söylenti, 6 sohbet, yılda bir gün, üç araba ve iki motor yeri,
-iki cadde haritanın bir ucundan öbürüne, boş toprak en çok yüzde sekiz. Kadıköy'de 30 bina, 43 komşu, 4 iş, 5 hikâye var; ölçün odur.
+iki cadde haritanın bir ucundan öbürüne, boş toprak en çok yüzde sekiz. Kadıköy'de 30 bina, 45 komşu, 4 iş, 5 hikâye var; ölçün odur.
 
 ## 2. Dosyanın içi
 
@@ -99,6 +99,7 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
   `levha` (x yazının ortasıdır), `satir`. **Yapılar için:** `tas` kesme taş, `almasik` taşla tuğla sıra sıra, `cam` ve `kemer` pencere, `govde` yuvarlak kule, `kubbe` kurşun kubbe, `kulah` sivri külah (`kavis` 0 düz, 1 çan gibi), `cati` eğik çatı
   (`arduvaz` ya da `kiremit`), `alinlik` üçgen, `sutun`, `korkuluk` (`world/plan.ts: Komut`). Akşam pencerelerin üçte ikisi kendiliğinden yanar; `gece` akşam üstüne çizilen, `parlak` karanlıkta sönmeyen yer, `projektor` taşa vuran ışıktır.
   Dış çizgi kendiliğinden gelir, çevrede bir piksel pay bırak. Bir karo 20 × 15 pikseldir; `ox`, `oy` resmin sol üst köşesinin karonun köşesine göre yeridir.
+- **Kullanma:** `gizli`, `ic`, `kulup` yalnız Kadıköy'ündür (sahibinin sözü, 26 Aralık 2026). Bir odada oturulan koltuk ya da duvardaki resim için `Resim.arka: true` serbesttir; oturan önde kalır.
 - **Girilmeyen büyük yapı** (cami, opera, kilise, gar) bir binadır: `buildings` içinde yeri, `look.houses` içinde `anit: "resmin adı"`. Ayağı binanın güney kenarına, ortaya oturur; büyük haritaya da kendisi çizilir. Karşı kıyıda ya da suyun içinde duran
   yapı `look.decor`a yazılır, haritanın biraz dışına da taşabilir. Yerde duran küçük anıtın hücrelerini `solid` alanına yaz.
 - **Hazır çizimler** (`areas/ortak.yapilar.ts`): `minare`, `bayrak`, `bayrakDiregi`, `otobus(renk)`, `dolmus(renk)`, `balikTezgahi`, `kavanozlar`, `ortu`, `kayalar`; yardımcılar `her`, `pencereler`, `ton`. Aynı şeyi yeniden çizme.

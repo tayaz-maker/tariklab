@@ -32,6 +32,7 @@ import { QUARTER, quarterPress, quarterSheet } from "./street/quarter.ts";
 import { HAL, halPress, halSheets } from "./body/hal.ts";
 import { AKS, aksPress, aksSheets } from "./play/aksam.ts";
 import { KAPI, kapiAct, kapiView } from "./gecis.ts";
+import { KAYIP, kayipAct, kayipView } from "./play/kayip.ts";
 import { DIS, disEk, disEkPress, disPress, disSheets } from "./play/dis.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
@@ -66,6 +67,7 @@ function sheetOf(w: World, id: string): View {
   if (HAL.has(id)) return halSheets(w, id);
   if (AKS.has(id)) return aksSheets(w, id);
   if (DIS.has(id)) return disSheets(w, id);
+  if (KAYIP.has(id)) return kayipView(w, id);
   if (GARAGE.has(id)) return withKit(w, id, garageView(w, id));
   if (id === "kose") {
     const v = cornerView(w);
@@ -121,6 +123,7 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (HAL.has(id)) return halPress(w, id, action);
   if (AKS.has(id)) return aksPress(w, id, action);
   if (DIS.has(id)) return disPress(w, id, action);
+  if (KAYIP.has(id)) return kayipAct(w, id, action);
   if (GARAGE.has(id)) return garageAct(w, id, action);
   if (id === "kose") return (allHere() ? cornerMoreAct(w, action) : null) ?? cornerAct(w, action);
   if (id === "saglik") return clinicAct(w, action);

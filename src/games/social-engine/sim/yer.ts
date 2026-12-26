@@ -1,9 +1,14 @@
 // Where somebody is. A life says which quarter (w.place, left out for Daramcık); the map everybody reads follows it (world/map.ts: lay). This much
 // is needed before the first screen; going from one to another is in sim/gecis.ts.
 import type { Npc, World } from "../core/types.ts";
-import { FIRST, HERE, evKur, evYeri, isKnown, lay } from "../world/district.ts";
+import { clockText, minuteOf } from "../core/time.ts";
+import { FIRST, HERE, evKur, evYeri, isKnown, lay, venueAt } from "../world/district.ts";
 import { semtinden } from "../world/areas/index.ts";
 
+/** What a clock says where one is: nothing, behind the seventh machine. */
+export const saati = (w: World): string => (venueAt(w.player.x, w.player.y)?.gizli ? "··:··" : clockText(minuteOf(w)));
+/** Whether there is a broadcast from the closed house at this minute of the day (over midnight). */
+export const kulupAcik = (k: { from: number; to: number }, tod: number): boolean => tod >= k.from || tod < k.to;
 export const burasi = (w: World): string => w.place ?? FIRST;
 /** The quarter one's home is in. */
 export const evSemti = (w: World): string => w.player.home.semt ?? FIRST;

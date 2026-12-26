@@ -136,6 +136,12 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
     const sign = q.look.houses[b.id] && signSpot(b, q.look.houses[b.id]);
     no(!sign || (sign.x >= b.x0 * CW && sign.x + sign.w <= b.x1 * CW && sign.y >= b.y0 * CH && sign.y + sign.h <= b.y1 * CH), `${b.id}: tabela binaya sığmıyor, yazıyı kısalt`);
     if (b.venue) {
+      if (b.gizli) {
+        // a house that nobody is told of: it has no hours, and the quarter says what is in it (Semt.kulup)
+        no(s.kulup?.ev === b.id && !q.hours?.[b.id] && b.ic, `${b.id}: gizli bir yerin kulup'u ve içeriden adı olur, hours'u olmaz`);
+        no(b.door && q.look.floors[b.id], `${b.id}: kapısı ya da zemini yok`);
+        continue;
+      }
       const [from, to] = q.hours?.[b.id] ?? [0, 1440];
       no(from >= 0 && to <= 1440 && to - from >= 240, `hours: ${b.id} ${from}–${to}; gece yarısından sayılan dakika olmalı ve en az dört saat açık kalmalı`);
       no(q.hours?.[b.id] || q.homes.includes(b.id), `${b.id} girilen bir yer ama hours içinde saati yok (ev değilse yazılır)`);

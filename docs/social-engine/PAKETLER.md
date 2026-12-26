@@ -1280,7 +1280,7 @@ WebKit’te 320 pikselde haritayı örten kovalamaca şeridi daraltıldı. “Du
 > pixel art kadıköy istanbul vesaire olmalı. oyun formatına da uygun." Uydurma mahalle bırakıldı, hiç yayınlanmadı. Kural: [SEMT_REHBERI.md](SEMT_REHBERI.md) 4. bölüm.
 
 - **Yer:** Kadıköy'ün kendisi, kendi sırasıyla. Deniz aşağıda, Haydarpaşa solda, Moda sağda: iskele ve meydan, İskele Camii, eski hal (tiyatro), Söğütlüçeşme Caddesi ve Osmanağa Camii, Balık Pazarı ve Güneşlibahçe Sokak, Altıyol'da Boğa,
-  Bahariye'de Süreyya Operası ve Aya Triada, Kadife Sokak, Moda Caddesi, Moda Sahili ve Moda İskelesi; suyun ötesinde Haydarpaşa Garı. Tramvayı kendi halkasında altı durakta işler. Yerler gerçek, 25 dükkân ve apartman ile 43 komşu uydurmadır.
+  Bahariye'de Süreyya Operası ve Aya Triada, Kadife Sokak, Moda Caddesi, Moda Sahili ve Moda İskelesi; suyun ötesinde Haydarpaşa Garı. Tramvayı kendi halkasında altı durakta işler. Yerler gerçek, 25 dükkân ve apartman ile 45 komşu uydurmadır.
 - **Yapılar veridir:** `kadikoy.yapilar.ts`; taş, kubbe, külah, kemer, çatı komutları `world/plan.ts: Komut`, çizimi `render/resim.ts`. Girilmeyen yapı `Style.anit` ile bina olur, geceleri pencereleri yanar, ışık alır, kar tutar, büyük haritaya küçülmüş hâliyle girer.
 - **İşler veri oldu:** `Semt.isler`. Plakçı yamağı, büfeci yamağı, sahne işçisi, etüt görevlisi; yirmi an. `world/work/jobs.ts: postOf` bir işi bulunduğun yerden gösterir: oradaysan kendi kapısında, değilsen kendi durağında ve yol süresi mesaiye ekli.
   Daramcık'ın işlerine de Kadıköy'den aynı otobüsle gidilir. Başka şehirden gidilmez; işe gitmeyen devamsız sayılır. Yol parası işverendendir **[Öneri]**.
@@ -1338,6 +1338,17 @@ dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
    - Yolda bulunan: mahalle kartının "iki ucunu gör" satırı, duvar resminin balığı ve pazar fotoğrafı başka semtte de sayılıyordu; düzeldi.
 2. **W3b Uzaktan mülk.** Her yerin ev büyüklüklerinden satılık daire (`SALES` yer yer üretilir, fiyat `satis` katsayısıyla). Kiracı telefonda bugünkü gibi. Yeni olan müdür: yüzde sekiz alır, arızaya bakar, bazen bakmaz. Şile'deki arsa yerini bulur.
 3. **W3c İlçenin düzeni.** Aranma, ün, itibar ilçeye göre (`gec` zaten `turf[ELSEWHERE]` tutuyor); sicil her yerde aynı. Yerin kendi köşesi ve devriyesi. Şube açmak.
+
+**K1 Kaybolanlar Kulübü: bitti** (26 Aralık 2026). Yalnız Kadıköy'de. Veri: `world/areas/kulup.ts` (biçim), `world/areas/istanbul/kadikoy/kulup.ts` (içi). Kurallar `sim/play/kayip.ts`, resimler `ui/play/kayip.ts`.
+   - **Nerede:** Köpük Çamaşırhane, Şifa Sokak. Gündüz çamaşırhanedir (₺9 **[Öneri]**, kırk dakika, üstün temizlenir). Gece 23.30–02.30 arası yedinci makinenin camı yanar; önünden geçen iki kişinin konuştuğunu duyar. Harita, kapı paspası ve liste bir şey söylemez.
+   - **Nasıl girilir:** üç ayrı gece cama kulak dayanır; dördüncü gece kapak açılır, Zübeyde Abla sorar: "Ne kaybettin?" Beş cevaptan ikisi zar ister. Tutmayan ertesi gece yeniden dener. Verilen cevap günler sonra içeride geri gelir.
+   - **İçeride:** saat yazmaz ("··:··"). Nevra (eski haritacı) ile Vecdi Abi (vapurların kayıp eşyası) mikrofonda; her gece semtten üç kişi koltukta. Kırmızı lamba sönünce herkes çıkar.
+   - **Yayın:** gecede bir, üç arayan. On altı arayanın hepsi aramadan kimse ikinci kez aramaz. Dinleyen sayısı büyür; arayanın sonu günler sonra telefona düşer. Para yoktur; moral, sosyallik, biraz itibar.
+   - **Üçüncü hat:** her gece çalar, kimse konuşmaz. Üç gece sonra kim olduğu anlaşılır. Adını yayında söylemek hikâyeyi kötü bitirir; söylemeyen bir gece onu kapıda bulur (iki iyi son).
+   - **Kayıp rafı:** on iki eşya, on iki komşu. Biri alınır, sokakta sorulur: "Bu senin mi?" Yanlış kişi de bir şey söyler.
+   - **Beş basamak:** kapının önündeki, 41 numara, müdavim, mikrofon, bulunmayan.
+   - **Teknik:** `Building.gizli` (kimseye söylenmeyen yer: saatleri, paspası, soygunu yok, kapısı itilince açılmaz) ve `ic` (içeriden adı); `Resim.arka` (odada oturanın arkasında kalan resim); `player.kayip?`. Kadıköy'e daha önce gitmiş hayatlara iki yeni komşu kendiliğinden gelir (`gecis.ts: tamamla`).
+   - **Kanıt:** `tests/kayip.test.ts` (dokuz sınama), `scripts/social-engine/kayip.mjs` (telefonda baştan sona); Daramcık'taki yirmi hayatın 620 kaydı bayt bayt aynı.
 
 **Kanıt:** taşınıp bir ay yaşayan 45 türlü hayat; işi, davası, borcu, okulu, evcil hayvanı olan taşınınca hiçbir şey havada kalmaz; geri dönüş; eski kayıt; telefonda ve masaüstünde taşınma günü; denge: ucuz ilçede oturup pahalıda çalışmak yolu hesaba katınca Daramcık'tan en çok yüzde on kârlı.
 

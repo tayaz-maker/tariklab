@@ -212,7 +212,10 @@ export function gec(w: World, to: string, kapi = 0, car = -1): void {
   const back = keep[to];
   delete keep[to];
   if (!Object.keys(keep).length) delete w.areas;
-  if (!back && to !== FIRST) settle(w, to);
+  if (!back && to !== FIRST) {
+    settle(w, to);
+    say(w, m, `${semtte(to)} seni kimse tanımıyor. Şimdilik.`);
+  } else if (to !== FIRST) settle(w, to);
   w.cats = back?.cats ?? catsOf(w, to, m);
   w.dogs = back?.dogs ?? (to === FIRST ? undefined : []); // the three of the street are Daramcık's
   if (!w.dogs) delete w.dogs;
@@ -242,10 +245,9 @@ function wake(w: World, n: Npc, m: number): void {
   n.tram = undefined;
   n.rides = undefined;
 }
-/** The people of a quarter nobody has been to yet. */
+/** The people of a quarter nobody has been to yet, and whoever has come to one since somebody was there. */
 function settle(w: World, id: string): void {
-  const m = minuteOf(w),
-    main = w.rng;
+  const main = w.rng;
   for (const d of semtOf(id)?.kisiler ?? []) if (!w.npcs.some((n) => n.id === d.id)) {
     w.rng = Math.floor(hash(w.seed, hashStr(d.id), 611) * 0xffffffff) >>> 0;
     const n = makeNpc(w, d);
@@ -261,7 +263,11 @@ function settle(w: World, id: string): void {
     w.npcs.push(n);
   }
   w.rng = main;
-  say(w, m, `${semtte(id)} seni kimse tanımıyor. Şimdilik.`);
+}
+/** Somebody has come to a quarter while one was in it, or lay asleep in it: they are at their door like everybody else. */
+export function tamamla(w: World, m: number): void {
+  settle(w, burasi(w));
+  for (const n of w.npcs) if (semtiOf(n) === burasi(w) && n.hidden === "away" && n.act.until >= UYKU) wake(w, n, m);
 }
 function catsOf(w: World, id: string, m: number): Cat[] {
   return (semtOf(id)?.kediler ?? []).slice(0, CAT_NAPS.length).map(([cat, name, coat], i) => {

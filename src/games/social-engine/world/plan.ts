@@ -21,6 +21,9 @@ export type Building = {
   res?: [number, number];
   door?: { out: [number, number]; in: [number, number] };
   backdrop?: boolean;
+  /** Gone into only by whoever is let in, and nothing before it says so: from when to when (over midnight) there is a light on. And what it is called from inside. */
+  gizli?: [from: number, to: number];
+  ic?: string;
 };
 
 export type Prop = { k: string; x: number; y: number; a?: number };
@@ -73,6 +76,8 @@ export type Resim = {
   w: number; h: number; ox: number; oy: number; sh?: [number, number, number, number]; ciz: Komut[]; gece?: Komut[];
   parlak?: [x: number, y: number, w: number, h: number][];
   projektor?: [x: number, y: number, r: number, renk: string][];
+  /** Indoors: it is behind whoever stands or sits on its cell (an armchair, something on the wall). */
+  arka?: true;
 };
 
 /** What a quarter looks like where it is not Daramcık, whose own look is written into render/: how each house is painted, what lies about, and
@@ -142,7 +147,7 @@ const BLOCK: Record<string, number> = {
   stall: 1, goal: 1, fence: 1, oven: 1,
   tree: 1, statue: 1, cart: 1, crate: 1, books: 1, table: 1, ttable: 1, counter: 1, shelf: 1, fridge: 1,
   bed: 1, sofa: 1, wardrobe: 1, stove: 1, booth: 1, barrier: 1, cathouse: 1, trays: 1, samovar: 1, planter: 1,
-  bikes: 1, kitchen: 1, atm: 1, pump: 1, rack: 1, chair: 2, stool: 2, bench: 2, cicekci: 1, bufe: 1, cesme: 1, havuz: 1, hoop: 1, kofte: 1,
+  bikes: 1, kitchen: 1, atm: 1, pump: 1, rack: 1, chair: 2, stool: 2, bench: 2, cicekci: 1, bufe: 1, cesme: 1, havuz: 1, hoop: 1, kofte: 1, koltuk: 2, koltuksol: 2,
 };
 
 /** The tools a quarter is built with. They need no `this`: whoever builds takes them out and uses them. */

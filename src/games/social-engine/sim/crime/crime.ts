@@ -127,7 +127,7 @@ function shutShop(w: World): string | null {
     m = minuteOf(w);
   if (!(todOf(m) < hm(5, 30))) return null;
   for (const b of VENUES) {
-    if (isHome(b.id) || isShopRoom(b.id) || isOpenAt(b.id, todOf(m))) continue;
+    if (b.gizli || isHome(b.id) || isShopRoom(b.id) || isOpenAt(b.id, todOf(m))) continue;
     if ((b.door!.out[0] + 0.5 - p.x) ** 2 + (b.door!.out[1] + 0.5 - p.y) ** 2 < 2.6) return b.id;
   }
   return null;
