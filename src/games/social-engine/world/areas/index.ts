@@ -4,14 +4,22 @@ import { FIRST, addServices, isKnown, know } from "../district.ts";
 import { WOMEN } from "../people.ts";
 import { mapOf } from "../plan.ts";
 import { ilceOf } from "../turkiye.ts";
+import { dative, dativeOf, locative, locativeOf } from "../../core/suffix.ts";
+import type { Post } from "../work/jobs.ts";
+import type { Moment } from "../work/moments.ts";
+import type { Hikaye } from "./hikaye.ts";
 import type { Kapi, Semt } from "./semt.ts";
 
-export type Kayit = { id: string; ad: string; ilce: string; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }> };
+export type Kayit = { id: string; ad: string; ilce: string; /** What every name in it begins with. */ on?: string; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }> };
 export const SEMTLER: Kayit[] = [
   { id: FIRST, ad: "Daramcık", ilce: "kadikoy" },
-  // { id: "…", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
+  { id: "saatcayiri", on: "sc.", ad: "Saatçayırı", nin: true, ilce: "kadikoy", getir: () => import("./istanbul/kadikoy/saatcayiri.ts") },
+  // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
 ];
 export const semtAdi = (id: string): string => SEMTLER.find((s) => s.id === id)?.ad ?? id;
+/** To a quarter, and in one: "Daramcık'a", "Saatçayırı'nda". */
+export const semte = (id: string): string => (kayitOf(id)?.nin ? dativeOf : dative)(semtAdi(id));
+export const semtte = (id: string): string => (kayitOf(id)?.nin ? locativeOf : locative)(semtAdi(id));
 export const kayitOf = (id: string): Kayit | undefined => SEMTLER.find((s) => s.id === id);
 
 /** What has been fetched so far, whole. Daramcık is not among them: its people, cats and words stand where they always have. */
@@ -20,20 +28,28 @@ export const semtOf = (id: string): Semt | undefined => gelen[id];
 /** What somebody who lives elsewhere tells about themselves, and says of their own days. */
 export const BIOLAR: Record<string, [string, string, string]> = {};
 export const OWNLAR: Record<string, string[]> = {};
+/** The posts of other quarters, what comes up in them, and the stories told there, by the name of the post and of whoever tells. */
+export const ISLER: Record<string, Post> = {};
+export const ANLAR: Record<string, Moment[]> = {};
+export const SOYLENTILER: Record<string, string[]> = {};
+export const HIKAYELER: Record<string, Hikaye> = {};
+/** Which quarter something with a name of its own (`sc.plak`) belongs to. */
+export const semtinden = (name: string): string => SEMTLER.find((s) => s.on && name.startsWith(s.on))?.id ?? FIRST;
 
-const ILK: Kapi[] = [{ tur: "iskele", ad: "Daramcık İskelesi", x: 25.5, y: 28.5 }, { tur: "durak", ad: "Kanal durağı", x: 42.5, y: 9.5 }, { tur: "otogar", ad: "Rüzgâr Turizm servisi", x: 118.6, y: 12.5 }];
+const ILK: Kapi[] = [{ tur: "iskele", ad: "Daramcık İskelesi", x: 25.5, y: 28.5 }, { tur: "durak", ad: "Kanal durağı", x: 42.5, y: 9.5 }, { tur: "otogar", ad: "Rüzgâr Turizm servisi", x: 118.6, y: 12.5 }, { tur: "yaya", ad: "Sahil yolu", x: 1.5, y: 25.5 }];
 export const kapilarOf = (id: string): Kapi[] => (id === FIRST ? ILK : (gelen[id]?.kapilar ?? []));
 
 /** Whether a way out leads anywhere: a coach goes to another city, a boat to where there is water, the rest within the city. */
 export const gider = (from: string, k: Kapi, to: Kayit): boolean =>
   to.id !== from && (ilceOf(to.ilce)?.il !== ilceOf(kayitOf(from)?.ilce ?? "")?.il) === (k.tur === "otogar") &&
+  (k.tur !== "yaya" || to.ilce === kayitOf(from)?.ilce) &&
   (k.tur !== "iskele" || (kapilarOf(to.id).length ? kapilarOf(to.id).some((q) => q.tur === "iskele") : !!ilceOf(to.ilce)?.kiyi));
 /** The same for the way out that stands at a place. */
 export const seferVar = (from: string, x: number, y: number): boolean => {
   const k = kapilarOf(from).find((q) => q.x === x && q.y === y);
   return !!k && SEMTLER.some((s) => gider(from, k, s));
 };
-const label = { iskele: "İskeleye in", durak: "Durakta bekle", metro: "Metroya in", otogar: "Otogara gir" };
+const label = { iskele: "İskeleye in", durak: "Durakta bekle", metro: "Metroya in", otogar: "Otogara gir", yaya: "Yürü" };
 const gates = (l: Kapi[]) => l.map((k) => ({ id: "kapi", label: `${label[k.tur]} · ${k.ad}`, x: k.x, y: k.y }));
 let open = false;
 /** Daramcık has had a pier and a stop all along; they lead somewhere as soon as there is somewhere else. */
@@ -48,6 +64,12 @@ export function ekle(id: string, s: Semt): void {
   gelen[id] = s;
   Object.assign(BIOLAR, s.bio);
   Object.assign(OWNLAR, s.own);
+  for (const { anlar, ...q } of s.isler ?? []) {
+    ISLER[q.id] = { ...q, semt: id, place: `${id}/${q.id.slice(s.on.length)}` };
+    ANLAR[q.id] = anlar;
+  }
+  if (s.soylenti) SOYLENTILER[id] = s.soylenti;
+  for (const h of s.hikayeler ?? []) HIKAYELER[h.kim] = h;
   for (const k of s.kadinlar) (WOMEN as Set<string>).add(k);
   know(id, mapOf(s.plan));
   addServices(id, gates(s.kapilar));

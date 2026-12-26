@@ -68,7 +68,7 @@ test("one asks at the stop, pays, and gets off at the other end; and back again,
   toStop(w);
   assert.equal(findTarget(w)?.id, "kapi");
   const page = kapiView(w);
-  assert.equal(page.groups[0].title, "Üsküdar");
+  assert.deepEqual(page.groups.map((g) => g.title), ["Kadıköy", "Üsküdar"]);
   const names = w.npcs.map((n) => [n.id, n.rel.player, n.money, JSON.stringify(n.look)]);
   w.player.cars.push(makeWheels(w, "scooter", 30.5, 24.5, "own"));
   assert.match(kapiAct(w, "git:ornek:durak"), /Örnek'e gidiyorsun/);
@@ -113,7 +113,7 @@ test("a coach goes to another city from its own gate, and from no other", () => 
   assert.deepEqual(kapiView(w).groups.map((g) => g.title), ["Çankaya"]);
   assert.match(kapiView(w).groups[0].actions[0].label, /şehirlerarası otobüsle · 360 dk · ₺65/);
   Object.assign(w.player, { x: 42.5, y: 9.5 });
-  assert.deepEqual(kapiView(w).groups.map((g) => g.title), ["Üsküdar"]);
+  assert.deepEqual(kapiView(w).groups.map((g) => g.title), ["Kadıköy", "Üsküdar"]);
   SEMTLER.pop();
   Object.assign(w.player, { x: 118.6, y: 12.5 });
   assert.notEqual(findTarget(w)?.id, "kapi", "a gate that leads nowhere is not there");

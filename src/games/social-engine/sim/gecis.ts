@@ -7,9 +7,8 @@ import type { Cat, Npc, World } from "../core/types.ts";
 import { DAY, clockText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
-import { dative, locative } from "../core/suffix.ts";
 import { CAT_NAPS, FIRST, isKnown } from "../world/district.ts";
-import { SEMTLER, gider, kapilarOf, kayitOf, semtAdi, semtOf, semtiGetir } from "../world/areas/index.ts";
+import { SEMTLER, gider, kapilarOf, kayitOf, semtAdi, semtOf, semte, semtte, semtiGetir } from "../world/areas/index.ts";
 import type { Kapi } from "../world/areas/semt.ts";
 import { ELSEWHERE } from "../world/crime/turf.ts";
 import { ilOf, ilceOf, yolu } from "../world/turkiye.ts";
@@ -28,6 +27,9 @@ export const KAPI = new Set(["kapi"]);
 const UYKU = 1e12;
 /** The seat on a coach from one city to another, in the lira of 2017 (the game's own figure). */
 const OTOBUS = 65;
+/** How much longer it takes on foot, and what a minute of it takes out of one. */
+const YAYA = 1.5;
+const YORAR = 0.2;
 /** What a car burns in a minute on the road, as a part of its tank. */
 const YAKIT = 0.0035;
 
@@ -36,7 +38,7 @@ export function kapiAt(w: World): Kapi | undefined {
   const p = w.player;
   return kapilarOf(burasi(w)).map((k): [Kapi, number] => [k, Math.hypot(k.x - p.x, k.y - p.y)]).filter(([, d]) => d < 2.6).sort((a, b) => a[1] - b[1])[0]?.[0];
 }
-const ILE: Record<Kapi["tur"], string> = { iskele: "vapurla", durak: "otobüsle", metro: "metroyla", otogar: "şehirlerarası otobüsle" };
+const ILE: Record<Kapi["tur"], string> = { iskele: "vapurla", durak: "otobüsle", metro: "metroyla", otogar: "şehirlerarası otobüsle", yaya: "yürüyerek" };
 /** When the next one leaves from here. */
 function kalkis(tur: Kapi["tur"], w: World, m: number): number {
   const tod = todOf(m);
@@ -44,6 +46,7 @@ function kalkis(tur: Kapi["tur"], w: World, m: number): number {
     const f = nextFerry(tod);
     return f < 0 ? -1 : dayOf(m) * DAY + f + DOCK - 1;
   }
+  if (tur === "yaya") return m;
   if (tur === "otogar") return Math.ceil((m + 1) / 60) * 60;
   if (tod < hm(6)) return -1;
   return m + 2 + Math.floor(hash(w.seed ^ 0x6a7, Math.floor(m / 10)) * (tur === "metro" ? 5 : 11));
@@ -62,10 +65,11 @@ export function seferler(w: World, k: Kapi): Sefer[] {
     const there = kapilarOf(s.id),
       kapi = Math.max(0, there.findIndex((q) => q.tur === k.tur));
     const at = kalkis(k.tur, w, m),
-      fare = y.uzak ? OTOBUS : free ? 0 : r2(y.bilet * TRAM_FARE);
-    out.push({ to: s.id, tur: k.tur, kapi, at, dk: y.dk, tl: fare, off: at < 0 ? "sefer bitti" : p.money < fare ? "paran yetmiyor" : undefined });
+      yaya = k.tur === "yaya",
+      fare = yaya ? 0 : y.uzak ? OTOBUS : free ? 0 : r2(y.bilet * TRAM_FARE);
+    out.push({ to: s.id, tur: k.tur, kapi, at, dk: yaya ? Math.round(y.dk * YAYA) : y.dk, tl: fare, off: yaya && p.energy < 15 ? "bu yorgunlukla yürünmez" : at < 0 ? "sefer bitti" : p.money < fare ? "paran yetmiyor" : undefined });
     const c = arabam(w);
-    if (c && k.tur !== "iskele") {
+    if (c && k.tur !== "iskele" && !yaya) {
       const dk = Math.round(y.dk * 0.8);
       out.push({ to: s.id, tur: "araba", kapi, at: m, dk, tl: 0, off: c.fuel < dk * YAKIT + 0.03 ? "depo yetmez" : undefined });
     }
@@ -98,7 +102,7 @@ export function kapiView(w: World): View {
     iller = [...new Set(l.map((s) => ilceOf(kayitOf(s.to)!.ilce)!.ad))];
   return {
     title: k?.ad ?? "Yol",
-    sub: k?.tur === "iskele" ? "Vapur tarifesi camda asılı; martılar tarifesiz çalışıyor." : k?.tur === "otogar" ? "Peronda anons var; ne dediğini kimse anlamadı, herkes doğru otobüse bindi." : "Tabelada saatler yazıyor. Otobüs de kendi saatini yazıyor.",
+    sub: k?.tur === "yaya" ? "Sokak burada bitmiyor, yalnız adı değişiyor. Yokuş var, bilet yok." : k?.tur === "iskele" ? "Vapur tarifesi camda asılı; martılar tarifesiz çalışıyor." : k?.tur === "otogar" ? "Peronda anons var; ne dediğini kimse anlamadı, herkes doğru otobüse bindi." : "Tabelada saatler yazıyor. Otobüs de kendi saatini yazıyor.",
     lines: [["Buradasın", `${semtAdi(burasi(w))}, ${ilceOf(kayitOf(burasi(w))!.ilce)!.ad}`], ["Cebindeki", tl(p.money)]],
     groups: iller.map((ad) => ({
       title: ad,
@@ -122,10 +126,11 @@ export function kapiAct(w: World, action: string): string {
   p.money = r2(p.money - s.tl);
   p.routine.on = false;
   hold(w, "yolda", s.at + s.dk - m);
+  if (s.tur === "yaya") p.energy = Math.max(3, p.energy - s.dk * YORAR);
   if (c) c.fuel = Math.max(0.02, c.fuel - s.dk * YAKIT);
   w.yolda = { to, how: c ? `araba:${c.id}` : s.tur, at: s.at + s.dk, kapi: s.kapi };
   p.done.yolda = (p.done.yolda ?? 0) + 1;
-  return `${dative(semtAdi(to))} gidiyorsun. Varış ${clockText(s.at + s.dk)}.`;
+  return `${semte(to)} gidiyorsun. Varış ${clockText(s.at + s.dk)}.`;
 }
 /** What the dark screen says meanwhile. */
 export const yoldaSoz = (w: World): string => (w.yolda ? `${semtAdi(w.yolda.to)} yolunda` : "");
@@ -146,7 +151,7 @@ export function yoldaMinute(w: World, m: number): void {
       if (m < y.at + 90) w.player.sleepUntil = Math.max(w.player.sleepUntil, m + 2);
       else {
         w.yolda = null;
-        w.toast = { text: `${dative(semtAdi(y.to))} sefer kalkmadı. Bağlantı gelince yeniden dene.`, tick: w.tick };
+        w.toast = { text: `${semte(y.to)} sefer kalkmadı. Bağlantı gelince yeniden dene.`, tick: w.tick };
       }
       return;
     }
@@ -157,7 +162,7 @@ export function yoldaMinute(w: World, m: number): void {
   const s = semtOf(burasi(w)),
     first = !!s && !(w.player.done[`semt:${burasi(w)}`] ?? 0);
   if (s) w.player.done[`semt:${burasi(w)}`] = 1;
-  const text = first ? `${semtAdi(burasi(w))}, ${ilOf(kayitOf(burasi(w))!.ilce)!.ad}. ${s.imza.yer}` : `${dative(semtAdi(burasi(w)))} vardın.`;
+  const text = first ? `${semtAdi(burasi(w))}, ${ilOf(kayitOf(burasi(w))!.ilce)!.ad}. ${s.imza.yer}` : `${semte(burasi(w))} vardın.`;
   say(w, m, text);
   w.toast = { text, tick: w.tick };
 }
@@ -239,7 +244,7 @@ function settle(w: World, id: string): void {
     w.npcs.push(n);
   }
   w.rng = main;
-  say(w, m, `${locative(semtAdi(id))} seni kimse tanımıyor. Şimdilik.`);
+  say(w, m, `${semtte(id)} seni kimse tanımıyor. Şimdilik.`);
 }
 function catsOf(w: World, id: string, m: number): Cat[] {
   return (semtOf(id)?.kediler ?? []).slice(0, CAT_NAPS.length).map(([cat, name, coat], i) => {

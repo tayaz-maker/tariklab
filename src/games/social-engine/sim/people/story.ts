@@ -11,6 +11,8 @@ import { startFight } from "../crime/fight.ts";
 import { dressBonus } from "../body/wear.ts";
 import { afterRing } from "../body/habit.ts";
 import { MORE_ENDINGS, MORE_FIRST, MORE_NAMES, MORE_SCENES, MORE_WAITS, MORE_WHERE, purse } from "./tales.ts";
+import { semtBekler, semtSahnesi } from "./semthikaye.ts";
+import { HIKAYELER } from "../../world/areas/index.ts";
 
 // Stories and dice. Six people of Daramcık each carry a short chain of scenes (ADDICTED's Nuri amca,
 // Kaan, Deniz, Cemo and Hasan abi, and Sedat Reis, an old man of the neighbourhood). A scene is
@@ -80,9 +82,11 @@ const evening = (w: World): boolean => {
   return t >= hm(17) || t < hm(1);
 };
 const dep = (p: Player): number => Math.max(0, ...Object.values(p.body.dep));
-const tale = (p: Player, id: string): Tale => (p.story[id] ??= { at: FIRST[id], wait: 0, end: "", f: {} });
+/** Where the story of somebody begins; "" for whoever has none. */
+const first = (id: string): string => FIRST[id] ?? HIKAYELER[id]?.sahneler[0].id ?? "";
+const tale = (p: Player, id: string): Tale => (p.story[id] ??= { at: first(id), wait: 0, end: "", f: {} });
 /** A story as it stands, without starting it: looking at somebody is not meeting them. */
-const peek = (p: Player, id: string): Tale => p.story[id] ?? { at: FIRST[id], wait: 0, end: "", f: {} };
+const peek = (p: Player, id: string): Tale => p.story[id] ?? { at: first(id), wait: 0, end: "", f: {} };
 export const rel = (w: World, id: string, by: number): void => {
   const n = w.npcs.find((q) => q.id === id);
   if (n) n.rel.player = Math.max(-100, Math.min(100, (n.rel.player ?? 0) + by));
@@ -443,7 +447,16 @@ const SCENES: Scene[] = [
 ];
 const FIRST: Record<string, string> = { nuri: "nuri1", kaan: "kaan1", cemo: "cemo1", hasan: "hasan1", deniz: "deniz1", sedat: "sedat1", ...MORE_FIRST };
 export const STORY_PEOPLE = Object.keys(FIRST);
-const sceneOf = (id: string): Scene | undefined => SCENES.find((s) => s.id === id) ?? MORE_SCENES.find((s) => s.id === id);
+const sceneOf = (id: string): Scene | undefined => SCENES.find((s) => s.id === id) ?? MORE_SCENES.find((s) => s.id === id) ?? semtSahnesi(id);
+/** What a story is called, and how it ended, wherever it was told. */
+export const storyName = (id: string): string => STORY_NAMES[id] ?? HIKAYELER[id]?.ad ?? id;
+const ending = (id: string, end: string): string | undefined => (ENDINGS[id] ?? HIKAYELER[id]?.sonlar)?.[end];
+/** Everybody who has a story and lives where one is or has been: those of the quarter one is in come first. */
+export const tellers = (w: World): string[] => {
+  const far = Object.keys(HIKAYELER).filter((id) => w.npcs.some((n) => n.id === id)),
+    here = far.filter((id) => w.npcs.find((n) => n.id === id)!.area === w.place);
+  return [...here, ...STORY_PEOPLE, ...far.filter((id) => !here.includes(id))];
+};
 export const STORY_NAMES: Record<string, string> = { nuri: "Nuri Amca ve kırk birinci yıl", kaan: "Kaan", cemo: "Cemo'nun işleri", hasan: "Perşembe akşamları", deniz: "Üst kattaki Deniz", sedat: "Sedat Reis'in masası", ...MORE_NAMES };
 /** How each story can end, in a line for the journal and the epilogue. */
 export const ENDINGS: Record<string, Record<string, string>> = {
@@ -488,24 +501,24 @@ export function storyLine(w: World, id: string): { head: string; text: string } 
   const p = w.player,
     t = peek(p, id),
     n = w.npcs.find((q) => q.id === id),
-    began = !!p.story[id] && (t.at !== FIRST[id] || !!t.end);
+    began = !!p.story[id] && (t.at !== first(id) || !!t.end);
   if (t.end === "gitti") return { head: "Yarım kaldı.", text: "Anlatacağı vardı. Kapıyı bir sabah başkası açtı." };
-  if (t.end) return { head: "Bitti.", text: ENDINGS[id]?.[t.end] ?? "" };
+  if (t.end) return { head: "Bitti.", text: ending(id, t.end) ?? "" };
   if (!n) return { head: "Bitti.", text: "" };
-  if (dueScene(w, n)) return { head: "Seni bekliyor.", text: `${n.title} ile konuş. ${WHERE[id]}` };
+  if (dueScene(w, n)) return { head: "Seni bekliyor.", text: `${n.title} ile konuş. ${WHERE[id] ?? HIKAYELER[id]?.nerede}` };
   const s = sceneOf(t.at);
   if (minuteOf(w) < t.wait) {
     const days = Math.max(1, Math.ceil((t.wait - minuteOf(w)) / 1440));
     return { head: "Sürüyor.", text: days <= 1 ? "Yarın yeniden uğra." : `${days} gün kadar sonra yeniden uğra.` };
   }
-  return { head: began ? "Sürüyor." : "Başlamadı.", text: (s && WAITS[s.id]) || WHERE[id] };
+  return { head: began ? "Sürüyor." : "Başlamadı.", text: (s && (WAITS[s.id] ?? semtBekler(s.id))) || (WHERE[id] ?? HIKAYELER[id]?.nerede ?? "") };
 }
 
 // ---- talking: a scene offered in a conversation, opened, decided -----------------------------------
 
 /** The scene this person has waiting for the player, if any. */
 export function dueScene(w: World, n: Npc): Scene | null {
-  if (!(n.id in FIRST)) return null;
+  if (!first(n.id)) return null;
   const t = peek(w.player, n.id);
   if (!t.at || minuteOf(w) < t.wait) return null;
   const s = sceneOf(t.at);
@@ -572,7 +585,7 @@ export function storyChoose(w: World, optId: string): boolean {
     } else {
       t.at = "";
       t.end = ch.end ? ch.end(w, ok, t) : "bitti";
-      w.feed.push({ m: minuteOf(w), text: `${STORY_NAMES[n.id]}: ${ENDINGS[n.id]?.[t.end] ?? "hikâye bitti."}` });
+      w.feed.push({ m: minuteOf(w), text: `${storyName(n.id)}: ${ending(n.id, t.end) ?? "hikâye bitti."}` });
       train(w, "karizma", 4);
     }
     c.text = dice + said;
@@ -609,9 +622,10 @@ export function attendMeeting(w: World): string {
 /** Story endings told at the end of a life, one line a person the player knew. */
 export function epilogue(p: Player): [string, string][] {
   const out: [string, string][] = [];
-  for (const id of STORY_PEOPLE) {
-    const t = p.story[id];
-    if (t?.end && ENDINGS[id][t.end]) out.push([STORY_NAMES[id], ENDINGS[id][t.end]]);
+  for (const id of [...STORY_PEOPLE, ...Object.keys(HIKAYELER)]) {
+    const t = p.story[id],
+      line = t?.end && ending(id, t.end);
+    if (line) out.push([storyName(id), line]);
   }
   return out;
 }

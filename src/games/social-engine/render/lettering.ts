@@ -3,7 +3,7 @@ import { calledBy } from "../core/name.ts";
 import { allHere } from "../core/late.ts";
 import { havlar } from "../sim/people/kopek.ts";
 import { bagirir } from "../sim/people/sokak.ts";
-import { STORY_PEOPLE, dueScene } from "../sim/people/story.ts";
+import { dueScene } from "../sim/people/story.ts";
 import { edebVar, ikiliLines } from "../sim/people/edebiyat.ts";
 import type { World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
@@ -107,7 +107,7 @@ export function createLettering(mc: CanvasRenderingContext2D, cut: Record<string
         }
       const due = badge();
       for (const n of w.npcs) {
-        if (n.hidden || w.convo?.npc === n.id || !shown(n.x, n.y) || !allHere() || !((STORY_PEOPLE.includes(n.id) && dueScene(w, n)) || edebVar(w, n))) continue;
+        if (n.hidden || w.convo?.npc === n.id || !shown(n.x, n.y) || !allHere() || !(dueScene(w, n) || edebVar(w, n))) continue;
         const [ax, ay] = f.at(n.id, n.x, n.y);
         if (n.id !== f.goal?.id) mc.drawImage(due, Math.round(sx(ax) - (due.width / 2) * K), sy(ay, 56 - (Math.floor(t / 280) % 2)), due.width * K, due.height * K);
       }

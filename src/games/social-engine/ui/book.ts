@@ -22,7 +22,7 @@ import { handOf } from "../sim/crime/crew.ts";
 import { bornAs } from "../sim/people/comers.ts";
 import { kart, yerSoz } from "../sim/people/edebiyat.ts";
 import { BIO } from "../world/lines.ts";
-import { STORY_NAMES, STORY_PEOPLE, storyLine } from "../sim/people/story.ts";
+import { storyLine, storyName, tellers } from "../sim/people/story.ts";
 import { ATTRS, ATTR_LABELS, PERKS, TRAITS, attrNeed, levelNeed, perkBlock } from "../sim/rpg.ts";
 import { esc } from "./esc.ts";
 import { paperPage } from "./street/fame.ts";
@@ -69,9 +69,9 @@ export function book(w: World, tab: string, svc: Counter, lead: Lead | null, per
   } else if (tab === "stories") {
     body = `<h2>Hikâyeler</h2>${seg([["goals", "Hedefler"], ["stories", "Hikâyeler"], ["raf", "Raf"]])}
       <p class="note">Sırası gelenin başında sarı bir ünlem durur. ${icon("zar", 1)} işaretli seçenekler bir niteliğe zar atar; şansı yanında yazar.</p>
-      <div class="list">${STORY_PEOPLE.map((id) => {
+      <div class="list">${tellers(w).map((id) => {
         const l = storyLine(w, id);
-        return `<div class="row story"><b>${esc(STORY_NAMES[id])}</b><span><em>${l.head}</em> ${esc(l.text)}</span></div>`;
+        return `<div class="row story"><b>${esc(storyName(id))}</b><span><em>${l.head}</em> ${esc(l.text)}</span></div>`;
       }).join("")}</div>`;
   } else if (tab === "self") {
     const origin = ORIGINS.find((o) => o.id === p.bio.origin)!,

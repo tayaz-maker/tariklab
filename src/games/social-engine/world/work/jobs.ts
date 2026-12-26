@@ -3,7 +3,10 @@
 // comes up during a working day is in world/work/moments.ts. A place is an address, "daramcik/lokanta": one day the same
 // rules will run a street in another town.
 import type { Attr, Look } from "../../core/types.ts";
-import { hm } from "../../core/time.ts";
+import { DAY, hm } from "../../core/time.ts";
+import { FIRST, HERE } from "../district.ts";
+import { ISLER, SEMTLER, gider, kapilarOf, kayitOf } from "../areas/index.ts";
+import { yolu } from "../turkiye.ts";
 
 /** The net minimum wage of 2017, on which everything else is measured. */
 export const MIN_WAGE = 1404.06;
@@ -29,6 +32,11 @@ export type Post = {
   days: number;
   /** Across the water: one reports at the landing stage, and the ferry does not wait. */
   ferry?: boolean;
+  /** The quarter it is in; not there for Daramcık. Seen from another quarter of the same city it begins at the gate there, by `yol`, in which case
+   *  `uzakta` says where it really is. From another city one does not get there at all. */
+  semt?: string;
+  yol?: "vapurla" | "otobüsle" | "metroyla";
+  uzakta?: boolean;
   /** What a day costs, out of a hundred. */
   tired: number;
   /** There is something to eat. */
@@ -112,5 +120,31 @@ export const POSTS: Post[] = [
     card: "Müşteri temsilcisi. Küfür yemeye değil, küfre \"anlıyorum efendim\" demeye maaş.",
   },
 ];
-export const postOf = (id: string): Post => POSTS.find((q) => q.id === id)!;
+/** A post whose quarter has not come over the line: nobody waits for anybody there. */
+const YOK = (id: string): Post => ({ id, way: "hizmet", place: "", name: "Uzaktaki iş", at: "uzakta", x: -999, y: -999, boss: { name: "Patron", look: L(2, 0, 1, 1, 1, 1, 0) }, mate: { name: "Arkadaşın", look: L(2, 1, 1, 2, 1, 1, 0) }, from: hm(9), to: hm(18), days: 0, tired: 0, open: 0, uzakta: true, rungs: [{ title: "Çalışan", pay: MIN_WAGE, weeks: 0 }, { title: "Çalışan", pay: MIN_WAGE, weeks: 0 }, { title: "Çalışan", pay: MIN_WAGE, weeks: 0 }, { title: "Çalışan", pay: MIN_WAGE, weeks: 0 }], card: "" });
+/** A post as its own street knows it. */
+export const isOf = (id: string): Post | undefined => POSTS.find((q) => q.id === id) ?? ISLER[id];
+const gorunen: Record<string, Post> = {};
+/** A post as it stands to whoever is in this quarter: with its own door there, and by way of the stop from anywhere else in the city. */
+export const postOf = (id: string): Post => postFrom(HERE.id, id);
+export function postFrom(here: string, id: string): Post {
+  const post = isOf(id) ?? YOK(id),
+    own = post.semt ?? FIRST;
+  if (own === here || post.uzakta) return post;
+  return (gorunen[`${here}|${id}`] ??= yoldan(here, post, own));
+}
+function yoldan(here: string, post: Post, own: string): Post {
+  const y = yolu(kayitOf(here)!.ilce, kayitOf(own)!.ilce),
+    k = y.uzak ? undefined : kapilarOf(here).find((q) => q.tur !== "otogar" && q.tur !== "yaya" && gider(here, q, kayitOf(own)!));
+  if (!k) return { ...post, x: -999, y: -999, uzakta: true };
+  const round = (t: number): number => (t + DAY) % DAY;
+  return { ...post, x: k.x, y: k.y, from: round(post.from - y.dk), to: round(post.to + y.dk), ferry: true, yol: k.tur === "iskele" ? "vapurla" : k.tur === "metro" ? "metroyla" : "otobüsle" };
+}
+/** The posts of the quarter this one is in. */
+export const havuz = (post: Post): Post[] => (post.semt ? Object.values(ISLER).filter((q) => q.semt === post.semt) : POSTS);
+/** The posts one hears of in a quarter: its own first, then those of the quarters of the same city one has been to. */
+export function duyulan(here: string, been: (id: string) => boolean): Post[] {
+  const of = (id: string): Post[] => (id === FIRST ? POSTS : Object.values(ISLER).filter((q) => q.semt === id));
+  return [here, ...SEMTLER.map((s) => s.id).filter((id) => id !== here && (id === FIRST || been(id)) && !yolu(kayitOf(here)!.ilce, kayitOf(id)!.ilce).uzak)].flatMap(of);
+}
 export const WAYS: Record<Post["way"], string> = { hizmet: "Hizmet", zanaat: "Zanaat", buro: "Büro", market: "Market", guvenlik: "Güvenlik", kamu: "Kamu", saglik: "Sağlık", depo: "Depo", cagri: "Çağrı" };

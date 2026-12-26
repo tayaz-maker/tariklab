@@ -4,7 +4,7 @@ import type { World } from "../../core/types.ts";
 import { clockText, dateText, dayOf, minuteOf } from "../../core/time.ts";
 import { count, tl } from "../../core/money.ts";
 import { ATTR_LABELS } from "../../sim/rpg.ts";
-import { PENSION, ageOf, apply, askBooks, askDole, bossOf, entryRung, insured, lacks, mateOf, momentAct, momentView, nextShift, pensionAge, resign, retire, rungOf, severance, takeLeave, tellOn, terms, vacancies, withdraw, type WayOut } from "../../sim/work/career.ts";
+import { PENSION, ageOf, apply, askBooks, askDole, bossOf, entryRung, insured, lacks, mateOf, momentAct, momentView, nerede, nextShift, pensionAge, resign, retire, rungOf, severance, takeLeave, tellOn, terms, vacancies, withdraw, type WayOut } from "../../sim/work/career.ts";
 import { WAYS, postOf, type Post } from "../../world/work/jobs.ts";
 import { whenWord } from "../../sim/time/agenda.ts";
 import { faceLook, portrait } from "../../render/folk.ts";
@@ -68,7 +68,7 @@ export const workTabs = (w: World, on: string): string => `<div class="ph-tabs">
 const card = (w: World, post: Post, act: Act): string => {
   const why = lacks(w, post),
     rung = entryRung(w, post);
-  return `<div class="ph-job"><b>${esc(post.rungs[rung].title)} · ${esc(post.name)}</b><small>${esc(terms(w, post, rung))}${post.ferry ? " · vapurla" : ""}</small><q>${esc(post.card)}</q>${act(`basvur:${post.id}`, "Görüşme iste", why ?? (w.player.career.seek ? "bekleyen görüşmen var" : ""), "go")}</div>`;
+  return `<div class="ph-job"><b>${esc(post.rungs[rung].title)} · ${esc(post.name)}</b><small>${esc(terms(w, post, rung))}${nerede(post.id) ? ` · ${esc(nerede(post.id))}` : ""}</small><q>${esc(post.card)}</q>${act(`basvur:${post.id}`, "Görüşme iste", why ?? (w.player.career.seek ? "bekleyen görüşmen var" : ""), "go")}</div>`;
 };
 /** The posts to be had this week. */
 export function postsPage(w: World, act: Act): string {
@@ -76,7 +76,7 @@ export function postsPage(w: World, act: Act): string {
     list = vacancies(w),
     can = list.filter((q) => !lacks(w, q)),
     not = list.filter((q) => lacks(w, q));
-  return `${c.seek ? `<div class="ph-job on"><b>Görüşme · ${esc(postOf(c.seek.post).name)}</b><small>${esc(whenWord(w, c.seek.m))}${postOf(c.seek.post).ferry ? ", iskelede" : ""}${c.seek.ref ? ` · ${esc(w.npcs.find((n) => n.id === c.seek!.ref)?.title ?? "")} adını verdi` : ""}. Yirmi beş dakikadan fazla beklemezler.</small><div class="ph-two">${act(`yol:${postOf(c.seek.post).x}:${postOf(c.seek.post).y}`, "Yola çık", "", "go")}${act("vazgecis", "Vazgeç")}</div></div>` : ""}
+  return `${c.seek ? `<div class="ph-job on"><b>Görüşme · ${esc(postOf(c.seek.post).name)}</b><small>${esc(whenWord(w, c.seek.m))}${postOf(c.seek.post).yol ? `, ${esc(nerede(c.seek.post))}` : postOf(c.seek.post).ferry ? ", iskelede" : ""}${c.seek.ref ? ` · ${esc(w.npcs.find((n) => n.id === c.seek!.ref)?.title ?? "")} adını verdi` : ""}. Yirmi beş dakikadan fazla beklemezler.</small><div class="ph-two">${act(`yol:${postOf(c.seek.post).x}:${postOf(c.seek.post).y}`, "Yola çık", "", "go")}${act("vazgecis", "Vazgeç")}</div></div>` : ""}
     ${[...can, ...not].map((q) => card(w, q, act)).join("")}
     <p class="ph-none">İlanlar hafta hafta değişir; dükkânların camında da yazar, sahibine sorabilirsin. Tanıdığın adını verirse görüşme kolaylaşır.</p>`;
 }

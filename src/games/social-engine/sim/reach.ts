@@ -41,6 +41,7 @@ import { BUCKET } from "./upkeep.ts";
 import { talkStart } from "./people/talk.ts";
 import { burasi, disarida } from "./yer.ts";
 import { seferVar } from "../world/areas/index.ts";
+import { gunDo, gunNear } from "./semtgunu.ts";
 
 export type Target = { kind: "npc" | "zil" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook" | "job" | "wheels" | "steal" | "off" | "use" | "dolap" | "aile"; id: string; label: string; x: number; y: number };
 
@@ -54,7 +55,7 @@ export function findTarget(w: World): Target | null {
     // doors, corners, posts and errands of Daramcık are where they are; in another quarter nothing of them is underfoot
     own = !disarida(w),
     stop = own ? gigStop(w) : null,
-    work = own ? workStop(w) : null,
+    work = workStop(w),
     at = stop ? Math.hypot(stop.x - p.x, stop.y - p.y) : 99,
     on = rideOf(w);
   // nobody of them is looking just now
@@ -120,6 +121,8 @@ export function findTarget(w: World): Target | null {
   const olay = w.olay && room === 0 && allHere() ? olayNear(w) : null,
     cop = p.sok?.cek && own && room === 0 && allHere() ? copNear(w) : null;
   if (olay) offer({ kind: "use", id: "olay", ...olay }, -0.4, 9);
+  const gun = own || room !== 0 ? null : gunNear(w);
+  if (gun) offer({ kind: "use", id: "gun", ...gun }, -0.35, 9);
   if (cop) offer({ kind: "use", id: `cop:${cop.i}`, label: cop.label, x: cop.x, y: cop.y }, -0.3, 9);
   const yapi = w.yapi && own && room === 0 && allHere() ? yapiNear(w) : null;
   if (yapi) offer({ kind: "use", ...yapi }, Math.hypot(yapi.x - p.x, yapi.y - p.y), 1.4);
@@ -247,7 +250,7 @@ export function interact(w: World): boolean {
       olayaBak(w);
       return true;
     }
-    const said = t.id.startsWith("cop:") ? copeBak(w, Number(t.id.slice(4))) : t.id.startsWith("kopek:") ? dogTouch(w, t.id.slice(6)) : t.id === "otomat" || t.id === "bostan" ? yapiUse(w, t.id) : t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "not" ? digUp(w) : t.id === "kiyi" ? shore(w) : t.id === "sokak" ? sayStreet(w) : t.id === "taksi" ? binTaksi(w) : t.id.startsWith("kareli:") ? kareliAl(w, Number(t.id.slice(7))) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : t.id === "cuma" ? cumaDur(w) : doThing(w, Number(t.id));
+    const said = t.id === "gun" ? gunDo(w) : t.id.startsWith("cop:") ? copeBak(w, Number(t.id.slice(4))) : t.id.startsWith("kopek:") ? dogTouch(w, t.id.slice(6)) : t.id === "otomat" || t.id === "bostan" ? yapiUse(w, t.id) : t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "not" ? digUp(w) : t.id === "kiyi" ? shore(w) : t.id === "sokak" ? sayStreet(w) : t.id === "taksi" ? binTaksi(w) : t.id.startsWith("kareli:") ? kareliAl(w, Number(t.id.slice(7))) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : t.id === "cuma" ? cumaDur(w) : doThing(w, Number(t.id));
     if (said) w.toast = { text: said, tick: w.tick };
     return p.held !== null;
   }

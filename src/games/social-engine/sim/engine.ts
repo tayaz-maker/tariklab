@@ -74,6 +74,7 @@ import { disMinute, disTick } from "./play/dis.ts";
 import { dogMinute, dogTick } from "./people/kopek.ts";
 import { secretStep } from "./people/secret.ts";
 import { burasi, disarida, semtiOf, yerles } from "./yer.ts";
+import { gunMinute } from "./semtgunu.ts";
 import { gec, yoldaMinute } from "./gecis.ts";
 
 export function rollWeather(w: World, m: number): void {
@@ -271,6 +272,7 @@ function elsewhere(w: World, m: number): void {
   crewMinute(w, m);
   aimsMinute(w, m);
   goalsMinute(w, m);
+  gunMinute(w, m);
   if (disarida(w) && Math.abs(p.x - x) + Math.abs(p.y - y) > 3) {
     const at = { x: p.x, y: p.y };
     gec(w, FIRST);

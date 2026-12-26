@@ -84,6 +84,46 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
     }
     for (const c of [...r.ciz, ...(r.gece ?? [])]) if (c[0] === "r" || c[0] === "blok" || c[0] === "tugla") no(c[1] >= 1 && c[2] >= 1 && c[1] + c[3] <= r.w - 1 && c[2] + c[4] <= r.h - 1, `resim "${k}": [${c.slice(0, 5).join(", ")}] kenara taşıyor (çevresine bir piksel pay bırak)`);
   }
+  // ---- what is earned and told there ----
+  const kisi = new Set(s.kisiler.map((n) => n.id));
+  for (const q of s.isler ?? []) {
+    mine(q.id, "iş");
+    for (const who of [q.boss, q.mate]) no(typeof who !== "string" || kisi.has(who), `iş ${q.id}: "${who as string}" diye bir komşu yok`);
+    no(q.rungs.length >= 1 && q.rungs.every((r, i) => r.pay >= 1404 && (i === 0) === (r.weeks === 0)), `iş ${q.id}: ilk basamak deneyim istemez, hiçbiri asgari ücretin (₺1.404) altında olmaz`);
+    no(q.days > 0 && q.days < 128 && !q.ferry, `iş ${q.id}: günler`);
+    no(q.anlar.length >= 4, `iş ${q.id}: işte başa gelen en az dört an, ${q.anlar.length} var`);
+    two(q.anlar.map((a) => a.id), `iş ${q.id} anı`);
+    for (const a of q.anlar) {
+      no(a.text.length < 260 && a.ways.length >= 2 && a.ways.length <= 3, `iş ${q.id}, ${a.id}: metin uzun ya da iki-üç yol yok`);
+      for (const [label, zar, iyi, ne, kotu, neKotu] of a.ways) no(label && iyi && /^([nbampei]-?\d+( |$))+$/.test(ne) && (!zar || (kotu && /^([nbampei]-?\d+( |$))+$/.test(neKotu ?? ""))), `iş ${q.id}, ${a.id}: "${label}" yolu eksik ya da etkisi yanlış yazılmış`);
+    }
+  }
+  for (const h of s.hikayeler ?? []) {
+    no(kisi.has(h.kim), `hikâye "${h.ad}": "${h.kim}" diye bir komşu yok`);
+    const ids = h.sahneler.map((q) => q.id),
+      ways = h.sahneler.flatMap((q) => q.yollar),
+      kept = new Set(ways.flatMap((y) => [y.etki?.iz, y.olmazEtki?.iz])),
+      ends = new Set(ways.flatMap((y) => [y.son, y.sonOlmaz]));
+    two(ids, `hikâye "${h.ad}" sahnesi`);
+    for (const q of h.sahneler) {
+      mine(q.id, "sahne");
+      no(q.anlat.length < 460 && q.ac.length < 80, `sahne ${q.id}: metin çok uzun`);
+      no(q.yollar.length >= 2 && q.yollar.length <= 4 && q.yollar.some((y) => !y.varsa || q.yollar.some((o) => o.varsa === (y.varsa![0] === "!" ? y.varsa!.slice(1) : `!${y.varsa}`))), `sahne ${q.id}: iki ile dört yol, en az biri koşulsuz olmalı`);
+      no(!q.saat && !q.bag || q.bekle, `sahne ${q.id}: saati ya da yakınlığı var, bekle yazısı yok`);
+      two(q.yollar.map((y) => y.id), `sahne ${q.id} yolu`);
+      for (const k of [...Object.keys(q.ek ?? {}), ...q.yollar.flatMap((y) => (y.varsa ? [y.varsa] : []))]) no(kept.has(k.replace("!", "")), `sahne ${q.id}: "${k}" izini hiçbir yol bırakmıyor`);
+      for (const y of q.yollar) {
+        no(!!y.sonra !== !!y.son && (!y.sonra || ids.includes(y.sonra)) && (!y.son || h.sonlar[y.son]) && (!y.sonOlmaz || h.sonlar[y.sonOlmaz]), `sahne ${q.id}, ${y.id}: ya sonraki sahne ya son; ikisi de var olmalı`);
+        no(!y.zar || y.olmaz, `sahne ${q.id}, ${y.id}: zar tutmazsa ne olduğu yazılmamış`);
+      }
+    }
+    for (const k of Object.keys(h.sonlar)) no(ends.has(k), `hikâye "${h.ad}": "${k}" sonuna varan yol yok`);
+    no(ids.slice(1).every((k) => ways.some((y) => y.sonra === k)), `hikâye "${h.ad}": varılmayan sahne var`);
+    no(Object.keys(h.sonlar).length >= 2, `hikâye "${h.ad}": en az iki son`);
+  }
+  two((s.hikayeler ?? []).map((h) => h.kim), "hikâye anlatan");
+  if (s.soylenti) no(s.soylenti.length >= 8 && s.soylenti.every((t) => t.length > 20 && t.length < 130), "soylenti: en az sekiz söz, her biri 20 ile 130 harf arasında");
+  if (s.gunu) no(s.gunu.ay >= 1 && s.gunu.ay <= 12 && s.gunu.gun >= 1 && s.gunu.gun <= 28 && s.gunu.from < s.gunu.to && s.gunu.to - s.gunu.from >= 45 && s.gunu.r >= 3, "gunu: gün 1–28 arası, en az 45 dakika sürer, en az 3 karoluk yer ister");
   if (out.length) return out;
 
   // ---- on the ground: everything can be walked to from the first gate ----
@@ -120,6 +160,8 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
     for (const [x, y] of q.naps ?? []) clear(x, y, "kedi uykusu");
     for (const [x, y] of q.lamps) no(tileAt(Math.floor(x), Math.floor(y)) !== T.SEA, `lamba (${x},${y}) denizde`);
     for (const v of q.services) reach(v.x, v.y, `tezgâh "${v.id}"`);
+    for (const v of s.isler ?? []) reach(v.x, v.y, `iş "${v.id}" kapısı`);
+    if (s.gunu) reach(s.gunu.x, s.gunu.y, "gunu yeri");
 
     // ---- everybody has a bed and a place to be ----
     for (const n of s.kisiler) {
@@ -169,6 +211,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     { semt } = (await import(pathToFileURL(file).href)) as { semt: Semt };
   SEMTLER.push({ id: "bakilan", ad: "Bakılan", ilce });
   const bad = semtHatalari("bakilan", ilce, semt, file);
-  console.log(bad.length ? bad.map((t) => `- ${t}`).join("\n") : `Tamam: ${semt.plan.buildings.length} bina, ${semt.kisiler.length} komşu, ${Object.keys(semt.own).length} kişinin kendi sözü.`);
+  console.log(bad.length ? bad.map((t) => `- ${t}`).join("\n") : `Tamam: ${semt.plan.buildings.length} bina, ${semt.kisiler.length} komşu, ${Object.keys(semt.own).length} kişinin kendi sözü${semt.isler ? `, ${semt.isler.length} iş` : ""}${semt.hikayeler ? `, ${semt.hikayeler.length} hikâye` : ""}.`);
   process.exit(bad.length ? 1 : 0);
 }

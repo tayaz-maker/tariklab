@@ -11,7 +11,7 @@ import { levelIn, monthNo } from "../../core/prices.ts";
 import { atTime } from "../../core/suffix.ts";
 import { BARRACKS, BUNKS, IN_MONTHS, PAID, PRICE } from "../../world/work/barracks.ts";
 import { schoolOf } from "../../world/work/schools.ts";
-import { POSTS } from "../../world/work/jobs.ts";
+import { isOf } from "../../world/work/jobs.ts";
 import { train } from "../rpg.ts";
 import { bump, inch } from "../stats.ts";
 import { chanceOf } from "../people/story.ts";
@@ -287,7 +287,7 @@ export function serviceOver(w: World): string {
   if (friend) text(w, friend.id, "Hoş geldin! Akşam çay ocağındayız, masayı büyüttük. Gelmezsen masayı sana getiririz.", { kind: "bilgi" });
   text(w, "sube", `Terhis belgen işlendi. Bundan sonra soran olursa: yaptın.${(a.f.pal ?? 0) >= 12 ? ` ${a.pal} de selam yolladı; adresi arkasında.` : ""}`, { kind: "bilgi", read: true });
   // whoever had the post last may have it still
-  if (a.job && a.job.note >= 65 && POSTS.some((q) => q.id === a.job!.post)) a.f.is = m + 2 * DAY;
+  if (a.job && a.job.note >= 65 && isOf(a.job.post)) a.f.is = m + 2 * DAY;
   return `${a.f.erken ? "Kanun değişti: on iki ay altıya indi, dolduran evine. " : ""}Döndün. ${a.home === "bosalt" ? "Oda seni beklemiş; Şükran Hanım çarşafı bile değiştirmiş. " : p.rent.owed ? `Kapıda biriken kira ${tl(p.rent.owed)}. ` : ""}Sokak aynı, ${paid ? "sen de öylesin; saçın kısa" : "sen biraz daha dik yürüyorsun"}.`;
 }
 
@@ -297,7 +297,7 @@ export function serviceMinute(w: World, m: number): void {
     a = p.service;
   if (a.st === "yapti" || a.st === "muaf") {
     if (a.f.is && m >= a.f.is && todOf(m) === hm(10)) {
-      const post = POSTS.find((q) => q.id === a.job?.post);
+      const post = a.job && isOf(a.job.post);
       a.f.is = 0;
       if (post && !p.career.job && !p.career.seek) {
         delete p.career.f[`ret:${post.id}`];

@@ -1,6 +1,7 @@
 // How somebody is written down, whichever quarter they live in: who they are, how they look, when they get up and go to bed, what they like and what
 // they do for a living.
 import type { Job, Look } from "../core/types.ts";
+import type { Moment, Way } from "./work/moments.ts";
 
 /** Look = [skin, hair, style, top, bottom, build, extra]; extra bits: 1 moustache, 2 beard, 4 glasses, 8 apron, 16 bag, 32 hi-vis vest, 64 cardigan,
  *  128 peaked cap, 256 guitar, 512 long skirt. */
@@ -41,3 +42,5 @@ export function P(
 ): PersonDef {
   return { id, name, title, age, home, look: L(look), wake, bed, social, hobbies: hobbies.split(" "), job };
 }
+/** Something that comes up on a working day: what, and the ways to go about it (what each leaves behind: world/work/moments.ts). */
+export const an = (id: string, text: string, ...ways: Way[]): Moment => ({ id, text, ways });

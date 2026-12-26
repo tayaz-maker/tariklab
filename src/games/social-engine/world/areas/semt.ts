@@ -3,9 +3,17 @@
 // checked by tests/semt-kurallari.ts.
 import type { Taslak } from "../plan.ts";
 import type { PersonDef } from "../kisi.ts";
+import type { Post } from "../work/jobs.ts";
+import type { Moment } from "../work/moments.ts";
+import type { Hikaye } from "./hikaye.ts";
 
-/** Where one comes in and goes out: a pier, a bus stop, a station under the ground, a coach station. `x`, `y`: where one stands. */
-export type Kapi = { tur: "iskele" | "durak" | "metro" | "otogar"; ad: string; x: number; y: number };
+/** Where one comes in and goes out: a pier, a bus stop, a station under the ground, a coach station, or the
+ *  end of a street from where one goes on foot to the next quarter of the same district (yaya). `x`, `y`: where one stands. */
+export type Kapi = { tur: "iskele" | "durak" | "metro" | "otogar" | "yaya"; ad: string; x: number; y: number };
+/** A post that can be had there, and what comes up in it; written as those of Daramcık are (world/work/jobs.ts, moments.ts). */
+export type Is = Omit<Post, "semt" | "place"> & { anlar: Moment[] };
+/** A day in the year that is the quarter's own: from when to when, what it is like on the way in, and what it leaves. */
+export type Gun = { ad: string; ay: number; gun: number; from: number; to: number; /** Where one has to stand, and how near. */ x: number; y: number; r: number; etiket: string; anlat: string; soz: string; moral: number };
 export type Semt = {
   /** Two or three letters that begin the name of everything in it (`cnk.`), so that no two quarters call a house or a person the same. */
   on: string;
@@ -21,4 +29,10 @@ export type Semt = {
   /** What each of them tells about themselves, in three parts, and what they say of their own days (as BIO and OWN in world/lines.ts). */
   bio: Record<string, [string, string, string]>;
   own: Record<string, string[]>;
+  /** What can be earned there, what is told there over some days, and the day of the year that is its own. */
+  isler?: Is[];
+  hikayeler?: Hikaye[];
+  gunu?: Gun;
+  /** What is said of the place when there is nothing new. */
+  soylenti?: string[];
 };

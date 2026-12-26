@@ -50,6 +50,7 @@ import { saveChecks } from "./saves.mjs";
 import { timeChecks } from "./time.mjs";
 import { interruptionChecks } from "./interruptions.mjs";
 import { vatandasChecks } from "./evatandas.mjs";
+import { semtlerChecks } from "./semtler.mjs";
 import { worstMust } from "./worst.mjs";
 import { mkdirSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -815,6 +816,7 @@ try {
   // the worst a browser can do to a life, and the worst a life can hold: too much of everything, nothing, one of each
   report.checks.saves = await saveChecks(browser, base, out);
   report.checks.vatandas = await vatandasChecks(browser, base, out);
+  report.checks.semtler = await semtlerChecks(browser, base, out);
   report.checks.interruptions = await interruptionChecks(browser, base, out);
   report.checks.worst = await worstMust(browser, base, out);
 

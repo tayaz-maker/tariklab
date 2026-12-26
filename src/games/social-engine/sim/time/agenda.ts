@@ -17,7 +17,7 @@ import { marketOpen } from "../street/selvili.ts";
 import { turfDef } from "../../world/crime/turf.ts";
 import { SPOTS, homeOfTier } from "../../world/district.ts";
 import { PLAN, text, voice } from "../phone.ts";
-import { atWorkAt, engaged } from "../work/career.ts";
+import { atWorkAt, engaged, nerede } from "../work/career.ts";
 import { ekranda, nextClass, schoolAt } from "../work/school.ts";
 import { keepsShopAt, monthBill, shopName } from "../work/shop.ts";
 import { kindOf } from "../../world/work/shops.ts";
@@ -261,7 +261,7 @@ export function agenda(w: World, days = 31): Entry[] {
   for (const t of ph.meets) add(`soz:${t.who}`, t.m, t.home ? "hayat" : "cay", who(w, t.who)?.title ?? "Biri", t.st === "bekliyor" ? "seni bekliyor" : t.st === "yolda" ? "yolda" : `${t.home ? "sana geliyor" : "çay ocağı"}${t.put ? ` · ${t.put} kez ertelendi` : ""}`, { who: t.who });
   if (ph.gig?.kind === "vardiya") add("vardiya", ph.gig.start!, "is", ph.gig.what, `${Math.round(ph.gig.mins / 60)} saat · ${tl(ph.gig.pay)}`);
   const c = p.career;
-  if (c.seek) add("gorusme", c.seek.m, "is", "İş görüşmesi", postOf(c.seek.post).ferry ? "iskelede" : postOf(c.seek.post).name, { heavy: true });
+  if (c.seek) add("gorusme", c.seek.m, "is", "İş görüşmesi", postOf(c.seek.post).ferry && !postOf(c.seek.post).yol ? "iskelede" : [postOf(c.seek.post).name, nerede(c.seek.post)].filter(Boolean).join(", "), { heavy: true });
   if (c.job) {
     const d = dateOf(m),
       five = (d.d < 5 || (d.d === 5 && todOf(m) < hm(9)) ? day + 5 - d.d : nextMonthStart(day) + 4) * DAY + hm(9);

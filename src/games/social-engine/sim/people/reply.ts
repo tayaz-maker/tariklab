@@ -1,5 +1,5 @@
 // Apply a chosen answer and rebuild the list of things one can still say.
-import { BIOLAR } from "../../world/areas/index.ts";
+import { BIOLAR, SOYLENTILER } from "../../world/areas/index.ts";
 import { dative } from "../../core/suffix.ts";
 import type { World } from "../../core/types.ts";
 import { rnd, pick } from "../../core/rng.ts";
@@ -190,14 +190,14 @@ function choose(w: World, optId: string): boolean {
     met.small = day;
     answered();
   } else if (optId === "news") {
-    const item = [...w.feed].reverse().find((f) => m - f.m < 240 && f.m > met.news && !f.text.includes(n.title)),
+    const item = [...w.feed].reverse().find((f) => m - f.m < 240 && f.m > met.news && !f.text.includes(n.title) && (!n.area || f.text.includes(p.name))),
       heard = hear(w, n);
     if (heard) text = soz(w, rnd(w), L.NEWS_LEAD, "NEWS_LEAD", n) + (allHere() ? edebHaber(w, n, heard) : heard);
     else if (item) {
       text = soz(w, rnd(w), L.NEWS_LEAD, "NEWS_LEAD", n) + item.text;
       met.news = item.m;
     } else {
-      text = pick(w, L.LORE);
+      text = pick(w, SOYLENTILER[n.area ?? ""] ?? L.LORE);
       answered(); // nothing new to tell
     }
     if (heard || item || met.lore !== day) rel(1);

@@ -3,7 +3,7 @@
 // over it, and a promise made on it has to be kept: somebody will really be sitting there at seven. Nothing here is a
 // network: every message is written by the neighbourhood's own rules.
 import { burasi, semtiOf, uzaktasin } from "./yer.ts";
-import { semtAdi } from "../world/areas/index.ts";
+import { semtAdi, semtte } from "../world/areas/index.ts";
 import type { BillKind, ConvoOpt, Gig, Meet, Msg, Npc, Phone, Player, Stop, World } from "../core/types.ts";
 import { raiseRent, sueForRent } from "./money/estate.ts";
 import { sayYes } from "./family/party.ts";
@@ -29,7 +29,7 @@ import { office } from "./work/service.ts";
 import { callOver, isRaining, moving, say, visible, visitHome } from "./people/npc.ts";
 import { VISIT_AT, atHome, welcome } from "./family/house.ts";
 import { LANDLORD, talkStart } from "./player.ts";
-import { ablative, atTime, dative, genitive, locative } from "../core/suffix.ts";
+import { ablative, atTime, dative, genitive } from "../core/suffix.ts";
 import { dueScene } from "./people/story.ts";
 import { record } from "./crime/crime.ts";
 import { exam, nameOf, rideOf } from "./street/wheels.ts";
@@ -397,7 +397,7 @@ export function presence(w: World, id: string): string {
   if (!n) return "numara kullanılmıyor";
   const a = n.act.type;
   if (a === "sleep") return "uyuyor";
-  if (semtiOf(n) !== burasi(w)) return `${locative(semtAdi(semtiOf(n)))}`;
+  if (semtiOf(n) !== burasi(w)) return `${semtte(semtiOf(n))}`;
   if (n.hidden === "away") return "karşıda";
   if (a === "work" || a === "patrol" || a === "sweep" || a === "busk") return "işte";
   if (a === "nobet") return (allHere() && yerSoz(w, n)) || "köşede";

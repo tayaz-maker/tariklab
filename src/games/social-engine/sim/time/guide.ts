@@ -176,7 +176,7 @@ function workLead(w: World): Lead | null {
  *  player is already on the way to: as long as it can be had it stays, so that nobody is sent back and forth. */
 export function leadOf(w: World, held = ""): Lead | null {
   const lead = leadAt(w, held);
-  if (!lead?.at || !disarida(w)) return lead;
+  if (!lead?.at || !disarida(w) || lead.id === "mesai") return lead;
   const n = lead.npc ? w.npcs.find((q) => q.id === lead.npc) : undefined;
   if (n && visible(n)) return lead;
   // it is about something in Daramcık: the way there begins at the gate

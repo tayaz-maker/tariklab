@@ -7,7 +7,8 @@ import { r2, tl } from "../../core/money.ts";
 import { bump, unwind } from "../stats.ts";
 import { train } from "../rpg.ts";
 import { hold } from "../body/vice.ts";
-import { STORY_NAMES, dueScene } from "../people/story.ts";
+import { dueScene, storyName } from "../people/story.ts";
+import { burasi, semtiOf } from "../yer.ts";
 import type { View } from "../money/finance.ts";
 
 // Değirmen Kıraathanesi: tea, backgammon for small stakes, a table of okey, and what the
@@ -21,10 +22,10 @@ export const tavlaOdds = (zihin: number): number => Math.max(0.2, Math.min(0.75,
 
 /** What is being said at the tables today: a nudge towards whoever has something to tell the player. */
 function rumour(w: World): string {
-  const waiting = w.npcs.filter((n) => dueScene(w, n));
+  const waiting = w.npcs.filter((n) => semtiOf(n) === burasi(w) && dueScene(w, n));
   if (waiting.length) {
     const n = waiting[Math.floor(rnd(w) * waiting.length)];
-    return `Yan masada konuşuluyor: "${n.title} bu aralar dertli; biri bir sorsa." (${STORY_NAMES[n.id]})`;
+    return `Yan masada konuşuluyor: "${n.title} bu aralar dertli; biri bir sorsa." (${storyName(n.id)})`;
   }
   const p = w.player;
   if (p.law.heat >= 30) return "Yan masadakiler sen girince sustu. Biri fısıldadı: \"Karakolda adı geçiyormuş.\"";
