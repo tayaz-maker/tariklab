@@ -1,5 +1,5 @@
 /** The screens that live in the player's phone; the rest are in the menu. */
-export const PHONE = ['harita', 'rehber', 'kasa', 'pazar', 'arac', 'emlak', 'kumar'];
+export const PHONE = ['harita', 'rehber', 'kasa', 'pazar', 'arac', 'emlak', 'kumar', 'vatandas'];
 
 /**
  * Walks to a screen the way a player does: through the menu, or through the phone.
