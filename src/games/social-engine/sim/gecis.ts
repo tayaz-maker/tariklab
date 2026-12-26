@@ -1,0 +1,271 @@
+// Going from one quarter to another. A pier, a stop, a station: one asks there where it goes, pays, and the clock runs until one gets off at the
+// other end. One quarter is lived in at a time. The one that is left goes to sleep as it stands: its people are "away", which is what the
+// street has always called somebody across the water, and its cats, its dogs and whatever is parked there are put by until somebody comes back.
+// Whoever lives in another quarter has a luck of their own (n.rg), so that a journey changes nobody's day at home; and every number of a journey
+// comes from the life's own seed and the clock.
+import type { Cat, Npc, World } from "../core/types.ts";
+import { DAY, clockText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { hash, hashStr } from "../core/rng.ts";
+import { r2, tl } from "../core/money.ts";
+import { CAT_NAPS, FIRST, isKnown } from "../world/district.ts";
+import { SEMTLER, gider, kapilarOf, kayitOf, semtAdi, semtOf, semte, semtte, semtiGetir } from "../world/areas/index.ts";
+import type { Kapi } from "../world/areas/semt.ts";
+import { ELSEWHERE } from "../world/crime/turf.ts";
+import { ilOf, ilceOf, yolu } from "../world/turkiye.ts";
+import { ageOf } from "./work/career.ts";
+import { makeNpc } from "./create.ts";
+import type { View } from "./money/finance.ts";
+import { DOCK, nextFerry } from "./street/ferry.ts";
+import { release, say, stir, till } from "./people/npc.ts";
+import { TRAM_FARE } from "./street/tram.ts";
+import { hold } from "./body/vice.ts";
+import { text } from "./phone.ts";
+import { fits, nameOf, roadNear, strangers } from "./street/wheels.ts";
+import { burasi, semtiOf, yerles } from "./yer.ts";
+
+export const KAPI = new Set(["kapi"]);
+/** Asleep with the rest of their quarter: until somebody comes. */
+const UYKU = 1e12;
+/** The seat on a coach from one city to another, in the lira of 2017 (the game's own figure). */
+const OTOBUS = 65;
+/** How much longer it takes on foot, and what a minute of it takes out of one. */
+const YAYA = 1.5;
+const YORAR = 0.2;
+/** What a car burns in a minute on the road, as a part of its tank. */
+const YAKIT = 0.0035;
+
+/** The way out the player is standing at. */
+export function kapiAt(w: World): Kapi | undefined {
+  const p = w.player;
+  return kapilarOf(burasi(w)).map((k): [Kapi, number] => [k, Math.hypot(k.x - p.x, k.y - p.y)]).filter(([, d]) => d < 2.6).sort((a, b) => a[1] - b[1])[0]?.[0];
+}
+const ILE: Record<Kapi["tur"], string> = { iskele: "vapurla", durak: "otobüsle", metro: "metroyla", otogar: "şehirlerarası otobüsle", yaya: "yürüyerek" };
+/** When the next one leaves from here. */
+function kalkis(tur: Kapi["tur"], w: World, m: number): number {
+  const tod = todOf(m);
+  if (tur === "iskele") {
+    const f = nextFerry(tod);
+    return f < 0 ? -1 : dayOf(m) * DAY + f + DOCK - 1;
+  }
+  if (tur === "yaya") return m;
+  if (tur === "otogar") return Math.ceil((m + 1) / 60) * 60;
+  if (tod < hm(6)) return -1;
+  return m + 2 + Math.floor(hash(w.seed ^ 0x6a7, Math.floor(m / 10)) * (tur === "metro" ? 5 : 11));
+}
+type Sefer = { to: string; tur: Kapi["tur"] | "araba"; kapi: number; at: number; dk: number; tl: number; off?: string };
+/** Where one can go from this gate, how, and why not just now. */
+export function seferler(w: World, k: Kapi): Sefer[] {
+  const p = w.player,
+    m = minuteOf(w),
+    from = kayitOf(burasi(w))!.ilce,
+    free = ageOf(w) >= 65,
+    out: Sefer[] = [];
+  for (const s of SEMTLER) {
+    if (!gider(burasi(w), k, s)) continue;
+    const y = yolu(from, s.ilce);
+    const there = kapilarOf(s.id),
+      kapi = Math.max(0, there.findIndex((q) => q.tur === k.tur));
+    const at = kalkis(k.tur, w, m),
+      yaya = k.tur === "yaya",
+      fare = yaya ? 0 : y.uzak ? OTOBUS : free ? 0 : r2(y.bilet * TRAM_FARE);
+    out.push({ to: s.id, tur: k.tur, kapi, at, dk: yaya ? Math.round(y.dk * YAYA) : y.dk, tl: fare, off: yaya && p.energy < 15 ? "bu yorgunlukla yürünmez" : at < 0 ? "sefer bitti" : p.money < fare ? "paran yetmiyor" : undefined });
+    const c = arabam(w);
+    if (c && k.tur !== "iskele" && !yaya) {
+      const dk = Math.round(y.dk * 0.8);
+      out.push({ to: s.id, tur: "araba", kapi, at: m, dk, tl: 0, off: c.fuel < dk * YAKIT + 0.03 ? "depo yetmez" : undefined });
+    }
+  }
+  return out;
+}
+/** One's own car or motorcycle, standing within a few steps. */
+const arabam = (w: World) => w.player.cars.find((c) => c.how === "own" && !c.towed && !c.garaj && !c.usta && !c.rehin && c.k !== "scooter" && Math.hypot(c.x - w.player.x, c.y - w.player.y) < 7);
+
+/** Why somebody cannot set out just now, whatever the timetable says; "" if they can. */
+export function engel(w: World): string {
+  const p = w.player;
+  if (w.over) return "artık bir yere gidemezsin";
+  if (w.chase) return "arkanda polis varken durakta beklenmez";
+  if (w.fight || p.held || p.sleepUntil > 0) return "şu an olmaz";
+  if (p.house.yan) return "çocuk yanında; önce eve bırak";
+  if (p.sok?.cek) return "elinde çekçek var; önce bırak";
+  if (p.phone.gig) return "üstünde bir iş var; önce onu bitir";
+  if (p.career.job?.in) return "mesaidesin";
+  return "";
+}
+
+/** "Daramcık, Kadıköy"; and where a quarter is the middle of its district, "Kadıköy, İstanbul". */
+const yeri = (id: string): string => {
+  const d = ilceOf(kayitOf(id)!.ilce)!;
+  return `${semtAdi(id)}, ${d.ad === semtAdi(id) ? ilOf(d.id)!.ad : d.ad}`;
+};
+export function kapiView(w: World): View {
+  const k = kapiAt(w),
+    p = w.player,
+    why = engel(w),
+    l = k ? seferler(w, k) : [],
+    m = minuteOf(w),
+    line = (s: Sefer): string => `${semtAdi(s.to)} · ${s.tur === "araba" ? "kendi aracınla" : ILE[s.tur]} · ${s.dk} dk${s.tl ? ` · ${tl(s.tl)}` : ""}${s.at > m ? ` · ${clockText(s.at)}` : ""}`,
+    iller = [...new Set(l.map((s) => ilceOf(kayitOf(s.to)!.ilce)!.ad))];
+  return {
+    title: k?.ad ?? "Yol",
+    sub: k?.tur === "yaya" ? "Sokak burada bitmiyor, yalnız adı değişiyor. Yokuş var, bilet yok." : k?.tur === "iskele" ? "Vapur tarifesi camda asılı; martılar tarifesiz çalışıyor." : k?.tur === "otogar" ? "Peronda anons var; ne dediğini kimse anlamadı, herkes doğru otobüse bindi." : "Tabelada saatler yazıyor. Otobüs de kendi saatini yazıyor.",
+    lines: [["Buradasın", yeri(burasi(w))], ["Cebindeki", tl(p.money)]],
+    groups: iller.map((ad) => ({
+      title: ad,
+      actions: l.filter((s) => ilceOf(kayitOf(s.to)!.ilce)!.ad === ad).map((s) => ({ id: `git:${s.to}:${s.tur}`, label: line(s), off: why || s.off })),
+    })),
+    closed: l.length ? undefined : "Buradan şimdilik bir yere sefer yok.",
+  };
+}
+export function kapiAct(w: World, action: string): string {
+  const [verb, to, tur] = action.split(":"),
+    k = kapiAt(w),
+    s = verb === "git" && k ? seferler(w, k).find((q) => q.to === to && q.tur === tur) : undefined,
+    why = engel(w),
+    p = w.player,
+    m = minuteOf(w);
+  if (!s) return "Öyle bir sefer yok.";
+  if (why || s.off) return `Olmaz: ${why || s.off}.`;
+  // it is asked for as one sets out, and is long here by the time one arrives
+  if (!isKnown(to)) semtiGetir(to).catch(() => undefined);
+  const c = s.tur === "araba" ? arabam(w) : undefined;
+  p.money = r2(p.money - s.tl);
+  p.routine.on = false;
+  hold(w, "yolda", s.at + s.dk - m);
+  if (s.tur === "yaya") p.energy = Math.max(3, p.energy - s.dk * YORAR);
+  if (c) c.fuel = Math.max(0.02, c.fuel - s.dk * YAKIT);
+  w.yolda = { to, how: c ? `araba:${c.id}` : s.tur, at: s.at + s.dk, kapi: s.kapi };
+  p.done.yolda = (p.done.yolda ?? 0) + 1;
+  return `${semte(to)} gidiyorsun. Varış ${clockText(s.at + s.dk)}.`;
+}
+/** What the dark screen says meanwhile. */
+export const yoldaSoz = (w: World): string => (w.yolda ? `${semtAdi(w.yolda.to)} yolunda` : "");
+
+/** Once a week at most, the paper has a word on a quarter one has not been to yet. */
+export function semtHaberi(w: World, m: number): void {
+  const p = w.player;
+  if (todOf(m) !== hm(11, 20) || dayOf(m) < 2 || p.held || m - (p.done.semtHaber ?? -1e9) < 7 * DAY) return;
+  const s = SEMTLER.find((q) => q.haber && !p.done[`haber:${q.id}`] && !p.done[`semt:${q.id}`]);
+  if (!s) return;
+  p.done.semtHaber = m;
+  p.done[`haber:${s.id}`] = 1;
+  text(w, "gazete", s.haber!);
+}
+/** Half an hour before one gets off, the place one is going to wakes up, so that it is on its feet by then. */
+export function yoldaMinute(w: World, m: number): void {
+  const y = w.yolda;
+  if (!y) return;
+  if (w.player.held !== "yolda") {
+    // something on the way has put an end to it
+    w.yolda = null;
+    return;
+  }
+  if (burasi(w) !== y.to) {
+    if (m < y.at - 35) return;
+    if (!isKnown(y.to)) {
+      // the line is slow today: the boat waits for it, and turns back if nobody answers
+      if (m < y.at + 90) w.player.sleepUntil = Math.max(w.player.sleepUntil, m + 2);
+      else {
+        w.yolda = null;
+        w.toast = { text: `${semte(y.to)} sefer kalkmadı. Bağlantı gelince yeniden dene.`, tick: w.tick };
+      }
+      return;
+    }
+    gec(w, y.to, y.kapi, y.how.startsWith("araba:") ? Number(y.how.slice(6)) : -1);
+  }
+  if (m < y.at) return;
+  w.yolda = null;
+  const s = semtOf(burasi(w)),
+    first = !!s && !(w.player.done[`semt:${burasi(w)}`] ?? 0);
+  if (s) w.player.done[`semt:${burasi(w)}`] = 1;
+  const text = first ? `${semtAdi(burasi(w))}, ${ilOf(kayitOf(burasi(w))!.ilce)!.ad}. ${s.imza.yer}` : `${semte(burasi(w))} vardın.`;
+  say(w, m, text);
+  w.toast = { text, tick: w.tick };
+}
+
+/** Be in another quarter from this minute on: the one that is left is put to sleep, the other is woken. `car`: the vehicle one comes in. */
+export function gec(w: World, to: string, kapi = 0, car = -1): void {
+  const p = w.player,
+    m = minuteOf(w),
+    from = burasi(w);
+  if (to === from || !isKnown(to)) return;
+  const keep = (w.areas ??= {});
+  if (p.seat) p.seat = null;
+  keep[from] = { m, cats: w.cats, dogs: w.dogs, street: w.street, kareli: w.kareli, cars: p.cars.filter((c) => c.x > 0 && c.id !== car).map((c) => [c.id, c.x, c.y]) };
+  for (const c of p.cars) if (c.id !== car) Object.assign(c, { x: -999, y: -999, v: 0 });
+  for (const n of w.npcs) if (semtiOf(n) === from && n.hidden !== "away") {
+    release(w, n);
+    Object.assign(n, { hidden: "away", path: [], pi: 0, goal: null, act: till("away", UYKU), tram: null });
+    n.rides = undefined;
+  }
+  p.house.sokak = undefined;
+  p.house.guest = null;
+  p.on = null;
+  Object.assign(w, { chats: [], convo: null, spots: {}, olay: null });
+  delete w.taksi;
+  if (to === FIRST) delete w.place;
+  else w.place = to;
+  yerles(w);
+  if (to === FIRST) delete w.turf[ELSEWHERE];
+  else w.turf[ELSEWHERE] = { ...w.turf.carsi, who: "", grip: 0 };
+
+  const back = keep[to];
+  delete keep[to];
+  if (!Object.keys(keep).length) delete w.areas;
+  if (!back && to !== FIRST) settle(w, to);
+  w.cats = back?.cats ?? catsOf(w, to, m);
+  w.dogs = back?.dogs ?? (to === FIRST ? undefined : []); // the three of the street are Daramcık's
+  if (!w.dogs) delete w.dogs;
+  w.street = back?.street ?? [];
+  if (!back && to !== FIRST) strangers(w, w.street, dayOf(m));
+  w.kareli = back?.kareli;
+  if (!w.kareli) delete w.kareli;
+  for (const [id, x, y] of back?.cars ?? []) {
+    const c = p.cars.find((q) => q.id === id);
+    if (c && c.id !== car) Object.assign(c, { x, y });
+  }
+  for (const n of w.npcs) if (semtiOf(n) === to && n.hidden === "away" && n.act.until >= UYKU) wake(w, n, m);
+  const k = kapilarOf(to)[kapi] ?? kapilarOf(to)[0];
+  Object.assign(p, { x: k.x, y: k.y, fx: 0, fy: 1, mx: 0, my: 0 });
+  const mine = p.cars.find((c) => c.id === car);
+  if (mine) {
+    const [x, y] = roadNear(mine.k, k.x, k.y);
+    Object.assign(mine, { x, y, v: 0 });
+    if (!fits(mine.k, x, y)) say(w, m, `${nameOf(mine)} dar bir yere girdi.`);
+  }
+  stir();
+}
+/** Everybody at their own door, as on the morning after a year that was told: the hour decides what they do next. */
+function wake(w: World, n: Npc, m: number): void {
+  Object.assign(n, { x: 0, y: 0, hidden: n.home, path: [], pi: 0, goal: null, commuted: -1, mealDay: -1, mealMask: 0, hunger: 20 + (n.hunger % 11) });
+  n.act = till("rest", m + 1 + Math.floor(hash(w.seed, hashStr(n.id), m) * 14));
+  n.tram = undefined;
+  n.rides = undefined;
+}
+/** The people of a quarter nobody has been to yet. */
+function settle(w: World, id: string): void {
+  const m = minuteOf(w),
+    main = w.rng;
+  for (const d of semtOf(id)?.kisiler ?? []) if (!w.npcs.some((n) => n.id === d.id)) {
+    w.rng = Math.floor(hash(w.seed, hashStr(d.id), 611) * 0xffffffff) >>> 0;
+    const n = makeNpc(w, d);
+    n.area = id;
+    n.rg = w.rng;
+    n.act = till("away", UYKU);
+    n.hidden = "away";
+    // whoever has a house behind the same door has known it for years
+    for (const o of w.npcs) if (o.area === id) {
+      o.rel[n.id] = 4 + Math.floor(hash(w.seed, hashStr(o.id), hashStr(n.id)) * (o.home === n.home ? 40 : 18));
+      n.rel[o.id] = 4 + Math.floor(hash(w.seed, hashStr(n.id), hashStr(o.id)) * (o.home === n.home ? 40 : 18));
+    }
+    w.npcs.push(n);
+  }
+  w.rng = main;
+  say(w, m, `${semtte(id)} seni kimse tanımıyor. Şimdilik.`);
+}
+function catsOf(w: World, id: string, m: number): Cat[] {
+  return (semtOf(id)?.kediler ?? []).slice(0, CAT_NAPS.length).map(([cat, name, coat], i) => {
+    const [x, y] = CAT_NAPS[i];
+    return { id: cat, name, coat, hx: x, hy: y, x, y, fx: 1, path: [], pi: 0, act: "nap", until: m + 5 + Math.floor(hash(w.seed, hashStr(cat), m) * 60) };
+  });
+}

@@ -1,3 +1,4 @@
+import { MOTION } from "./motion.ts";
 // What happens leaves a mark for a moment: dust under a runner's heel, prints in the snow, coins that jump, sparks and
 // sweat off a blow, a column of light when a level is gained. Everything is a few flat pixels with a place in the world
 // (cells across and down, picture pixels up) and a life of its own; nothing here is part of the simulation.
@@ -47,12 +48,16 @@ export function createFx() {
     now = 0;
   const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
   const add = (b: Partial<Bit> & Pick<Bit, "x" | "y" | "col">): void => {
-    if (bits.length > LIMIT) bits.shift();
+    if (bits.length >= LIMIT) bits.shift();
     bits.push({ z: 0, vx: 0, vy: 0, vz: 0, g: 0, born: now, life: 500, w: 1, h: 1, ...b });
   };
   return {
     /** Less of everything that jumps about, for whoever asked their device for less motion. */
     setCalm(v: boolean): void {
+      if (v && !calm) {
+        kicks.length = columns.length = 0;
+        bits = bits.filter((b) => b.flat);
+      }
       calm = v;
     },
     /** A foot comes down. */
@@ -87,24 +92,33 @@ export function createFx() {
     },
     /** Metal meets something that does not give: sparks, glass and a hard knock. */
     crash(x: number, y: number, ux: number, uy: number, weight: number): void {
+      if (calm) return;
       for (let i = 0; i < 10 + weight * 16; i++) add({ x, y, z: rnd(4, 16), vx: -ux * rnd(0.2, 3) + rnd(-1.6, 1.6), vy: -uy * rnd(0.2, 2) + rnd(-1, 1), vz: rnd(12, 62), g: 210, hops: 1, life: rnd(380, 820), col: ["#ffe08a", "#ffffff", "#ff9a3a", "#bfe8ff"][i % 4], w: i % 4 ? 1 : 2, h: i % 4 ? 1 : 2 });
       if (!calm) this.kick(2 + weight * 5, 180 + weight * 220, Math.abs(ux) > 0.3 ? Math.sign(ux) : 0.3, Math.abs(uy) > 0.3 ? Math.sign(uy) : 0.2);
+    },
+    /** A sliver of the lit doorway, at the foot of the person who crossed it. */
+    door(x: number, y: number, entered: boolean): void {
+      if (calm) return;
+      for (const side of [-1, 1]) add({ x: x + side * (entered ? 0.5 : 0.1), y: y + 0.18, z: 1,
+        vx: side * (entered ? -1.5 : 1.5), vz: 18, life: MOTION.door, col: entered ? "#ffe39b" : "#87fff2", w: 2, h: 6 });
     },
     /** Money: coins jump out of the hand that pays and into the one that is paid. */
     coins(x: number, y: number, amount: number, gain: boolean): void {
       const n = Math.max(1, Math.min(10, Math.round(Math.log2(Math.abs(amount) + 1.5))));
       if (calm) return;
       for (let i = 0; i < n; i++)
-        add(gain ? { x: x + rnd(-1, 1), y: y + 0.12, z: rnd(40, 56), vx: 0, vz: rnd(10, 40), g: 210, hops: 1, life: 900, born: now + i * 45, col: "#ffc93f", w: 3, h: 3, coin: true } : { x, y: y + 0.12, z: 18, vx: rnd(-1.6, 1.6), vy: rnd(0, 0.5), vz: rnd(36, 62), g: 230, hops: 1, life: 780, born: now + i * 35, col: "#ffc93f", w: 3, h: 3, coin: true });
+        add(gain ? { x: x + rnd(-1, 1), y: y + 0.12, z: rnd(40, 56), vx: 0, vz: rnd(10, 40), g: 210, hops: 1, life: MOTION.collect, born: now + i * 40, col: "#ffc93f", w: 3, h: 3, coin: true } : { x, y: y + 0.12, z: 18, vx: rnd(-1.6, 1.6), vy: rnd(0, 0.5), vz: rnd(36, 62), g: 230, hops: 1, life: MOTION.pay, born: now + i * 32, col: "#ffc93f", w: 3, h: 3, coin: true });
     },
     /** A blow lands: `weight` 0..1, thrown towards `dir`. `z` is how high. */
     blow(x: number, y: number, dir: number, weight: number, z = 22): void {
+      if (calm) return;
       const n = 5 + Math.round(weight * 12);
       for (let i = 0; i < n; i++) add({ x, y: y + 0.1, z: z + rnd(-3, 4), vx: dir * rnd(0.6, 3.4) * (0.6 + weight), vy: rnd(-0.6, 0.6), vz: rnd(8, 58), g: 210, hops: i % 3 ? 0 : 1, life: rnd(420, 760), col: i % 4 === 0 ? "#ffffff" : i % 4 === 1 ? "#ffd9d0" : "#d8283c", w: i % 5 ? 1 : 2, h: i % 5 ? 1 : 2 });
       if (!calm) this.kick(1.5 + weight * 4.5, 150 + weight * 200, dir, 0.25);
     },
     /** A body meets the ground: a ring of dust. */
     fall(x: number, y: number): void {
+      if (calm) return;
       for (let i = 0; i < 18; i++) {
         const a = (i / 18) * Math.PI * 2;
         add({ x: x + Math.cos(a) * 0.5, y: y + Math.sin(a) * 0.4, vx: Math.cos(a) * rnd(1, 2.4), vy: Math.sin(a) * rnd(0.8, 1.6), vz: rnd(2, 12), g: 24, life: rnd(420, 720), col: i % 2 ? "#fff0d0" : "#d8c0a0", w: 2, h: 2 });
@@ -117,8 +131,9 @@ export function createFx() {
     },
     /** A level gained: a column of light, and sparks going up in it. */
     level(x: number, y: number): void {
-      columns.push({ x, y, born: now, life: calm ? 700 : 1500, col: "#ffc93f" });
-      for (let i = 0; i < (calm ? 8 : 44); i++) {
+      columns.push({ x, y, born: now, life: calm ? MOTION.pause : MOTION.level, col: "#ffc93f" });
+      if (calm) return;
+      for (let i = 0; i < 44; i++) {
         const a = rnd(0, Math.PI * 2),
           r = rnd(0.2, 0.9);
         add({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.7, vz: rnd(26, 74), life: rnd(700, 1300), born: now + rnd(0, 500), col: ["#ffc93f", "#fff6d8", "#ff8fc2", "#4fe3e0"][i % 4], w: i % 3 ? 1 : 2, h: i % 3 ? 2 : 2 });
@@ -126,7 +141,7 @@ export function createFx() {
     },
     /** Hearts, or a small dark cloud: what somebody now thinks of the player. */
     feeling(x: number, y: number, good: boolean): void {
-      for (let i = 0; i < (calm ? 1 : good ? 3 : 1); i++) add({ x: x + (good && !calm ? (i - 1) * 0.42 : 0), y: y + 0.2, z: 46 + (i === 1 ? 6 : 0), vz: calm ? 0 : good ? 15 : 5, life: good ? 1100 : 1500, born: now + i * 110, col: "", art: good ? "heart" : "cloud" });
+      for (let i = 0; i < (calm ? 1 : good ? 3 : 1); i++) add({ x: x + (good && !calm ? (i - 1) * 0.42 : 0), y: y + 0.2, z: 46 + (i === 1 ? 6 : 0), vz: calm ? 0 : good ? 15 : 5, life: good ? MOTION.heart : MOTION.cloud, born: now + i * 110, col: "", art: good ? "heart" : "cloud" });
     },
     /** How far the picture is knocked aside just now, in picture pixels. */
     shake(t: number): [number, number] {
@@ -151,7 +166,7 @@ export function createFx() {
       if (!flat)
         for (const k of columns) {
           const u = (t - k.born) / k.life,
-            wide = Math.round(15 * Math.min(1, u * 6) * (1 - Math.max(0, u - 0.6) / 0.4));
+            wide = calm ? 10 : Math.round(15 * Math.min(1, u * 6) * (1 - Math.max(0, u - 0.6) / 0.4));
           if (wide <= 0) continue;
           const x = X(k.x),
             y = Y(k.y);

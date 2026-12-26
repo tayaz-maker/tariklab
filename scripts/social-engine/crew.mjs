@@ -127,8 +127,11 @@ export async function crewChecks(browser, base, out) {
     window.__se.skipTo(780);
     // a night spent standing at one's corner has its own dangers (the same people may well come back), and rain sends whoever
     // sits outside home: what is looked at here is the list, so that morning is a quiet and a dry one
-    Object.assign(w, { convo: null, fight: null });
-    Object.assign(p, { held: null, sleepUntil: 0 });
+    // (nor does anything else the morning may have brought stand between the two: a chase, a scene in the street, a dog, a question)
+    Object.assign(w, { convo: null, fight: null, chase: null, olay: null });
+    Object.assign(p, { held: null, sleepUntil: 0, on: null, seat: null });
+    p.career.at = null;
+    w.dogs?.forEach((c) => (c.x = 90));
     p.crew.raid = null;
     window.__se.rain(false);
     w.cats.forEach((c) => (c.x = 90));

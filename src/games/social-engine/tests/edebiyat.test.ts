@@ -1,4 +1,4 @@
-// Twelve who have read themselves somewhere (sim/edebiyat.ts): that they come one after the other and change nothing for those who were there before, that each
+// Twelve who have read themselves somewhere (sim/people/edebiyat.ts): that they come one after the other and change nothing for those who were there before, that each
 // is where their day puts them, says at least fifteen things and never the same twice running, keeps what the player did until the next day, tells what nobody
 // is to know only to a confidant; that each of them wants something that can be done in more ways than one with more than one end, or left; that no more than
 // three such things go on at once and nobody calls out twice in a day; that how it ends goes round in one day and in three, by Naile sooner and a little
@@ -7,26 +7,26 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { Npc, World } from "../core/types.ts";
 import { DAY, TPM, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { momentAct, momentView, quietWay } from "../sim/career.ts";
+import { momentAct, momentView, quietWay } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
 import {
   EN_COK, SATIR, TAS, edebAct, edebDates, edebDo, edebLines, edebMinute, edebNow, edebOf, edebOptions, edebTale, ikiliLines, kaleBekler, radyoPress, radyoSheet, radyoWhy, sonu, sorulur, soyuldu, yeri, yerles, yerSoz,
-} from "../sim/edebiyat.ts";
+} from "../sim/people/edebiyat.ts";
 import { step } from "../sim/engine.ts";
-import { zevkler } from "../sim/gezi.ts";
-import { burglarOdds, houseMinute } from "../sim/house.ts";
-import { knows } from "../sim/gossip.ts";
-import { bondWord, remember } from "../sim/memory.ts";
-import { tied } from "../sim/comers.ts";
+import { zevkler } from "../sim/play/gezi.ts";
+import { burglarOdds, houseMinute } from "../sim/family/house.ts";
+import { knows } from "../sim/people/gossip.ts";
+import { bondWord, remember } from "../sim/people/memory.ts";
+import { tied } from "../sim/people/comers.ts";
 import { talkChoose, talkStart } from "../sim/player.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { sirOf } from "../sim/secret.ts";
+import { sirOf } from "../sim/people/secret.ts";
 import { serviceView } from "../sim/services.ts";
-import { ARAYA, ATASOZU, BULUS, CAGIR, DUYULAN, GELIS, GOREVLER, HAK, IZLER, KACTI, KALDIRIM, KAPANDI, KAPILAR, MASAL, RADYO, RADYO_SOZ, SONRA, SOR, SUSTU, YOLDA } from "../world/edebgorev.ts";
-import { BOZUK, IKILI, KARTLAR, NAILE } from "../world/edebiyat.ts";
+import { ARAYA, ATASOZU, BULUS, CAGIR, DUYULAN, GELIS, GOREVLER, HAK, IZLER, KACTI, KALDIRIM, KAPANDI, KAPILAR, MASAL, RADYO, RADYO_SOZ, SONRA, SOR, SUSTU, YOLDA } from "../world/people/edebgorev.ts";
+import { BOZUK, IKILI, KARTLAR, NAILE } from "../world/people/edebiyat.ts";
 import { EDEBIYAT, ITEMS, PEOPLE, WOMEN } from "../world/people.ts";
 import { BIO, OWN } from "../world/lines.ts";
-import { SIRLAR } from "../world/secret.ts";
+import { SIRLAR } from "../world/people/secret.ts";
 import { SPOTS, buildingById, isOpen, roomAt } from "../world/map.ts";
 
 const go = (w: World, m: number): void => {

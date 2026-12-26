@@ -4,9 +4,9 @@
 // The words are read by tests/olay.test.ts, ufak.test.ts and yol.test.ts.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { OLAYLAR } from "../../src/games/social-engine/world/olay.ts";
-import { COPTE, KAPIDA } from "../../src/games/social-engine/world/ufak.ts";
-import { YERLER, YOLDA } from "../../src/games/social-engine/world/yol.ts";
+import { OLAYLAR } from "../../src/games/social-engine/world/people/olay.ts";
+import { COPTE, KAPIDA } from "../../src/games/social-engine/world/work/ufak.ts";
+import { YERLER, YOLDA } from "../../src/games/social-engine/world/play/yol.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";
@@ -228,11 +228,19 @@ export async function yolChecks(browser, base, out) {
   await press("al");
   assert.ok(await se(() => window.__se.world().player.sok.cek), "a cart in one's hands");
   await shut();
-  await se(() => Object.assign(window.__se.world().player, { x: 63.4, y: 13.6 }));
-  await page.waitForFunction(() => window.__se.target()?.id?.startsWith("cop:"), null, { timeout: 9000 });
-  await look("a bin, a cart", "cekcek", [[390, 844], [844, 390]]);
-  await page.locator("#prompt").tap();
-  await page.waitForFunction(() => Object.keys(window.__se.world().player.sok.cek?.kg ?? {}).length > 0 || window.__se.world().player.career.at, null, { timeout: 9000 });
+  // one bin in ten is empty of an evening, and then the cart stays empty and the bin is not offered again: on to the next one
+  let full = false;
+  for (const [x, y] of [[63.4, 13.6], [50.4, 14.2], [41.2, 14.2], [84.4, 14.2], [98.8, 23.6]]) {
+    await se(([x, y]) => Object.assign(window.__se.world().player, { x, y, held: null, sleepUntil: 0 }), [x, y]);
+    await page.waitForFunction(() => window.__se.target()?.id?.startsWith("cop:"), null, { timeout: 9000 });
+    if (x === 63.4) await look("a bin, a cart", "cekcek", [[390, 844], [844, 390]]);
+    const had = await se(() => window.__se.world().player.sok.cek.had.length);
+    await page.locator("#prompt").tap();
+    await page.waitForFunction((n) => window.__se.world().player.sok.cek.had.length === n + 1, had, { timeout: 9000 });
+    if ((full = await se(() => Object.keys(window.__se.world().player.sok.cek.kg).length > 0 || !!window.__se.world().player.career.at))) break;
+    assert.notEqual(await se(() => window.__se.target()?.id), "cop:4", "an emptied bin is not offered twice");
+  }
+  assert.ok(full, "five empty bins in a row");
   for (const s of COPTE) await scene(`copte:${s.id}:0`, `copte-${s.id}`);
   await se(() => {
     const w = window.__se.world();

@@ -7,16 +7,16 @@ import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/tim
 import { r2 } from "../core/money.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { handOver } from "../sim/routine.ts";
-import { openShop } from "../sim/shop.ts";
-import { beginPass, endPass, passMinute, resumePass } from "../sim/pass.ts";
-import { ageOf, momentAct, momentView, quietWay } from "../sim/career.ts";
+import { handOver } from "../sim/time/routine.ts";
+import { openShop } from "../sim/work/shop.ts";
+import { beginPass, endPass, passMinute, resumePass } from "../sim/time/pass.ts";
+import { ageOf, momentAct, momentView, quietWay } from "../sim/work/career.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { agenda } from "../sim/agenda.ts";
+import { agenda } from "../sim/time/agenda.ts";
 import { bump } from "../sim/stats.ts";
-import { greyAt, topEnergy, topHealth, topStrength } from "../sim/age.ts";
-import { KINDS, bodyLines, careMinute, clinicOpen, errandThere, newCare, pills, visits } from "../sim/clinic.ts";
-import { CHAIR, ILLS, KEPT, LOST, TALKS, TOOTH, WILL, YEARS, type Ache } from "../world/clinic.ts";
+import { greyAt, topEnergy, topHealth, topStrength } from "../sim/body/age.ts";
+import { KINDS, bodyLines, careMinute, clinicOpen, errandThere, newCare, pills, visits } from "../sim/body/clinic.ts";
+import { CHAIR, ILLS, KEPT, LOST, TALKS, TOOTH, WILL, YEARS, type Ache } from "../world/body/clinic.ts";
 
 const life = (seed = 5, age = 30, bank = 20000): World => {
   const w = createWorld(seed, "Deniz", undefined, true, { origin: "ogrenci", sex: seed % 2 ? "e" : "k", age });

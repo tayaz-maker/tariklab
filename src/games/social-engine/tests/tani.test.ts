@@ -1,4 +1,4 @@
-// What they know somebody by (sim/tani.ts): a face or a scarf, a coat, a number plate, and what the boxes over the doors have seen; how each of
+// What they know somebody by (sim/crime/tani.ts): a face or a scarf, a coat, a number plate, and what the boxes over the doors have seen; how each of
 // them gets into the file, and how each of them can be got out of it again.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -6,13 +6,13 @@ import type { Npc, World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { CRIMES, crimeAct, crimeMinute, crimeView, record } from "../sim/crime.ts";
+import { CRIMES, crimeAct, crimeMinute, crimeView, record } from "../sim/crime/crime.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { agenda } from "../sim/agenda.ts";
+import { agenda } from "../sim/time/agenda.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { ayikGrup, aranan, bilinen, goren, kayitOptions, kayitTalk, korEt, satirlar, taniDates, taniLines, taniMinute, taniRate } from "../sim/tani.ts";
-import { CLOTHES, changed, wear } from "../sim/wear.ts";
-import { ARANAN, AYIK, KAYIT, KOR, MASKE, TUR } from "../world/tani.ts";
+import { ayikGrup, aranan, bilinen, goren, kayitOptions, kayitTalk, korEt, satirlar, taniDates, taniLines, taniMinute, taniRate } from "../sim/crime/tani.ts";
+import { CLOTHES, changed, wear } from "../sim/body/wear.ts";
+import { ARANAN, AYIK, KAYIT, KOR, MASKE, TUR } from "../world/crime/tani.ts";
 import { GOZLER, areaName, inMap, venueAt } from "../world/map.ts";
 
 const BAKKAL = GOZLER.find((g) => g.id === "bakkal")!;

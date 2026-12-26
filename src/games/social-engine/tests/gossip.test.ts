@@ -4,11 +4,11 @@ import type { Npc, World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { crimeAct } from "../sim/crime.ts";
+import { crimeAct } from "../sim/crime/crime.ts";
 import { talkChoose, talkStart } from "../sim/player.ts";
-import { gossipOptions, knows, pass, reach, rumour } from "../sim/gossip.ts";
-import { KINDS, heart, memoryLine, recall, remember } from "../sim/memory.ts";
-import { AIMS, aimOptions } from "../sim/aims.ts";
+import { gossipOptions, knows, pass, reach, rumour } from "../sim/people/gossip.ts";
+import { KINDS, heart, memoryLine, recall, remember } from "../sim/people/memory.ts";
+import { AIMS, aimOptions } from "../sim/people/aims.ts";
 import { PEOPLE } from "../world/people.ts";
 
 const run = (w: World, minutes: number): void => {

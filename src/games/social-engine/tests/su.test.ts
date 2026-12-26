@@ -1,4 +1,4 @@
-// The water, the grass, the fair and the snow (sim/su.ts, sim/gezi.ts): that each of them is there in its own weeks and nowhere else, that one swims
+// The water, the grass, the fair and the snow (sim/play/su.ts, sim/play/gezi.ts): that each of them is there in its own weeks and nowhere else, that one swims
 // further a step at a time, that the sun and a dive can cost something, that a ring finds whose it was, that two on the grass and two in a boat come to
 // the end of their hour, that children and somebody dear are what a fair is for, and that a man of snow stands until he does not.
 import test from "node:test";
@@ -6,22 +6,22 @@ import assert from "node:assert/strict";
 import type { Npc, World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
 import { isWinter } from "../core/season.ts";
-import { momentAct, momentView, ownToAnswer, quietWay } from "../sim/career.ts";
-import { makeKid } from "../sim/child.ts";
+import { momentAct, momentView, ownToAnswer, quietWay } from "../sim/work/career.ts";
+import { makeKid } from "../sim/family/child.ts";
 import { createWorld } from "../sim/create.ts";
-import { disBench, disDates, disMinute, sorDis, vardir } from "../sim/dis.ts";
-import { davet, davetSans, disOlay, geziCall, geziOf, geziSay, piknikGunu, sandalAyi } from "../sim/gezi.ts";
-import { aksDo, aksMinute } from "../sim/aksam.ts";
-import { huyOf } from "../sim/habit.ts";
-import { hevesOf } from "../sim/heves.ts";
-import { disOf } from "../sim/oyun.ts";
+import { disBench, disDates, disMinute, sorDis, vardir } from "../sim/play/dis.ts";
+import { davet, davetSans, disOlay, geziCall, geziOf, geziSay, piknikGunu, sandalAyi } from "../sim/play/gezi.ts";
+import { aksDo, aksMinute } from "../sim/play/aksam.ts";
+import { huyOf } from "../sim/body/habit.ts";
+import { hevesOf } from "../sim/body/heves.ts";
+import { disOf } from "../sim/play/oyun.ts";
 import { ATTRS } from "../sim/rpg.ts";
-import { inSeason } from "../sim/sea.ts";
+import { inSeason } from "../sim/play/sea.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { bulunan, dalisTale, lunaCocuk, lunaGunu, suGrup, suSans, yuzSans, yuzucu } from "../sim/su.ts";
-import type { Way } from "../world/nizam.ts";
+import { bulunan, dalisTale, lunaCocuk, lunaGunu, suGrup, suSans, yuzSans, yuzucu } from "../sim/play/su.ts";
+import type { Way } from "../world/crime/nizam.ts";
 import { SERVICES, isOpen } from "../world/map.ts";
-import { BULUNAN, CIMENDE, DALIS, HAVLU, KAR, LUNA, SANDAL, SANDALDA, YUZUK, YUZUS, YUZ_SOZ } from "../world/su.ts";
+import { BULUNAN, CIMENDE, DALIS, HAVLU, KAR, LUNA, SANDAL, SANDALDA, YUZUK, YUZUS, YUZ_SOZ } from "../world/play/su.ts";
 
 /** The first day from `from` on that is a date in month `mo`. */
 const tarih = (mo: number, d: number, from = 0): number => {

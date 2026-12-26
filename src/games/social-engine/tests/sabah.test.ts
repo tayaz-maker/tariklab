@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
-import { momentAct, momentView, ownToAnswer } from "../sim/career.ts";
+import { momentAct, momentView, ownToAnswer } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
-import { arrest } from "../sim/crime.ts";
-import { TRUE, evening, habitAct, habitMinute, habitView, halt, huyOf, night, pull } from "../sim/habit.ts";
-import { FURN } from "../sim/house.ts";
-import { dipten, dogrular, egri, egriSoz, gotur, goturulen, koru, nedenLines, nedenYaz, niyetAct, niyetOf, niyetVakti, niyetler, nobetVar } from "../sim/sabah.ts";
-import { SOKAK, pay, puan, serit, yuzAdim, yuzBasla, type Yuz } from "../sim/yuzles.ts";
-import { DIP, DOGRU, KORUMA, NEDEN, NIYET, NIYET_AYNI, NIYET_HATIRLAT, NOBET, NOBET_SON, SATIS, YUZLES } from "../world/sabah.ts";
+import { arrest } from "../sim/crime/crime.ts";
+import { TRUE, evening, habitAct, habitMinute, habitView, halt, huyOf, night, pull } from "../sim/body/habit.ts";
+import { FURN } from "../sim/family/house.ts";
+import { dipten, dogrular, egri, egriSoz, gotur, goturulen, koru, nedenLines, nedenYaz, niyetAct, niyetOf, niyetVakti, niyetler, nobetVar } from "../sim/body/sabah.ts";
+import { SOKAK, pay, puan, serit, yuzAdim, yuzBasla, type Yuz } from "../sim/body/yuzles.ts";
+import { DIP, DOGRU, KORUMA, NEDEN, NIYET, NIYET_AYNI, NIYET_HATIRLAT, NOBET, NOBET_SON, SATIS, YUZLES } from "../world/body/sabah.ts";
 
 const at = (day: number, tod: number): number => day * DAY + tod;
 /** Somebody with a hold on them, put down `gone` days ago or not at all. */

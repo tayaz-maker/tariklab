@@ -1,22 +1,22 @@
-// What the street gets up to by itself (sim/olay.ts): that it stands where one can walk to it and at an hour at which it could happen, that there is never
+// What the street gets up to by itself (sim/people/olay.ts): that it stands where one can walk to it and at an hour at which it could happen, that there is never
 // more than one of it and never too often, that everybody can do something about it with an empty pocket, that whoever walks past something grave has
 // been seen, that whoever runs can be caught and can get away, and that what is said about a heart, a helmet, a smell of gas is what a course says.
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { momentAct, momentView, ownToAnswer, quietWay } from "../sim/career.ts";
+import { momentAct, momentView, ownToAnswer, quietWay } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
-import { disBench, disMinute, disOwn, disTale } from "../sim/dis.ts";
+import { disBench, disMinute, disOwn, disTale } from "../sim/play/dis.ts";
 import { step } from "../sim/engine.ts";
-import { huyOf } from "../sim/habit.ts";
-import { acil, basla, bilgi, emptySok, hizi, kalpEl, kalpSans, kos, olayBak, olayDef, olayMinute, olayNear, olayTick, sokOf } from "../sim/olay.ts";
+import { huyOf } from "../sim/body/habit.ts";
+import { acil, basla, bilgi, emptySok, hizi, kalpEl, kalpSans, kos, olayBak, olayDef, olayMinute, olayNear, olayTick, sokOf } from "../sim/people/olay.ts";
 import { findPath } from "../sim/path.ts";
 import { ATTRS } from "../sim/rpg.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { matchLookOf } from "../sim/yuzsuz.ts";
-import type { Way } from "../world/nizam.ts";
-import { KART, KONUSAN, KURS, OLAYLAR, TEK_NUMARA } from "../world/olay.ts";
+import { matchLookOf } from "../sim/people/yuzsuz.ts";
+import type { Way } from "../world/crime/nizam.ts";
+import { KART, KONUSAN, KURS, OLAYLAR, TEK_NUMARA } from "../world/people/olay.ts";
 import { SPOTS, homeOfTier, homeSpots, isOpen, roomAt } from "../world/map.ts";
 
 const at = (day: number, tod: number): number => day * DAY + tod;

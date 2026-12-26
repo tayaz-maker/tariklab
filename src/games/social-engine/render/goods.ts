@@ -1,4 +1,4 @@
-// Pictures of the second-hand things in world/goods.ts, twenty-eight pixels square, as somebody would photograph them
+// Pictures of the second-hand things in world/money/goods.ts, twenty-eight pixels square, as somebody would photograph them
 // for an advertisement: from the front, on nothing.
 import { Pix, blend, dk, hex, lt, type Ink } from "./pix.ts";
 

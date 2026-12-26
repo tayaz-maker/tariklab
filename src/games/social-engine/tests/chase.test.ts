@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import type { Wheels, World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
-import { omurOf } from "../sim/fate.ts";
+import { omurOf } from "../sim/body/fate.ts";
 import { step } from "../sim/engine.ts";
-import { ROADS_OUT, canDuck, chaseNow, duck, duckOdds, pullOver, pursue, sightline } from "../sim/chase.ts";
+import { ROADS_OUT, canDuck, chaseNow, duck, duckOdds, pullOver, pursue, sightline } from "../sim/crime/chase.ts";
 import { findTarget, interact, talkChoose } from "../sim/player.ts";
-import { fits, makeWheels, mount, roadAct } from "../sim/wheels.ts";
+import { fits, makeWheels, mount, roadAct } from "../sim/street/wheels.ts";
 import { H, W, isOpen, roomAt, venueAt } from "../world/map.ts";
-import { AFTER, CAUGHT, GONE, LOOK, WHY } from "../world/chase.ts";
+import { AFTER, CAUGHT, GONE, LOOK, WHY } from "../world/crime/chase.ts";
 
 /** A world on an afternoon with the player where they are put, on foot or at the wheel, and nobody about to ask them anything. */
 function life(at: [number, number], k = "", opt: { seed?: number; tod?: number; heat?: number; more?: Partial<Wheels>; empty?: boolean } = {}): World {

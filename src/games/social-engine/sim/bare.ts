@@ -2,8 +2,8 @@
 // the first screen (core/late.ts), and the street behind the title has to have a player in it before that.
 import type { Career, Crew, Elden, Love, Player, Rival, Routine, Schooling, Service, Turf } from "../core/types.ts";
 import { hm } from "../core/time.ts";
-import { RIVALS, TURFS } from "../world/turf.ts";
-import { CAME_WITH } from "../world/schools.ts";
+import { RIVALS, TURFS } from "../world/crime/turf.ts";
+import { CAME_WITH } from "../world/work/schools.ts";
 
 export const emptyCrew = (): Crew => ({ name: "", hands: [], kasa: 0, raid: null, how: {}, log: [], f: {} });
 export const turfAtStart = (): Record<string, Turf> => Object.fromEntries(TURFS.map((t) => [t.id, { who: RIVALS.find((r) => r.home === t.id)?.id ?? "", grip: RIVALS.find((r) => r.home === t.id)?.grip ?? 0 }]));

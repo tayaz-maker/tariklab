@@ -4,9 +4,9 @@
 // word on the pavement, a fight with a towel in it, a line on a neck that is seen in the street. The words are read by tests/gezi.test.ts and ring.test.ts.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { ARADA, KUTU, MOTIF, SAKAL, TIRNAK } from "../../src/games/social-engine/world/govde.ts";
-import { ARMAGAN, FILMLER, KOMIKLER, GRUPLAR, OYUNLAR, PERDE, RAF, SOFRA } from "../../src/games/social-engine/world/gezi.ts";
-import { KAPIDA, KOSE, PISTTE } from "../../src/games/social-engine/world/ring.ts";
+import { ARADA, KUTU, MOTIF, SAKAL, TIRNAK } from "../../src/games/social-engine/world/body/govde.ts";
+import { ARMAGAN, FILMLER, KOMIKLER, GRUPLAR, OYUNLAR, PERDE, RAF, SOFRA } from "../../src/games/social-engine/world/play/gezi.ts";
+import { KAPIDA, KOSE, PISTTE } from "../../src/games/social-engine/world/play/ring.ts";
 import { SIZES, audit, parmak } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

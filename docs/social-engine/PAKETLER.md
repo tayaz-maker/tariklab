@@ -20,7 +20,7 @@ kaynağı en alttadır.
 | D8 | Sosyal medya, ün, sır, bağımlılığın sesi, seçim | [D8](#d8-çevre-ve-ün) |
 | D9 | Spor salonu, hobi, birlikte dışarı çıkma, turnuva | [D9](#d9-beden-ve-boş-zaman) |
 | D10 | "Daramcık tamam" kapısı | [D10](#d10-kusursuzluk) |
-| W1–W3 | Dünyanın iskeleti: ikinci mahalle, taşınma, uzaktan mülk | [W1–W3](#w1w3-dünyanın-iskeleti) |
+| W1–W3 | Dünyanın iskeleti (**W1 bitti**), **Kadıköy (W2 bitti)**, taşınma, uzaktan mülk; A1–A5 diğer yerler (Astra) | [W1–W3](#w1w3-dünyanın-iskeleti) |
 | W4–W8 | İstanbul'un ilçeleri, Ankara, İzmir, diğer şehirler | [W4–W8](#w4w8-büyük-dünya) |
 
 ## 0. Her pakette aynı olan
@@ -30,7 +30,7 @@ kaynağı en alttadır.
 2. **Zaman** alıyor ve **bir bedeli** var (para, enerji, ad ya da ilişki).
 3. En az iki başka sistemi değiştiriyor (`tests/ties.test.ts` bunu oynayarak sınar).
 4. Komşular bunu **görüyor**: söylüyor, hatırlıyor ya da ona göre davranıyor (`memory.ts`, `gossip.ts`).
-5. "Aya geç" ile de elle oynandığı kurallarla işliyor (D1); önemli anında zamanı durduruyor (`sim/pass.ts: judge`).
+5. "Aya geç" ile de elle oynandığı kurallarla işliyor (D1); önemli anında zamanı durduruyor (`sim/time/pass.ts: judge`).
 6. Telefonda ve masaüstünde deneniyor; denge botu (`tests/lives.ts`) onu kullanabiliyor.
 
 **Harman kuralı [Karar] (24 Aralık 2026).** Hiçbir ek yalnız menü olmaz: yeri, süresi, bedeli, sonucu olur ve en az iki başka sistemi değiştirir (`tests/ties.test.ts`). Aynı işi yapan iki sistem olmaz;
@@ -60,10 +60,10 @@ kendi yaşar, sokak akar. Songül davet edince saat durur: "Songül seni cuma 19
 Hafta bitince birkaç cümlelik hikâyesini okur.
 
 **Kurallar**
-- Karakter, oyuncunun kullandığı kapılardan geçer (`sim/routine.ts: DOORS`): yürür, konuşur, öder. Ayrı bir "hızlı hesap" yoktur.
-- Zaman geçirme `sim/pass.ts`'tedir: aynı `step`, üstünde dakikada bir bakan bir göz. Durma nedeni tek cümledir ve bir yere götürür.
-- Ajanda `sim/agenda.ts`'tedir: söz verme, saat önerme, erteleme, iptal, gelmeme. Tutulan söz ilişkiyi ısıtır, tutulmayan duyulur.
-- Hikâye `sim/diary.ts`'tedir: olmuş şeylerden seçilir, uydurulmaz.
+- Karakter, oyuncunun kullandığı kapılardan geçer (`sim/time/routine.ts: DOORS`): yürür, konuşur, öder. Ayrı bir "hızlı hesap" yoktur.
+- Zaman geçirme `sim/time/pass.ts`'tedir: aynı `step`, üstünde dakikada bir bakan bir göz. Durma nedeni tek cümledir ve bir yere götürür.
+- Ajanda `sim/time/agenda.ts`'tedir: söz verme, saat önerme, erteleme, iptal, gelmeme. Tutulan söz ilişkiyi ısıtır, tutulmayan duyulur.
+- Hikâye `sim/time/diary.ts`'tedir: olmuş şeylerden seçilir, uydurulmaz.
 - Oyuncu tuşa ya da ekrana dokunduğu an direksiyon ona geçer.
 
 **Kanıt:** yol haritasındaki D1 satırı ve şunlar: geçilen hafta kapı kapı kaydedilip düzen kapalıyken elle yeniden yapıldığında aynı
@@ -79,7 +79,7 @@ alır. Yeni bir önemli olay ekleyen paket onu `pass.ts: judge`'a da yazar.
 **Durum: yapıldı, canlıda (23 Aralık 2026, PR #512).** Aşağıdakiler böyle çalışır; kodun notları HANDOFF.md "D2" bölümündedir. Yaparken plandan
 ayrılan yerler:
 - Bir "an" her gün değil, ortalama **dört beş günde bir** gelir. Her gün gelince ay geçirmek yirmi altı kez duruyor, bölüm bir soru yağmuruna dönüyordu.
-- "An"ların metni kuralda değil veridedir: `world/moments.ts` (yer başına en az 6, ayrıca her yerde olabilen 4).
+- "An"ların metni kuralda değil veridedir: `world/work/moments.ts` (yer başına en az 6, ayrıca her yerde olabilen 4).
 - İş notu her gün yüzde 0,8 kadar 50'ye doğru kayar. Dünkü iyilik unutulmaz ama ömür boyu da yetmez.
 - Bir günlük iş, önce bir üst koltuğun istediği niteliği öğretir. Yoksa kapıda "Sokak 5" beklenen koltuk ömür boyu boş kalıyordu.
 - Sigortasız çalışan "sigortamı yaptır" diyebilir ya da Kuruma şikâyet edebilir: günleri işlenir, ihbar ve kıdemi ödenir, ama patron unutmaz ve
@@ -141,7 +141,7 @@ Bu hâliyle kadrolu iş ölü seçenek olur. D2 önce bunu çözer:
 **Bakılacak kod:** TC SIM `catalog.js` (58 iş, koşullar), `social-insurance.js`, `job-start-outcome.js`; Boardworld `deep-content.mjs: EMPLOYERS`
 (patron, beklenti, esneklik). Bizde: `phone.ts` (`vardiya`), `npc.ts: ferry` ile giden komşular, `life.ts`.
 
-**Yeni dosyalar:** `world/jobs.ts` ve `world/moments.ts` (veri), `sim/career.ts` (kural), `ui/work.ts` (ekran), `scripts/social-engine/career.mjs` (tarayıcı).
+**Yeni dosyalar:** `world/work/jobs.ts` ve `world/work/moments.ts` (veri), `sim/work/career.ts` (kural), `ui/work/work.ts` (ekran), `scripts/social-engine/career.mjs` (tarayıcı).
 
 **Sonraki paketlere bıraktığı kancalar:** `Post.rungs[].school` D3'ün diplomalarını, `career.ts: wageNow` D6'nın yıl katsayısını bekler; `severance`,
 `hire` ve `close` D4'te oyuncunun kendi elemanı için de okunur.
@@ -205,12 +205,12 @@ bir kapı açılır. Yirmisinden sonra celp gelir: işi, sevgilisi ve borcu ne o
   sorulur. Kadın karaktere celp gelmez; yaşı geçmiş eski kayıtlarda "yapılmış" sayılır.
 
 **Bakılacak kod:** TC SIM `education.js` (13 yol, puanlar), `askerlik.js`.
-**Yeni dosyalar:** `world/schools.ts`, `sim/school.ts`, `sim/service.ts`.
+**Yeni dosyalar:** `world/work/schools.ts`, `sim/work/school.ts`, `sim/work/service.ts`.
 **Kanıt:** diplomalı ve diplomasız kariyer botu iki yılda ölçülür; diploma masrafını iki yılda çıkarır ama ilk yıl geride bırakır.
 Askerlik 100 tohumda işi, borcu ve ilişkiyi mantıklı bırakır. Yaş ve cinsiyete göre yanlış mektup gelmez.
 **Sonuç:** Muhasebe kursuna giden, gitmeyenin 60. günde 0,83'ünde kalır, ilk yılın sonunda başa baştır (1,01), iki yılda 1,11 katına çıkar (24'er hayat, 730 gün). Yüz kişinin on iki ayı dakika dakika yaşandı: hepsi sağ salim ve aç kalmadan döndü. Sevgililerin 53'ü bekledi, 47'si ayrıldı; 51 kişi eski işine geri çağrıldı; on dört kışla an'ının hepsi görüldü. Kirasını düşünüp giden borçsuz döndü, düşünmeden giden borçlu.
 
-**Sonraki paketlere bıraktığı kancalar:** `world/schools.ts: SCHOOLS` ve `LEVELS` D5'te çocuğun okuluna, `sim/service.ts: depart / serviceOver` D7'de cezaevinin
+**Sonraki paketlere bıraktığı kancalar:** `world/work/schools.ts: SCHOOLS` ve `LEVELS` D5'te çocuğun okuluna, `sim/work/service.ts: depart / serviceOver` D7'de cezaevinin
 yaşanan günlerine ve D8a'da yatışa örnektir (harita dışında geçen, ayda bir soran zaman); `player.held` değerlerinden biri eklenince `pass.ts`, `phone.ts`, `ui/app.ts:
 AWAY` birlikte güncellenir.
 
@@ -252,7 +252,7 @@ bölümündedir. Yaparken plandan ayrılan yerler:
 
 **Dükkân**
 - Haritada **boş dükkân kapıları** olur (en az üç; biri caddede). Mevcut "Cadde üstü dükkân" oraya kavuşur. İçi ev gibi yerleştirilir
-  (`house.ts` ve `ui/decor.ts` ızgarası): raf, tezgâh, tabela, buzdolabı.
+  (`house.ts` ve `ui/family/decor.ts` ızgarası): raf, tezgâh, tabela, buzdolabı.
 - Bugünkü beş iş türü (`life.ts: TRADES`) korunur; akşamki rastgele kâr yerine **gerçek satış** gelir.
 - **Mahallenin parası aynıdır.** Komşular bugün zaten alışveriş ediyor (`npc.ts: pay`, `w.tills`). Senin müşterin, başka esnafın müşterisiydi:
   yakınlık, fiyat, ilişki, tazelik ve ad paylaşımı belirler. Bakkal bunu fark eder ve sana söyler.
@@ -277,7 +277,7 @@ bölümündedir. Yaparken plandan ayrılan yerler:
 - **Eve hizmet:** yemek söylemek, usta ve temizlikçi çağırmak. Gelen bir komşudur; eve bakar, gördüğünü anlatır.
 
 **Bakılacak kod:** Boardworld `expansion-economy.mjs`, `expansion-districts.mjs` (arz ve fiyat); TC SIM `mortgage.js`, `bank-business.js`.
-**Yeni dosyalar:** `sim/shop.ts`, `world/shops.ts`, `sim/tenant.ts`, `ui/shop.ts`.
+**Yeni dosyalar:** `sim/work/shop.ts`, `world/work/shops.ts`, `sim/tenant.ts`, `ui/work/shop.ts`.
 **Kanıt:** cironun her lirası bir komşunun cebinden çıkar (toplam para sınanır); "esnaf" yolu denge tablosunda; açılmayan dükkân 60 günde
 batar; `loops.test.ts` al-sat döngüsü bulamaz.
 **D4b'nin sonucu:** alınıp baştan aşağı yenilenip hemen satılan hiçbir yer kazandırmaz (`tests/estate.test.ts`); bakılan yer yılda değerinin yüzde 4,6 kadarını kira
@@ -393,7 +393,7 @@ oyun "Elif, 24 yaşında" diye sürer.
 - **Bakım:** diş, kontrol muayenesi, terapi. Terapi konuşmadır: birkaç hafta sürer, moralin tabanını yükseltir, bir sırrı hafifletir.
 
 **Bakılacak kod:** TC SIM `parenthood.js` (15 olay zinciri), `lifetime.js` (`mortalityContext`, `continueGeneration`), `household.js`; Boardworld
-`expansion-family.mjs`. **Yeni dosyalar:** `sim/family.ts`, `sim/child.ts`, `sim/heir.ts`, `sim/comers.ts`.
+`expansion-family.mjs`. **Yeni dosyalar:** `sim/family/family.ts`, `sim/family/child.ts`, `sim/family/heir.ts`, `sim/people/comers.ts`.
 **Kanıt:** 30 tohumda üç kuşak art arda, hatasız; nüfus 49 ± 4'te kalır; kayıt 1 MB'ı geçmez; miras toplamı hayat sonundaki varlığa eşit.
 **Sonuç:** otuz dört sokak yaşandı, otuzunda üç kuşak art arda 2017'den 2140'lara vardı; hata ve takılma yok. Dördünde ilk aile (tek maaş, küçük çocuk, evde kalan eş) yıllarca ay sonunu zor getirdi; kenarda bir aylık para olmadan yıl geçirilmediği için o sokaklar seksen ay izlenip bırakıldı. Nüfus hepsinde kırk dokuz; en uzun kayıt 222 bin harf; miras hesabının en büyük farkı bir buçuk kuruş (BALANCE.md, "Kuşak").
 
@@ -643,7 +643,7 @@ bölümündedir. Yaparken verilen kararlar, hepsi **[Öneri]**:
 - *D7d'ye:* **suç profili** (GTA 6): işi nasıl yaptığın (sessiz, sert, kanlı) polisin ve sokağın sana davranışını değiştirir. **Taşıma sınırı:** üstünde az şey, kalanı bagajda ya da evde; yelek ve ilk yardım çantası. ✓ (PR #547)
   **Lakap ve ad** (Racon): sokağın sana taktığı isim; karşı masa, arabulucu, cuma çıkışı sözü.
 
-**Bakılacak kod:** `public/games/racon/`; Boardworld `expansion-underworld.mjs`. **Yeni dosyalar:** `sim/heist.ts`, `sim/chase.ts`, `sim/jail.ts`.
+**Bakılacak kod:** `public/games/racon/`; Boardworld `expansion-underworld.mjs`. **Yeni dosyalar:** `sim/heist.ts`, `sim/crime/chase.ts`, `sim/crime/jail.ts`.
 **Kanıt:** suç yolu ilk iki hafta hızlı, yarım yılda dürüst işin altında kalır (bugünkü tablo gibi); cezaevinde 30 gün sıkılmadan oynanır.
 
 ---
@@ -797,7 +797,7 @@ GTA 6'da golf, drone yarışı ve gösteri atlayışı → W4; The Sims'te bozuk
 - **Sabah niyeti (sahibinin eklediği satır):** bırakanın ya da bırakamayanın sabahı öğlene kadar üç şeyden birine verilir; on niyetten üçü, her sabah aynı tohumdan. Hemen bir şey yapar (kahvaltı, yarım saat yürüyüş, birine günaydın, evde kalanı dökmek),
   akşam onda işe yarar. Üç sabah üst üste aynısı yarıya iner. Günlük düzen açıkken dünkü niyet sürer.
 - **İsteğin eğrisi:** sayfanın tepesinde yirmi dört çubuk: geçen saatler olduğu gibi, kalanı olacağı gibi. Tepesi önceden söylenir.
-- **Yüzleş:** ışık düellosunun bu oyuna uygun hâli. On altı saniye, gece, beş şeritli bir kaldırım; bahanenin sözleri karşıdan gelir, yol verilir; ışıklı pencere nefestir, o gün doğru olan ne varsa altın renginde gelir. Kural `sim/yuzles.ts`'te, ekran bilmez: aynı akşam aynı
+- **Yüzleş:** ışık düellosunun bu oyuna uygun hâli. On altı saniye, gece, beş şeritli bir kaldırım; bahanenin sözleri karşıdan gelir, yol verilir; ışıklı pencere nefestir, o gün doğru olan ne varsa altın renginde gelir. Kural `sim/body/yuzles.ts`'te, ekran bilmez: aynı akşam aynı
   sokaktır ve **her zaman geçilecek bir yol vardır** (test, 72 sokağı adım adım yürür). Sonuç irade zarını iki yana en çok kırk beş puan oynatır; istemeyen "Zarla geç" der. Hareketi azaltan ayarda sokak kaymaz, sözler gelir.
 - **Neden kaydın:** kayılan gecenin ertesi sabahından bir hafta boyunca sayfada durur: o akşam aç mıydı, kaç diyordu, hangi köşeden geçti, bahaneye cevabı var mıydı; altında duran geceler. Suçlamaz.
 - **Dibe vurmak:** cebi boş kalan evden bir şey çıkarabilir (alış fiyatının dörtte biri). Üçüncüsünden sonra bir sabah ev boştur; o sabah aranan ya da sıraya giren altmış gün daha sağlam durur. Yıldız Teşhir'den aynı şeyler geri alınabilir.
@@ -858,7 +858,7 @@ başvuranın soruşturmadan korunması.
 
 **Sınır (değişmez):** doz, miktar, kullanma yöntemi ve nereden bulunacağı hiçbir metinde yazmaz; metin övmez, utandırmaz, özendirmez. Yetişkin olmayan
 kimse bu sahnelerde yoktur. Yardım satırları (112, 191, 115) yardım sayfasında ve bu yüzden biten hayatın sonunda durur.
-**Yeni dosyalar:** `world/habits.ts` (veri), `sim/habit.ts` (kural), `world/voice.ts` (iç sesin lafı), `ui/habit.ts`, `scripts/social-engine/habit.mjs`.
+**Yeni dosyalar:** `world/body/habits.ts` (veri), `sim/body/habit.ts` (kural), `world/body/voice.ts` (iç sesin lafı), `ui/body/habit.ts`, `scripts/social-engine/habit.mjs`.
 **Kanıt:** her alışkanlığın yoksunluk eğrisi tablodaki takvime uyar; `lives.ts`'e "bağımlı" ve "bırakan" yolları: hiçbiri dürüst işi geçmez, destek alan
 yalnız başına bırakandan belirgin biçimde sık başarır; metin taraması doz, yöntem ve temin izi bulamaz; `ties.test.ts` iş, aşk, sağlık ve para bağını sınar.
 
@@ -1120,12 +1120,12 @@ Sahibinin isteği (25 Aralık 2026, 14.05). Kaynaklar yalnız okundu, birleştir
 - **Üç oyunda birden yaşarlar** (sahibinin yeni kuralı, 25 Aralık 2026, 17.04: TC SIM, Boardworld ve SOCIAL ENGINE aynı hayatın üç biçimidir, içerikleri birbirini tutar). `PEOPLE` içinde öbür 43 komşu gibi dururlar, kendilerini anlattıkları (`BIO`), çit üstü lafları (`OWN`), Sadık'ın tezgâh sözü (`SMALL.work_kofte`) ve verdiği iş (`PARCEL.kofte`) `world/lines.ts`'tedir; ortak pakette 55 komşu olur. Dertleri, sırları, hafızaları, birbirleriyle konuşmaları ve geliş günleri yalnız bu oyundadır.
 
 **Grok paketinden alınanlar:**
-- **Sahneler, 30'dan 18'i tam, 1'i yalnız sözüyle** ("Aynı saat": `world/cakisma.ts`). Hepsi yeniden yazıldı; ikisinden biri olur, öbürü olmaz, seçmediğin seni hatırlar: 01 kira ile söz, 05 dokuz vapuru, 06 paça, 07 kaşık mikrofon, 09 tuzsuz poğaça, 10 bir tabure, 13 fırın ile gazete, 14 çekçek ile polis, 15 perşembe sandalyesi, 16 pasaport sırası,
+- **Sahneler, 30'dan 18'i tam, 1'i yalnız sözüyle** ("Aynı saat": `world/people/cakisma.ts`). Hepsi yeniden yazıldı; ikisinden biri olur, öbürü olmaz, seçmediğin seni hatırlar: 01 kira ile söz, 05 dokuz vapuru, 06 paça, 07 kaşık mikrofon, 09 tuzsuz poğaça, 10 bir tabure, 13 fırın ile gazete, 14 çekçek ile polis, 15 perşembe sandalyesi, 16 pasaport sırası,
   17 çıkmayan vize, 18 Halil Amca'nın suyu, 21 kardan adamın yeri, 22 Sikkale'nin yarısı, 24 kaleci ile vardiya, 27 çivi, 28 on iki kişilik hesap, 30 yan kulvar. 23'ün yalnız cümlesi alındı: yeşil masadan kalkanın arkasından söylenen, **sert dil** açıksa sertiyle, kapalıysa temiziyle.
 - **Alınmayanlar, 11 sahne:** 02, 03, 11, 12, 19, 20, 25, 26, 29 oyunda zaten var (spor salonu, bilek güreşi, tavada yangın, bozulan priz, sokakta yatıştırmak, kapkaç, dövme, sakal, olta); 04 kadroda olmayan birini uyduruyordu (yazısı alındı: salonun alt kat kapısında, tebeşirle); 08 Sabahattin Ali'nin dizelerini kullanıyordu.
 - **Düzeltilenler:** 22'de denize girmek seçenek değildir (deniz rıhtımın basamağından, haziran ortası ile eylül ortası arasında); kuleye çıkış oyunun kendi kuralıyladır (enerji, ücret, saat). Pasaport harcı D9d'de doğrulanan tutardır; paketteki emin olunmayan fiyatların hiçbiri girmedi.
 - **Konuşmalar:** `dil.json`'un 111 satırından 110'u `world/lines.ts`'te; 33'ü başka türlü söylendi, biri (099) olduğu gibi bırakıldı. Aynı kuralla TC SIM ile Boardworld de artık bu satırları görür.
-- **Cönk** (`world/conk.ts`): Nurettin Bey'den ₺12'ye bir defter, mahallenin on beş yerinde on beş cümle. Asıl dilinde, kısaltılmadan, hepsi 1929'dan önce basılmış: Haşim, Fitzgerald (5), Milton (3), Shakespeare, Proust (2), Stendhal (3). Altındaki söz çeviri değildir, mahalleden birinin lafıdır. *Alınmayanlar:* "To be, or not to be" (bu oyunda ima da edilmeyen bir şeyi ima eder), künyesi belirsiz tekerleme (70), Sabahattin Ali, Cahit Sıtkı.
+- **Cönk** (`world/people/conk.ts`): Nurettin Bey'den ₺12'ye bir defter, mahallenin on beş yerinde on beş cümle. Asıl dilinde, kısaltılmadan, hepsi 1929'dan önce basılmış: Haşim, Fitzgerald (5), Milton (3), Shakespeare, Proust (2), Stendhal (3). Altındaki söz çeviri değildir, mahalleden birinin lafıdır. *Alınmayanlar:* "To be, or not to be" (bu oyunda ima da edilmeyen bir şeyi ima eder), künyesi belirsiz tekerleme (70), Sabahattin Ali, Cahit Sıtkı.
   Yazmak vakit alır; günde bir cümle; beşincide Nurettin çayını koyar, onuncuda Şehrazat birini radyoda okur, on beşincide defter ciltlenir. Birine okunabilir, günde bir kere kendine açılır.
 
 **Bitti ölçüsü (kadro belgesi, 10. bölüm):**
@@ -1158,17 +1158,17 @@ Yeni mekanik eklenmedi. Yol haritasının **4. bölümündeki kapı listesi** te
 | Sahibi telefonunda oynar, **"Daramcık tamam"** der | **Bekliyor.** Bu cümle olmadan W1 başlamaz. **[Karar]** İlk sözü (25 Aralık 2026, 13:11): "İPhone'da sorun yok şu an. Devam et eksiksiz" |
 
 **Son bakışta bulunup kapatılanlar [Öneri]:**
-- **Oyunu durduran bir soru.** İki bin iki yüz hayatlık ölçümde bir suç hayatı 130. gününde dondu: hesap eksiye düşünce bedava cevaplar da "yetmiyor" sayılıp siliniyordu (`sim/nizam.ts can`), sayfada düğme kalmıyordu. Artık borçlu olan da cevap verir; her cevabı paralı olan altı sahnede "Boş ver, geç" çıkar; konusu kalmamış bir soru kırk beş dakika sonra düşer (`sim/career.ts`, `cevap.test.ts`: 1.202 sahne tek tek).
+- **Oyunu durduran bir soru.** İki bin iki yüz hayatlık ölçümde bir suç hayatı 130. gününde dondu: hesap eksiye düşünce bedava cevaplar da "yetmiyor" sayılıp siliniyordu (`sim/crime/nizam.ts can`), sayfada düğme kalmıyordu. Artık borçlu olan da cevap verir; her cevabı paralı olan altı sahnede "Boş ver, geç" çıkar; konusu kalmamış bir soru kırk beş dakika sonra düşer (`sim/work/career.ts`, `cevap.test.ts`: 1.202 sahne tek tek).
 - **2020–21'in yasak saatleri.** Beş yıllık ölçüm buldu: dördüncü yılda herkesin parası altı ayda eriyordu.
-  - Dışarıda görülen her gün bir makbuz yiyordu (₺1.575, asgari ücretin yarısından çok). Artık önce söz, sonra **haftada en çok bir makbuz**. İşine giden ya da dönen, paket taşıyan, dönüş yolundaki kurye, hasta olup eczaneye giden, köpek gezdiren ve gündüz (10.00–17.00) ekmeğe **yürüyen** durdurulmaz; bankta oturan ve araba süren durdurulur (`sim/donem.ts nedeni`).
-  - Oyunun kendi günlük düzeni yasak saatte sokağa çıkıyordu. Artık yirmi dakika kala eve döner, önceden erzak alır, evde yer ve evdeki işlerle uğraşır (`sim/routine.ts evde`).
-  - Tam kapanmanın on yedi gününde bütün tezgâhlar boştu: cebinde parası olan aç kalıp hastaneye düşüyordu. Artık bakkal, fırın ve lokanta gündüz açıktır (`sim/npc.ts EKMEK`).
+  - Dışarıda görülen her gün bir makbuz yiyordu (₺1.575, asgari ücretin yarısından çok). Artık önce söz, sonra **haftada en çok bir makbuz**. İşine giden ya da dönen, paket taşıyan, dönüş yolundaki kurye, hasta olup eczaneye giden, köpek gezdiren ve gündüz (10.00–17.00) ekmeğe **yürüyen** durdurulmaz; bankta oturan ve araba süren durdurulur (`sim/time/donem.ts nedeni`).
+  - Oyunun kendi günlük düzeni yasak saatte sokağa çıkıyordu. Artık yirmi dakika kala eve döner, önceden erzak alır, evde yer ve evdeki işlerle uğraşır (`sim/time/routine.ts evde`).
+  - Tam kapanmanın on yedi gününde bütün tezgâhlar boştu: cebinde parası olan aç kalıp hastaneye düşüyordu. Artık bakkal, fırın ve lokanta gündüz açıktır (`sim/people/npc.ts EKMEK`).
   - Sağ üstte yazar: "Yasak başlıyor: 21:00", "Sokak yasak · bitişi Pazartesi 05:00", "ekmek saati" (`core/genelge.ts yasak`).
-- **"Evde pişir" düzeni alışveriş yapamıyordu.** Karakter bakkala gidiyor, konuşuyor, erzak almadan dönüyordu: beklenen ilk an, söylenmiş söz sayılıyordu. Üşüyünce salep almaya giden de öyle. D1'den beri böyleydi (`sim/routine.ts buy`, `time.test.ts`).
+- **"Evde pişir" düzeni alışveriş yapamıyordu.** Karakter bakkala gidiyor, konuşuyor, erzak almadan dönüyordu: beklenen ilk an, söylenmiş söz sayılıyordu. Üşüyünce salep almaya giden de öyle. D1'den beri böyleydi (`sim/time/routine.ts buy`, `time.test.ts`).
 - **Bulup da söylemeyen denetim.** Otuzdan çok tarayıcı denetimi gördüğü taşmayı yalnız yazıyordu, koşu yine yeşildi. Artık tek bulgu bile koşuyu kırmızı yapar (`phone.mjs found`; `bot.mjs` ile `tour.mjs` kullanır). Geçmiş yayınların kayıtlarına bakıldı: gözden kaçan yokmuş.
 - **WebKit:** karakter yaratırken uzun bir liste satırı sayfayı yana kaydırıyordu; bildirim çıkınca hedef oku üçte bir saniye üstünde kalıyordu.
 - **Her gün duyulan sözler.** Üç hafta boyunca herkesle konuşulup sayıldı: vedalar dört cümleydi ve her biri 150 kere duyuluyordu; tutan bir şaka hep aynı cümleyle bitiyordu; her sabah aynı günaydındı; mahalle akışının üçte birinden fazlası "vapur yanaştı"ydı.
-  Artık `world/ses.ts`'te 730 söz daha var: genç, orta yaşlı ve yaşlı ayrı konuşur; saate, yağmura, dostluğa göre değişir; son duyulan kırk söz geri gelmez (`sim/ses.ts`, `player.duyulan`). En sık duyulan cümle 179'dan 47'ye, veda 150'den 22'ye indi.
+  Artık `world/people/ses.ts`'te 730 söz daha var: genç, orta yaşlı ve yaşlı ayrı konuşur; saate, yağmura, dostluğa göre değişir; son duyulan kırk söz geri gelmez (`sim/people/ses.ts`, `player.duyulan`). En sık duyulan cümle 179'dan 47'ye, veda 150'den 22'ye indi.
   Mahallenin **küçük haberleri** (`HABER`, 55 tane) yalnız o anda doğruysa söylenir ve her biri on iki günde bir gün çıkar; boş dönen vapuru yalnız rıhtımda duran duyar. Adın çok geçiyorsa aynı ağızdan beş günde bir duyarsın.
 - **Parça sayısı.** Sonradan inen her modül ayrı bir dosyaydı (333 dosya, açılışta 311 istek). Artık sekiz parçada inerler (`build.mjs PARCELS`): 75 dosya; yavaş bir telefonda yeni hayata başlamak 10,4 saniyeden 7,9 saniyeye indi.
 - *Bakıldı, iş çıkmadı:* **sorular.** Düzenle yaşanan bir hayatta iki günde bir soru gelir; 137 soruda 93 ayrı metin, aynısı en erken 43 gün sonra.
@@ -1193,10 +1193,10 @@ Sahibinin sözü: "diğer semtlere geçmeden önce fable ile cila atalım istiyo
 
 **1. Hata avı** (önce bu)
 - **Şimdiye kadar bulunan hataların türleri;** aynıları başka yerde de aranmalı:
-  - *Kayıt:* bir alan kaydedilirken unutuluyor (komşularda `sim/npc.ts fitNpc`; yeni taşınan kim olduğunu unutmuştu). Her sistem ortasından kaydedilip açılmalı ve aynı sürmeli.
+  - *Kayıt:* bir alan kaydedilirken unutuluyor (komşularda `sim/people/npc.ts fitNpc`; yeni taşınan kim olduğunu unutmuştu). Her sistem ortasından kaydedilip açılmalı ve aynı sürmeli.
   - *Sonradan inen parça:* bir ad henüz gelmeden okunuyor ya da başka bir geç modülden aktarılıyor (`late.test.ts` bir bölümünü yakalar).
   - *Tekrarlanan bedel:* bir kural her gün yeniden işliyor ve kimse fark etmeden bütün parayı götürüyor (yasak saatinin makbuzu); uzun ölçümde bir yılın sütunu birden düşerse böyle bir şey vardır.
-  - *Düzen ile dünya ayrı:* `sim/routine.ts` yeni bir kuralı bilmiyor (yasak, kapanan yer, grev, tatil). Her yeni kuralda "düzenle yaşayan ne yapar" diye bakılmalı.
+  - *Düzen ile dünya ayrı:* `sim/time/routine.ts` yeni bir kuralı bilmiyor (yasak, kapanan yer, grev, tatil). Her yeni kuralda "düzenle yaşayan ne yapar" diye bakılmalı.
   - *Eksi para:* `ücret <= para` karşılaştırması bedava olanı da siliyor (D10'da oyunu durduran hata buydu, `cevap.test.ts`).
   - *Takılan durum:* `career.at`, `held`, `sleepUntil`, `convo`, `paper` bir daha boşalmıyor. Rastgele düğmeye basan bir oyuncu saatlerce koşturulmalı; hiçbir hayat bir oyun gününden uzun donmamalı.
   - *Söz ile iş ayrı:* yazı "ısmarladın" diyor, para ya da saat işlemiyor (dört düğme böyle bulunmuştu).
@@ -1219,18 +1219,98 @@ Sahibinin sözü: "diğer semtlere geçmeden önce fable ile cila atalım istiyo
 
 **4. Genişlemeye hazırlık** (oyuncu hiçbir fark görmez; W1'in yolunu açar)
 - Haritayı doğrudan okuyan **76 dosya** var (`SPOTS`, `BUILDINGS`, `SERVICES`, `PROPS`, `W`, `H`). W1'in ilk işi bunların tek kapıdan okuması; cilada en azından okuyanlar bir yerde toplanabilir.
-- `sim/dis.ts` bir sorunun hangi parçaya ait olduğunu altı ayrı yerde uzun koşullarla seçiyor; her yeni parça altısına da dokunuyor. Tek bir kayıt tablosu yeter.
+- `sim/play/dis.ts` bir sorunun hangi parçaya ait olduğunu altı ayrı yerde uzun koşullarla seçiyor; her yeni parça altısına da dokunuyor. Tek bir kayıt tablosu yeter.
 - `ui/app.ts` 2.651, `render/renderer.ts` 1.926, `sim/player.ts` 1.400 satır: işe göre bölünsün.
 - Bütün sınama 50, tarayıcı denetimi 55 dakika sürüyor. Aynı şeyi iki kere sınayanlar birleşebilir; **hiçbiri atlanmaz, gevşetilmez.**
 - Aynı tohum aynı hayatı verir: bu bölümdeki değişiklikten önce ve sonra yirmi tohumun otuz günü bayt bayt aynı olmalı.
 
 **Bitti sayılır:** aynı ölçümler bugünkünden kötü değil, çoğu daha iyi; bütün sınamalar geçiyor; bulunan her hatanın sınaması var; sabit noktalardan önce ve sonra görüntüler yan yana konmuş; eski kayıtlar açılıyor. **[Öneri]** PR'ı Claude (Opus 5.6) denetler ve yayına alır; sonra sahibi telefonunda oynar.
 
+### C1 uygulaması ve yerel ölçüm (26 Aralık 2026)
+
+**İncelemede.** Dayanak D10 (`2134b84`). Aynı kayıt biçimi, tek harita ve aynı mekanikler korunuyor. Çizimler kodda. Yeni resim, font veya ses dosyası yok.
+
+1. **Hata avı.** Kayıt listesi bozuk ya da eksik olduğunda asıl hayata bakılıyor. Eski sekmenin otomatik kaydı ve kapanış işlemi yeni hayatın üstüne yazamıyor. Yer dolduğunda yarım yedek başarılı sayılmıyor. Eski mobilya, sakal ve saat kayıtları ile sürüm 9–11’den devam sınanıyor.
+   Borç ücretsiz seçenekleri kapatmıyor. Eksi bakiye karttan fazladan çekilmiyor. Taksitler kuruşuna kadar tutuyor ve yeni takip eskisini silmiyor.
+   Düzen kapalı yere gitmiyor. Dersler, spor salonu, son tramvay ve ücretsiz biniş elle oynanan kuralla aynı. Yıl atlaması, muayenenin bittiği dakika ve arka planda duran saat denetleniyor.
+   Çocukla salıncağa gelince yakından geçen biri “Salla” düğmesini almıyor. İki parmakla yakınlaştırma ve yürüme, uygulama odağı kaybedince bitiyor. Tarayıcı turu kendi bağlantı noktasını açıyor.
+2. **Görünüm ve his.** Defterde çocuklar ve mülkler ayrı listelerde. Yardımın 77 konusu oyun çizimleriyle gruplandı. Haritada adlarla işaretler birbirinin üstünü örtmüyor.
+   Kapıdan vedaya hareket süreleri `motion.ts` içinde. Hareket azaltılınca metin kalıyor. On sekiz el oyunu, sahneler, mevsimler, kar, yağmur ve gece ışıkları aynı piksel ızgarasını kullanıyor.
+   390 × 632, 390 × 844 ve 1280 × 720’de aynı on iki konum D10 ve C1 ile karşılaştırıldı.
+3. **Akıcılık.** İlk ekranda gerekmeyen betikler ayrı iniyor. Kart listesi bir yuvayı tekrar tekrar açmıyor. Yol arama eski sırayı koruyor. Sokak, eşya ve hava çizimi her karede değişmeyen hesapları yeniden yapmıyor.
+4. **Genişleme.** `district.ts` haritanın tek girişi. `dis.ts` soru yönlendirmesini tek tabloda tutuyor. Oyuncu, çizim ve arayüz dosyaları görevlerine ayrıldı. Ayrımdan önceki ve sonraki 36 sabit görüntü bire bir aynı.
+   `replay.mjs` ile 1–20 tohumlarında her günün sonunda ve ölçüm kapanınca alınan **620 kayıt** bayt bayt eşleşti. Ortak SHA-256 değeri `87b9a1b5c600448de57ab9e86dbef6b02f9f9f3d6fd3a9fcbaba15f23e608327`. Bu karşılaştırma hata düzeltmelerinden sonra başlıyor.
+
+| Ölçüm | Önce | C1 |
+|---|---:|---:|
+| İlk ekran / toplam JS dosyası | 26 / 75 | 4 / 12 |
+| İlk ekran / toplam JS, gzip bayt | 304.257 / 1.585.817 | 285.179 / 1.563.660 |
+| Yeni hayat düğmesi hazır | 1,45 sn | 1,21 sn |
+| Sayfa açılışından oynanabilir hayata | 3,32 sn | 3,31 sn |
+| Çizim, kare başına ortanca süre | 1,37 ms | 1,23 ms |
+| Çizim, 95. yüzdelik | 3,28 ms | 2,97 ms |
+| 52.003 yol aramasının işlemci süresi | 631,8 ms | 502,5 ms |
+| Dört kayıt için gövde okuma / büyük JSON çözme | 32 / 40 | 4 / 8 |
+
+Açılışta Apple M2 üzerinde Chromium, 390 × 632, piksel oranı 2, dört kat yavaş işlemci, 1 MiB/sn indirme, 80 ms gecikme, temiz önbellek ve tohum 4377 kullanıldı. Üç dönüşümlü denemenin ortancası alındı. Oynanabilir hâle gelmedeki küçük fark ölçüm oynaklığı içinde.
+Çizimde üç boy ve dört sahnede üçer kez 240 kare ölçüldü. Tabloda her sahnenin üç denemedeki ortancasının on iki sahne üzerinden ortalaması var. Çizim süresi tarayıcının betiği çalıştırdığı süre. Yol aramada eşya düzeni 15 kez değişti, 958.649 yol noktası aynı kaldı.
+
+**Uzun denemeler.** [Denge ölçümünde](BALANCE.md) 11 yolda sekizer hayat 180 gün yaşadı. Ayrıca 32 ayrı tohum beş yılı tamamladı.
+Sahibinin 26 Aralık kararıyla C1 için 88 hayat yeterli bulundu. D10’un 200 tohumluk tabloları tarihçede kaldı.
+WebKit’te 320 pikselde haritayı örten kovalamaca şeridi daraltıldı. “Dur” düğmesi, taksi etiketi ve muayene, tarayıcının saatiyle sınanıyor.
+“Gezdir”e basınca köpek kapıya varamadan yatıyordu. Artık evden çıkmaya fırsat veriyor. Akşam altı çocuğun her biri evde ya da sokakta aranıyor ve yağmurda altısı da eve dönüyor.
+
+**Telefonda açık kalanlar.** Gerçek iPhone’da kare süresi, Safari çubukları ve çentik, telefonu çevirip uygulamadan dönme, paylaşım menüsü ve sesin geri gelmesi. Sahibinin “Daramcık tamam” kararı bekleniyor.
+
 ---
 
 ## W1–W3 Dünyanın iskeleti
 
-**W1 Bölge altyapısı.** Oyuncu hiçbir fark görmez. `world/map.ts` tek harita olmaktan çıkar, `AreaDef` listesinin ilk satırı olur (tasarım yol
+### W1 nasıl yapıldı (26 Aralık 2026, Claude Opus 5.6)
+
+- **Semt veridir:** `world/areas/<şehir>/<ilçe>/<semt>.ts`, listesi `world/areas/index.ts`. Derleme her semti ayrı dosya yapar (örnek semt 12 KB), gidilince iner; açılış ağırlaşmaz (289 KB).
+- **Yol:** iskele (var olan sefer saatleri), durak, metro, otogar (şehirler arası 6 saat, ₺65 **[Öneri]**) ve kendi aracın. İlçeler arası süreler Boardworld'ün ağından; her aktarma bir bilet (₺2,30). Kovalanan, mesaide olan, elinden çocuk tutan, üstünde iş olan yola çıkamaz; neden söylenir.
+- **Daramcık uyurken:** kira, fatura, borç, dava, okul, telefon işler. Günlük düzen ve gün geçirme yalnız Daramcık'tadır; dükkâna müşteri gelmez. **[Öneri]**
+- **Kanıt:** 20 tohum × 30 günün 620 kaydı bayt bayt aynı; gündüz ve gece yirmi görüntü piksel piksel aynı; `tests/gecis.test.ts` (on sınama); `tests/semt-kurallari.ts` denetçisi; `scripts/social-engine/semt.mjs` semti telefonda ve masaüstünde gezer.
+- **Klasörler:** 250 dosya dokuz konuya ayrıldı; kaynağı okuyan sınamalar alt klasörleri de okur.
+
+### W2 Kadıköy (Claude Opus 5.6)
+
+> **[Karar]** (sahibi, 26 Aralık 2026, 20:59 ve 21:07): "ikinci semt random olmayacak. direkt kadıköy'e başlamalıydın." · "hata ve eksik olmasın. kadıköy önemli. hatta diğer semt ve şehirler de önemli. birebir aynı olamaz ama tutarlı bir
+> pixel art kadıköy istanbul vesaire olmalı. oyun formatına da uygun." Uydurma mahalle bırakıldı, hiç yayınlanmadı. Kural: [SEMT_REHBERI.md](SEMT_REHBERI.md) 4. bölüm.
+
+- **Yer:** Kadıköy'ün kendisi, kendi sırasıyla. Deniz aşağıda, Haydarpaşa solda, Moda sağda: iskele ve meydan, İskele Camii, eski hal (tiyatro), Söğütlüçeşme Caddesi ve Osmanağa Camii, Balık Pazarı ve Güneşlibahçe Sokak, Altıyol'da Boğa,
+  Bahariye'de Süreyya Operası ve Aya Triada, Kadife Sokak, Moda Caddesi, Moda Sahili ve Moda İskelesi; suyun ötesinde Haydarpaşa Garı. Tramvayı kendi halkasında altı durakta işler. Yerler gerçek, 25 dükkân ve apartman ile 43 komşu uydurmadır.
+- **Yapılar veridir:** `kadikoy.yapilar.ts`; taş, kubbe, külah, kemer, çatı komutları `world/plan.ts: Komut`, çizimi `render/resim.ts`. Girilmeyen yapı `Style.anit` ile bina olur, geceleri pencereleri yanar, ışık alır, kar tutar, büyük haritaya küçülmüş hâliyle girer.
+- **İşler veri oldu:** `Semt.isler`. Plakçı yamağı, büfeci yamağı, sahne işçisi, etüt görevlisi; yirmi an. `world/work/jobs.ts: postOf` bir işi bulunduğun yerden gösterir: oradaysan kendi kapısında, değilsen kendi durağında ve yol süresi mesaiye ekli.
+  Daramcık'ın işlerine de Kadıköy'den aynı otobüsle gidilir. Başka şehirden gidilmez; işe gitmeyen devamsız sayılır. Yol parası işverendendir **[Öneri]**.
+- **Hikâyeler veri oldu:** `Semt.hikayeler` (`world/areas/hikaye.ts`), kurallar `sim/people/semthikaye.ts`. Yedi buçuk, Raf dediği sahne, Dayının dükkânı, Son tren, Gürültü defteri: on beş sahne, on beş son.
+- **Günü:** `Semt.gunu`, `sim/semtgunu.ts`. 3 Haziran akşamı boşta olan herkes Altıyol'a çıkar; hanın saati yılda bir kez doğruyu söyler.
+- **Tramvay her yerin kendi hattı:** `Taslak.hat`, `sim/street/tram.ts`. Vapur da iskelesi olan her yere yanaşır.
+- **Yürümek:** aynı ilçenin yerleri arasında `yaya` kapısı. Daramcık'tan rıhtım boyunca on sekiz dakika, bilet yok.
+- **İbadet, sözler:** `Semt.ibadet` ile caminin ve kilisenin kapısı çalışır; `Semt.bilir` ile vapur, martı, lodos sözleri Kadıköylülerin de ağzındadır.
+- **Haber:** gitmemiş oyuncuya Daramcık Postası bir kez yazar; haftada en çok bir yer.
+- **Kayıt:** yeni alan yok. İşi başka yerde olan bir hayat açılırken oranın dosyası beklenir; hat yoksa oyun onsuz açılır, bozulmaz.
+- **Kaynak:** düzen ve yapılar ansiklopedi maddeleri, tramvay durak listesi ve açık lisanslı fotoğraflara bakılarak kuruldu. Haydarpaşa: ana hat Ocak 2012'de, banliyö 19 Haziran 2013'te durdu; Son tren hikâyesi buna uyar.
+- **Kanıt:** `tests/kadikoy.test.ts` (dokuz sınama: bir ay orada çalışıp burada oturmak, her anın her yolu, her hikâyenin her sonu, 3 Haziran, yürüyüş), denetçiye iş, hikâye, gün, hat, yapı ve ibadet kuralları, `scripts/social-engine/semtler.mjs` (telefonda ve masaüstünde yaşanan bir sabah).
+- **Son bakışta düzelenler:** başka semtte bir odaya girince çizim duruyordu (duvar rengi yalnız Daramcık'ın odalarında vardı); dükkânların saatleri yanlış yazılmıştı; dışarıdan gelenlerin arabaları Daramcık'ın yerlerine, burada binaların içine park ediyordu
+  (`Taslak.park`); 320 × 568'de haber şeridi düğmenin üstüne biniyordu. Dördünün de sınaması var.
+- **Diğer yerler için kurulan:** `semt-yeni.mjs`, `semt-bak.mjs`, `tests/semtler.test.ts` (listedeki her yer: işlerin anları, hikâyelerin yolları, iki gün sohbet), sayfada her yerin kısa turu, `Kayit.otogar` (her şehirde bir yer), [YERLER.md](YERLER.md).
+- **Kalan:** kiralık evi, tayfası ve karakol düzeni W3'te. Kapalı yapıların içi (opera gecesi, sahne) sonra **[Öneri]**.
+
+### A1–A5 Diğer yerler (ChatGPT Codex Astra 6.3 Ultra) [Karar]
+
+> (sahibi, 26 Aralık 2026, 21:37) "iyi olmuş kadıköy fena değil. daha iyileştir. … astra aynı formatta diğer şehir ve semtleri halletsin sen gerekli altyapıyı falan kurduktan sonra. asıl harita ve görsel yükü astraya verelim.
+> astra görsel üretme konusunda daha hızlı. ama astra formattan dışarı çıkmasın ona göre talimatı verelim."
+
+- **Astra:** haritalar, yapılar, eşya, ışık, komşular, sözler, işler, hikâyeler. Yalnız yerin kendi dosyalarında. **Claude:** altyapı, denetim, cila, oynama, yayın; Kadıköy'de öğrenileni rehbere yazmak.
+- **Hangi yerler, hangi sırayla:** [YERLER.md](YERLER.md). Otuz ilçenin adı, kimliği, ön eki, denizi, tanınacak yapıları ve 2017'de farklı olanları orada. A1 Çankaya tek başına gelir; onaydan sonra A2 Ankara'nın kalanı, A3 İzmir, A4–A5 İstanbul.
+- **Nasıl:** [SEMT_REHBERI.md](SEMT_REHBERI.md). `semt-yeni.mjs` boş yeri kurar, `semt-bak.mjs` denetler, biçimin dışına çıkılmışsa söyler, iki gün yaşar ve sekiz resim çıkarır.
+- **Kabul:** `semt-bak` üç satırda "tamam" der; `gecis`, `semtler`, `sim` sınamaları ve GitHub yeşil; orayı bilen biri resimlere bakınca en az altı yeri tanır; boş, bozuk ya da başka yere benzeyen köşe yok. Claude oynar, düzeltir, yayınlar.
+- **A1 Çankaya:** Kızılay'ın kendisi; Güvenpark ve anıtı, Atatürk Bulvarı, Sakarya ve Konur sokakları, Kocatepe, yukarıda Kuğulu Park, ufukta Atakule. Memurluk, dershane, avukatlık; akşam beşte boşalan cadde, kuru ayaz; sıra, evrak, tanıdık. Sabah 08.30 ile akşam 17.30 arası başka, sonrası başka.
+- Satılık ve kiralık ev yazılmaz (altyapısı W3'te gelir ve aynı dosyaya eklenir).
+
+**W1 Bölge altyapısı (ilk plan).** Oyuncu hiçbir fark görmez. `world/map.ts` tek harita olmaktan çıkar, `AreaDef` listesinin ilk satırı olur (tasarım yol
 haritası 6. bölümde). Sıra:
 1. `SPOTS`, `BUILDINGS`, `SERVICES`, `PROPS`, `W`, `H` okuyan bütün dosyaları say; her biri `area(w)` üzerinden okusun.
 2. Kaydın içindeki yer kimlikleri `daramcik/…` olur; `bringForward` eskisini çevirir.
@@ -1239,9 +1319,7 @@ haritası 6. bölümde). Sıra:
 
 Kanıt: 20 tohumun 30 günü kuruşu kuruşuna aynı; 12 sabit noktadan görüntü aynı; hız bugünkünden kötü değil.
 
-**W2 İlk yolculuk.** Kadıköy'ün ikinci oynanan mahallesi: **Saatçayırı** (kurgu ad): öğrenci evleri, tribün günü, plakçılar, gece açık büfeler;
-kirası Daramcık'tan yüksek, sahili yok. Gidiş: tramvay (bugünkü hat uzar), yürüyüş (haritanın kenarındaki kapı), araç, dolmuş, taksi.
-Uyuyan mahalle günde bir kez özetle ilerler; dönünce aradaki günler kurallarla kapanır ve biri olanı anlatır.
+**W2 İlk yolculuk.** Kadıköy'ün kendisi (yukarıda). Uyuyan mahalle günde bir kez özetle ilerler; dönünce aradaki günler kurallarla kapanır ve biri olanı anlatır.
 
 **W3 Taşınma ve mülk.** Emlakçıda ilçe karşılaştırması: kira, yol, iş, komşu. Taşınma günü yaşanır (kamyon, veda, yeni kapı). Ne gelir, ne kalır, ne
 kopar: yol haritası 7. bölüm. Uzaktaki mülk telefondan yönetilir; müdür ve kiracı insan gibi davranır. Aranma, ün ve itibar **ilçeye göre** ayrı tutulur,
@@ -1253,22 +1331,24 @@ dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
 
 **Sahibinin eklediği satır [Karar] (24 Aralık 2026):** mini golf, yamaç paraşütü, ganimetli dalış (GTA 6) W4'te gelir.
 
-**Kural:** her yeni yer başka bir **hayat** sunar, başka renkte aynı sokağı değil. Mahalle adları kurgudur; açılmadan önce gerçek bir mahalle adı olmadığı
-denetlenir, gerekirse değişir.
+**Kural [Karar]:** yerler **gerçektir**; ilçenin kendi meydanı, caddesi, yapısı, kendi sırasıyla. Dükkânlar ve insanlar uydurmadır. Birebir kopya değil, tanınan ve tutarlı bir piksel hâli ([SEMT_REHBERI.md](SEMT_REHBERI.md), 4. bölüm). Her yer başka bir **hayat**
+sunar, başka renkte aynı sokağı değil. Tablodaki yapılar başlangıç listesidir; yazan, kaynaktan doğrular ve tamamlar.
 
-| Paket | İlçe · mahalle (kurgu) | Geçim | İmzası | Düzeni |
+Otuz yerin tamamı, kimlikleri ve 2017 notlarıyla [YERLER.md](YERLER.md) içindedir; W4–W7 yerlerini Astra A2–A5 paketlerinde yazar.
+
+| Paket | İlçe | Tanınacak yerler | Geçim | Düzeni |
 |---|---|---|---|---|
-| W2 | Kadıköy · **Saatçayırı** | Kafe, müzik, öğrenciye ev | Maç günü kalabalığı, plakçı pasajı | Tayfa zayıf, gürültü şikâyeti çok |
-| W4 | Üsküdar · **Feneryokuşu** | Hastane, vakıf, iskele esnafı | Yokuşta kedili merdiven, sabah çorbacısı | Dedikodu hızlı, suç az |
-| W4 | Beşiktaş · **Çarkıfelek** | Ofis, ajans, gece hayatı | Çarşı heykeli, çatı katları | Güvenlik ve kamera çok |
-| W4 | Fatih · **Kumaşhan** | Toptan, hamallık, atölye | Han avluları; D4'ün malı buradan alınır | Eski aileler, sert pazarlık |
-| W4 | Ümraniye · **Demirdere** | Sanayi, servis, gece vardiyası | Kaynak ışıkları, sanayi lokantası | Ucuz kira, uzun yol, işçi dayanışması |
-| W5 | Şişli, Beyoğlu, Bakırköy, Ataşehir, Maltepe, Kartal, Pendik, Sarıyer, Eyüpsultan, Beylikdüzü | İkişer ikişer | W4'te öğrenilene göre | |
-| W6 | Ankara · Çankaya · **Dosyacılar** | Memurluk, dershane, avukatlık | Akşam beşte boşalan cadde, kuru ayaz | Sıra, evrak, tanıdık; memur kariyeri asıl burada |
-| W6 | Ankara · Yenimahalle, Mamak ve kalanlar | Üretim, yerel esnaf | | |
-| W7 | İzmir · Konak · **İmbatlı** | Kafe, çarşı, liman | Öğleden sonra rüzgârı, kordonda akşam | Rahat tempo, turist parası, yazlıkçı |
-| W7 | İzmir · Bornova, Karşıyaka ve kalanlar | Üniversite, sahil | | |
-| W8 | Bursa, Antalya, Adana, Trabzon, Gaziantep, Eskişehir | Otomotiv, turizm, tarım, liman ve yayla, mutfak ve ticaret, öğrenci şehri | Her biri önce tek mahalle | |
+| W2 | **Kadıköy** (bitti) | İskele Meydanı, Boğa, Süreyya Operası, Aya Triada, Kadife Sokak, Moda, Haydarpaşa | Kafe, müzik, plak, öğrenciye ev | Tayfa zayıf, gürültü şikâyeti çok |
+| W4 | **Üsküdar** | Mihrimah Sultan Camii ve meydan, sahil, Salacak, Kız Kulesi, Kuzguncuk yokuşu | Hastane, vakıf, iskele esnafı | Dedikodu hızlı, suç az |
+| W4 | **Beşiktaş** | İskele ve meydan, Çarşı, Barbaros Bulvarı, Akaretler, Ortaköy Camii ve köprü | Ofis, ajans, gece hayatı | Güvenlik ve kamera çok |
+| W4 | **Fatih: Eminönü** | Galata Köprüsü, Yeni Cami, Mısır Çarşısı, Sirkeci Garı, Kapalıçarşı hanları | Toptan, hamallık, atölye; D4'ün malı buradan alınır | Eski aileler, sert pazarlık |
+| W4 | **Ümraniye** | Alemdağ Caddesi, çarşı, sanayi siteleri | Sanayi, servis, gece vardiyası | Ucuz kira, uzun yol, işçi dayanışması |
+| W5 | Beyoğlu, Şişli, Bakırköy, Ataşehir, Maltepe, Kartal, Pendik, Sarıyer, Eyüpsultan, Beylikdüzü | Her biri kendi meydanıyla (Beyoğlu: İstiklal, Taksim, Galata Kulesi) | İkişer ikişer | W4'te öğrenilene göre |
+| W6 | Ankara · **Çankaya** (A1) | Kızılay, Güvenpark, Konur Sokak, Kocatepe, Kuğulu Park, Atakule | Memurluk, dershane, avukatlık | Sıra, evrak, tanıdık; memur kariyeri asıl burada |
+| W6 | Ankara · Altındağ (Ulus, Kale, Hamamönü), Yenimahalle, Mamak ve kalanlar | Kendi yerleri | Üretim, yerel esnaf | |
+| W7 | İzmir · **Konak** | Saat Kulesi, Kemeraltı, Kızlarağası Hanı, Kordon, Asansör | Kafe, çarşı, liman | Rahat tempo, turist parası, yazlıkçı |
+| W7 | İzmir · Karşıyaka, Bornova ve kalanlar | Kendi yerleri | Üniversite, sahil | |
+| W8 | Bursa, Antalya, Adana, Trabzon, Gaziantep, Eskişehir | Önce her birinin merkezi | Otomotiv, turizm, tarım, liman ve yayla, mutfak ve ticaret, öğrenci şehri | |
 
 - **Yol:** ilçe içi 25–35 dakika (Boardworld `expansion-geography.mjs: networks`), şehirler arası otobüs 6 saat. Yol da yaşanır: yan koltuk, mola yeri,
   kaçan vapur. Bilet ve yakıt 2017 tabanından.

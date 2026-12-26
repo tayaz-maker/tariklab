@@ -4,14 +4,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
-import { momentAct, momentView, ownToAnswer } from "../sim/career.ts";
+import { momentAct, momentView, ownToAnswer } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
-import { fightMinute } from "../sim/fight.ts";
-import { DOGS, YURU, bekci, buyMama, dogDo, dogKnown, dogLabel, dogSheet, dogTouch, kopekOf, kosar, mamaPrice, pencerede, sobada, yanimda } from "../sim/kopek.ts";
+import { fightMinute } from "../sim/crime/fight.ts";
+import { DOGS, YURU, bekci, buyMama, dogDo, dogKnown, dogLabel, dogSheet, dogTouch, kopekOf, kosar, mamaPrice, pencerede, sobada, yanimda } from "../sim/people/kopek.ts";
 import { findTarget, interact } from "../sim/player.ts";
-import { mahOf } from "../sim/quarter.ts";
-import { HALLER_K, KAPIDA, KOPEKLER, KVEDA } from "../world/kopek.ts";
+import { mahOf } from "../sim/street/quarter.ts";
+import { decodeSave, encodeSave } from "../sim/save.ts";
+import { HALLER_K, KAPIDA, KOPEKLER, KVEDA } from "../world/people/kopek.ts";
 import { SPOTS, T, homeOfTier, homeSpots, isOpen, roomAt, tileAt, venueAt } from "../world/map.ts";
 
 function life(seed = 5, day = 9, tod = hm(12)): World {
@@ -185,6 +186,35 @@ test("fed on five days of a fortnight it sits before the door, and only the play
     // it is not asked again tomorrow
     run(w, 2 * DAY);
     assert.ok(!(w.player.career.at?.id ?? "").startsWith("kapida"));
+  }
+});
+
+test("taking the lead just before a minute turns leaves time to reach the door, even on a second outing", () => {
+  for (const walked of [0, 7]) {
+    const w = life(5, 22, hm(10)),
+      k = own(w, { yuru: walked }),
+      c = kopekOf(w)!;
+    Object.assign(w.player, { x: 11.5, y: 5.5 });
+    Object.assign(c, { x: 10.5, y: 5.5 });
+    stepMany(w, TPM - 1);
+    assert.match(dogLabel(w, c), /gezmeye çıkar/);
+    dogTouch(w, c.id);
+    step(w);
+    assert.equal(c.act, "yan", "the minute turned inside, before either could reach the door");
+    run(w, 2);
+    assert.equal(k.yuru, walked, "time at home does not count towards a walk");
+    const back = decodeSave(encodeSave(w));
+    run(back, 30);
+    assert.equal(kopekOf(back)!.act, "nap", "if nobody leaves, the dog settles again");
+    assert.equal(back.player.mah!.kopek!.yuru, walked);
+    w.player.my = 1;
+    run(w, 3);
+    assert.equal(roomAt(Math.floor(c.x), Math.floor(c.y)), 0, "it followed on foot through the door");
+    assert.ok(k.yuru > walked && k.yuru < YURU);
+    w.player.my = -1;
+    run(w, 3);
+    assert.equal(c.act, "nap", "a short walk also ends on returning home");
+    assert.match(dogLabel(w, c), /gezmeye çıkar/);
   }
 });
 

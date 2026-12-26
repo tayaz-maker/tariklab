@@ -4,11 +4,11 @@
 // mosque; and what is on one, behind the cupboard and in the boot.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { ADAM, HUSUMET, MASA, ORGUT, RICA, TEMIZ, TOREN } from "../../src/games/social-engine/world/nizam.ts";
-import { ADSOZ, CUMA, SOKAK_ADI } from "../../src/games/social-engine/world/ad.ts";
-import { AVLU } from "../../src/games/social-engine/sim/ad.ts";
-import { TABLE } from "../../src/games/social-engine/sim/nizam.ts";
-import { turfDef } from "../../src/games/social-engine/world/turf.ts";
+import { ADAM, HUSUMET, MASA, ORGUT, RICA, TEMIZ, TOREN } from "../../src/games/social-engine/world/crime/nizam.ts";
+import { ADSOZ, CUMA, SOKAK_ADI } from "../../src/games/social-engine/world/crime/ad.ts";
+import { AVLU } from "../../src/games/social-engine/sim/crime/ad.ts";
+import { TABLE } from "../../src/games/social-engine/sim/crime/nizam.ts";
+import { turfDef } from "../../src/games/social-engine/world/crime/turf.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

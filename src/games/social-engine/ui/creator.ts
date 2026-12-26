@@ -9,7 +9,7 @@ import { DEFAULT_LOOK } from "../sim/create.ts";
 import { BOTTOMS, HAIR, SKIN, TOPS } from "../render/palette.ts";
 import { FH, FW, LADY, person } from "../render/folk.ts";
 import { esc } from "./esc.ts";
-import { HOUSES, TOWNS } from "../world/kin.ts";
+import { HOUSES, TOWNS } from "../world/family/kin.ts";
 
 export type Birth = { name: string; sex: Sex; look: Look; origin?: string; /** The house they grew up in, and where. */ ev?: string; town?: string; faith: string; age?: number; traits: string[]; spend: Record<Attr, number> };
 

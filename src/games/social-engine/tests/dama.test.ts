@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
-import { momentAct, momentView, ownToAnswer } from "../sim/career.ts";
+import { momentAct, momentView, ownToAnswer } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
-import { bekleme, binTaksi, cagir, damaPaper, damaWhy, durak, kareliAl, kareliBirak, kareliNear, kareliOf, kareliler, saati, soforOf, ucret, vazgec, yerler } from "../sim/dama.ts";
+import { bekleme, binTaksi, cagir, damaPaper, damaWhy, durak, kareliAl, kareliBirak, kareliNear, kareliOf, kareliler, saati, soforOf, ucret, vazgec, yerler } from "../sim/street/dama.ts";
 import { step, stepMany } from "../sim/engine.ts";
 import { findTarget, interact } from "../sim/player.ts";
-import { dismount, fits } from "../sim/wheels.ts";
-import { DAMA, KARELI, SOFORLER, TARIFE, YOLLUK } from "../world/dama.ts";
+import { dismount, fits } from "../sim/street/wheels.ts";
+import { DAMA, KARELI, SOFORLER, TARIFE, YOLLUK } from "../world/street/dama.ts";
 
 function life(seed = 3, x = 60.5, y = 12.6, day = 20, tod = hm(11)): World {
   const w = createWorld(seed, "Deniz", undefined, true, {}),

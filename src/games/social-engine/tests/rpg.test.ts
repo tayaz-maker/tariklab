@@ -7,11 +7,11 @@ import { createWorld, SAVE_VERSION } from "../sim/create.ts";
 import { stepMany } from "../sim/engine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { crimeAct } from "../sim/crime.ts";
-import { consume } from "../sim/vice.ts";
+import { crimeAct } from "../sim/crime/crime.ts";
+import { consume } from "../sim/body/vice.ts";
 import { talkChoose, talkStart } from "../sim/player.ts";
 import { ATTRS, BAG, FREE_POINTS, PERKS, START_CAP, TRAITS, attrNeed, capacity, learnPerk, levelNeed, load, makeRpg, perkBlock, room, startAttrs, train, weightOf } from "../sim/rpg.ts";
-import { BOOK, RUCKSACK } from "../sim/night.ts";
+import { BOOK, RUCKSACK } from "../sim/play/night.ts";
 
 /** A world at mid-morning with the player standing next to somebody on the street. */
 function beside(seed: number): World {

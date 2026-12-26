@@ -3,17 +3,17 @@
 // that stops the days that are being let go by; an end that is read, and is not undone; the places with a name of their own, and a closed envelope.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { OLUM, SON_AKSAM, TEDAVI } from "../../src/games/social-engine/world/fate.ts";
-import { ADRES } from "../../src/games/social-engine/world/semt.ts";
-import { BULAS } from "../../src/games/social-engine/world/bulas.ts";
-import { SAYFALAR } from "../../src/games/social-engine/sim/saat.ts";
+import { OLUM, SON_AKSAM, TEDAVI } from "../../src/games/social-engine/world/body/fate.ts";
+import { ADRES } from "../../src/games/social-engine/world/street/semt.ts";
+import { BULAS } from "../../src/games/social-engine/world/body/bulas.ts";
+import { SAYFALAR } from "../../src/games/social-engine/sim/body/saat.ts";
 import { SERVICES } from "../../src/games/social-engine/world/map.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";
 
 const SMALL = [[320, 568], [667, 375]],
-  REST = 320, // a stop takes no answer before this (ui/time.ts)
+  REST = 320, // a stop takes no answer before this (ui/time/time.ts)
   DAY = 1440;
 
 export async function fateChecks(browser, base, out) {
@@ -203,7 +203,7 @@ export async function fateChecks(browser, base, out) {
   for (let i = 0; i < 12; i++) {
     await page.waitForFunction(() => document.querySelector("#panel > .gecis.dur"), null, { timeout: 60000 });
     if (await se(() => window.__se.world().player.career.at?.k === "can")) break;
-    // a finger that was already on its way is not an answer (ui/time.ts), so each of them is read first; and it counts once, however slowly it goes
+    // a finger that was already on its way is not an answer (ui/time/time.ts), so each of them is read first; and it counts once, however slowly it goes
     const at = await se(() => window.__se.minute());
     for (let k = 0; k < 20 && (await se((at) => window.__se.minute() === at && window.__se.world().player.career.at?.k !== "can" && !!document.querySelector("#panel > .gecis.dur"), at)); k++) {
       await page.waitForTimeout(REST);

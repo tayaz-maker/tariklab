@@ -17,7 +17,7 @@ const dot = (g: Pix, x: number): void => void g.r(x, 6, 1, 3, C.ink),
   shut = (g: Pix, x: number): void => void g.r(x - 1, 7, 3, 1, C.ink).p(x - 1, 6, C.ink).p(x + 1, 6, C.ink),
   low = (g: Pix, x: number): void => void g.r(x - 1, 6, 3, 1, C.ink).r(x, 7, 1, 1, C.ink);
 const DRAW: Record<string, (g: Pix) => void> = {
-  // what is felt (sim/duygu.ts)
+  // what is felt (sim/body/duygu.ts)
   ynese: face("#ffd23f", dot, (g) => void g.r(5, 10, 6, 1, C.ink).r(6, 11, 4, 1, C.red).p(4, 9, C.ink).p(11, 9, C.ink)),
   ygurur: face("#ff9f43", low, (g) => void g.r(6, 11, 4, 1, C.ink).p(10, 10, C.ink), (g) => void g.r(5, 0, 1, 2, C.gold).r(8, 0, 1, 2, C.gold).r(11, 0, 1, 2, C.gold).r(5, 1, 7, 1, C.gold)),
   yask: face("#ff8fc0", (g, x) => void g.p(x - 1, 6, C.red).p(x + 1, 6, C.red).r(x - 1, 7, 3, 1, C.red).p(x, 8, C.red), (g) => void g.r(6, 11, 4, 1, C.ink).p(5, 10, C.ink).p(10, 10, C.ink)),
@@ -61,6 +61,11 @@ const DRAW: Record<string, (g: Pix) => void> = {
   },
   kulak: (g) => {
     g.r(5, 2, 6, 1, C.skin).r(4, 3, 8, 6, C.skin).r(5, 9, 6, 2, C.skin).r(5, 11, 4, 3, C.skin).r(6, 4, 4, 1, dk(C.skin)).r(9, 5, 1, 3, dk(C.skin)).r(7, 7, 2, 2, dk(C.skin)).r(6, 10, 1, 2, dk(C.skin)).r(13, 4, 1, 4, C.cyan).r(14, 3, 1, 6, C.cyan);
+  },
+  // a rubber stamp and the round mark it leaves
+  muhur: (g) => {
+    g.r(6, 1, 4, 3, C.brown).r(5, 1, 6, 1, lt(C.brown)).r(7, 4, 2, 3, dk(C.brown)).r(3, 7, 10, 3, C.brown).r(3, 7, 10, 1, lt(C.brown)).r(3, 10, 10, 1, C.ink);
+    g.r(2, 12, 12, 3, C.cream).r(4, 13, 8, 1, C.red).p(3, 12, C.red).p(12, 14, C.red);
   },
   defter: (g) => {
     g.r(3, 2, 10, 12, C.violet).r(3, 2, 2, 12, dk(C.violet, 2)).r(6, 4, 6, 3, C.cream).r(7, 5, 4, 1, C.ink).r(6, 9, 6, 1, lt(C.violet)).r(6, 11, 4, 1, lt(C.violet)).r(11, 13, 2, 1, dk(C.violet));

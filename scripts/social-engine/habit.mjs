@@ -3,10 +3,10 @@
 // hour, is answered, and the page says one night more; and a name on a list is not served.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { HUYLAR, IZLER, TEKLIF } from "../../src/games/social-engine/world/habits.ts";
-import { SES } from "../../src/games/social-engine/world/voice.ts";
-import { HALKA, KOMSU, SORAN, SUPHE, YATIS, YENI } from "../../src/games/social-engine/world/mend.ts";
-import { NOBET } from "../../src/games/social-engine/world/sabah.ts";
+import { HUYLAR, IZLER, TEKLIF } from "../../src/games/social-engine/world/body/habits.ts";
+import { SES } from "../../src/games/social-engine/world/body/voice.ts";
+import { HALKA, KOMSU, SORAN, SUPHE, YATIS, YENI } from "../../src/games/social-engine/world/body/mend.ts";
+import { NOBET } from "../../src/games/social-engine/world/body/sabah.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

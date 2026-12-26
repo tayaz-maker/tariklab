@@ -1,0 +1,94 @@
+// The list of quarters: which there are, in which district, and which file each is in. A quarter is one line here and one file beside the others of
+// its district (world/areas/<city>/<district>/<quarter>.ts); the build makes a parcel of its own of each, and it is fetched when somebody goes there.
+import { FIRST, addServices, isKnown, know } from "../district.ts";
+import { WOMEN } from "../people.ts";
+import { mapOf } from "../plan.ts";
+import { ilceOf } from "../turkiye.ts";
+import { dative, dativeOf, locative, locativeOf } from "../../core/suffix.ts";
+import type { Post } from "../work/jobs.ts";
+import type { Moment } from "../work/moments.ts";
+import type { Hikaye } from "./hikaye.ts";
+import type { Kapi, Semt } from "./semt.ts";
+
+export type Kayit = { id: string; ad: string; ilce: string; /** The coaches from other cities stop there: one place in each city. */ otogar?: true; /** What every name in it begins with. */ on?: string; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }>; /** What the paper of the street prints about it, once, to whoever has not been there. */ haber?: string };
+export const SEMTLER: Kayit[] = [
+  { id: FIRST, ad: "Daramcık", ilce: "kadikoy", otogar: true },
+  { id: "kadikoy", on: "kad.", ad: "Kadıköy", ilce: "kadikoy", getir: () => import("./istanbul/kadikoy/kadikoy.ts"),
+    haber: "Kadıköy'e artık her yerden yol var: iskeleden vapur, Kanal durağından otobüs, rıhtımdan yürüyerek on sekiz dakika. Boğa yerinde duruyor, plakçı eleman arıyor." },
+  // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
+];
+export const semtAdi = (id: string): string => SEMTLER.find((s) => s.id === id)?.ad ?? id;
+/** To a quarter, and in one: "Daramcık'a", "Feneryolu'nda". */
+export const semte = (id: string): string => (kayitOf(id)?.nin ? dativeOf : dative)(semtAdi(id));
+export const semtte = (id: string): string => (kayitOf(id)?.nin ? locativeOf : locative)(semtAdi(id));
+export const kayitOf = (id: string): Kayit | undefined => SEMTLER.find((s) => s.id === id);
+
+/** What has been fetched so far, whole. Daramcık is not among them: its people, cats and words stand where they always have. */
+const gelen: Record<string, Semt> = {};
+export const semtOf = (id: string): Semt | undefined => gelen[id];
+/** What somebody who lives elsewhere tells about themselves, and says of their own days. */
+export const BIOLAR: Record<string, [string, string, string]> = {};
+export const OWNLAR: Record<string, string[]> = {};
+/** The posts of other quarters, what comes up in them, and the stories told there, by the name of the post and of whoever tells. */
+export const ISLER: Record<string, Post> = {};
+export const ANLAR: Record<string, Moment[]> = {};
+export const SOYLENTILER: Record<string, string[]> = {};
+export const SOHBETLER: Record<string, string[][]> = {};
+export const HIKAYELER: Record<string, Hikaye> = {};
+/** Which quarter something with a name of its own (`kad.plak`) belongs to. */
+export const semtinden = (name: string): string => SEMTLER.find((s) => s.on && name.startsWith(s.on))?.id ?? FIRST;
+
+const ILK: Kapi[] = [{ tur: "iskele", ad: "Daramcık İskelesi", x: 25.5, y: 28.5 }, { tur: "durak", ad: "Kanal durağı", x: 42.5, y: 9.5 }, { tur: "otogar", ad: "Rüzgâr Turizm servisi", x: 118.6, y: 12.5 }, { tur: "yaya", ad: "Sahil yolu", x: 1.5, y: 25.5 }];
+export const kapilarOf = (id: string): Kapi[] => (id === FIRST ? ILK : (gelen[id]?.kapilar ?? []));
+
+/** Whether a way out leads anywhere: a coach goes to another city, to where the coaches stop there (the rest of that city is reached from it), a boat to where there is water, the rest within the city. */
+export const gider = (from: string, k: Kapi, to: Kayit): boolean =>
+  to.id !== from && (ilceOf(to.ilce)?.il !== ilceOf(kayitOf(from)?.ilce ?? "")?.il) === (k.tur === "otogar") &&
+  (k.tur !== "otogar" || !!to.otogar) &&
+  (k.tur !== "yaya" || to.ilce === kayitOf(from)?.ilce) &&
+  (k.tur !== "iskele" || (kapilarOf(to.id).length ? kapilarOf(to.id).some((q) => q.tur === "iskele") : !!ilceOf(to.ilce)?.kiyi));
+/** The same for the way out that stands at a place. */
+export const seferVar = (from: string, x: number, y: number): boolean => {
+  const k = kapilarOf(from).find((q) => q.x === x && q.y === y);
+  return !!k && SEMTLER.some((s) => gider(from, k, s));
+};
+const label = { iskele: "İskeleye in", durak: "Durakta bekle", metro: "Metroya in", otogar: "Otogara gir", yaya: "Yürü" };
+const gates = (l: Kapi[]) => l.map((k) => ({ id: "kapi", label: `${label[k.tur]} · ${k.ad}`, x: k.x, y: k.y }));
+let open = false;
+/** Daramcık has had a pier and a stop all along; they lead somewhere as soon as there is somewhere else. */
+function openUp(): void {
+  if (!open) addServices(FIRST, gates(ILK));
+  open = true;
+}
+if (SEMTLER.length > 1) openUp();
+/** Take a quarter in: from here on one can go there. */
+export function ekle(id: string, s: Semt): void {
+  openUp();
+  gelen[id] = s;
+  Object.assign(BIOLAR, s.bio);
+  Object.assign(OWNLAR, s.own);
+  for (const { anlar, ...q } of s.isler ?? []) {
+    ISLER[q.id] = { ...q, semt: id, place: `${id}/${q.id.slice(s.on.length)}` };
+    ANLAR[q.id] = anlar;
+  }
+  if (s.soylenti) SOYLENTILER[id] = s.soylenti;
+  if (s.sohbet) SOHBETLER[id] = s.sohbet;
+  for (const h of s.hikayeler ?? []) HIKAYELER[h.kim] = h;
+  for (const k of s.kadinlar) (WOMEN as Set<string>).add(k);
+  know(id, mapOf(s.plan));
+  addServices(id, gates(s.kapilar));
+}
+const yolda: Record<string, Promise<void>> = {};
+/** Fetch it, once; whoever asks again while it is on its way waits for the same one, and a road that was closed is tried again. */
+export function semtiGetir(id: string): Promise<void> {
+  if (isKnown(id)) return Promise.resolve();
+  const from = kayitOf(id)?.getir;
+  if (!from) return Promise.reject(new Error("Böyle bir semt yok."));
+  return (yolda[id] ??= from().then(
+    (m) => ekle(id, m.semt),
+    (err: unknown) => {
+      delete yolda[id];
+      throw err;
+    },
+  ));
+}

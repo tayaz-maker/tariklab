@@ -1,7 +1,7 @@
 // What people walk on: the pavement and the tram street, the square's warm stone, the tea garden's brick, the quay, the
 // planks of the pier, grass, and the sea. It is painted cell by cell in whole pixels, a block of the map at a time.
 import { hash } from "../core/rng.ts";
-import { CANAL, H, PROPS, T, TRAM_XS, W, inMap, tileAt } from "../world/map.ts";
+import { BUILDINGS, CANAL, H, HERE, PROPS, T, TRAM_XS, W, inMap, tileAt } from "../world/district.ts";
 import { CH, CW } from "./buildings.ts";
 import { CLEAR, Pix, blend, dk, hex, lt, type Ink } from "./pix.ts";
 import { word } from "./font.ts";
@@ -37,6 +37,16 @@ const K = {
   snowD: hex("#cfe0f8"),
   wall: hex("#6f7fb4"),
 };
+/** The colours of the ground a quarter may bring along, by name. */
+export const TONES: ReadonlySet<string> = new Set(Object.keys(K));
+type Tones = Record<string, Ink | Ink[]>;
+const DARAMCIK: Tones = { ...K };
+/** Daramcık's own stones, and what is laid into them; any other quarter brings its colours along and has no rose round a statue. */
+let own = true;
+export function groundOf(): void {
+  own = !HERE.look;
+  Object.assign(K, DARAMCIK, Object.fromEntries(Object.entries(HERE.look?.tones ?? {}).map(([k, v]) => [k, Array.isArray(v) ? v.map(hex) : hex(v)])));
+}
 let marketName: Pix | null = null;
 /** "SELVİLİ PAZARI" twice the size of a sign, for the market's ground. */
 function market(): Pix {
@@ -46,7 +56,7 @@ function market(): Pix {
   for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (s.at(x >> 1, y >> 1) !== CLEAR) g.p(x, y, 1);
   return (marketName = g);
 }
-const seaAt = (x: number, y: number): boolean => (inMap(x, y) ? tileAt(x, y) === T.SEA : (y >= 27 && y < 90) || (x >= CANAL[0] && x < CANAL[1]));
+const seaAt = (x: number, y: number): boolean => (inMap(x, y) ? tileAt(x, y) === T.SEA : (HERE.sea && y >= 27 && y < 90) || (x >= CANAL[0] && x < CANAL[1]));
 export const isSea = seaAt;
 
 /** The colour of one pixel of stone, wood or grass; (px,py) are pixels of the whole map. */
@@ -67,15 +77,15 @@ function dry(px: number, py: number, cx: number, cy: number, t: number, s: reado
     // the street: dark setts, two rails, and a crossing at every stop
     const y = py - 10 * CH;
     for (const X of TRAM_XS) if (Math.abs(px - X * CW) < 26 && y > 2 && y < 27 && Math.floor((px - X * CW + 60) / 5) % 2) return blend(K.road, hex("#ffffff"), 0.72);
-    if (y === 8 || y === 21) return K.rail;
-    if (y === 9 || y === 22) return dk(K.roadD, 1.6);
+    if ((y === 8 || y === 21) && TRAM_XS.length) return K.rail;
+    if ((y === 9 || y === 22) && TRAM_XS.length) return dk(K.roadD, 1.6);
     const r = Math.floor(y / 5),
       o = (px + (r % 2) * 4) % 8;
     if (y % 5 === 4 || o === 7) return K.roadD;
     return hash(Math.floor((px + (r % 2) * 4) / 8), r, 6) > 0.7 ? lt(K.road, 0.5) : K.road;
   }
   if (t === T.PLAZA) {
-    if (cx >= 9 && cx < 16 && cy >= 13 && cy < 23) {
+    if (own && cx >= 9 && cx < 16 && cy >= 13 && cy < 23) {
       // the tea garden's brick, with a border
       const e = (cx === 9 && i < 2) || (cx === 15 && i > 17) || (cy === 13 && j < 2) || (cy === 22 && j > 12);
       if (e) return K.kerb;
@@ -85,11 +95,27 @@ function dry(px: number, py: number, cx: number, cy: number, t: number, s: reado
       const k = K.brick[Math.floor(hash(Math.floor((px + (r % 2) * 5) / 10), cy * 3 + r, 5) * 3)];
       return j % 5 === 0 ? lt(k, 0.5) : k;
     }
+    // another quarter's own: pebbles in black and white round whatever stands in the middle of its square
+    const mozaik = HERE.look?.mozaik;
+    if (mozaik) {
+      const mx = px - mozaik[0] * CW,
+        my = (py - mozaik[1] * CH) / 0.75,
+        r = Math.hypot(mx, my) / CW;
+      if (r < mozaik[2]) {
+        // rings through rings: six circles stand round the seventh
+        const reach = mozaik[2] * 0.5;
+        let edge = Math.abs(r - mozaik[2] + 0.16) < 0.16 || Math.abs(r - reach * 0.55) < 0.12;
+        for (let q = 0; q < 6; q++) edge ||= Math.abs(Math.hypot(mx / CW - Math.cos(q * 1.0472) * reach, my / CW - Math.sin(q * 1.0472) * reach) - reach * 0.92) < 0.13;
+        const n = hash(px >> 1, py >> 1, 23);
+        if (edge) return n > 0.7 ? hex("#5a5670") : hex("#4a465e");
+        return n > 0.82 ? hex("#efe8e4") : n < 0.2 ? hex("#c4bac4") : hex("#dcd3d8");
+      }
+    }
     // a rose in stone round the statue
     const dx = px - 25 * CW,
       dy = (py - 18 * CH) / 0.75,
       d = Math.sqrt(dx * dx + dy * dy);
-    if (cx < 45 && d < 92) {
+    if (own && cx < 45 && d < 92) {
       const ring = Math.floor(d / 11.5);
       if (d % 11.5 < 1.2) return K.plazaJ;
       const a = Math.floor(((Math.atan2(dy, dx) + Math.PI) / (Math.PI * 2)) * 24);
@@ -99,7 +125,7 @@ function dry(px: number, py: number, cx: number, cy: number, t: number, s: reado
       return hash(ring, a, 9) > 0.5 ? K.plaza[0] : K.plaza[2];
     }
     // Selvili's market ground: the lanes are laid in colour, and its name is set in the stone
-    if (cx >= 86 && cx < 104 && cy >= 14 && cy < 22) {
+    if (own && cx >= 86 && cx < 104 && cy >= 14 && cy < 22) {
       const u = px - 86 * CW,
         v = py - 14 * CH,
         W2 = 18 * CW,
@@ -117,7 +143,7 @@ function dry(px: number, py: number, cx: number, cy: number, t: number, s: reado
       return v % 15 === 1 ? lt(k2, 0.5) : k2;
     }
     // Amcıklı Yokuşu: setts and long steps, up from the quay to the street
-    if (cx >= 118 && cy < 24) {
+    if (own && cx >= 118 && cy < 24) {
       const step = py % 10,
         o = (px + (Math.floor(py / 5) % 2) * 3) % 7;
       if (step === 9) return dk(K.plazaJ, 1);
@@ -136,27 +162,38 @@ function dry(px: number, py: number, cx: number, cy: number, t: number, s: reado
     return jj === 1 || o === 0 ? lt(k, 0.55) : hash(px, py, 3) > 0.985 ? dk(k, 0.5) : k;
   }
   if (t === T.QUAY) {
-    const south = cy === 26;
+    const south = cy === 26 && HERE.sea;
     if (south && j >= 10) return j === 14 ? dk(K.cope, 1.6) : j === 10 ? dk(K.cope, 1) : (px % 24 === 23 ? dk(K.cope, 1) : K.cope);
-    if (cx === 44 && i >= 15) return i === 19 ? dk(K.cope, 1.6) : i === 15 ? dk(K.cope, 1) : (py % 24 === 23 ? dk(K.cope, 1) : K.cope);
-    if (cx === 48 && i <= 4) return i === 0 ? dk(K.cope, 1.6) : i === 4 ? dk(K.cope, 1) : (py % 24 === 23 ? dk(K.cope, 1) : K.cope);
+    if (cx === CANAL[0] - 1 && i >= 15) return i === 19 ? dk(K.cope, 1.6) : i === 15 ? dk(K.cope, 1) : (py % 24 === 23 ? dk(K.cope, 1) : K.cope);
+    if (cx === CANAL[1] && i <= 4) return i === 0 ? dk(K.cope, 1.6) : i === 4 ? dk(K.cope, 1) : (py % 24 === 23 ? dk(K.cope, 1) : K.cope);
     const r = Math.floor(j / 7.5),
       o = (px + ((cy * 2 + r) % 2) * 12) % 24;
     if (j === 0 || j === 7 || o === 23) return K.quayJ;
     const k = K.quay[Math.floor(hash(Math.floor((px + ((cy * 2 + r) % 2) * 12) / 24), cy * 2 + r, 12) * 3)];
     return j === 1 || j === 8 || o === 0 ? lt(k, 0.6) : k;
   }
-  if (t === T.PIER && cx > 48 && (px < 98 * CW + 3 || px >= 100 * CW - 3)) return px === 98 * CW || px === 100 * CW - 1 ? dk(K.plankJ) : K.cope;
+  if (own && t === T.PIER && cx > 48 && (px < 98 * CW + 3 || px >= 100 * CW - 3)) return px === 98 * CW || px === 100 * CW - 1 ? dk(K.plankJ) : K.cope;
+  if (t === T.PIER && HERE.look?.tasIskele) {
+    // cut stone, with a kerb on both sides and at its end
+    if ((tileAt(cx - 1, cy) !== T.PIER && i < 4) || (tileAt(cx + 1, cy) !== T.PIER && i > 15)) return i === 0 || i === 19 ? dk(K.cope, 1.6) : py % 24 === 23 || i === 3 || i === 16 ? dk(K.cope, 1) : K.cope;
+    const end = tileAt(cx, cy + 1) !== T.PIER;
+    if (end && j >= 11) return j === 14 ? dk(K.cope, 1.6) : j === 11 ? dk(K.cope, 1) : px % 24 === 23 ? dk(K.cope, 1) : K.cope;
+    const r = Math.floor(py / 8),
+      o = (px + (r % 2) * 9) % 18;
+    if (py % 8 === 7 || o === 17) return K.quayJ;
+    const k = K.quay[Math.floor(hash(Math.floor((px + (r % 2) * 9) / 18), r, 12) * 3)];
+    return py % 8 === 0 || o === 0 ? lt(k, 0.6) : k;
+  }
   if (t === T.PIER) {
-    if (cx === 23 && i < 3) return i === 0 ? dk(K.plankJ) : K.cope;
-    if (cx === 26 && i > 16) return i === 19 ? dk(K.plankJ) : K.cope;
+    if ((own ? cx === 23 : tileAt(cx - 1, cy) !== T.PIER) && i < 3) return i === 0 ? dk(K.plankJ) : K.cope;
+    if ((own ? cx === 26 : tileAt(cx + 1, cy) !== T.PIER) && i > 16) return i === 19 ? dk(K.plankJ) : K.cope;
     const r = Math.floor(py / 5);
     if (py % 5 === 4) return K.plankJ;
     if ((px + r * 17) % 40 === 0) return K.plankJ;
     const k = K.plank[Math.floor(hash(Math.floor((px + r * 17) / 40), r, 13) * 3)];
     return py % 5 === 0 ? lt(k, 0.7) : k;
   }
-  if (t === T.BRIDGE && cy >= 27) {
+  if (own && t === T.BRIDGE && cy >= 27) {
     // stones laid in the sea, long ago and by somebody in a hurry
     const r = Math.floor(py / 8),
       o = (px + (r % 2) * 7) % 14;
@@ -171,7 +208,7 @@ function dry(px: number, py: number, cx: number, cy: number, t: number, s: reado
       y = py - top * CH,
       h = (end - top) * CH;
     if (y < 4 || y >= h - 4) return y === 0 || y === h - 1 ? dk(K.bridge[1], 2) : px % 16 < 2 ? dk(K.bridge[1]) : K.cope;
-    if (cy < 20 && (y === 8 || y === 21)) return K.rail;
+    if (cy < 20 && (y === 8 || y === 21) && TRAM_XS.length) return K.rail;
     const k = K.bridge[(Math.floor(px / 10) + Math.floor(py / 8)) % 2];
     return px % 10 === 9 || py % 8 === 7 ? dk(k, 1.2) : k;
   }
@@ -182,7 +219,7 @@ function dry(px: number, py: number, cx: number, cy: number, t: number, s: reado
     return K.alley[Math.floor(hash(Math.floor((px + (r % 2) * 3) / 7), r, 14) * 3)];
   }
   if (t === T.GRASS) {
-    if (cx >= 106 && cx < 118) {
+    if (own && cx >= 106 && cx < 118) {
       // the pitch: mown stripes and white lines
       const k = K.turf[Math.floor(px / 30) % 2],
         x = px - 107 * CW,
@@ -197,7 +234,7 @@ function dry(px: number, py: number, cx: number, cy: number, t: number, s: reado
       return hash(px, py, 15) > 0.93 ? lt(k, 0.7) : k;
     }
     // the park: a path winds through the grass
-    const path = Math.abs(py - (18.6 * CH + Math.sin(px / 46) * 20)) < 9 && cx >= 60 && cx < 71;
+    const path = Math.abs(py - (18.6 * CH + Math.sin(px / 46) * 20)) < 9 && own && cx >= 60 && cx < 71;
     if (path) {
       const k = hash(px >> 1, py >> 1, 16);
       return k > 0.85 ? hex("#f6deb0") : k < 0.12 ? hex("#c99a62") : hex("#e6c088");
@@ -212,8 +249,22 @@ function dry(px: number, py: number, cx: number, cy: number, t: number, s: reado
     return q;
   }
   // built-up land nobody walks on
-  const k = K.yard[(Math.floor(px / 14) + Math.floor(py / 14)) % 2];
+  const k = K.yard[(((Math.floor(px / 14) + Math.floor(py / 14)) % 2) + 2) % 2];
   return hash(px >> 1, py >> 1, 21) > 0.94 ? dk(k, 0.7) : k;
+}
+
+/** What lies round the foot of a landmark, which does not fill its plot as a house does: the square it stands on, or a garden. */
+function plot(cx: number, cy: number): number {
+  const b = HERE.look && BUILDINGS.find((q) => cx >= q.x0 && cx < q.x1 && cy >= q.y0 && cy < q.y1 && HERE.look!.houses[q.id]?.anit);
+  if (!b) return T.SOLID;
+  const front = tileAt((b.x0 + b.x1) >> 1, b.y1);
+  return front === T.PLAZA || front === T.QUAY ? T.PLAZA : T.GRASS;
+}
+
+/** Past both ends of the map, and in the two cells before them, a street or a quay goes on as it was. */
+function onward(cx: number, cy: number): number {
+  const t = cy >= 0 && cy < H ? tileAt(cx < 2 ? 2 : W - 3, cy) : T.SOLID;
+  return t === T.COBBLE || t === T.QUAY || ((t === T.PLAZA || t === T.GRASS) && (cy === 13 || cy > 19)) ? t : T.SOLID;
 }
 
 /** Paint the block whose first cell is (gx·BX, gy·BY). */
@@ -227,7 +278,8 @@ export function paintBlock(gx: number, gy: number, s: readonly number[]): HTMLCa
       const cx = gx * BX + u,
         cy = gy * BY + v;
       if (seaAt(cx, cy)) continue;
-      const t = inMap(cx, cy) ? tileAt(cx, cy) : T.SOLID,
+      const here = inMap(cx, cy) ? tileAt(cx, cy) : T.SOLID,
+        t = here === T.SOLID && HERE.look ? (cx < 2 || cx >= W - 2 ? onward(cx, cy) : plot(cx, cy)) : here,
         road = t === T.COBBLE && (cy === 10 || cy === 11);
       for (let j = 0; j < CH; j++)
         for (let i = 0; i < CW; i++) {
@@ -235,10 +287,13 @@ export function paintBlock(gx: number, gy: number, s: readonly number[]): HTMLCa
             py = oy + v * CH + j;
           let k = dry(px, py, cx, cy, t, s);
           if (snow > 0.05 && t !== T.FLOOR) {
-            // snow settles in patches first and then lies over everything but the rails
-            const lies = hash(px >> 3, py >> 2, 22) * 0.55 + hash(px >> 1, py >> 1, 23) * 0.45;
-            if (lies < snow * (road ? 0.5 : 0.93)) k = hash(px >> 1, py, 24) > 0.88 ? K.snowD : K.snow;
-            else if (road) k = blend(k, K.snowD, snow * 0.25);
+            // The tram clears the rails and a little of the paving shows through in the busy square.
+            const y = py - 10 * CH,
+              track = road && (y === 8 || y === 9 || y === 21 || y === 22),
+              rose = t === T.PLAZA && K.rose.includes(k),
+              lies = hash(px >> 3, py >> 2, 22) * 0.55 + hash(px >> 1, py >> 1, 23) * 0.45;
+            if (!track && lies < snow * (road || rose ? 0.5 : 0.93)) k = hash(px >> 1, py, 24) > 0.88 ? K.snowD : K.snow;
+            else if (road || rose) k = blend(k, K.snowD, snow * (rose ? 0.42 : 0.25));
           }
           g.p(u * CW + i, v * CH + j, k);
         }
@@ -257,7 +312,10 @@ export function paintBlock(gx: number, gy: number, s: readonly number[]): HTMLCa
           r = 8 + hash(i, p, 31) * 26,
           x = Math.round(X + Math.cos(a) * r),
           y = Math.round(Y + Math.sin(a) * r * 0.62);
-        if (g.at(x, y) >= 0) g.p(x, y, hex(litter[i % 3])).p(x + 1, y, hex(litter[i % 3]));
+        if (g.at(x, y) < 0) continue;
+        const ink = hex(litter[i % 3]);
+        g.r(x, y, 2, 1, ink);
+        if (i % 4 === 0) g.r(x + 1, y - 1, 2, 1, lt(ink, 0.8)).p(x - 1, y + 1, dk(ink, 0.8));
       }
     }
   // a ring of earth where each tree stands

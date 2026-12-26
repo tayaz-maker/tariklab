@@ -1,0 +1,42 @@
+# Neyi değiştirmek istersen hangi dosya
+
+Oyunun kodu `src/games/social-engine/` altındadır. Üç klasör aynı konulara ayrılır; bir şeyin **kuralı** `sim/`, **sözü ve verisi** `world/`, **görünüşü** `ui/` içinde, aynı konu klasöründe ve çoğu zaman
+aynı adla durur. Örnek: fatura → `sim/money/bills.ts`, `world/money/bills.ts`; komşu sözleri → `world/lines.ts` ve `world/people/`.
+
+| Konu klasörü | Ne var |
+|---|---|
+| `time/` | Günlük düzen, zamanı geçirme, "Seneye geç", ajanda, takvim günleri, kış, dönem olayları, hedefler, ilk sabah, ömür kartı |
+| `people/` | Komşuların günü, konuşma, hafıza, dedikodu, sır, hikâyeler, edebiyat komşuları, kedi ve köpek, sokakta olanlar |
+| `family/` | Aşk, tanışma, düğün, ev halkı, çocuk, anne baba, miras, söz ve kefillik, ev, eşya, mutfak, tamirat, apartman |
+| `body/` | Sağlık, ömür, saat, alışkanlık, ruh hâli, istek ve korku, spor, kıyafet |
+| `money/` | Banka, piyasa, kart, fatura, birikim, fiyatlar, mülk ve kiracı, ikinci el, e-Vatandaş |
+| `work/` | Kariyer, okul, askerlik, dükkân, evden iş, küçük işler |
+| `crime/` | Suç, kovalamaca, büyük iş, tanık, cezaevi, tayfa, örgüt, bölge, kavga |
+| `play/` | El oyunları, uğraşlar, bilardo, deniz, kumar, gece, kulüpler, yolculuk, rozet rafı |
+| `street/` | Daramcık'ın kendi yerleri: Selvili, meclis, gazete, sosyal akış, taksi, tramvay, vapur, araç, garaj, trafik |
+
+**Klasörsüz duranlar herkesin kullandığı temeldir.** `sim/`: `engine.ts` (bir dakika), `create.ts` ve `save.ts` (hayatın başı ve kaydı), `player.ts`, `reach.ts` (neye uzanılır), `services.ts` (tezgâhlar),
+`phone.ts`, `rpg.ts`, `yer.ts` (hangi semtte), `gecis.ts` (semtten semte). `world/`: `district.ts` (haritanın tek kapısı), `plan.ts` (bir semt neden yapılır), `turkiye.ts` (şehir, ilçe, katsayı, yol),
+`people.ts` ve `lines.ts` (Daramcık'ın komşuları ve sözleri), `areas/` (semtler: `<il>/<ilçe>/<yer>.ts`, listesi `index.ts`). `ui/`: `app.ts` (ekran), `phone.ts`, `book.ts`, `citymap.ts`, `icons.ts`, `styles.css`. `render/`: çizim. `core/`: zaman, para, rastgelelik, türler.
+
+## Sık istenenler
+
+| İstek | Dosya | Denetim |
+|---|---|---|
+| Yeni semt | `scripts/social-engine/semt-yeni.mjs` dosyalarını kurar (`world/areas/…`, listede bir satır), `semt-bak.mjs` denetler ve resimlerini çıkarır: [SEMT_REHBERI.md](SEMT_REHBERI.md); hangileri: [YERLER.md](YERLER.md) | `tests/semt-kurallari.ts`, `tests/gecis.test.ts`, `tests/semtler.test.ts`, sayfada `semtler.mjs` |
+| Bir yerin yapısı, cami, heykel, otobüs | Yerin kendi `….yapilar.ts` dosyası; herkesin kullandığı `world/areas/ortak.yapilar.ts`; yeni çizim komutu `world/plan.ts: Komut` ve `render/resim.ts` | `tests/semt-kurallari.ts` |
+| Bir ilçenin kira, satış, geçim katsayısı, yol süresi | `world/turkiye.ts` | `tests/gecis.test.ts` |
+| Yeni iş | `world/work/jobs.ts` bir satır, anları `world/work/moments.ts` | `tests/career.test.ts` |
+| Yeni kurs, okul | `world/work/schools.ts` | `tests/school.test.ts` |
+| Yeni dükkân türü | `world/work/shops.ts` | `tests/shop.test.ts` |
+| Yeni ev eşyası | `sim/family/house.ts: FURN`, resmi `render/furniture.ts` | `tests/home.test.ts` |
+| Yeni kıyafet | `sim/body/wear.ts: CLOTHES` | `tests/home.test.ts` |
+| Yeni yemek | `world/family/mutfak.ts` | `tests/hal.test.ts` |
+| Komşu sözü | `world/lines.ts`, `world/people/ses.ts` | `tests/dialogue.test.ts`, `tests/ses.test.ts` |
+| Yeni rozet | `world/play/shelf.ts` | `tests/quarter.test.ts` |
+| Sokakta olay | `world/people/olay.ts`, `sim/people/olay.ts` | `tests/olay.test.ts` |
+| Telefona uygulama | `ui/phone.ts: APPS`, sayfası konu klasöründe, resmi `ui/icons.ts` | `tests/buttons.test.ts` |
+| Fiyat düzeyi | `core/prices.ts`, `sim/money/prices.ts` | `tests/prices.test.ts` |
+| Bir şeyi **çıkarmak** | Verisini (`world/`) sil. Kuralı (`sim/`) da kalkıyorsa `sim/engine.ts` içindeki çağrısını, `sim/services.ts` içindeki adını ve `scripts/social-engine/build.mjs: LATE` satırını da sil. Kayıttaki alan **silinmez**, yalnız okunmaz olur | Bütün sınamalar |
+
+Yeni bir `.ts` dosyası ilk ekranda gerekmiyorsa `build.mjs: LATE` listesine de yazılır; yoksa açılışı ağırlaştırır (sınır 450 KB, bugün 289 KB).

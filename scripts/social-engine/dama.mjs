@@ -3,7 +3,7 @@
 // the page and looked at; the moped is hired, ridden and left, and its clock with it.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { YOLLUK } from "../../src/games/social-engine/world/dama.ts";
+import { YOLLUK } from "../../src/games/social-engine/world/street/dama.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";
@@ -14,17 +14,27 @@ const SMALL = [[320, 568], [667, 375]],
 export async function damaChecks(browser, base, out) {
   const problems = [];
   let looked = 0;
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }),
-    { page, errs, se } = await life(ctx, base, true),
-    look = async (label, picture = "", sizes = SIZES) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  await ctx.clock.install();
+  // life() wraps resizing in a wait for requestAnimationFrame. With the clock stopped we must
+  // first turn the screen, then supply those frames ourselves, including a full HUD update.
+  let resize;
+  ctx.once("page", (p) => { resize = p.setViewportSize.bind(p); });
+  const { page, errs, se } = await life(ctx, base, true),
+    turn = async (size, controlled) => {
+      if (!controlled) return page.setViewportSize(size);
+      await resize(size);
+      await page.clock.runFor(160);
+    },
+    look = async (label, picture = "", sizes = SIZES, controlled = false) => {
       await page.waitForTimeout(sizes === SMALL ? 40 : 220);
       for (const [width, height] of sizes) {
-        await page.setViewportSize({ width, height });
+        await turn({ width, height }, controlled);
         await page.waitForTimeout(sizes === SMALL ? 30 : 70);
         looked++;
         for (const b of [...(await se(audit)), ...(await se(misread))]) problems.push(`${label} at ${width}×${height}: ${b}`);
       }
-      await page.setViewportSize({ width: 390, height: 844 });
+      await turn({ width: 390, height: 844 }, controlled);
       if (picture) await page.screenshot({ path: join(out, `dama-${picture}.png`) });
     },
     put = (x, y, more = {}) => se(([x, y, more, DAY]) => {
@@ -64,20 +74,28 @@ export async function damaChecks(browser, base, out) {
   await se(() => window.__se.speed(6));
   await page.waitForFunction(() => window.__se.world().taksi?.st === "bekler", null, { timeout: 60000 });
   await se(() => window.__se.speed(1));
+  // The car waits six game minutes and the ride itself lasts only a few seconds. On a busy
+  // browser, measuring two layouts and taking a picture could outlast either of them.
+  await page.clock.pauseAt(await se(() => Date.now() + 60000));
+  assert.equal(await se(() => window.__se.world().taksi?.st), "bekler");
   await se(() => {
     const w = window.__se.world(),
       c = w.taksi.c;
     w.taksi.sordu = w.taksi.oldu = 1;
     for (const [dx, dy] of [[0, 1.1], [0, -1.1], [1.1, 0], [-1.1, 0]]) if (window.__se.free(c.x + dx, c.y + dy)) return Object.assign(w.player, { x: c.x + dx, y: c.y + dy });
   });
-  await page.waitForTimeout(400);
-  await look("it stands at the kerb", "kapida", SMALL);
+  await page.clock.runFor(400);
+  await look("it stands at the kerb", "kapida", SMALL, true);
   await page.tap("#prompt");
   await page.waitForFunction(() => window.__se.world().player.held === "taksi", null, { timeout: 5000 });
   const from = await se(() => window.__se.world().player.x);
-  await page.waitForTimeout(900);
-  await look("the street goes by", "surus", SMALL);
+  await page.clock.runFor(900);
+  await look("the street goes by", "surus", SMALL, true);
+  assert.equal(await se(() => window.__se.world().taksi?.st), "tasir");
+  assert.equal(await se(() => window.__se.world().player.held), "taksi");
+  assert.ok(await page.locator("#sleep-label").isVisible());
   assert.match(await page.textContent("#sleep-label"), /Taksidesin/);
+  await page.clock.resume();
   await page.waitForFunction(() => window.__se.world().player.held !== "taksi", null, { timeout: 60000 });
   assert.ok(Math.abs((await se(() => window.__se.world().player.x)) - from) > 20, "it is somewhere else");
   assert.ok((await se(() => window.__se.world().player.money)) < 400);

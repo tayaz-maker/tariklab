@@ -5,30 +5,30 @@ import { join } from "node:path";
 import type { World } from "../core/types.ts";
 import { DAY, DAY_NAMES, TPM, hm, minuteOf, todOf, dowOf, dayOf, dateOf, dateOfDay, dateText, nextMonthStart } from "../core/time.ts";
 import { q25, r2, tl } from "../core/money.ts";
-import { STOCKS, createMarket, marketMinute, priceOf } from "../sim/market.ts";
-import { bankOpen, earn, exchangeOpen, financeAct, financeView, instalmentOf, jewellerOpen, loanLeft, loanLimit, netWorth } from "../sim/finance.ts";
+import { STOCKS, createMarket, marketMinute, priceOf } from "../sim/money/market.ts";
+import { bankOpen, earn, exchangeOpen, financeAct, financeView, instalmentOf, jewellerOpen, loanLeft, loanLimit, netWorth } from "../sim/money/finance.ts";
 import { BUILDINGS, REAR, SERVICES, SPOTS, STROLL, VENUES, ROUTES, homeName, isOpen, venueAt, roomAt, isHome, homeOfTier, homeSpots } from "../world/map.ts";
-import { STUFF, armed, bodyLine, bust, carriesIllegal, drunkWord, consume, withdrawal } from "../sim/vice.ts";
-import { ROULETTE, blackjack, gambleMinute, handValue, poker, pokerRank, racesOf, roulette } from "../sim/gamble.ts";
-import { NIGHTS, backDoorOpen, dealerIn, nightAct, nightView, tekelOpen } from "../sim/night.ts";
+import { STUFF, armed, bodyLine, bust, carriesIllegal, drunkWord, consume, withdrawal } from "../sim/body/vice.ts";
+import { ROULETTE, blackjack, gambleMinute, handValue, poker, pokerRank, racesOf, roulette } from "../sim/play/gamble.ts";
+import { NIGHTS, backDoorOpen, dealerIn, nightAct, nightView, tekelOpen } from "../sim/play/night.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { evict, sign } from "../sim/estate.ts";
-import { RENTALS, RING, SALES, SINGLES, TRADES, lifeAct, lifeMinute, lifeView, loveAct, loveOptions, strayed } from "../sim/life.ts";
-import { valueOf } from "../sim/estate.ts";
-import { aidat } from "../sim/bina.ts";
+import { evict, sign } from "../sim/money/estate.ts";
+import { RENTALS, RING, SALES, SINGLES, TRADES, lifeAct, lifeMinute, lifeView, loveAct, loveOptions, strayed } from "../sim/family/life.ts";
+import { valueOf } from "../sim/money/estate.ts";
+import { aidat } from "../sim/family/bina.ts";
 import { START_MIN } from "../core/time.ts";
 import { EDEBIYAT, PEOPLE, ITEMS, RENT, ORIGINS } from "../world/people.ts";
 import { STAT_KEYS } from "../sim/stats.ts";
 import { BIO } from "../world/lines.ts";
-import { EK } from "../world/ses.ts";
+import { EK } from "../world/people/ses.ts";
 import { findPath } from "../sim/path.ts";
 import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
 import { decodeSave, encodeSave, listSlots, readSlot, writeSlot } from "../sim/save.ts";
 import { BUCKET, FISH_PRICE, LANDLORD, dative, findTarget, interact, priceFor, talkChoose, talkStart } from "../sim/player.ts";
 import { hashStr } from "../core/rng.ts";
-import { steerTo, walkTo } from "../sim/autopilot.ts";
-import { FERRIES } from "../sim/ferry.ts";
+import { steerTo, walkTo } from "../sim/time/autopilot.ts";
+import { FERRIES } from "../sim/street/ferry.ts";
 
 const SQUARE: [number, number] = [20, 16];
 const snapshot = (w: World): string => JSON.stringify(w);
@@ -323,7 +323,7 @@ test("buying, sitting, petting a cat and sleeping all change the player as shown
   stepMany(w, (11 * 60 - (minuteOf(w) - bed)) * TPM);
   assert.equal(w.player.sleepUntil, 0);
   assert.equal(todOf(minuteOf(w)), hm(8));
-  // how the day before was is in the morning as well (sim/duygu.ts): tension takes eight of it, and nothing takes more
+  // how the day before was is in the morning as well (sim/body/duygu.ts): tension takes eight of it, and nothing takes more
   const tense = w.player.duygu?.k === "gergin";
   assert.ok(w.player.energy > (tense ? 88 : 95), `${w.player.energy}`);
   assert.equal(w.player.done.slept, 1);
@@ -743,7 +743,7 @@ test("drink and drugs give what they give and take what they take", () => {
   p.body.high = {};
   assert.equal(withdrawal(p, "eroin", minuteOf(w)), 0, "not yet");
   const clean = p.stats.moral;
-  // an evening that nobody answers goes the way the last ones went (sim/habit.ts): here every evening of it is turned away
+  // an evening that nobody answers goes the way the last ones went (sim/body/habit.ts): here every evening of it is turned away
   const off = (minutes: number): void => {
     for (let i = 0; i < minutes; i++) {
       stepMany(w, TPM);

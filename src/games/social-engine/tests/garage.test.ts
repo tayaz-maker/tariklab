@@ -2,17 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { Wheels, World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { agenda } from "../sim/agenda.ts";
+import { agenda } from "../sim/time/agenda.ts";
 import { createWorld } from "../sim/create.ts";
-import { omurOf } from "../sim/fate.ts";
+import { omurOf } from "../sim/body/fate.ts";
 import { step } from "../sim/engine.ts";
-import { DOOR_RENT, PLATE, ROOM, SHELF, garageAct, garageView, meetDay, meetNow, partsPrice } from "../sim/garage.ts";
-import { pursue } from "../sim/chase.ts";
+import { DOOR_RENT, PLATE, ROOM, SHELF, garageAct, garageView, meetDay, meetNow, partsPrice } from "../sim/street/garage.ts";
+import { pursue } from "../sim/crime/chase.ts";
 import { findTarget } from "../sim/player.ts";
-import { BIG } from "../sim/shade.ts";
-import { KINDS, MODS, dismount, faults, makeWheels, mount, reclaim, showOf, spec, worthOf } from "../sim/wheels.ts";
+import { BIG } from "../sim/crime/shade.ts";
+import { KINDS, MODS, dismount, faults, makeWheels, mount, reclaim, showOf, spec, worthOf } from "../sim/street/wheels.ts";
 import { SERVICES } from "../world/map.ts";
-import { COLOURS, DOORS, MEET, NOISE, RIDE, SHOP, SHOWN, STANDERS, TURNS, WORK } from "../world/garage.ts";
+import { COLOURS, DOORS, MEET, NOISE, RIDE, SHOP, SHOWN, STANDERS, TURNS, WORK } from "../world/street/garage.ts";
 
 const SHOPDOOR: [number, number] = [67, 7.4],
   HILL: [number, number] = [84, 7.4];
@@ -108,7 +108,7 @@ test("a car of somebody else's: a colour and a plate cool it down, a shelf takes
   assert.ok(cool - hot < PLATE, "a plate does not pay for itself on the shelf");
   const had = w.player.money;
   garageAct(w, "kaporta", "parca");
-  // a small sum is money, a large one goes into the tin (sim/shade.ts)
+  // a small sum is money, a large one goes into the tin (sim/crime/shade.ts)
   assert.equal(w.player.money - had + (w.player.golge?.kirli ?? 0), cool);
   assert.equal(w.player.golge?.kirli ?? 0, cool > BIG ? cool : 0);
   assert.equal(w.player.cars.length, 0);

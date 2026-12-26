@@ -4,8 +4,8 @@
 // sat down to, finished and handed over. Every page on the way is measured at every size.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { LEASE } from "../../src/games/social-engine/world/tenancy.ts";
-import { DEEDS } from "../../src/games/social-engine/world/lease.ts";
+import { LEASE } from "../../src/games/social-engine/world/money/tenancy.ts";
+import { DEEDS } from "../../src/games/social-engine/world/money/lease.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

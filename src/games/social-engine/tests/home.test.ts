@@ -5,15 +5,15 @@ import { DAY, TPM, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { findPath } from "../sim/path.ts";
-import { walkTo } from "../sim/autopilot.ts";
+import { walkTo } from "../sim/time/autopilot.ts";
 import { findTarget, interact, talkChoose } from "../sim/player.ts";
 import { callChoose, hasNumber, ring } from "../sim/phone.ts";
-import { chanceOf } from "../sim/story.ts";
-import { crimeMinute, record } from "../sim/crime.ts";
+import { chanceOf } from "../sim/people/story.ts";
+import { crimeMinute, record } from "../sim/crime/crime.ts";
 import { serviceAct } from "../sim/services.ts";
-import { fightAct, fightMoves } from "../sim/fight.ts";
-import { BETTER, FURN, atHome, burglarOdds, canPut, cellsOf, homeComfort, houseMinute, order, packUp, put, sellThing, steal, sumOf, takeUp, unpackAll } from "../sim/house.ts";
-import { CLOTHES, airs, changed, coldRate, dressBonus, lookIn, railOf, soil, wear } from "../sim/wear.ts";
+import { fightAct, fightMoves } from "../sim/crime/fight.ts";
+import { BETTER, FURN, atHome, burglarOdds, canPut, cellsOf, homeComfort, houseMinute, order, packUp, put, sellThing, steal, sumOf, takeUp, unpackAll } from "../sim/family/house.ts";
+import { CLOTHES, airs, changed, coldRate, dressBonus, lookIn, railOf, soil, wear } from "../sim/body/wear.ts";
 import { HOMES, SPOTS, blockAt, buildingById, homeOfTier, homeSpots, venueAt } from "../world/map.ts";
 
 const run = (w: World, minutes: number): void => {

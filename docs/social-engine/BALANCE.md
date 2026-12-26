@@ -16,7 +16,39 @@ kullanırlar; dünyayı elle değiştirmezler. Aynı tohumda bütün yollar ayn�
   tohuma bağlıdır: bakkal, kafe, büfe, lokanta, kırtasiye, tamir, internet kafe sırayla.
 - **Yalnız zaman geçirme:** düzeni bir kez kurar ("Dengeli", davetlere karakter bakar), sonra hep "Aya geç" der; hiçbir şeye elle karışmaz.
 
-## Altı ay
+## C1 kontrolü
+
+Her yolda 1–8 tohumlarıyla 180 gün oynandı. Aşağıdaki küçük örneklem toplam 88 hayatı ve 15.840 günü kapsıyor.
+Sahibinin kararıyla C1 ölçümü burada sonlandı. D10’daki 2.200 hayatlık sonuçlar aşağıda, kendi başlığı altında duruyor.
+
+| Yol | Hayat | 30. gün | 60. gün | 90. gün | 120. gün | 150. gün | 180. gün | En kötü onda biri | En iyi onda biri | İlk kira ödendi | Vaktinde | İçeride geçen gün | Tutuklanma | Moral | Sağlık |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Dürüst iş | 8 | ₺2.595 | ₺4.173 | ₺5.064 | ₺7.836 | ₺11.450 | ₺13.142 | ₺10.047 | ₺15.911 | %100 | %100 | 0 | 0,0 | 64 | 64 |
+| Ticaret | 8 | ₺2.752 | ₺5.170 | ₺9.456 | ₺15.508 | ₺20.722 | ₺23.917 | ₺20.630 | ₺28.497 | %100 | %100 | 0 | 0,0 | 64 | 100 |
+| Suç | 8 | ₺469 | ₺986 | ₺3.025 | ₺6.314 | ₺7.895 | ₺10.682 | ₺5.293 | ₺17.097 | %88 | %75 | 82 | 4,6 | 16 | 67 |
+| Kumar | 8 | −₺872 | −₺1.606 | −₺2.389 | −₺2.575 | −₺2.701 | −₺2.442 | −₺3.331 | −₺1.691 | %25 | %13 | 60 | 3,3 | 49 | 92 |
+| Karışık | 8 | ₺3.876 | ₺7.568 | ₺7.291 | ₺9.625 | ₺12.906 | ₺15.257 | ₺13.357 | ₺26.722 | %100 | %50 | 84 | 4,1 | 35 | 52 |
+| Kadrolu iş | 8 | ₺2.261 | ₺4.091 | ₺5.389 | ₺6.920 | ₺10.258 | ₺13.442 | ₺7.948 | ₺16.674 | %100 | %100 | 0 | 0,0 | 92 | 100 |
+| Kurs, sonra iş | 8 | ₺1.990 | ₺3.547 | ₺5.597 | ₺6.796 | ₺9.070 | ₺12.686 | ₺8.392 | ₺16.069 | %100 | %100 | 0 | 0,0 | 96 | 100 |
+| Esnaf | 8 | ₺2.658 | ₺4.966 | ₺7.461 | ₺8.820 | ₺19.649 | ₺28.637 | ₺14.755 | ₺34.767 | %100 | %100 | 0 | 0,0 | 48 | 100 |
+| Yalnız zaman geçirme | 8 | ₺2.566 | ₺4.914 | ₺7.504 | ₺10.055 | ₺12.609 | ₺14.988 | ₺14.278 | ₺16.842 | %100 | %100 | 0 | 0,0 | 100 | 100 |
+| Kadrolu iş, her akşam içki | 8 | ₺2.205 | ₺3.792 | ₺5.040 | ₺6.060 | ₺6.769 | ₺8.380 | ₺3.359 | ₺18.233 | %100 | %88 | 0 | 0,0 | 86 | 100 |
+| Aynısı, iki ay sonra bırakan | 8 | ₺2.205 | ₺3.792 | ₺5.441 | ₺7.463 | ₺9.922 | ₺13.307 | ₺9.463 | ₺18.270 | %100 | %88 | 0 | 0,0 | 70 | 100 |
+
+Dürüst işte sekiz kişinin sekizi de ilk kirayı ödedi. Altıncı ayda en yüksek ortanca varlık esnafta, ikincisi ticaretteydi. Aralarındaki oran 1,20.
+Az sayıda hayatla yolları yeniden dengelemedik. Aynı komutta `all 8 180` bu örneklemi tekrarlar.
+
+Ayrıca dört yolda sekizer ayrı tohumun **beşer oyun yılı** izlendi. Her yılın ilk ayı dakika dakika oynandı, kalanı “Seneye geç” ile anlatıldı.
+32 hayat da beş yılı tamamladı. Beşinci yıl sonu varlıkları lira cinsindendir.
+
+| Yol | Tohumlar | En az | Ortanca | En çok |
+|---|---|---:|---:|---:|
+| Gündelik iş | 1–8 | 29.565 | 33.533,50 | 37.329 |
+| Maaşlı iş | 9–16 | 12.368 | 17.382 | 40.872 |
+| Esnaf | 17–24 | 7.701 | 28.756 | 117.806 |
+| Aile | 25–32 | 11.480 | 20.361 | 49.130 |
+
+## Altı ay (D10)
 
 Varlık = cep, hesap, yatırım, araç, ev ve dükkândaki mal; borçlar düşülür. Sütunlar ortanca hayattır.
 
@@ -341,7 +373,7 @@ Gelenin cezası son iki ayda geçirilenin yüzde elli beşi: en hızlı yol, en 
 
 ## Edebiyat komşuları (E2)
 
-On iki yeni komşu mahallenin parasını **artırmaz**. İlk ölçümde artırıyordu: başkasına bırakılan dükkân ayda −₺490 yerine ₺578 getiriyordu. Artık sonradan gelen, alışverişten bir **pay** alır, üstüne eklemez (`sim/shop.ts pay`). Tek tohum, yüz gün, ₺7.092'ye açılan kafe:
+On iki yeni komşu mahallenin parasını **artırmaz**. İlk ölçümde artırıyordu: başkasına bırakılan dükkân ayda −₺490 yerine ₺578 getiriyordu. Artık sonradan gelen, alışverişten bir **pay** alır, üstüne eklemez (`sim/work/shop.ts pay`). Tek tohum, yüz gün, ₺7.092'ye açılan kafe:
 
 | Dükkân | On ikiden önce | İlk yazılışta | Şimdi |
 | --- | --- | --- | --- |
@@ -581,7 +613,7 @@ Son basamakta her pazar kurulan sofra haftada ₺120 götürür; sakin sütunund
 
 **Başkasının ocağı.** Her işte ocağın en çok hoşuna giden yolu seçen biri: ilk basamak ortalama on yedinci gün, sağ kolluk altmışıncı gün. Yarım yılda ₺10.231 (ayda ₺1.705; asgari ücret ₺1.404'tü), karşılığında maneviyat 19 düşer.
 
-**İşi nasıl yaptığın** (`sim/ad.ts`; adı üç tarzdan biriyle anılmayan için hepsi 1 ya da 0'dır):
+**İşi nasıl yaptığın** (`sim/crime/ad.ts`; adı üç tarzdan biriyle anılmayan için hepsi 1 ya da 0'dır):
 
 | | Sessiz | Sert | Kanlı |
 | --- | ---: | ---: | ---: |
@@ -618,7 +650,7 @@ Son basamakta her pazar kurulan sofra haftada ₺120 götürür; sakin sütunund
 
 Yani boyunluk küçük işi örter, büyüğünü örtmez; büyüğünde mont da değişmeli, asıl çare evde oturmaktır. Karşılığı: örtülü birinin raconu yarısından az artar (adını kimse bilmez), haraç toplayamaz, üniforma görünce açması istenir.
 
-**Avukatın satırları** (`world/tani.ts: TUR`): hâkim yüzü yüzde 50, montu 68, plakayı 46, kamerayı 60, saati 64 ihtimalle dosyadan çıkarır; ağır suçta sekiz puan eksik, tanıdığı çok olana biraz fazla.
+**Avukatın satırları** (`world/crime/tani.ts: TUR`): hâkim yüzü yüzde 50, montu 68, plakayı 46, kamerayı 60, saati 64 ihtimalle dosyadan çıkarır; ağır suçta sekiz puan eksik, tanıdığı çok olana biraz fazla.
 
 **İçeridekinin evi** (200'er hayat, kırk gün içeride, başlangıç sadakati 58):
 
@@ -643,7 +675,7 @@ Yeniden ölçmek: `node --experimental-strip-types src/games/social-engine/tests
 
 "Habersiz": önünde hiçbir işaret, tehdit ya da görünen tehlike olmadan biten hayat. "Can pazarı": ömür boyu kaç kere son şansa kalındığı. Aynı tohum aynı ömrü ve aynı nedeni verir.
 
-**Zemin: ülkenin tablosu.** Bin kişiden kaçı bir yıl sonrasını görmez (TÜİK, Hayat Tabloları 2017–2019, bülten 33711; tek yaşlık tablo `world/fate.ts: TABLO`):
+**Zemin: ülkenin tablosu.** Bin kişiden kaçı bir yıl sonrasını görmez (TÜİK, Hayat Tabloları 2017–2019, bülten 33711; tek yaşlık tablo `world/body/fate.ts: TABLO`):
 
 | Yaş | Erkek | Kadın | Bunun dış nedenlere düşen payı |
 | ---: | ---: | ---: | ---: |

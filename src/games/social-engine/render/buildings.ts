@@ -1,11 +1,13 @@
 // The houses and shops of Daramcık. Seen from straight above and a little in front: a roof, and under it the front with
 // its windows, one big sign and one plain door. Every house has a colour of its own, so a street is known at a glance.
 import { hash, hashStr } from "../core/rng.ts";
-import { FLOOR_INK, WALL_INK } from "../world/lease.ts";
-import { BUILDINGS, REAR, SERVICES, isShopRoom, type Building } from "../world/map.ts";
-import { SHOPS } from "../world/shops.ts";
+import { FLOOR_INK, WALL_INK } from "../world/money/lease.ts";
+import { HERE, BUILDINGS, REAR, SERVICES, isShopRoom, type Building } from "../world/district.ts";
+import { SHOPS } from "../world/work/shops.ts";
 import { LINE, wordWidth, write } from "./font.ts";
-import { CLEAR, OUT, Pix, blend, dk, hex, lt, type Ink } from "./pix.ts";
+import { CLEAR, OUT, Pix, blend, css, dk, hex, lt, rgb, type Ink } from "./pix.ts";
+import type { Resim } from "../world/plan.ts";
+import { camlar, snowed, strokes } from "./resim.ts";
 
 /** A cell of the map in picture pixels. */
 export const CW = 20,
@@ -30,6 +32,8 @@ export type Style = {
   side?: boolean;
   /** What hangs before the window: newspaper while the room is empty or being fitted, a steel shutter after hours. */
   shut?: "gazete" | "demir";
+  /** A landmark: the whole house is the picture of this name in the quarter's look (world/plan.ts: Resim), roof, front and all. */
+  anit?: string;
 };
 
 export const STYLES: Record<string, Style> = {
@@ -66,11 +70,15 @@ export const STYLES: Record<string, Style> = {
   han: { wall: "#c9a0e0", trim: "#f6eaff", roof: "flat", top: "#7a5ab0", sign: ["OTO GALERİ", "#43257a", "#ffe9a8"], awning: ["#7f4fd0", "#fff6df"], goods: "tools" },
 };
 
+/** How a house is painted, and what one walks on inside it, in whichever quarter it stands. */
+export const styleOf = (id: string): Style => HERE.look?.houses[id] ?? STYLES[id];
+const floorOf = (id: string): [string, string] => HERE.look?.floors[id] ?? FLOORS[id] ?? ["#d89a5a", "#c4854a"];
+
 /** The room under a house that can be let: empty, with the fitters in, open, or shut for the night. */
 export type Front = { st: "bos" | "usta" | "acik" | "kapali"; kind?: string; name?: string };
 /** The house as it looks with that behind its window. */
 export function frontOfShop(id: string, f: Front): Style {
-  const st = STYLES[id],
+  const st = styleOf(id),
     t = SHOPS.find((q) => q.id === f.kind);
   if (!t || f.st === "bos") return { ...st, sign: ["DEVREN", "#fff2d0", "#c22a2a"], goods: "plain", shut: "gazete", awning: ["#b8a890", "#d8ccb8"] };
   return { ...st, sign: [f.name || t.board, ...t.ink], goods: t.goods, awning: t.awning, shut: f.st === "usta" ? "gazete" : f.st === "kapali" ? "demir" : undefined };
@@ -93,6 +101,9 @@ export type House = {
   door: [number, number] | null;
   /** How far the front rises above the building's south edge. */
   front: number;
+  /** A landmark's own light: what the night leaves bright, and the floodlights on its stone. */
+  parlak?: Resim["parlak"];
+  projektor?: Resim["projektor"];
 };
 
 const STONE = hex("#8a7aa8");
@@ -209,11 +220,15 @@ function stripes(g: Pix, x: number, y: number, w: number, a: string, b: string):
 
 /** The front doors a player can walk up to: cell, by building. */
 export const DOORS: Record<string, [number, number]> = {};
-for (const b of BUILDINGS) if (b.door) DOORS[b.id] = b.door.out;
-for (const [id, at] of [["sahaf", "pasaj"], ["eczane", "eczane"], ["pavyon", "gece"], ["kahve", "kahve"], ["karakol", "karakol"], ["cami", "ibadet"], ["hamam", "hamam"], ["muhtar", "muhtar"]]) {
-  const s = SERVICES.find((q) => q.id === at)!;
-  DOORS[id] = [Math.floor(s.x), Math.floor(s.y)];
+export function doorsOf(): void {
+  for (const id in DOORS) delete DOORS[id];
+  for (const b of BUILDINGS) if (b.door) DOORS[b.id] = b.door.out;
+  for (const [id, at] of [["sahaf", "pasaj"], ["eczane", "eczane"], ["pavyon", "gece"], ["kahve", "kahve"], ["karakol", "karakol"], ["cami", "ibadet"], ["hamam", "hamam"], ["muhtar", "muhtar"]]) {
+    const s = SERVICES.find((q) => q.id === at);
+    if (s && !DOORS[id]) DOORS[id] = [Math.floor(s.x), Math.floor(s.y)];
+  }
 }
+doorsOf();
 
 /** Where a building's one sign hangs on the map, in picture pixels: over the ground floor, or on the roof of a shop
  * whose door is round the side. */
@@ -257,7 +272,30 @@ function curtain(g: Pix, x: number, w: number, base: number, dx: number, up: num
   if (how === "demir") g.r(x, base - 2, w, 1, hex("#4a5270")).r(Math.round(dx) - 2, base - 5, 4, 2, hex("#ffc93f"));
 }
 
+/** A landmark, from its picture. */
+function paintLandmark(b: Building, q: Resim, snow: number): House {
+  const g = strokes(q, "ciz");
+  snowed(g, snow, hashStr(b.id) % 997);
+  return {
+    cv: g.line(OUT).canvas(),
+    x: Math.round(((b.x0 + b.x1) / 2) * CW - q.w / 2) + q.ox,
+    y: b.y1 * CH - q.h + q.oy,
+    w: q.w,
+    h: q.h,
+    windows: camlar(q).map((c) => ({ ...c, shop: false })),
+    neon: q.gece ? strokes(q, "gece").canvas() : null,
+    sign: null,
+    smoke: null,
+    door: null,
+    front: q.h,
+    parlak: q.parlak,
+    projektor: q.projektor,
+  };
+}
+
 export function paintHouse(b: Building, st: Style, snow = 0): House {
+  const own = st.anit ? HERE.look?.resimler?.[st.anit] : undefined;
+  if (own) return paintLandmark(b, own, snow);
   const W = (b.x1 - b.x0) * CW,
     D = (b.y1 - b.y0) * CH,
     lift = b.floors >= 4 ? 14 : b.floors >= 3 ? 8 : 4,
@@ -328,12 +366,14 @@ export function paintHouse(b: Building, st: Style, snow = 0): House {
     if (legs) g.r(X + 5, Y + h, 2, legs, OUT).r(X + w - 7, Y + h, 2, legs, OUT);
     g.r(X - 1, Y - 1, w + 2, h + 2, OUT).r(X, Y, w, h, G2).r(X, Y, w, 1, lt(G2, 2)).r(X, Y + h - 1, w, 1, dk(G2, 1.4)).r(X + 1, Y + 1, w - 2, 1, lt(G2, 0.6));
     write(g, X + 5, Y + 2, text, F);
-    // by night the letters and a tube round the board burn on their own
-    const glow = blend(F, hex("#ffffff"), 0.35);
-    n.r(X, Y, w, 1, F).r(X, Y + h - 1, w, 1, F).r(X, Y, 1, h, F).r(X + w - 1, Y, 1, h, F);
+    // The white letters stay white, but the tube and the light it casts pick up the shop's colour.
+    const glow = blend(F, 0xffffff, 0.35),
+      tube = F === 0xffffff ? rgb((G2 >> 16) * 2 + 25, ((G2 >> 8) & 255) * 2 + 54, (G2 & 255) * 2 + 49) : F;
+    n.r(X, Y, w, 1, tube).r(X, Y + h - 1, w, 1, tube).r(X, Y, 1, h, tube).r(X + w - 1, Y, 1, h, tube);
+    n.r(X + 2, Y, 4, 1, glow).r(X + w - 6, Y + h - 1, 4, 1, glow);
     n.r(X + 1, Y + 1, w - 2, h - 2, dk(G2, 0.5));
     write(n, X + 5, Y + 2, text, glow);
-    sign = { x: X, y: Y, w, h, ink: fg };
+    sign = { x: X, y: Y, w, h, ink: css(tube) };
   };
   const row = (Y: number, k: number): void => {
     const many = Math.max(2, Math.round(W / 24)),
@@ -400,9 +440,17 @@ export function paintHouse(b: Building, st: Style, snow = 0): House {
   g.r(x0, base - 2, W, 2, dk(wall, 1.8));
   if (snow > 0.35) {
     // snow lies on the roof and along every ledge, thicker towards the top
-    const white = hex("#f4fbff");
-    for (let y = y0; y < ft - 3; y++) for (let x = x0; x < x0 + W; x++) if (hash(x >> 1, y >> 1, seed) < snow * (0.98 - 0.35 * ((y - y0) / (ft - y0)))) g.p(x, y, (x + y) % 7 ? white : hex("#d8e6fa"));
+    const white = hex("#f4fbff"), shade = hex("#d8e6fa");
+    for (let y = y0; y < ft - 3; y++) for (let x = x0; x < x0 + W; x++) {
+      const drift = hash(x >> 3, y >> 2, seed) * 0.6 + hash(x >> 1, y >> 1, seed) * 0.4,
+        cover = snow * (0.98 - 0.35 * ((y - y0) / (ft - y0)));
+      if (drift < cover) g.p(x, y, drift < cover - 0.13 ? white : shade);
+    }
     g.r(x0 - 1, ft - 2, W + 2, 2, white);
+    for (let x = x0 + 2; x < x0 + W - 2; x += 3) {
+      const ice = snow * hash(x, ft, seed);
+      if (ice > 0.56) g.r(x, ft, 2, 1, shade).r(x, ft, 1, Math.floor(ice * 4), white);
+    }
     if (st.awning && !st.side) g.r(x0 + 3, base - 19, W - 6, 2, white);
   }
   g.line(OUT);
@@ -431,7 +479,7 @@ const BOARD: Record<string, [string, string]> = {
 };
 const NAMED: Record<string, Style["sign"]> = Object.fromEntries(Object.entries(REAR).map(([id, r]) => [r.at, [`${r.name.split(" ")[0].toLocaleUpperCase("tr")} APT`, ...BOARD[id]]]));
 /** A house of the city beyond: nobody's in particular, unless it is one of those with a name. */
-export const beyond = (b: Building, seed: number): Style => ({ ...strangerStyle(seed), sign: NAMED[b.id] });
+export const beyond = (b: Building, seed: number): Style => ({ ...strangerStyle(seed), sign: HERE.look ? undefined : NAMED[b.id] });
 function strangerStyle(seed: number): Style {
   const walls = ["#e8b48a", "#9fc4e8", "#f0d48a", "#c8a8e0", "#a8d8b0", "#f0a8a8"],
     tops = ["#c4523f", "#7a5ab0", "#3f7fb8", "#a8688e", "#4f9a7a", "#b86a34"];
@@ -461,6 +509,8 @@ export const WALLS: Record<string, [string, string]> = {
   firin: ["#ffe4a8", "#c9602a"],
   lale: ["#ffd8dc", "#d0607a"],
 };
+/** In another quarter a room has the colours of its own house: the trim on the wall, the roof's for its line. */
+const wallsOf = (id: string): [string, string] => (HERE.look ? [styleOf(id).trim, styleOf(id).top] : WALLS[id]);
 const PLANKED = new Set(["marti", "fener", "poyraz", "lale"]);
 /** The inside of a shop by its trade: the two colours of the floor, the wall and its line, and whether the floor is of boards. */
 const SHOP_LOOK: Record<string, { f: [string, string]; w: [string, string]; boards?: 1 }> = {
@@ -499,15 +549,15 @@ export function paintRoom(b: Building, kind = "", look: { wall?: string; floor?:
     own = isShopRoom(b.id) ? SHOP_LOOK[kind] : null, // an empty one is as the last shop left it
     laid = FLOOR_INK[look.floor ?? ""],
     papered = WALL_INK[look.wall ?? ""],
-    [f0, f1] = (own?.f ?? (laid ? [laid[1], laid[2]] : FLOORS[b.id])).map(hex),
-    [w0, w1] = (own?.w ?? (papered ? [papered[1], papered[2]] : WALLS[b.id])).map(hex),
+    [f0, f1] = (own?.f ?? (laid ? [laid[1], laid[2]] : floorOf(b.id))).map(hex),
+    [w0, w1] = (own?.w ?? (papered ? [papered[1], papered[2]] : wallsOf(b.id))).map(hex),
     x0 = WALL + 1,
     y0 = WALL + 1;
   for (let j = 0; j < D; j++)
     for (let x = 0; x < W; x++) {
       const y = j - REACH + 60; // so that the boards and tiles keep to the cells
       let k: Ink;
-      if (own ? own.boards : laid ? laid[3] : PLANKED.has(b.id)) {
+      if (own ? own.boards : laid ? laid[3] : PLANKED.has(b.id) || !!HERE.look?.houses[b.id]?.balcony) {
         const r = Math.floor(y / 5),
           e = y % 5;
         k = hash(Math.floor((x + r * 13) / 26), r, 3) > 0.5 ? f0 : f1;

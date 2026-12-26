@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { dateOf } from "../../src/games/social-engine/core/time.ts";
-import { meetDay } from "../../src/games/social-engine/sim/garage.ts";
+import { meetDay } from "../../src/games/social-engine/sim/street/garage.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";
@@ -16,17 +16,27 @@ export async function chaseChecks(browser, base, out) {
   const report = {},
     problems = [];
   let looked = 0;
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }),
-    { page, errs, se } = await life(ctx, base, true),
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  await ctx.clock.install();
+  // life() normally waits for an animation frame after turning the phone. While the clock
+  // is stopped, supply the frames ourselves, including time for the HUD to update.
+  let resize;
+  ctx.once("page", (p) => { resize = p.setViewportSize.bind(p); });
+  const { page, errs, se } = await life(ctx, base, true),
+    turn = async (size, controlled) => {
+      if (!controlled) return page.setViewportSize(size);
+      await resize(size);
+      await page.clock.runFor(160);
+    },
     look = async (label, picture = "", sizes = SIZES, extra = null) => {
       await page.waitForTimeout(sizes === SMALL ? 60 : 240);
       for (const [width, height] of sizes) {
-        await page.setViewportSize({ width, height });
+        await turn({ width, height }, extra === clear);
         await page.waitForTimeout(sizes === SMALL ? 40 : 80);
         looked++;
         for (const b of [...(await se(audit)), ...(await se(misread)), ...(extra ? await se(extra) : [])]) problems.push(`${label} at ${width}×${height}: ${b}`);
       }
-      await page.setViewportSize({ width: 390, height: 844 });
+      await turn({ width: 390, height: 844 }, extra === clear);
       if (picture) await page.screenshot({ path: join(out, `chase-${picture}.png`) });
     },
     shut = async () => {
@@ -87,15 +97,32 @@ export async function chaseChecks(browser, base, out) {
       }
       const b = document.querySelector("#chase-stop").getBoundingClientRect();
       if (b.height < 44 || b.width < 44) out.push(`"Dur" is ${Math.round(b.width)}×${Math.round(b.height)}`);
+      // A notice temporarily hides the map on short phones. Its column must stay clear even then.
+      const right = box(".card.me");
+      if (right && strip.right > right.left - 4) out.push("the strip leaves no gap before the map column");
+      for (const q of ["#chase-stop", "#mini-open"]) {
+        const button = box(q);
+        if (!button) continue;
+        const y = button.top + button.height / 2;
+        for (const x of [button.left + 4, button.left + button.width / 2, button.right - 4]) {
+          if (!document.elementFromPoint(x, y)?.closest(q)) out.push(`a tap on ${q} at ${Math.round(x)},${Math.round(y)} would miss`);
+        }
+      }
+      for (const text of document.querySelectorAll("#chase-word, #chase-who")) {
+        if (text.scrollWidth > text.clientWidth + 1 || text.getBoundingClientRect().right > b.left) out.push(`${text.textContent} runs into "Dur"`);
+      }
       return out;
     };
 
   // ---- behind one, on the big street ----
   await to(noon, [70, 11.5], {});
+  // Neither a slow screenshot nor a slow layout check should give the patrol time to catch up.
+  await page.clock.pauseAt(await se(() => Date.now() + 60000));
   await after([{ x: 63, y: 11.5 }]);
+  await page.clock.runFor(160);
   await page.waitForSelector("#chase:not([hidden])");
   assert.match(await page.textContent("#chase"), /Görüyorlar|Yetişiyorlar/);
-  await page.waitForTimeout(500);
+  await page.clock.runFor(500);
   await page.screenshot({ path: join(out, "chase-gunduz.png") });
   await se(() => (window.__se.world().over = null));
   // looked at while it stands still: the world waits
@@ -109,16 +136,22 @@ export async function chaseChecks(browser, base, out) {
     await look("they are behind one", "", [size], clear);
   }
   await hold();
+  assert.ok(await se(() => !!window.__se.world().chase && !window.__se.world().convo), "still being chased before stopping");
+  assert.ok(await page.locator("#chase-stop").isVisible());
   await page.locator("#chase-stop").tap();
-  await page.waitForTimeout(250);
+  await page.clock.runFor(250);
   assert.equal(await se(() => window.__se.world().chase), null, "whoever stops has it over with");
   assert.match(await page.textContent("#toast"), /Ceza ₺/);
+  await page.clock.resume();
 
   // ---- out of sight: one's own nose for it, once ----
   await to(noon + 60, [100, 20], {});
+  await page.clock.pauseAt(await se(() => Date.now() + 60000));
   await after([{ x: 62, y: 11.5 }], { seen: false, lost: 80 });
+  await page.clock.runFor(160);
   await page.waitForFunction(() => /Arıyorlar/.test(document.querySelector("#chase").textContent), null, { timeout: 8000 });
   await look("they are looking", "ariyor", SMALL, clear);
+  await page.clock.resume();
   await after([{ x: 62, y: 11.5 }], { seen: false, lost: 80 });
   await page.waitForFunction(() => /Dal/.test(document.querySelector("#prompt")?.textContent ?? "") || window.__se.target()?.id === "dal", null, { timeout: 8000 });
   assert.equal(await se(() => window.__se.target().id), "dal");

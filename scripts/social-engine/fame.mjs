@@ -3,11 +3,11 @@
 // everything that comes back after months; on the smallest screens. The words themselves are read by tests/fame.test.ts.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { CANLI, GOREN, KARELER, LINC, REKLAM } from "../../src/games/social-engine/world/fame.ts";
-import { BENIM, RICASI } from "../../src/games/social-engine/world/secret.ts";
-import { ADAYLAR } from "../../src/games/social-engine/world/match.ts";
-import { KOMSU, OLAY } from "../../src/games/social-engine/world/echo.ts";
-import { HABERLER } from "../../src/games/social-engine/world/paper.ts";
+import { CANLI, GOREN, KARELER, LINC, REKLAM } from "../../src/games/social-engine/world/street/fame.ts";
+import { BENIM, RICASI } from "../../src/games/social-engine/world/people/secret.ts";
+import { ADAYLAR } from "../../src/games/social-engine/world/family/match.ts";
+import { KOMSU, OLAY } from "../../src/games/social-engine/world/people/echo.ts";
+import { HABERLER } from "../../src/games/social-engine/world/street/paper.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

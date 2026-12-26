@@ -1,10 +1,11 @@
 // What the build sends after the first screen (scripts/social-engine/build.mjs: LATE) has names that are filled when it has come. A module
 // that reads one of them while it is being loaded would read nothing; read straight from the source, as every other test does, that never
 // shows. So the source is looked at instead.
+import { dosyalar } from "./kaynak.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import ts from "typescript";
 
@@ -15,11 +16,11 @@ const SRC = new URL("..", import.meta.url).pathname,
 test("nothing that comes after the first screen is read before it has come", () => {
   assert.ok(LATE.size > 15);
   const early: string[] = [];
-  for (const dir of ["core", "world", "sim", "render", "ui"]) for (const f of readdirSync(join(SRC, dir))) {
+  for (const dir of ["core", "world", "sim", "render", "ui"]) for (const f of dosyalar(dir)) {
     if (!f.endsWith(".ts") || f.endsWith(".d.ts")) continue;
     const file = ts.createSourceFile(f, readFileSync(join(SRC, dir, f), "utf8"), ts.ScriptTarget.ES2022, true),
       from = new Map<string, string>(),
-      resolve = (s: ts.Expression): string => posix.join(dir, (s as ts.StringLiteral).text);
+      resolve = (s: ts.Expression): string => posix.join(dir, posix.dirname(f), (s as ts.StringLiteral).text);
     for (const s of file.statements) {
       // passed on under its own name, by a module that is there from the start: nobody would ever fill that one
       if (ts.isExportDeclaration(s) && s.moduleSpecifier && !s.isTypeOnly && LATE.has(resolve(s.moduleSpecifier))) early.push(`${dir}/${f} passes on ${resolve(s.moduleSpecifier)}`);

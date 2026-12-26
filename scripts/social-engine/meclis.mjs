@@ -3,7 +3,7 @@
 // stone. What is said is read by tests/meclis.test.ts.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { EMEKLER, IHALE, KARARLAR, SOHBET } from "../../src/games/social-engine/world/meclis.ts";
+import { EMEKLER, IHALE, KARARLAR, SOHBET } from "../../src/games/social-engine/world/street/meclis.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

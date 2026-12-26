@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { stepMany } from "../sim/engine.ts";
-import { gorusNow } from "../sim/gorus.ts";
+import { gorusNow } from "../sim/crime/gorus.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
 import { SERVICES } from "../world/map.ts";

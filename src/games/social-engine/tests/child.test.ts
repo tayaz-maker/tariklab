@@ -6,21 +6,22 @@ import assert from "node:assert/strict";
 import type { Kid, World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2 } from "../core/money.ts";
+import { gunNo } from "../core/genelge.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { bringForward, decodeSave, encodeSave } from "../sim/save.ts";
-import { handOver } from "../sim/routine.ts";
-import { momentAct, momentView, quietWay } from "../sim/career.ts";
+import { handOver } from "../sim/time/routine.ts";
+import { momentAct, momentView, quietWay } from "../sim/work/career.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { findTarget } from "../sim/player.ts";
-import { mount } from "../sim/wheels.ts";
-import { agenda } from "../sim/agenda.ts";
-import { lifeMinute } from "../sim/life.ts";
-import { householdMinute, newSpouse, present, soulOf, spouseMonth } from "../sim/household.ts";
+import { mount } from "../sim/street/wheels.ts";
+import { agenda } from "../sim/time/agenda.ts";
+import { lifeMinute } from "../sim/family/life.ts";
+import { householdMinute, newSpouse, present, soulOf, spouseMonth } from "../sim/family/household.ts";
 import {
   ATTRIBUTES, SIZE, SWINGS, ageOf, bill, birth, careWhy, childMinute, classOf, custody, custodyOdds, doWhy, doWith, homeForKids, kidLook, kidTick, letGo, makeKid, nameOfKid, setCare, setClub, setSchool, stageOf, support, tell, term, upkeep, whereIs, withChild, withMe,
-} from "../sim/child.ts";
-import { BIRTHDAY, CARE, CLUBS, COMING, DOES, KID_MOMENTS, REPORT, SAYS, SCHOOLING, VELI, type Care, type KidMoment } from "../world/kids.ts";
+} from "../sim/family/child.ts";
+import { BIRTHDAY, CARE, CLUBS, COMING, DOES, KID_MOMENTS, REPORT, SAYS, SCHOOLING, VELI, type Care, type KidMoment } from "../world/family/kids.ts";
 import { homeOfTier, isGround, isOpen, roomAt, venueAt } from "../world/map.ts";
 
 const YEAR = 365 * DAY;
@@ -227,6 +228,11 @@ test("a wage given up for a child is taken up again once somebody else can be th
     }
     return { care: p.love.kids.map((k) => k.care), asked, by: spouseMonth(structuredClone(w)), was };
   };
+  for (const bank of [0, -340]) {
+    const free = after([2.2], bank);
+    assert.ok(free.asked >= 1, "a grandmother charges nothing, even with an empty or overdrawn account");
+    assert.deepEqual(free.care, ["nine"]);
+  }
   const back = after([2.2], 6000);
   assert.ok(back.asked >= 1, "it comes up");
   assert.notEqual(back.care[0], "es");
@@ -370,6 +376,26 @@ test("a month with a child costs what the page says, and what cannot be paid for
   assert.ok(q.yuk[1] > before && q.school === "ozel");
 });
 
+test("school and club paid up front on the first are billed again only next month, even across a save", () => {
+  const w = married(21, {}, 10000);
+  clock(w, gunNo("2017-10-01") * DAY + hm(8));
+  const kid = withKid(w, 9);
+  assert.match(setSchool(w, 0, "ozel"), /kravat/);
+  assert.match(setClub(w, 0, "yuzme"), /Yüzme/);
+  const both = SCHOOLING.ozel.cost + CLUBS.find((c) => c.id === "yuzme")!.cost;
+  assert.equal(w.player.fin.bank, 10000 - both);
+  const v = decodeSave(encodeSave(w));
+  assert.ok(v);
+  for (const current of [w, v]) {
+    for (const [iso, fees] of [["2017-10-01", 0], ["2017-11-01", both]] as const) {
+      const m = gunNo(iso) * DAY + hm(9, 20), before = purse(current);
+      clock(current, m);
+      childMinute(current, m);
+      assert.equal(r2(before - purse(current)), upkeep(kid, m) + fees);
+    }
+  }
+});
+
 test("whoever stays at home with a child leaves the wage behind", () => {
   const w = married(17),
     p = w.player,
@@ -484,6 +510,13 @@ test("by the hand: a step behind, round the same corners, and nothing goes on in
   Object.assign(p.house.yan!, { x: SWINGS.x + 0.6, y: SWINGS.y, path: [], pi: 0 });
   assert.equal(findTarget(w)?.id, "cocuk:0");
   assert.ok(serviceView(w, "cocuk:0").groups[0].actions.some((q) => q.id === "salincak" && !q.off));
+  // A passer-by crossing the swings must not take the button over, even on the very same pixel.
+  const crowd = structuredClone(w), passer = crowd.npcs.find((n) => !n.hidden && n.id !== crowd.player.love.who)!;
+  Object.assign(passer, { x: p.x, y: p.y });
+  assert.equal(findTarget(crowd)?.label, "Salıncak · Ege");
+  assert.ok(serviceAct(crowd, "cocuk:0", "salincak", 0).length > 10);
+  free(crowd);
+  assert.equal(findTarget(crowd)?.id, passer.id, "the conversation is available once the ride is over");
   const glad = k.nese;
   assert.ok(serviceAct(w, "cocuk:0", "salincak", 0).length > 10);
   assert.equal(p.held, "cocuk");

@@ -48,6 +48,9 @@ import { shareChecks } from "./share.mjs";
 import { slowChecks } from "./slow.mjs";
 import { saveChecks } from "./saves.mjs";
 import { timeChecks } from "./time.mjs";
+import { interruptionChecks } from "./interruptions.mjs";
+import { vatandasChecks } from "./evatandas.mjs";
+import { semtlerChecks } from "./semtler.mjs";
 import { worstMust } from "./worst.mjs";
 import { mkdirSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -307,9 +310,12 @@ try {
   }
   assert.equal(await se(page, () => window.__se.world().convo?.npc), vendor, "talking to the tea man himself");
   const who = await page.textContent("#talk-name");
+  // what the button says is what is paid: a lira and a half, give or take what the street asks that day (sim/work/errands.ts: priceFor)
+  const asked = Number(/₺(\d+(?:,\d\d)?)/.exec(await page.textContent('#talk-opts [data-opt="buy:cay"]'))[1].replace(",", "."));
+  assert.ok(asked >= 1.25 && asked <= 1.75, `a glass of tea costs ₺${asked} in 2017`);
   await page.click('#talk-opts [data-opt="buy:cay"]');
   await page.waitForTimeout(300);
-  assert.equal((await state(page)).money, before - 1.5, `tea bought from ${who} at the 2017 price`);
+  assert.equal((await state(page)).money, before - asked, `tea bought from ${who} at the price on the button`);
   assert.match(await page.textContent("#date"), /2017/, "the HUD shows the calendar date");
 
   // ---- ask him for work, carry the parcel to whoever he names, get paid ----------------------
@@ -812,6 +818,9 @@ try {
   report.checks.share = await shareChecks(browser, base, out);
   // the worst a browser can do to a life, and the worst a life can hold: too much of everything, nothing, one of each
   report.checks.saves = await saveChecks(browser, base, out);
+  report.checks.vatandas = await vatandasChecks(browser, base, out);
+  report.checks.semtler = await semtlerChecks(browser, base, out);
+  report.checks.interruptions = await interruptionChecks(browser, base, out);
   report.checks.worst = await worstMust(browser, base, out);
 
   // ---- a player who once chose the old 3D view: the choice is forgotten and the game draws as usual ----

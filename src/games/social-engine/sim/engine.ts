@@ -1,77 +1,81 @@
-import { fightMinute } from "./fight.ts";
-import { storyMinute, talesMinute } from "./story.ts";
-import { pricesMinute } from "./prices.ts";
-import { duesMinute } from "./dues.ts";
-import { billsMinute } from "./bills.ts";
-import { cardMinute } from "./card.ts";
-import { nestMinute } from "./nest.ts";
-import { daysMinute } from "./days.ts";
-import { chaseMinute, chaseTick } from "./chase.ts";
-import { garageMinute } from "./garage.ts";
-import { layStreet } from "../world/fairs.ts";
-import { openingMinute } from "./opening.ts";
+import { fightMinute } from "./crime/fight.ts";
+import { storyMinute, talesMinute } from "./people/story.ts";
+import { pricesMinute } from "./money/prices.ts";
+import { duesMinute } from "./money/dues.ts";
+import { billsMinute } from "./money/bills.ts";
+import { cardMinute } from "./money/card.ts";
+import { nestMinute } from "./money/nest.ts";
+import { daysMinute } from "./time/days.ts";
+import { chaseMinute, chaseTick } from "./crime/chase.ts";
+import { garageMinute } from "./street/garage.ts";
+import { FIRST } from "../world/district.ts";
+import { layStreet } from "../world/time/fairs.ts";
+import { openingMinute } from "./time/opening.ts";
 import { DOLU } from "../core/genelge.ts";
 import { isWinter, stillAt } from "../core/season.ts";
 import type { World } from "../core/types.ts";
 import { TPM, minuteOf, todOf, dayOf, hm } from "../core/time.ts";
 import { hash, hashStr, rnd, rint } from "../core/rng.ts";
-import { chatMinute, isRaining, npcMinute, npcTick, say, till, walkers } from "./npc.ts";
-import { ferryMinute } from "./ferry.ts";
-import { haber } from "./ses.ts";
+import { chatMinute, isRaining, npcMinute, npcTick, say, till, walkers } from "./people/npc.ts";
+import { ferryMinute } from "./street/ferry.ts";
+import { haber } from "./people/ses.ts";
 import { playerMinute, playerTick } from "./player.ts";
-import { catMinute, catTick } from "./cats.ts";
-import { marketMinute } from "./market.ts";
-import { financeMinute } from "./finance.ts";
-import { viceMinute } from "./vice.ts";
-import { gambleMinute } from "./gamble.ts";
-import { lifeMinute } from "./life.ts";
-import { crimeMinute } from "./crime.ts";
-import { winterMinute } from "./winter.ts";
-import { goalsMinute } from "./goals.ts";
-import { selviliMinute } from "./selvili.ts";
+import { catMinute, catTick } from "./people/cats.ts";
+import { marketMinute } from "./money/market.ts";
+import { financeMinute } from "./money/finance.ts";
+import { viceMinute } from "./body/vice.ts";
+import { gambleMinute } from "./play/gamble.ts";
+import { lifeMinute } from "./family/life.ts";
+import { crimeMinute } from "./crime/crime.ts";
+import { winterMinute } from "./time/winter.ts";
+import { goalsMinute } from "./time/goals.ts";
+import { selviliMinute } from "./street/selvili.ts";
 import { phoneMinute } from "./phone.ts";
-import { wheelsMinute } from "./wheels.ts";
-import { furnish, houseMinute } from "./house.ts";
-import { crewMinute } from "./crew.ts";
-import { aimsMinute } from "./aims.ts";
-import { gossipMinute } from "./gossip.ts";
-import { eldenMinute } from "./trade.ts";
-import { routineTick } from "./routine.ts";
-import { careerMinute } from "./career.ts";
-import { schoolMinute } from "./school.ts";
-import { serviceMinute } from "./service.ts";
-import { fitShop, shopMinute, streetMinute } from "./shop.ts";
-import { estateMinute } from "./estate.ts";
-import { doorMinute, ordersMinute } from "./orders.ts";
-import { familyMinute } from "./family.ts";
-import { folkTick, householdMinute } from "./household.ts";
-import { weddingMinute } from "./wedding.ts";
-import { careMinute } from "./clinic.ts";
-import { comersMinute } from "./comers.ts";
-import { heirMinute } from "./heir.ts";
+import { wheelsMinute } from "./street/wheels.ts";
+import { furnish, houseMinute } from "./family/house.ts";
+import { crewMinute } from "./crime/crew.ts";
+import { aimsMinute } from "./people/aims.ts";
+import { gossipMinute } from "./people/gossip.ts";
+import { eldenMinute } from "./money/trade.ts";
+import { routineTick } from "./time/routine.ts";
+import { careerMinute } from "./work/career.ts";
+import { schoolMinute } from "./work/school.ts";
+import { serviceMinute } from "./work/service.ts";
+import { fitShop, shopMinute, streetMinute } from "./work/shop.ts";
+import { estateMinute } from "./money/estate.ts";
+import { doorMinute, ordersMinute } from "./work/orders.ts";
+import { familyMinute } from "./family/family.ts";
+import { folkTick, householdMinute } from "./family/household.ts";
+import { weddingMinute } from "./family/wedding.ts";
+import { careMinute } from "./body/clinic.ts";
+import { comersMinute } from "./people/comers.ts";
+import { heirMinute } from "./family/heir.ts";
 import { allHere } from "../core/late.ts";
-import { childMinute, kidTick } from "./child.ts";
-import { caperMinute } from "./caper.ts";
-import { witnessMinute } from "./witness.ts";
-import { jailMinute } from "./jail.ts";
-import { shadeMinute } from "./shade.ts";
-import { besideTick, nizamMinute } from "./nizam.ts";
-import { habitMinute } from "./habit.ts";
-import { adMinute } from "./ad.ts";
-import { fateMinute } from "./fate.ts";
-import { saatMinute, saatPaper } from "./saat.ts";
-import { bulasMinute } from "./bulas.ts";
-import { taniMinute } from "./tani.ts";
-import { gorusMinute } from "./gorus.ts";
-import { semtMinute } from "./semt.ts";
-import { fameMinute } from "./fame.ts";
-import { damaMinute, damaPaper, damaTick } from "./dama.ts";
-import { quarterMinute } from "./quarter.ts";
-import { halMinute } from "./hal.ts";
-import { aksMinute } from "./aksam.ts";
-import { disMinute, disTick } from "./dis.ts";
-import { dogMinute, dogTick } from "./kopek.ts";
-import { secretStep } from "./secret.ts";
+import { childMinute, kidTick } from "./family/child.ts";
+import { caperMinute } from "./crime/caper.ts";
+import { witnessMinute } from "./crime/witness.ts";
+import { jailMinute } from "./crime/jail.ts";
+import { shadeMinute } from "./crime/shade.ts";
+import { besideTick, nizamMinute } from "./crime/nizam.ts";
+import { habitMinute } from "./body/habit.ts";
+import { adMinute } from "./crime/ad.ts";
+import { fateMinute } from "./body/fate.ts";
+import { saatMinute, saatPaper } from "./body/saat.ts";
+import { bulasMinute } from "./body/bulas.ts";
+import { taniMinute } from "./crime/tani.ts";
+import { gorusMinute } from "./crime/gorus.ts";
+import { semtMinute } from "./street/semt.ts";
+import { fameMinute } from "./street/fame.ts";
+import { damaMinute, damaPaper, damaTick } from "./street/dama.ts";
+import { quarterMinute } from "./street/quarter.ts";
+import { halMinute } from "./body/hal.ts";
+import { aksMinute } from "./play/aksam.ts";
+import { disMinute, disTick } from "./play/dis.ts";
+import { dogMinute, dogTick } from "./people/kopek.ts";
+import { secretStep } from "./people/secret.ts";
+import { burasi, disarida, semtiOf, yerles } from "./yer.ts";
+import { gunMinute } from "./semtgunu.ts";
+import { gec, semtHaberi, yoldaMinute } from "./gecis.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -82,44 +86,45 @@ export function rollWeather(w: World, m: number): void {
     const from = day + hm(rint(w, 8, 17), rint(w, 0, 59));
     w.weather = { kind: "rain", from, to: from + rint(w, 80, 220) };
   }
-  // one evening of that summer is known (sim/donem.ts)
+  // one evening of that summer is known (sim/time/donem.ts)
   if (dayOf(m) === DOLU.gun) w.weather = { kind: "rain", from: day + 1050, to: day + 1140 };
 }
 
 /** Advance the world by one tick (50 ms at 1× speed, three seconds of game time). */
 export function step(w: World): void {
   if (w.over) return; // a life that has ended does not go on
+  if (!yerles(w)) return; // the quarter this life is in is still being fetched
   if (w.paper) wakeStreet(w);
   if (w.player.routine.on) routineTick(w);
   w.tick++;
   furnish(w);
   if (allHere()) fitShop(w);
-  layStreet(w);
-  const still = stillAt(minuteOf(w));
-  if (!still) playerTick(w);
-  if (w.chase && !still) chaseTick(w);
-  if (w.taksi && !still) damaTick(w);
-  if (w.olay?.st === "kac" && !still) disTick(w);
-  if (w.player.nizam?.yan && !still) besideTick(w);
-  const afoot = still ? [] : walkers(w);
-  if (afoot.length) {
-    const rain = w.weather.kind === "rain" && isRaining(w, minuteOf(w)),
-      winter = isWinter(minuteOf(w));
-    for (const n of afoot) npcTick(w, n, rain, winter);
+  const m = minuteOf(w);
+  layStreet(w, m);
+  if (!stillAt(m)) {
+    playerTick(w);
+    if (w.chase) chaseTick(w);
+    if (w.taksi) damaTick(w);
+    if (w.olay?.st === "kac") disTick(w);
+    if (w.player.nizam?.yan) besideTick(w);
+    const afoot = walkers(w);
+    if (afoot.length) {
+      const rain = isRaining(w, m), winter = isWinter(m);
+      for (const n of afoot) npcTick(w, n, rain, winter);
+    }
+    for (const c of w.cats) catTick(c);
+    if (w.dogs && allHere()) dogTick(w);
   }
-  if (!still) for (const c of w.cats) catTick(c);
-  if (w.dogs && !still && allHere()) dogTick(w);
-  if (w.player.house.folk?.length) folkTick(w);
+  if (w.player.house.folk?.length && !disarida(w)) folkTick(w);
   if (w.player.house.sokak || w.player.house.yan) kidTick(w);
-  if (w.tick % TPM === 0) minute(w);
+  if (w.tick % TPM === 0) minute(w, m);
 }
 /** What happens once a minute. It stands on its own because a tick is small and always the same, and this is neither: kept
  * together, the browser's compiler threw away its work on both every time something new happened in the street. */
 /** What the street has talked about, down to the last forty things: many write into it, and in a year that is told in a minute nobody forgets. */
 const forget = (w: World): void => void w.feed.splice(0, w.feed.length - 40);
-function minute(w: World): void {
-  const m = minuteOf(w),
-    tod = todOf(m);
+function minute(w: World, m: number): void {
+  const tod = todOf(m);
   if (tod === 0) {
     if (w.feed.length > 40) forget(w);
     rollWeather(w, m);
@@ -129,7 +134,8 @@ function minute(w: World): void {
     if (m === w.weather.from) say(w, m, isWinter(m) ? "Kar başladı; meydan boşalıyor." : "Yağmur başladı; meydan boşalıyor.");
     if (m === w.weather.to) say(w, m, isWinter(m) ? "Kar dindi." : "Yağmur dindi.");
   }
-  ferryMinute(w, m);
+  const away = disarida(w);
+  if (!away) ferryMinute(w, m);
   for (const n of w.npcs) if (n.rg === undefined) npcMinute(w, n, m);
   else {
     // whoever has come later draws from a luck of their own: the others go on as they would have
@@ -140,8 +146,10 @@ function minute(w: World): void {
     w.rng = keep;
   }
   chatMinute(w, m);
-  w.cats.forEach((c, i) => catMinute(w, c, i, m));
+  for (let i = 0; i < w.cats.length; i++) catMinute(w, w.cats[i], i, m);
   if (!allHere()) return wheelsMinute(w, m); // the street behind the title is nobody's life yet
+  if (w.yolda) yoldaMinute(w, m);
+  if (away) return elsewhere(w, m);
   pricesMinute(w, m);
   const seen = haber(w, m);
   if (seen) say(w, m, seen);
@@ -164,6 +172,7 @@ function minute(w: World): void {
   serviceMinute(w, m);
   shopMinute(w, m);
   streetMinute(w, m);
+  semtHaberi(w, m);
   estateMinute(w, m);
   ordersMinute(w, m);
   doorMinute(w, m);
@@ -211,7 +220,68 @@ function minute(w: World): void {
   goalsMinute(w, m);
 }
 
-/** The same for days that are only told of (sim/years.ts): everything with a date of its own, and nothing that walks. */
+/** A minute in another quarter. What is about the player goes on wherever they are: hunger, money, papers, the telephone, a conversation. What is
+ *  about Daramcık's own streets waits there. Whatever takes the player by the arm and stands them before a door of Daramcık (a ward, a cell, a
+ *  court) has taken them back there, and the quarter follows. */
+function elsewhere(w: World, m: number): void {
+  const p = w.player,
+    { x, y } = p;
+  pricesMinute(w, m);
+  playerMinute(w, m);
+  fightMinute(w, m);
+  marketMinute(w, m);
+  financeMinute(w, m);
+  viceMinute(w, m);
+  gambleMinute(w, m);
+  lifeMinute(w, m);
+  crimeMinute(w, m);
+  winterMinute(w, m);
+  phoneMinute(w, m);
+  careerMinute(w, m);
+  schoolMinute(w, m);
+  serviceMinute(w, m);
+  estateMinute(w, m);
+  familyMinute(w, m);
+  householdMinute(w, m);
+  duesMinute(w, m);
+  billsMinute(w, m);
+  cardMinute(w, m);
+  nestMinute(w, m);
+  daysMinute(w, m);
+  garageMinute(w, m);
+  jailMinute(w, m);
+  shadeMinute(w, m);
+  nizamMinute(w, m);
+  adMinute(w, m);
+  habitMinute(w, m);
+  fameMinute(w, m);
+  damaPaper(w);
+  quarterMinute(w, m);
+  halMinute(w, m);
+  aksMinute(w, m);
+  witnessMinute(w, m);
+  taniMinute(w, m);
+  gorusMinute(w, m);
+  childMinute(w, m);
+  careMinute(w, m);
+  fateMinute(w, m);
+  saatMinute(w, m);
+  bulasMinute(w, m);
+  comersMinute(w, m);
+  heirMinute(w, m);
+  wheelsMinute(w, m);
+  crewMinute(w, m);
+  aimsMinute(w, m);
+  goalsMinute(w, m);
+  gunMinute(w, m);
+  if (disarida(w) && Math.abs(p.x - x) + Math.abs(p.y - y) > 3) {
+    const at = { x: p.x, y: p.y };
+    gec(w, FIRST);
+    Object.assign(p, at);
+  }
+}
+
+/** The same for days that are only told of (sim/time/years.ts): everything with a date of its own, and nothing that walks. */
 export function paperMinute(w: World, m: number): void {
   const tod = todOf(m);
   pricesMinute(w, m);
@@ -269,6 +339,7 @@ function wakeStreet(w: World): void {
   delete w.paper;
   Object.assign(w, { chats: [], convo: null, spots: {} });
   for (const n of w.npcs) {
+    if (semtiOf(n) !== burasi(w)) continue; // asleep with the rest of their quarter
     Object.assign(n, { x: 0, y: 0, hidden: n.home, path: [], pi: 0, goal: null, commuted: -1, mealDay: -1, mealMask: 0, hunger: 26 + (n.hunger % 9) });
     n.act = till("sleep", m + 1 + Math.floor(hash(w.seed, hashStr(n.id), dayOf(m)) * 24));
     n.tram = undefined;

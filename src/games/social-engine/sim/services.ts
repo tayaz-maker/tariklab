@@ -1,37 +1,38 @@
 import type { World } from "../core/types.ts";
-import { type View, financeAct, financeView } from "./finance.ts";
-import { nightAct, nightView } from "./night.ts";
-import { LIFE, doorView, lifeAct, lifeView } from "./life.ts";
-import { crimeAct, crimeView } from "./crime.ts";
-import { tramAct, tramView } from "./tram.ts";
-import { SELVILI, selviliAct, selviliView } from "./selvili.ts";
+import { type View, financeAct, financeView } from "./money/finance.ts";
+import { nightAct, nightView } from "./play/night.ts";
+import { LIFE, doorView, lifeAct, lifeView } from "./family/life.ts";
+import { crimeAct, crimeView } from "./crime/crime.ts";
+import { tramAct, tramView } from "./street/tram.ts";
+import { SELVILI, selviliAct, selviliView } from "./street/selvili.ts";
 import { snap, trainService } from "./rpg.ts";
-import { LEISURE, leisureAct, leisureView } from "./leisure.ts";
-import { ROAD, roadAct, roadView } from "./wheels.ts";
-import { GARAGE, garageAct, garageView } from "./garage.ts";
-import { houseView, order, shopOpen } from "./house.ts";
-import { WEAR, wearAct, wearView } from "./wear.ts";
-import { cornerAct, cornerView } from "./crew.ts";
-import { cornerMore, cornerMoreAct } from "./nizam.ts";
-import { ustAct, ustView } from "./ad.ts";
+import { LEISURE, leisureAct, leisureView } from "./play/leisure.ts";
+import { ROAD, roadAct, roadView } from "./street/wheels.ts";
+import { GARAGE, garageAct, garageView } from "./street/garage.ts";
+import { houseView, order, shopOpen } from "./family/house.ts";
+import { WEAR, wearAct, wearView } from "./body/wear.ts";
+import { cornerAct, cornerView } from "./crime/crew.ts";
+import { cornerMore, cornerMoreAct } from "./crime/nizam.ts";
+import { ustAct, ustView } from "./crime/ad.ts";
 import { minuteOf } from "../core/time.ts";
 import { allHere } from "../core/late.ts";
-import { yerAct, yerView } from "./shop.ts";
-import { childView, doWith, type Doing } from "./child.ts";
-import { clinicAct, clinicView } from "./clinic.ts";
-import { CAPER, buyKit, kitFor, tableAct, tableView } from "./caper.ts";
-import { SHADE, shadeAct, shadeView } from "./shade.ts";
-import { HABIT, habitAct, habitView } from "./habit.ts";
-import { seaAct, seaView } from "./sea.ts";
-import { saatciAct, saatciView } from "./saat.ts";
-import { boyunlukAl, boyunlukGrup } from "./tani.ts";
-import { gorusAct, gorusView, haneAct, haneView } from "./gorus.ts";
-import { semtAct, semtView } from "./semt.ts";
-import { SECRETS, secretSheet } from "./secret.ts";
-import { QUARTER, quarterPress, quarterSheet } from "./quarter.ts";
-import { HAL, halPress, halSheets } from "./hal.ts";
-import { AKS, aksPress, aksSheets } from "./aksam.ts";
-import { DIS, disEk, disEkPress, disPress, disSheets } from "./dis.ts";
+import { yerAct, yerView } from "./work/shop.ts";
+import { childView, doWith, type Doing } from "./family/child.ts";
+import { clinicAct, clinicView } from "./body/clinic.ts";
+import { CAPER, buyKit, kitFor, tableAct, tableView } from "./crime/caper.ts";
+import { SHADE, shadeAct, shadeView } from "./crime/shade.ts";
+import { HABIT, habitAct, habitView } from "./body/habit.ts";
+import { seaAct, seaView } from "./play/sea.ts";
+import { saatciAct, saatciView } from "./body/saat.ts";
+import { boyunlukAl, boyunlukGrup } from "./crime/tani.ts";
+import { gorusAct, gorusView, haneAct, haneView } from "./crime/gorus.ts";
+import { semtAct, semtView } from "./street/semt.ts";
+import { SECRETS, secretSheet } from "./people/secret.ts";
+import { QUARTER, quarterPress, quarterSheet } from "./street/quarter.ts";
+import { HAL, halPress, halSheets } from "./body/hal.ts";
+import { AKS, aksPress, aksSheets } from "./play/aksam.ts";
+import { KAPI, kapiAct, kapiView } from "./gecis.ts";
+import { DIS, disEk, disEkPress, disPress, disSheets } from "./play/dis.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
 // tote, a back room. Each one describes itself as plain data (a View) and answers one action
@@ -39,15 +40,16 @@ import { DIS, disEk, disEkPress, disPress, disSheets } from "./dis.ts";
 
 const MONEY = new Set(["atm", "banka", "kuyumcu"]);
 const CRIME = new Set(["suc", "avukat", "karakol"]);
-/** The places with a name of their own (sim/semt.ts). */
+/** The places with a name of their own (sim/street/semt.ts). */
 const SEMTLER = new Set(["sokhane", "amhane", "cicekci", "cesme", "agac", "amivar", "sikkale", "kangele", "motor"]);
 /** Which counter a counter's "back" button returns to. */
 export const PARENT: Record<string, string> = { huy: "canta", sir: "canta", hal: "hayat", mutfak: "hayat", tamirat: "hayat", hobi: "hayat", zanaat: "hobi", konsol: "hayat", conk: "hayat", program: "hayat", kitap: "hayat", dovme: "pasaj", armagan: "pasaj", kedi: "hayat", kopek: "hayat", emek: "hayat", bina: "hayat", kulup: "hayat", parti: "hayat", secim: "hayat", masa: "suc", kutu: "suc", zula: "suc", rehin: "pasaj", saatci: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
 
-/** A counter as it is, and what has come to stand on it since (sim/dis.ts). */
+/** A counter as it is, and what has come to stand on it since (sim/play/dis.ts). */
 export const serviceView = (w: World, id: string): View => (allHere() ? disEk(w, id, sheetOf(w, id)) : sheetOf(w, id));
 function sheetOf(w: World, id: string): View {
   if (id === "tramvay") return tramView(w);
+  if (KAPI.has(id)) return kapiView(w);
   if (id.startsWith("yer:")) return yerView(w, id.slice(4));
   if (id.startsWith("cocuk:")) return childView(w, Number(id.slice(6)));
   if (id.startsWith("mulk:")) return doorView(w, id.slice(5));
@@ -99,6 +101,7 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (w.over) return "Artık yapılacak bir şey yok.";
   if (w.player.sleepUntil > 0) return "Şu an hiçbir şey yapacak hâlde değilsin.";
   if (id === "tramvay") return tramAct(w, action);
+  if (KAPI.has(id)) return kapiAct(w, action);
   const more = allHere() ? disEkPress(w, id, action, !!sheetOf(w, id).closed) : null;
   if (more !== null) return more;
   if (id.startsWith("yer:")) return yerAct(w, id.slice(4), action);

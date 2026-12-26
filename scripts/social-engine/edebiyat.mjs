@@ -4,10 +4,10 @@
 // and what comes of them are read by tests/edebiyat.test.ts and tests/cakisma.test.ts.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { CAKISMA } from "../../src/games/social-engine/world/cakisma.ts";
-import { CONK } from "../../src/games/social-engine/world/conk.ts";
-import { GOREVLER } from "../../src/games/social-engine/world/edebgorev.ts";
-import { KARTLAR } from "../../src/games/social-engine/world/edebiyat.ts";
+import { CAKISMA } from "../../src/games/social-engine/world/people/cakisma.ts";
+import { CONK } from "../../src/games/social-engine/world/people/conk.ts";
+import { GOREVLER } from "../../src/games/social-engine/world/people/edebgorev.ts";
+import { KARTLAR } from "../../src/games/social-engine/world/people/edebiyat.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

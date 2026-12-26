@@ -4,8 +4,8 @@
 // come up behind the counter is laid out on the smallest screens; all eight trades are stood in once; a week goes by.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { COUNTER } from "../../src/games/social-engine/world/counter.ts";
-import { SHOPS } from "../../src/games/social-engine/world/shops.ts";
+import { COUNTER } from "../../src/games/social-engine/world/work/counter.ts";
+import { SHOPS } from "../../src/games/social-engine/world/work/shops.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

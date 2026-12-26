@@ -3,7 +3,7 @@
 // a bag that is filled one thing at a time, a policy for the walls, a needle. The words are read by tests/donem.test.ts.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { CANTA, EVDE, GUNLER, GUNUN } from "../../src/games/social-engine/world/donem.ts";
+import { CANTA, EVDE, GUNLER, GUNUN } from "../../src/games/social-engine/world/time/donem.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

@@ -8,6 +8,9 @@ eskisinin yerine geçti: `/oyna/social-engine` adresi bu oyunu açar, dosyaları
 |---|---|
 | **[YOL_HARITASI.md](YOL_HARITASI.md)** | **Önce bunu oku:** oyunun yönü, bugün ne var, ne eksik, sıradaki iş |
 | **[PAKETLER.md](PAKETLER.md)** | Her paketin ayrıntılı planı: kurallar, sayılar, bakılacak kod, kanıt, kaynaklar |
+| **[DOSYALAR.md](DOSYALAR.md)** | Neyi değiştirmek istersen hangi dosya |
+| **[SEMT_REHBERI.md](SEMT_REHBERI.md)** | Haritaya yeni semt nasıl yazılır, nasıl denetlenir |
+| **[YERLER.md](YERLER.md)** | Otuz ilçenin yerleri: adı, kimliği, tanınacak yapıları, sırası |
 | [GAME_DESIGN.md](GAME_DESIGN.md) | Oyunun ne olduğu, dünya, oyuncu ne yapar |
 | [SOCIETY_ENGINE.md](SOCIETY_ENGINE.md) | Mahallelinin nasıl yaşadığı |
 | [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md) | Klasörler, derleme, test, yayın |
@@ -23,7 +26,7 @@ eskisinin yerine geçti: `/oyna/social-engine` adresi bu oyunu açar, dosyaları
 - Ses yalnız bu oyunda açıktır (sahibi 3 Aralık 2026'da onayladı); bütün sesler tarayıcıda üretilir, ses dosyası yoktur.
 
 ## Aralık 2026 itibarıyla oyunda olanlar (kısa liste)
-- **Tramvay:** Çarşı Sokağı boyunca beş durak; bilet ₺2,30, yolculuk birkaç oyun dakikası sürer, gece yarısı–06:00 arası sefer yok (`sim/tram.ts`).
+- **Tramvay:** Çarşı Sokağı boyunca beş durak; bilet ₺2,30, yolculuk birkaç oyun dakikası sürer, gece yarısı–06:00 arası sefer yok (`sim/street/tram.ts`).
 - **Mevsimler:** takvimden hesaplanır (`core/season.ts`). Erguvan, sonbahar yaprağı, çıplak dal ve kar olarak görünür; kışın sokakta kalan oyuncu üşür.
 - **Fotoğraf modu:** mola menüsünden; oyun durur, saat/hava/mevsim seçilir, kare PNG olarak kaydedilir. Dünyayı değiştirmez.
 - **Karakter:** yaratıcıda isim, geçmiş, iki huy ve nitelik puanları; altı nitelik (İrade, Beden, Zihin, Karizma, Sokak, Maske) yaptığın işle büyür; seviye atladıkça yetenek ağacında bir basamak açılır (**K**); çanta Bedenin kadar taşır.

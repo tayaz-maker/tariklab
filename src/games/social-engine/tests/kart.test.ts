@@ -4,14 +4,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
-import { momentAct, momentView, ownToAnswer } from "../sim/career.ts";
+import { momentAct, momentView, ownToAnswer } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
 import { stepMany } from "../sim/engine.ts";
-import { bilinir, isOf, kartlarMinute, nerede, niyet, sayac, sever, tkmBasla, tkmWhy, yolla, yollaWhy, yuzu } from "../sim/kart.ts";
-import { mahOf } from "../sim/quarter.ts";
-import { soyle } from "../sim/sokak.ts";
+import { bilinir, isOf, kartlarMinute, nerede, niyet, sayac, sever, tkmBasla, tkmWhy, yolla, yollaWhy, yuzu } from "../sim/play/kart.ts";
+import { mahOf } from "../sim/street/quarter.ts";
+import { soyle } from "../sim/people/sokak.ts";
 import { talkChoose, talkStart } from "../sim/player.ts";
-import { DOLU, EL, ISLER_K, ODUL, PAKET } from "../world/kart.ts";
+import { DOLU, EL, ISLER_K, ODUL, PAKET } from "../world/play/kart.ts";
 import { SPOTS } from "../world/map.ts";
 
 function life(seed = 5, day = 9, tod = hm(12)): World {

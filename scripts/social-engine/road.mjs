@@ -22,16 +22,16 @@ const hush = () => {
     p.heves ??= { amac: null, bitti: [], l: [], kork: {}, n: 0, huy: [], hak: 0, next: 0, f: {} };
     p.heves.next = 1e12;
     p.heves.f.sor = 1e9;
-    // the days that come once, and an evening without light, come to somebody else (sim/donem.ts)
+    // the days that come once, and an evening without light, come to somebody else (sim/time/donem.ts)
     p.donem ??= { gor: {}, canta: [], dask: 0, asi: 0, asiM: 0, cov: null, f: {} };
     p.donem.f.sus = 1;
-    // nobody comes with a form, an aunt or a hip (sim/vefa.ts)
+    // nobody comes with a form, an aunt or a hip (sim/family/vefa.ts)
     p.vefa ??= { sira: [], kefil: null, kefilim: null, senet: [], cay: null, bakim: null, yuva: null, kagit: null, f: {} };
     p.vefa.f.sus = 1;
-    // no magazine answers, no series is filmed, no fine is on its way (sim/zanaat.ts)
+    // no magazine answers, no series is filmed, no fine is on its way (sim/play/zanaat.ts)
     p.zanaat ??= { yaz: [], oyku: [], sis: null, orulen: [], kare: {}, kus: {}, kavanoz: [], mat: 0, set: null, sira: [], f: {} };
     p.zanaat.f.sus = 1;
-    // the twelve are about, and want nothing (sim/edebiyat.ts)
+    // the twelve are about, and want nothing (sim/people/edebiyat.ts)
     p.edeb ??= { from: Math.floor(window.__se.minute() / 1440), k: {}, g: {}, haber: [], gece: 0, dinledi: -9, tekrar: -9, f: {} };
     p.edeb.f.sus = 1;
   };
@@ -92,7 +92,7 @@ export async function life(ctx, base, touch) {
   await page.waitForTimeout(400);
   return { page, errs, hit, se: (fn, arg) => page.evaluate(fn, arg) };
 }
-/** The first time on two wheels somebody asks after a helmet (sim/fate.ts); it is gone back for, with a finger or with a key, and never asked again. */
+/** The first time on two wheels somebody asks after a helmet (sim/body/fate.ts); it is gone back for, with a finger or with a key, and never asked again. */
 async function helmet(page, touch) {
   await page.waitForFunction(() => window.__se.world().player.career.at?.id === "kask" && !document.querySelector("#panel").hidden, null, { timeout: 9000 });
   assert.match(await page.textContent("#panel"), /Kask evde/);

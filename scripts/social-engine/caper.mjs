@@ -3,8 +3,8 @@
 // saw it, and the commissioner.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { BOX, CROWD, DECK, DOOR, EXTRA, GREED, NATURE, OWN_BEAT, TARGETS, WAYOUT } from "../../src/games/social-engine/world/capers.ts";
-import { goodNight } from "../../src/games/social-engine/sim/caper.ts";
+import { BOX, CROWD, DECK, DOOR, EXTRA, GREED, NATURE, OWN_BEAT, TARGETS, WAYOUT } from "../../src/games/social-engine/world/crime/capers.ts";
+import { goodNight } from "../../src/games/social-engine/sim/crime/caper.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

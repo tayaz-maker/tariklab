@@ -29,4 +29,12 @@ for (let seed = 1; seed <= 3; seed++) {
   const w = createWorld(seed * 7919, "Ada", undefined, true, {});
   for (let i = 0; i < 2 * 1440 * 20; i++) step(w);
 }
+
+// No delayed life module has arrived. The title must still know whose save it is and whether that life has ended.
+const { store, openable } = await import(new URL("ui/keep.ts", src).href),
+  key = "tariklab.social-engine.";
+store.hold(key + "auto", readFileSync(new URL("tests/fixtures/life-v9.json", src), "utf8").trim());
+if (openable()[0]?.name !== "Derya") throw new Error("a save with no index disappeared from the title");
+store.hold(key + "bitti", JSON.stringify([{ seed: 909, gen: 0, m: 15000 }]));
+if (openable().length) throw new Error("a sealed life was offered on the title");
 console.log(`held ${held}: three streets, two days each`);

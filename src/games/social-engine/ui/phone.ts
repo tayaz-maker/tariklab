@@ -2,43 +2,45 @@
 // and the neighbourhood's group. What it can do is decided in sim/phone.ts; this lays it out and says which button was
 // pressed. Every page is a string of markup built from the world as it stands.
 import type { Gig, Meet, Msg, World } from "../core/types.ts";
-import { cagir, damaWhy, kareliBirak, kareliOf, kareliler, saati, soforOf, ucret, vazgec, yerler } from "../sim/dama.ts";
-import { DAMA, KARELI } from "../world/dama.ts";
+import { cagir, damaWhy, kareliBirak, kareliOf, kareliler, saati, soforOf, ucret, vazgec, yerler } from "../sim/street/dama.ts";
+import { DAMA, KARELI } from "../world/street/dama.ts";
 import { clockText, dateText, dayOf, minuteOf, todOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
 import { atTime } from "../core/suffix.ts";
-import { areaName } from "../world/map.ts";
+import { areaName } from "../world/district.ts";
 import { PEOPLE, isi } from "../world/people.ts";
-import { instalmentOf, loanLeft } from "../sim/finance.ts";
+import { instalmentOf, loanLeft } from "../sim/money/finance.ts";
 import { OFFICES, PLAN, answer, callChoose, canDo, gigStop, hangUp, open, planOn, presence, quitGig, renewPlan, rentByPhone, repay, ring, sender, starsOf, takeGig, unread } from "../sim/phone.ts";
-import { groupChat } from "../sim/group.ts";
-import { bondWord } from "../sim/memory.ts";
-import { advertise, callTow, enrol, insure, KINDS, LICENCE, nameOf, WINCH, worthOf } from "../sim/wheels.ts";
-import { cezaOde, cezaSatir } from "../sim/trafik.ts";
+import { groupChat } from "../sim/people/group.ts";
+import { bondWord } from "../sim/people/memory.ts";
+import { advertise, callTow, enrol, insure, KINDS, LICENCE, nameOf, WINCH, worthOf } from "../sim/street/wheels.ts";
+import { cezaOde, cezaSatir } from "../sim/street/trafik.ts";
 import { faceLook, portrait } from "../render/folk.ts";
 import { Pix, hex, blend, type Ink } from "../render/pix.ts";
 import { icon, iconUrl } from "./icons.ts";
-import { clash } from "../sim/agenda.ts";
-import { jobPage, jobPress, postsPage, workTabs } from "./work.ts";
-import { schoolPage, schoolPress } from "./school.ts";
-import { shopPage, shopPress } from "./shop.ts";
-import { estatePage, estatePress, homeCalls, homeWorks } from "./estate.ts";
-import { freePage, freePress } from "./orders.ts";
-import { familyPage, familyPress } from "./family.ts";
-import { shopCall } from "../sim/shop.ts";
-import { callNow } from "../sim/wedding.ts";
-import { choices } from "../sim/service.ts";
-import { agendaList, agendaPress, zaman } from "./time.ts";
-import { carPic, thingPic } from "./wares.ts";
-import { crewBadge, crewPage, crewPress, handPage, turfPage } from "./crew.ts";
-import { adPage, eldenPage, eldenPress, goodPage } from "./elden.ts";
-import { eldenBadge } from "../sim/trade.ts";
-import { BETTER, FURN, SECOND_HAND, atHome, nameOfThing, order, sellThing, sumOf, tasteWord } from "../sim/house.ts";
-import { desk } from "./heir.ts";
-import { bankBadge, bankLeaf, bankLeaves, bankPress, monthPage } from "./bank.ts";
-import { balkonPage, famePress, kibritPage } from "./fame.ts";
-import { paketPage } from "./quarter.ts";
-import { yolla } from "../sim/kart.ts";
+import { clash } from "../sim/time/agenda.ts";
+import { jobPage, jobPress, postsPage, workTabs } from "./work/work.ts";
+import { schoolPage, schoolPress } from "./work/school.ts";
+import { shopPage, shopPress } from "./work/shop.ts";
+import { estatePage, estatePress, homeCalls, homeWorks } from "./money/estate.ts";
+import { freePage, freePress } from "./work/orders.ts";
+import { familyPage, familyPress } from "./family/family.ts";
+import { shopCall } from "../sim/work/shop.ts";
+import { callNow } from "../sim/family/wedding.ts";
+import { choices } from "../sim/work/service.ts";
+import { agendaList, agendaPress, zaman } from "./time/time.ts";
+import { carPic, thingPic } from "./money/wares.ts";
+import { crewBadge, crewPage, crewPress, handPage, turfPage } from "./crime/crew.ts";
+import { adPage, eldenPage, eldenPress, goodPage } from "./money/elden.ts";
+import { eldenBadge } from "../sim/money/trade.ts";
+import { BETTER, FURN, SECOND_HAND, atHome, nameOfThing, order, sellThing, sumOf, tasteWord } from "../sim/family/house.ts";
+import { desk } from "./family/heir.ts";
+import { bankBadge, bankLeaf, bankLeaves, bankPress, monthPage } from "./money/bank.ts";
+import { balkonPage, famePress, kibritPage } from "./street/fame.ts";
+import { paketPage } from "./street/quarter.ts";
+import { yolla } from "../sim/play/kart.ts";
+import { basvur, belgeler } from "../sim/money/evatandas.ts";
+import { vatandasPage } from "./money/evatandas.ts";
 import { esc } from "./esc.ts";
 
 /** Where the telephone was left: which page, about whom, and what it last said. */
@@ -102,11 +104,11 @@ const starText = (v: number): string => "★★★★★".slice(0, Math.round(v)
 /** Where an appointment stands: at the tea house or at home, still to come or already there. */
 const meetWord = (t: Meet): string => (t.st === "bekliyor" ? (t.home ? "evinde bekliyor" : "çay ocağında bekliyor") : t.st === "yolda" ? "yolda" : t.home ? "sana geliyor" : "çay ocağı");
 
-const APPS: [string, string, string][] = [["mesaj", "Mesajlar", "mesaj"], ["rehber", "Rehber", "ara"], ["is", "İş Kapısı", "is"], ["banka", "Bankam", "atm"], ["harita", "Harita", "harita"], ["arac", "Araç", "arac"], ["esya", "Ev", "koltuk"], ["grup", "Mahalle", "konus"], ["balkon", "Balkon", "ip"], ["kibrit", "Kibrit", "kibrit"], ["tayfa", "Tayfa", "tayfa"], ["aile", "Aile", "aile"], ["elden", "Elden", "elden"], ["okul", "Okul", "defter"], ["dukkan", "Dükkân", "dukkan"], ["mulk", "Mülk", "anahtar"], ["ajanda", "Ajanda", "takvim"], ["program", "Akşam", "bilet"], ["radyo", "Radyo", "radyo"], ["zaman", "Zaman", "saat"]];
+const APPS: [string, string, string][] = [["mesaj", "Mesajlar", "mesaj"], ["rehber", "Rehber", "ara"], ["is", "İş Kapısı", "is"], ["banka", "Bankam", "atm"], ["harita", "Harita", "harita"], ["arac", "Araç", "arac"], ["esya", "Ev", "koltuk"], ["grup", "Mahalle", "konus"], ["balkon", "Balkon", "ip"], ["kibrit", "Kibrit", "kibrit"], ["tayfa", "Tayfa", "tayfa"], ["aile", "Aile", "aile"], ["elden", "Elden", "elden"], ["okul", "Okul", "defter"], ["dukkan", "Dükkân", "dukkan"], ["mulk", "Mülk", "anahtar"], ["ajanda", "Ajanda", "takvim"], ["program", "Akşam", "bilet"], ["radyo", "Radyo", "radyo"], ["zaman", "Zaman", "saat"], ["vatandas", "e-Vatandaş", "muhur"]];
 function home(w: World): string {
   const ph = w.player.phone,
     m = minuteOf(w),
-    badge: Record<string, number> = { mesaj: unread(w), aile: (w.player.family?.debt && m > w.player.family.due ? 1 : 0) + (callNow(w) ? 1 : 0), tayfa: crewBadge(w), elden: eldenBadge(w), okul: choices(w).length ? 1 : 0, dukkan: shopCall(w) ? 1 : 0, banka: bankBadge(w), mulk: w.player.props.reduce((v, q) => v + (q.offers?.length ?? 0) + (q.faults ?? []).filter((x) => !x.by).length, 0), is: ph.gig ? 0 : ph.offers.filter((g) => !canDo(w, g)).length },
+    badge: Record<string, number> = { mesaj: unread(w), aile: (w.player.family?.debt && m > w.player.family.due ? 1 : 0) + (callNow(w) ? 1 : 0), tayfa: crewBadge(w), elden: eldenBadge(w), okul: choices(w).length ? 1 : 0, dukkan: shopCall(w) ? 1 : 0, vatandas: belgeler(w).filter((q) => q.kotu && q.id !== "sicil").length, banka: bankBadge(w), mulk: w.player.props.reduce((v, q) => v + (q.offers?.length ?? 0) + (q.faults ?? []).filter((x) => !x.by).length, 0), is: ph.gig ? 0 : ph.offers.filter((g) => !canDo(w, g)).length },
     next = [...ph.meets].sort((a, b) => a.m - b.m)[0],
     stop = gigStop(w);
   return `<div class="ph-home" style="background-image:url(${wall(todOf(m))})">
@@ -247,7 +249,7 @@ function group(w: World): string {
 export function phonePage(w: World): string {
   const p = w.player,
     m = minuteOf(w),
-    page = p.phone.call ? call(w) : tel.app === "mesaj" ? messages(w) : tel.app === "konu" ? thread(w, tel.arg) : tel.app === "rehber" ? contacts(w) : tel.app === "kisi" ? card(w, tel.arg) : tel.app === "is" ? jobs(w) : tel.app === "hediye" ? paketPage(w, tel.arg, head, act) : tel.app === "balkon" ? balkonPage(w, head, act) : tel.app === "kibrit" ? kibritPage(w, head, act) : tel.app === "okul" ? schoolPage(w, (t, s) => head(t, s), act, rows) : tel.app === "mulk" || tel.app === "mulkum" ? estatePage(w, tel.app === "mulkum" ? tel.arg : "", head, act, rows) : tel.app === "aile" ? familyPage(w, tel.arg, head, act, rows) : tel.app === "dukkan" ? shopPage(w, (t, s) => head(t, s), act, rows) : tel.app === "banka" ? bank(w) : tel.app === "arac" ? garage(w) : tel.app === "esya" ? things(w) : tel.app === "tayfa" ? crewPage(w, head, face) : tel.app === "adam" ? handPage(w, tel.arg, head, face) : tel.app === "bolge" ? turfPage(w, tel.arg, head) : tel.app === "elden" || tel.app === "bende" ? eldenPage(w, tel.app, head) : tel.app === "ilanbak" ? adPage(w, Number(tel.arg), head, face) : tel.app === "mal" ? goodPage(w, Number(tel.arg), head) : tel.app === "grup" ? group(w) : tel.app === "ajanda" ? `${head("Ajanda", "sözlerin ve günlerin")}<div class="ph-body ph-ajanda">${agendaList(w, true)}</div>` : home(w);
+    page = p.phone.call ? call(w) : tel.app === "mesaj" ? messages(w) : tel.app === "konu" ? thread(w, tel.arg) : tel.app === "rehber" ? contacts(w) : tel.app === "kisi" ? card(w, tel.arg) : tel.app === "is" ? jobs(w) : tel.app === "hediye" ? paketPage(w, tel.arg, head, act) : tel.app === "vatandas" ? vatandasPage(w, head, act) : tel.app === "balkon" ? balkonPage(w, head, act) : tel.app === "kibrit" ? kibritPage(w, head, act) : tel.app === "okul" ? schoolPage(w, (t, s) => head(t, s), act, rows) : tel.app === "mulk" || tel.app === "mulkum" ? estatePage(w, tel.app === "mulkum" ? tel.arg : "", head, act, rows) : tel.app === "aile" ? familyPage(w, tel.arg, head, act, rows) : tel.app === "dukkan" ? shopPage(w, (t, s) => head(t, s), act, rows) : tel.app === "banka" ? bank(w) : tel.app === "arac" ? garage(w) : tel.app === "esya" ? things(w) : tel.app === "tayfa" ? crewPage(w, head, face) : tel.app === "adam" ? handPage(w, tel.arg, head, face) : tel.app === "bolge" ? turfPage(w, tel.arg, head) : tel.app === "elden" || tel.app === "bende" ? eldenPage(w, tel.app, head) : tel.app === "ilanbak" ? adPage(w, Number(tel.arg), head, face) : tel.app === "mal" ? goodPage(w, Number(tel.arg), head) : tel.app === "grup" ? group(w) : tel.app === "ajanda" ? `${head("Ajanda", "sözlerin ve günlerin")}<div class="ph-body ph-ajanda">${agendaList(w, true)}</div>` : home(w);
   return `<div class="phone" role="group" aria-label="Telefon"><div class="ph-bar"><b>${clockText(m)}</b><span>${planOn(w) ? "Daram Cell" : "servis yok"}</span><i class="sig ${planOn(w) ? "" : "off"}"><u></u><u></u><u></u><u></u></i><i class="bat"><u></u></i></div>
     <div class="ph-screen" data-app="${p.phone.call ? "call" : tel.app}">${page}</div>
     ${tel.said ? `<p class="ph-said" role="status">${esc(tel.said)}</p>` : ""}
@@ -284,6 +286,11 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
       return null;
     }
   }
+  if (verb === "dilekce") {
+    tel.said = basvur(w, code.slice(8));
+    tel.top = true;
+    return null;
+  }
   if (verb === "devret") {
     Object.assign(desk, { i: Number(a), said: "", name: "" });
     return { panel: "miras" };
@@ -293,7 +300,7 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
     tel.top = true;
     return null;
   }
-  // not "yolla": that is how somebody is sent away from the crew (ui/crew.ts)
+  // not "yolla": that is how somebody is sent away from the crew (ui/crime/crew.ts)
   if (verb === "paketle") {
     tel.said = yolla(w, a, b);
     tel.top = true;

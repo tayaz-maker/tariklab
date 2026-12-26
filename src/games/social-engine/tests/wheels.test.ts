@@ -4,10 +4,10 @@ import type { Wheels, World } from "../core/types.ts";
 import { DAY, TPM, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { driveTo } from "../sim/autopilot.ts";
+import { driveTo } from "../sim/time/autopilot.ts";
 import { findTarget, interact, talkChoose } from "../sim/player.ts";
 import { answer } from "../sim/phone.ts";
-import { FINES, KINDS, LICENCE, TOW, advertise, dismount, enrol, faults, fits, horn, insure, makeWheels, mount, reclaim, rideOf, roadAct, roadNear, takeWheels, theftOdds, worthOf } from "../sim/wheels.ts";
+import { FINES, KINDS, LICENCE, TOW, advertise, dismount, enrol, faults, fits, horn, insure, makeWheels, mount, reclaim, rideOf, roadAct, roadNear, takeWheels, theftOdds, worthOf } from "../sim/street/wheels.ts";
 import { SERVICES, T, W, H, tileAt } from "../world/map.ts";
 
 const ticks = (w: World, n: number): void => {

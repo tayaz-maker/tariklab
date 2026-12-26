@@ -3470,6 +3470,23 @@ and saves are untouched. What was found and repaired:
 ## 2026-12-26 — Guides: branches are no longer built at Cloudflare
 
 - **What:** `AGENTS.md` and `OPS.md` say what is true since 24 December 2026: previews of branches are off, only a merge into `main` takes build minutes, about one and a half. The rules stay: push once when the work is finished, one release for a finished piece.
+
+## 2026-12-26 — SOCIAL ENGINE: e-Vatandaş on the telephone, and room for more than one quarter (package W1)
+
+- **e-Vatandaş:** the twenty-first application, under the same name and with the same papers as in the sister games. Eight papers read from the life as it stands (a clean record says so, and how many need looking at is said in one sentence), each of them leading to its own page or counter; five applications that go through the rules that were there. Nothing is saved, no figure was changed.
+- **W1:** the map is no longer the only one. A quarter is one file of data (`world/areas/<city>/<district>/<quarter>.ts`), fetched when somebody goes there; piers, stops and one's own car lead to it, and a life can be saved there. Until a second quarter is on the list the player sees no difference.
+- **Proof:** 620 saves of twenty lives are the same byte for byte, twenty views by day and by night the same pixel for pixel; forty-five kinds of life spent three days each in a quarter written for the tests, 2,089 buttons pressed.
+- **Files:** rules, words and pages lie in nine folders by subject (`docs/social-engine/DOSYALAR.md`); how to write a quarter is in `docs/social-engine/SEMT_REHBERI.md`. `world/people.ts`, `world/lines.ts`, `ui/app.ts` and `ui/audio.ts`, which other scripts read, stay where they were.
+- **Saves:** optional fields only (`place`, `yolda`, `areas`, a neighbour's `area`), written when somebody leaves Daramcık. The version stays 11.
+- Native follow-up: no.
+
+## 2026-12-26 — SOCIAL ENGINE: Kadıköy itself (package W2)
+
+- **What:** the first real place one can go to, by bus, ferry, underground or on foot: the pier and its square, Altıyol with the bull, Bahariye with its tram and the opera, the fish market, Kadife Sokak, Moda, and Haydarpaşa across the water. The places and their order are the real ones; all 25 shops and houses and all 43 people are made up. Four posts with twenty things that come up in them, five stories with fifteen ends, and a day of the year of its own. One can work there and live in Daramcık, or the other way round.
+- **How:** posts, stories, the day, the tram line and the landmarks are data beside the map (`kadikoy.ts`, `kadikoy.yapilar.ts`), checked by `tests/semt-kurallari.ts`; the rules of work read a post as it stands from where the player is. The shared new-day card (`public/games/shared/canlilik/social-engine.js`, this game's own profile) names the place one is in.
+- **Saves:** no new field. `career.job.post` may now name a post of another quarter (`kad.pasaj`); an older build would not know it, a newer one always does. The version stays 11.
+- **For the places to come:** thirty more, one in each district of the three cities, are to be written by ChatGPT Codex in this same format (the owner's word, 26 December 2026). `scripts/social-engine/semt-yeni.mjs` starts a place, `semt-bak.mjs` checks it, says when a file that is not the place's own was touched, and takes its pictures; `docs/social-engine/YERLER.md` lists them. Coaches from other cities stop at one place of each city.
+- **Proof:** `tests/kadikoy.test.ts`, `tests/semtler.test.ts` (every listed place), `scripts/social-engine/semtler.mjs` in the page checks.
 - Native follow-up: no.
 
 ## 2026-12-26 — Irrevocable: no radio and no sound

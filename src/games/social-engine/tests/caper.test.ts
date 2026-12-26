@@ -2,18 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
-import { AGAIN, GRUDGE, LOUD, NAME, REST, begin, buyKit, caperAct, caperMinute, caperView, capersOf, goodNight, holdUp, kitFor, lookAround, lookNow, natureOf, prep, readyNow, tableAct, tableView, tillWhy } from "../sim/caper.ts";
-import { momentAct, momentView, ownToAnswer, quietWay } from "../sim/career.ts";
-import { giveUp, pursue } from "../sim/chase.ts";
+import { AGAIN, GRUDGE, LOUD, NAME, REST, begin, buyKit, caperAct, caperMinute, caperView, capersOf, goodNight, holdUp, kitFor, lookAround, lookNow, natureOf, prep, readyNow, tableAct, tableView, tillWhy } from "../sim/crime/caper.ts";
+import { momentAct, momentView, ownToAnswer, quietWay } from "../sim/work/career.ts";
+import { giveUp, pursue } from "../sim/crime/chase.ts";
 import { createWorld } from "../sim/create.ts";
-import { CRIMES } from "../sim/crime.ts";
+import { CRIMES } from "../sim/crime/crime.ts";
 import { step } from "../sim/engine.ts";
 import { findTarget, interact, talkStart } from "../sim/player.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { shadeOf } from "../sim/shade.ts";
-import { makeWheels } from "../sim/wheels.ts";
+import { shadeOf } from "../sim/crime/shade.ts";
+import { makeWheels } from "../sim/street/wheels.ts";
 import { isOpen, venueAt } from "../world/map.ts";
-import { BOX, CROWD, DECK, DOOR, ENDS, EXTRA, GREED, KASA, KIT, NATURE, OWN_BEAT, STYLES, TARGETS, WAYOUT, type Beat, type Style } from "../world/capers.ts";
+import { BOX, CROWD, DECK, DOOR, ENDS, EXTRA, GREED, KASA, KIT, NATURE, OWN_BEAT, STYLES, TARGETS, WAYOUT, type Beat, type Style } from "../world/crime/capers.ts";
 
 const at = (day: number, tod: number): number => day * DAY + tod;
 /** Somebody with a name and a crowbar, on a day of one's choosing, and nobody about to ask them anything. */

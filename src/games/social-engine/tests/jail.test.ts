@@ -2,12 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { momentAct, momentView, quietWay } from "../sim/career.ts";
+import { momentAct, momentView, quietWay } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { daysOff, gate, jailMinute, nearest, wardView } from "../sim/jail.ts";
-import { hold } from "../sim/vice.ts";
-import { DAILY, FIRST, KAPI, WARD } from "../world/jail.ts";
+import { daysOff, gate, jailMinute, nearest, wardView } from "../sim/crime/jail.ts";
+import { hold } from "../sim/body/vice.ts";
+import { DAILY, FIRST, KAPI, WARD } from "../world/crime/jail.ts";
 
 /** Somebody on their way in, on a day of one's choosing. */
 function life(days: number, opt: { seed?: number; day?: number; friend?: boolean } = {}): World {

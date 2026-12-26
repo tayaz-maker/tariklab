@@ -1,4 +1,4 @@
-// Two things at one hour (sim/cakisma.ts) and a notebook for sentences that are somebody else's (sim/conk.ts): that each of the eighteen comes up where and when
+// Two things at one hour (sim/people/cakisma.ts) and a notebook for sentences that are somebody else's (sim/people/conk.ts): that each of the eighteen comes up where and when
 // it should and nowhere else, one in three days at the most and the same one not twice in a season; that each answer leaves what it says in the systems that
 // were there before (the rent, the promised evening, the shift, the round of papers, the paper in the post, the boss, somebody's opinion); that hard words are
 // said only where they are wanted; that each of the fifteen sentences can be found, stands as it was printed, before 1929, and does something once five, ten
@@ -7,28 +7,28 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { Npc, Sok, World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
-import { ARA_GUN, TEKRAR, cakisAct, cakisMinute, cakisTale, filmdenSonra, hemen, kaleciSoz, korktu, kulvar, vizeOlmadi } from "../sim/cakisma.ts";
-import { momentView, quietWay } from "../sim/career.ts";
-import { YERI, conkOptions, conkPress, conkRadyo, conkSay, conkSheet, conkVar, dize, yazili } from "../sim/conk.ts";
+import { ARA_GUN, TEKRAR, cakisAct, cakisMinute, cakisTale, filmdenSonra, hemen, kaleciSoz, korktu, kulvar, vizeOlmadi } from "../sim/people/cakisma.ts";
+import { momentView, quietWay } from "../sim/work/career.ts";
+import { YERI, conkOptions, conkPress, conkRadyo, conkSay, conkSheet, conkVar, dize, yazili } from "../sim/people/conk.ts";
 import { createWorld } from "../sim/create.ts";
-import { disAct, disView } from "../sim/dis.ts";
-import { duy, duyguMinute, halOf } from "../sim/duygu.ts";
-import { edebOf, edebOptions, edebSay, radyoPress, yerles } from "../sim/edebiyat.ts";
-import { geziOf } from "../sim/gezi.ts";
-import { hobiOf, resimAct } from "../sim/hobi.ts";
-import { atHome } from "../sim/house.ts";
+import { disAct, disView } from "../sim/play/dis.ts";
+import { duy, duyguMinute, halOf } from "../sim/body/duygu.ts";
+import { edebOf, edebOptions, edebSay, radyoPress, yerles } from "../sim/people/edebiyat.ts";
+import { geziOf } from "../sim/play/gezi.ts";
+import { hobiOf, resimAct } from "../sim/play/hobi.ts";
+import { atHome } from "../sim/family/house.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { semtAct } from "../sim/semt.ts";
+import { semtAct } from "../sim/street/semt.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { setHarsh } from "../sim/story.ts";
-import { karPress } from "../sim/su.ts";
-import { pasaportPress, yolOf } from "../sim/yol.ts";
-import { CAKISMA, KORKTU, SONRADAN } from "../world/cakisma.ts";
-import { CONK, CONK_SOZ, DINLER } from "../world/conk.ts";
-import { FILMLER } from "../world/gezi.ts";
+import { setHarsh } from "../sim/people/story.ts";
+import { karPress } from "../sim/play/su.ts";
+import { pasaportPress, yolOf } from "../sim/play/yol.ts";
+import { CAKISMA, KORKTU, SONRADAN } from "../world/people/cakisma.ts";
+import { CONK, CONK_SOZ, DINLER } from "../world/people/conk.ts";
+import { FILMLER } from "../world/play/gezi.ts";
 import { SERVICES, SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
 import { EDEBIYAT } from "../world/people.ts";
-import { YERLER } from "../world/yol.ts";
+import { YERLER } from "../world/play/yol.ts";
 
 const go = (w: World, m: number): void => {
   w.tick = (m - 300) * TPM;

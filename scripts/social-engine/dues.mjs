@@ -4,7 +4,7 @@
 // life in the last December before two noughts are dropped, when every label in the game is as long as it will ever be, page by page.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { FALLING, NEED_IT, RENT_TALK } from "../../src/games/social-engine/world/dues.ts";
+import { FALLING, NEED_IT, RENT_TALK } from "../../src/games/social-engine/world/money/dues.ts";
 import { dateOf } from "../../src/games/social-engine/core/time.ts";
 import { levelIn, monthNo } from "../../src/games/social-engine/core/prices.ts";
 import { SIZES, audit } from "./phone.mjs";

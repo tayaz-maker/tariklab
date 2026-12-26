@@ -1,25 +1,25 @@
-// Small work at the two ends of a day (sim/ufak.ts): eight doors before it is light and a cart from bin to bin after dark. That both can be done from the
+// Small work at the two ends of a day (sim/work/ufak.ts): eight doors before it is light and a cart from bin to bin after dark. That both can be done from the
 // first press to the last, that neither feeds anybody better than a wage, that rain, lateness and a full sack cost what they should, that whatever comes
 // up at a door or beside a bin can be answered by anybody, and that nobody is left with a cart in their hands for ever.
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { momentAct, momentView } from "../sim/career.ts";
+import { momentAct, momentView } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
-import { vardir } from "../sim/dis.ts";
+import { vardir } from "../sim/play/dis.ts";
 import { step } from "../sim/engine.ts";
-import { huyOf } from "../sim/habit.ts";
-import { sokOf } from "../sim/olay.ts";
+import { huyOf } from "../sim/body/habit.ts";
+import { sokOf } from "../sim/people/olay.ts";
 import { findPath } from "../sim/path.ts";
 import { gigDo, phoneMinute } from "../sim/phone.ts";
 import { findTarget, interact, playerTick } from "../sim/player.ts";
 import { ATTRS } from "../sim/rpg.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { cekHiz, copNear, kapilar, ufakMinute, yuk } from "../sim/ufak.ts";
-import type { Way } from "../world/nizam.ts";
+import { cekHiz, copNear, kapilar, ufakMinute, yuk } from "../sim/work/ufak.ts";
+import type { Way } from "../world/crime/nizam.ts";
 import { BINS, blockAt, isOpen } from "../world/map.ts";
-import { CEKCEK, COPTE, DESTE, KAPIDA, KILO } from "../world/ufak.ts";
+import { CEKCEK, COPTE, DESTE, KAPIDA, KILO } from "../world/work/ufak.ts";
 
 const at = (day: number, tod: number): number => day * DAY + tod;
 function life(seed = 5, m = at(48, hm(5, 5))): World {

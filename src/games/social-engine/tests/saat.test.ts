@@ -1,4 +1,4 @@
-// What is on the wrist (sim/saat.ts): that every figure is worked out from the life and none is drawn; that it follows what one does; that it is
+// What is on the wrist (sim/body/saat.ts): that every figure is worked out from the life and none is drawn; that it follows what one does; that it is
 // the first to say so and never says what it is; that the dearest of the three makes a fall easier to come through; that it runs flat, is
 // forgotten, stolen and sold; that it was there when one did what one should not have; and that every page of it can be read on each of them.
 import test from "node:test";
@@ -8,19 +8,19 @@ import { DAY, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { baslat, fateDates, fateMinute, omurOf, sansOf } from "../sim/fate.ts";
-import { newCare, clinicAct, errandThere } from "../sim/clinic.ts";
-import { record } from "../sim/crime.ts";
+import { baslat, fateDates, fateMinute, omurOf, sansOf } from "../sim/body/fate.ts";
+import { newCare, clinicAct, errandThere } from "../sim/body/clinic.ts";
+import { record } from "../sim/crime/crime.ts";
 import { answer, open } from "../sim/phone.ts";
-import { agenda } from "../sim/agenda.ts";
-import { askFor, putUp } from "../sim/trade.ts";
-import { hold } from "../sim/vice.ts";
+import { agenda } from "../sim/time/agenda.ts";
+import { askFor, putUp } from "../sim/money/trade.ts";
+import { hold } from "../sim/body/vice.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { KAYIS, KAYISLAR, SAATLER, SAYFALAR, arar, calinir, evdenGider, icti, kademeOf, iyiGelir, olc, saatAct, saatMinute, saatOf, sessiz, takili, type Kol } from "../sim/saat.ts";
-import { kol, kolDugme, kolPage, kolPress } from "../ui/saat.ts";
+import { KAYIS, KAYISLAR, SAATLER, SAYFALAR, arar, calinir, evdenGider, icti, kademeOf, iyiGelir, olc, saatAct, saatMinute, saatOf, sessiz, takili, type Kol } from "../sim/body/saat.ts";
+import { kol, kolDugme, kolPage, kolPress } from "../ui/body/saat.ts";
 import { VENUES, homeOfTier } from "../world/map.ts";
-import { GOODS } from "../world/goods.ts";
-import { OLUM } from "../world/fate.ts";
+import { GOODS } from "../world/money/goods.ts";
+import { OLUM } from "../world/body/fate.ts";
 
 function life(seed = 5, day = 60, tod = hm(12), k: Kol = "usta"): World {
   const w = createWorld(seed, "Deniz", undefined, true, { origin: "ogrenci", sex: "k", age: 30, ev: "isci", town: "van" }),
@@ -58,6 +58,25 @@ const walk = (w: World, cells: number, run = false) => (i: number): void => {
   w.player.run = run;
   w.player.x = 60 + (i % 2) * cells;
 };
+
+test("the doctor's words come first; a thirsty patient still gets the reminder four minutes later", () => {
+  const w = life(75, 1, hm(10), "bant"),
+    p = w.player,
+    s = saatOf(w);
+  Object.assign(p, { x: 8.5, y: 10.1 });
+  p.care!.ills = [{ k: "seker", st: 0.6, known: false, pill: false, since: 0, seen: 0 }];
+  s.su = 0;
+  const said = clinicAct(w, "muayene");
+  assert.match(said, /ayda ₺32 ilaç/);
+  const due = DAY + hm(10, 40);
+  assert.equal(p.sleepUntil, due);
+  while (minuteOf(w) < due + 4) {
+    step(w);
+    if (minuteOf(w) >= due && minuteOf(w) < due + 4) assert.equal(w.toast?.text, said);
+  }
+  assert.match(w.toast?.text ?? "", /Dilin damağına/);
+  assert.equal(s.f.susuz, 1);
+});
 
 test("everybody begins with the plain one; in a life from before there was one it turns up in a drawer, and nothing else changes", () => {
   const w = createWorld(3, "Ada");

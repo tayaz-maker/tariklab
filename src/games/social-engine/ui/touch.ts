@@ -7,6 +7,13 @@ const DEAD = 9; // a thumb is never quite still
 const REACH = 46; // how far the knob travels from the middle
 const RUN = 60; // pushed past the rim: run
 
+// A tab switch or incoming call can swallow the end of a gesture.
+function onInterrupt(reset: () => void): void {
+  window.addEventListener("blur", reset);
+  document.addEventListener("visibilitychange", reset);
+  window.addEventListener("pagehide", reset);
+}
+
 /** The thumb stick. Its middle comes to where the thumb lands; a quick tap in the same corner still walks there. */
 export function createStick(zone: HTMLElement, onTap: (x: number, y: number) => void): Stick {
   const ring = zone.querySelector<HTMLElement>(".ring")!,
@@ -24,6 +31,7 @@ export function createStick(zone: HTMLElement, onTap: (x: number, y: number) => 
     ring.style.transform = knob.style.transform = "";
     zone.classList.remove("on", "run");
   };
+  onInterrupt(rest);
   zone.addEventListener("pointerdown", (e) => {
     if (id !== -1) return;
     id = e.pointerId;
@@ -84,6 +92,7 @@ export function watchPicture(
   on: { tap: (x: number, y: number) => void; pinch: (k: number) => void; drag: (dx: number, dy: number) => void },
 ): void {
   const down = new Map<number, { x: number; y: number; x0: number; y0: number; t: number }>();
+  onInterrupt(() => down.clear());
   let many = false,
     gap = 0;
   const spread = (): number => {

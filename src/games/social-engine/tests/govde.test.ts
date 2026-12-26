@@ -1,23 +1,23 @@
-// A body (sim/govde.ts): that strength comes slowly and goes more slowly than it came, that whoever overdoes it hurts for it and whoever bends does not,
+// A body (sim/body/govde.ts): that strength comes slowly and goes more slowly than it came, that whoever overdoes it hurts for it and whoever bends does not,
 // that what is done to a body is seen in the street and by those who look for somebody, that a box without a name always costs more than it gives, and
 // that nothing in here says how much of anything, or how, or where from.
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
-import { momentAct, momentView } from "../sim/career.ts";
+import { momentAct, momentView } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
 import { stepMany } from "../sim/engine.ts";
-import { omurOf } from "../sim/fate.ts";
-import { bicim, boyunPay, calisWhy, dovmeAcik, dovmeSheet, emptyGovde, gorduSoz, gorunur, govdeMinute, govdeOf, idman, islandi, salonAcik, salonPress, silAct, silGrup, yapiSoz, yuzYap } from "../sim/govde.ts";
-import { sor } from "../sim/aksam.ts";
+import { omurOf } from "../sim/body/fate.ts";
+import { bicim, boyunPay, calisWhy, dovmeAcik, dovmeSheet, emptyGovde, gorduSoz, gorunur, govdeMinute, govdeOf, idman, islandi, salonAcik, salonPress, silAct, silGrup, yapiSoz, yuzYap } from "../sim/body/govde.ts";
+import { sor } from "../sim/play/aksam.ts";
 import { tireRate } from "../sim/rpg.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { bilinen, taniLines } from "../sim/tani.ts";
-import { EK } from "../sim/wear.ts";
+import { bilinen, taniLines } from "../sim/crime/tani.ts";
+import { EK } from "../sim/body/wear.ts";
 import { figure } from "../render/folk.ts";
-import { ARADA, KUTU, MOTIF, PROG, RUTBE, SAKAL, TIRNAK, YER, type ProgId } from "../world/govde.ts";
-import type { Way } from "../world/nizam.ts";
+import { ARADA, KUTU, MOTIF, PROG, RUTBE, SAKAL, TIRNAK, YER, type ProgId } from "../world/body/govde.ts";
+import type { Way } from "../world/crime/nizam.ts";
 
 const at = (day: number, tod: number): number => day * DAY + tod,
   go = (w: World, m: number): void => void (w.tick = (m - 300) * TPM);
@@ -302,4 +302,17 @@ test("an empty body is an empty body, and an old life has none until it goes dow
   assert.equal(boyunPay(w.player), 0);
   assert.equal(JSON.stringify(emptyGovde()).includes("undefined"), false);
   assert.ok(RUTBE.every(([n], i) => !i || n > RUTBE[i - 1][0]) && Object.keys(YER).length === 4);
+});
+
+test("an unknown saved beard leaves the chair and the next morning usable", () => {
+  const w = life();
+  w.player.bio.sex = "e";
+  const g = govdeOf(w);
+  g.sakal = [SAKAL.length, 0]; // the overfull life in worst.mjs
+  const chair = serviceView(w, "berber");
+  assert.equal(chair.groups.flatMap((q) => q.actions).filter((q) => q.id.startsWith("sakal:")).length, SAKAL.length);
+  g.sakal = [SAKAL.length, 0];
+  go(w, at(51, hm(5, 35)));
+  govdeMinute(w, minuteOf(w), ask(w));
+  assert.ok(!g.sakal || SAKAL[g.sakal[0]]);
 });

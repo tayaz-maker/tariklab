@@ -6,11 +6,11 @@ import { createWorld } from "../sim/create.ts";
 import { stepMany } from "../sim/engine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { fightAct, fightClose, fightMinute, fightMoves, mettle, moveChance, startFight } from "../sim/fight.ts";
-import { KAHVE, tavlaOdds } from "../sim/leisure.ts";
-import { DRILL } from "../sim/selvili.ts";
+import { fightAct, fightClose, fightMinute, fightMoves, mettle, moveChance, startFight } from "../sim/crime/fight.ts";
+import { KAHVE, tavlaOdds } from "../sim/play/leisure.ts";
+import { DRILL } from "../sim/street/selvili.ts";
 import { remark } from "../sim/player.ts";
-import { momentAct } from "../sim/career.ts";
+import { momentAct } from "../sim/work/career.ts";
 
 const START = { origin: "asker", traits: ["kavgaci", "sabirli"] };
 const fresh = (seed: number): World => createWorld(seed, "Ece", undefined, true, START);
@@ -140,7 +140,7 @@ test("a blade can end the life: the world stops, and the save says so", () => {
     w.player.stats.saglik = 14;
     startFight(w, { name: "Kapüşonlu biri", skill: 6, armed: 2 }, "soygun", false);
     slug(w);
-    // not in the line of a fight: there is a telephone first, and whoever does not reach for it (sim/fate.ts)
+    // not in the line of a fight: there is a telephone first, and whoever does not reach for it (sim/body/fate.ts)
     assert.equal(w.over, null);
     fightClose(w);
     if (w.player.career.at?.id === "bicak") momentAct(w, "2");

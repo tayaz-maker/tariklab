@@ -1,8 +1,9 @@
-import { W, H, isGround, canCross, solid, furnished } from "../world/map.ts";
+import { HERE, W, H, isGround, canCross, solid, furnished } from "../world/district.ts";
 
 // A* on the neighbourhood's grid, 8-way, with reusable buffers. Seat cells (block level 2) can be
 // a goal or a start but are never walked through, so nobody strolls across a chair.
-const N = W * H;
+const N = W * H,
+  CELL = 8192;
 const g = new Float32Array(N);
 const from = new Int32Array(N);
 const stamp = new Uint32Array(N);
@@ -15,9 +16,18 @@ const STEP = DX.map((dx, d) => DY[d] * W + dx);
 
 /** What the ground and the walls allow never changes: for every cell a bit for each neighbour that can be stepped to.
  * A diagonal must be clear on both sides and may not cut through a wall corner. */
-const ways = new Uint8Array(N);
-for (let y = 0; y < H; y++)
+const ways = new Uint8Array(N),
+  XS = new Uint8Array(N),
+  YS = new Uint8Array(N);
+let charted = -1;
+/** Once for every quarter one comes to. */
+function chart(): void {
+  charted = HERE.n;
+  ways.fill(0);
+  for (let y = 0; y < H; y++)
   for (let x = 0; x < W; x++) {
+    XS[y * W + x] = x;
+    YS[y * W + x] = y;
     if (!isGround(x, y)) continue;
     for (let d = 0; d < 8; d++) {
       const nx = x + DX[d],
@@ -26,10 +36,14 @@ for (let y = 0; y < H; y++)
       if (d < 4 ? canCross(x, y, nx, ny) : isGround(nx, y) && isGround(x, ny) && canCross(x, y, nx, y) && canCross(x, y, x, ny) && canCross(nx, y, nx, ny) && canCross(x, ny, nx, ny)) ways[y * W + x] |= 1 << d;
     }
   }
+}
 
 /** Ways already found, for as long as nobody moves the furniture: the same errand is walked over and over. */
 const known = new Map<number, number[]>();
 const KEEP = 6000;
+// FIFO, without walking past old deletions in the map to find the oldest key.
+const keys = new Uint32Array(KEEP);
+let oldest = 0;
 let asOf = -1;
 
 const NONE: readonly number[] = [];
@@ -45,6 +59,7 @@ export function findPath(sx: number, sy: number, gx: number, gy: number, no: ((x
   if (!isGround(gx, gy) || !isGround(sx, sy)) return [];
   const start = sy * W + sx,
     goal = gy * W + gx;
+  if (asOf !== furnished()) refresh();
   return start === goal ? [] : search(gx, gy, start, goal, no);
 }
 /** The same way as it is remembered, to be looked at and not touched: for whoever asks at every step. */
@@ -57,34 +72,46 @@ export function wayTo(sx: number, sy: number, gx: number, gy: number): readonly 
   const start = sy * W + sx,
     goal = gy * W + gx;
   if (start === goal) return NONE;
-  if (asOf !== furnished()) {
-    known.clear();
-    asOf = furnished();
-  }
+  if (asOf !== furnished()) refresh();
   const key = start * N + goal,
     had = known.get(key);
   if (had) return had;
   const way = search(gx, gy, start, goal, null);
-  if (known.size >= KEEP) known.delete(known.keys().next().value!);
+  if (known.size >= KEEP) known.delete(keys[oldest]);
+  keys[oldest] = key;
+  oldest = (oldest + 1) % KEEP;
   known.set(key, way);
   return way;
 }
 
-/** The neighbours each cell can be left for, in the order of DX and DY, packed eight to a cell; and every cell's place. */
+/** In the same order as DX and DY. As in the heap, the low thirteen bits give the cell.
+ * The other three describe the step as long as the furniture stays put. A seat is still a valid goal. */
 const FROM = new Uint32Array(N + 1),
-  NEXT = new Int32Array(N * 8),
-  TURN = new Uint8Array(N * 8),
-  XS = new Uint8Array(N),
-  YS = new Uint8Array(N);
-{
+  NEXT = new Uint16Array(N * 8),
+  DIAGONAL = CELL,
+  OCCUPIED = CELL * 2,
+  CORNER = CELL * 4,
+  prior = new Uint8Array(N);
+
+function refresh(): void {
+  const moved = charted !== HERE.n;
+  if (moved) chart();
+  // Fitting another home or shop can leave every cell unchanged.
+  const last = moved ? -1 : asOf;
+  asOf = furnished();
+  let i = 0;
+  while (i < N && prior[i] === solid[i]) i++;
+  if (last >= 0 && i === N) return;
+  prior.set(solid);
+  known.clear();
+  oldest = 0;
   let k = 0;
   for (let c = 0; c < N; c++) {
-    XS[c] = c % W;
-    YS[c] = (c - XS[c]) / W;
     FROM[c] = k;
     for (let d = 0; d < 8; d++) if (ways[c] & (1 << d)) {
-      NEXT[k] = c + STEP[d];
-      TURN[k++] = d;
+      const n = c + STEP[d],
+        side = d > 3 && (solid[c + DX[d]] || solid[c + DY[d] * W]);
+      NEXT[k++] = n | (d > 3 ? DIAGONAL : 0) | (solid[n] ? OCCUPIED : 0) | (side ? CORNER : 0);
     }
   }
   FROM[N] = k;
@@ -93,7 +120,6 @@ const FROM = new Uint32Array(N + 1),
  * settles both. The lowest thirteen bits are the cell; above them the distance in single precision, which from one step on
  * is a whole number of 2⁻²⁴ths. Between two ways of one length the lower cell goes first, always and everywhere. */
 const heap = new Float64Array(N * 4),
-  CELL = 8192,
   FAR = CELL * 2 ** 24;
 /** The shortest way over the grid. `no`: what else to keep out of (a car's narrow places). */
 function search(gx: number, gy: number, start: number, goal: number, no: ((x: number, y: number) => boolean) | null): number[] {
@@ -128,15 +154,12 @@ function search(gx: number, gy: number, start: number, goal: number, no: ((x: nu
     closed[cur] = run;
     const so = g[cur];
     for (let k = FROM[cur], end = FROM[cur + 1]; k < end; k++) {
-      const n = NEXT[k];
-      if (n !== goal && (solid[n] || (no && no(XS[n], YS[n])))) continue;
-      const d = TURN[k];
-      let cost = so + 1;
-      if (d > 3) {
-        // a corner is not cut
-        if (solid[cur + DX[d]] || solid[cur + DY[d] * W] || (no && (no(XS[n], YS[cur]) || no(XS[cur], YS[n])))) continue;
-        cost = so + 1.4142;
-      }
+      const edge = NEXT[k],
+        n = edge & (CELL - 1);
+      if (n !== goal && ((edge & OCCUPIED) || (no && no(XS[n], YS[n])))) continue;
+      if (edge & CORNER) continue;
+      if (no && (edge & DIAGONAL) && (no(XS[n], YS[cur]) || no(XS[cur], YS[n]))) continue;
+      const cost = so + (edge & DIAGONAL ? 1.4142 : 1);
       if (stamp[n] === run && cost >= g[n]) continue;
       stamp[n] = run;
       g[n] = cost;

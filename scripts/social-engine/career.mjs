@@ -4,9 +4,9 @@
 // of one's own post is measured at every size, on its first day and thirty years on.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { POSTS } from "../../src/games/social-engine/world/jobs.ts";
-import { ANYWHERE, MOMENTS } from "../../src/games/social-engine/world/moments.ts";
-import { shutOn } from "../../src/games/social-engine/sim/career.ts";
+import { POSTS } from "../../src/games/social-engine/world/work/jobs.ts";
+import { ANYWHERE, MOMENTS } from "../../src/games/social-engine/world/work/moments.ts";
+import { shutOn } from "../../src/games/social-engine/sim/work/career.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

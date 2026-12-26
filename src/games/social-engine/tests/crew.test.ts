@@ -6,13 +6,13 @@ import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { bringForward, decodeSave, encodeSave } from "../sim/save.ts";
 import { findPath } from "../sim/path.ts";
-import { fightAct, fightClose } from "../sim/fight.ts";
+import { fightAct, fightClose } from "../sim/crime/fight.ts";
 import { answer } from "../sim/phone.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { findTarget, priceFor, talkChoose, talkStart } from "../sim/player.ts";
-import { leadOf } from "../sim/guide.ts";
-import { ABLE, canLead, crewLead, crewMinute, handOf, income, keepers, mine, posted, room, setHow, setJob, standers, wages } from "../sim/crew.ts";
-import { TURFS, turfAt, turfDef } from "../world/turf.ts";
+import { leadOf } from "../sim/time/guide.ts";
+import { ABLE, canLead, crewLead, crewMinute, handOf, income, keepers, mine, posted, room, setHow, setJob, standers, wages } from "../sim/crime/crew.ts";
+import { TURFS, turfAt, turfDef } from "../world/crime/turf.ts";
 import { PROPS, SERVICES, SPOTS, isOpen } from "../world/map.ts";
 
 const keep = (w: World): void => {

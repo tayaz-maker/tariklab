@@ -2,7 +2,7 @@
 // in; it is taken out and brought back; and everything that comes up with it is put on the page and looked at, on the smallest screens as well.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { HALLER_K } from "../../src/games/social-engine/world/kopek.ts";
+import { HALLER_K } from "../../src/games/social-engine/world/people/kopek.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";
@@ -142,6 +142,11 @@ export async function kopekChecks(browser, base, out) {
   await page.tap("#prompt");
   await page.waitForTimeout(200);
   assert.equal(await se(() => window.__se.world().dogs.find((c) => c.id === "komur").act), "yan", "out it goes");
+  // It must still be ready to go after a real minute boundary, even if we have yet to move.
+  const indoors = await se(() => window.__se.minute());
+  await page.waitForFunction((m) => window.__se.minute() >= m + 2, indoors, { timeout: 20000 });
+  assert.equal(await se(() => window.__se.world().dogs.find((c) => c.id === "komur").act), "yan", "the lead stays on while we get to the door");
+  assert.equal(await se(() => window.__se.world().player.mah.kopek.yuru), 0, "no time on the pavement yet");
   await ctx.close();
   return { met, looked, problems, errors: errs };
 }

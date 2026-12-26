@@ -98,3 +98,31 @@ test("nothing in the interface moves by any other means than transform and opaci
   const calm = css.slice(css.indexOf("prefers-reduced-motion"));
   assert.match(calm, /#game \*, #game \*::before, #game \*::after \{ animation: none !important; transition: none !important; \}/);
 });
+
+test("switching on reduced motion stops a kick and flying effects even midway through them", () => {
+  const fx = createFx();
+  fx.tick(1000);
+  fx.step(0, 0, "snow", false, 0, 1, 0);
+  fx.coins(0, 0, 150, true);
+  fx.kick(12, 300, 1, 1);
+  assert.ok(fx.count() > 1);
+  assert.notDeepEqual(fx.shake(1030), [0, 0]);
+  fx.setCalm(true);
+  assert.deepEqual(fx.shake(1030), [0, 0]);
+  assert.equal(fx.count(), 1, "only footprints remain");
+  fx.fall(2, 2);
+  fx.blow(2, 2, 1, 1);
+  fx.crash(2, 2, 1, 0, 1);
+  assert.equal(fx.count(), 1, "no airborne particles");
+});
+
+test("sales and combat numbers expire even when the player never talks", async () => {
+  const { MOTION, trimNumbers } = await import("../render/motion.ts");
+  const sales = Array.from({ length: 30 }, (_, born) => ({ born }));
+  trimNumbers(sales, 30);
+  assert.deepEqual(sales.map((s) => s.born), Array.from({ length: 13 }, (_, i) => i + 17));
+  trimNumbers(sales, MOTION.number + 28);
+  assert.deepEqual(sales, [{ born: 28 }, { born: 29 }]);
+  trimNumbers(sales, MOTION.number + 30);
+  assert.equal(sales.length, 0);
+});

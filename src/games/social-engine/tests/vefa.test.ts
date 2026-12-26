@@ -1,4 +1,4 @@
-// What one owes to others and what others owe to one (sim/vefa.ts): that a name under a loan costs what it says and comes off again, that a wardrobe can be had
+// What one owes to others and what others owe to one (sim/family/vefa.ts): that a name under a loan costs what it says and comes off again, that a wardrobe can be had
 // against six notes and goes back down the stairs, that a tea at four is at four, that whoever cannot be alone is somewhere, and is paid for, that a child who
 // comes with a stone comes by the long way round and is one of the family, that a sheet of paper divides what is left to the last kuruş; and that every one of
 // these can be declined for nothing.
@@ -6,24 +6,24 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { Ad, Item, Npc, World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { momentAct, momentView, quietWay } from "../sim/career.ts";
+import { momentAct, momentView, quietWay } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
-import { ageOf as kidAge, makeKid } from "../sim/child.ts";
-import { ageNow, kinOf } from "../sim/family.ts";
-import { loanLimit } from "../sim/finance.ts";
-import { estateOf, heirs, inherit, shareOf } from "../sim/heir.ts";
-import { present } from "../sim/household.ts";
-import { FURN } from "../sim/house.ts";
-import { yearWhy } from "../sim/pass.ts";
+import { ageOf as kidAge, makeKid } from "../sim/family/child.ts";
+import { ageNow, kinOf } from "../sim/family/family.ts";
+import { loanLimit } from "../sim/money/finance.ts";
+import { estateOf, heirs, inherit, shareOf } from "../sim/family/heir.ts";
+import { present } from "../sim/family/household.ts";
+import { FURN } from "../sim/family/house.ts";
+import { yearWhy } from "../sim/time/pass.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { talkChoose, talkStart } from "../sim/player.ts";
-import { eldenOptions, takasCheck, takaslik, worth } from "../sim/trade.ts";
-import { YUVA_TL, aday, duserMi, evNotu, imzaSans, okunan, senetAy, vefaDates, vefaLines, vefaMinute, vefaOf, yas65Grup, yas65Why, YAS65_TL, yuvaWhy } from "../sim/vefa.ts";
-import { GOODS } from "../world/goods.ts";
-import type { Way } from "../world/nizam.ts";
-import type { Sahne } from "../world/oyun.ts";
-import { BAKIM_EV, BAKIM_TL, BAKIM_UZAK, DUSTU, GORUCU, KEFIL_GEC, KEFIL_SOR, LISE, SENET_GUN, VASIYET, YAS65, YASLAR, YUVA_ADI, YUVA_AN } from "../world/vefa.ts";
+import { eldenOptions, takasCheck, takaslik, worth } from "../sim/money/trade.ts";
+import { YUVA_TL, aday, duserMi, evNotu, imzaSans, okunan, senetAy, vefaDates, vefaLines, vefaMinute, vefaOf, yas65Grup, yas65Why, YAS65_TL, yuvaWhy } from "../sim/family/vefa.ts";
+import { GOODS } from "../world/money/goods.ts";
+import type { Way } from "../world/crime/nizam.ts";
+import type { Sahne } from "../world/play/oyun.ts";
+import { BAKIM_EV, BAKIM_TL, BAKIM_UZAK, DUSTU, GORUCU, KEFIL_GEC, KEFIL_SOR, LISE, SENET_GUN, VASIYET, YAS65, YASLAR, YUVA_ADI, YUVA_AN } from "../world/family/vefa.ts";
 
 const EV = { x: 10.5, y: 5.5 };
 const go = (w: World, m: number): void => {

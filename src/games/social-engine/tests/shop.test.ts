@@ -9,19 +9,19 @@ import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { findPath } from "../sim/path.ts";
 import { findTarget, interact, priceFor } from "../sim/player.ts";
-import { momentAct, momentView, nextCall, workDo, workStop } from "../sim/career.ts";
-import { netWorth } from "../sim/finance.ts";
-import { handOver as wheel, routineTick } from "../sim/routine.ts";
-import { agenda, clash } from "../sim/agenda.ts";
+import { momentAct, momentView, nextCall, workDo, workStop } from "../sim/work/career.ts";
+import { netWorth } from "../sim/money/finance.ts";
+import { handOver as wheel, routineTick } from "../sim/time/routine.ts";
+import { agenda, clash } from "../sim/time/agenda.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { SHOP_ROOMS, buildingById, furnished, solid, W, venueAt } from "../world/map.ts";
-import { FIX, HANDS, ROOMS, SHOPS, STEPS, kindOf } from "../world/shops.ts";
-import { COUNTER } from "../world/counter.ts";
+import { FIX, HANDS, ROOMS, SHOPS, STEPS, kindOf } from "../world/work/shops.ts";
+import { COUNTER } from "../world/work/counter.ts";
 import {
   EYE, ON_BOOKS, buyFix, canFit, choice, daily, fixedCost, fitShop, handOver, handsFor, handsOn, have, isOpenNow, monthBill, needs, nextTruck, order, placeFor, profitOf, pulls, putFix, seatsOf, sellFix, sellable, sendOff, serve, setDay, setOpen, setPrice, setUpCost,
   shopWhy, shopWorth, soldOut, stepOut, street, takeOn, tend, wareOf, wishes,
-} from "../sim/shop.ts";
+} from "../sim/work/shop.ts";
 
 const purse = (w: World): number => r2(w.player.money + w.player.fin.bank);
 const near = (a: number, b: number, by = 0.02): boolean => Math.abs(a - b) <= by;

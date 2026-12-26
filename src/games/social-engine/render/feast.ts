@@ -1,9 +1,9 @@
 // What the days that are not like the others look like: a table of forty cloths, a stage of two pallets, a tree with bulbs on it, flags,
 // lights and paper lanterns over the road. Drawn once each, on the same grids as the rest of the street (render/things.ts); where it stands
-// is in world/fairs.ts. It comes after the first screen (core/late.ts): no such day begins there.
+// is in world/time/fairs.ts. It comes after the first screen (core/late.ts): no such day begins there.
 import { hash } from "../core/rng.ts";
-import { FAIR, MID, TREE, type Out } from "../world/fairs.ts";
-import { GOZLER, SPOTS } from "../world/map.ts";
+import { FAIR, MID, TREE, type Out } from "../world/time/fairs.ts";
+import { HERE, GOZLER, SPOTS } from "../world/district.ts";
 import { c, planks } from "./kit.ts";
 import { OUT, Pix, dk, hex, lt, type Ink } from "./pix.ts";
 import { thing, type Thing } from "./things.ts";
@@ -156,9 +156,10 @@ let eyes: Piece[] = [],
   shutEyes = "-";
 /** Every box there is, by which of them see nothing just now. */
 export function gozler(kor: Record<string, number> | undefined, m: number): Piece[] {
-  const k = kor ? GOZLER.map((q) => ((kor[q.id] ?? 0) > m ? "1" : "0")).join("") : "";
-  if (k === shutEyes) return eyes;
-  shutEyes = k;
+  const k = kor ? GOZLER.map((q) => ((kor[q.id] ?? 0) > m ? "1" : "0")).join("") : "",
+    all = `${HERE.n}|${k}`;
+  if (all === shutEyes) return eyes;
+  shutEyes = all;
   eyes = GOZLER.map((q, i) => ({ th: box(q.yon === 2, k[i] !== "1"), x: q.x, y: q.y, d: q.y + 0.06, lights: k[i] === "1" ? [] : [[10, 6, "#ff3b4a"]] }));
   return eyes;
 }

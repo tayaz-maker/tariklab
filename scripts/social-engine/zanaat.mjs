@@ -3,8 +3,8 @@
 // boards; a table with a pile of books on it, a wall with one's own frames, a day on a set. The words and the sums are read by tests/zanaat.test.ts.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { TAHTALAR } from "../../src/games/social-engine/world/tahta.ts";
-import { KARELER, KUSLAR, ORGULER } from "../../src/games/social-engine/world/zanaat.ts";
+import { TAHTALAR } from "../../src/games/social-engine/world/play/tahta.ts";
+import { KARELER, KUSLAR, ORGULER } from "../../src/games/social-engine/world/play/zanaat.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

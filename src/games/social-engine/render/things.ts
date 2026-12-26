@@ -8,9 +8,12 @@ import { block, c, planks } from "./kit.ts";
 import { FURNITURE } from "./furniture.ts";
 import { SHOPFIT } from "./shopfit.ts";
 import { YER } from "./yer.ts";
+import { HERE } from "../world/district.ts";
+import { resim } from "./resim.ts";
+import type { Resim } from "../world/plan.ts";
 
 /** A picture, where its top left corner goes from the corner of its cell, and the shadow it throws (x, y, rx, ry from there). */
-export type Thing = { cv: HTMLCanvasElement; g: Pix; ox: number; oy: number; sh?: [number, number, number, number]; lit?: HTMLCanvasElement; neon?: [number, number, number, number, string] };
+export type Thing = { cv: HTMLCanvasElement; g: Pix; ox: number; oy: number; sh?: [number, number, number, number]; lit?: HTMLCanvasElement; neon?: [number, number, number, number, string]; parlak?: Resim["parlak"]; projektor?: Resim["projektor"] };
 
 const fruit = (g: Pix, x: number, y: number, ink: Ink): void => {
   g.r(x, y, 3, 3, ink).p(x, y, lt(ink, 2)).p(x + 2, y + 2, dk(ink)).p(x + 1, y + 2, dk(ink, 0.6));
@@ -541,11 +544,13 @@ function statue(): ReturnType<Make> {
 }
 
 const kept = new Map<string, Thing>();
-export function thing(k: string, a = 0): Thing {
-  const key = `${k}${a}`;
+export function thing(k: string, a = 0, snow = 0): Thing {
+  // another quarter may have a thing of its own by this name, or another word on its plate; a landmark of its own keeps the snow
+  const key = HERE.look ? `${HERE.id}|${k}${a}${snow ? `*${snow}` : ""}` : `${k}${a}`;
   let t = kept.get(key);
   if (!t) {
-    const m = k === "statue" ? statue() : (MAKE[k] ?? MAKE.bin)(a);
+    const own = HERE.look?.resimler?.[k],
+      m = own ? resim(own, snow) : k === "statue" ? statue() : (MAKE[k] ?? MAKE.bin)(a);
     t = { ...m, cv: m.g.canvas(), lit: m.lit?.canvas() } as Thing;
     kept.set(key, t);
   }

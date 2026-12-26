@@ -4,28 +4,28 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { level } from "../core/prices.ts";
-import { rentCap } from "../sim/prices.ts";
+import { rentCap } from "../sim/money/prices.ts";
 import { DAY, TPM, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2 } from "../core/money.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { bestWay, momentAct, momentView, quietWay } from "../sim/career.ts";
-import { DESK_RENT, SALES, TRADES, askingPrice, costsOf, lifeAct, stateWord } from "../sim/life.ts";
+import { bestWay, momentAct, momentView, quietWay } from "../sim/work/career.ts";
+import { DESK_RENT, SALES, TRADES, askingPrice, costsOf, lifeAct, stateWord } from "../sim/family/life.ts";
 import { serviceView } from "../sim/services.ts";
 import { answer } from "../sim/phone.ts";
-import { agenda } from "../sim/agenda.ts";
+import { agenda } from "../sim/time/agenda.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { FURN, divided, homeComfort, packUp, put, unpackAll } from "../sim/house.ts";
+import { FURN, divided, homeComfort, packUp, put, unpackAll } from "../sim/family/house.ts";
 import { findTarget } from "../sim/player.ts";
 import { findPath } from "../sim/path.ts";
-import { DEEDS, DOOR_OF, FAULTS, FLOOR_INK, WALL_INK, WORKS } from "../world/lease.ts";
-import { LEASE, TENANTS } from "../world/tenancy.ts";
-import { CRAFTS, DISHES } from "../world/orders.ts";
+import { DEEDS, DOOR_OF, FAULTS, FLOOR_INK, WALL_INK, WORKS } from "../world/money/lease.ts";
+import { LEASE, TENANTS } from "../world/money/tenancy.ts";
+import { CRAFTS, DISHES } from "../world/work/orders.ts";
 import { homeOfTier, venueAt } from "../world/map.ts";
 import {
   YIELD, askLandlady, askedRent, begin, condOf, costNow, costOf, evict, faultsAt, letWhy, lookAt, mend, offer, propOf, raiseRent, rentOf, sign, stateOf, valueOf, warn, warnStairs, worthOf,
-} from "../sim/estate.ts";
-import { answerOrder, callCleaner, cleanUp, dirtOf, handIn, openCraft, orderFood, pleases, sitDown } from "../sim/orders.ts";
+} from "../sim/money/estate.ts";
+import { answerOrder, callCleaner, cleanUp, dirtOf, handIn, openCraft, orderFood, pleases, sitDown } from "../sim/work/orders.ts";
 
 const purse = (w: World): number => r2(w.player.money + w.player.fin.bank);
 function start(seed = 5, bank = 2e6): World {
@@ -145,7 +145,7 @@ test("letting: a board, people who come to look, a key, a deposit, and rent on t
   let dueSum = 0;
   until(w, until_, (m) => {
     q.faults = [];
-    // an aunt nobody remembered may leave something on the very morning the rent is due (sim/life.ts): that is not rent
+    // an aunt nobody remembered may leave something on the very morning the rent is due (sim/family/life.ts): that is not rent
     // (it is told in the money of that year, and comes in hundreds of the money of the first: core/prices.ts)
     if (w.toast?.tick === w.tick) aunts += Math.round(Number(/payına ₺([\d.]+) düştü/.exec(w.toast.text)?.[1].replaceAll(".", "") ?? 0) / level() / 100) * 100;
     const now = r2(purse(w) - aunts);

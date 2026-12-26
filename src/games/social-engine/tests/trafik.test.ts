@@ -1,4 +1,4 @@
-// What the road sends to whoever drives (sim/trafik.ts): that a fine is for how one drove and never for one's luck, that it costs what the law says on the day
+// What the road sends to whoever drives (sim/street/trafik.ts): that a fine is for how one drove and never for one's luck, that it costs what the law says on the day
 // one pays it, that a car somebody still owes for is not sold, that a car is looked at once in two years, and that a hired one goes back as it came or costs
 // what it does not.
 import test from "node:test";
@@ -8,9 +8,9 @@ import { DAY, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { DEPOZITO, HIZ, MUAYENE_TL, cezaOde, cezaSatir, cezaTl, cezaVar, cezalar, dolu, muayeneSon, trafikMinute, trafikOf } from "../sim/trafik.ts";
-import { KINDS, advertise, faults, makeWheels, wheelsMinute } from "../sim/wheels.ts";
-import { CEZA, GUNLUK, KUTU, KUTULAR, MUAYENE } from "../world/trafik.ts";
+import { DEPOZITO, HIZ, MUAYENE_TL, cezaOde, cezaSatir, cezaTl, cezaVar, cezalar, dolu, muayeneSon, trafikMinute, trafikOf } from "../sim/street/trafik.ts";
+import { KINDS, advertise, faults, makeWheels, wheelsMinute } from "../sim/street/wheels.ts";
+import { CEZA, GUNLUK, KUTU, KUTULAR, MUAYENE } from "../world/street/trafik.ts";
 
 const go = (w: World, m: number): void => void (w.tick = (m - 300) * TPM);
 const lost = (t: string): boolean => /[{}]|undefined|NaN/.test(t);

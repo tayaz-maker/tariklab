@@ -8,7 +8,9 @@ import { audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 
 const KEY = "tariklab.social-engine.";
-const V10 = readFileSync(new URL("../../src/games/social-engine/tests/fixtures/life-v10.json", import.meta.url), "utf8").trim();
+const fixture = (v) => readFileSync(new URL(`../../src/games/social-engine/tests/fixtures/life-v${v}.json`, import.meta.url), "utf8").trim(),
+  V10 = fixture(10),
+  otherLife = { name: "diger.json", mimeType: "application/json", buffer: Buffer.from(fixture(11)) };
 const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, acceptDownloads: true };
 
 /** The title page of a browser whose store was arranged beforehand. */
@@ -42,8 +44,82 @@ const nextHour = (se) =>
     return w.toast?.text ?? "";
   });
 
+/** Both tabs start at the same minute. Leaving the old one must not roll back the other. */
+async function twoTabs(browser, base) {
+  const { ctx, page: next, errs: other } = await title(browser, base),
+    { page, se, hit, errs } = await life(ctx, base, true),
+    hide = () => window.dispatchEvent(new Event("pagehide")),
+    saved = () => JSON.parse(JSON.parse(localStorage.getItem("tariklab.social-engine.auto")).body).player.money;
+  await se(() => window.__se.open("pause"));
+  await se(hide);
+  // The title was already open when the first tab saved.
+  await next.waitForFunction(() => !document.querySelector("#continue").disabled, null, { polling: 100, timeout: 15000 });
+  await next.tap("#continue");
+  await next.waitForFunction(() => window.__se?.world());
+  await next.evaluate(() => {
+    window.__se.open("pause");
+    window.__se.world().player.money = 6543;
+  });
+  await next.evaluate(hide);
+  await page.waitForFunction(() => /başka sekme/i.test(window.__se.world().toast?.text), null, { polling: 100, timeout: 15000 });
+  assert.equal(await se(saved), 6543);
+  await se(hide);
+  assert.equal(await se(saved), 6543, "the first tab did not overwrite the second one");
+  await se(() => window.__se.open("saves"));
+  assert.match(await page.textContent("#panel .warn"), /başka sekme/i);
+  assert.deepEqual(await se(audit), []);
+  await hit('[data-save="1"]');
+  assert.equal(await se(() => JSON.parse(JSON.parse(localStorage.getItem("tariklab.social-engine.1")).body).player.money), 900);
+  await hit('[data-load="auto"]');
+  assert.equal(await se(() => window.__se.world().player.money), 6543);
+  await se(() => (window.__se.world().player.money = 7123));
+  await se(hide);
+  assert.equal(await se(saved), 7123, "explicitly loading the other tab’s save resumes automatic saving");
+  // The other tab is now stale. Importing a file deliberately saves the newer progress first.
+  await next.evaluate(hide);
+  await next.evaluate(() => window.__se.open("saves"));
+  const [file] = await Promise.all([next.waitForEvent("filechooser"), next.tap('[data-a="fromfile"]')]);
+  await file.setFiles(otherLife);
+  await next.waitForFunction(() => window.__se.world()?.player.name === "Defne");
+  assert.equal(await next.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem("tariklab.social-engine.2")).body).player.money), 7123);
+  assert.equal(await next.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem("tariklab.social-engine.auto")).body).player.name), "Defne");
+  assert.deepEqual([...errs, ...other], []);
+  await ctx.close();
+}
+
+/** No backup fits. Cancelling either way of beginning another life leaves the old one untouched. */
+async function fullBackup(browser, base) {
+  const { ctx, page, errs, se } = await title(browser, base, ([key, auto, other]) => {
+    localStorage.setItem(key + "auto", auto);
+    for (const slot of ["1", "2", "3"]) localStorage.setItem(key + slot, other);
+  }, [KEY, V10, fixture(9)]);
+  const asked = [];
+  page.on("dialog", async (dialog) => {
+    asked.push(dialog.message());
+    await dialog.dismiss();
+  });
+  await page.tap("#new");
+  await page.fill("#name", "İkinci");
+  await page.tap("#quick");
+  assert.equal(asked.length, 1);
+  assert.equal(await se(() => window.__se.world()), null);
+  await page.reload();
+  await page.waitForFunction(() => window.__se);
+  const [file] = await Promise.all([page.waitForEvent("filechooser"), page.tap("#open-file")]);
+  await file.setFiles(otherLife);
+  await page.waitForFunction(() => document.querySelector("#boot").textContent.includes("vazgeçtin") || window.__se.world());
+  assert.equal(asked.length, 2);
+  assert.equal(await se(() => window.__se.world()), null);
+  assert.ok(await se(([k, text]) => localStorage.getItem(k) === text, [KEY + "auto", V10]));
+  assert.deepEqual(errs, []);
+  await ctx.close();
+}
+
 export async function saveChecks(browser, base, out) {
   const report = {};
+  await fullBackup(browser, base);
+  await twoTabs(browser, base);
+  report.twoTabs = report.fullBackup = true;
   // ---- no room left ----
   {
     const ctx = await browser.newContext(phone),

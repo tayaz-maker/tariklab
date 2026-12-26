@@ -3,9 +3,9 @@
 // and the crates from the quay to the green door, on foot and in a van.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { DAILY, FIRST, WARD } from "../../src/games/social-engine/world/jail.ts";
-import { PAWN, SHARK, STORE, TIN } from "../../src/games/social-engine/world/shade.ts";
-import { LANDING, STORE_AT } from "../../src/games/social-engine/sim/shade.ts";
+import { DAILY, FIRST, WARD } from "../../src/games/social-engine/world/crime/jail.ts";
+import { PAWN, SHARK, STORE, TIN } from "../../src/games/social-engine/world/crime/shade.ts";
+import { LANDING, STORE_AT } from "../../src/games/social-engine/sim/crime/shade.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

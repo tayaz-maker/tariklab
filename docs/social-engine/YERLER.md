@@ -1,0 +1,74 @@
+# Yerlerin listesi
+
+Üç şehrin her ilçesinden birer yer: ne adla, hangi dosyada, nesi tanınacak. **[Karar]** (sahibi, 26 Aralık 2026, 21:37): "astra aynı formatta diğer şehir ve semtleri halletsin sen gerekli altyapıyı falan kurduktan
+sonra. asıl harita ve görsel yükü astraya verelim. ama astra formattan dışarı çıkmasın." Yazan: ChatGPT Codex Astra 6.3 Ultra. Altyapı, denetim, cila, yayın: Claude.
+Nasıl yazılacağı: [SEMT_REHBERI.md](SEMT_REHBERI.md). Kalite ölçüsü: oynanan Kadıköy.
+
+**Tablo nasıl okunur.** Tanınacak yerler **başlangıç listesidir, kaynak değildir.** Yazan her birini kaynaktan doğrular, eksiğini tamamlar, yanlışını düzeltir ve PR'a yazar. "2017" sütunu o yıl bugünkünden farklı olandır.
+Kimlik ve ön ek değişmez: `node scripts/social-engine/semt-yeni.mjs <il> <ilçe> <kimlik> <ön ek> "<Ad>"`.
+Gerçek marka, dükkân, kulüp, parti, şirket kulesi ve alışveriş merkezi adı yazılmaz; yapı resme girebilir, adı "ikiz kuleler", "stadyum", "çarşı" olur.
+
+## Sıra
+
+| Paket | Yerler | Durum |
+|---|---|---|
+| W2 | Kadıköy | **Bitti** |
+| **A1** | Ankara · Çankaya. Tek başına; Claude bakar, öğrenileni rehbere yazar | **Sırada** |
+| A2 | Ankara'nın kalan yedisi | Sonra |
+| A3 | İzmir'in sekizi | Sonra |
+| A4 | İstanbul: Üsküdar, Beşiktaş, Eminönü, Beyoğlu, Şişli, Ümraniye, Ataşehir | Sonra |
+| A5 | İstanbul: Bakırköy, Maltepe, Kartal, Pendik, Sarıyer, Eyüpsultan, Beylikdüzü | Sonra |
+| W8 | Bursa, Antalya, Adana, Trabzon, Gaziantep, Eskişehir | İlçeleri `world/turkiye.ts`e Claude ekleyince |
+
+Her paket **tek PR**, her yer kendi kayıtlarıyla (commit). Bir yer bitmeden öbürüne geçilmez; yarım yer gönderilmez. Paket uzun sürerse bitenlerle ikiye bölünebilir. **[Öneri]**
+
+## Ankara (deniz yok)
+
+| İlçe | Kimlik · ön ek · ad | Tanınacak yerler (doğrula) | Hayat | 2017 |
+|---|---|---|---|---|
+| Çankaya | `cankaya` · `cnk` · Çankaya | Kızılay Meydanı, Güvenpark ve anıtı, Atatürk Bulvarı, Ziya Gökalp Caddesi, Sakarya ve Konur sokakları, Kocatepe Camii, Tunalı, Kuğulu Park, ufukta Atakule | Memurluk, dershane, avukatlık; akşam beşte boşalan cadde | Atakule'nin kulesi yerinde, dibi inşaat ve kapalı (Ekim 2018'de açıldı) |
+| Altındağ | `ulus` · `uls` · Ulus | Zafer Anıtı ve Ulus Meydanı, Birinci ve İkinci Meclis, Ankara Palas, Hacı Bayram Camii ve Augustus Tapınağı, Ankara Kalesi, Hamamönü evleri, Samanpazarı, Ankara Garı | Toptan, bakırcı, saatçi, hastane çevresi | Banliyö treni çalışmıyor |
+| Keçiören | `kecioren` · `kec` · Keçiören | Keçiören Meydanı ve şelalesi, Estergon Kalesi, teleferik, Kalaba, yokuşlu apartman sıraları | Kalabalık aile, pazar, minibüs | Metrosu 5 Ocak 2017'de açıldı: yeni ve parlak |
+| Yenimahalle | `yenimahalle` · `yen` · Yenimahalle | Ragıp Tüzün Caddesi, bahçeli iki katlı evler, Şentepe'ye çıkan teleferik, Batıkent, Atatürk Orman Çiftliği | Emekli memur, küçük sanayi, toptan sebze | |
+| Mamak | `mamak` · `mam` · Mamak | Mamak ve Natoyolu caddeleri, istasyon, Abidinpaşa Köşkü, Hüseyin Gazi Dağı, gecekondudan apartmana dönen yamaç | Kapıcılık, inşaat, dönüşüm; dayanışma | Banliyö treni çalışmıyor, istasyon boş |
+| Etimesgut | `etimesgut` · `eti` · Etimesgut | Etimesgut istasyonu, şeker fabrikası, Eryaman blokları, Göksu Parkı | Genç aile, asker ailesi, uzun yol | Metro var, banliyö treni yok |
+| Sincan | `sincan` · `sin` · Sincan | Lale Meydanı, istasyon, Harikalar Diyarı, organize sanayi | Fabrika vardiyası, servis, çarşı | Metro var, banliyö treni yok |
+| Gölbaşı | `golbasi` · `gol` · Gölbaşı | Mogan Gölü ve parkı, Eymir'e giden yol, sevgi çiçeği, kıyıdaki balıkçılar | Bahçe, düğün salonu, hafta sonu gelen şehir | Göl suyu haritada `sea: true` ile çizilebilir; iskele kapısı **konmaz** |
+
+## İzmir
+
+| İlçe | Kimlik · ön ek · ad | Deniz | Tanınacak yerler (doğrula) | Hayat | 2017 |
+|---|---|---|---|---|---|
+| Konak | `konak` · `kon` · Konak | var | Saat Kulesi, Yalı Camii, Hükûmet Konağı, vapur iskelesi, Kemeraltı, Hisar Camii, Kızlarağası Hanı, Kordon, tarihî Asansör, yukarıda Kadifekale | Çarşı, liman, kafe; rahat tempo | Tramvayı yok (Mart 2018'de açıldı) |
+| Karşıyaka | `karsiyaka` · `ksk` · Karşıyaka | var | İskele, Çarşı (Kemalpaşa Caddesi), Zübeyde Hanım Anıt Mezarı, Latife Hanım Köşkü, sahil ve palmiyeler, Bostanlı | Sahil, emekli, öğrenci; kendi şehri gibi | Sahil tramvayı Nisan 2017'de açıldı: `hat` burada olur |
+| Bornova | `bornova` · `bor` · Bornova | yok | Büyükpark, Levanten köşkleri, Büyük Cami, üniversite kapısı, Küçükpark, metro | Üniversite, yurt, fotokopi, bar | |
+| Buca | `buca` · `buc` · Buca | yok | Levanten köşkleri ve kiliseler, Hasanağa Bahçesi, Şirinyer, Kızılçullu su kemerleri, hipodrom, Gölet | Öğrenci, eski köşk, at yarışı | |
+| Bayraklı | `bayrakli` · `bay` · Bayraklı | var | Tepekule (Eski Smyrna) höyüğü, sahil parkı, adliye, yeni kuleler, yamaçtaki evler | Adliye, plaza temizliği, şantiye | Kulelerin çoğu inşaat |
+| Balçova | `balcova` · `bal` · Balçova | var | Teleferik ve tepesi, termal kaplıca, İnciraltı kıyısı ve kent ormanı | Kaplıca, hastane, öğrenci yurdu | Teleferik 2015'te yenilendi |
+| Karabağlar | `karabaglar` · `kbl` · Karabağlar | yok | Mobilyacılar çarşısı, Yeşilyurt, Bozyaka, Üçyol'a inen yokuş, yamaç evleri | Marangoz, döşemeci, atölye | |
+| Gaziemir | `gaziemir` · `gaz` · Gaziemir | yok | Fuar alanı, havalimanı yolu, İZBAN istasyonu, eski Seydiköy çarşısı | Havalimanı vardiyası, serbest bölge, asker | |
+
+## İstanbul
+
+| İlçe | Kimlik · ön ek · ad | Deniz | Tanınacak yerler (doğrula) | Hayat | 2017 |
+|---|---|---|---|---|---|
+| Üsküdar | `uskudar` · `usk` · Üsküdar | var | İskele ve meydan, Mihrimah Sultan Camii, III. Ahmed Çeşmesi, Şemsi Paşa Camii, Salacak, karşıda Kız Kulesi, Kuzguncuk | Vakıf, hastane, iskele esnafı | Marmaray var; Ümraniye metrosu 15 Aralık 2017'de açıldı |
+| Beşiktaş | `besiktas` · `bes` · Beşiktaş | var | İskele, Barbaros Anıtı ve bulvarı, Sinan Paşa Camii, Deniz Müzesi, Çarşı ve kartal heykeli, Akaretler, Dolmabahçe Saat Kulesi, Ortaköy Camii ve köprü | Ofis, ajans, öğrenci, gece | |
+| Fatih | `eminonu` · `emn` · Eminönü | var | Galata Köprüsü ve oltacılar, Yeni Cami ve güvercinleri, Mısır Çarşısı, Rüstem Paşa Camii, Sirkeci Garı, yokuş yukarı hanlar ve Kapalıçarşı | Toptan, hamallık, atölye | Sirkeci'den banliyö treni kalkmıyor; caddeden tramvay geçer (`hat`) |
+| Beyoğlu | `beyoglu` · `byg` · Beyoğlu | yok | Taksim Meydanı ve Cumhuriyet Anıtı, İstiklal Caddesi, Galatasaray Lisesi kapısı, pasajlar, Sent Antuan Kilisesi, Tünel, Galata Kulesi | Sahne, bar, otel, sahaf | Cadde yıl boyu kazılıydı: nostaljik tramvay Ocak'tan 30 Aralık'a kadar çalışmadı. Meydandaki kültür merkezi boş duruyordu |
+| Şişli | `sisli` · `sis` · Şişli | yok | Şişli Camii, Halaskargazi Caddesi, Osmanbey, Teşvikiye Camii, Nişantaşı köşeleri, eski Bomonti fabrikası | Tekstil toptanı, vitrin, muayenehane | |
+| Ümraniye | `umraniye` · `umr` · Ümraniye | yok | Alemdağ Caddesi, meydan ve merkez camii, belediye, sanayi siteleri | Sanayi, servis, gece vardiyası | Metro ancak 15 Aralık 2017'de açıldı |
+| Ataşehir | `atasehir` · `ats` · Ataşehir | yok | Mimar Sinan Camii, gökdelen inşaatları, eski İçerenköy çarşısı, Kayışdağı | Ofis, güvenlik, kurye, şantiye | Finans merkezi inşaattı |
+| Bakırköy | `bakirkoy` · `bkr` · Bakırköy | var | Özgürlük Meydanı, çarşı, istasyon, deniz otobüsü iskelesi, sahil, Yeşilköy Feneri | Mağaza, hastane, sahil yürüyüşü | Banliyö treni çalışmıyor |
+| Maltepe | `maltepe` · `mal` · Maltepe | var | Dolgu sahil parkı, çarşı ve meydan, Dragos tepesi, karşıda Adalar | Sahil, bisiklet, hastane | Banliyö treni çalışmıyor |
+| Kartal | `kartal` · `krt` · Kartal | var | Kartal Meydanı, iskele, çarşı, Aydos yamacı, karşıda Adalar, sahildeki eski sanayi | Adliye, sanayiden dönüşen sahil | Banliyö treni çalışmıyor |
+| Pendik | `pendik` · `pen` · Pendik | var | Pendik çarşısı, sahil, iskele, hızlı tren garı, tersane | Tersane, vardiya, balık | Hızlı tren İstanbul'da burada bitiyordu |
+| Sarıyer | `sariyer` · `sar` · Sarıyer | var | Sarıyer çarşısı ve balıkçı barınağı, Rumeli Hisarı, Emirgan Korusu, Tarabya koyu, yalılar | Balıkçı, bahçıvan, yalı kapıcısı | |
+| Eyüpsultan | `eyupsultan` · `eyp` · Eyüpsultan | yok | Eyüp Sultan Camii ve meydanı, türbeler, mezarlık yamacı, Pierre Loti tepesi ve teleferik, Haliç | Oyuncakçı, tesbihçi, sünnet kafilesi | Haliç haritada `sea: true` ile çizilebilir; iskele kapısı isterse Claude `turkiye.ts`e işler |
+| Beylikdüzü | `beylikduzu` · `byl` · Beylikdüzü | var | Son metrobüs durağı ve üst geçidi, fuar merkezi, Yaşam Vadisi, Gürpınar sahili, siteler | Uzun yol, site güvenliği, yeni evli | |
+
+## İlçeye göre değişmeyen
+
+- Şehrin kendi rengi vardır: Ankara'da kırmızı-mavi otobüs ve kuru ayaz, İzmir'de mavi-yeşil körfez vapuru, palmiye ve imbat, İstanbul'da sarı dolmuş, martı, lodos. Aynı şehrin yerleri birbirini tanır; hiçbiri öbürünün boyanmışı değildir.
+- Bir yerin komşusu, işi, hikâyesi başka yerin adını anabilir (yalnız gerçek yer adını); başka yerin insanını anmaz.
+- Her ilde **bir** yerin `otogar` kapısı olur ki öbür şehirden gelinsin: İstanbul'da Daramcık, Ankara'da Çankaya, İzmir'de Konak. Diğerlerine şehir içinden gidilir.

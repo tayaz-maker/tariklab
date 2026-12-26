@@ -2,7 +2,7 @@
 // notebook; what can be sent to somebody from their page in the telephone; and stone, paper, scissors from the first word to the last hand.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { ISLER_K } from "../../src/games/social-engine/world/kart.ts";
+import { ISLER_K } from "../../src/games/social-engine/world/play/kart.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

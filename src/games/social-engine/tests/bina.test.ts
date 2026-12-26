@@ -4,13 +4,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
-import { momentAct, momentView } from "../sim/career.ts";
+import { momentAct, momentView } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
 import { stepMany } from "../sim/engine.ts";
-import { aidat, binaDates, binaMinute, binaPress, binaSheet, defterci, haftaOf, pay, sirasi, ustu } from "../sim/bina.ts";
+import { aidat, binaDates, binaMinute, binaPress, binaSheet, defterci, haftaOf, pay, sirasi, ustu } from "../sim/family/bina.ts";
 import { homeOfTier, homeSpots, SPOTS } from "../world/map.ts";
-import { mahOf } from "../sim/quarter.ts";
-import { ISLER, KAVANOZ, KOMSU } from "../world/bina.ts";
+import { mahOf } from "../sim/street/quarter.ts";
+import { ISLER, KAVANOZ, KOMSU } from "../world/family/bina.ts";
 
 function life(seed = 5, day = 9, tod = hm(12)): World {
   const w = createWorld(seed, "Deniz", undefined, true, {}),

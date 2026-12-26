@@ -56,7 +56,7 @@ export const audit = async () => {
       return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && Number(s.opacity) > 0 && s.pointerEvents !== "none";
     },
     name = (e) => `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ""}${e.className && typeof e.className === "string" ? `.${e.className.split(" ")[0]}` : ""} "${(e.getAttribute("aria-label") || e.textContent || "").trim().slice(0, 24)}"`;
-  for (const e of document.querySelectorAll("button, a[href], select, input, [role=button]")) {
+  for (const e of document.querySelectorAll("button, summary, a[href], select, input, [role=button]")) {
     if (!seen(e)) continue;
     const r = e.getBoundingClientRect();
     if (r.width < 43.9 || r.height < 43.9) bad.push(`${name(e)} is ${r.width.toFixed(1)}×${r.height.toFixed(1)}`);
@@ -109,6 +109,19 @@ export const audit = async () => {
     }
   }
   return bad;
+};
+
+/** Open every note before the usual checks: a folded page could hide both the words and a sideways scroll. */
+export const unfoldGuide = () => {
+  const sheet = document.querySelector("#panel .sheet"),
+    topics = [...sheet.querySelectorAll(".topic")],
+    folded = topics.filter((q) => !q.open).length;
+  for (const d of sheet.querySelectorAll("details")) d.open = true;
+  return {
+    folded,
+    titles: new Set(topics.map((q) => q.querySelector("summary").textContent)).size,
+    visible: topics.filter((q) => q.querySelector("p, .times")?.offsetHeight > 0).length,
+  };
 };
 
 export async function phoneChecks(browser, base, out) {
@@ -199,6 +212,18 @@ export async function phoneChecks(browser, base, out) {
   for (const name of ["pause", "help", "saves", "map", ...COUNTERS.map((c) => `svc:${c}`)]) {
     if (!(await se((n) => window.__se.open(n), name))) continue;
     await look(name);
+    if (name === "help") {
+      await page.tap("#panel .chapter > summary");
+      await page.tap("#panel .chapter[open] .topic > summary");
+      assert.ok(await page.locator("#panel .chapter .topic[open] p").first().isVisible());
+      const guide = await se(unfoldGuide);
+      assert.equal(await page.locator("#panel .guide h2").innerText(), "Nasıl oynanır");
+      const headings = page.locator("#panel .guide .topic > summary > h3");
+      assert.deepEqual((await headings.allTextContents()).sort(), ["Geçim", "Hareket", "Komşuluk"]);
+      for (const heading of await headings.all()) assert.ok(await heading.isVisible());
+      assert.ok(guide.folded >= 75 && guide.titles >= 77 && guide.visible === guide.titles, JSON.stringify(guide));
+      await look("help, fully open");
+    }
   }
   await page.tap("#panel .x");
   await se(() => window.__se.fight({ name: "Uzun İsimli Sarhoş Herif", skill: 3 }));

@@ -1,7 +1,7 @@
 // What stands in a shop, drawn the way the rest of a room is: from above and a little in front, lit from the top left. The
 // shelves show what is on them: `a` carries the trade and how full they are (trade × 4 + 0 for bare to 3 for full).
 import { hash } from "../core/rng.ts";
-import { SHOPS } from "../world/shops.ts";
+import { SHOPS } from "../world/work/shops.ts";
 import { OUT, Pix, blend, dk, hex, lt, type Ink } from "./pix.ts";
 import { block, c, planks } from "./kit.ts";
 
