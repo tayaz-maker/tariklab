@@ -3533,4 +3533,3 @@ and saves are untouched. What was found and repaired:
 - **Proof:** `scripts/release-files.test.mjs` (same release, new release, silent line, no line, wrong bytes, old stores), `scripts/tc-sim-responsive.test.mjs`; all twelve games and the home page opened in WebKit and Chromium on a line that went silent.
 - **Saves:** no key renamed, no field dropped.
 - Native follow-up: the listener on the frame of the room, if the native TC SIM shares that screen.
-||||||| 6b7ca95f
