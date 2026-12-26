@@ -5,11 +5,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { DOLU, evdeKal, genelge, gunNo, kapaliMi, maasPayi, maskeli, musteriPayi } from "../core/genelge.ts";
+import { DOLU, ekmekSaati, evdeKal, genelge, gunNo, kapaliMi, maasPayi, maskeli, musteriPayi, yasak } from "../core/genelge.ts";
 import { powerOn, waterOn } from "../sim/bills.ts";
 import { momentAct, momentView, ownToAnswer, quietWay } from "../sim/career.ts";
 import { createWorld } from "../sim/create.ts";
-import { asiOlur, bugun, cantaTam, daskTl, donemMinute, donemOf, evdemi, gelir, karanlik, salginRiski } from "../sim/donem.ts";
+import { asiOlur, bugun, cantaTam, daskTl, donemMinute, donemOf, evdemi, gelir, karanlik, nedeni, salginRiski } from "../sim/donem.ts";
 import { sorDis } from "../sim/dis.ts";
 import { rollWeather, step } from "../sim/engine.ts";
 import { costNow } from "../sim/estate.ts";
@@ -18,9 +18,11 @@ import { geziOf } from "../sim/gezi.ts";
 import { huyOf } from "../sim/habit.ts";
 import { sokOf } from "../sim/olay.ts";
 import { ring } from "../sim/phone.ts";
+import { handOver } from "../sim/routine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { FAULTS } from "../world/lease.ts";
+import { roomAt } from "../world/map.ts";
 import type { Way } from "../world/nizam.ts";
 import { ASI_SIRA, CANTA, EVDE, GENELGE, GUNLER, GUNUN } from "../world/donem.ts";
 
@@ -229,23 +231,113 @@ test("two years of it: what is for pleasure is shut, bread is not; the street is
   assert.ok(musteriPayi(day + 720, true) < 0.4 && musteriPayi(day + 720, false) > 0.6 && musteriPayi(gunNo("2021-08-01") * DAY, true) === 1);
 });
 
-test("out of doors when nobody is: a word the first time, a paper the second, and a dog on a lead is a reason", () => {
-  const from = at("2021-05-04", hm(10)),
+test("out of doors when nobody is: a word the first time, a paper the second, and one paper a week at the most", () => {
+  const from = at("2020-12-07", hm(20)),
     w = life(from),
     p = w.player,
-    money = (): number => p.money + p.fin.bank;
-  donemOf(w).gor = { ...Object.fromEntries(Object.keys(GUNLER).map((k) => [k, 1])), [`sepet:${gunNo("2021-05-04")}`]: 1 };
-  const had = money();
-  for (let d = 0; d < 6; d++) {
-    days(w, from + d * DAY, from + d * DAY + 600);
-    if (donemOf(w).f.ikaz === 1) assert.equal(money(), had, "the first time it is a word");
+    money = (): number => p.money + p.fin.bank,
+    paid: number[] = [];
+  donemOf(w).gor = Object.fromEntries(Object.keys(GUNLER).map((k) => [k, 1]));
+  let had = money();
+  const first = had;
+  for (let d = 0; d < 28; d++) {
+    days(w, from + d * DAY, from + d * DAY + 360);
+    if (donemOf(w).f.ikaz === 1) assert.equal(money(), first, "the first time it is a word");
+    if (money() < had) paid.push(d);
+    assert.ok(had - money() < 1000, `${had} → ${money()}`);
+    p.money = 600;
+    p.fin.bank = 3000;
+    had = money();
   }
-  assert.ok((donemOf(w).f.ikaz ?? 0) >= 2 && money() < had - 300, `${donemOf(w).f.ikaz}: ${had} → ${money()}`);
+  assert.ok((donemOf(w).f.ikaz ?? 0) >= 12, `stopped ${donemOf(w).f.ikaz} times in four weeks of evenings on the square`);
+  assert.ok(paid.length >= 2 && paid.length <= 4 && paid.every((d, i) => !i || d - paid[i - 1] >= 7), paid.join());
   // indoors nobody asks
   const q = life(from, 5, EV);
   donemOf(q).gor = { ...donemOf(w).gor };
   days(q, from, from + 3 * DAY);
   assert.equal(donemOf(q).f.ikaz, undefined);
+});
+
+test("a dog on a lead, a post, a parcel, bread by day and a chemist's are reasons; a bench is not", () => {
+  const evening = at("2021-05-04", hm(18)),
+    noon = at("2021-05-04", hm(12)),
+    gig = { id: 1, kind: "kurye", from: "", what: "", pay: 10, need: "", stops: [], at: 0, mins: 60 } as unknown as World["player"]["phone"]["gig"],
+    job = (post: string) => (w: World): void => void (w.player.career.job = { post, rung: 0, day: 0, m: 0, away: 0 } as unknown as World["player"]["career"]["job"]),
+    out: [string, number, (w: World) => void, string][] = [
+      ["nothing", evening, () => {}, ""],
+      ["a parcel", evening, (w) => void (w.player.phone.gig = gig), "emanet"],
+      ["on the way back from one", evening, (w) => void (donemOf(w).f.elde = evening - 20), "donus"],
+      ["an hour after one", evening, (w) => void (donemOf(w).f.elde = evening - 60), ""],
+      ["a cold", evening, (w) => void (w.player.body.flu = evening + DAY), "hasta"],
+["a post, an hour after the shutter", evening, job("nalbur"), "is"],
+      ["the door of a club, on the way home at half past three", at("2021-05-07", hm(3, 30)), job("pavyon"), "is"],
+      ["a post that begins in the morning", evening, job("firin"), ""],
+      ["a shop of one's own", evening, (w) => void (w.player.shop = { open: [hm(9), hm(17, 30)] } as unknown as World["player"]["shop"]), "is"],
+      ["a dog", evening, (w) => void ((w.player.mah ??= {} as never), Object.assign(w.player.mah!, { kopek: { id: "d1" } }), (w.dogs = [{ id: "d1", x: w.player.x + 1, y: w.player.y }] as unknown as World["dogs"])), "kopek"],
+      ["a dog that is somewhere else", evening, (w) => void ((w.player.mah ??= {} as never), Object.assign(w.player.mah!, { kopek: { id: "d1" } }), (w.dogs = [{ id: "d1", x: w.player.x + 20, y: w.player.y }] as unknown as World["dogs"])), ""],
+      ["bread", noon, () => {}, "ekmek"],
+      ["bread, from behind a wheel", noon, (w) => void (w.player.on = 1), ""],
+      ["bread, from a bench", noon, (w) => void (w.player.seat = 3 as never), ""],
+    ];
+  for (const [what, m, put, why] of out) {
+    const w = life(m);
+    put(w);
+    assert.equal(nedeni(w, m), why, what);
+  }
+  // and whoever has one is not written up, however long it takes
+  const w = life(noon),
+    had = w.player.money + w.player.fin.bank;
+  donemOf(w).gor = Object.fromEntries(Object.keys(GUNLER).map((k) => [k, 1]));
+  for (let d = 0; d < 10; d++) {
+    w.player.phone.gig = gig;
+    days(w, noon + d * DAY, noon + d * DAY + 600);
+  }
+  assert.equal(donemOf(w).f.ikaz, undefined);
+  assert.equal(w.player.money + w.player.fin.bank, had);
+});
+
+test("whoever lets the days go by of themselves is at home when it has to be, and eats there", () => {
+  const from = at("2021-04-05", hm(8)),
+    w = life(from, 1);
+  Object.assign(w.player.routine, { work: { k: "cikar", from: hm(8), to: hm(18), days: 127 }, food: "ucuz", free: "sahil", pays: true });
+  w.player.fin.bank = 20000;
+  handOver(w, true);
+  let out = 0,
+    papers = 0,
+    hungry = 0;
+  for (let i = 0; i < 50 * DAY * TPM; i++) {
+    const was = donemOf(w).f.makbuz;
+    step(w);
+    if (donemOf(w).f.makbuz !== was) papers++;
+    const m = minuteOf(w),
+      p = w.player;
+    if (w.tick % (15 * TPM)) continue;
+    if (p.hunger > 96) hungry++;
+    if (evdeKal(m) && roomAt(Math.floor(p.x), Math.floor(p.y)) === 0 && !p.held && !p.sleepUntil && !nedeni(w, m)) out++;
+  }
+  assert.equal(papers, 0);
+  assert.ok(out <= 6, `${out} quarters of an hour out of doors for nothing, in fifty days`);
+  assert.ok(hungry <= 4, `${hungry} quarters of an hour with nothing in the stomach`);
+});
+
+test("the corner of the screen knows when it begins and when it is over", () => {
+  const spans: [string, number, [string, number, string, number] | null][] = [
+    ["2020-12-09", hm(20), null],
+    ["2020-12-09", hm(20, 20), ["2020-12-09", hm(21), "2020-12-10", hm(5)]],
+    ["2020-12-10", hm(4, 59), ["2020-12-10", hm(4, 59), "2020-12-10", hm(5)]],
+    ["2020-12-10", hm(5), null],
+    // a Friday evening goes on until Monday morning
+    ["2020-12-11", hm(21), ["2020-12-11", hm(21), "2020-12-14", hm(5)]],
+    ["2021-04-29", hm(19), ["2021-04-29", hm(19), "2021-05-17", hm(5)]],
+    ["2020-08-15", hm(23), null],
+    ["2019-04-11", hm(12), null],
+    ["2021-06-30", hm(22), ["2021-06-30", hm(22), "2021-07-01", 0]],
+  ];
+  for (const [d, t, want] of spans) {
+    const got = yasak(at(d, t));
+    assert.deepEqual(got && [got.from, got.to], want && [at(want[0], want[1]), at(want[2], want[3])], `${d} ${t}`);
+  }
+  assert.ok(ekmekSaati(at("2021-05-05", hm(10))) && !ekmekSaati(at("2021-05-05", hm(17))));
 });
 
 test("whoever catches it stays in, is brought soup, and is through with it; two needles make it a cold; nobody is well by walking about", () => {

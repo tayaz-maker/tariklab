@@ -1,7 +1,7 @@
-# Denge ölçümü (24 Aralık 2026)
+# Denge ölçümü (26 Aralık 2026)
 
-Sekiz yol ve bir de "yalnız zaman geçirme" (D1); her biri 200 hayat ve 180 gün, toplam 1.800 hayat. Bir de 24'er hayat iki yıl yaşandı. Sayılar
-D5a'nın (aile) kurallarıyladır; D4b'dekinden (mülk) ayrılmaz: her yolun yarım yılı öncekinin yüzde 95'i ile 108'i arasında kaldı. Ölçülen hayatların hepsi kadındır: kimse yarım yılda askere çağrılıp ölçüyü bozmasın diye (askerlik ayrı ölçülür, aşağıda).
+On yol ve bir de "yalnız zaman geçirme"; her biri 200 hayat ve 180 gün, toplam 2.200 hayat. Hepsi **D10'un** (Daramcık'ın son hâli) kurallarıyladır. Beşer hayat da beş tam yıl yaşandı.
+İki yıllık tablo D5a'dandır, ondan sonra yeniden ölçülmedi. Ölçülen hayatların hepsi kadındır: kimse yarım yılda askere çağrılıp ölçüyü bozmasın diye (askerlik ayrı ölçülür, aşağıda).
 Hayatları `src/games/social-engine/tests/lives.ts`'teki botlar yaşar: insanın kullandığı kapılardan geçer, telefonu, tezgâhları ve konuşma seçeneklerini
 kullanırlar; dünyayı elle değiştirmezler. Aynı tohumda bütün yollar aynı kişi olarak, aynı günde ve aynı parayla başlar.
 
@@ -22,29 +22,36 @@ Varlık = cep, hesap, yatırım, araç, ev ve dükkândaki mal; borçlar düşü
 
 | Yol | Hayat | 30. gün | 60. gün | 90. gün | 120. gün | 150. gün | 180. gün | En kötü onda biri | En iyi onda biri | İlk kira ödendi | Vaktinde | İçeride geçen gün | Tutuklanma | Moral | Sağlık |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Dürüst iş | 200 | ₺2.616 | ₺4.041 | ₺5.019 | ₺7.602 | ₺10.930 | ₺14.160 | ₺7.639 | ₺18.846 | %100 | %100 | 0 | 0,0 | 82 | 100 |
-| Ticaret | 200 | ₺2.915 | ₺5.242 | ₺8.520 | ₺13.498 | ₺19.179 | ₺24.431 | ₺17.429 | ₺29.596 | %100 | %100 | 0 | 0,0 | 78 | 100 |
-| Suç | 200 | ₺2.869 | ₺2.429 | ₺4.118 | ₺6.445 | ₺9.229 | ₺12.271 | ₺5.477 | ₺24.158 | %97 | %81 | 87 | 4,0 | 25 | 57 |
-| Kumar | 200 | −₺897 | −₺1.844 | −₺2.200 | −₺2.515 | −₺2.539 | −₺2.438 | −₺3.478 | −₺786 | %17 | %6 | 50 | 2,4 | 0 | 82 |
-| Karışık | 200 | ₺3.933 | ₺6.847 | ₺8.344 | ₺11.488 | ₺15.221 | ₺18.392 | ₺10.764 | ₺28.528 | %99 | %80 | 71 | 3,4 | 35 | 49 |
-| Kadrolu iş | 200 | ₺2.373 | ₺4.142 | ₺5.395 | ₺7.565 | ₺10.255 | ₺13.204 | ₺9.449 | ₺16.885 | %100 | %100 | 0 | 0,0 | 97 | 100 |
-| Kurs, sonra iş | 200 | ₺2.023 | ₺3.313 | ₺5.273 | ₺6.263 | ₺8.996 | ₺12.389 | ₺9.036 | ₺15.128 | %100 | %100 | 0 | 0,0 | 98 | 100 |
-| Esnaf | 200 | ₺2.670 | ₺4.967 | ₺7.015 | ₺9.749 | ₺17.886 | ₺24.413 | ₺13.659 | ₺33.267 | %100 | %100 | 0 | 0,0 | 96 | 100 |
-| Yalnız zaman geçirme | 200 | ₺2.746 | ₺5.042 | ₺7.582 | ₺10.162 | ₺12.722 | ₺15.287 | ₺14.514 | ₺18.726 | %100 | %100 | 0 | 0,0 | 100 | 100 |
+| Dürüst iş | 200 | ₺2.676 | ₺4.213 | ₺5.539 | ₺8.638 | ₺11.887 | ₺15.008 | ₺10.018 | ₺18.395 | %100 | %100 | 0 | 0,0 | 62 | 100 |
+| Ticaret | 200 | ₺2.887 | ₺5.151 | ₺8.731 | ₺13.930 | ₺18.831 | ₺23.807 | ₺19.218 | ₺28.455 | %100 | %100 | 0 | 0,0 | 50 | 100 |
+| Suç | 200 | ₺2.296 | ₺2.071 | ₺2.955 | ₺5.076 | ₺6.692 | ₺9.249 | ₺2.784 | ₺19.760 | %95 | %71 | 88 | 4,8 | 32 | 62 |
+| Kumar | 200 | −₺914 | −₺1.787 | −₺2.200 | −₺2.461 | −₺2.626 | −₺2.512 | −₺3.323 | −₺1.381 | %19 | %6 | 49 | 2,9 | 34 | 84 |
+| Karışık | 200 | ₺3.714 | ₺6.553 | ₺8.351 | ₺11.353 | ₺13.869 | ₺16.364 | ₺10.513 | ₺22.594 | %100 | %54 | 82 | 4,2 | 37 | 50 |
+| Kadrolu iş | 200 | ₺2.460 | ₺4.348 | ₺5.789 | ₺8.319 | ₺11.324 | ₺14.228 | ₺10.447 | ₺18.092 | %100 | %100 | 0 | 0,0 | 77 | 100 |
+| Kurs, sonra iş | 200 | ₺2.147 | ₺3.596 | ₺5.413 | ₺6.890 | ₺9.782 | ₺13.239 | ₺9.784 | ₺16.742 | %100 | %100 | 0 | 0,0 | 92 | 100 |
+| Esnaf | 200 | ₺2.705 | ₺5.048 | ₺6.993 | ₺10.354 | ₺19.530 | ₺24.688 | ₺14.493 | ₺35.671 | %100 | %100 | 0 | 0,0 | 49 | 100 |
+| Yalnız zaman geçirme | 200 | ₺2.730 | ₺5.034 | ₺7.583 | ₺10.162 | ₺12.572 | ₺15.111 | ₺14.420 | ₺18.746 | %100 | %100 | 0 | 0,0 | 100 | 100 |
+| Kadrolu iş, her akşam içki | 200 | ₺2.111 | ₺3.650 | ₺5.051 | ₺5.814 | ₺7.433 | ₺9.639 | ₺2.248 | ₺15.200 | %100 | %81 | 0 | 0,0 | 76 | 100 |
+| Aynısı, iki ay sonra bırakan | 200 | ₺2.111 | ₺3.650 | ₺5.433 | ₺7.577 | ₺10.587 | ₺13.691 | ₺10.224 | ₺16.616 | %100 | %81 | 0 | 0,0 | 77 | 100 |
 
 - Dürüst oyuncunun ilk kirasını ödediği hayatlar: %100 (istenen en az %80).
-- 180. günde en çok kazandıran yol Ticaret, ikinci Esnaf: başa baş (istenen en çok 2 kat).
-- Kadrolu işi olan 180. günde gündelik dürüst işin 0,93 katındadır (istenen 0,8–1,3). İlk aylarda geridedir, çünkü maaş ayın sonunda gelir ve
+- 180. günde en çok kazandıran yol Esnaf, ikinci Ticaret: 1,04 kat (istenen en çok 2).
+- Kadrolu işi olan 180. günde gündelik dürüst işin 0,95 katındadır (istenen 0,8–1,3). İlk aylarda geridedir, çünkü maaş ayın sonunda gelir ve
   deneme süresinde herkes en alt basamaktadır.
-- Kursa giden, gitmeyenin 60. günde 0,80, 180. günde 0,94 katındadır: harcı ve akşamları ilk aylarda ödenir, karşılığı sonra gelir.
-- **Esnaf** 60. günle 90. gün arasında yerinde sayar (biriktirdiği dükkâna gömülür), 180. günde dürüst işin 1,72 katındadır, Ticaretle başa baştır.
-- Yalnız zaman geçiren hayat 180. günde ₺15.287: elle oynanan dürüst işin 1,08 katı, Ticaret yolunun 0,63 katı. Elle oynayan bu yarım yılda ₺7.000 kadarını
-  ehliyete ve scooter'a yatırır; sonra her ay daha çok kazanır (aşağıdaki tablo).
+- Kursa giden, gitmeyenin 60. günde 0,83, 180. günde 0,93 katındadır: harcı ve akşamları ilk aylarda ödenir, karşılığı sonra gelir.
+- **Esnaf** 60. günle 90. gün arasında yavaşlar (biriktirdiği dükkâna gömülür), 180. günde dürüst işin 1,64 katındadır.
+- Yalnız zaman geçiren hayat 180. günde ₺15.111: elle oynanan dürüst işin 1,01 katı, Esnaf yolunun 0,61 katı. Elle oynayan bu yarım yılda ₺7.000 kadarını
+  ehliyete ve scooter'a yatırır; sonra her ay daha çok kazanır.
+- **Suç** yarım yılda dürüst işin 0,62 katındadır; günlerin 88'i içeride geçer. Karışık yaşayan 1,09 katındadır ama 82 gün içeridedir ve sağlığı yarıya iner.
+- **Her akşam içen** aynı işte içmeyenin 0,68 katında kalır, beş hayattan birinde bir kirasını geciktirir; iki ay sonra bırakan 0,96 katına toplar.
 - Ayda binde dört olasılıkla memleketten miras kalır (₺20–120 bin). En yüksek varlıklar bunlardır, ortancaları değiştirmez.
+
+**24 Aralık'tan (D5a) bugüne**, o günden beri eklenen her şeyle, ortancalar: Dürüst iş ₺14.160 → ₺15.008, Ticaret ₺24.431 → ₺23.807, Suç ₺12.271 → ₺9.249, Kumar −₺2.438 → −₺2.512, Karışık ₺18.392 → ₺16.364, Kadrolu iş ₺13.204 → ₺14.228, Kurs, sonra iş ₺12.389 → ₺13.239, Esnaf ₺24.413 → ₺24.688, Yalnız zaman geçirme ₺15.287 → ₺15.111.
+Hiç kendine vakit ayırmadan çalışan yolların morali düştü (Esnaf 96 → 49, Ticaret 78 → 50, Dürüst iş 82 → 62): D9a'dan beri böyle yaşayan "bıktım" der, ve bu botlar ne dostluk kurar ne dinlenir.
 
 ## İki yıl
 
-Aynı botlar, 24'er hayat. Uzun yaşayınca sıralama oturur.
+Aynı botlar, 24'er hayat; D5a'nın (24 Aralık) kurallarıyla. Uzun yaşayınca sıralama oturur.
 
 | Yol | 180. gün | 360. gün | 540. gün | 720. gün | En kötü onda biri | En iyi onda biri |
 |---|---:|---:|---:|---:|---:|---:|
@@ -65,6 +72,30 @@ Aynı botlar, 24'er hayat. Uzun yaşayınca sıralama oturur.
 - **Esnaf** iki yılda dürüst işin 1,47, Ticaretin 0,90 katındadır.
 - Yalnız zaman geçiren hayat ilk yılın sonunda elle oynanan dürüst işin 0,89, ikinci yılın sonunda 0,82 katındadır.
 - İki yılda en çok kazandıran Ticaret, ikinci Esnaf: 1,11 kat (istenen en çok 2).
+
+## Beş yıl
+
+Aynı botlar, her yoldan beşer hayat, **beş tam yıl** (18 Nisan 2017 – Nisan 2022; toplam 55 hayat, 275 yıl), D10'un kurallarıyla. Hiçbiri takılmadı, hiçbiri hata vermedi, hiçbirinde sonsuz para yok.
+Varlık 2017 lirasıyladır; dördüncü yıldan sonraki iniş o yılların enflasyonudur.
+
+| Yol | 1. yıl | 2. yıl | 3. yıl | 4. yıl | 5. yıl | En kötü onda biri | En iyi onda biri | İçeride geçen gün | Moral | Sağlık |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Dürüst iş | ₺28.946 | ₺56.665 | ₺88.584 | ₺102.285 | ₺82.573 | ₺80.079 | ₺91.239 | 0 | 61 | 100 |
+| Ticaret | ₺46.252 | ₺90.159 | ₺138.693 | ₺169.851 | ₺148.511 | ₺144.277 | ₺153.752 | 0 | 41 | 100 |
+| Suç | ₺20.619 | ₺40.375 | ₺58.942 | ₺77.622 | ₺75.055 | ₺54.868 | ₺192.981 | 896 | 0 | 43 |
+| Kumar | −₺2.294 | −₺508 | ₺309 | −₺387 | ₺1.015 | ₺126 | ₺2.201 | 238 | 85 | 100 |
+| Karışık | ₺35.945 | ₺81.040 | ₺95.266 | ₺89.219 | ₺60.857 | ₺44.755 | ₺67.360 | 355 | 53 | 100 |
+| Kadrolu iş | ₺25.026 | ₺61.147 | ₺100.881 | ₺118.969 | ₺106.289 | ₺99.095 | ₺109.560 | 0 | 89 | 100 |
+| Kurs, sonra iş | ₺31.174 | ₺68.552 | ₺116.840 | ₺135.688 | ₺122.306 | ₺117.345 | ₺126.153 | 0 | 99 | 100 |
+| Esnaf | ₺67.316 | ₺129.755 | ₺182.750 | ₺192.375 | ₺175.699 | ₺107.258 | ₺194.861 | 0 | 53 | 100 |
+| Yalnız zaman geçirme | ₺26.065 | ₺48.399 | ₺71.104 | ₺88.323 | ₺76.515 | ₺75.459 | ₺78.163 | 0 | 100 | 100 |
+| Kadrolu iş, her akşam içki | ₺19.316 | ₺41.083 | ₺73.751 | ₺91.303 | ₺90.066 | ₺64.149 | ₺112.442 | 0 | 79 | 100 |
+| Aynısı, iki ay sonra bırakan | ₺31.793 | ₺59.987 | ₺92.108 | ₺106.410 | ₺88.987 | ₺84.842 | ₺105.728 | 0 | 74 | 100 |
+
+- Beş yılın sonunda en çok kazandıran yol Esnaf, ikinci Ticaret: 1,18 kat (istenen en çok 2). Kadrolu iş gündelik dürüst işin 1,29, kurs görmüş olan görmeyenin 1,15 katında; yalnız zaman geçiren 0,93.
+- Her yoldan yalnız beş hayat olduğu için yan yana duran iki yolun sırası şansa bağlıdır (içen ile bırakan arasındaki gibi); bunun için 200 hayatlık tabloya bakılır.
+- **Bu ölçümün bulduğu:** ilk koşuda her hayat dördüncü yılında altı ayda neredeyse sıfıra iniyordu (dürüst iş ₺96.245 → ₺1.231). Sebep 2020–21'in yasak saatleriydi: dışarıda olan her gün bir makbuz yiyordu, ve oyunun kendi düzeni de
+  dışarıdaydı (230 günde 106 makbuz, ₺22.000 → −₺1.209; şimdi hiç, → ₺27.374). Yeni kural PAKETLER.md, D10'dadır.
 
 ## Dükkânlar (D4a)
 
@@ -671,31 +702,35 @@ Yüz genç erkek (22 yaşında, lokantada on üç aydır kadrolu, bir sevgilisi 
 
 ## İlk beş hafta
 
-Aynı botlar, 60'ar hayat. Bu tablo D2'dendir (D3 bu yollara dokunmadı; D4a'dan sonra yeniden ölçülmedi). Varlık değil, **ilk sabahtan beri kazanılan** yazar.
+Aynı botlar, 60'ar hayat, D10'un kurallarıyla. Varlık değil, **ilk sabahtan beri kazanılan** yazar.
 
 | Yol | Hayat | 7. gün | 14. gün | 21. gün | 28. gün | 35. gün | En kötü onda biri | En iyi onda biri | İlk kira ödendi | Vaktinde | İçeride geçen gün | Tutuklanma | Moral | Sağlık |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Dürüst iş | 60 | ₺673 | ₺306 | ₺1.031 | ₺1.740 | ₺2.319 | −₺465 | ₺2.576 | %100 | %100 | 0 | 0,0 | 91 | 100 |
-| Ticaret | 60 | ₺656 | ₺324 | ₺1.134 | ₺1.900 | ₺2.123 | ₺1.055 | ₺2.620 | %100 | %100 | 0 | 0,0 | 89 | 100 |
-| Suç | 60 | ₺2.135 | ₺2.227 | ₺2.081 | ₺1.116 | ₺962 | −₺1.400 | ₺4.299 | %83 | %68 | 12 | 1,0 | 24 | 88 |
-| Kumar | 60 | −₺468 | −₺1.638 | −₺1.591 | −₺1.456 | −₺1.411 | −₺5.137 | −₺593 | %17 | %3 | 0 | 0,0 | 10 | 62 |
-| Karışık | 60 | ₺2.103 | ₺1.460 | ₺1.854 | ₺2.162 | ₺2.535 | ₺132 | ₺4.023 | %93 | %73 | 8 | 0,7 | 76 | 73 |
-| Kadrolu iş | 60 | ₺511 | −₺218 | ₺1.079 | ₺1.504 | ₺1.860 | ₺985 | ₺2.079 | %100 | %100 | 0 | 0,0 | 97 | 100 |
-| Yalnız zaman geçirme | 60 | ₺682 | ₺327 | ₺1.054 | ₺1.782 | ₺2.507 | ₺2.383 | ₺2.669 | %100 | %100 | 0 | 0,0 | 100 | 100 |
+| Dürüst iş | 60 | ₺697 | ₺329 | ₺1.073 | ₺1.799 | ₺2.463 | ₺259 | ₺2.633 | %100 | %100 | 0 | 0,0 | 92 | 100 |
+| Ticaret | 60 | ₺688 | ₺346 | ₺1.147 | ₺1.829 | ₺2.029 | ₺1.331 | ₺2.498 | %100 | %100 | 0 | 0,0 | 87 | 100 |
+| Suç | 60 | ₺1.690 | ₺1.577 | ₺1.645 | ₺1.453 | ₺350 | −₺1.816 | ₺3.043 | %85 | %78 | 14 | 1,0 | 29 | 83 |
+| Kumar | 60 | −₺421 | −₺1.561 | −₺1.645 | −₺1.584 | −₺1.636 | −₺4.959 | −₺1.003 | %8 | %7 | 0 | 0,1 | 71 | 66 |
+| Karışık | 60 | ₺2.144 | ₺1.834 | ₺2.444 | ₺2.622 | ₺2.798 | ₺1.063 | ₺4.783 | %90 | %53 | 14 | 0,9 | 69 | 74 |
+| Kadrolu iş | 60 | ₺499 | −₺141 | ₺1.174 | ₺1.611 | ₺1.940 | ₺1.058 | ₺2.349 | %100 | %100 | 0 | 0,0 | 95 | 100 |
+| Kurs, sonra iş | 60 | ₺498 | −₺141 | ₺976 | ₺1.322 | ₺1.682 | ₺719 | ₺2.004 | %100 | %100 | 0 | 0,0 | 97 | 100 |
+| Esnaf | 60 | ₺689 | ₺371 | ₺1.084 | ₺1.822 | ₺2.577 | ₺2.310 | ₺2.787 | %100 | %100 | 0 | 0,0 | 94 | 100 |
+| Yalnız zaman geçirme | 60 | ₺697 | ₺320 | ₺1.034 | ₺1.765 | ₺2.493 | ₺2.305 | ₺2.776 | %100 | %100 | 0 | 0,0 | 100 | 100 |
+| Kadrolu iş, her akşam içki | 60 | ₺334 | −₺461 | ₺747 | ₺1.168 | ₺1.536 | ₺656 | ₺1.824 | %100 | %80 | 0 | 0,0 | 89 | 100 |
+| Aynısı, iki ay sonra bırakan | 60 | ₺334 | −₺461 | ₺747 | ₺1.168 | ₺1.536 | ₺656 | ₺1.824 | %100 | %80 | 0 | 0,0 | 89 | 100 |
 
-- Suçun kazandırdığı, dürüst işin kaç katı: 1. hafta 3,2, 2. hafta 7,3 (kira haftası; dürüst olanın elinde az kalır), 3. hafta 2,0, 4. hafta 0,6, 5. hafta 0,4.
+- Suçun kazandırdığı, dürüst işin kaç katı: 1. hafta 2,4, 2. hafta 4,8 (kira haftası; dürüst olanın elinde az kalır), 3. hafta 1,5, 4. hafta 0,8, 5. hafta 0,1.
 
 ## İstenenler ve sonuç
 
 | İstenen | Sonuç |
 |---|---|
 | Dürüst oyuncu ilk ay kirasını tohumların en az %80'inde öder | %100'ünde öder |
-| Hiçbir yol ötekilerin hepsini iki kattan fazla ezmez | En çok kazandıran Ticaret, ikinciyle (Esnaf) başa baş; iki yılda 1,11 katı |
-| Sürekli zaman geçirmek en kârlı yol olmaz (D1) | 180. günde Ticaret yolunun 0,63, iki yılda 0,50 katı |
-| Kadrolu iş ölü seçenek olmaz (D2) | 180. günde dürüst işin 0,93, iki yılda 0,96 katı; aksatmayanın %83'ü bir yılda yükselir |
-| Belge masrafını iki yılda çıkarır, ilk aylarda geride bırakır (D3) | 60. günde 0,80, 180. günde 0,94, iki yılda 1,11 |
-| Dükkân ne ölü ne ezici olur; başkasına bırakılan dükkân kendiliğinden kazandırmaz (D4a) | 180. günde dürüst işin 1,72, iki yılda 1,47 katı; hiç uğranmayan dükkânların yedisi zararda, internet kafe başa baş |
-| Suç hızlı ama bedelli | İlk üç hafta dürüst işin en az iki katını kazandırır, dördüncü haftada geride kalır; yarım yılın 87 günü içeride geçer |
+| Hiçbir yol ötekilerin hepsini iki kattan fazla ezmez | En çok kazandıran Esnaf, ikincinin (Ticaret) 1,04 katı; iki yılda 1,11 |
+| Sürekli zaman geçirmek en kârlı yol olmaz (D1) | 180. günde Esnaf yolunun 0,61, iki yılda en kârlının 0,50 katı |
+| Kadrolu iş ölü seçenek olmaz (D2) | 180. günde dürüst işin 0,95, iki yılda 0,96 katı; aksatmayanın %83'ü bir yılda yükselir |
+| Belge masrafını iki yılda çıkarır, ilk aylarda geride bırakır (D3) | 60. günde 0,83, 180. günde 0,93, iki yılda 1,11 |
+| Dükkân ne ölü ne ezici olur; başkasına bırakılan dükkân kendiliğinden kazandırmaz (D4a) | 180. günde dürüst işin 1,64, iki yılda 1,47 katı; hiç uğranmayan dükkânların yedisi zararda, internet kafe başa baş |
+| Suç hızlı ama bedelli | İlk hafta dürüst işin 2,4, ikincide 4,8, üçüncüde 1,5 katını kazandırır, dördüncü haftada geride kalır; yarım yılın 88 günü içeride geçer |
 | Sonsuz para döngüsü yok | `tests/loops.test.ts` bütün tezgâhlarda ikişerli bütün basışları ve aynı şeye otuz kez basmayı dener; hiçbiri zaman ya da emek harcamadan para bırakmaz |
 
 ## Yeniden ölçmek

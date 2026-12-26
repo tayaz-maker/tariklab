@@ -3426,3 +3426,11 @@ and saves are untouched. What was found and repaired:
 - **What:** "Eski dalları sil" has a second box, off by default. Ticked, it also lets those twelve go; each passes the same questions as any other branch (exact head of its own closed pull request). `assets/kapak-gravurleri` has no pull request and stays, like every `archive/*`.
 - **Nothing is lost:** GitHub keeps the head of #367, #379, #389, #392, #400 to #406 and #410; "Restore branch" on the page of the pull request brings a branch back. The numbers in `docs/fetret/LICENSES.md` stay right. No history is rewritten.
 - **Tests:** `scripts/old-branches.test.mjs`. Native follow-up: no.
+
+## 2026-12-26 — SOCIAL ENGINE: the last look at the first quarter (package D10)
+
+- **What:** what is said all day long is not one sentence any more: more than seven hundred greetings, goodbyes, words over the counter, mornings and messages, by the young, the middle-aged and the old, by the hour, the weather and how two people stand; the last forty are not heard again. The street's feed tells small things that are true at that minute instead of every boat that brings nobody. Everything that comes after the first screen travels in eight parcels instead of three hundred files. In the two years of letters on doors a reason is a reason, there is one paper a week at the most, bread by day, and the daily order stays in when everybody does.
+- **Measured:** eleven ways to live over two hundred seeds and half a year each, fifty-five lives of five years, the whole tour in three browsers (`docs/social-engine/BALANCE.md`).
+- **Unchanged:** the look, every mechanic and every price, the save version (11). An older save opens as it was.
+- **Next:** polish and a hunt for faults by ChatGPT Codex, before the map grows (the owner's word of 26 December 2026; `docs/social-engine/PAKETLER.md`, C1).
+- Native follow-up: no.

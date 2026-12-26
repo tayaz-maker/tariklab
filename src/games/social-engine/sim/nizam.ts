@@ -85,7 +85,8 @@ function fill(w: World, at: At, t: string): string {
 const costOf = (fx: string): number => fx.split(" ").reduce((s, q) => s + (/^p-\d/.test(q) ? -Number(q.slice(1)) : 0), 0);
 /** What nobody but the player says yes to: a large sum, weeks of somebody's time, a door one goes through. */
 const FAR = /!(?:girdi|cikti|dagildi|baris|ittifak|sinir|git|yuzyuze|kizisti|bastan|yukseldi)|d(?:[7-9]|\d\d)/;
-const can = (w: World, q: Way): boolean => costOf(q[3]) <= quietMoney(w.player) && (!q[3].includes("!adamli") || w.player.crew.hands.some((h) => fit(h, minuteOf(w))));
+/** What costs nothing can be said by whoever owes as well. */
+const can = (w: World, q: Way): boolean => (!costOf(q[3]) || costOf(q[3]) <= quietMoney(w.player)) && (!q[3].includes("!adamli") || w.player.crew.hands.some((h) => fit(h, minuteOf(w))));
 const HEAD: Record<string, string> = { toren: "Bir şey değişti", adam: "Adamlarından biri", rica: "Kapı çalındı", masa: "Arka oda", husum: "Husumet", temiz: "Perşembe", birak: "Masa", orgut: "Ocak", ad: "Sokaktaki adın", cuma: "Cuma çıkışı" };
 /** Whoever comes who is nobody's neighbour: a face of their own, always the same for the same trouble. */
 export function stranger(w: World, id: string, k = 0): Look {

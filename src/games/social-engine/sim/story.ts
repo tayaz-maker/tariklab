@@ -1,6 +1,7 @@
 import type { Attr, ConvoOpt, Npc, Player, World } from "../core/types.ts";
 import { DAY, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { rnd } from "../core/rng.ts";
+import { sozAt } from "./ses.ts";
 import { calledBy } from "../core/name.ts";
 import { priced, r2 } from "../core/money.ts";
 import { bump } from "./stats.ts";
@@ -534,7 +535,7 @@ export function storyChoose(w: World, optId: string): boolean {
       ok = roll(w, check);
     p.dice[n.id] = dayOf(minuteOf(w));
     rel(w, n.id, ok ? 8 : -3);
-    c.text = `${ok ? "🎲 Tuttu." : "🎲 Tutmadı."} ${ok ? `${n.title} gülümsedi; aranızda bir şey ısındı.` : `${n.title} kibar ama mesafeli bir cevap verdi.`}`;
+    c.text = `${ok ? "🎲 Tuttu." : "🎲 Tutmadı."} ${sozAt(w, minuteOf(w), n, [ok ? "{t} gülümsedi; aranızda bir şey ısındı." : "{t} kibar ama mesafeli bir cevap verdi."], ok ? "ISINDI" : "SOGUDU").replaceAll("{t}", n.title)}`;
     c.opts = c.opts.filter((o) => o.id !== "dice:gonul");
     c.turns++;
     return true;

@@ -3,7 +3,7 @@
 // console error. Start scripts/social-engine/serve.mjs first.
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-import { phoneChecks } from "./phone.mjs";
+import { found, phoneChecks } from "./phone.mjs";
 import { eyesOnly } from "./eyes.mjs";
 import { momentChecks } from "./moments.mjs";
 import { roadChecks } from "./road.mjs";
@@ -948,6 +948,8 @@ try {
     report.checks.oldSave = true;
     await ctx4.close();
   }
+  // what a check has found and only written down fails the run like anything else
+  assert.deepEqual(found(report.checks), [], "nothing on any page lies over, runs out of or says what it should not");
   report.ok = true;
 } catch (err) {
   report.ok = false;

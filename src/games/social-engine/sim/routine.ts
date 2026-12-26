@@ -7,6 +7,7 @@
 // living by the routine does not change what the street rolls for itself.
 import type { Chore, Convo, Npc, Player, Routine, World } from "../core/types.ts";
 import { DAY, TPM, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
+import { ekmekSaati, evdeKal, kapaliMi } from "../core/genelge.ts";
 import { hash } from "../core/rng.ts";
 import { r2 } from "../core/money.ts";
 import { SERVICES, SPOTS, STROLL, W, buildingById, homeOfTier, homeSpots, isOpen, roomAt } from "../world/map.ts";
@@ -157,6 +158,13 @@ function say(w: World, c: Chore, heading: string, ...ids: (string | false | unde
   if (w.convo && !id && !has(w.convo, "bye") && !w.convo.opts.length) door(w, "", "talkEnd");
   return !w.convo;
 }
+/** Buy the first of these that there is, once, and take leave. (The word that is waited for before anything is said does not count as said.) */
+function buy(w: World, c: Chore, heading: string, ...ids: string[]): boolean {
+  if (w.tick < (c.t ?? 0)) return false;
+  const done = say(w, c, heading, ...(c.n ? [] : ids));
+  c.n = 1;
+  return done;
+}
 /** Somebody spoke first: a guest at the door, a policeman at the kerb. */
 function answerBack(w: World, r: Routine): void {
   const o = w.convo!,
@@ -220,6 +228,9 @@ const chore = (k: string, m: number, minutes: number, more: Partial<Chore> = {})
 export const working = (r: Routine, m: number): boolean => r.work.k !== "yok" && !!(r.work.days & (1 << dowOf(m))) && todOf(m) >= r.work.from && todOf(m) < r.work.to;
 export const abed = (r: Routine, m: number): boolean => inWindow(todOf(m), r.bed, r.wake);
 
+/** Everybody stays in just now, or will before one is back (core/genelge.ts); and whether bread can still be walked to. */
+const evde = (m: number): boolean => evdeKal(m) || evdeKal(m + 20);
+const ekmeksiz = (m: number): boolean => evde(m) && !(ekmekSaati(m) && ekmekSaati(m + 20));
 function next(w: World, r: Routine, m: number): Chore {
   const p = w.player,
     tod = todOf(m),
@@ -249,19 +260,23 @@ function next(w: World, r: Routine, m: number): Chore {
   if (g && (g.kind !== "vardiya" || m >= freeUntil(w) - 8) && again(r, "is", m)) return chore("is", m, 170, { n: g.id });
   if (p.errand && again(r, "emanet", m)) return chore("teslim", m, 60, { who: p.errand.to });
   // money in the bank feeds nobody: some of it is drawn before the pocket is empty
-  if (p.money < 30 && p.fin.bank >= 40 && !p.fin.icra && again(r, "atm", m)) return chore("atm", m, 80);
+  const kal = ekmeksiz(m);
+  if (p.money < 30 && p.fin.bank >= 40 && !p.fin.icra && !kal && again(r, "atm", m)) return chore("atm", m, 80);
+  // before an evening or a day at home something is put by for it
+  if (!kal && (evde(m) || evdeKal(m + 200)) && (p.inv.erzak ?? 0) < 2 && p.money >= 40 && again(r, "erzak", m) && grocer(w)) return chore("erzak", m, 60);
   // hungry: at mealtimes a little sooner
   const meal = inWindow(tod, hm(12), hm(14)) || inWindow(tod, hm(18, 30), hm(20, 30)) || inWindow(tod, hm(7), hm(9));
   if (p.hunger >= (fasting(w, m) ? 93 : meal ? 46 : 62) && again(r, "ye", m)) {
-    if (r.food === "ev") {
+    if (r.food === "ev" || evde(m)) {
       if ((p.inv.erzak ?? 0) > 0) return chore("pisir", m, 70);
-      if (again(r, "erzak", m) && p.money >= 40 && grocer(w)) return chore("erzak", m, 60);
+      if (again(r, "erzak", m) && p.money >= 40 && !kal && grocer(w)) return chore("erzak", m, 60);
     }
-    if (table(w, r.food === "disari")) return chore("ye", m, 60);
+    // whoever has nothing in the house and can wait for the morning waits
+    if (!(kal && p.hunger < 90) && table(w, r.food === "disari")) return chore("ye", m, 60);
     giveUp(r, "ye", m + 15);
   }
-  if ((p.cold ?? 0) >= 60 && p.money >= 1.5 && again(r, "isin", m)) return chore("isin", m, 60);
-  if (r.pays) {
+  if ((p.cold ?? 0) >= 60 && p.money >= 1.5 && !kal && again(r, "isin", m)) return chore("isin", m, 60);
+  if (r.pays && !kal) {
     const due = seeTo(w, r, m);
     if (due) return due;
   }
@@ -270,7 +285,7 @@ function next(w: World, r: Routine, m: number): Chore {
     if (c) return c;
     giveUp(r, "mola", m + 25); // nothing to be had just now
   }
-  if (r.sport.k !== "yok" && r.sport.days & (1 << dowOf(m)) && !daily(r, "spor", day) && again(r, "spor", m)) {
+  if (r.sport.k !== "yok" && r.sport.days & (1 << dowOf(m)) && !daily(r, "spor", day) && (!evde(m) || (r.sport.k === "halter" && p.house.items.some((i) => i.k === "halter"))) && again(r, "spor", m)) {
     const c = train(w, r, m);
     if (c) return c;
   }
@@ -389,6 +404,8 @@ function work(w: World, r: Routine, m: number): Chore | null {
       if (g && g.kind !== "vardiya") return chore("is", m, 170, { n: g.id });
     }
   }
+  // a parcel is a reason to be out of doors; a market, a fish and a question are not
+  if (evde(m)) return null;
   if (k === "cikar") {
     if (dowOf(m) === 1 && tod >= hm(7, 30) && tod < hm(9, 40) && p.done.marketDay !== day && p.energy >= 35 && freeUntil(w) - m > 290 && again(r, "pazar", m)) return chore("pazar", m, 70);
     if ((p.jobDay !== day || p.jobs < 5) && freeUntil(w) - m > 40 && again(r, "sor", m)) {
@@ -450,7 +467,7 @@ function leisure(w: World, r: Routine, m: number): Chore {
       return n ? chore("dost", m, 45, { who: n.id }) : null;
     },
     idle = freeUntil(w) - m,
-    tea = (): Chore | null => (idle > 95 && tod >= KAHVE.open && tod < KAHVE.close - 60 && p.money >= 8 && !daily(r, "kahve", day) && again(r, "kahve", m) ? chore("kahve", m, 120) : null),
+    tea = (): Chore | null => (idle > 95 && tod >= KAHVE.open && tod < KAHVE.close - 60 && !kapaliMi(m) && !evdeKal(m + 130) && p.money >= 8 && !daily(r, "kahve", day) && again(r, "kahve", m) ? chore("kahve", m, 120) : null),
     shore = (): Chore | null => (!isRaining(w, m) && !isWinter(m) && !late && again(r, "bank", m) ? chore("bank", m, 60, { n: 25 + (turn % 25) }) : null),
     thing = (): Chore | null => {
       const list = p.house.items.filter((i) => FURN[i.k].use && i.k !== "halter" && !daily(r, `yok:${i.id}`, day) && (own(i.k) ? (i.k === "saksi" || again(r, "el", m)) && !elWhy(w, i.k) : FURN[i.k].use![1] > 0 && (i.k === "masa" || !(i.k in CRAFT_TOOLS)) && p.house.used[i.k] !== day && !(i.k === "camasir" && p.closet.kir < 35)));
@@ -462,7 +479,7 @@ function leisure(w: World, r: Routine, m: number): Chore {
       return chore("esya", m, 90, { n: l[turn % l.length].id });
     },
     walk = (): Chore | null => (!isRaining(w, m) && !isWinter(m) && !late && again(r, "gez", m) ? chore("gez", m, 50) : null),
-    home = (): Chore => (idle < 25 ? chore("bekle", m, 40) : chore("ev", m, 150, { n: Math.min(idle - 10, 45 + (turn % 50)) }));
+    home = (): Chore => (idle < 25 && !evde(m) ? chore("bekle", m, 40) : chore("ev", m, 150, { n: Math.min(idle - 10, 45 + (turn % 50)) }));
   const child = (): Chore | null => {
     if (!p.love.kids.length || idle < 60 || p.energy < 22 || r.f.cocuk === day || !again(r, "cocuk", m) || (r.free !== "cocuk" && turn > 45)) return null;
     const i = tonight(w);
@@ -511,7 +528,8 @@ function leisure(w: World, r: Routine, m: number): Chore {
   if (a && !a.frozen && a.read !== day && !schoolOf(a.id).trade && a.steps < schoolOf(a.id).per * 1.08 && m >= a.since && (tod >= hm(17) || !working(r, m)) && idle >= 115 && p.energy >= 25 && again(r, "kitap", m)) return chore("kitap", m, 150);
   // a book that has to go back is read before it does
   const pages = (): Chore | null => (okunacak(w) && idle >= 75 && p.energy >= 18 && turn < 70 && again(r, "oku", m) ? chore("oku", m, 110) : null);
-  for (const f of [child, pages, ...order[r.free]]) {
+  // on an evening on which nobody is out of doors there is what there is behind one's own
+  for (const f of evde(m) ? [child, pages, thing] : [child, pages, ...order[r.free]]) {
     const c = f();
     if (c) return c;
   }
@@ -695,7 +713,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     return at === -1;
   },
   erzak: (w, c, r, m) => {
-    if (w.convo) return say(w, c, "yemek", !c.n && "erzak") || ((c.n = 1), false);
+    if (w.convo) return buy(w, c, "yemek", "erzak");
     if (c.st) return true;
     const at = reach(w, c, grocer(w));
     if (at === 0) return false;
@@ -715,7 +733,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     return true;
   },
   isin: (w, c, r, m) => {
-    if (w.convo) return say(w, c, "sıcak", !c.n && "buy:salep", !c.n && "buy:cay") || ((c.n = 1), false);
+    if (w.convo) return buy(w, c, "sıcak", "buy:salep", "buy:cay");
     if (c.st) {
       w.player.mx = w.player.my = 0;
       return (w.player.cold ?? 0) < 15 || m >= c.until;
@@ -1132,6 +1150,7 @@ export function routineTick(w: World): void {
 /** Something that does not wait for the end of a sit-down. */
 function pressing(w: World, r: Routine, m: number): boolean {
   const p = w.player;
+  if (r.at?.k !== "ev" && evdeKal(m + 15)) return true;
   if (p.hunger >= (fasting(w, m) ? 93 : 66) && again(r, "ye", m) && p.money >= 1.25) return true;
   if (abed(r, m) && again(r, "uyku", m) && !wired(p)) return true;
   if (nextCall(w) && m >= freeUntil(w) && again(r, "mesai", m)) return true;

@@ -5,16 +5,17 @@
 // It comes after the first screen (core/late.ts).
 import type { Career, Donem, Npc, World } from "../core/types.ts";
 import { DAY, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { evdeKal, genelge, gunNo, kapaliMi } from "../core/genelge.ts";
+import { ekmekSaati, evdeKal, genelge, gunNo, kapaliMi } from "../core/genelge.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { levelIn, monthNo } from "../core/prices.ts";
 import { r2, tl } from "../core/money.ts";
 import { isWinter } from "../core/season.ts";
 import { roomAt } from "../world/map.ts";
+import { postOf } from "../world/jobs.ts";
 import type { Tale } from "../world/nizam.ts";
 import { KUPA, type Sahne } from "../world/oyun.ts";
 import { AGIR, ASI, ASI_SIRA, BEKCI, CANTA, ERTELE, EVDE, EVDESIN, GENELGE, GUNLER, GUNUN, KAPIDA_KAGIT, NALBUR } from "../world/donem.ts";
-import { ageOf } from "./career.ts";
+import { ageOf, worksOn } from "./career.ts";
 import { duy } from "./duygu.ts";
 import { gain } from "./fame.ts";
 import type { Group, View as Sheet } from "./finance.ts";
@@ -25,6 +26,7 @@ import { train } from "./rpg.ts";
 import { atHome } from "./house.ts";
 import { bump } from "./stats.ts";
 import { clamp, leave, who } from "./told.ts";
+import { hasFlu } from "./winter.ts";
 
 type At = NonNullable<Career["at"]>;
 type Ask = (id: string, what: string, own?: boolean) => void;
@@ -178,25 +180,47 @@ export const asiOlur = (w: World, m = minuteOf(w)): boolean => {
   const d = w.player.donem;
   return !!d && ((d.asi === 0 && !!d.f.sira) || (d.asi === 1 && dayOf(m) >= dayOf(d.asiM) + 21)) && !evdemi(w, m);
 };
-/** Out of doors at an hour at which nobody is: the first time a word, after that a paper. */
+/** What one is out for, if it is something one may be out for: a dog on its lead, a post that has to be there, a parcel with somebody's name on it,
+ *  medicine, and by day whatever can be walked to and carried home. A bench is not on the list. */
+export function nedeni(w: World, m: number): keyof typeof BEKCI.neden | "" {
+  const p = w.player,
+    dog = p.mah?.kopek && !p.mah.kopek.emanet ? w.dogs?.find((q) => q.id === p.mah!.kopek!.id) : undefined,
+    t = todOf(m),
+    j = p.career.job && worksOn(p.career, dayOf(m) - (postOf(p.career.job.post).to < postOf(p.career.job.post).from && t < DAY / 2 ? 1 : 0)) ? postOf(p.career.job.post) : null,
+    // an hour on either side of the hours one is needed in, over midnight as well
+    near = (a: number, b: number): boolean => ((t - a + 60 + DAY) % DAY) <= ((b - a + DAY) % DAY) + 120;
+  if (dog && Math.hypot(dog.x - p.x, dog.y - p.y) < 4) return "kopek";
+  if ((j && near(j.from, j.to)) || (p.shop && near(p.shop.open[0], p.shop.open[1]))) return "is";
+  if (p.phone.gig || p.errand) return "emanet";
+  if (m - (p.donem?.f.elde ?? -1e9) < 45) return "donus"; // and whoever has handed it over has to get home
+  if (hasFlu(p, m)) return "hasta";
+  return ekmekSaati(m) && p.on === null && !p.seat ? "ekmek" : "";
+}
+/** Out of doors at an hour at which nobody is: the first time a word, after that a paper, and never two of them in one week. */
 function sokakta(w: World, m: number): void {
   const p = w.player,
     d = donemOf(w);
   if (!disarida(w) || p.held || p.sleepUntil || p.career.at || todOf(m) % 15) return;
-  // bread, medicine, a post that has to be there, and whoever has a dog on a lead
-  if (p.mah?.kopek && !p.mah.kopek.emanet && Math.hypot((w.dogs?.find((q) => q.id === p.mah!.kopek!.id)?.x ?? -99) - p.x, (w.dogs?.find((q) => q.id === p.mah!.kopek!.id)?.y ?? -99) - p.y) < 4) {
-    if (d.f.izin !== dayOf(m)) w.toast = { text: BEKCI.izin, tick: w.tick };
-    d.f.izin = dayOf(m);
+  if (d.f.ekip === dayOf(m) || hash(w.seed, m, 4219) > 0.08) return;
+  const why = nedeni(w, m);
+  d.f.ekip = dayOf(m);
+  if (why) {
+    // whoever has a reason is asked for it now and then, and goes on
+    if (dayOf(m) - (d.f[`n:${why}`] ?? -99) >= 6) w.toast = { text: one(w, BEKCI.neden[why], 4223), tick: w.tick };
+    d.f[`n:${why}`] = dayOf(m);
     return;
   }
-  if (d.f.ekip === dayOf(m) || hash(w.seed, m, 4219) > 0.2) return;
-  d.f.ekip = dayOf(m);
   d.f.ikaz = (d.f.ikaz ?? 0) + 1;
   if (d.f.ikaz === 1) {
     w.toast = { text: BEKCI.ilk, tick: w.tick };
     return;
   }
-  // 3.150 lira, by the law on public health of 1930, said in the lira of that spring
+  if (m - (d.f.makbuz ?? -1e9) < 7 * DAY) {
+    w.toast = { text: one(w, BEKCI.yine, 4227), tick: w.tick };
+    return;
+  }
+  d.f.makbuz = m;
+  // 3.150 lira by the law on public health of 1930; half of it here, said in the lira of that spring
   const fine = Math.round(3150 / levelIn(monthNo(m)) / 10) * 5;
   fromPurse(w, Math.min(fine, p.money + p.fin.bank), "ceza");
   w.toast = { text: BEKCI.ceza.replace("{tl}", tl(fine)), tick: w.tick };
@@ -264,6 +288,7 @@ export function donemMinute(w: World, m: number, ask: Ask): void {
   if (m % 10 === 0 && genelge(m)) ertele(w);
   if (day >= no("haber") && day <= DALGA.at(-1)![0]) {
     salginGunu(w, m, ask);
+    if (p.phone.gig || p.errand) donemOf(w).f.elde = m;
     if (evdeKal(m)) sokakta(w, m);
   }
   // whoever has been told to stay in and does not

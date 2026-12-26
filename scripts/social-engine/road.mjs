@@ -3,7 +3,7 @@
 // thing to do; a scooter is hired, mounted, a helmet is asked after, it is driven by a tap and by the keys, sounded and left at the kerb.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { SIZES, audit } from "./phone.mjs";
+import { SIZES, audit, turned } from "./phone.mjs";
 
 const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "ajanda", "okul", "dukkan"];
 
@@ -55,7 +55,7 @@ const hush = () => {
 
 /** A life past its first morning, in a page of its own. */
 export async function life(ctx, base, touch) {
-  const page = await ctx.newPage(),
+  const page = turned(await ctx.newPage()),
     errs = [];
   await page.addInitScript(hush);
   page.on("pageerror", (e) => errs.push(String(e.message)));

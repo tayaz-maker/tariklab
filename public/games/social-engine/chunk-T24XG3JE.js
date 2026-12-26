@@ -1,1 +1,0 @@
-import{a as i}from"./chunk-7BZ4QLUB.js";var t,r,l,e,k,o,p,m,u,E,K,L,R,U,g,n;i(import("./el4-AKFSMY66.js").then(a=>{({KULAC:t,dalga:r,kulac:l,KUREK:e,aralik:k,akinti:o,kurek:p,VAPUR:m,GELEN:u,akis:E,asagi:K,TIRTIL:L,yeri:R,tirtilHiz:U,vapur:g,tirtil:n}=a)}));export{t as a,r as b,l as c,e as d,k as e,p as f,m as g,u as h,E as i,K as j,L as k,R as l,g as m,n};

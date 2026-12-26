@@ -67,7 +67,7 @@ import { heatStars, heatWord } from "../sim/crime.ts";
 import { aranan } from "../sim/tani.ts";
 import { gorusNow } from "../sim/gorus.ts";
 import { TRAM_FARE, TRAM_STOPS, rideX } from "../sim/tram.ts";
-import { DOLU } from "../core/genelge.ts";
+import { DOLU, ekmekSaati, yasak } from "../core/genelge.ts";
 import { isWinter, showSeason } from "../core/season.ts";
 import { createAudio } from "./audio.ts";
 import { FACE, LADY, type Mood, drawFace, faceLook, portrait } from "../render/folk.ts";
@@ -865,6 +865,9 @@ function hud(w: World, now: number): void {
   const bag: string[] = [];
   const small = innerHeight < 480 || (touching() && innerHeight < 620), // a phone on its side, or a short one: under this card there is a map as well
     state = bodyLine(p, m, small ? 2 : touching() ? 3 : 99); // the card grows with it, and a phone has a street to show
+  // two years in which it matters whether one may be out of doors (sim/donem.ts): when it begins, that it is so, and until when
+  const yas = yasak(m);
+  if (yas) bag.push(`<span class="warn">${m < yas.from ? `Yasak başlıyor: ${clockText(yas.from)}` : ekmekSaati(m) ? "Sokak yasak · ekmek saati" : `Sokak yasak · bitişi ${yas.to - m > DAY ? `${DAY_NAMES[dowOf(yas.to)]} ` : ""}${clockText(yas.to)}`}</span>`);
   if (state) bag.push(`<span class="warn">${esc(state.charAt(0).toLocaleUpperCase("tr") + state.slice(1))}</span>`);
   if (p.fish) bag.push(`Kovada <b>${p.fish} balık</b>`);
   if (p.fin.bank) bag.push(`Bankada <b>${tlShort(p.fin.bank)}</b>`);
@@ -966,7 +969,11 @@ function hud(w: World, now: number): void {
     $("toast").innerHTML = rich(w.toast.text);
     cards.at = -1e9; // it may be one line or three
   }
-  $("toast").hidden = now > toastUntil || !!w.convo;
+  const quiet = now > toastUntil || !!w.convo;
+  if ($("toast").hidden !== quiet) {
+    $("toast").hidden = quiet;
+    cards.at = -1e9; // the arrow makes room at once, not with the next look at the cards
+  }
   // the name of a street, under whatever the cards have just become
   const named = now < areaUntil && !w.convo && !panel;
   $("area").classList.toggle("show", named);
@@ -1158,16 +1165,19 @@ function goWhere(w: World): string {
   return n ? (w.player.met[n.id] ? n.title : "hedefe") : lead?.svc ? (SVC_SHORT[lead.svc] ?? "hedefe") : "hedefe";
 }
 /** How far down the cards reach on either side of a phone held upright: what is drawn over the street keeps clear of them. */
-let cards = { at: -1e9, left: 0, right: 0, toast: 0 };
-function cardsEnd(now: number): { left: number; right: number; toast: number } {
-  if (now - cards.at > 300) {
+let cards = { at: -1e9, left: 0, right: 0, toast: 0, words: { left: 0, right: 0, top: 0, bottom: 0 } };
+function cardsEnd(now: number): typeof cards {
+  // (for the half second in which a notice is still sliding to its place, it is looked at with every picture)
+  if (now - cards.at > (toastUntil - now > 2700 ? 0 : 300)) {
     const foot = (id: string): number => ($(id).hidden ? 0 : $(id).getBoundingClientRect().bottom);
-    cards = { at: now, left: Math.max(...["need", "goal", "job", "self", "ping", "arrange", "feed"].map(foot)), right: foot("mini-open"), toast: $("toast").offsetHeight };
+    const { left, right, top, bottom } = $("toast").getBoundingClientRect();
+    cards = { at: now, left: Math.max(...["need", "goal", "job", "self", "ping", "arrange", "feed"].map(foot)), right: foot("mini-open"), toast: $("toast").offsetHeight, words: { left, right, top, bottom } };
   }
   return cards;
 }
 window.addEventListener("resize", () => {
   cards.at = -1e9;
+  $("way").hidden = true; // the arrow's place belongs to the screen that was; the next picture gives it a new one
   lastHud = 0; // the cards are drawn anew with the next picture, not in a tenth of a second
 });
 /** An arrow at the edge of the picture towards the next goal, while it is out of sight (ui/way.ts). */
@@ -1190,7 +1200,8 @@ function pointWay(w: World, now: number): void {
         : { l: 34, r: 34, t: Math.max(190, 30 + (dx > innerWidth * 0.1 ? end.right : end.left)), b: $("coach").hidden ? 262 : 300 },
     spot = wayPoint(dx, dy, innerWidth, innerHeight, free),
     // where something is being said just now, it is the words that are read; the arrow is back in three seconds
-    said = touching() && !$("toast").hidden && !!spot && spot.y > innerHeight - free.b - end.toast - 44,
+    q = end.words,
+    said = !$("toast").hidden && !!spot && ((touching() && spot.y > innerHeight - free.b - end.toast - 44) || (spot.x > q.left - 48 && spot.x < q.right + 48 && spot.y > q.top - 48 && spot.y < q.bottom + 48)),
     turn = Math.round((Math.atan2(dy, dx) / Math.PI) * 4),
     slant = Math.abs(turn) % 2 === 1;
   el.hidden = !spot || said;
@@ -1879,7 +1890,7 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Sokakta kendiliğinden</h3><p>Yolda bir şeye rastlarsan (düşen biri, kaçan biri, kaybolmuş bir çocuk, bozuk bir araba) <b>Yaklaş</b> düğmesi çıkar. Karışabilirsin, geçip gidebilirsin; mahalle ikisini de görür. Kapkaççı önünden koşar: peşinden koşarsan yakalanır. Kalbi duran birine <b>kendi ellerinle</b> masaj yaparsın. Köşe Han'da cumartesi 13.00'te <b>ilk yardım kursu</b> vardır; bilenin eli şaşmaz.</p>
       <h3>Küçük işler</h3><p>Sabah 05.00-06.40 arası Sahaf'ın önünde <b>gazete destesi</b> bekler: sekiz kapı, 07.30'a kadar. Berberin yanındaki aralıkta <b>Hurdacı Cabbar</b> çekçek verir: çöplerin başında dur, ayır, kiloyla sat. Dolu araba yavaş gider.</p>
       <h3>Yolculuk</h3><p>Yokuş Han'ın altındaki <b>Rüzgâr Turizm</b>'de iki günlük kaçamak, bir haftalık tatil ve yurt dışı vardır. Bileti alan, günü gelince sabah 08.00'de servisin önünde olur. Anahtarı kime bıraktığın önemli: kedi, köpek, saksı orada kalır. Bazı ülkelere kimlik yeter, bazısı <b>pasaport</b>, bazısı bir de <b>vize</b> ister; pasaporta 2018 baharına kadar karakolda, sonra muhtarlıkta başvurulur.</p>
-      <h3>Yılların getirdiği</h3><p>Bazı günler takvimden gelir: bir dolu akşamı, on beş saniyelik bir sarsıntı, kapılara kâğıt asılan iki yıl. O yıllarda kıraathane, hamam, spor salonu kapanır, sokağa çıkılmayan saatler olur; ders ekrana taşınır, kulüp de. Önceden ödenmiş bir şey ertelenirse parası döner. Yaş sırası gelince <b>Köşe Han</b>'da aşı olunur. <b>Değirmen Nalburiye</b>'de kapının yanında duracak bir çanta tek tek doldurulur; evin varsa bankada <b>deprem sigortası</b> vardır. Elektrik ve su da arada bir kesilir.</p>
+      <h3>Yılların getirdiği</h3><p>Bazı günler takvimden gelir: bir dolu akşamı, on beş saniyelik bir sarsıntı, kapılara kâğıt asılan iki yıl. O yıllarda kıraathane, hamam, spor salonu kapanır, sokağa çıkılmayan saatler olur (sağ üstte yazar): işine giden, paket taşıyan, köpek gezdiren ve gündüz ekmeğe yürüyen durdurulmaz; ötekine önce söz, sonra haftada en çok bir makbuz. Ders ekrana taşınır, kulüp de. Önceden ödenmiş bir şey ertelenirse parası döner. Yaş sırası gelince <b>Köşe Han</b>'da aşı olunur. <b>Değirmen Nalburiye</b>'de kapının yanında duracak bir çanta tek tek doldurulur; evin varsa bankada <b>deprem sigortası</b> vardır. Elektrik ve su da arada bir kesilir.</p>
       <h3>Verilen sözler</h3><p>Birinin kredisine kefil olabilirsin; kendi kredin için de <b>Daramcık Bankası</b>'nda yakın birinden imza istersin. <b>Tepe Mobilya</b> tanıdığa altı senetle verir. Annen ya da baban yaşlanınca tek başına kalamayabilir: yanına alırsın, bakıcı tutarsın, huzurevi bulursun. <b>Selvili Muhtarlığı</b>'nda koruyucu aile başvurusu yapılır, vasiyet yazılır; altmış beşini doldurup geliri olmayan aylık için dilekçe verir. <b>Elden</b>'de paran yetmezse takas da olur.</p>
       <h3>Oyun, top, yarış</h3><p>Rüzgâr Apartmanı'nın altındaki <b>Jeton</b>'da iki bilardo masası, iki makine, dört bilgisayar durur: ıstakayı eline alırsın ya da zarı atarsın. Arka avlusunda bir de beton <b>masa tenisi</b> masası var; yağmurda ıslanır. <b>Selvili Potası</b> pazar yerinin kenarında; tek başına şut at, teke tek oyna, cumartesi sabahı çocukları çalıştır. Ayda bir <b>kupa</b> yazılır: tavla kıraathanede, bilardo Jeton'da, maç halı sahada; üç akşam, sonuncusu kupa. Araç buluşması gecesi sahil yolunda yarışılır: kazanan bahsi alır, hız iz bırakır.</p>
       <h3>Su, çimen, lunapark, kar</h3><p>Denizin açık olduğu aylarda merdivenden kulaç atar, havluya uzanırsın: krem sürmeyen yanar. Sikkale'nin dibinde dalınır; nefesini sen bilirsin. İkinci iskelede <b>Sandalcı Dursun</b> kayık verir: açıkta misina da atılır, fırtına da çıkar. Birini çimende bir öğleye ya da sandala telefondan çağırırsın. 20 Temmuz'dan 5 Ağustos'a Selvili'de <b>lunapark</b> kurulur; kar yatınca meydanda kardan adam yapılır, leğenle kayılır.</p>

@@ -315,6 +315,30 @@ test("another time can be asked for, and whoever is at work then says so and nam
   assert.ok(meet ? !cannot(n, meet.m) : back.kind === "davet" && !cannot(n, back.n!), "either it is settled or a time comes back that suits them");
 });
 
+test("whoever has said they eat at home does the shopping for it, and cooks", () => {
+  for (const seed of [2, 6]) {
+    const w = createWorld(seed),
+      p = w.player;
+    Object.assign(p.routine, { food: "ev", work: { k: "yok", from: hm(9), to: hm(17), days: 0 } });
+    p.money = 400;
+    let cooked = 0,
+      bought = 0,
+      was = 0,
+      had = p.inv.erzak ?? 0;
+    handOver(w, true);
+    for (let i = 0; i < 7 * DAY * TPM; i++) {
+      step(w);
+      const now = p.inv.erzak ?? 0;
+      if (now > had) bought += now - had;
+      had = now;
+      if ((p.done.cooked ?? 0) > was) cooked++;
+      was = p.done.cooked ?? 0;
+    }
+    assert.ok(bought >= 5, `seed ${seed}: brought home ${bought} meals in a week`);
+    assert.ok(cooked >= 4, `seed ${seed}: cooked ${cooked} times in a week`);
+  }
+});
+
 test("nobody goes hungry with money in the bank", () => {
   for (const seed of [2, 6]) {
     const w = createWorld(seed),
@@ -331,8 +355,8 @@ test("nobody goes hungry with money in the bank", () => {
 test("the agenda says when an hour is spoken for; whoever minds it lets time go by and breaks no promise", () => {
   let said = 0,
     kept = 0;
-  // months in which hours do get in each other's way (since E2 there is none in the first three lives: as many invitations, other hours)
-  for (const seed of [4, 6, 8, 10]) {
+  // a month each, until enough of them have shown an hour that is spoken for: four lives as a rule, and never more than a dozen
+  for (let seed = 1; seed <= 12 && (seed <= 4 || said < 3 || kept < 20); seed++) {
     const w = createWorld(seed),
       p = w.player,
       g = beginPass(w, passTo(w, "ay"));

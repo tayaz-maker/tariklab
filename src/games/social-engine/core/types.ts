@@ -127,7 +127,7 @@ export type Cat = {
 export type Dog = Cat & { iz?: number[] };
 
 export type Met = {
-  n: number; day: number; facts: number; small: number; news: number; treat?: number; shovel?: number;
+  n: number; day: number; facts: number; small: number; news: number; treat?: number; shovel?: number; laf?: number;
   /** The day small talk was made a second time, and the day the player was told only what everybody knows. */
   again?: number; lore?: number;
 };
@@ -617,6 +617,8 @@ export type Player = {
   vefa?: Vefa;
   /** Paper, wool, film, birds, jars, twelve boards and a series that is made here (sim/zanaat.ts). */
   zanaat?: Zanaat;
+  /** The last lines heard, by number, so that they do not come back at once (sim/ses.ts). */
+  duyulan?: number[];
   /** Twelve who have read themselves somewhere (sim/edebiyat.ts). */
   edeb?: Edeb;
   /** Who looks, what is known, what comes back (sim/fame.ts). */

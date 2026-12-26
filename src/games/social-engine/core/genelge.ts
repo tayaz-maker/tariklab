@@ -50,6 +50,22 @@ export function evdeKal(m: number): boolean {
     t = todOf(m);
   return g.ev === 3 || (g.ev >= 1 && d === 6) || (g.ev === 2 && d === 5) || (!!g.gece && (t >= g.gece[0] || t < g.gece[1]));
 }
+/** On a day at home, the hours in which one may still walk to the nearest counter: bread belongs to everybody. */
+export const ekmekSaati = (m: number): boolean => todOf(m) >= 600 && todOf(m) < 1020;
+let sonraki: { from: number; to: number } = { from: 0, to: -1 };
+/** The hours at home one is in, or the next to begin within three quarters of an hour: from when (from now, if one is in them) until when. */
+export function yasak(m: number): { from: number; to: number } | null {
+  if (!genelge(m) && !genelge(m + 45)) return null;
+  if (m < sonraki.from || m >= sonraki.to) {
+    let from = m;
+    while (from < m + 45 && !evdeKal(from)) from++;
+    if (!evdeKal(from)) return null;
+    let to = from;
+    while (evdeKal(to)) to = (Math.floor(to / 60) + 1) * 60; // every letter changes on the hour
+    sonraki = { from, to };
+  }
+  return { from: Math.max(m, sonraki.from), to: sonraki.to };
+}
 /** The evening on which it hailed: the day, from when until when it falls, and until when it lies. */
 export const DOLU = { gun: gunNo("2017-07-27"), den: 1060, e: 1082, yerde: 1130 };
 const MASKE: [number, number] = [gunNo("2020-04-04"), gunNo("2022-05-30")];

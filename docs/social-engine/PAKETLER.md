@@ -1145,14 +1145,86 @@ Sahibinin isteği (25 Aralık 2026, 14.05). Kaynaklar yalnız okundu, birleştir
 
 ## D10 Kusursuzluk
 
-Yeni mekanik eklenmez. Yol haritasının **4. bölümündeki kapı listesi** tek tek kapatılır:
-1. 12. bölümde D'ye bağlı "Yok" ve "Kısmen" kalmaz.
-2. Yedi yaşam yolu 200 tohum × 180 gün; 30 tohum × 5 yıl.
-3. İlk on dakika yeni birine izletilir (`eyes.mjs` ve sahibinin tanıdığı bir kişi).
-4. Bütün metin baştan okunur: imla, kişi, ton, uzun ad.
-5. Üç tarayıcı, sekiz telefon boyu, en kötü veri, eski kayıtlar.
-6. Sahibi kendi telefonunda oynar ve **"Daramcık tamam"** der. Bu cümle olmadan W1 başlamaz. **[Karar]**
-   - *25 Aralık 2026, 13:11, sahibinin ilk sözü:* "İPhone'da sorun yok şu an. Devam et eksiksiz" (D8b2'ye kadarki yirmi yayın için). Bu "tamam" değildir; kapı onun "Daramcık tamam" sözüyle kapanır.
+Yeni mekanik eklenmedi. Yol haritasının **4. bölümündeki kapı listesi** tek tek kapatıldı (26 Aralık 2026, PR #561, 1.032 sınama):
+
+| Madde | Sonuç |
+| --- | --- |
+| 12. bölümde D'ye bağlı "Yok" ve "Kısmen" kalmasın | Kalmadı; kalan yedi satır W paketlerinindir. 2. bölümün tablosu koda bakılarak yeniden yazıldı |
+| On bir yaşam yolu, 200 tohum × 180 gün | 2.200 hayat. En çok kazandıran Esnaf, ikincinin (Ticaret) 1,04 katı; kadrolu iş dürüst işin 0,95 katı; yalnız zaman geçiren hiçbir yerde en kârlı değil; ilk kirasını dürüst oyuncunun hepsi ödüyor (BALANCE.md, "Altı ay") |
+| En az 30 hayat × 5 yıl | 55 hayat, her yoldan beş. Takılan, hata veren, sonsuz para bulan yok; en kazançlı yol ikincinin 1,18 katı (BALANCE.md, "Beş yıl") |
+| İlk on dakika | `eyes.mjs` geçiyor (okuma bilmeyen biri 40 oyun dakikasında ilk günü bitiriyor); aynı yol resim resim gözle izlendi |
+| Bütün metin | 24.842 cümle çözümleyiciden geçti; tekrarlar sayıldı ve kapatıldı (aşağıda) |
+| Üç tarayıcı, sekiz telefon boyu, en kötü veri, eski kayıtlar | Kırk yedi denetimin hepsi Chromium, WebKit ve Firefox'ta temiz; en kötü üç hayat sekiz telefon boyunda ve iki geniş ekranda; 9, 10 ve 11 sürümlü kayıtlar açılıyor |
+| Sahibi telefonunda oynar, **"Daramcık tamam"** der | **Bekliyor.** Bu cümle olmadan W1 başlamaz. **[Karar]** İlk sözü (25 Aralık 2026, 13:11): "İPhone'da sorun yok şu an. Devam et eksiksiz" |
+
+**Son bakışta bulunup kapatılanlar [Öneri]:**
+- **Oyunu durduran bir soru.** İki bin iki yüz hayatlık ölçümde bir suç hayatı 130. gününde dondu: hesap eksiye düşünce bedava cevaplar da "yetmiyor" sayılıp siliniyordu (`sim/nizam.ts can`), sayfada düğme kalmıyordu. Artık borçlu olan da cevap verir; her cevabı paralı olan altı sahnede "Boş ver, geç" çıkar; konusu kalmamış bir soru kırk beş dakika sonra düşer (`sim/career.ts`, `cevap.test.ts`: 1.202 sahne tek tek).
+- **2020–21'in yasak saatleri.** Beş yıllık ölçüm buldu: dördüncü yılda herkesin parası altı ayda eriyordu.
+  - Dışarıda görülen her gün bir makbuz yiyordu (₺1.575, asgari ücretin yarısından çok). Artık önce söz, sonra **haftada en çok bir makbuz**. İşine giden ya da dönen, paket taşıyan, dönüş yolundaki kurye, hasta olup eczaneye giden, köpek gezdiren ve gündüz (10.00–17.00) ekmeğe **yürüyen** durdurulmaz; bankta oturan ve araba süren durdurulur (`sim/donem.ts nedeni`).
+  - Oyunun kendi günlük düzeni yasak saatte sokağa çıkıyordu. Artık yirmi dakika kala eve döner, önceden erzak alır, evde yer ve evdeki işlerle uğraşır (`sim/routine.ts evde`).
+  - Tam kapanmanın on yedi gününde bütün tezgâhlar boştu: cebinde parası olan aç kalıp hastaneye düşüyordu. Artık bakkal, fırın ve lokanta gündüz açıktır (`sim/npc.ts EKMEK`).
+  - Sağ üstte yazar: "Yasak başlıyor: 21:00", "Sokak yasak · bitişi Pazartesi 05:00", "ekmek saati" (`core/genelge.ts yasak`).
+- **"Evde pişir" düzeni alışveriş yapamıyordu.** Karakter bakkala gidiyor, konuşuyor, erzak almadan dönüyordu: beklenen ilk an, söylenmiş söz sayılıyordu. Üşüyünce salep almaya giden de öyle. D1'den beri böyleydi (`sim/routine.ts buy`, `time.test.ts`).
+- **Bulup da söylemeyen denetim.** Otuzdan çok tarayıcı denetimi gördüğü taşmayı yalnız yazıyordu, koşu yine yeşildi. Artık tek bulgu bile koşuyu kırmızı yapar (`phone.mjs found`; `bot.mjs` ile `tour.mjs` kullanır). Geçmiş yayınların kayıtlarına bakıldı: gözden kaçan yokmuş.
+- **WebKit:** karakter yaratırken uzun bir liste satırı sayfayı yana kaydırıyordu; bildirim çıkınca hedef oku üçte bir saniye üstünde kalıyordu.
+- **Her gün duyulan sözler.** Üç hafta boyunca herkesle konuşulup sayıldı: vedalar dört cümleydi ve her biri 150 kere duyuluyordu; tutan bir şaka hep aynı cümleyle bitiyordu; her sabah aynı günaydındı; mahalle akışının üçte birinden fazlası "vapur yanaştı"ydı.
+  Artık `world/ses.ts`'te 730 söz daha var: genç, orta yaşlı ve yaşlı ayrı konuşur; saate, yağmura, dostluğa göre değişir; son duyulan kırk söz geri gelmez (`sim/ses.ts`, `player.duyulan`). En sık duyulan cümle 179'dan 47'ye, veda 150'den 22'ye indi.
+  Mahallenin **küçük haberleri** (`HABER`, 55 tane) yalnız o anda doğruysa söylenir ve her biri on iki günde bir gün çıkar; boş dönen vapuru yalnız rıhtımda duran duyar. Adın çok geçiyorsa aynı ağızdan beş günde bir duyarsın.
+- **Parça sayısı.** Sonradan inen her modül ayrı bir dosyaydı (333 dosya, açılışta 311 istek). Artık sekiz parçada inerler (`build.mjs PARCELS`): 75 dosya; yavaş bir telefonda yeni hayata başlamak 10,4 saniyeden 7,9 saniyeye indi.
+- *Bakıldı, iş çıkmadı:* **sorular.** Düzenle yaşanan bir hayatta iki günde bir soru gelir; 137 soruda 93 ayrı metin, aynısı en erken 43 gün sonra.
+
+---
+
+## C1 Cila ve hata avı [Karar] (ChatGPT Codex Astra 6.3 Ultra)
+
+Sahibinin sözü: "diğer semtlere geçmeden önce fable ile cila atalım istiyorum ki bir sonraki zorlu işlerimiz için de kolaylık olur hem." (25 Aralık 2026, 22:16); "cila ve bug fix'i chat gpt codex astra 6.3 ultra'ya yaptıralım." (26 Aralık 2026, 01:14). Son sözü geçerlidir.
+**Yeni mekanik eklenmez.** Görünüm aynı kalır: piksel sanatı, düz üstten, neon. Resim, ses, font dosyası yok. Liste D10'da ölçülerek ve ekranlara bakılarak çıkarıldı **[Öneri]**; yapan kendi gözüyle ekler ve çıkarır.
+
+**Çalışma ortamı** (Node 22, `npm ci`, Playwright tarayıcıları):
+
+| Ne için | Komut |
+| --- | --- |
+| Tipler ve biçim | `npx tsc -p src/games/social-engine/tsconfig.json --noEmit`, `npx eslint src/games/social-engine scripts/social-engine` |
+| Bütün sınama (yaklaşık 50 dakika) | `node --experimental-strip-types --test --test-concurrency=2 src/games/social-engine/tests/*.test.ts` |
+| Derleme ve denetimi | `node scripts/social-engine/build.mjs`, sonra `--check` (`public/` elle değiştirilmez) |
+| Tarayıcı denetimi | `node scripts/social-engine/bot.mjs` (Chromium, 55 dakika); `node scripts/social-engine/tour.mjs webkit,firefox [ad,ad]` |
+| Yaşanan hayatlar | `node scripts/social-engine/balance.mjs <yol> <tohum> <gün>`; on makinede: Actions, "SOCIAL ENGINE balance" |
+| Geçen günlerde kaçan bir şey | `src/games/social-engine/tests/watcher.ts` |
+
+**1. Hata avı** (önce bu)
+- **Şimdiye kadar bulunan hataların türleri;** aynıları başka yerde de aranmalı:
+  - *Kayıt:* bir alan kaydedilirken unutuluyor (komşularda `sim/npc.ts fitNpc`; yeni taşınan kim olduğunu unutmuştu). Her sistem ortasından kaydedilip açılmalı ve aynı sürmeli.
+  - *Sonradan inen parça:* bir ad henüz gelmeden okunuyor ya da başka bir geç modülden aktarılıyor (`late.test.ts` bir bölümünü yakalar).
+  - *Tekrarlanan bedel:* bir kural her gün yeniden işliyor ve kimse fark etmeden bütün parayı götürüyor (yasak saatinin makbuzu); uzun ölçümde bir yılın sütunu birden düşerse böyle bir şey vardır.
+  - *Düzen ile dünya ayrı:* `sim/routine.ts` yeni bir kuralı bilmiyor (yasak, kapanan yer, grev, tatil). Her yeni kuralda "düzenle yaşayan ne yapar" diye bakılmalı.
+  - *Eksi para:* `ücret <= para` karşılaştırması bedava olanı da siliyor (D10'da oyunu durduran hata buydu, `cevap.test.ts`).
+  - *Takılan durum:* `career.at`, `held`, `sleepUntil`, `convo`, `paper` bir daha boşalmıyor. Rastgele düğmeye basan bir oyuncu saatlerce koşturulmalı; hiçbir hayat bir oyun gününden uzun donmamalı.
+  - *Söz ile iş ayrı:* yazı "ısmarladın" diyor, para ya da saat işlemiyor (dört düğme böyle bulunmuştu).
+  - *Sayfa:* uzun ad ve büyük yazı taşırıyor; WebKit'te uzun bir liste satırı sayfayı yana kaydırıyordu; bildirim, ok ve kartlar üst üste biniyor.
+- **Zorlanacak hâller:** 70 yaş üstü; cezaevi, askerlik, hastane ve memleket sırasında her sayfa; iki ev, üç dükkân, beş çocuk; borç ve icra; telefon yan çevrilince; oyun arka planda bir saat kalınca; depo dolu ya da kapalıyken; iki sekmede aynı kayıt; 9, 10 ve 11 sürümlü kayıtlar.
+- Her hatanın sınaması yazılır; düzeltme kaydı bozmaz.
+
+**2. His ve görünüm** (telefonda 390 × 632 ve 390 × 844, sonra masaüstü)
+- Sokak: kapı açılması, alışveriş, para, zar, seviye, veda gibi en sık yaşanan yirmi anın hareketi ve zamanlaması tek elden geçsin; azaltılmış harekette de okunur kalsın.
+- Defter › Hayat: uzun listeler (mülkler, çocuklar) sağa yaslı ve iç içe; okunur bir düzen bulunmalı. Dolu bir hayatta sağ üst köşe de fazla uzuyor.
+- "Nasıl oynanır" düz yazı duvarı: oyunun kendi çizimleriyle kısa ve bakılır hâle gelsin, hiçbir bilgi eksilmeden.
+- Harita sayfası oyunun kendisinden daha soluk; aynı dünyanın haritası gibi dursun. Yeni semtler de bu sayfaya sığacak.
+- On sekiz el oyunu ve kırk küsur sahne resmi: aynı ışık, aynı çizgi, aynı bitiş.
+- Gece neonu, yağmur, kar, mevsim: eldeki motorla daha çok atmosfer; kare süresi artmadan.
+
+**3. Akıcılık** (önce ölç, sonra değiştir; bugünkü sayılar)
+- Bir oyun günü 62 ms (on iki yeni komşudan önce 47). Tarayıcı denetiminde dört kat yavaşlatılmış makinede bir hafta 3–4 saniye; sınır 5. En ağırları: yol arama (%13), `engine.ts step` (%11), dakikalık işler.
+- Açılış: 75 dosya, 304 KB ilk ekran, toplam 1,57 MB (sıkışık). Yavaş telefonda hayata başlama 7,9 saniye.
+- Çizimin süresi gerçek telefonda ölçülmeli; ölçüm yapılan makinede ekran kartı yoktu.
+
+**4. Genişlemeye hazırlık** (oyuncu hiçbir fark görmez; W1'in yolunu açar)
+- Haritayı doğrudan okuyan **76 dosya** var (`SPOTS`, `BUILDINGS`, `SERVICES`, `PROPS`, `W`, `H`). W1'in ilk işi bunların tek kapıdan okuması; cilada en azından okuyanlar bir yerde toplanabilir.
+- `sim/dis.ts` bir sorunun hangi parçaya ait olduğunu altı ayrı yerde uzun koşullarla seçiyor; her yeni parça altısına da dokunuyor. Tek bir kayıt tablosu yeter.
+- `ui/app.ts` 2.651, `render/renderer.ts` 1.926, `sim/player.ts` 1.400 satır: işe göre bölünsün.
+- Bütün sınama 50, tarayıcı denetimi 55 dakika sürüyor. Aynı şeyi iki kere sınayanlar birleşebilir; **hiçbiri atlanmaz, gevşetilmez.**
+- Aynı tohum aynı hayatı verir: bu bölümdeki değişiklikten önce ve sonra yirmi tohumun otuz günü bayt bayt aynı olmalı.
+
+**Bitti sayılır:** aynı ölçümler bugünkünden kötü değil, çoğu daha iyi; bütün sınamalar geçiyor; bulunan her hatanın sınaması var; sabit noktalardan önce ve sonra görüntüler yan yana konmuş; eski kayıtlar açılıyor. **[Öneri]** PR'ı Claude (Opus 5.6) denetler ve yayına alır; sonra sahibi telefonunda oynar.
 
 ---
 

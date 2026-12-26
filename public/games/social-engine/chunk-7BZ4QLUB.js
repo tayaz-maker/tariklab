@@ -1,1 +1,0 @@
-var o=[],t=0,d=n=>{o.push(n),n.then(()=>t++,()=>{})},s=()=>t===o.length;function c(n,i,r){if(s())return n();i();let e=()=>{let l=o.length;Promise.all(o).then(()=>o.length>l?e():n(),r)};e()}export{d as a,s as b,c};

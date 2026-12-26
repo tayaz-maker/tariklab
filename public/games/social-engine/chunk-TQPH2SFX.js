@@ -1,1 +1,0 @@
-import{a as t}from"./chunk-7BZ4QLUB.js";var o,e,N,O,r,I,f;t(import("./kin-ACDMFTGA.js").then(S=>{({TOWNS:o,HOUSES:e,houseOf:N,townOf:O,KIN_NAMES:r,SIBLING_JOBS:I,RINGS:f}=S)}));export{o as a,e as b,N as c,O as d,r as e,I as f,f as g};

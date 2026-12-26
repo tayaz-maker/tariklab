@@ -333,6 +333,8 @@ body.in-decor #hud { display: none; }
 .field { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
 .field input, .field select { display: block; width: 100%; min-height: 48px; margin-top: 4px; padding: 0 8px; background: none; color: var(--paper); font: 700 17px var(--sans); border: calc(3 * var(--u)) solid transparent; border-image: var(--f-hole) 3 fill / calc(3 * var(--u)) stretch; border-radius: 0; -webkit-appearance: none; appearance: none; }
 .field input::placeholder { color: #75689e; }
+/* a long line in it widens the whole page in WebKit unless the box keeps it in */
+.field select { overflow: hidden; text-overflow: ellipsis; }
 .field select option { background: #1b1235; }
 .error { flex: none; color: #ff9aa5; min-height: 20px; margin: 4px 0 0; font-size: 14px; font-weight: 700; }
 
@@ -952,6 +954,7 @@ body:has(#panel > .gecis) #hud { display: none; }
 }
 /* a phone on its side: everything hugs the edges and the street keeps the middle */
 @media (max-height: 480px) {
+  .card.me { max-height: calc(100dvh - 12px); overflow: hidden; } /* in the moment after a turn it still has the lines of a tall screen */
   .leftcol { flex-direction: column; max-width: 260px; }
   .clock .sub#date, .mini { display: none; }
   body[data-touch] .stick { bottom: 0; height: 170px; }

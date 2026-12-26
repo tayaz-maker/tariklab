@@ -384,7 +384,13 @@ function choose(w: World): Moment {
 export type WayOut = { id: string; label: string; check?: [Attr, number]; chance?: number; /** How likely one lives through it by this way (sim/fate.ts). */ sans?: number; /** It takes one away for days, brings somebody to stay, or costs more than small change: nobody but the player says yes to that. */ far?: boolean; /** It is done with a finger and not with dice, and this is how long (ui/yuzles.ts). */ oyun?: string };
 export type View = { k: string; title: string; who: Face; text: string; ways: WayOut[]; /** Somebody else's words, in their own language, and out of which book. */ soz?: { t: string; dil: string; eser: string }; /** How far things have gone: what, how much of it, and in which colour. */ bars?: [string, number, string?][] };
 /** What has come up, laid out for whoever has to answer it. */
+/** The way out of a question whose every answer costs what one has not got: nobody is ever left standing before a page without a button. */
+const GEC = "gec-";
 export function momentView(w: World): View | null {
+  const v = askedView(w);
+  return v && !v.ways.length ? { ...v, ways: [{ id: GEC, label: "Boş ver, geç" }] } : v;
+}
+function askedView(w: World): View | null {
   const p = w.player,
     c = p.career,
     at = c.at;
@@ -505,6 +511,10 @@ export function momentAct(w: World, id: string): string {
     v = momentView(w),
     o = v?.ways.find((q) => q.id === id);
   if (!at || !v || !o) return "";
+  if (id === GEC) {
+    c.at = null;
+    return "Cebin yetmedi. Bu seferlik öyle kaldı.";
+  }
   if (at.k === "isbasi") return caperAct(w, id);
   const ok = !o.check || rnd2(w) < o.chance!;
   if (o.check) train(w, o.check[0], ok ? 6 : 3);
@@ -893,7 +903,10 @@ export function careerMinute(w: World, m: number): void {
       // it rang and rang
       c.at = null;
       missed(w);
-    } else if (m - c.at.m > 45 || ((c.at.k === "an" || c.at.k === "terfi" || c.at.k === "zam") && !c.job)) momentAct(w, quietWay(w));
+    } else if (m - c.at.m > 45 || ((c.at.k === "an" || c.at.k === "terfi" || c.at.k === "zam") && !c.job)) {
+      if (momentView(w)) momentAct(w, quietWay(w));
+      else c.at = null; // whom it was about has gone, or an older save asks what nobody asks any more: it would stand in the way of everything else
+    }
     return;
   }
   if (p.held === "mesai" && c.next && m >= c.next && c.job) {

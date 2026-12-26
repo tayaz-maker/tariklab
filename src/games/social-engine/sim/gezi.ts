@@ -5,6 +5,7 @@
 import type { Career, ConvoOpt, Gezi, Npc, World } from "../core/types.ts";
 import { DAY, DAY_NAMES, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
+import { sozAt } from "./ses.ts";
 import { priced, tl } from "../core/money.ts";
 import { dative } from "../core/suffix.ts";
 import {
@@ -488,7 +489,7 @@ export function geziSay(w: World, n: Npc, opt: string): { text: string; opts?: C
     g.bilir[n.id] = [...new Set([...(g.bilir[n.id] ?? []), z.iyi[0]])];
     n.rel.player = clamp((n.rel.player ?? 0) + 2, -100, 100);
     train(w, "karizma", 2);
-    return { text: `"Ben mi?" dedi ${n.title}. Kimse sormamış. ${ZEVK[z.iyi[0]][1]} Aklının bir köşesine yazdın: ${ZEVK[z.iyi[0]][0]}.` };
+    return { text: `${sozAt(w, minuteOf(w), n, [], "BEN_MI").replaceAll("{t}", n.title)} ${ZEVK[z.iyi[0]][1]} Aklının bir köşesine yazdın: ${ZEVK[z.iyi[0]][0]}.` };
   }
   if (verb === "ver" && a) return { text: ver(w, n, a) };
   void b;
