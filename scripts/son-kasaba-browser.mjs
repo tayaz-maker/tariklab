@@ -318,7 +318,7 @@ async function phoneBrowser(page, surface, read) {
     note = () => surface.locator(".phone-note").innerText();
   await open();
   assert.ok(await surface.evaluate(() => document.querySelector("#town-desk").inert), "the desk is out of reach behind the phone");
-  assert.equal(await surface.locator(".phone-app").count(), 9);
+  assert.equal(await surface.locator(".phone-app").count(), 10);
   await app("map");
   assert.equal(await surface.locator(".phone-map .map-pin").count(), 13);
   await surface.locator('.phone [data-app=""]').click();
@@ -348,6 +348,15 @@ async function phoneBrowser(page, surface, read) {
   assert.match(await note(), /130[.,\s]000 TL/);
   assert.ok(Math.abs((await surface.locator(".phone-screen").evaluate((el) => el.scrollTop)) - at) < 60, "the page stays where it was");
   await surface.locator('.phone [data-app=""]').click();
+  // The village's papers know about the tanker, ask for no sign-in and lead to the page that deals with each.
+  await app("citizen");
+  assert.match(await surface.locator('.papers [data-app="market"] small').innerText(), /1/);
+  assert.equal(await surface.locator(".papers button").count(), 5);
+  assert.equal(await surface.locator(".phone :is(input, form)").count(), 0);
+  assert.equal(await surface.locator('.phone [data-command="civic:housing"]').count(), 1);
+  await surface.locator('.papers [data-app="bank"]').click();
+  await surface.locator(".phone .bank-card").waitFor();
+  await surface.locator('.phone [data-app=""]').click();
   await app("luck");
   assert.equal(await note().catch(() => ""), "", "old news is gone");
   await page.waitForTimeout(180);
@@ -355,7 +364,7 @@ async function phoneBrowser(page, surface, read) {
   assert.ok((await note()).length > 5, "the draw tells its result");
   assert.ok(await surface.locator('.phone [data-command="ticket"]').isDisabled());
   await page.keyboard.press("Escape");
-  assert.equal(await surface.locator(".phone-app").count(), 9);
+  assert.equal(await surface.locator(".phone-app").count(), 10);
   await page.keyboard.press("Escape");
   assert.equal(await surface.locator(".phone").count(), 0);
   assert.equal(await surface.evaluate(() => document.querySelector("#town-desk").inert), false);

@@ -19,6 +19,7 @@ import {
   canAct,
   pushLog,
 } from "./clock";
+import { IFADE_SOZ, ifadeVer } from "./evatandas";
 import { AMHANE_UCRET, geceGecir, KORUNMA_MAX, KORUNMA_UCRET, sikayet, tahlil } from "./amhane";
 import { gorevYap, konus, type BaglantiId, type Yol } from "./baglantilar";
 import {
@@ -118,6 +119,8 @@ interface GameState {
   huntBounty: (rivalId: string) => void;
   depositBribe: (amount: number) => void;
   payBribe: () => void;
+  /** e-Vatandaş: a statement at the station before one is fetched. */
+  ifade: () => void;
   treatClinic: () => void;
   hireCrew: (id: CrewId) => void;
   fireCrew: (id: CrewId) => void;
@@ -810,6 +813,11 @@ export const useGame = create<GameState>()(
             -cost,
           ),
         });
+      },
+      ifade: () => {
+        const s = get();
+        const next = s.player && ifadeVer(s.player);
+        if (next) set({ player: next, logs: pushLog(s.logs, next, "jail", IFADE_SOZ) });
       },
       treatClinic: () => {
         const s = get();

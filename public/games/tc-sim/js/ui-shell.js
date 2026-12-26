@@ -24,6 +24,7 @@ export const SECTIONS = {
   dashboard: ["ev", "Ev", "Home", "Dom"], decisions: ["tamam", "Kararlar", "Decisions", "Decyzje"], telefon: ["cep", "Telefon", "Phone", "Telefon"], inbox: ["mesaj", "Mesajlar", "Messages", "Wiadomości"], character: ["kisi", "Sen", "You", "Ty"], calendar: ["takvim", "Takvim", "Calendar", "Kalendarz"], goals: ["hedef", "Hedefler", "Goals", "Cele"], saves: ["kayit", "Kayıtlar", "Saves", "Zapisy"],
   finance: ["para", "Paran", "Money", "Finanse"], banks: ["banka", "Bankalar", "Banks", "Banki"], esya: ["koltuk", "Al-Sat", "Buy & sell", "Kup-sprzedaj"], kumar: ["zar", "Kumar", "Gambling", "Hazard"], emlak: ["araba", "Araç", "Vehicle", "Pojazd"], market: ["poset", "Çarşı", "Shops", "Sklep"],
   people: ["insanlar", "Rehber", "Contacts", "Kontakty"], relationships: ["kalp", "Yakınların", "Loved ones", "Bliscy"], saat: ["saat", "Saat", "Watch", "Zegarek"], body: ["nabiz", "Beden", "Body", "Ciało"], career: ["is", "İş", "Work", "Praca"], education: ["okul", "Okul", "School", "Szkoła"],
+  evatandas: ["dosya", "e-Vatandaş", "e-Citizen", "e-Obywatel"],
   home: ["anahtar", "Konut", "Housing", "Mieszkanie"], city: ["harita", "Harita", "Map", "Mapa"], history: ["gecmis", "Olaylar", "Events", "Wydarzenia"], yearbook: ["kitap", "Yıllar", "Years", "Lata"], settings: ["ayar", "Ayarlar", "Settings", "Ustawienia"],
 };
 const LANG = { tr: 1, en: 2, pl: 3 };

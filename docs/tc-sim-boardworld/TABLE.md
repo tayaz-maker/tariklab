@@ -56,7 +56,7 @@ character's phone: it lies on the table on a wide screen and fills the screen of
 | Shopping, Property | `shop`, `expansion-finance` | groceries, things, furniture, the neighbourhood's shops; homes |
 | Schedule, Gambling | `plan`, `gamble` | plans and routine; roulette, blackjack, poker, horses |
 | Underworld, Local life | `night`, `daramcik` | the back door and the organizations; neighbours, quay, hammam |
-| Offices, Journal, Find a move | `civic`, `log`, `search` | authorities, police, lawyer; the record of a life and of the world; search |
+| e-Citizen (offices), Journal, Find a move | `civic`, `log`, `search` | the papers of the life, petitions, authorities, police, lawyer; the record of a life and of the world; search |
 
 - The phone adds no rule and no move. Every action it shows is one the engine offers, at the engine's price and time;
   saves are untouched. `scripts/boardworld-foundation-browser.mjs` walks every page and fails when a move the engine

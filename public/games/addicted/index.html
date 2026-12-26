@@ -1044,6 +1044,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
 .tel-alt{display:flex;justify-content:center;padding-top:3px}.tel-alt button{width:120px;height:36px;display:grid;place-items:center}.tel-alt i{width:86px;height:6px;background:#8a7ab8;box-shadow:0 0 0 2px #07040e}
 .tel[data-app=ana] #phone{height:100%}
 .tana{min-height:100%;display:flex;flex-direction:column;padding:12px 10px 10px}
+.tana{position:relative}.tdisli{position:absolute;top:6px;left:6px;z-index:1;width:40px;height:40px;display:grid;place-items:center;background:#140d26cc;box-shadow:inset 0 0 0 2px #3d2f6b;border:0}.tdisli::after{content:'';position:absolute;inset:-3px}.tdisli img{width:24px;height:24px;image-rendering:pixelated}.bkart b.kucuk{font-size:20px}
 .tsaat{text-align:center;text-shadow:0 2px 0 #120a2c;margin:0 0 12px}.tsaat b{display:block;font:800 42px/1.05 ui-monospace,Menlo,Consolas,monospace}.tsaat span{font-size:13px;color:#f0e6ff}
 .tbil{display:block;width:100%;min-height:44px;margin:0 0 12px;padding:7px 11px;text-align:left;background:#140d26e6;box-shadow:inset 0 0 0 2px #6b4fae}.tbil b{display:block;font-size:13.5px}.tbil small{font-size:12px;color:#cfc4ee}.tbil.gen{margin:0 0 8px;background:#1b1333}
 .tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 2px;margin-top:auto}
@@ -1282,7 +1283,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     'icra': 'Ödenmeyen borcun resmî yolla, zorla tahsili süreci.',
     'haciz': 'Borç yüzünden maaşa ya da mala el konulması.',
     'yapılandırma': 'Borcu yeni bir taksit planına bağlamak. Nefes aldırır, borcu silmez.',
-    'e-devlet': 'Devlet hizmetlerinin çevrimiçi kapısı. İcra bildiriminden randevuya kadar her şey oradan düşer.',
+    'e-vatandaş': 'Devlet işlerinin telefondaki kapısı. İcra bildiriminden randevuya kadar her şey oradan düşer.',
     'mhrs': 'Merkezi Hekim Randevu Sistemi: hastane ve aile hekimi randevusu alınan sistem.',
     'dolandırıcı': 'Sahte SMS, link ya da telefonla para koparmaya çalışan kişi.',
     'oltalama': 'Sahte mesaj ve sitelerle kart ve kişisel bilgi çalmak. İngilizcesi "phishing".',
@@ -1445,7 +1446,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
 
   // ---------- Sokakta kulak misafiri olunan konuşmalar ----------
   const YAYA_SOZ = {
-    gun: ['"Kira yine yüzde elli artmış, inanır mısın?"', '"Dün maçı izledin mi? Rezil olduk."', '"Metrobüs yine tıklım tıklım."', '"Bizim apartmanda dün gece polis vardı."', '"Şu köşedeki adamlar hep aynı saatte orada…"', '"Maaş bu ay da geç yatacakmış."', '"Kafede yeni barista var, kahve berbat."', '"Annemler bayramda geliyor, ev darmadağın."', '"Simit sıcak mı abi?"', '"Servis yine kaçtı."', '"Kuzenim AMATEM\'e yatmış, kimse konuşmuyor."', '"Bir kahve yüz elli lira olmuş, kahveyi bıraktım."', '"Ev sahibi \'oğlum gelecek\' dedi. Oğlu yok adamın."', '"Kur yine uçmuş, telefonu şimdi almasaydım yandım."', '"[[Asgari]] kaç olacak, duydun mu?"', '"Deprem olursa bu bina ilk gider abi, bak çatlaklara."', '"Kentsel dönüşüme girdik, üç yıldır kirada sürünüyoruz."', '"Bu hafta [[banko]] maç var, kuponu kaçırma."', '"Kuzenimin oğlu kuryelik yapıyor, motordan düşmüş."', '"Abi [[e-Devlet]]\'ten bir bildirim geldi, korkudan açamadım."', '"Sahte kargo mesajı geldi, annem az kalsın ödüyordu."', '"Coin\'e girdim, yüzde seksen düştü. Uzun vade, diyorum."', '"Yapay zekâ işimizi alacakmış. Alsın, al benim işimi."', '"[[Story]]\'sine kalp atmış, mesaj atmamış. [[Red flag]]."', '"Beni ghostladı lan, üç gündür [[görüldü]]."', '"Market fişine bak: üç poşet, bin iki yüz lira."', '"[[MHRS]]\'den randevu yok, iki ay sonraya."'],
+    gun: ['"Kira yine yüzde elli artmış, inanır mısın?"', '"Dün maçı izledin mi? Rezil olduk."', '"Metrobüs yine tıklım tıklım."', '"Bizim apartmanda dün gece polis vardı."', '"Şu köşedeki adamlar hep aynı saatte orada…"', '"Maaş bu ay da geç yatacakmış."', '"Kafede yeni barista var, kahve berbat."', '"Annemler bayramda geliyor, ev darmadağın."', '"Simit sıcak mı abi?"', '"Servis yine kaçtı."', '"Kuzenim AMATEM\'e yatmış, kimse konuşmuyor."', '"Bir kahve yüz elli lira olmuş, kahveyi bıraktım."', '"Ev sahibi \'oğlum gelecek\' dedi. Oğlu yok adamın."', '"Kur yine uçmuş, telefonu şimdi almasaydım yandım."', '"[[Asgari]] kaç olacak, duydun mu?"', '"Deprem olursa bu bina ilk gider abi, bak çatlaklara."', '"Kentsel dönüşüme girdik, üç yıldır kirada sürünüyoruz."', '"Bu hafta [[banko]] maç var, kuponu kaçırma."', '"Kuzenimin oğlu kuryelik yapıyor, motordan düşmüş."', '"Abi [[e-Vatandaş]]\'tan bir bildirim geldi, korkudan açamadım."', '"Sahte kargo mesajı geldi, annem az kalsın ödüyordu."', '"Coin\'e girdim, yüzde seksen düştü. Uzun vade, diyorum."', '"Yapay zekâ işimizi alacakmış. Alsın, al benim işimi."', '"[[Story]]\'sine kalp atmış, mesaj atmamış. [[Red flag]]."', '"Beni ghostladı lan, üç gündür [[görüldü]]."', '"Market fişine bak: üç poşet, bin iki yüz lira."', '"[[MHRS]]\'den randevu yok, iki ay sonraya."'],
     gece: ['"Abi dün gece [[zom]] olmuşuz, hiçbir şey hatırlamıyorum."', '"[[Narko]] [[sivil]] geziyormuş, telefonla konuşma."', '"Bu saatte [[Tekel]] açık mı ya?"', '"[[Kanka]] bi [[fırt]]?"', '"Taksi bulamıyoruz yine."', '"Eve nasıl gideceğim ben şimdi…"', '"[[GBT]] yaptılar, kimliğim evde kalmış."', '"Şu adama bak, [[zombi]] gibi duruyor."', '"Kupon son maçta yattı lan, doksan üçte!"', '"Bizim çocuk bütün maaşı [[canlı bahis]]e basmış."', '"Kadıköy\'e akıyoruz, gelen?"', '"[[Vibe]] öldü burada, başka yere geçelim."', '"Abi şu [[kapsül]] işi ne, herkes ondan bahsediyor."', '"Dün gece biri [[K-deliği]]ne düştü partide, ambulans geldi."', '"Taksi Beşiktaş\'a altı yüz lira yazdı, ne biçim iş bu."', '"Kurye motorları gece de bitmiyor, şehir hiç uyumuyor."', '"Bir dakika, ev sahibine kirayı attım mı ben?"', '"Hafta sonu [[hap]] vardı, bugün herkes ağlıyor."'],
   };
 
@@ -3942,7 +3943,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
         { ad: 'On bin lira at', ac: 'Kumar gibi. Belki.', f: (s) => { d(s, 'para', -1000); bagEkle(s, 'bahis', 8); if (rnd(s) < 0.4) { d(s, 'para', 2200); d(s, 'mood', 6); return 'İki gün sonra 22.000₺ ile çıktın. Emre: "Demedim mi?" İçinde tehlikeli bir sıcaklık.'; } d(s, 'mood', -8); return 'Coin bir gecede %91 düştü. Telegram grubu kapandı. Emre: "Abi ben de yandım."'; } },
         { ad: 'Geç', ac: 'Paran sende kalır.', f: (s) => { dc(s, 'emre', 'bag', -1); return 'Emre omuz silkti: "Sonra ağlama ama."'; } },
       ] },
-    { id: 'icra', baslik: 'e-Devlet bildirimi', metin: 'Telefona bildirim: "Hakkınızda icra takibi başlatılmıştır." Kredi kartı borcun bankanın sabrını taşırdı.', kosul: (s) => (s.para < -1800 && !s.haciz && !s.yapilandirma ? 2.5 : 0),
+    { id: 'icra', baslik: 'e-Vatandaş bildirimi', metin: 'Telefona bildirim: "Hakkınızda icra takibi başlatılmıştır." Kredi kartı borcun bankanın sabrını taşırdı.', kosul: (s) => (s.para < -1800 && !s.haciz && !s.yapilandirma ? 2.5 : 0),
       sec: [
         { ad: 'Yapılandır', ac: 'Altı hafta boyunca haftada 2.000₺.', f: (s) => { s.yapilandirma = 6; d(s, 'para', 900); d(s, 'mood', -4); return 'Bankayla yapılandırma: borcun bir kısmı taksite bağlandı (+9.000₺ nefes), altı hafta 2.000₺.'; } },
         { ad: 'Görmezden gel', ac: 'Maaşın varsa haciz gelir: her ödemenin %25\'i kesilir. Yoksa kapıya memur.', f: (s) => { if (!s.isVar) { d(s, 'para', -150); d(s, 'mood', -8); return 'Birkaç gün sonra kapıda bir memur, elinde tutanak. Televizyonu yazdı; sen çay ikram ettin. Dosya masrafı borcuna eklendi.'; } s.haciz = true; if (!s.kisiler.is.biliyor) dc(s, 'is', 'suphe', 10); return 'Birkaç gün sonra İK\'dan e-posta: "Maaşınıza haciz yazısı geldi." Selin Hanım bir şey demedi. Demesine gerek yoktu.'; } },
@@ -8838,6 +8839,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
     akis: ['............', 'WWWWWWWWWW..', 'WKKKKKKKWWW.', 'WWWWWWWWWDW.', 'WCCCWKKKWDW.', 'WCCCWWWWWDW.', 'WCCCWKKKWDW.', 'WWWWWWWWWDW.', 'WKKKKKKKWDW.', 'WWWWWWWWWWW.', '............', '............'],
     gunluk: ['..K..K..K...', '.YYYYYYYYYY.', '.YYYYYYYYYY.', '.WWWWWWWWWW.', '.WDDDDDDDWW.', '.WWWWWWWWWW.', '.WDDDDDWWWW.', '.WWWWWWWWWW.', '.WDDDDDDDDW.', '.WWWWWWWWWW.', '.WWWWWWWWWW.', '............'],
     ses: ['....VVVV....', '..VVVVVVVV..', '.VVVVVVVVVV.', '.VVWWVVWWVV.', '.VVWKVVWKVV.', '.VVWWVVWWVV.', '.VVVVVVVVVV.', '.VVVKKKKVVV.', '.VVVVVVVVVV.', '.VVVVVVVVVV.', '.VV.VVVV.VV.', '.V...VV...V.'],
+    vatandas: ['............', '.WWWWWWWW...', '.WDDDDDWWW..', '.WWWWWWWWWW.', '.WDDDDDDDWW.', '.WWWWWWWWWW.', '.WDDDDDWWWW.', '.WWWWWWRRWW.', '.WDDDWRRRRW.', '.WWWWWRRRRW.', '.WWWWWWRRWW.', '............'],
     ayar: ['.....WW.....', '..W.WWWW.W..', '.WWWWWWWWWW.', '..WWWWWWWW..', '.WWWWDDWWWW.', 'WWWWD..DWWWW', 'WWWWD..DWWWW', '.WWWWDDWWWW.', '..WWWWWWWW..', '.WWWWWWWWWW.', '..W.WWWW.W..', '.....WW.....'],
     telefon: ['..KKKKKKKK..', '..KCCCCCCK..', '..KCWWCCCK..', '..KCCCCCCK..', '..KCPPYYCK..', '..KCPPYYCK..', '..KCCCCCCK..', '..KCGGVVCK..', '..KCGGVVCK..', '..KCCCCCCK..', '..KKKWWKKK..', '..KKKKKKKK..'],
   };
@@ -9033,15 +9035,15 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
   const UYG = [['mesaj', 'Mesajlar', '#2f8f6a'], ['rehber', 'Rehber', '#3f5fc0'], ['harita', 'Harita', '#23405c'], ['arac', 'Araç', '#4a3a70'],
     ['banka', 'Banka', '#6b45d6'], ['siparis', 'Alışveriş', '#c2448e'], ['ilan', 'Elden Sat', '#c0702a'], ['bahis', 'Bahis', '#2a7a45'],
     ['is', 'İşler', '#3a2e5c'], ['saglik', 'Sağlık', '#c23a56'], ['gorev', 'Görevler', '#4f6fa8'], ['akis', 'Akış', '#54407a'],
-    ['gunluk', 'Günlük', '#8a5a2a'], ['ses', 'Ses', '#2a1458'], ['ben', 'Karakter', '#3d2f6b'], ['ayar', 'Ayarlar', '#4a4a5c']];
+    ['gunluk', 'Günlük', '#8a5a2a'], ['ses', 'Ses', '#2a1458'], ['ben', 'Karakter', '#3d2f6b'], ['vatandas', 'e-Vatandaş', '#2f5a86']];
   const UYG_AD = Object.fromEntries(UYG.map(([id, ad]) => [id, ad]));
-  UYG_AD.kisi = 'Rehber';
+  UYG_AD.kisi = 'Rehber'; UYG_AD.ayar = 'Ayarlar'; // ayarların yeri ana ekranın köşesindeki dişlidir
   let telApp = 'ana', telKisi = null, telSor = null;
   const kimAd = (id) => (S.kisiler[id] ? S.kisiler[id].ad : id);
   const eylemBul = (id) => A.EYLEMLER.find((e) => e.id === id);
   const eylemAcik = (id) => { const e = eylemBul(id); return S.faz === 'gun' && !!e && A.eylemler(S, e.yer).some((x) => x.id === id); };
   // telefondan yapılan işler: hangi uygulamada hangi eylem
-  const TEL_EYLEM = { banka: ['kaanode', 'kredi', 'kilitD', 'kilitA'], bahis: ['kupon', 'bakiye', 'engel'], is: ['kurye'], saglik: ['mhrs'], akis: ['sosyalm'] };
+  const TEL_EYLEM = { banka: ['kaanode', 'kredi', 'kilitD', 'kilitA'], bahis: ['kupon', 'bakiye', 'engel'], is: ['kurye'], saglik: ['mhrs'], vatandas: ['mhrs', 'engel'], akis: ['sosyalm'] };
   // binaların listesinden telefona taşınanlar (odadaki eşyaya dokununca yine çalışırlar)
   const TELEFONDA = { sat: 'ilan', yedam: 'rehber', aileara: 'rehber' };
   const telefonda = (id) => !!TELEFONDA[id] && !(id === 'aileara' && A.evdeAnne(S));
@@ -9083,7 +9085,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
       const b = bekleyenMesaj(), hv = HAVA[S.hava] || HAVA.acik, gv = (S.gorevler || []).filter((g) => g.durum === 'aktif' && g.gun <= S.gun);
       const not = b ? ['mesaj', `${b} mesaj cevap bekliyor`, S.gelen.filter((m) => m.cevap == null).slice(-1)[0].ad] : S.randevu === S.gun ? ['harita', 'Aile hekimi randevun bugün', 'Destek Merkezi'] : gv.length ? ['gorev', A.GOREV[gv[0].id].ad, 'Bugün son gün'] : S.puan > 0 ? ['ben', `${S.puan} yetenek puanın var`, 'Karakter'] : S.sessizGun === S.gun ? ['mesaj', 'Telefon sessizde', 'Bugün kimse ulaşamıyor'] : null;
       const rozet = { mesaj: b || '', gorev: gv.length ? '!' : '', ben: S.puan || '', saglik: A.saglikVeri(S).uyari.some((u) => u.tur === 'kotu') ? '!' : '' };
-      return `<div class="tana"><div class="tsaat"><b>${saatStr()}</b><span>${A.GUNLER[A.dow(S)]} · ${hv[0]} ${hv[1]}</span></div>
+      return `<div class="tana"><button class="tdisli" data-ts="ayar" aria-label="Ayarlar"><img src="${TL2.simge('ayar')}" alt=""></button><div class="tsaat"><b>${saatStr()}</b><span>${A.GUNLER[A.dow(S)]} · ${hv[0]} ${hv[1]}</span></div>
         ${not ? `<button class="tbil" data-ts="${not[0]}"><b>${dil(not[1])}</b><small>${dil(not[2])}</small></button>` : ''}
         <div class="tgrid">${UYG.map(([id, ad, r]) => `<button class="tapp" data-ts="${id}"><i class="tik" style="--k:${r}"><img src="${id === 'ben' ? WD.portre('sen', null, r, r) || '' : TL2.simge(id)}" alt=""></i><span>${ad}</span>${rozet[id] ? `<em>${rozet[id]}</em>` : ''}</button>`).join('')}</div></div>`;
     },
@@ -9175,6 +9177,19 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
     gunluk: () => '',
     ses: () => '<div class="tnot">Bu uygulamayı sen yüklemedin. Silinmiyor da.</div>',
     ben: () => { const K = A.karakter(S), C = A.cantaListe(S).reduce((a, c) => a + c.n, 0); return `<div class="tkar">${LV.portre('sen', null, 48)}<div><b>${esc(S.ad || 'Sen')}</b><small>${esc(K.gecmis || '')} · Seviye ${K.sev}</small></div></div>${S.puan ? `<div class="puan">✦ ${S.puan} yetenek puanın var.</div>` : ''}<div class="tuc"><button class="act" data-kar="nit"><div class="n">Nitelikler</div></button><button class="act" data-kar="yet"><div class="n">Yetenekler${S.puan ? ` ✦${S.puan}` : ''}</div></button><button class="act" data-kar="canta"><div class="n">Çanta${C ? ` (${C})` : ''}</div></button></div>`; },
+    // Uydurma bir hizmet: giriş, şifre, kimlik numarası sormaz. Belgeler oyuncunun gerçek durumundan okunur; işlemler başka uygulamalardaki eylemlerin aynısıdır
+    vatandas() {
+      const L = [['Çalışma dökümü', S.isVar ? 'Plaza, 7. kat' : S.isCikis ? 'Çıkış verilmiş' : 'Kayıtlı işin yok'],
+        ['Adres', 'Karamcık Apartmanı, 3. kat, kiracı'],
+        ['Borç ve icra', S.haciz ? 'Maaş haczi: her ödemede %25' : S.yapilandirma ? `Yapılandırıldı, ${S.yapilandirma} taksit kaldı` : 'Açık dosya yok', !!S.haciz],
+        ['Adli sicil', S.sabika ? `${S.sabika} kayıt` : 'Kaydın temiz', !!S.sabika],
+        ['Hukuk', S.dava ? 'Açık dava var' : S.ds ? (S.ds.tedavi ? 'Denetim sürüyor, tedavin işlenmiş' : 'Denetim sürüyor, tedavi başvurusu bekleniyor') : 'Dosya yok', !!(S.dava || (S.ds && !S.ds.tedavi))],
+        ['Hekim randevusu', S.randevu >= S.gun ? (S.randevu === S.gun ? 'Bugün, Destek Merkezi' : A.GUNLER[(S.randevu - 1) % 7]) : 'Yok'],
+        ['Bahis engeli', S.bahisEngel ? 'Açık' : 'Kapalı']], kotu = L.filter((x) => x[2]).length;
+      return `<div class="bkart ${kotu ? 'eksi' : ''}"><small>e-Vatandaş</small><b class="kucuk">${esc(S.ad || 'Sen')}</b><em class="${kotu ? '' : 'iyi'}">${kotu ? `Bakman gereken ${kotu} kayıt var.` : 'Kuyruk yok, sıra no yok. Kayıtların temiz.'}</em></div>
+        <h3>Belgelerin</h3>${L.map(([ad, d, k]) => `<div class="bsat"><span>${ad}</span><b class="${k ? 'kir' : ''}">${d}</b></div>`).join('')}
+        <h3>Başvurular</h3>${telEylemler('vatandas') || '<div class="tnot">Şu an yapabileceğin bir başvuru yok.</div>'}`;
+    },
     ayar: () => '',
   };
   function telBaslik() { return telApp === 'kisi' && telKisi ? (String(telKisi).startsWith('x:') ? telKisi.slice(2) : kimAd(telKisi)) : UYG_AD[telApp] || ''; }

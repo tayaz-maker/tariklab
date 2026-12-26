@@ -55,6 +55,21 @@ with sync_playwright() as p:
         adim = S(pg)
         bina_kapat(pg)
 
+        # --- e-Vatandaş: belgeler kaydın kendisi, girişi yok, randevu gerçekten alınır; ayarlar köşedeki dişlide
+        telefon(pg, 'vatandas')
+        e = pg.evaluate("() => { const t = document.querySelector('#phone'); return [t.innerText, t.querySelectorAll('input, form').length, t.scrollWidth <= t.clientWidth + 1]; }")
+        bak(f'{ad}: e-Vatandaş açılıyor, giriş ve taşma yok', all(k in e[0] for k in ('Çalışma dökümü', 'Plaza, 7. kat', 'Kaydın temiz', 'Kuyruk yok')) and e[1] == 0 and e[2] and 'Devlet' not in e[0], e[1:])
+        r0 = S(pg).get('randevu') or 0
+        pg.click('#phone [data-e=mhrs]')
+        pg.wait_for_timeout(300)
+        bak(f'{ad}: e-Vatandaş randevusu kayda geçiyor', (S(pg).get('randevu') or 0) > r0)
+        if pg.locator('#ov.on').count():
+            kapat(pg)
+        telefon(pg, 'ayar')
+        d = pg.evaluate("() => { const s = document.querySelector('#telic section[data-app=ayar]'); return s.classList.contains('on') && s.innerText.includes('ALO 191'); }")
+        bak(f'{ad}: ayarlar köşedeki dişliden açılıyor', d)
+        telefon_kapat(pg)
+
         # --- taksi: kapıdan kapıya, tetikleyen yerlerin önünden geçmez
         s0 = S(pg)
         telefon(pg, 'arac')

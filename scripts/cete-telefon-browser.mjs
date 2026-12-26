@@ -160,6 +160,26 @@ try {
   }
   assert.ok(pulse[390] < 90 && pulse[320] > 105 && pulse[1440] > 105, JSON.stringify(pulse));
 
+  // e-Vatandaş: the papers say what the save says, one statement cools the police once, and a paper leads to its app
+  {
+    const { context, page, errors } = await open([390, 632], "tr", "?tel=vatandas", { isi: 40, cash: 1000 });
+    const tel = page.locator(".cete-tel"), paper = (id) => tel.locator(`[data-belge="${id}"] b`).innerText();
+    await tel.locator("[data-belge]").first().waitFor();
+    assert.equal(await paper("tapu"), "tapu yok");
+    assert.match(await paper("karakol"), /^Emniyet \d+\/100$/);
+    assert.equal(await tel.locator("input, form").count(), 0, "nothing to sign in to");
+    const a = await save(page);
+    await tel.locator("[data-ifade]").click();
+    const b = await save(page);
+    assert.ok(b.isi <= a.isi - 5 && b.isi >= a.isi - 7, `${a.isi} -> ${b.isi}`);
+    assert.equal(b.ifadeGun, b.gun);
+    assert.ok(await tel.locator("[data-ifade]").isDisabled(), "once in three days");
+    await tel.locator('[data-belge="tapu"]').click();
+    await tel.locator(".cete-tel-bas h2", { hasText: "Emlak" }).waitFor();
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+
   // the same rules as before: every press once, and the save knows it
   {
     const { context, page, errors } = await open([390, 632], "tr", "?tel=banka");

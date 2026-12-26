@@ -54,6 +54,13 @@ export const KARTLAR = [
       { id: "emanet", ad: ["{young:e} şifreyi ver: \"Bakmadan yak\"", "Give {young} the password: \"Burn it, don't look\""], fx: { young: 5, h: 5 }, son: ["{young} baktı tabii. Mesajı kısa: \"Zevkine saygı duydum ama 2011'deki neydi öyle?\"", "Of course {young} looked. The message was short: \"Respect. But what the hell was that in 2011?\""] },
       { id: "birak", ad: ["Bırak. Bilsinler", "Leave it. Let them know"], fx: { h: 6, kin: -1 }, son: ["Klasörün adını değiştirdin: \"MİRAS\".", "You renamed the folder \"INHERITANCE\"."] },
     ] },
+  { id: "e-vatandas", evre: [2, 13], etiket: "para", yer: "oda-gece", ad: ["e-Vatandaş", "e-Citizen"],
+    metin: ["Gece üçte e-Vatandaş'ta kuyruk yok. Nüfus kaydının altında tek satır: \"Durum: hayatta.\" Devlet bu konuda senden daha emin.", "At three in the morning there is no queue on e-Citizen. Under your civil record, a single line: \"Status: alive.\" The state is surer of it than you are."],
+    sec: [
+      { id: "belge", ad: ["Yaşadığına dair belge çıkar", "Print a certificate that you are alive"], fx: { h: 6 }, son: ["Belge geldi: \"Kişi hayattadır. Otuz gün geçerlidir.\" Buzdolabına mıknatısla astın. Süresi dolunca yenilersin.", "It came: \"This person is alive. Valid for thirty days.\" You put it on the fridge with a magnet. When it runs out you will renew it."] },
+      { id: "bagis", ad: ["Organ bağışı kutusunu işaretle", "Tick the organ donor box"], fx: { h: 4, t: 3 }, defter: ["Senden geriye işe yarar ne kaldıysa bağışladın.", "Whatever was still of use in you, you gave away."], son: ["\"Emin misiniz?\" diye sordu, sonra teşekkür etti. Bir gün biri, senin görmeyeceğin bir yaza senin gözünle bakar belki.", "\"Are you sure?\" it asked, and then it thanked you. One day, perhaps, somebody will look with your eyes at a summer you will not see."] },
+      { id: "ceza", ad: ["Eski park cezasını öde", "Pay the old parking fine"], fx: { p: -0.5, h: 5 }, son: ["2009'dan kalma. Faizi cezayı geçmiş. Ödedin, ekrana yazı geldi: \"Borcunuz yoktur.\" Bunu sana ilk kez biri söylüyor.", "From 2009. The interest had outgrown the fine. You paid, and the screen said: \"You owe nothing.\" It was the first time anybody had told you that."] },
+    ] },
   { id: "ust-kat", evre: [1, 16], etiket: "yatak", yer: "oda-gece", ad: ["Üst kat", "Upstairs"],
     metin: ["Üst kattaki yeni evliler. Gece bir. Yatak duvara vuruyor, avize sallanıyor, sen tavana bakıyorsun.", "The newlyweds upstairs. One in the morning. The bed is hitting the wall, the lamp is swinging and you are looking at the ceiling."],
     sec: [

@@ -146,7 +146,9 @@ test("frozen baseline: historical-start-agnostic content and simulation sources 
   // 2026-12-25 the owner's rule that TC SIM, Boardworld and SOCIAL ENGINE tell one life: the shared Daramcık pack has fifty-five neighbours
   // (twelve more, with their three things about themselves and their small talk) and the street's lines as SOCIAL ENGINE says them now.
   // No price, wage, chance or save field changes.
-  assert.equal(hash.digest("hex"), "712a99d39939486958d151890f8ccb0213fd51878431ce80633decb4d8cd6354");
+  // 2026-12-26 authorized e-Vatandaş (the owner's wish): navigation, ui-shell and app.js get one more page of the phone,
+  // daramcik-tc.js one reader, life-content.js the same name in one title. No rule, price, wage or save field changes.
+  assert.equal(hash.digest("hex"), "283d96b57235f9910b61a362ac2ee40d3520eea2ae754c94f2f51d5867de779f");
 });
 test("accepted content counts remain intact", () => {
   assert.equal(JOBS.length, 58);

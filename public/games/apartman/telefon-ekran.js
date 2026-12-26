@@ -9,6 +9,7 @@ import { L, para, paraFark } from "./dil.js";
 import { ikon } from "./cizim.js";
 import { ad, BANT_AD, defterSayfalari, grup, surat } from "./ekran.js";
 import { bant, KAPI_NO } from "./kisiler.js";
+import { ETIKET } from "./mevsim.js";
 import { AYLAR, hava, HAVA, takvim } from "./takvim.js";
 import { SOHBET } from "./grup.js";
 import * as M from "./motor.js";
@@ -22,6 +23,7 @@ export const UYGULAMALAR = [
   { id: "pazar", simge: "pazar", ad: ["Pazar", "Market", "Bazar"] },
   { id: "garaj", simge: "araba", ad: ["Garaj", "Garage", "Garaż"] },
   { id: "sans", simge: "zar", ad: ["Şans", "Luck", "Szczęście"] },
+  { id: "vatandas", simge: "belge", ad: ["e-Vatandaş", "e-Citizen", "e-Obywatel"] },
   { id: "yardim", simge: "yardim", ad: ["Yardım", "Help", "Pomoc"] },
 ];
 const dgm = (nitelik, ic, sinif = "", kapali = false) => `<button type="button" class="${sinif}" ${nitelik} ${kapali ? "disabled" : ""}>${ic}</button>`;
@@ -41,7 +43,7 @@ const ARAMA = [
 function cevap(s, uyg) {
   const x = s.apt.tel.son;
   if (!x || x.w !== s.week) return "";
-  const yeri = { ara: "rehber", hediye: "rehber", al: "pazar", sat: "pazar", arac: "garaj", vade: "banka", bagis: "banka", hatirlat: "banka", kart: "sans", zar: "sans" };
+  const yeri = { ara: "rehber", hediye: "rehber", al: "pazar", sat: "pazar", arac: "garaj", vade: "banka", bagis: "banka", hatirlat: "banka", kart: "sans", zar: "sans", muayene: "vatandas", ilaclama: "vatandas" };
   if ((x.a === "sat" || x.a === "al") && T.ARAC[x.x] ? uyg !== "garaj" : yeri[x.a] !== uyg) return "";
   const m = {
     ara: () => L(ARAMA[x.b][x.n]),
@@ -60,9 +62,11 @@ function cevap(s, uyg) {
     "para-yok": () => L(["Cüzdanın buna yetmiyor.", "Your wallet can't take it.", "Portfel tego nie udźwignie."]),
     "yer-yok": () => L(["Koyacak yerin kalmadı. Önce bir şeyi elden çıkar.", "No room left. Get rid of something first.", "Brak miejsca. Najpierw coś oddaj albo sprzedaj."]),
     "once-bosalt": () => L(["Eşyalar bagajda. Önce onları sat.", "Your goods are in it. Sell them first.", "Rzeczy są w środku. Najpierw je sprzedaj."]),
+    etiket: () => L(["Mühendis geldi, baktı, astı. {r}.", "The engineer came, looked and put it up. {r}.", "Inżynier przyszedł, obejrzał i powiesił. {r}."]).replace("{r}", L(ETIKET[x.r].ad)),
+    ilaclandi: () => L(["Belediye ekibi geldi, bodrumu ve çöp yerini ilaçladı. Ücretsiz, ama saatini kimse bilmiyordu.", "The municipal crew treated the cellar and the bins. Free of charge, at an hour nobody had been told.", "Ekipa miejska odkaziła piwnicę i śmietnik. Za darmo, o godzinie, której nikt nie znał."]),
     "el-bitti": () => L(["Bu haftalık bu kadar.", "That's all for this week.", "Na ten tydzień wystarczy."]),
   }[x.k];
-  const kotu = ["kaybetti", "para-yok", "yer-yok", "once-bosalt", "el-bitti", "gormedi", "vade-boz"].includes(x.k) || (x.k === "ara" && x.b === 0) || x.kar < 0;
+  const kotu = ["kaybetti", "para-yok", "yer-yok", "once-bosalt", "el-bitti", "gormedi", "vade-boz"].includes(x.k) || x.r === "kirmizi" || (x.k === "ara" && x.b === 0) || x.kar < 0;
   return m ? `<p class="tel-cevap ${kotu ? "kotu" : "iyi"}" role="status">${h(m())}</p>` : "";
 }
 
@@ -136,6 +140,25 @@ function garaj(s) {
     ${Object.entries(T.ARAC).map(([id, x]) => { const benim = t.arac === id; const v = T.aracFiyat(s, id); const fark = v - (t.arac ? T.aracSatis(s, t.arac) : 0); return kart(`<div class="tel-arac">${ikon(id)}<span><b>${h(L(x.ad))}</b><small>${h(L(x.alt))}</small></span></div><ul class="tel-ozellik"><li>${h(L(["Onarımlar", "Repairs", "Naprawy"]))}<b class="arti">−${h(L(["%{n}", "{n}%", "{n}%"])).replace("{n}", Math.round(x.ind * 100))}</b></li><li>${h(L(["Eşya yeri", "Room", "Miejsce"]))}<b>+${x.yer}</b></li><li>${h(L(["Haftalık gider", "Weekly cost", "Koszt tyg."]))}<b>${para(Math.round(x.h * M.endeks(s)))}</b></li></ul>${benim ? `${t.yatti ? `<p class="tel-cevap kotu">${h(L(["Yakıt parası çıkmadı, otoparkta yatıyor.", "No money for fuel; it's sitting in the car park.", "Brak na paliwo, stoi na parkingu."]))}</p>` : ""}${dgm('data-tel="arac:sat"', `${h(L(["Sat", "Sell", "Sprzedaj"]))} · ${para(T.aracSatis(s, id))}`, "is-kucuk")}` : dgm(`data-tel="arac:${id}"`, `${h(t.arac ? L(["Takas et", "Trade in", "Wymień"]) : L(["Satın al", "Buy", "Kup"]))} · ${fark < 0 ? `+${para(-fark)}` : para(fark)}`, "is-kucuk ana", t.cuzdan < fark)}`, benim ? "benim" : ""); }).join("")}`;
 }
 
+/** e-Vatandaş: a made-up public service, no sign-in and nothing to type. Every line is read from the save. */
+function vatandas(s) {
+  const t = s.apt.tel, sahip = s.residents.filter((r) => r.owner).length, kiraci = s.residents.length - sahip, borclu = M.borclular(s).length, e = s.apt.etiket, kapali = (s.apt.kapali.asansor || 0) >= s.week;
+  const satirlar = [
+    [["Yönetici kaydı", "Manager on record", "Wpis zarządcy"], L(["{b}, {n}. hafta", "{b}, week {n}", "{b}, tydzień {n}"]).replace("{b}", s.apt.bina).replace("{n}", s.week)],
+    [["Oturanlar", "Residents", "Mieszkańcy"], L(["{a} ev sahibi, {k} kiracı", "{a} owners, {k} tenants", "właściciele: {a}, najemcy: {k}"]).replace("{a}", sahip).replace("{k}", kiraci)],
+    [["Asansör etiketi", "Lift label", "Etykieta windy"], e ? L(ETIKET[e.renk].ad) : L(["Henüz muayene yok", "Not inspected yet", "Jeszcze bez kontroli"]), kapali || e?.renk === "kirmizi"],
+    [["Aidat borcu", "Unpaid dues", "Zaległe opłaty"], borclu ? L(["{n} daire, {v}", borclu === 1 ? "{n} flat, {v}" : "{n} flats, {v}", "mieszkania: {n}, {v}"]).replace("{n}", borclu).replace("{v}", para(M.toplamBorc(s))) : L(["Borçlu daire yok", "No flat owes", "Nikt nie zalega"]), borclu > 0],
+    [["Araç tescili", "Vehicle registration", "Rejestracja pojazdu"], t.arac ? malAdi(t.arac) : L(["Üstüne kayıtlı araç yok", "No vehicle in your name", "Brak pojazdu na ciebie"])],
+  ];
+  const kotu = satirlar.filter((x) => x[2]).length, m = T.muayeneBekle(s), i = T.ilaclamaBekle(s);
+  const sonra = (n) => L(["{n} hafta sonra", "in {n} weeks", "za {n} tyg."]).replace("{n}", n);
+  return `${cevap(s, "vatandas")}<p class="tel-not">${h(kotu ? L(["Bakman gereken {n} kayıt var.", kotu === 1 ? "One entry needs your attention." : "{n} entries need your attention.", "Wpisy wymagające uwagi: {n}."]).replace("{n}", kotu) : L(["Kuyruk yok, sıra no yok. Kayıtların temiz.", "No queue, no ticket. Your records are in order.", "Bez kolejki i numerka. Wszystko w porządku."]))}</p>
+    <div class="defter"><div class="defter-sayfa"><h4>${h(L(["Belgelerin", "Your papers", "Twoje dokumenty"]))}</h4><ul class="hesap belge-satir">${satirlar.map(([a, d, k]) => `<li><span>${h(L(a))}</span><b class="${k ? "eksi" : ""}">${h(d)}</b></li>`).join("")}</ul></div></div>
+    ${kart(`<h4>${h(L(["Başvurular", "Applications", "Wnioski"]))}</h4>
+      <p class="tel-not">${h(L(["Asansör muayenesi: etiket neyse o asılır. Kırmızı çıkarsa asansör kapanır.", "Lift inspection: the label is what it is. A red one closes the lift.", "Kontrola windy: etykieta powie prawdę. Czerwona zamyka windę."]))}</p>${dgm('data-tel="muayene"', `${ikon("alet")}<span>${h(L(["Muayene iste", "Ask for an inspection", "Zamów kontrolę"]))}${m ? ` · ${h(sonra(m))}` : ""}</span>`, "tel-genis", m > 0)}
+      <p class="tel-not">${h(L(["Belediye ilaçlaması: ücretsiz, bina biraz temizlenir.", "Municipal pest control: free, and the building gets a little cleaner.", "Miejska dezynsekcja: za darmo, budynek trochę czystszy."]))}</p>${dgm('data-tel="ilaclama"', `${ikon("belge")}<span>${h(L(["Belediyeye başvur", "Apply to the municipality", "Złóż wniosek w gminie"]))}${i ? ` · ${h(sonra(i))}` : ""}</span>`, "tel-genis", i > 0)}`)}`;
+}
+
 const NOKTA = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
 const zarCiz = (n) => `<svg class="zar" viewBox="-12 -12 24 24" role="img" aria-label="${n}"><rect x="-11" y="-11" width="22" height="22" rx="4"/>${NOKTA[n].map(([x, y]) => `<circle cx="${x * 5.6}" cy="${y * 5.6}" r="2"/>`).join("")}</svg>`;
 function sans(s, ui) {
@@ -151,7 +174,7 @@ function sans(s, ui) {
     <p class="tel-not">${h(L(["Uzun vadede hep masa kazanır: ₺100'ün zarda ₺83'ü, kazı kazanda ₺68'i döner.", "The house always wins in the end: of ₺100, dice return ₺83 and cards ₺68.", "Na dłuższą metę wygrywa kasyno: ze 100 ₺ kości oddają 83, zdrapki 68."]))} ${t.oyunNet ? `${h(L(["Bugüne kadar", "So far", "Dotąd"]))}: <b class="${t.oyunNet > 0 ? "arti" : "eksi"}">${paraFark(t.oyunNet)}</b>` : ""}</p>`;
 }
 
-const SAYFA = { mesaj: grup, rehber, banka, bina, pazar, garaj, sans };
+const SAYFA = { mesaj: grup, rehber, banka, bina, pazar, garaj, sans, vatandas };
 export function telefon(s, ui) {
   const t = takvim(s.week);
   const h0 = hava(s.meta.seed, s.week);

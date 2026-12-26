@@ -24,6 +24,7 @@ export const NAVIGATION_ITEMS = [
   { label: "Al-Sat", view: "esya" },
   { label: "Kumar", view: "kumar" },
   { label: "Saat", view: "saat" },
+  { label: "e-Vatandaş", view: "evatandas" },
 ];
 
 export const getNavigationTarget = (view) =>
@@ -36,15 +37,15 @@ export const MENU_REST = ["career", "education", "saat", "history", "yearbook", 
 export const PHONE_GROUPS = [
   ["inbox", "people", "relationships", "calendar"],
   ["banks", "market", "esya", "emlak", "kumar"],
-  ["city", "home"],
+  ["city", "home", "evatandas"],
 ];
 export const PHONE_APPS = PHONE_GROUPS.flat();
 /** What opens from the watch on the wrist. */
 export const WATCH_APPS = ["body"];
 const screenNames = {
-  tr: ["Hayatın", "Mesajlar", "Sen", "Takvim", "Paran ve borcun", "Bankalar", "Araç al, sat", "Çarşı", "İş ve kariyer", "Eğitim", "Rehber", "Yakınların", "Ev ve konut", "Şehir haritası", "Haftalık kararlar", "Hedefler", "Kayıtlar", "Ayarlar", "Beden ve sağlık", "Olay geçmişi", "Yıl dosyası", "Telefon", "Eşya al, sat", "Kumar", "Kol saatin"],
-  en: ["Your life", "Messages", "You", "Calendar", "Money and debts", "Banks", "Buy or sell a vehicle", "Market", "Work and career", "Education", "Contacts", "Loved ones", "Home and housing", "City map", "Weekly decisions", "Goals", "Saves", "Settings", "Body and health", "Event history", "Yearbook", "Phone", "Buy and sell things", "Gambling", "Your watch"],
-  pl: ["Twoje życie", "Wiadomości", "Ty", "Kalendarz", "Finanse i długi", "Banki", "Kup lub sprzedaj pojazd", "Sklep", "Praca i kariera", "Edukacja", "Kontakty", "Twoi bliscy", "Dom i mieszkanie", "Mapa miasta", "Decyzje tygodnia", "Cele", "Zapisy", "Ustawienia", "Ciało i zdrowie", "Historia wydarzeń", "Rocznik", "Telefon", "Kup i sprzedaj rzeczy", "Hazard", "Twój zegarek"],
+  tr: ["Hayatın", "Mesajlar", "Sen", "Takvim", "Paran ve borcun", "Bankalar", "Araç al, sat", "Çarşı", "İş ve kariyer", "Eğitim", "Rehber", "Yakınların", "Ev ve konut", "Şehir haritası", "Haftalık kararlar", "Hedefler", "Kayıtlar", "Ayarlar", "Beden ve sağlık", "Olay geçmişi", "Yıl dosyası", "Telefon", "Eşya al, sat", "Kumar", "Kol saatin", "Resmî işlerin"],
+  en: ["Your life", "Messages", "You", "Calendar", "Money and debts", "Banks", "Buy or sell a vehicle", "Market", "Work and career", "Education", "Contacts", "Loved ones", "Home and housing", "City map", "Weekly decisions", "Goals", "Saves", "Settings", "Body and health", "Event history", "Yearbook", "Phone", "Buy and sell things", "Gambling", "Your watch", "Official matters"],
+  pl: ["Twoje życie", "Wiadomości", "Ty", "Kalendarz", "Finanse i długi", "Banki", "Kup lub sprzedaj pojazd", "Sklep", "Praca i kariera", "Edukacja", "Kontakty", "Twoi bliscy", "Dom i mieszkanie", "Mapa miasta", "Decyzje tygodnia", "Cele", "Zapisy", "Ustawienia", "Ciało i zdrowie", "Historia wydarzeń", "Rocznik", "Telefon", "Kup i sprzedaj rzeczy", "Hazard", "Twój zegarek", "Sprawy urzędowe"],
 };
 export function screenTitle(view, language = "tr") {
   const index = NAVIGATION_ITEMS.findIndex(item => item.view === view);
