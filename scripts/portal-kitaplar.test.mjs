@@ -135,6 +135,9 @@ test("the books walk from the home page to the shelf of Sources and back", () =>
   assert.deepEqual([...order].sort(), live);
   assert.deepEqual([...row.matchAll(/<img src="([^"]+)" alt="" width="167" height="1100" style="--kitap: kitap-([^"]+)" \/>/g)].map(([, src, slug]) => [src, slug]), order.map((slug) => [bookSpine(slug), slug]));
   assert.match(portal, /"--kitap": `kitap-\$\{game\.slug\}`/, "the same book has the same name on both pages");
+  // Side by side on the narrowest phone too, without being squeezed: a spine takes 4 cm less 0.1 on each side.
+  const across = Number(/--cm: min\(100vw \/ ([\d.]+),/.exec(credits)[1]);
+  assert.ok(across >= live.length * 3.8 + 0.2, `${live.length} spines need ${live.length * 3.8 + 0.2} cm, the page gives ${across}`);
   assert.match(credits, /<link rel="stylesheet" href="\/brand\/gecis\.css" \/>/);
   assert.match(read("src/routes/index.tsx"), /\{ rel: "stylesheet", href: "\/brand\/gecis\.css" \}/);
   // Whoever asked for less motion gets the new page at once, and nobody waits longer than a second.

@@ -122,11 +122,11 @@
         text-decoration-thickness: 1px;
         text-underline-offset: 7px;
       }
-      /* One centimetre of the photographs is --cm, as in portal.css. All ten books stand side by side in one bay; the
-         photograph begins under its lamp. */
+      /* One centimetre of the photographs is --cm, as in portal.css. All twelve books stand side by side, 45.8 cm in all, and
+         keep their shape on a phone; the photograph begins under its lamp. */
       .case {
         /* On a low screen (a phone on its side) the bay gives way, so the page's name is on the first screen too. */
-        --cm: min(100vw / 39.2, 12.4px, max(5px, (100vh - 150px) / 31.2));
+        --cm: min(100vw / 46, 12.4px, max(5px, (100vh - 150px) / 31.2));
         height: calc(var(--cm) * 31.2);
         overflow: hidden;
         background:
