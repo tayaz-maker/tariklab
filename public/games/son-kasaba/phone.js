@@ -1,7 +1,7 @@
 // The muhtar's phone: the parts of the desk that live in a pocket. It shows state
 // and offers the same commands the desk offers; the rules stay in sim.js.
 import { BUILDINGS, EVENTS, NPCS } from "./data.js";
-import { economy, VEHICLES, RESALE, TICKET } from "./sim.js";
+import { economy, population, VEHICLES, RESALE, TICKET } from "./sim.js";
 import { T, askerOf, budget, button, civic, effects, lira, openRequests, personCard, portrait, tr } from "./presentation.js";
 import { escapeHtml as h } from "../next-wave/shared/runtime.js";
 import { PLACE_ICONS } from "./village/icons.js";
@@ -20,6 +20,7 @@ const APPS = [
   ["map", ["Harita", "Map", "Mapa"], "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"],
   ["bank", ["Banka", "Bank", "Bank"], "M3 9l9-5 9 5H3zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"],
   ["market", ["Araç pazarı", "Vehicles", "Pojazdy"], "M3 7h11v10H3zM14 10h4l3 3v4h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z"],
+  ["citizen", ["e-Vatandaş", "e-Citizen", "e-Obywatel"], "M6 3h8l4 4v14H6zM14 3v4h4M9 11h6M9 14h3M13.5 18.5l1.5 1.5 3-3.500"],
   ["luck", ["Çekiliş", "Draw", "Losowanie"], "M4 8a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2a2 2 0 000-4V8zM14 6v12"],
   ["album", ["Albüm", "Album", "Album"], "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"],
   ["report", ["Ay raporu", "Month report", "Raport"], "M6 3h9l4 4v14H6zM9 11h7M9 15h7"],
@@ -105,6 +106,26 @@ const market = (s) =>
     return `<article class="listing${has ? " is-ours" : ""}"><div class="listing-picture"><svg viewBox="0 0 136 80" aria-hidden="true">${PICTURES[v.id]}</svg>${has ? `<span class="stamp">${T("Köyün malı", "Owned", "Własność wsi")}</span>` : ""}</div><div class="listing-head"><h3>${h(say(v.name))}</h3><strong>${lira(has ? v.price * RESALE : v.price)} TL</strong></div><dl class="listing-money"><div><dt>${T("Aylık gider", "Monthly cost", "Koszt mies.")}</dt><dd>${lira(v.upkeep)} TL</dd></div><div><dt>${T("Aylık kazanç", "Monthly earnings", "Zarobek mies.")}</dt><dd>${v.income ? `${lira(v.income)} TL` : "–"}</dd></div><div class="${net < 0 ? "is-bad" : "is-good"}"><dt>${T("Kalan", "Net", "Netto")}</dt><dd>${net < 0 ? "−" : "+"}${lira(Math.abs(net))} TL</dd></div></dl><div class="phone-gain"><span>${T("Hemen", "At once", "Od razu")}</span>${effects(v.effects)}<span>${T("Her ay", "Monthly", "Co mies.")}</span>${effects(v.monthly)}</div>${button(s, `${has ? "sell" : "buy"}:${v.id}`, has ? T("Sat", "Sell", "Sprzedaj") : T("Satın al", "Buy", "Kup"))}</article>`;
   }).join("")}`;
 
+/* ---- e-Vatandaş: a made-up public service, no sign-in and nothing to type ---- */
+/** The village's papers, each read from the save; [where it is dealt with, name, what it says, does it hurt]. */
+export function villagePapers(s) {
+  const shut = s.buildings.filter((b) => !b.open).length,
+    own = s.vehicles?.length || 0,
+    gone = s.npcs.filter((n) => !n.present).length;
+  return [
+    ["contacts", T("Nüfus kaydı", "Civil record", "Akta stanu cywilnego"), T(`${population(s)} kişi`, `${population(s)} people`, `Osoby: ${population(s)}`), false],
+    ["contacts", T("Adres değişikliği", "Change of address", "Zmiana adresu"), gone ? T(`${gone} kişi köyden ayrıldı`, gone === 1 ? "1 person has left" : `${gone} people have left`, `Wyjechali: ${gone}`) : T("Tanıdıklarından giden yok", "Nobody you know has left", "Nikt ze znajomych nie wyjechał"), gone > 0],
+    ["map", T("Köy tapuları", "Village deeds", "Akty własności wsi"), shut ? T(`${s.buildings.length} yapı, ${shut} kapalı`, `${s.buildings.length} buildings, ${shut} closed`, `Budynki: ${s.buildings.length}, zamknięte: ${shut}`) : T(`${s.buildings.length} yapı, hepsi açık`, `${s.buildings.length} buildings, all open`, `Budynki: ${s.buildings.length}, wszystkie otwarte`), shut > 0],
+    ["market", T("Araç tescili", "Vehicle registration", "Rejestracja pojazdu"), own ? T(`Köyün ${own} aracı var`, own === 1 ? "The village owns 1 vehicle" : `The village owns ${own} vehicles`, `Pojazdy wsi: ${own}`) : T("Köye kayıtlı araç yok", "No vehicle in the village's name", "Brak pojazdu na wieś"), false],
+    ["bank", T("Borç ve icra", "Debts and enforcement", "Długi i egzekucja"), s.debt ? `${lira(s.debt)} TL` : T("Açık dosya yok", "No open file", "Brak otwartych spraw"), s.debt > 0],
+  ];
+}
+const citizen = (s) => {
+  const papers = villagePapers(s),
+    bad = papers.filter((p) => p[3]).length;
+  return `<p class="hint">${h(bad ? T(`Bakman gereken ${bad} kayıt var.`, bad === 1 ? "One entry needs your attention." : `${bad} entries need your attention.`, `Wpisy wymagające uwagi: ${bad}.`) : T("Kuyruk yok, sıra no yok. Kayıtların temiz.", "No queue, no ticket. Your records are in order.", "Bez kolejki i numerka. Wszystko w porządku."))}</p><h3>${T("Belgelerin", "Your papers", "Twoje dokumenty")}</h3><ul class="phone-people papers">${papers.map(([app, name, says, hurts]) => `<li><button type="button" data-app="${app}"><span><strong>${h(name)}</strong><small${hurts ? ' class="is-bad"' : ""}>${h(says)}</small></span>${NEXT}</button></li>`).join("")}</ul><h3>${T("Başvurular", "Applications", "Wnioski")}</h3>${civic(s, ["housing", "support"])}`;
+};
+
 /* ---- the draw ---- */
 const luck = (s) => {
   const [[first, big], [second, small]] = TICKET.prizes;
@@ -112,7 +133,7 @@ const luck = (s) => {
   return `<div class="ticket"><span>${T("Aylık çekiliş", "Monthly draw", "Losowanie miesięczne")}</span><strong>${lira(big)} TL</strong><small>${h(monthName(s.month))}, ${T("bilet", "ticket", "los")} ${lira(TICKET.cost)} TL</small></div><table class="odds"><thead><tr><th>${T("100 biletten", "Of 100 tickets", "Na 100 losów")}</th><th>${T("Kazanç", "Prize", "Wygrana")}</th></tr></thead><tbody>${row(first, `${lira(big)} TL`)}${row(second, `${lira(small)} TL`)}${row(100 - first - second, T("Boş", "Nothing", "Nic"))}</tbody></table>${button(s, "ticket", T("Bilet al", "Buy a ticket", "Kup los"))}<p class="hint">${h(T(`Uzun vadede kaybettirir. Köy parasıyla oynadığın duyulur, güven ${Math.abs(TICKET.trust)} puan düşer. Oyun parasıdır, gerçek para yoktur.`, `Over time it loses money. People hear you gamble village money and trust falls by ${Math.abs(TICKET.trust)}. It is game money; no real money is involved.`, `Z czasem traci się pieniądze. Wieś słyszy, że grasz jej pieniędzmi, a zaufanie spada o ${Math.abs(TICKET.trust)}. To pieniądze z gry, nie prawdziwe.`))}</p>`;
 };
 
-const PAGES = { messages, contacts, map, bank, market, luck };
+const PAGES = { messages, contacts, map, bank, market, citizen, luck };
 
 /** app is the open page, or a page and one entry in it ("contacts:nermin"). */
 export function phoneHtml(s, app, note = "") {

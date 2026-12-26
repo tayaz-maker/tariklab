@@ -3566,7 +3566,7 @@ html:has(.phone) .cl-root .cl-chip { display: none; }
 .phone-widget small { font-size: 0.875rem; }
 .phone-widget .is-good { color: var(--good); }
 .phone-widget .is-bad { color: var(--bad); }
-.phone-apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 6px; }
+.phone-apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 2px; }
 .phone-app { display: grid; justify-items: center; gap: 7px; min-height: 88px; padding: 0; border: 0; background: none; color: var(--white); font-size: 0.8125rem; font-weight: 500; text-shadow: 0 1px 3px rgb(11 18 33 / 0.8); }
 .phone-app i { position: relative; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 17px; background: linear-gradient(160deg, rgb(255 255 255 / 0.2), transparent 55%), var(--app, var(--sign)); box-shadow: 0 5px 14px rgb(11 18 33 / 0.35); }
 .phone-app i b { position: absolute; top: -5px; right: -6px; min-width: 22px; padding: 2px 5px 1px; border-radius: 11px; background: var(--lamp); color: #1d1405; font-size: 0.8125rem; font-style: normal; line-height: 1.4; text-align: center; text-shadow: none; }
@@ -3576,6 +3576,7 @@ html:has(.phone) .cl-root .cl-chip { display: none; }
 .phone-app.is-map { --app: #4c7f45; }
 .phone-app.is-market { --app: #b04436; }
 .phone-app.is-luck { --app: #7a4ea3; }
+.phone-app.is-citizen { --app: #3f5f94; }
 .phone-app.is-album { --app: #b98527; }
 .phone-app.is-report { --app: #55637c; }
 .phone-app.is-view { --app: #2f8295; }
@@ -3595,6 +3596,8 @@ html:has(.phone) .cl-root .cl-chip { display: none; }
 .phone-people button { display: grid; grid-template-columns: 44px 1fr auto 18px; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 8px 4px; border: 0; border-bottom: 1px solid var(--hair); border-radius: 0; background: none; color: inherit; text-align: left; }
 .phone-people strong, .phone-people small { display: block; }
 .phone-people small { color: var(--soft); font-size: 0.8125rem; font-weight: 400; }
+.phone-people.papers button { grid-template-columns: 1fr 18px; min-height: 56px; }
+.phone-people small.is-bad { color: var(--bad); }
 .phone-people em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--warn); }
 .phone-people em.is-good { color: var(--good); }
 .phone-people em.is-bad { color: var(--bad); }
@@ -3651,6 +3654,7 @@ html:has(.phone) .cl-root .cl-chip { display: none; }
 .odds :is(th, td):last-child { text-align: right; }
 .is-luck .act { width: 100%; }
 .is-luck .hint { margin-top: 12px; }
+.is-citizen .phone-screen h3 { margin: 18px 0 6px; }
 @media (max-width: 820px) and (orientation: portrait) {
   .town-phone { padding: 0; }
   .phone { width: 100%; height: 100%; border: 0; outline: 0; border-radius: 0; padding-top: env(safe-area-inset-top); }
