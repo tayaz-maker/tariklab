@@ -62,6 +62,19 @@ export async function uzakChecks(browser, base, out) {
   await press('[data-ph="mulkum:ev.kadikoy.2"]');
   await look("one of them", "daire");
   assert.match(await page.textContent("#panel, #phone").catch(() => page.textContent("body")), /önce oraya gitmen gerek/);
+  for (let i = 0; i < 4 && (await se(() => !document.querySelector("#panel").hidden)); i++) await page.keyboard.press("Escape");
+  // in another quarter one has another name
+  await se(() => {
+    const p = window.__se.world().player;
+    Object.assign(p.stats, { itibar: 62, taninirlik: 38 });
+    p.law.heat = 40;
+  });
+  await se(() => window.__se.git("kadikoy"));
+  assert.ok((await se(() => window.__se.world().player.stats.itibar)) < 30);
+  await se(() => window.__se.open("journal", "self"));
+  await page.waitForTimeout(300);
+  await page.getByText(/her yerde ayrıdır/).first().scrollIntoViewIfNeeded();
+  await look("the names one has", "ad");
   const errors = errs.slice();
   await ctx.close();
   return { looked, problems, errors };

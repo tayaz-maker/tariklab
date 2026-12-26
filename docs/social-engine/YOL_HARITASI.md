@@ -62,7 +62,8 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **W3a** | Taşınma: gidilen yerde kiralık ev, taşınma günü, orada günlük düzen, ilçeye göre kira | **Bitti, canlıda** | 1 var |
 | **K1** | Kaybolanlar Kulübü: yalnız Kadıköy'de, çamaşırhanenin yedinci makinesinin arkasında gece yayını | **Bitti, canlıda** | 1 var |
 | **W3b** | Uzaktan mülk: her yerde beş boy satılık daire, kiracısı ve ustası telefondan, bir de müdür | **Bitti, canlıda** | 1 var |
-| W3c | İlçeye göre aranma ve ün, semtin tayfası ve karakolu, şube | **Sırada (Claude)** | 1 yok |
+| **W3c** | Her yerde ayrı itibar, tanınırlık ve aranma | **Bitti, canlıda** | 1 var |
+| W3d | Yerin kendi tayfası, köşesi, karakolu; başka semtte şube | **Sırada (Claude)** | |
 | **A1** | Ankara · Çankaya (Kızılay): harita, yapılar, komşular, sözler, işler, hikâyeler | **Sırada (Astra)** | |
 | **A2–A5** | Ankara'nın kalan yedisi; İzmir'in sekizi; İstanbul'un on dördü ([YERLER.md](YERLER.md)) | A1 onaylanınca (Astra) | |
 | W4–W8 | İlçelerin kendi düzeni ve ekonomisi, yolda yaşananlar, spor ve su, yeni şehirler | Sonra (Claude) | 2 yok |
@@ -564,7 +565,7 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Karaoke perşembesi | Sims | **Var** | D9g |
 | Radar, postayla gelen ceza, muayene; günlük kiralık araba | Türkiye, TC SIM | **Var** | D9g |
 | Altmış beş aylığı | Türkiye | **Var** | D9g |
-| Bölgeye göre ayrı aranma ve ün | GTA 6, Boardworld | Yok | W3c |
+| Bölgeye göre ayrı aranma ve ün | GTA 6, Boardworld | **Var** (W3c: `yeradi.ts`) | |
 | Taksi, dolmuş, vapurla karşıya geçme | GTA 6, Türkiye | Kısmen: otobüs, metro, yürüyüş ve kendi aracın var; semtler arası taksi, dolmuş ve vapur yok | W4 |
 | Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | Yok | W2, W4 |
 | Avcılık, kamp, dağ, tekne ve su sporları (Daramcık'a uymaz, gerçek yeri gelince) | GTA 6 | Yok | W4 ve sonrası |
@@ -586,7 +587,7 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
   yalnız sınamalar için yazılmış bir semtte 45 türlü hayat üçer gün yaşadı, 2.089 düğmeye basıldı, hiçbiri çökmedi ya da oyuncuyu duvara koymadı. 250 dosya konu klasörlerine taşındı.
 - **26 Aralık 2026, C1 incelemesi.** Eski kayıtlar, iki sekme, borç, kapanışlar ve arka planda geçen süre için sınamalar eklendi. Defter, yardım, harita ve hareketler elden geçti. Açılış 26 betikten 4’e indi. Kod ayrılınca 620 kayıt ve 36 sabit görüntü değişmedi.
 
-- **27 Aralık 2026, W3b.** Kadıköy'de daire alınır, gitmeden kiraya verilir. Yüzde sekize üç müdür: biri yavaş, biri sert, birinin fişleri şişman.
+- **27 Aralık 2026, W3b.** Kadıköy'de daire alınır, gitmeden kiraya verilir. Yüzde sekize üç müdür: biri yavaş, biri sert, birinin fişleri şişman. **W3c:** itibar, tanınırlık ve aranma her yerde ayrı; Kadıköy'de seni kimse tanımaz, Daramcık'ta arayan orada yarım arar.
 - **26 Aralık 2026, K1.** Sahibi: "sadece kadıköy'e özel: oyuna kadıköyde bir exclusive logde ekle yarat. “kaybolanlar kulübü”. “kaybedenler kulubu”den ilham alınarak yap ekle." Tabelası, işareti, haritada adı yok. Köpük Çamaşırhane'nin yedinci makinesi
   bozuk, ama gece ışığı yanıyor. Üç gece dinleyen, bir soruya cevap veren girer. İçeride saat yok; iki mikrofon, on altı arayan, hiç konuşmayan bir üçüncü hat, sahibini bekleyen on iki eşya. Kişiler, sözler ve şarkı adları bizim; programdan söz alınmadı **[Öneri]**.
 - **26 Aralık 2026, W3a.** Taşınılıyor. Nevzat'tan ya da kapıdaki kâğıttan ev tutulur, ertesi sabah Satılmış Usta'nın kamyoneti gelir, biri kapıda tabakla bekler, yeni kapıda biri merdivenden bakar. Orada uyunur, işe duraktan gidilir, kira Huriye Hanım'a. 37 türlü hayat on sekizer gün Kadıköy'de yaşadı.

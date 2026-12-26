@@ -14,6 +14,12 @@ export const burasi = (w: World): string => w.place ?? FIRST;
 export const evSemti = (w: World): string => w.player.home.semt ?? FIRST;
 /** In another quarter than one's own bed is. */
 export const evdenUzak = (w: World): boolean => burasi(w) !== evSemti(w);
+/** The best name one has anywhere (sim/street/yeradi.ts): what is told of one in the end is told by those who knew one. */
+export function enIyiAd(w: World): { itibar: number; tanin: number } {
+  const s = w.player.stats,
+    l = Object.values(w.areas ?? {}).flatMap((q) => (q.ad ? [q.ad] : []));
+  return { itibar: Math.max(s.itibar, ...l.map((q) => q[0])), tanin: Math.max(s.taninirlik, ...l.map((q) => q[1])) };
+}
 /** Not in Daramcık, where the street rules are that no other quarter has (its shops to let, its crews, its council). */
 export const disarida = (w: World): boolean => w.place !== undefined;
 /** Why something that is done in Daramcık cannot be done just now; "" while one is there. */

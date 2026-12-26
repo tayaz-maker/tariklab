@@ -1345,7 +1345,11 @@ dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
    - **Bulunan:** banka oturulan evi satınca oyuncu başka semtte de olsa evi Daramcık'a düşüyordu; artık aynı yerde bodrum kiralanıyor.
    - **Teknik:** `Property.tier?` ve `mud?`, `player.mudur?`. Şile'deki arsanın kapısı, Şile yazılınca (A5) gelir.
    - **Kanıt:** `tests/uzak.test.ts` (beş sınama; üç müdürün her biri 150 gün), `scripts/social-engine/uzak.mjs`; Daramcık'taki yirmi hayatın 620 kaydı bayt bayt aynı.
-3. **W3c İlçenin düzeni.** Aranma, ün, itibar ilçeye göre (`gec` zaten `turf[ELSEWHERE]` tutuyor); sicil her yerde aynı. Yerin kendi köşesi ve devriyesi. Şube açmak.
+3. **W3c Her yerde ayrı ad: bitti** (27 Aralık 2026). Kod: `sim/street/yeradi.ts`.
+   - İtibar, tanınırlık ve aranma bulunduğun yerindir. Giderken orada kalır, dönünce yerinde bulunur. Yeni yere aynı şehirde adının beşte ikisi, aranmanın yarısı gider; başka şehre daha azı **[Öneri]**. Yokken aranma günde 1,6 düşer. Orada karıştırdığın iş eve de gelir.
+   - Sicil, dava, borç, kredi notu her yerde aynıdır. Defter'in Ben sayfası her yerdeki adını söyler; hayatın sonunda en iyi adın anlatılır.
+   - Eski kayıt Daramcık'taki adını aynen korur (`areas[…].ad?`). Kanıt: `tests/yeradi.test.ts`; 620 kayıt bayt bayt aynı.
+4. **W3d Yerin kendi düzeni.** Yerin kendi tayfası, köşesi ve karakolu; başka semtte şube açmak. Alanlar isteğe bağlı olur, yazılmış yerler bozulmaz.
 
 **K1 Kaybolanlar Kulübü: bitti** (26 Aralık 2026). Yalnız Kadıköy'de. Veri: `world/areas/kulup.ts` (biçim), `world/areas/istanbul/kadikoy/kulup.ts` (içi). Kurallar `sim/play/kayip.ts`, resimler `ui/play/kayip.ts`.
    - **Nerede:** Köpük Çamaşırhane, Şifa Sokak. Gündüz çamaşırhanedir (₺9 **[Öneri]**, kırk dakika, üstün temizlenir). Gece 23.30–02.30 arası yedinci makinenin camı yanar; önünden geçen iki kişinin konuştuğunu duyar. Harita, kapı paspası ve liste bir şey söylemez.

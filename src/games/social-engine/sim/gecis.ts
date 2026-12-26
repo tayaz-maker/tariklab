@@ -21,6 +21,7 @@ import { TRAM_FARE } from "./street/tram.ts";
 import { hold } from "./body/vice.ts";
 import { text } from "./phone.ts";
 import { fits, nameOf, roadNear, strangers } from "./street/wheels.ts";
+import { adAl, adVer } from "./street/yeradi.ts";
 import { burasi, semtiOf, yerles } from "./yer.ts";
 
 export const KAPI = new Set(["kapi"]);
@@ -191,7 +192,8 @@ export function gec(w: World, to: string, kapi = 0, car = -1): void {
   if (to === from || !isKnown(to)) return;
   const keep = (w.areas ??= {});
   if (p.seat) p.seat = null;
-  keep[from] = { m, cats: w.cats, dogs: w.dogs, street: w.street, kareli: w.kareli, cars: p.cars.filter((c) => c.x > 0 && c.id !== car).map((c) => [c.id, c.x, c.y]) };
+  const ad = adAl(w);
+  keep[from] = { m, ad, cats: w.cats, dogs: w.dogs, street: w.street, kareli: w.kareli, cars: p.cars.filter((c) => c.x > 0 && c.id !== car).map((c) => [c.id, c.x, c.y]) };
   for (const c of p.cars) if (c.id !== car) Object.assign(c, { x: -999, y: -999, v: 0 });
   for (const n of w.npcs) if (semtiOf(n) === from && n.hidden !== "away") {
     release(w, n);
@@ -216,6 +218,7 @@ export function gec(w: World, to: string, kapi = 0, car = -1): void {
     settle(w, to);
     say(w, m, `${semtte(to)} seni kimse tanımıyor. Şimdilik.`);
   } else if (to !== FIRST) settle(w, to);
+  adVer(w, from, to, ad, back, m);
   w.cats = back?.cats ?? catsOf(w, to, m);
   w.dogs = back?.dogs ?? (to === FIRST ? undefined : []); // the three of the street are Daramcık's
   if (!w.dogs) delete w.dogs;

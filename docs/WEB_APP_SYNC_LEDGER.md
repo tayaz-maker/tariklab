@@ -3517,6 +3517,7 @@ and saves are untouched. What was found and repaired:
 
 - **What:** in every quarter one has been to, a flat of each of its five sizes is for sale at that district's price: bought from the agent's page or the paper on a door, let and mended over the telephone, lived in after a lorry has come. One of three managers sees to it all for eight in a hundred of the rent and writes an account on the second of the month; one of them can be caught at it.
 - **How:** `sim/money/uzak.ts`, `sim/money/mudur.ts`. Nothing is written in a quarter's file for it: the listings come from its homes and its district.
-- **Saves:** optional fields only (`Property.tier`, `Property.mud`, `player.mudur`). The version stays 11.
+- **With it (W3c):** reputation, how many know one and how wanted one is belong to the quarter one is in (`sim/street/yeradi.ts`); they are put by when one leaves and taken up again when one is back. The file at the courthouse and the bank's opinion are the same everywhere.
+- **Saves:** optional fields only (`Property.tier`, `Property.mud`, `player.mudur`, `areas[…].ad`). The version stays 11.
 - **Proof:** `tests/uzak.test.ts`, `scripts/social-engine/uzak.mjs` in the page checks; 620 saves of twenty lives are the same byte for byte.
 - Native follow-up: no.

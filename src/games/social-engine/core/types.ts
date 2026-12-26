@@ -1517,7 +1517,7 @@ export type World = {
    *  has kept for the day somebody comes back (sim/gecis.ts). */
   place?: string;
   yolda?: { to: string; how: string; at: number; kapi: number } | null;
-  areas?: Record<string, { m: number; cats: Cat[]; dogs?: Dog[]; street: Wheels[]; kareli?: World["kareli"]; cars: [id: number, x: number, y: number][] }>;
+  areas?: Record<string, { m: number; cats: Cat[]; dogs?: Dog[]; street: Wheels[]; kareli?: World["kareli"]; cars: [id: number, x: number, y: number][]; /** The name one has there (sim/street/yeradi.ts). */ ad?: [itibar: number, tanin: number, heat: number] }>;
   chase?: Chase | null;
   /** The boxes over the doors that see nothing just now, and until when (sim/crime/tani.ts). */
   kor?: Record<string, number>;
