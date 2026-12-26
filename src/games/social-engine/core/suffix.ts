@@ -29,7 +29,7 @@ const hard = (s: string): string => ("çfhkpsştx".includes(s.slice(-1)) ? "t" :
 const to = (h: string): string => `${open(h) ? "y" : ""}${two(h)}`;
 /** To somebody: "Rıza Usta'ya", "Songül'e", "Nurettin Bey'e". */
 export const dative = (t: string): string => `${t}'${to(heard(t))}`;
-/** To a place whose name is itself something's something: "Saatçayırı'na", "Feneryokuşu'na"; and at one: "Saatçayırı'nda". */
+/** To a place whose name is itself something's something: "Feneryolu'na"; and at one: "Feneryolu'nda". */
 export const dativeOf = (t: string): string => `${t}'n${two(heard(t))}`;
 export const locativeOf = (t: string): string => `${t}'nd${two(heard(t))}`;
 /** Somebody's: "Rıza Usta'nın", "Songül'ün", "Nurettin Bey'in". */

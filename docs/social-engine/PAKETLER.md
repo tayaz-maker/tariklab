@@ -20,7 +20,7 @@ kaynağı en alttadır.
 | D8 | Sosyal medya, ün, sır, bağımlılığın sesi, seçim | [D8](#d8-çevre-ve-ün) |
 | D9 | Spor salonu, hobi, birlikte dışarı çıkma, turnuva | [D9](#d9-beden-ve-boş-zaman) |
 | D10 | "Daramcık tamam" kapısı | [D10](#d10-kusursuzluk) |
-| W1–W3 | Dünyanın iskeleti (**W1 bitti**), ikinci mahalle, taşınma, uzaktan mülk; A1 Dosyacılar | [W1–W3](#w1w3-dünyanın-iskeleti) |
+| W1–W3 | Dünyanın iskeleti (**W1 bitti**), **Kadıköy (W2 bitti)**, taşınma, uzaktan mülk; A1 Çankaya | [W1–W3](#w1w3-dünyanın-iskeleti) |
 | W4–W8 | İstanbul'un ilçeleri, Ankara, İzmir, diğer şehirler | [W4–W8](#w4w8-büyük-dünya) |
 
 ## 0. Her pakette aynı olan
@@ -1274,23 +1274,33 @@ WebKit’te 320 pikselde haritayı örten kovalamaca şeridi daraltıldı. “Du
 - **Kanıt:** 20 tohum × 30 günün 620 kaydı bayt bayt aynı; gündüz ve gece yirmi görüntü piksel piksel aynı; `tests/gecis.test.ts` (on sınama); `tests/semt-kurallari.ts` denetçisi; `scripts/social-engine/semt.mjs` semti telefonda ve masaüstünde gezer.
 - **Klasörler:** 250 dosya dokuz konuya ayrıldı; kaynağı okuyan sınamalar alt klasörleri de okur.
 
-### W2 Saatçayırı (Kadıköy) (Claude Opus 5.6)
+### W2 Kadıköy (Claude Opus 5.6)
 
-- **Semt:** ortada bir çayır, ortasında yedi buçukta durmuş bir saat. Plak pasajı, gece büfesi, öğrenci lokantası, kitapçı, prova stüdyosu, bodrum sahne, kız yurdu, dershane, forma baskıcısı. 23 bina (yedisine girilir), 30 komşu, dört kedi, kendi renkleri ve kendi çizimleri (saat evi, plak kasaları, afiş panosu, atkı askısı). Tayfası yoktur; derdi gürültüdür.
-- **İşler veri oldu:** `Semt.isler`. Plakçı yamağı, büfeci yamağı, sahne işçisi, etüt görevlisi; yirmi an. `world/work/jobs.ts: postOf` bir işi bulunduğun semtten gösterir: oradaysan kendi kapısında, değilsen kendi durağında ve yol süresi mesaiye ekli. Daramcık'ın işlerine de Saatçayırı'ndan aynı otobüsle gidilir. Başka şehirden gidilmez; işe gitmeyen devamsız sayılır. Yol parası işverendendir **[Öneri]**.
-- **Hikâyeler veri oldu:** `Semt.hikayeler` (`world/areas/hikaye.ts`), kurallar `sim/people/semthikaye.ts`. Yedi buçuk, Raf dediği sahne, Dayının dükkânı, Gürültü defteri: on iki sahne, on iki son.
-- **Semtin günü:** `Semt.gunu`, `sim/semtgunu.ts`. 3 Haziran akşamı boşta olan herkes çayıra iner; yedi buçukta orada olan orada olmuştur.
-- **Yürümek:** aynı ilçenin semtleri arasında `yaya` kapısı. Sahil yolu ile Sahile inen yokuş, on sekiz dakika, bilet yok.
-- **Haber:** gitmemiş oyuncuya Daramcık Postası bir kez yazar; haftada en çok bir semt.
-- **Kayıt:** yeni alan yok. İşi başka semtte olan bir hayat açılırken o semtin dosyası beklenir; hat yoksa oyun onsuz açılır, bozulmaz.
-- **Kanıt:** `tests/saatcayiri.test.ts` (dokuz sınama: bir ay orada çalışıp burada oturmak, her anın her yolu, her hikâyenin her sonu, 3 Haziran, yürüyüş), denetçiye iş, hikâye ve gün kuralları, `scripts/social-engine/semtler.mjs` (telefonda ve masaüstünde yaşanan bir sabah).
-- **Kalan:** semtin kiralık evi, tayfası ve karakol düzeni W3'te. Tramvay Daramcık'tan çıkmaz; yerine otobüs vardır **[Öneri]**.
+> **[Karar]** (sahibi, 26 Aralık 2026, 20:59 ve 21:07): "ikinci semt random olmayacak. direkt kadıköy'e başlamalıydın." · "hata ve eksik olmasın. kadıköy önemli. hatta diğer semt ve şehirler de önemli. birebir aynı olamaz ama tutarlı bir
+> pixel art kadıköy istanbul vesaire olmalı. oyun formatına da uygun." Uydurma mahalle bırakıldı, hiç yayınlanmadı. Kural: [SEMT_REHBERI.md](SEMT_REHBERI.md) 4. bölüm.
 
-### A1 Dosyacılar (Ankara · Çankaya) [Öneri] (ChatGPT Codex Astra 6.3 Ultra)
+- **Yer:** Kadıköy'ün kendisi, kendi sırasıyla. Deniz aşağıda, Haydarpaşa solda, Moda sağda: iskele ve meydan, İskele Camii, eski hal (tiyatro), Söğütlüçeşme Caddesi ve Osmanağa Camii, Balık Pazarı ve Güneşlibahçe Sokak, Altıyol'da Boğa,
+  Bahariye'de Süreyya Operası ve Aya Triada, Kadife Sokak, Moda Caddesi, Moda Sahili ve Moda İskelesi; suyun ötesinde Haydarpaşa Garı. Tramvayı kendi halkasında altı durakta işler. Yerler gerçek, 25 dükkân ve apartman ile 43 komşu uydurmadır.
+- **Yapılar veridir:** `kadikoy.yapilar.ts`; taş, kubbe, külah, kemer, çatı komutları `world/plan.ts: Komut`, çizimi `render/resim.ts`. Girilmeyen yapı `Style.anit` ile bina olur, geceleri pencereleri yanar, ışık alır, kar tutar, büyük haritaya küçülmüş hâliyle girer.
+- **İşler veri oldu:** `Semt.isler`. Plakçı yamağı, büfeci yamağı, sahne işçisi, etüt görevlisi; yirmi an. `world/work/jobs.ts: postOf` bir işi bulunduğun yerden gösterir: oradaysan kendi kapısında, değilsen kendi durağında ve yol süresi mesaiye ekli.
+  Daramcık'ın işlerine de Kadıköy'den aynı otobüsle gidilir. Başka şehirden gidilmez; işe gitmeyen devamsız sayılır. Yol parası işverendendir **[Öneri]**.
+- **Hikâyeler veri oldu:** `Semt.hikayeler` (`world/areas/hikaye.ts`), kurallar `sim/people/semthikaye.ts`. Yedi buçuk, Raf dediği sahne, Dayının dükkânı, Son tren, Gürültü defteri: on beş sahne, on beş son.
+- **Günü:** `Semt.gunu`, `sim/semtgunu.ts`. 3 Haziran akşamı boşta olan herkes Altıyol'a çıkar; hanın saati yılda bir kez doğruyu söyler.
+- **Tramvay her yerin kendi hattı:** `Taslak.hat`, `sim/street/tram.ts`. Vapur da iskelesi olan her yere yanaşır.
+- **Yürümek:** aynı ilçenin yerleri arasında `yaya` kapısı. Daramcık'tan rıhtım boyunca on sekiz dakika, bilet yok.
+- **İbadet, sözler:** `Semt.ibadet` ile caminin ve kilisenin kapısı çalışır; `Semt.bilir` ile vapur, martı, lodos sözleri Kadıköylülerin de ağzındadır.
+- **Haber:** gitmemiş oyuncuya Daramcık Postası bir kez yazar; haftada en çok bir yer.
+- **Kayıt:** yeni alan yok. İşi başka yerde olan bir hayat açılırken oranın dosyası beklenir; hat yoksa oyun onsuz açılır, bozulmaz.
+- **Kaynak:** düzen ve yapılar ansiklopedi maddeleri, tramvay durak listesi ve açık lisanslı fotoğraflara bakılarak kuruldu. Haydarpaşa: ana hat Ocak 2012'de, banliyö 19 Haziran 2013'te durdu; Son tren hikâyesi buna uyar.
+- **Kanıt:** `tests/kadikoy.test.ts` (dokuz sınama: bir ay orada çalışıp burada oturmak, her anın her yolu, her hikâyenin her sonu, 3 Haziran, yürüyüş), denetçiye iş, hikâye, gün, hat, yapı ve ibadet kuralları, `scripts/social-engine/semtler.mjs` (telefonda ve masaüstünde yaşanan bir sabah).
+- **Kalan:** kiralık evi, tayfası ve karakol düzeni W3'te. Kapalı yapıların içi (opera gecesi, sahne) sonra **[Öneri]**.
 
-[SEMT_REHBERI.md](SEMT_REHBERI.md)'ye göre tek dosya. Aşağıdaki tablodaki satırı temel alır: memurluk, dershane, avukatlık; akşam beşte boşalan cadde, kuru ayaz; sıra, evrak, tanıdık.
-24–30 komşu, 16–20 bina, 5–6 girilen mekân; sabah 08.30 ile akşam 17.30 arasında başka, sonra başka bir semt. Üç-dört iş, üç-dört hikâye ve semtin günü de aynı dosyadadır. Satılık ve kiralık ev bu pakette yoktur (altyapısı W3'te).
-**Kabul:** denetçi "Tamam" der; `gecis.test.ts` geçer; resimlerde boş, bozuk ya da Daramcık'a benzeyen yer yok; Claude oynar, cilalar, yayınlar.
+### A1 Çankaya: Kızılay ve Ayrancı tarafı (Ankara) [Öneri] (ChatGPT Codex Astra 6.3 Ultra)
+
+[SEMT_REHBERI.md](SEMT_REHBERI.md)'ye, en çok da **gerçek yer kuralına** göre. Uydurma mahalle değil, Kızılay'ın kendisi: Güvenpark ve anıtı, Atatürk Bulvarı, Sakarya ve Konur sokakları, Kocatepe'nin dört minaresi, yukarıda Kuğulu Park, ufukta Atakule.
+Memurluk, dershane, avukatlık; akşam beşte boşalan cadde, kuru ayaz; sıra, evrak, tanıdık. Deniz yok. 24–40 komşu, 16–26 bina, 5–6 girilen mekân; sabah 08.30 ile akşam 17.30 arası başka, sonrası başka. Üç-dört iş, üç-beş hikâye ve oranın günü de aynı dosyadadır.
+Satılık ve kiralık ev bu pakette yoktur (altyapısı W3'te).
+**Kabul:** denetçi "Tamam" der; `gecis.test.ts` geçer; Ankara'yı bilen biri resimlere bakınca en az altı yeri tanır; boş, bozuk ya da Kadıköy'e benzeyen yer yok; Claude oynar, cilalar, yayınlar.
 
 **W1 Bölge altyapısı (ilk plan).** Oyuncu hiçbir fark görmez. `world/map.ts` tek harita olmaktan çıkar, `AreaDef` listesinin ilk satırı olur (tasarım yol
 haritası 6. bölümde). Sıra:
@@ -1301,9 +1311,7 @@ haritası 6. bölümde). Sıra:
 
 Kanıt: 20 tohumun 30 günü kuruşu kuruşuna aynı; 12 sabit noktadan görüntü aynı; hız bugünkünden kötü değil.
 
-**W2 İlk yolculuk.** Kadıköy'ün ikinci oynanan mahallesi: **Saatçayırı** (kurgu ad): öğrenci evleri, tribün günü, plakçılar, gece açık büfeler;
-kirası Daramcık'tan yüksek, sahili yok. Gidiş: tramvay (bugünkü hat uzar), yürüyüş (haritanın kenarındaki kapı), araç, dolmuş, taksi.
-Uyuyan mahalle günde bir kez özetle ilerler; dönünce aradaki günler kurallarla kapanır ve biri olanı anlatır.
+**W2 İlk yolculuk.** Kadıköy'ün kendisi (yukarıda). Uyuyan mahalle günde bir kez özetle ilerler; dönünce aradaki günler kurallarla kapanır ve biri olanı anlatır.
 
 **W3 Taşınma ve mülk.** Emlakçıda ilçe karşılaştırması: kira, yol, iş, komşu. Taşınma günü yaşanır (kamyon, veda, yeni kapı). Ne gelir, ne kalır, ne
 kopar: yol haritası 7. bölüm. Uzaktaki mülk telefondan yönetilir; müdür ve kiracı insan gibi davranır. Aranma, ün ve itibar **ilçeye göre** ayrı tutulur,
@@ -1315,22 +1323,22 @@ dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
 
 **Sahibinin eklediği satır [Karar] (24 Aralık 2026):** mini golf, yamaç paraşütü, ganimetli dalış (GTA 6) W4'te gelir.
 
-**Kural:** her yeni yer başka bir **hayat** sunar, başka renkte aynı sokağı değil. Mahalle adları kurgudur; açılmadan önce gerçek bir mahalle adı olmadığı
-denetlenir, gerekirse değişir.
+**Kural [Karar]:** yerler **gerçektir**; ilçenin kendi meydanı, caddesi, yapısı, kendi sırasıyla. Dükkânlar ve insanlar uydurmadır. Birebir kopya değil, tanınan ve tutarlı bir piksel hâli ([SEMT_REHBERI.md](SEMT_REHBERI.md), 4. bölüm). Her yer başka bir **hayat**
+sunar, başka renkte aynı sokağı değil. Tablodaki yapılar başlangıç listesidir; yazan, kaynaktan doğrular ve tamamlar.
 
-| Paket | İlçe · mahalle (kurgu) | Geçim | İmzası | Düzeni |
+| Paket | İlçe | Tanınacak yerler | Geçim | Düzeni |
 |---|---|---|---|---|
-| W2 | Kadıköy · **Saatçayırı** | Kafe, müzik, öğrenciye ev | Maç günü kalabalığı, plakçı pasajı | Tayfa zayıf, gürültü şikâyeti çok |
-| W4 | Üsküdar · **Feneryokuşu** | Hastane, vakıf, iskele esnafı | Yokuşta kedili merdiven, sabah çorbacısı | Dedikodu hızlı, suç az |
-| W4 | Beşiktaş · **Çarkıfelek** | Ofis, ajans, gece hayatı | Çarşı heykeli, çatı katları | Güvenlik ve kamera çok |
-| W4 | Fatih · **Kumaşhan** | Toptan, hamallık, atölye | Han avluları; D4'ün malı buradan alınır | Eski aileler, sert pazarlık |
-| W4 | Ümraniye · **Demirdere** | Sanayi, servis, gece vardiyası | Kaynak ışıkları, sanayi lokantası | Ucuz kira, uzun yol, işçi dayanışması |
-| W5 | Şişli, Beyoğlu, Bakırköy, Ataşehir, Maltepe, Kartal, Pendik, Sarıyer, Eyüpsultan, Beylikdüzü | İkişer ikişer | W4'te öğrenilene göre | |
-| W6 | Ankara · Çankaya · **Dosyacılar** | Memurluk, dershane, avukatlık | Akşam beşte boşalan cadde, kuru ayaz | Sıra, evrak, tanıdık; memur kariyeri asıl burada |
-| W6 | Ankara · Yenimahalle, Mamak ve kalanlar | Üretim, yerel esnaf | | |
-| W7 | İzmir · Konak · **İmbatlı** | Kafe, çarşı, liman | Öğleden sonra rüzgârı, kordonda akşam | Rahat tempo, turist parası, yazlıkçı |
-| W7 | İzmir · Bornova, Karşıyaka ve kalanlar | Üniversite, sahil | | |
-| W8 | Bursa, Antalya, Adana, Trabzon, Gaziantep, Eskişehir | Otomotiv, turizm, tarım, liman ve yayla, mutfak ve ticaret, öğrenci şehri | Her biri önce tek mahalle | |
+| W2 | **Kadıköy** (bitti) | İskele Meydanı, Boğa, Süreyya Operası, Aya Triada, Kadife Sokak, Moda, Haydarpaşa | Kafe, müzik, plak, öğrenciye ev | Tayfa zayıf, gürültü şikâyeti çok |
+| W4 | **Üsküdar** | Mihrimah Sultan Camii ve meydan, sahil, Salacak, Kız Kulesi, Kuzguncuk yokuşu | Hastane, vakıf, iskele esnafı | Dedikodu hızlı, suç az |
+| W4 | **Beşiktaş** | İskele ve meydan, Çarşı, Barbaros Bulvarı, Akaretler, Ortaköy Camii ve köprü | Ofis, ajans, gece hayatı | Güvenlik ve kamera çok |
+| W4 | **Fatih: Eminönü** | Galata Köprüsü, Yeni Cami, Mısır Çarşısı, Sirkeci Garı, Kapalıçarşı hanları | Toptan, hamallık, atölye; D4'ün malı buradan alınır | Eski aileler, sert pazarlık |
+| W4 | **Ümraniye** | Alemdağ Caddesi, çarşı, sanayi siteleri | Sanayi, servis, gece vardiyası | Ucuz kira, uzun yol, işçi dayanışması |
+| W5 | Beyoğlu, Şişli, Bakırköy, Ataşehir, Maltepe, Kartal, Pendik, Sarıyer, Eyüpsultan, Beylikdüzü | Her biri kendi meydanıyla (Beyoğlu: İstiklal, Taksim, Galata Kulesi) | İkişer ikişer | W4'te öğrenilene göre |
+| W6 | Ankara · **Çankaya** (A1) | Kızılay, Güvenpark, Konur Sokak, Kocatepe, Kuğulu Park, Atakule | Memurluk, dershane, avukatlık | Sıra, evrak, tanıdık; memur kariyeri asıl burada |
+| W6 | Ankara · Altındağ (Ulus, Kale, Hamamönü), Yenimahalle, Mamak ve kalanlar | Kendi yerleri | Üretim, yerel esnaf | |
+| W7 | İzmir · **Konak** | Saat Kulesi, Kemeraltı, Kızlarağası Hanı, Kordon, Asansör | Kafe, çarşı, liman | Rahat tempo, turist parası, yazlıkçı |
+| W7 | İzmir · Karşıyaka, Bornova ve kalanlar | Kendi yerleri | Üniversite, sahil | |
+| W8 | Bursa, Antalya, Adana, Trabzon, Gaziantep, Eskişehir | Önce her birinin merkezi | Otomotiv, turizm, tarım, liman ve yayla, mutfak ve ticaret, öğrenci şehri | |
 
 - **Yol:** ilçe içi 25–35 dakika (Boardworld `expansion-geography.mjs: networks`), şehirler arası otobüs 6 saat. Yol da yaşanır: yan koltuk, mola yeri,
   kaçan vapur. Bilet ve yakıt 2017 tabanından.

@@ -3480,10 +3480,10 @@ and saves are untouched. What was found and repaired:
 - **Saves:** optional fields only (`place`, `yolda`, `areas`, a neighbour's `area`), written when somebody leaves Daramcık. The version stays 11.
 - Native follow-up: no.
 
-## 2026-12-26 — SOCIAL ENGINE: Saatçayırı, the second quarter (package W2)
+## 2026-12-26 — SOCIAL ENGINE: Kadıköy itself (package W2)
 
-- **What:** a quarter one can go to, by bus or on foot: 23 buildings, 30 people, four posts with twenty things that come up in them, four stories with twelve ends, and a day of the year of its own. One can work there and live in Daramcık, or the other way round.
-- **How:** posts, stories and the day are data in the quarter's own file, checked by `tests/semt-kurallari.ts`; the rules of work read a post as it stands from where the player is.
-- **Saves:** no new field. `career.job.post` may now name a post of another quarter (`sc.pasaj`); an older build would not know it, a newer one always does. The version stays 11.
-- **Proof:** `tests/saatcayiri.test.ts`, `scripts/social-engine/semtler.mjs` in the page checks.
+- **What:** the first real place one can go to, by bus, ferry, underground or on foot: the pier and its square, Altıyol with the bull, Bahariye with its tram and the opera, the fish market, Kadife Sokak, Moda, and Haydarpaşa across the water. The places and their order are the real ones; all 25 shops and houses and all 43 people are made up. Four posts with twenty things that come up in them, five stories with fifteen ends, and a day of the year of its own. One can work there and live in Daramcık, or the other way round.
+- **How:** posts, stories, the day, the tram line and the landmarks are data beside the map (`kadikoy.ts`, `kadikoy.yapilar.ts`), checked by `tests/semt-kurallari.ts`; the rules of work read a post as it stands from where the player is. The shared new-day card (`public/games/shared/canlilik/social-engine.js`, this game's own profile) names the place one is in.
+- **Saves:** no new field. `career.job.post` may now name a post of another quarter (`kad.pasaj`); an older build would not know it, a newer one always does. The version stays 11.
+- **Proof:** `tests/kadikoy.test.ts`, `scripts/social-engine/semtler.mjs` in the page checks.
 - Native follow-up: no.

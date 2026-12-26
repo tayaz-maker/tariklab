@@ -71,7 +71,7 @@ export const semt: Semt = {
       ["to1", "teaOut", "ttable", 90, 16, "x"], ["to2", "teaOut", "ttable", 103, 16, "x"], ["to3", "teaOut", "ttable", 102, 19, "x"], ["to4", "teaOut", "ttable", 94, 21, "x"], ["to5", "teaOut", "ttable", 100, 21, "x"], ["to6", "teaOut", "ttable", 62, 22, "x"],
     ],
     spots: [
-      ["w.busk", "work", 56.5, 16.5, 0, 1], ["w.simit", "work", 17.5, 21.5, 0, 1], ["w.cicek", "work", 21.5, 15.5, 0, 1], ["w.iskele", "work", 19.4, 28.45, -1, 0], ["w.midye", "work", 75.4, 18.5, -1, 0], ["aud0", "aud", 54.5, 18.5, 0, -1], ["aud1", "aud", 56.5, 18.7, 0, -1], ["aud2", "aud", 58.5, 17.5, -1, 0],
+      ["w.busk", "work", 56.5, 16.5, 0, 1], ["w.simit", "work", 17.5, 21.5, 0, 1], ["w.cicek", "work", 21.5, 15.5, 0, 1], ["w.iskele", "work", 19.4, 28.45, -1, 0], ["w.midye", "work", 75.4, 18.5, -1, 0], ["w.tren", "work", 7.5, 26.3, 0, 1], ["aud0", "aud", 54.5, 18.5, 0, -1], ["aud1", "aud", 56.5, 18.7, 0, -1], ["aud2", "aud", 58.5, 17.5, -1, 0],
       ["feed", "feed", 90.5, 18.5, 1, 0], ["meet0", "meet", 51.5, 17.5, 1, 0], ["meet1", "meet", 52.5, 17.5, -1, 0], ["meet2", "meet", 20.5, 14.5, 0, 1], ["meet3", "meet", 74.5, 15.5, 0, 1], ["meet4", "meet", 73.5, 18.5, 0, 1], ["meet5", "meet", 98.5, 25.5, 0, 1],
     ],
     solid: [[52, 15, 55, 16]],
@@ -229,7 +229,7 @@ export const semt: Semt = {
     P("kad.cafer", "Cafer Susam", "Simitçi Cafer", 49, "kad.menekse", [3, 0, 5, 9, 1, 0, 33], hm(5, 15), hm(22), 0.8, "tea bench stroll home", vendor("simitçi", "w.simit", hm(6, 30), hm(11), ALL, ["simit", "kestane"], [hm(15, 30), hm(19, 30)])),
     P("kad.gulten", "Gülten Boncuk", "Çiçekçi Gülten", 44, "kad.defne", [3, 0, 8, 0, 5, 1, 4], hm(7), hm(23), 1, "tea bench meet stroll", vendor("çiçekçi", "w.cicek", hm(8, 30), hm(19, 30), SIX)),
     P("kad.necmi", "Necmi Halat", "İskeleci Necmi", 51, "kad.leylak", [2, 5, 0, 1, 0, 1, 33], hm(5, 30), hm(22, 30), 0.6, "tea bench home watch", vendor("iskele görevlisi", "w.iskele", hm(6, 45), hm(15), ALL)),
-    P("kad.sakir", "Şakir Durak", "Makinist Şakir", 69, "kad.menekse", [2, 6, 0, 1, 1, 1, 73], hm(6), hm(22), 0.6, "bench stroll tea", null),
+    P("kad.sakir", "Şakir Durak", "Makinist Şakir", 69, "kad.menekse", [2, 6, 0, 1, 1, 1, 73], hm(6), hm(22), 0.6, "bench stroll tea", vendor("emekli makinist", "w.tren", hm(17), hm(20))),
     P("kad.evdokya", "Evdokya Moralis", "Madam Evdokya", 79, "kad.leylak", [0, 6, 3, 12, 5, 0, 580], hm(7), hm(21, 30), 0.6, "bench tea stroll cats", null),
     P("kad.derin", "Derin Öz", "Soprano Derin", 29, "kad.ihlamur", [1, 3, 8, 7, 0, 0, 16], hm(9), hm(0, 30), 0.7, "tea stroll meet shop", hiddenJob("koro sanatçısı", [79, 9], "kad.opera", hm(13), hm(19))),
     P("kad.taylan", "Taylan Cam", "Barmen Taylan", 32, "kad.defne", [2, 0, 7, 7, 0, 0, 2], hm(11, 30), hm(3), 0.8, "meet tea stroll watch", hiddenJob("barmen", [79, 20], "kad.bodrum", hm(17), hm(1, 30))),
@@ -534,21 +534,21 @@ export const semt: Semt = {
       ],
     },
     {
-      kim: "kad.sakir", ad: "Son tren", nerede: "Gündüzleri rıhtımda, yüzü Haydarpaşa'ya dönük oturur.",
+      kim: "kad.sakir", ad: "Son tren", nerede: "Her akşamüstü rıhtımda, yüzü Haydarpaşa'ya dönük durur.",
       sonlar: {
         sahibi: "Halil, babasıyla bavulu almaya Eskişehir'den geldi. Boyu uzamış; tahta trene \"çocuk işi\" dedi, sonra iki eliyle tuttu. Bayramlarda Şakir Bey'i arıyorlar.",
         duduk: "Her akşam on dokuz kırkta rıhtımda uzun bir tren düdüğü duyulur. Vapurlar kalın sesle cevap verir. Kimse şikâyet etmedi; Huriye Hanım bile.",
         cam: "Bavul, rıhtımdaki vapur iskelesinde bir camın arkasında: \"Haydarpaşa'nın son yolcusu. Sahibi sorarsa: Şakir.\"",
       },
       sahneler: [
-        { id: "kad.tren1", ac: "Kime bakıyorsunuz Şakir Bey, gara mı?", saat: [hm(8), hm(20)], bekle: "Şakir Bey'i gündüz rıhtımda ya da çay bahçesinde bul.",
+        { id: "kad.tren1", ac: "Kime bakıyorsunuz Şakir Bey, gara mı?", saat: [hm(8), hm(20)], bekle: "Şakir Bey akşamüstü beşten sekize rıhtımda durur; gündüz dolaşır.",
           anlat: "\"Saate\" dedi. \"Bu saatte Eskişehir treni girerdi. Son seferi ben getirdim, 2012'nin ocağı, kar yağıyor. Peronda bir tek anons vardı; anonsu yapan kız da ağlıyordu, geç anladık.\" Cebinden pirinç bir düdük çıkardı. \"Her şeyi teslim ettim. Bunu saydılar, eksik çıktı. Hâlâ eksik.\"",
           yollar: [
             { id: "otur", soz: "Kaçta giriyordu? Birlikte bekleyelim.", olur: "On dokuz kırka kadar oturdunuz. Tren gelmedi. Şakir Bey saatine baktı: \"Rötar yok\" dedi, \"gelmeyecek olan rötar yapmaz.\"", etki: { bag: 9, maneviyat: 2, iz: "bekledi" }, sonra: "kad.tren2", gun: 2 },
             { id: "cal", soz: "Çalın o düdüğü. Kimse duymaz.", zar: ["karizma", 4], olur: "Yarım nefes çaldı. Karşı kıyıda bir güvenlik görevlisi başını kaldırdı; elini şapkasına götürdü.", etki: { bag: 10, moral: 4, iz: "caldi" }, olmaz: "\"Duymasınlar diye çalınmaz\" dedi, cebine koydu. Haklıydı.", olmazEtki: { bag: 3 }, sonra: "kad.tren2", gun: 2 },
             { id: "gecer", soz: "Tamir bitsin, tren yine gelir.", olur: "\"Gelir\" dedi. \"Ama beni çağırmazlar. Yenisini düğmeyle sürüyorlarmış.\" Düğmeyi çok ayıp bir şeymiş gibi söyledi.", etki: { bag: 4 }, sonra: "kad.tren2", gun: 3 },
           ] },
-        { id: "kad.tren2", ac: "Bu bavul sizin mi, Şakir Bey?", saat: [hm(8), hm(20)], bekle: "Şakir Bey'i gündüz rıhtımda ya da çay bahçesinde bul.",
+        { id: "kad.tren2", ac: "Bu bavul sizin mi, Şakir Bey?", saat: [hm(8), hm(20)], bekle: "Şakir Bey akşamüstü beşten sekize rıhtımda durur; gündüz dolaşır.",
           anlat: "Bankın üstünde küçük, kahverengi bir bavul; köşeleri aşınmış. \"Son trenden kaldı. Kayıp eşya bürosuna götürdüm; büro da kayıptı.\" Kilidini okşadı. \"O gün bugündür bende. Açmadım. Açarsam yolcu gelmez sandım.\"",
           ek: { bekledi: "\"Sen beklemeyi biliyorsun\" dedi, \"o yüzden sana gösteriyorum.\"", caldi: "Düdüğü artık boynunda taşıyor, kravatın altında." },
           yollar: [
@@ -556,7 +556,7 @@ export const semt: Semt = {
             { id: "posta", soz: "Postacı Vahit'e soralım, adres onun işi.", zar: ["zihin", 4], olur: "Vahit kilidin üstündeki silik etiketi ışığa tuttu: Eskişehir, bir mahalle, yarım bir ad. \"Yarım ad benim için tam addır\" dedi. Bavuldan çıkan tahta trenin altında kalan yarısı yazıyordu: Halil.", etki: { bag: 12, iz: "ad" }, olmaz: "Vahit uzun uzun baktı, \"bu etiketi yağmur okumuş\" dedi. Kendi çantasındaki on bir zarfı gösterdi, teselli niyetine.", olmazEtki: { bag: 5 }, sonra: "kad.tren3", gun: 3 },
             { id: "kapali", soz: "Kapalı kalsın. Bazı şeyler gidene kadar bekler.", olur: "Başını salladı. Bavulu bankın ucuna, denizi görecek yere koydu.", etki: { bag: 8, maneviyat: 3 }, sonra: "kad.tren3", gun: 3 },
           ] },
-        { id: "kad.tren3", ac: "Ayakkabılarınızı boyamışsınız, Şakir Bey.", saat: [hm(9), hm(20)], bekle: "Şakir Bey'i gündüz rıhtımda ya da çay bahçesinde bul.",
+        { id: "kad.tren3", ac: "Ayakkabılarınızı boyamışsınız, Şakir Bey.", saat: [hm(9), hm(20)], bekle: "Şakir Bey akşamüstü beşten sekize rıhtımda durur; gündüz dolaşır.",
           anlat: "Lacivert ceketini giymiş; düğmelerinden biri eksik, öbürleri parlıyor. \"Bugün o günden beri ilk kez geç kalktım\" dedi. \"Rüyamda tren beni beklemiyordu. Bavula bir karar vermek lazım.\"",
           ek: { ad: "Tahta tren cebinden görünüyor. \"2-B\" dedi, \"şimdi kaça gidiyordur? Boyu beni geçmiştir. Vay be.\"" },
           yollar: [

@@ -1,26 +1,27 @@
 # Yeni semt nasıl yazılır
 
-Bu belge, haritaya yeni bir semt ekleyecek olan herkes içindir (Astra, Claude ya da sahibi). Kod bilmek gerekmez: bir semt **tek dosya veridir**.
-En iyi örnek oynanan bir semttir: `src/games/social-engine/world/areas/istanbul/kadikoy/saatcayiri.ts`. Boş iskelet için `src/games/social-engine/tests/fixtures/ornek-semt.ts`: kopyala, içindeki her şeyi değiştir.
+Bu belge, haritaya yeni bir yer ekleyecek olan herkes içindir (Astra, Claude ya da sahibi). Kod bilmek gerekmez: bir semt **tek dosya veridir**, büyük yapıların resmi yanında ikinci bir dosyada durabilir.
+**Yer gerçektir** (4. bölüm): Kadıköy yazıyorsan Kadıköy'ü, Çankaya yazıyorsan Kızılay'ı yazarsın. Uydurma semt adı yoktur.
+En iyi örnek oynanan bir semttir: `src/games/social-engine/world/areas/istanbul/kadikoy/kadikoy.ts` (**Kadıköy**), yapıları yanındaki `kadikoy.yapilar.ts`. Boş iskelet için `src/games/social-engine/tests/fixtures/ornek-semt.ts`: kopyala, içindeki her şeyi değiştir.
 
 ## 1. Beş adım
 
-1. Örneği `src/games/social-engine/world/areas/<şehir>/<ilçe>/<semt>.ts` adıyla kopyala. Örnek: `world/areas/ankara/cankaya/dosyacilar.ts`.
+1. Örneği `src/games/social-engine/world/areas/<şehir>/<ilçe>/<semt>.ts` adıyla kopyala. Örnek: `world/areas/ankara/cankaya/cankaya.ts`.
    İçe aktarma yollarını düzelt (`../../../../core/time.ts` gibi).
 2. İçini yaz (2. ve 3. bölüm). Yazarken denetle; ne eksikse Türkçe söyler, liste boşalana kadar düzelt:
    ```
-   node --experimental-strip-types --no-warnings src/games/social-engine/tests/semt-kurallari.ts src/games/social-engine/world/areas/ankara/cankaya/dosyacilar.ts cankaya
+   node --experimental-strip-types --no-warnings src/games/social-engine/tests/semt-kurallari.ts src/games/social-engine/world/areas/ankara/cankaya/cankaya.ts cankaya
    ```
 3. İçinde yürü. Ana listeye girmeden, yalnız bakmak için derlenir; resimler `/tmp/semt` klasörüne düşer:
    ```
-   SE_SEMT=dosyacilar:cankaya:world/areas/ankara/cankaya/dosyacilar.ts SE_OUT_DIR=/tmp/bak node scripts/social-engine/build.mjs
-   SE_ROOT=/tmp/bak node scripts/social-engine/semt.mjs dosyacilar
+   SE_SEMT=cankaya:cankaya:world/areas/ankara/cankaya/cankaya.ts SE_OUT_DIR=/tmp/bak node scripts/social-engine/build.mjs
+   SE_ROOT=/tmp/bak node scripts/social-engine/semt.mjs cankaya /tmp/semt 12,11 48,16 79,21
    ```
    Aynı derlemeyi tarayıcıda açmak: `SE_ROOT=/tmp/bak node scripts/social-engine/serve.mjs`. Daramcık'ta aynı şehrin semtine **Kanal durağından** ya da iskeleden,
    başka şehre Yokuş Han'ın önündeki **Rüzgâr Turizm servisinden** gidilir. Başka şehirdeki bir semte bakarken `semt.mjs` komutunun başına `SE_UZAK=1` yaz.
 4. `world/areas/index.ts` içindeki `SEMTLER` listesine **bir satır** ekle:
-   `{ id: "dosyacilar", on: "dos.", ad: "Dosyacılar", ilce: "cankaya", getir: () => import("./ankara/cankaya/dosyacilar.ts"), haber: "…" },`
-   `on` dosyadaki ön ektir. `haber`, hiç gitmemiş oyuncuya gazetenin bir kez yazdığı iki cümledir: nasıl gidilir, orada ne var. Adı "bir şeyin bir şeyi" ise (Saat-çayırı, Fener-yokuşu) `nin: true` yazılır; ek o zaman doğru gelir ("Saatçayırı'na").
+   `{ id: "cankaya", on: "cnk.", ad: "Çankaya", ilce: "cankaya", getir: () => import("./ankara/cankaya/cankaya.ts"), haber: "…" },`
+   `on` dosyadaki ön ektir. `haber`, hiç gitmemiş oyuncuya gazetenin bir kez yazdığı iki cümledir: nasıl gidilir, orada ne var. Adı "bir şeyin bir şeyi" ise (Feneryolu) `nin: true` yazılır; ek o zaman doğru gelir ("Feneryolu'na").
 5. `node scripts/social-engine/build.mjs`, sonra `node --test --experimental-strip-types --no-warnings src/games/social-engine/tests/gecis.test.ts`. PR aç.
 
 Başka hiçbir dosyaya dokunma. Kural, çizim, ses ve telefon semte bakar; semt onlara bakmaz. Semtin olması gereken bir şey bu biçimle yazılamıyorsa
@@ -30,7 +31,7 @@ Başka hiçbir dosyaya dokunma. Kural, çizim, ses ve telefon semte bakar; semt 
 
 | Alan | Ne |
 |---|---|
-| `on` | İki-dört harflik ön ek, sonunda nokta: `"dos."`. Her bina, komşu ve kedi bununla başlar ki iki semtte aynı ad olmasın |
+| `on` | İki-dört harflik ön ek, sonunda nokta: `"cnk."`. Her bina, komşu ve kedi bununla başlar ki iki semtte aynı ad olmasın |
 | `plan` | Harita (3. bölüm) |
 | `kisiler` | En az 18 komşu. `P(kimlik, ad, hitap, yaş, ev, görünüş, kalkış, yatış, sosyallik, uğraşlar, iş)` (`world/kisi.ts`) |
 | `kadinlar` | Kadın olanların kimlikleri (portre ve ses için) |
@@ -41,8 +42,11 @@ Başka hiçbir dosyaya dokunma. Kural, çizim, ses ve telefon semte bakar; semt 
 | `bio` | Tanıştıkça anlattıkları: tam üç cümle, birbirinin devamı |
 | `isler` | Kadrolu işler (aşağıda) |
 | `hikayeler` | Komşuların hikâyeleri (aşağıda) |
+| `plan.hat` | Kendi tramvayı varsa durakları ve sözü (yolu 9–13 satırındaki sokaktır) |
 | `gunu` | Semtin yılda bir günü: `ad`, `ay`, `gun` (1–28), `from`–`to` (en az 45 dakika), yeri (`x`, `y`, `r`), düğmesi (`etiket`), sabah söylenen (`anlat`), orada olana söylenen (`soz`), `moral`. Boşta olan komşular kendiliğinden toplanır |
 | `soylenti` | En az sekiz söz: "Mahallede neler oluyor?" diyene, yeni bir şey yokken |
+| `bilir` | Daramcık'ın sözlerinden burada da doğru olanlar (`sim/people/yerel.ts: YER`): denizi olan yer `"vapur"`, `"martı"` yazar; komşular o sözleri burada da söyler |
+| `ibadet` | İnanca göre yer adı (`sunni`, `alevi`, `hristiyan`, `yahudi`); kapısına `ibadet` hizmeti konur |
 | `sohbet` | İki komşunun kaldırımda konuştuğu: en az altı konu, her birinde en az dört kısa söz (en çok 44 harf) |
 
 **Görünüş** yedi sayıdır: ten 0–4, saç 0–7, saç biçimi 0–8, üst 0–13, alt 0–5, beden 0–2, eklenti (toplanır): 1 bıyık, 2 sakal, 4 gözlük, 8 önlük, 16 çanta,
@@ -83,18 +87,38 @@ Izgara her semtte **120 × 36** karodur. Küçük semt yazıyorsan kalanını bo
 - **`services`**: oyuncunun tezgâhları. Var olan kimlikler kullanılır, kendi kapısına konur: `atm`, `eczane`, `pasaj` (ikinci el), `berber`, `giyim`, `kahve`, `ibadet`, `benzin`, `salon`, `kutup`
   (kütüphane), `saglik`, `muhtar`, `hamam`, `terzi`, `nalbur`. Sayfanın içi Daramcık'taki ile aynıdır; `label` senin semtinin adıyla yazılır.
 - **`names`**: sokakların ve meydanların adı; ilk uyan geçerlidir, sonuncusu semtin adıdır. Büyük haritaya da bunlar yazılır.
-- **`look.resimler`**: semtin **başka yerde olmayan** yapısı ve eşyası. En az bir tane çiz (saat kulesi, anıt, tente, köprü ayağı…). Resim de veridir: `w`, `h`, `ox`, `oy` ve çizim komutları
-  (`r` kutu, `e` elips, `l` çizgi, `p` nokta, `blok` ışıklı kutu, `tugla`, `harf`, `levha`, `satir`); `gece` akşam yananlardır. Dış çizgi kendiliğinden gelir, çevrede bir piksel pay bırak. Adını `props` ya da `look.decor` içinde kullan;
-  üstünde yürünmeyecek hücreleri `solid` alanına yaz. Bir karo 20 × 15 pikseldir; `ox`, `oy` resmin sol üst köşesinin karonun köşesine göre yeridir.
+- **`look.resimler`**: yerin **kendi yapıları ve eşyası**. Resim de veridir: `w` (en çok 280), `h` (en çok 200), `ox`, `oy` ve çizim komutları. Küçük şeyler için: `r` kutu, `e` elips, `l` çizgi, `p` nokta, `blok` ışıklı kutu, `tugla`, `harf`,
+  `levha` (x yazının ortasıdır), `satir`. **Yapılar için:** `tas` kesme taş, `almasik` taşla tuğla sıra sıra, `cam` ve `kemer` pencere, `govde` yuvarlak kule, `kubbe` kurşun kubbe, `kulah` sivri külah (`kavis` 0 düz, 1 çan gibi), `cati` eğik çatı
+  (`arduvaz` ya da `kiremit`), `alinlik` üçgen, `sutun`, `korkuluk` (`world/plan.ts: Komut`). Akşam pencerelerin üçte ikisi kendiliğinden yanar; `gece` akşam üstüne çizilen, `parlak` karanlıkta sönmeyen yer, `projektor` taşa vuran ışıktır.
+  Dış çizgi kendiliğinden gelir, çevrede bir piksel pay bırak. Bir karo 20 × 15 pikseldir; `ox`, `oy` resmin sol üst köşesinin karonun köşesine göre yeridir.
+- **Girilmeyen büyük yapı** (cami, opera, kilise, gar) bir binadır: `buildings` içinde yeri, `look.houses` içinde `anit: "resmin adı"`. Ayağı binanın güney kenarına, ortaya oturur; büyük haritaya da kendisi çizilir. Karşı kıyıda ya da suyun içinde duran
+  yapı `look.decor`a yazılır, haritanın biraz dışına da taşabilir. Yerde duran küçük anıtın hücrelerini `solid` alanına yaz.
+- **`look.mozaik`** meydanın ortasındaki taş işi (`[x, y, yarıçap]`), **`look.tasIskele`** iskelenin tahta değil taş olduğu.
 - **`look.levhalar`** sokak levhalarının iki satırı (`decor` içinde `levha`, `a` sırası), **`look.yazilar`** hazır çeşme, çiçekçi, büfe ve kulenin üstündeki söz.
 - **`look`**: her binanın rengi, çatısı, tabelası (tabela kısa olsun, sığmazsa denetçi söyler), oda zemini, zeminin renk tonları (`tones`; semtin havası en çok buradan gelir), süsler, güvercinlerin yeri, haritadaki kısa adlar.
 
 ## 4. Nasıl olmalı
 
-- **Kopya semt olmaz.** Başka renkte aynı sokak değil, başka bir hayat. Meydanın biçimi, sokakların yönü, dükkânların türü Daramcık'tan farklı.
-- Semt adı ve herkes **kurgudur**. Şehir ve ilçe adı gerçektir. Gerçek marka, kişi, parti, kulüp, okul adı yoktur. Bilinen bir yapı adıyla ya da birebir biçimiyle konmaz.
+### Gerçek yer kuralı [Karar] (sahibinin sözü, 26 Aralık 2026)
+
+> "ikinci semt random olmayacak. direkt kadıköy'e başlamalıydın." · "birebir aynı olamaz ama tutarlı bir pixel art kadıköy istanbul vesaire olmalı. oyun formatına da uygun."
+
+1. **Önce yeri öğren.** Yazmadan önce en az beş kaynağa bak (ansiklopedi, belediye, ulaşım haritası, fotoğraf). Şu listeyi çıkar ve PR'a koy: nereden gelinir (iskele, metro, durak), hangi meydana çıkılır, hangi cadde nereye
+   gider, hangi yapıların önünden geçilir, akşam nerede toplanılır. Yapıların fotoğrafına bak: kaç katlı, çatısı ne, rengi ne, kulesi nerede.
+2. **Sıra korunur, ölçü korunmaz.** Harita 120 karodur; gerçeğin küçüğü. Ama iskeleden çıkan aynı sırayla yürür. Kadıköy'de: iskele → meydan ve İskele Camii → Söğütlüçeşme → Altıyol ve Boğa → Bahariye, Süreyya Operası → Aya Triada → Moda.
+   Haritanın yönünü seç ve dosyanın başına yaz (Kadıköy'de yukarısı doğu, deniz aşağıda, Haydarpaşa solda, Moda sağda).
+3. **Tanınacak yapılar çizilir.** Orayı bilen biri ekrana bakınca adını söyleyebilmeli. En az **altı** yapı ya da köşe: ne varsa o. Birebir kopya değil; onu o yapan iki-üç şey (külahlı iki kule ve saat, üç kemerli pencere ve sundurma, tek kubbe ve bir minare).
+4. **Gerçek olan:** şehir, ilçe, semt, cadde, sokak, meydan, park, iskele, durak, anıt, ibadethane, gar, müze, opera gibi herkesin olan yerlerin adı. **Uydurma olan:** bütün dükkânlar, apartmanlar, okullar, işyerleri ve **herkes**.
+   Gerçek marka, dükkân, kulüp, parti, yaşayan ya da yaşamış bir kişi konuşmaz, anlatılmaz; bir yerin adında geçiyorsa yalnız yer adıdır.
+5. **Yılı 2017.** O yıl ne vardıysa o: Haydarpaşa'da tren yoktu, o yüzden Makinist Şakir rıhtımda bekler. Tarih ve olay yazıyorsan kaynağını PR'a koy; emin olmadığını yazma.
+6. **Oraya yakışan hayat.** İşler, hikâyeler, yılda bir gün, söylentiler oranın kendisinden çıksın. Klişe ve karikatür değil; orada yaşayan okuyunca gülümsesin.
+7. **Bizim oyunumuz:** piksel, düz üstten, neon. Renkler `look.tones` ile yerin havasını alır, biçim aynı kalır.
+
+### Kalanı
+
+- **Kopya semt olmaz.** Başka renkte aynı sokak değil, başka bir hayat. Meydanın biçimi, sokakların yönü, dükkânların türü öbürlerinden farklı.
 - Komşular **yetişkindir**. Her birinin huyu, işi, kendi lafı olur. Dil: sahici, kısa, nükteli Türkçe; kimse açıklama yapmaz, konuşur. Bir cümle en çok 130 harf.
-- Gündelik ortak sözlerden rıhtımı, vapuru ya da Daramcıklı birinin adını anan semtte söylenmez (`sim/people/yerel.ts`); yerine geçen, senin yazdığın `own`, `soylenti` ve `sohbet`tir. Ne kadar çok yazarsan semt o kadar kendi sesiyle konuşur.
+- Gündelik ortak sözlerden Daramcık'ın yerlerini ya da Daramcıklı birinin adını anan başka yerde söylenmez (`sim/people/yerel.ts`); oranın da olanlar `bilir` ile geri gelir. Yerine geçen, senin yazdığın `own`, `soylenti` ve `sohbet`tir. Ne kadar çok yazarsan semt o kadar kendi sesiyle konuşur.
 - Yıl **2017'dir**; fiyat yazma, oyun kendi hesaplar.
 - Görünüm aynı: piksel, düz üstten, neon. Resim, ses, font dosyası eklenmez.
 - 18+ sınırları HANDOFF 1. bölümdedir ve burada da geçerlidir.
@@ -107,6 +131,7 @@ Izgara her semtte **120 × 36** karodur. Küçük semt yazıyorsan kalanını bo
 | Yürümek, girmek, oturmak, konuşmak, tanışmak, telefon numarası, alışveriş, garson, çay, yemek, kedi | Semtin kiralık ve satılık evleri (W3) |
 | Semtin kendi işleri, hikâyeleri, yılda bir günü, söylentisi (W2) | Semtin tayfası, köşeleri, karakol düzeni (W3) |
 | Semtin kendi gündüzü ve gecesi, yağmur, kar, ışıklar, köşe haritası, büyük harita | Oraya taşınmak, orada dükkân (W3) |
+| Kendi tramvayı, büyük yapıları, gece ışıkları (W2) | |
 | Vapur, otobüs, metro, şehirler arası otobüs (6 saat), yürüyerek (aynı ilçe), kendi aracınla gidiş dönüş; kayıt orada da alınır | Yolda yaşananlar (W4) |
 | Daramcık'taki kira, borç, dava, telefon işlemeye devam eder | |
 

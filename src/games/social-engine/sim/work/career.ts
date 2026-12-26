@@ -146,7 +146,7 @@ export function vacant(w: World, post: Post, m = minuteOf(w)): boolean {
   return before(POSTS) < 3 || (PLAIN.includes(post) && before(PLAIN) < 1);
 }
 export const vacancies = (w: World): Post[] => duyulan(burasi(w), (id) => !!w.player.done[`semt:${id}`]).filter((q) => vacant(w, q));
-/** Where a post is, for whoever is somewhere else: "Saatçayırı, otobüsle"; "" if it is round the corner. */
+/** Where a post is, for whoever is somewhere else: "Kadıköy, otobüsle"; "" if it is round the corner. */
 export const nerede = (id: string): string => {
   const q = postOf(id);
   return q.yol ? `${semtAdi(isOf(id)?.semt ?? FIRST)}, ${q.yol}` : q.ferry ? "vapurla" : "";
