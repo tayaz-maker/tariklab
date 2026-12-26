@@ -1325,6 +1325,19 @@ Kanıt: 20 tohumun 30 günü kuruşu kuruşuna aynı; 12 sabit noktadan görünt
 kopar: yol haritası 7. bölüm. Uzaktaki mülk telefondan yönetilir; müdür ve kiracı insan gibi davranır. Aranma, ün ve itibar **ilçeye göre** ayrı tutulur,
 dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
 
+**W3 nasıl yapılacak** (26 Aralık 2026 gecesi koda bakılarak yazıldı, **[Öneri]**). Üç ayrı yayın; her birinden önce Daramcık'taki yirmi hayatın 620 kaydı bayt bayt aynı kalmalı.
+
+1. **W3a Taşınmak.** Evin yeri tek kapıdan okunuyor: `world/map.ts: homeOfTier(tier)`, 60 kadar yer onu çağırıyor. Bu yüzden okuyanlar değişmez; `homeOfTier` evin bulunduğu yerin ev listesine bakar.
+   - Kayıt: `home.semt?` (yoksa Daramcık). `sim/yer.ts: yerles` haritayla birlikte evin yerini de kurar; `bagliSemtler` evin yerini "gerekli" sayar, dosyası gelmeden hayat açılmaz.
+   - `disarida` bugün iki şey demek: "Daramcık'ta değil" ve "evinden uzakta". İkiye ayrılır; `sim/engine.ts: elsewhere` içindeki kişisel kurallar zaten her yerde işliyor. Daramcık'ta duran sokak kuralları (Selvili, dükkân, tramvay boyu, tayfa) orada kalır.
+   - Kira: `RENTALS` × ilçenin `kira` katsayısı (`world/turkiye.ts`) × yılın düzeyi. Emlakçı sayfasında gidilmiş yerler yan yana: kira, yaşam, işine kaç dakika, oradaki ilanlar. Ev beş büyüklükte, `Taslak.homes` sırasıyla; Astra'nın yazdığı yerlerde ayrıca bir şey yazmak gerekmez.
+   - Taşınma günü yaşanır: nakliyeci, koliler, kapıda vedalaşanlar, yeni kapının ilk komşusu. Ne gelir, ne kalır, ne kopar: yol haritası 7. bölümdeki tablo. Eş ve çocuk razı olur ya da olmaz; okul nakli.
+   - Günlük düzen ve gün geçirme evin olduğu yerde çalışır; bugün yalnız Daramcık'ta.
+2. **W3b Uzaktan mülk.** Her yerin ev büyüklüklerinden satılık daire (`SALES` yer yer üretilir, fiyat `satis` katsayısıyla). Kiracı telefonda bugünkü gibi. Yeni olan müdür: yüzde sekiz alır, arızaya bakar, bazen bakmaz. Şile'deki arsa yerini bulur.
+3. **W3c İlçenin düzeni.** Aranma, ün, itibar ilçeye göre (`gec` zaten `turf[ELSEWHERE]` tutuyor); sicil her yerde aynı. Yerin kendi köşesi ve devriyesi. Şube açmak.
+
+**Kanıt:** taşınıp bir ay yaşayan 45 türlü hayat; işi, davası, borcu, okulu, evcil hayvanı olan taşınınca hiçbir şey havada kalmaz; geri dönüş; eski kayıt; telefonda ve masaüstünde taşınma günü; denge: ucuz ilçede oturup pahalıda çalışmak yolu hesaba katınca Daramcık'tan en çok yüzde on kârlı.
+
 ---
 
 ## W4–W8 Büyük dünya
