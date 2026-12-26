@@ -1001,11 +1001,13 @@ window.addEventListener("resize", () => {
   $("way").hidden = true; // the arrow's place belongs to the screen that was; the next picture gives it a new one
   lastHud = 0; // the cards are drawn anew with the next picture, not in a tenth of a second
 });
-/** What is announced stands between the cards and the message under them; on a small screen where nothing is left between, below the message. */
+/** What is announced stands between the cards and the message under them; on a small screen where nothing is left between, below the message, and
+ *  beside the button when that is in its way. */
 function placeBanner(now: number): void {
   const el = $("banner");
   if (el.hidden) return;
-  let top = "";
+  let top = "",
+    aside = false;
   if (touching() && innerHeight >= 481 && innerWidth <= 860) {
     cards.at = -1e9;
     const { left, right } = cardsEnd(now),
@@ -1014,7 +1016,9 @@ function placeBanner(now: number): void {
       own = Math.max(foot, innerHeight * 0.46),
       said = $("toast").hidden ? null : $("toast").getBoundingClientRect();
     top = `${Math.round(!said || own + tall + 2 <= said.top ? own : foot + tall + 2 <= said.top ? said.top - tall - 2 : said.bottom + 4)}px`;
+    aside = !$("prompt").hidden && parseInt(top) + tall + 2 > $("prompt").getBoundingClientRect().top;
   }
+  el.classList.toggle("yan", aside);
   if (el.style.top !== top) el.style.top = top;
 }
 /** An arrow at the edge of the picture towards the next goal, while it is out of sight (ui/way.ts). */

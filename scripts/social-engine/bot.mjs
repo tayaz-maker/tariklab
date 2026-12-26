@@ -310,9 +310,12 @@ try {
   }
   assert.equal(await se(page, () => window.__se.world().convo?.npc), vendor, "talking to the tea man himself");
   const who = await page.textContent("#talk-name");
+  // what the button says is what is paid: a lira and a half, give or take what the street asks that day (sim/work/errands.ts: priceFor)
+  const asked = Number(/₺(\d+(?:,\d\d)?)/.exec(await page.textContent('#talk-opts [data-opt="buy:cay"]'))[1].replace(",", "."));
+  assert.ok(asked >= 1.25 && asked <= 1.75, `a glass of tea costs ₺${asked} in 2017`);
   await page.click('#talk-opts [data-opt="buy:cay"]');
   await page.waitForTimeout(300);
-  assert.equal((await state(page)).money, before - 1.5, `tea bought from ${who} at the 2017 price`);
+  assert.equal((await state(page)).money, before - asked, `tea bought from ${who} at the price on the button`);
   assert.match(await page.textContent("#date"), /2017/, "the HUD shows the calendar date");
 
   // ---- ask him for work, carry the parcel to whoever he names, get paid ----------------------
