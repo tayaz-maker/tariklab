@@ -3488,3 +3488,11 @@ and saves are untouched. What was found and repaired:
 - **For the places to come:** thirty more, one in each district of the three cities, are to be written by ChatGPT Codex in this same format (the owner's word, 26 December 2026). `scripts/social-engine/semt-yeni.mjs` starts a place, `semt-bak.mjs` checks it, says when a file that is not the place's own was touched, and takes its pictures; `docs/social-engine/YERLER.md` lists them. Coaches from other cities stop at one place of each city.
 - **Proof:** `tests/kadikoy.test.ts`, `tests/semtler.test.ts` (every listed place), `scripts/social-engine/semtler.mjs` in the page checks.
 - Native follow-up: no.
+
+## 2026-12-26 — Irrevocable: no radio and no sound
+
+- **Why:** the owner found the music unnecessary and asked for the radio to go entirely.
+- **What:** the synthesiser, the channels with their hosts, the chip on the screen, the app in the phone, the button and box while driving and the key R are gone. Tomorrow's weather comes from satellite internet alone. In the stories people still speak of radios.
+- **Silence:** `scripts/silence.test.mjs` is back to one exception, SOCIAL ENGINE; Irrevocable is held to the rule like every other game.
+- **Saves:** unchanged. The old preference `irv.radyo` is simply not read any more.
+- Native follow-up: no.

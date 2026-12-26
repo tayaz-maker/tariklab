@@ -6,8 +6,7 @@ const notlar={
  su:M('Eylem içinden Karavan’a bak. Temiz suyu doldur, tuvaleti taşmadan boşalt.'),
  uyku:M('Eylem içinden Karavan’ı aç. Akşam olduysa geceyi geçir. Gündüz biraz kestir.'),
  mola:M('Mola tabelası çıkınca dokun. Karavan kendi durur. Her sürüşte bir kez.'),
- fren:M('Hayvan uyarısında hemen Fren’e bas. Ben buradan pedala yetişemiyorum.'),
- radyo:M('Yoldayken radyo düğmesi kanal değiştirir. Ses ayarı telefondaki Radyo’da.')
+ fren:M('Hayvan uyarısında hemen Fren’e bas. Ben buradan pedala yetişemiyorum.')
 };
 
 export const IPUCU=Object.values(notlar);
@@ -55,7 +54,7 @@ export function rehberKur(oku,koy,S){
   // Tehlike anında mevcut uyarı ve fren düğmesi daima boşta kalsın.
   if(acil||sr?.bekle&&yol){if(aktif)gizle();return}
   const aday=yol?[
-   ['mola',!!sr?.mola],['fren',sr&&sr.hy===0&&!sr.bit&&!sr.molaOk],['radyo',!!sr&&!sr.bit]
+   ['mola',!!sr?.mola],['fren',sr&&sr.hy===0&&!sr.bit&&!sr.molaOk]
   ]:[
    ['uyku',s.slot>=2||s.din<35],
    ['depo',!S.yolda(s)&&!S.gecis(s)&&(s.yakit<v.yakitDepo*.5||S.menzil(s)<S.kalan(s))],

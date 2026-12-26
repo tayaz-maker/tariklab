@@ -11,7 +11,7 @@
   food run down and are looked after at the stops.
 - **The dog.** Chosen and named by the player. It never dies.
 - **The day.** Four parts. Working, exploring, cooking, sleeping, fishing, surfing, a fire in the evening. A drive is steered by
-  tempo, brakes, a stop at the roadside and the radio.
+  tempo, brakes and a stop at the roadside.
 - **People.** Thirteen fellow travellers in 53 meetings; an answer given today comes back at the next one.
 - **Chance.** 112 events and 48 small stories at the roadside.
 - **The journal.** Postcards, photographs taken on the road, a diary, and twelve dreams, each with its stamp.
@@ -33,9 +33,10 @@
 | The road, campers, animals, landmarks (three.js, everything from code) | `world.js`, `models.js`, `ek-anit.js`, `piksel.js` |
 | Screens | `main.js`, `kitaplik.js`, `rehber.js`, `simge.js`, `public/games/irrevocable/yol.css`, `index.html` |
 | Languages | Turkish text is the key: `dil.js`, `sozluk/en.json`, `sozluk/pl.json` |
-| Radio | `radyo.js`, `kanal.js`: original tunes, synthesised in the browser. The only sound of the game; starts after the first touch, `Ayarlar` or the radio itself switches it off |
 | Pictures | `public/games/irrevocable/r/`, 131 WebP files of at most 24 KB (the two backgrounds 90 KB) |
 
+- **Sound:** none. The car radio of the first release was taken out on the owner's word (26 December 2026); a radio is only spoken of
+  in the stories.
 - **Saves:** three slots, browser storage, keys `irv.*`. Never rename them. A save can be copied as a code and loaded elsewhere.
 - **Language:** inside the site it follows the site's own button (`tariklab.language`), also while the game runs, and is Turkish like
   the button when nothing was chosen; opened alone it follows the browser. The journey goes on where it was.
@@ -47,7 +48,7 @@
 
 | Command | What it looks at |
 | --- | --- |
-| `node --test scripts/irrevocable-oyun.test.mjs` | build is the source, contents and sizes, both dictionaries, hundreds of simulated journeys, endings, tunes |
+| `node --test scripts/irrevocable-oyun.test.mjs` | build is the source, contents and sizes, both dictionaries, hundreds of simulated journeys, endings |
 | `node scripts/irrevocable/dil.mjs ekran en` (`pl`, `xx`) | opens the screens in a browser: untranslated or cut text |
 | `node scripts/irrevocable-browser.mjs 120` | two minutes of random play on a desktop and a phone |
 

@@ -26,7 +26,7 @@ export default tseslint.config(
       // Irrevocable is written as tightly as it ships; scripts/irrevocable-oyun.test.mjs rebuilds and checks it.
       "src/games/irrevocable/**",
       "public/games/irrevocable/**",
-      "scripts/irrevocable/{cesit,denetle,denge,dil,ezgi}.mjs",
+      "scripts/irrevocable/{cesit,denetle,denge,dil}.mjs",
       "scripts/irrevocable-browser.mjs",
     ],
   },
