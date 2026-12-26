@@ -7,6 +7,7 @@ import type { World } from "../core/types.ts";
 import { createWorld } from "../sim/create.ts";
 import { haftalik, kimin, kollanir, yerStanders, yerkoseMinute } from "../sim/crime/yerkose.ts";
 import { fightAct } from "../sim/crime/fight.ts";
+import { ABLE, income, keepers } from "../sim/crime/crew.ts";
 import { stepMany } from "../sim/engine.ts";
 import { gec } from "../sim/gecis.ts";
 import { findTarget } from "../sim/reach.ts";
@@ -15,6 +16,7 @@ import { serviceAct, serviceView } from "../sim/services.ts";
 import { momentAct, momentView } from "../sim/work/career.ts";
 import { semtiGetir, semtOf } from "../world/areas/index.ts";
 import { FIRST, isGround } from "../world/district.ts";
+import { KINDS, setUp } from "./watcher.ts";
 
 await semtiGetir("kadikoy");
 const K = semtOf("kadikoy")!.kose!;
@@ -126,4 +128,22 @@ test("sooner or later they do come, with a day's warning, wherever one is", () =
   assert.ok(at > m - DAY + DAY / 2, "not the same evening");
   assert.equal(todOf(at), hm(20));
   assert.ok(w.player.phone.msgs.some((x) => /orada ol/.test(x.text)));
+});
+
+test("a crew at home goes on while one is somewhere else: its shops, its week, whoever asks a favour", () => {
+  for (const kind of ["golgeli", "isli", "adli"] as const) {
+    const { w } = setUp(KINDS.indexOf(kind));
+    w.player.law.racon = 60;
+    Object.assign(w.turf.carsi, { who: "sen", grip: 70 });
+    w.player.crew.hands = Object.keys(ABLE).slice(0, 2).map((id, i) => ({ id, job: i ? "topla" : "nobet", turf: "carsi", sadik: 70, ucret: 120, since: 0, out: 0, why: "" }) as World["player"]["crew"]["hands"][number]);
+    const shops = keepers(w, "carsi").map((n) => n.id),
+      week = income(w, "carsi");
+    assert.ok(shops.length > 3);
+    gec(w, "kadikoy");
+    assert.deepEqual(keepers(w, "carsi").map((n) => n.id), shops);
+    assert.equal(income(w, "carsi"), week);
+    const from = minuteOf(w);
+    until(w, from + 9 * DAY);
+    assert.ok(minuteOf(w) >= from + 9 * DAY || w.over);
+  }
 });

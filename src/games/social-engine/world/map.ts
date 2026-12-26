@@ -81,6 +81,8 @@ export const solid = new Uint8Array(W * H);
 const known: Record<string, AreaMap> = {};
 export const know = (id: string, q: AreaMap): void => void (known[id] = q);
 export const isKnown = (id: string): boolean => id in known;
+/** The places of a quarter as they are written, whichever one is lived in just now. */
+export const spotsOf = (id: string): Record<string, Spot> => known[id].spots;
 /** Counters that have come to stand in a quarter since it was drawn: the ways out of it, once there is somewhere to go. */
 export function addServices(id: string, more: Service[]): void {
   known[id].services = [...known[id].services, ...more];

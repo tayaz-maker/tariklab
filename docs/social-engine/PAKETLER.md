@@ -1354,7 +1354,8 @@ dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
    - **Tanışmak:** selam, bir tur çay, iki saat kapıda durmak (₺170 **[Öneri]**). Aranız iyiyse o semtin dar sokağında önün kesilmez.
    - **Köşeyi istemek:** racon 12 ister, reisle kavgadır. Kazanınca haftada ₺340 × ilçenin geçim katsayısı **[Öneri]**, tayfanın kasasına. İki kişi bekletmek haftada ₺190.
    - **Geri gelirler:** bir gün önceden haber yollarlar. O akşam orada olmayan köşeyi kaybeder; bekletilen ikisi bazen tutar. İstenirse geri verilir, araları düzelir.
-   - Kanıt: `tests/yerkose.test.ts` (dört sınama), `scripts/social-engine/uzak.mjs`.
+   - **Bulunan:** Daramcık'ta köşesi ya da adı olan oyuncu başka semtteyken oyun durabiliyordu (esnaf listesi o anki haritaya bakıyordu). Düzeldi; tayfası olan 37 türlü hayat on altı gün Kadıköy'de yaşadı, çökme yok.
+   - Kanıt: `tests/yerkose.test.ts` (beş sınama), `scripts/social-engine/uzak.mjs`.
 5. **W3e Şube ve karakol.** Başka semtte dükkân şubesi; yerin kendi karakolu (bugün orada yakalanan Daramcık'a getirilir).
 
 **K1 Kaybolanlar Kulübü: bitti** (26 Aralık 2026). Yalnız Kadıköy'de. Veri: `world/areas/kulup.ts` (biçim), `world/areas/istanbul/kadikoy/kulup.ts` (içi). Kurallar `sim/play/kayip.ts`, resimler `ui/play/kayip.ts`.
