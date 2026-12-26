@@ -50,4 +50,6 @@ test("the first screen asks for the age, dark content can stay shut", () => {
 test("the site's own language button turns the game, and a save keeps its key", () => {
   assert.match(read(SOURCE + "dil.js"), /tariklab\.language/);
   assert.match(read(SOURCE + "main.js"), /irv\./);
+  // Nobody has chosen yet: the bar above shows TR, so the game does too, whatever the browser speaks.
+  assert.match(read(SOURCE + "dil.js"), /if\(!sitede\(\)\)return null;try\{const d=localStorage\.getItem\(SITE\);return HAZIR\.includes\(d\)\?d:'tr'\}/);
 });

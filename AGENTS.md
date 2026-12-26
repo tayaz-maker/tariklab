@@ -28,8 +28,10 @@ Commits, pull requests and code comments are in English, sentences a player can 
 
 ### Cloudflare minutes are scarce
 
-All projects of the owner share 3,000 build minutes a month, and every push to any branch here costs about two of them. When they
-are gone, nothing goes live until the month turns. So:
+All projects of the owner share 3,000 build minutes a month. Previews of branches were switched off on 24 December 2026: here a push
+to a branch costs none, only a release does, about one and a half for every merge into `main`. When the minutes are gone, nothing
+goes live until the month turns. A push to an open pull request still starts all of GitHub's checks again, and they should not
+run for nothing either. So:
 
 - Try things on your own machine: `npm run build`, then any static server on `.output/public` (`node scripts/ci-built-preview.mjs`
   serves the whole site). Never push just to look at something.
