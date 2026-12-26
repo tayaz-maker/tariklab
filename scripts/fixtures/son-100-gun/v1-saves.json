@@ -1,0 +1,241 @@
+{
+ "source": "written by the first edition's own engine (public/games/son-100-gun/pov.js at git dfe0d868^), exactly as it stood in localStorage",
+ "key": "tariklab.son100.pov.v1.slotN",
+ "saves": [
+  {
+   "ad": "fresh",
+   "raw": "{\"v\":1,\"scenario\":\"ogretmen\",\"seed\":4021,\"took\":[]}",
+   "beklenen": {
+    "day": 1,
+    "body": 66,
+    "money": 30,
+    "peace": 38,
+    "mark": 18,
+    "people": {
+     "kin": 46,
+     "friend": 40,
+     "young": 44
+    },
+    "job": "full",
+    "flags": [],
+    "ending": null,
+    "steps": 0
+   }
+  },
+  {
+   "ad": "day 22",
+   "raw": "{\"v\":1,\"scenario\":\"usta\",\"seed\":77,\"took\":[[\"doctor\",\"comfort\"],[\"accounts\",\"will\"],[\"rhythm\",\"body\"]]}",
+   "beklenen": {
+    "day": 22,
+    "body": 52,
+    "money": 19,
+    "peace": 58,
+    "mark": 26,
+    "people": {
+     "kin": 28,
+     "friend": 50,
+     "young": 44
+    },
+    "job": "full",
+    "flags": [
+     "comfort",
+     "will"
+    ],
+    "ending": null,
+    "steps": 3
+   }
+  },
+  {
+   "ad": "day 50",
+   "raw": "{\"v\":1,\"scenario\":\"ogretmen\",\"seed\":3000000019,\"took\":[[\"tell\",\"kin\"],[\"job\",\"full\"],[\"rhythm\",\"desk\"],[\"night\",\"walk\"],[\"kin-visit\",\"day\"],[\"friend-need\",\"there\"],[\"young-ask\",\"evening\"]]}",
+   "beklenen": {
+    "day": 50,
+    "body": 37,
+    "money": 34,
+    "peace": 49,
+    "mark": 34,
+    "people": {
+     "kin": 48,
+     "friend": 36,
+     "young": 38
+    },
+    "job": "full",
+    "flags": [
+     "told"
+    ],
+    "ending": null,
+    "steps": 7
+   }
+  },
+  {
+   "ad": "day 64 told all",
+   "raw": "{\"v\":1,\"scenario\":\"cevirmen\",\"seed\":12,\"took\":[[\"tell\",\"kin\"],[\"job\",\"quit\"],[\"rhythm\",\"table\"],[\"accounts\",\"together\"],[\"young-ask\",\"evening\"],[\"album\",\"together\"],[\"trip\",\"go\"],[\"help-money\",\"accept\"],[\"break-money\",\"ask\"]]}",
+   "beklenen": {
+    "day": 64,
+    "body": 39,
+    "money": 3,
+    "peace": 35,
+    "mark": 28,
+    "people": {
+     "kin": 86,
+     "friend": 47,
+     "young": 66
+    },
+    "job": "quit",
+    "flags": [
+     "told",
+     "quit",
+     "debt"
+    ],
+    "ending": null,
+    "steps": 9
+   }
+  },
+  {
+   "ad": "day 91",
+   "raw": "{\"v\":1,\"scenario\":\"usta\",\"seed\":901,\"took\":[[\"job\",\"full\"],[\"accounts\",\"will\"],[\"rhythm\",\"desk\"],[\"project\",\"nights\"],[\"young-ask\",\"evening\"],[\"kin-visit\",\"short\"],[\"album\",\"together\"],[\"honour\",\"speak\"],[\"break-body\",\"stay\"],[\"craft-usta\",\"give\"],[\"letters\",\"one\"],[\"clinic\",\"go\"],[\"forgive\",\"sorry\"]]}",
+   "beklenen": {
+    "day": 91,
+    "body": 16,
+    "money": 21,
+    "peace": 59,
+    "mark": 100,
+    "people": {
+     "kin": 11,
+     "friend": 34,
+     "young": 55
+    },
+    "job": "full",
+    "flags": [
+     "will",
+     "handed"
+    ],
+    "ending": null,
+    "steps": 13
+   }
+  },
+  {
+   "ad": "last period",
+   "raw": "{\"v\":1,\"scenario\":\"cevirmen\",\"seed\":5,\"took\":[[\"job\",\"quit\"],[\"doctor\",\"comfort\"],[\"rhythm\",\"body\"],[\"trip\",\"go\"],[\"help-money\",\"refuse\"],[\"accounts\",\"will\"],[\"honour\",\"decline\"],[\"night\",\"walk\"],[\"break-money\",\"sell\"],[\"clinic\",\"go\"],[\"night\",\"walk\"],[\"craft-cevirmen\",\"partial\"],[\"letters\",\"one\"],[\"farewell\",\"quiet\"]]}",
+   "beklenen": {
+    "day": 96,
+    "body": 35,
+    "money": -31,
+    "peace": 74,
+    "mark": 21,
+    "people": {
+     "kin": 27,
+     "friend": 18,
+     "young": 26
+    },
+    "job": "quit",
+    "flags": [
+     "quit",
+     "comfort",
+     "debt",
+     "will",
+     "sold"
+    ],
+    "ending": null,
+    "steps": 14
+   }
+  },
+  {
+   "ad": "finished calm",
+   "raw": "{\"v\":1,\"scenario\":\"ogretmen\",\"seed\":18,\"took\":[[\"job\",\"quit\"],[\"doctor\",\"comfort\"],[\"rhythm\",\"body\"],[\"quarrel\",\"letter\"],[\"honour\",\"decline\"],[\"project\",\"hand\"],[\"trip\",\"go\"],[\"help-money\",\"refuse\"],[\"break-money\",\"sell\"],[\"letters\",\"one\"],[\"night\",\"walk\"],[\"album\",\"alone\"],[\"window\",\"watch\"],[\"farewell\",\"quiet\"],[\"window\",\"watch\"]]}",
+   "beklenen": {
+    "day": 100,
+    "body": 28,
+    "money": -13,
+    "peace": 98,
+    "mark": 19,
+    "people": {
+     "kin": 24,
+     "friend": 38,
+     "young": 37
+    },
+    "job": "quit",
+    "flags": [
+     "quit",
+     "comfort",
+     "handed",
+     "debt",
+     "sold"
+    ],
+    "ending": "still",
+    "steps": 15
+   }
+  },
+  {
+   "ad": "finished door",
+   "raw": "{\"v\":1,\"scenario\":\"usta\",\"seed\":3,\"took\":[[\"tell\",\"kin\"],[\"accounts\",\"together\"],[\"rhythm\",\"table\"],[\"project\",\"hand\"],[\"clinic\",\"go\"],[\"kin-visit\",\"day\"],[\"album\",\"together\"],[\"young-ask\",\"evening\"],[\"break-body\",\"stay\"],[\"kin-visit\",\"day\"],[\"craft-usta\",\"give\"],[\"letters\",\"each\"],[\"window\",\"call\"],[\"gathering\",\"all\"],[\"window\",\"call\"]]}",
+   "beklenen": {
+    "day": 100,
+    "body": 10,
+    "money": 6,
+    "peace": 60,
+    "mark": 53,
+    "people": {
+     "kin": 83,
+     "friend": 79,
+     "young": 100
+    },
+    "job": "full",
+    "flags": [
+     "told",
+     "handed",
+     "letters"
+    ],
+    "ending": "door",
+    "steps": 15
+   }
+  },
+  {
+   "ad": "finished unfinished",
+   "raw": "{\"v\":1,\"scenario\":\"cevirmen\",\"seed\":44,\"took\":[[\"doctor\",\"comfort\"],[\"job\",\"part\"],[\"rhythm\",\"body\"],[\"clinic\",\"go\"],[\"night\",\"desk\"],[\"young-ask\",\"notebook\"],[\"project\",\"nights\"],[\"help-money\",\"refuse\"],[\"break-money\",\"ask\"],[\"honour\",\"decline\"],[\"kin-visit\",\"day\"],[\"craft-cevirmen\",\"partial\"],[\"debt-call\",\"tell\"],[\"forgive\",\"sorry\"],[\"gathering\",\"one\"]]}",
+   "beklenen": {
+    "day": 100,
+    "body": 32,
+    "money": 3,
+    "peace": 56,
+    "mark": 43,
+    "people": {
+     "kin": 44,
+     "friend": 19,
+     "young": 31
+    },
+    "job": "part",
+    "flags": [
+     "comfort",
+     "debt"
+    ],
+    "ending": "unfinished",
+    "steps": 15
+   }
+  },
+  {
+   "ad": "finished early",
+   "raw": "{\"v\":1,\"scenario\":\"usta\",\"seed\":1,\"took\":[[\"job\",\"full\"],[\"accounts\",\"will\"],[\"rhythm\",\"desk\"],[\"project\",\"nights\"],[\"album\",\"together\"],[\"honour\",\"speak\"],[\"night\",\"desk\"],[\"young-ask\",\"evening\"],[\"break-body\",\"stay\"],[\"letters\",\"each\"],[\"night\",\"desk\"],[\"craft-usta\",\"give\"],[\"last-page\",\"note\"],[\"window\",\"call\"]]}",
+   "beklenen": {
+    "day": 96,
+    "body": 0,
+    "money": 24,
+    "peace": 64,
+    "mark": 100,
+    "people": {
+     "kin": 0,
+     "friend": 35,
+     "young": 61
+    },
+    "job": "full",
+    "flags": [
+     "will",
+     "letters",
+     "handed"
+    ],
+    "ending": "mark",
+    "steps": 14
+   }
+  }
+ ]
+}

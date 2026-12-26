@@ -57,6 +57,14 @@
       "plNote": "The Polish catalog and Resources say that ADDICTED has Turkish game text."
     },
     {
+      "id": "son-100-gun",
+      "tr": "complete",
+      "en": "complete",
+      "model": "one event and one day of one's own a week, promises with a date, a ledger that weighs what was done",
+      "pl": "native",
+      "plNote": "PL: interface and every story text in the game's own Polish file (public/games/son-100-gun/dil-pl.js). Names stay as written."
+    },
+    {
       "id": "tc-sim",
       "tr": "complete",
       "en": "complete",

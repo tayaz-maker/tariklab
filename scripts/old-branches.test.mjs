@@ -23,6 +23,21 @@ test("main, packages, original pictures and protected branches never go", () => 
   assert.equal(ask(branch("main-menu"), [pull("main-menu", "closed")]), null, "only the exact name is main");
 });
 
+test("the raw FETRET pictures go only when asked for, and only with a pull request that keeps them", () => {
+  const raw = { rawPictures: true };
+  for (const name of ["assets/fetret-gorseller", "assets/fetret-gorseller-12"]) {
+    assert.equal(ask(branch(name), [pull(name, "closed")]), "kept on purpose", "not by itself");
+    assert.equal(ask(branch(name), [pull(name, "closed")], raw), null);
+    assert.equal(ask(branch(name), [], raw), "work that is nowhere else");
+    assert.equal(ask(branch(name, "bbb"), [pull(name, "closed")], raw), "work that is nowhere else");
+    assert.equal(ask(branch(name), [pull(name, "open")], raw), "open pull request");
+  }
+  for (const name of ["main", "archive/closed-game-packages", "assets/kapak-gravurleri", "assets/fetret-gorseller-x"])
+    assert.equal(ask(branch(name), [pull(name, "closed")], { inMain: true, ...raw }), "kept on purpose", name);
+  const flow = readFileSync(".github/workflows/old-branches.yml", "utf8");
+  assert.match(flow, /raw_pictures:\n[^\n]+\n {8}type: boolean\n {8}default: false\n/, "off unless the owner ticks it");
+});
+
 test("open and recent work stays", () => {
   assert.equal(ask(branch("open"), [pull("open", "closed"), pull("open", "open")]), "open pull request");
   assert.equal(ask(branch("ground"), [pull("ground", "closed"), pull("on-top", "open", { base: "ground" })]), "open pull request", "another pull request goes into it");

@@ -8,6 +8,10 @@ name: Eski dalları sil
         description: Silme, yalnızca listele
         type: boolean
         default: false
+      raw_pictures:
+        description: FETRET'in ham resim dallarını da sil (1,2 GB; hepsi kapanmış PR'ında durur)
+        type: boolean
+        default: false
 permissions:
   contents: write
   pull-requests: read
@@ -24,7 +28,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node scripts/old-branches.mjs $LIST
+      - run: node scripts/old-branches.mjs $LIST $RAW
         env:
           GITHUB_TOKEN: ${{ github.token }}
           LIST: ${{ inputs.only_list && '--list' || '' }}
+          RAW: ${{ inputs.raw_pictures && '--raw-pictures' || '' }}

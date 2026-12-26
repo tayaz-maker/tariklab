@@ -24,7 +24,8 @@ const DIL = { tr: 0, en: 1, pl: 2 };
 const car = VEHICLES.find((v) => v.price > 0);
 const save = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("tariklab::cete:1")).state.player);
 
-async function open([width, height], lang, path = "", more = {}) {
+/** `luck` below 1 keeps the dice on the good side: a job that fails gives no receipt, and a check must not hang on that. */
+async function open([width, height], lang, path = "", more = {}, luck = 1) {
   const phone = width < 768 || height < 500;
   const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, reducedMotion: "reduce" });
   const rivals = makeRivals();
@@ -52,6 +53,7 @@ async function open([width, height], lang, path = "", more = {}) {
     },
     [fixture, lang],
   );
+  if (luck < 1) await context.addInitScript((k) => { const dice = Math.random; Math.random = () => dice() * k; }, luck);
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
   const errors = [];
@@ -216,7 +218,7 @@ try {
 
   // the receipt of a job never lies on the telephone, whichever of the two comes first (less motion keeps it open)
   for (const size of [[390, 632], [844, 390], [1440, 900]]) {
-    const { context, page, errors } = await open(size, "tr", "?sekme=icraat", { energy: 60 });
+    const { context, page, errors } = await open(size, "tr", "?sekme=icraat", { energy: 60 }, 0.5);
     const tel = page.locator(".cete-tel");
     const job = page.locator('.cete-kart[data-kart="j101"] .cete-dugme.is-boya');
     await job.click();
@@ -231,7 +233,7 @@ try {
   }
 
   {
-    const { context, page, errors } = await open([1440, 900], "tr", "?sekme=icraat&tel=ana", { energy: 60 });
+    const { context, page, errors } = await open([1440, 900], "tr", "?sekme=icraat&tel=ana", { energy: 60 }, 0.5);
     await page.locator('.cete-kart[data-kart="j101"] .cete-dugme.is-boya').click();
     const a = await page.locator("[data-outcome-moment]").boundingBox();
     const b = await page.locator(".cete-tel").boundingBox();

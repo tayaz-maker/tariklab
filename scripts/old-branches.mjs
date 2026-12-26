@@ -1,6 +1,7 @@
 /**
  * Deletes branches whose work is kept elsewhere. The owner starts it by hand (.github/workflows/old-branches.yml);
- * nothing else runs it. --list only shows them.
+ * nothing else runs it. --list only shows them. --raw-pictures also lets the raw FETRET pictures go (1.2 GB of the 1.6 GB
+ * of a full clone); they pass the same questions, so each has to be the exact head of its own closed pull request.
  *
  * A branch goes when all of this holds:
  * - its tip is part of main, or is exactly the head of a closed or merged pull request (GitHub keeps that commit for ever);
@@ -13,10 +14,11 @@ import { pathToFileURL } from "node:url";
 
 export const QUIET_DAYS = 1;
 const KEPT = /^(?:main|archive\/.+|assets\/.+)$/;
+const RAW_PICTURES = /^assets\/fetret-gorseller(?:-\d+)?$/;
 
 /** Why a branch stays, or null when it may go. `inMain` tells whether the tip is already part of main. */
-export function reasonToKeep(branch, pulls, { inMain, tipDate, now }) {
-  if (KEPT.test(branch.name)) return "kept on purpose";
+export function reasonToKeep(branch, pulls, { inMain, tipDate, now, rawPictures = false }) {
+  if (KEPT.test(branch.name) && !(rawPictures && RAW_PICTURES.test(branch.name))) return "kept on purpose";
   if (branch.protected) return "protected";
   if (pulls.some((pull) => pull.state === "open" && (pull.head === branch.name || pull.base === branch.name))) return "open pull request";
   const own = pulls.filter((pull) => pull.head === branch.name);
@@ -40,7 +42,7 @@ export async function partOfMain(sha, api) {
 }
 
 async function main() {
-  const repo = process.env.GITHUB_REPOSITORY, onlyList = process.argv.includes("--list");
+  const repo = process.env.GITHUB_REPOSITORY, onlyList = process.argv.includes("--list"), rawPictures = process.argv.includes("--raw-pictures");
   const api = async (path, init) => {
     const answer = await fetch(`https://api.github.com/repos/${repo}/${path}`, {
       ...init,
@@ -66,7 +68,7 @@ async function main() {
     const branch = { name: row.name, sha: row.commit.sha, protected: row.protected };
     const inMain = !KEPT.test(branch.name) && (await partOfMain(branch.sha, api));
     const tip = await api(`commits/${branch.sha}`);
-    const reason = reasonToKeep(branch, pulls, { inMain, tipDate: tip.commit.committer.date, now: Date.now() });
+    const reason = reasonToKeep(branch, pulls, { inMain, tipDate: tip.commit.committer.date, now: Date.now(), rawPictures });
     if (reason) { kept.push([branch.name, reason]); continue; }
     if (!onlyList) {
       await api(`git/refs/heads/${branch.name.split("/").map(encodeURIComponent).join("/")}`, { method: "DELETE" });

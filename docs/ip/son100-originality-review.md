@@ -1,14 +1,13 @@
-# Son 100 Gün — originality review (single-seat rebuild)
+# Son 100 Gün — originality review (second edition, December 2026)
 
 Engineering review for the implementation gate. Not legal advice. Not counsel sign-off.
 
-| Risk | Rating | Control in this rebuild |
+| Risk | Rating | Control |
 |---|---|---|
-| Format or wording taken from a published "last hundred days" product | Removed from product text | The retired third-party format wording is gone from Resources (TR/EN/PL) and help. A test fails if it returns. The game is described only in its own words. |
-| Rules or screen layout copied from another life-sim or narrative game | Low | One decision per period from three situations, a rhythm chosen on day 15, one breaking point on day 57 picked by the weakest area, four endings from three axes. Plain text cards with a preview list; no portrait art, no dialogue tree, no timeline wheel. |
-| Real people, clinics, medicines or institutions | Avoided | Three fictional lives with first names only. No named illness, drug, hospital, company or city. The medical content stays general ("intensive treatment", "pain control", "a clinical study"). |
-| Visual assets | None shipped | No image, icon font, web font or audio file. The light change is CSS colour tokens only. |
-| Sensitive subject (terminal illness) | Handled with restraint | No death animation, no countdown alarm, no red. The early ending is stated in one plain sentence. |
-| Old next-wave Son 100 Gün engine still in the repo | Residual, not the live page | `app.js`, `help.js` and `style.css` are no longer loaded by `index.html`; the engine in `public/games/next-wave/son100-*.js` stays for its existing tests. Old saves stay untouched in their own namespace. |
-
-All card, ending and interface text in `public/games/son-100-gun/pov-data.js` and `pov-app.js` was written for TarikLab in this change.
+| Format or wording taken from a published "last hundred days" product | Removed from product text in the first edition, still absent | The game is described only in its own words; a test fails if the retired wording returns. The title itself is an existing product name: see `TRADEMARK_CLEARANCE.md`. |
+| Rules or screens copied from another narrative game | Low | One event and one day of one's own a week, a list of three tasks, promises with a date, a ledger with a scale. No timeline wheel, no dialogue tree, no swipe cards. |
+| Characters | Low | Nine relatives and everybody at the door were invented for TarikLab. Vakur Rehberoğlu and Mahir Efendi come from the owner's roster of literary characters in the public domain (Vergilius in Dante, Mephistopheles in Goethe); their lines are new. |
+| Real people, clinics, medicines or institutions | Avoided | First names only, no named illness, drug, hospital, company or city. |
+| Pictures | Recorded | A074: drawn by an openly licensed image model from written descriptions, named as AI drawings on the Sources page. No real person. |
+| Sensitive subject (dying) | Handled with restraint | No suicide, no doses, no method; death is told in one calm paragraph; an age question with a content note opens the game. |
+| Religion | Handled with restraint | No religious figure and no scripture. Heaven, Limbo and Hell are a table, a waiting hall and an office. |

@@ -9,7 +9,7 @@ never touched. Nothing of the games lies in this tree: their sources are packed 
 | --- | --- | --- | --- |
 | TC SIM: DEVLET | `tc-sim-devlet` | `legacy-games-b-2026-10-22/source.tar.xz` | `1e6ea5d736929b7a6dc7749a0ec92510bdc31b1459cd862f6502aaf43c0bd43d` |
 | Kayıp Telefon | `kayip-telefon` | the same | |
-| Son 100 Gün | `son-100-gun` | the same | |
+| Son 100 Gün, first edition | `son-100-gun` | the same; the game came back rebuilt on 2026-12-25: [son-100-gun](../son-100-gun/README.md) | |
 | VETO-H! | `veto-h` | the same | |
 | GETT-OH! | `gett-oh` | the same | |
 | Satranç | `satranc` | the same | |
