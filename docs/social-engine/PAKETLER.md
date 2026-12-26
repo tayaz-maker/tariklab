@@ -1336,7 +1336,15 @@ dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
    - **Teknik:** `home.semt?`, `tasin?`; ikisi de yoksa her şey eskisi gibi. `world/map.ts: homeOfTier` evin yerini bilir (`evKur`), altmış okuyan değişmedi. `sim/yer.ts: evdenUzak` ile `disarida` ayrıldı.
    - **Kanıt:** 20 hayatın 620 kaydı bayt bayt aynı; `tests/tasinma.test.ts` (dokuz sınama); 37 türlü hayat taşındı, on sekizer gün Kadıköy'de yaşadı, çökme yok, zamanın yüzde altmış ikisi kendi evinde; `scripts/social-engine/tasinma.mjs` günü telefonda baştan sona yürür.
    - Yolda bulunan: mahalle kartının "iki ucunu gör" satırı, duvar resminin balığı ve pazar fotoğrafı başka semtte de sayılıyordu; düzeldi.
-2. **W3b Uzaktan mülk.** Her yerin ev büyüklüklerinden satılık daire (`SALES` yer yer üretilir, fiyat `satis` katsayısıyla). Kiracı telefonda bugünkü gibi. Yeni olan müdür: yüzde sekiz alır, arızaya bakar, bazen bakmaz. Şile'deki arsa yerini bulur.
+2. **W3b Uzaktan mülk: bitti** (27 Aralık 2026). Kod: `sim/money/uzak.ts` (ilanlar), `sim/money/mudur.ts` (müdür), sözler `world/money/uzak.ts` ve `world/money/mudur.ts`.
+   - **Ne satılık:** görülmüş her yerde beş boy daire. Kimliği `ev.<yer>.<boy>`; fiyatı Daramcık'taki aynı boyun fiyatı × ilçenin `satis` katsayısı × yerin `kat`ı. Yeni yer eklenince ilanları kendiliğinden gelir, dosyaya bir şey yazılmaz.
+   - **Nerede:** Nevzat'ın masasında "Başka yerler": her yer tek satır, tek düğme; kendi sayfası `semtev:<yer>`. Otuz yer olunca da masa kısa kalır. Gidilen yerde en ucuz evin kapısındaki kâğıt da aynı işi görür.
+   - **Ne yapılır:** peşin ya da krediyle alınır, telefondan kiraya verilir, usta çağrılır, tadilat yapılır, satılır, içine taşınılır (kamyonetle). Kendi elinle tamir için kapısına gitmek gerekir. Uzaktayken merdivende olan sana anlatılmaz.
+   - **Müdür:** kiranın yüzde sekizi **[Öneri]**. Üç kişi, üç huy: Nezih Bey dürüst ama yavaş, Şermin Hanım çabuk ama sert, Cüneyt sevimli ama fişleri şişman. Boş yeri kiralar, ustayı yollar, geciken kirayı ister, kiracıya senin yerine cevap verir, ayın ikisinde hesap yazar.
+     "Defteri göster" dersen Cüneyt yakalanabilir (Zihin zarı); dürüst olana çok sorarsan anahtarı bırakır. Tadilat ve satış sende kalır.
+   - **Bulunan:** banka oturulan evi satınca oyuncu başka semtte de olsa evi Daramcık'a düşüyordu; artık aynı yerde bodrum kiralanıyor.
+   - **Teknik:** `Property.tier?` ve `mud?`, `player.mudur?`. Şile'deki arsanın kapısı, Şile yazılınca (A5) gelir.
+   - **Kanıt:** `tests/uzak.test.ts` (beş sınama; üç müdürün her biri 150 gün), `scripts/social-engine/uzak.mjs`; Daramcık'taki yirmi hayatın 620 kaydı bayt bayt aynı.
 3. **W3c İlçenin düzeni.** Aranma, ün, itibar ilçeye göre (`gec` zaten `turf[ELSEWHERE]` tutuyor); sicil her yerde aynı. Yerin kendi köşesi ve devriyesi. Şube açmak.
 
 **K1 Kaybolanlar Kulübü: bitti** (26 Aralık 2026). Yalnız Kadıköy'de. Veri: `world/areas/kulup.ts` (biçim), `world/areas/istanbul/kadikoy/kulup.ts` (içi). Kurallar `sim/play/kayip.ts`, resimler `ui/play/kayip.ts`.

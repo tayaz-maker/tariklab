@@ -24,7 +24,11 @@ import { KINDS, setUp } from "./watcher.ts";
 
 await semtiGetir("kadikoy");
 const well = (w: World): void => void Object.assign(w.player, { hunger: 10, energy: 90, thirst: 0 });
-const groups = (w: World) => serviceView(w, "emlak").groups ?? [];
+/** The agent's table, and the page of every other place that is reached from it. */
+const groups = (w: World) => {
+  const l = serviceView(w, "emlak").groups ?? [];
+  return [...l, ...l.flatMap((g) => g.actions).filter((a) => a.id.startsWith("go:semtev:")).flatMap((a) => serviceView(w, a.id.slice(3)).groups ?? [])];
+};
 /** On until this minute; whatever is asked on the way is answered, but for the move itself. */
 function until(w: World, m: number, stop: () => boolean = () => false): void {
   while (minuteOf(w) < m && !w.over && !stop()) {

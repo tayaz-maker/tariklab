@@ -3512,3 +3512,11 @@ and saves are untouched. What was found and repaired:
 - **Saves:** one optional field (`player.kayip`), written at the first night one listens. Two new neighbours move into Kadıköy the next time a life is there. A life that never leaves Daramcık is the same byte for byte. The version stays 11.
 - **Proof:** `tests/kayip.test.ts`, `scripts/social-engine/kayip.mjs` in the page checks.
 - Native follow-up: no.
+
+## 2026-12-27 — SOCIAL ENGINE: property away from home (package W3b)
+
+- **What:** in every quarter one has been to, a flat of each of its five sizes is for sale at that district's price: bought from the agent's page or the paper on a door, let and mended over the telephone, lived in after a lorry has come. One of three managers sees to it all for eight in a hundred of the rent and writes an account on the second of the month; one of them can be caught at it.
+- **How:** `sim/money/uzak.ts`, `sim/money/mudur.ts`. Nothing is written in a quarter's file for it: the listings come from its homes and its district.
+- **Saves:** optional fields only (`Property.tier`, `Property.mud`, `player.mudur`). The version stays 11.
+- **Proof:** `tests/uzak.test.ts`, `scripts/social-engine/uzak.mjs` in the page checks; 620 saves of twenty lives are the same byte for byte.
+- Native follow-up: no.

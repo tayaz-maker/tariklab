@@ -41,7 +41,12 @@ export async function tasinmaChecks(browser, base, out) {
     s.open("svc:emlak");
   });
   await page.waitForTimeout(300);
+  await page.locator('[data-svc="go:semtev:kadikoy"]').scrollIntoViewIfNeeded();
+  await look("the agent's table", "masa");
+  await page.locator('[data-svc="go:semtev:kadikoy"]').tap();
+  await page.waitForTimeout(300);
   assert.match(await page.textContent("#panel"), /Kadıköy · kiralık/);
+  assert.match(await page.textContent("#panel"), /Kadıköy · satılık/);
   await page.locator('[data-svc="tasin:1:kadikoy"]').scrollIntoViewIfNeeded();
   await look("the agent's list", "emlak");
   await page.locator('[data-svc="tasin:1:kadikoy"]').tap();
@@ -79,8 +84,11 @@ export async function tasinmaChecks(browser, base, out) {
   });
   await page.waitForTimeout(300);
   assert.match(await page.textContent("#panel"), /oturduğun yer/);
-  assert.match(await page.textContent("#panel"), /Daramcık · kiralık/);
   await look("the paper on the door", "ilan");
+  await page.locator('[data-svc="go:semtev:daramcik"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-svc="go:semtev:daramcik"]').tap();
+  await page.waitForTimeout(300);
+  assert.match(await page.textContent("#panel"), /Daramcık · kiralık/);
   // put away here, and taken up again here
   await page.keyboard.press("Escape");
   await page.reload();

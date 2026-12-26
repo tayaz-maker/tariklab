@@ -141,7 +141,7 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
 
 | Çalışıyor (W1) | Sonraki paketlerde |
 |---|---|
-| Yürümek, girmek, oturmak, konuşmak, tanışmak, telefon numarası, alışveriş, garson, çay, yemek, kedi | Semtin satılık evleri (W3b) |
+| Yürümek, girmek, oturmak, konuşmak, tanışmak, telefon numarası, alışveriş, garson, çay, yemek, kedi | Orada kendi tayfan ve şuben (W3c) |
 | Semtin kendi işleri, hikâyeleri, yılda bir günü, söylentisi (W2) | Semtin tayfası, köşeleri, karakol düzeni (W3c) |
 | Semtin kendi gündüzü ve gecesi, yağmur, kar, ışıklar, köşe haritası, büyük harita; oraya taşınmak, orada kirada oturmak (W3a) | Orada dükkân (W3c) |
 | Kendi tramvayı, büyük yapıları, gece ışıkları (W2) | |

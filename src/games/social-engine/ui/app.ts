@@ -4,7 +4,7 @@ import { DAY, DAY_NAMES, TPM, clockText, dateText, dayOf, dowOf, hm, minuteOf, t
 import { amountOf, count, r2, tl, tlShort, typed as ofToday } from "../core/money.ts";
 import { ownToAnswer } from "../sim/work/career.ts";
 import { serviceAtStart } from "../sim/work/service.ts";
-import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
+import { PARENT, parentOf, serviceAct, serviceView } from "../sim/services.ts";
 import { bodyLine } from "../sim/body/vice.ts";
 import { doing, handOver } from "../sim/time/routine.ts";
 import { beginPass, endPass, passMinute, passWhy, resumePass, type Go, type Stop } from "../sim/time/pass.ts";
@@ -1354,7 +1354,7 @@ function openPanel(name: string, tab = "goals"): void {
   } else if (name === "svc") {
     const [page, needs] = counterPage(w, svc);
     el.innerHTML = `<div class="sheet card svc">${page}
-      <div class="menu foot">${PARENT[svc.id] ? `<button data-svc="go:${PARENT[svc.id]}">← Geri</button>` : ""}<button class="primary" data-a="close">Çık</button></div></div>`;
+      <div class="menu foot">${parentOf(svc.id) ? `<button data-svc="go:${parentOf(svc.id)}">← Geri</button>` : ""}<button class="primary" data-a="close">Çık</button></div></div>`;
     if (needs && !touching()) $<HTMLInputElement>("svc-amount").focus();
     crossOut(el);
     // what a press brought about is said at the top; only the wares further down keep their place

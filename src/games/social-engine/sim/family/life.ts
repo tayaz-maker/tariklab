@@ -34,6 +34,8 @@ import { allHere } from "../../core/late.ts";
 import { semtAdi, semtOf } from "../../world/areas/index.ts";
 import { burasi, disarida, evSemti } from "../yer.ts";
 import { ayniSemt, burada, kontrat, tasinmaGruplari } from "./tasinma.ts";
+import { baskaYerler, ilanOf, nerede, satilik, uzakMi, yeri } from "../money/uzak.ts";
+import { ODA } from "../../world/money/uzak.ts";
 import { sozAt } from "../people/ses.ts";
 import { disLines } from "../play/dis.ts";
 import { vefaLines } from "./vefa.ts";
@@ -85,7 +87,7 @@ export const mortgageRate = (w: World): number => (w.eco.lev === undefined || w.
 /** What the rooms of a tier are let for now, under a new contract. */
 export const rentalNow = (w: World, tier: number): number => (level() === 1 ? RENTALS[tier].rent : q25(RENTALS[tier].rent * rentLevel(w)));
 /** What something on the agent's list costs today, in the state it is in. */
-export const askingPrice = (w: World, id: string): number => worthOf(w, SALES[id].price, SALES[id].kind === "arsa" ? 100 : stateOf(w, id));
+export const askingPrice = (w: World, id: string): number => worthOf(w, ilanOf(id)!.price, ilanOf(id)!.kind === "arsa" ? 100 : stateOf(w, id));
 export { emptyLove } from "../bare.ts";
 /** The state a place is in, in a word. */
 export const stateWord = (v: number): string => (v >= 90 ? "yeni gibi" : v >= 76 ? "bakımlı" : v >= 60 ? "idare eder" : v >= 42 ? "yorgun" : "dökülüyor");
@@ -116,8 +118,8 @@ function estateAct(w: World, id: string): string {
     return `${r.label} tutuldu: ${buildingById(homeOfTier(Number(arg))).name}. Aylık kira ${tl(rent)}; depozito ve komisyon olarak ${tl(down)} ödedin${onPayroll(p) ? "; bordronu görünce depozitoyu yarıya indirdiler" : ""}. Anahtar sende, eşyaların taşındı.`;
   }
   if (verb === "al" || verb === "kredi") {
-    const s = SALES[arg];
-    if (!s) return "Öyle bir ilan yok.";
+    const s = ilanOf(arg);
+    if (!s || (uzakMi(arg) && !(p.done[`semt:${yeri(arg)}`] ?? 0))) return "Öyle bir ilan yok.";
     if (p.props.some((x) => x.id === arg)) return "O ilanı zaten sen aldın.";
     const price = askingPrice(w, arg),
       fees = r2(price * FEES);
@@ -134,10 +136,10 @@ function estateAct(w: World, id: string): string {
         inst = r2((principal * rate) / (1 - Math.pow(1 + rate, -MORTGAGE_MONTHS)));
       p.fin.mortgage = { principal, rate, months: MORTGAGE_MONTHS, paid: 0, instalment: inst, nextDue: m + 30 * DAY, missed: 0, prop: arg };
     }
-    p.props.push({ id: arg, kind: s.kind, label: s.label, base: s.price, paid: price, let: false, ...(s.kind === "arsa" ? {} : { cond: stateOf(w, arg) }) });
+    p.props.push({ id: arg, kind: s.kind, label: s.label, base: s.price, paid: price, let: false, ...(s.kind === "arsa" ? {} : { cond: stateOf(w, arg) }), ...(uzakMi(arg) ? { tier: s.tier } : {}), ...(p.mudur && s.kind !== "arsa" ? { mud: 1 as const } : {}) });
     bump(p, "itibar", 4);
     bump(p, "moral", 8);
-    const what = s.kind === "daire" ? `${s.label.split(" · ")[0]}'ndan ${s.label.split(" · ")[1]} daire` : s.kind === "ofis" ? "Yokuş Han'dan ofis" : s.label.toLocaleLowerCase("tr"),
+    const what = uzakMi(arg) ? `${nerede(arg)} ${ODA[s.tier!]} daire` : s.kind === "daire" ? `${s.label.split(" · ")[0]}'ndan ${s.label.split(" · ")[1]} daire` : s.kind === "ofis" ? "Yokuş Han'dan ofis" : s.label.toLocaleLowerCase("tr"),
       told = s.say ? ` ${s.say}` : "";
     w.feed.push({ m, text: `${p.name} tapu dairesinden çıkmış: ${what} almış diyorlar.` });
     return (verb === "al" ? `Tapu senin: ${s.label}, ${tl(price)}. Harç ve komisyon ${tl(fees)}.` : `Tapu senin, ipoteği bankanın: ${s.label}. Taksit ${tl(p.fin.mortgage!.instalment)}, ${MORTGAGE_MONTHS} ay.`) + told;
@@ -150,9 +152,11 @@ function estateAct(w: World, id: string): string {
     if (own.work) return "Ustalar içeride; bitince taşınırsın.";
     own.ask = 0;
     own.offers = [];
-    if (evSemti(w) !== FIRST) return kontrat(w, SALES[arg].tier ?? 1, FIRST, arg);
+    const tier = own.tier ?? SALES[arg]?.tier ?? 1,
+      semt = yeri(arg);
+    if (evSemti(w) !== semt) return kontrat(w, tier, semt, arg);
     packUp(w);
-    p.home = { kind: "mulk", tier: SALES[arg].tier ?? 1, rent: 0, prop: arg };
+    p.home = { kind: "mulk", tier, rent: 0, prop: arg, ...(semt === FIRST ? {} : { semt }) };
     bump(p, "moral", 6);
     const front = buildingById(homeOfTier(p.home.tier)).name;
     return `Kendi evine taşındın: ${REAR[arg] ? `${own.label}. Arka sırada; girişi ${front}'nın kapısından` : `${own.label}, ${homeName(p.home)}`}. Artık kira ödemiyorsun.`;
@@ -687,7 +691,7 @@ export function lifeView(w: World, svc: string): View {
     // a paper on a door elsewhere: the rooms of that quarter, and the way back to one's own
     if (disarida(w)) return {
       title: "Kapıdaki ilan", sub: `${semtAdi(burasi(w))} Emlak. Kâğıdın altına telefon yazmışlar; üç şeridi koparılmış.`, lines: cash, closed: open ? undefined : "Telefon açılmıyor · pazartesi–cumartesi 09:30–19:00",
-      groups: open ? [...burada(w), ...tasinmaGruplari(w).sort((a, b) => Number(b.title.startsWith(semtAdi(burasi(w)))) - Number(a.title.startsWith(semtAdi(burasi(w)))))] : [],
+      groups: open ? [...burada(w), ...tasinmaGruplari(w, burasi(w)), ...satilik(w, burasi(w)), ...baskaYerler(w)] : [],
     };
     const groups: Group[] = [
       ...(evSemti(w) === FIRST ? [] : tasinmaGruplari(w, FIRST)),
@@ -698,7 +702,7 @@ export function lifeView(w: World, svc: string): View {
         actions: Object.keys(SALES).filter((k) => !p.props.some((x) => x.id === k)).flatMap((k) => [{ id: `al:${k}`, label: `${SALES[k].label} · peşin` }, ...(SALES[k].kind === "arsa" ? [] : [{ id: `kredi:${k}`, label: `${SALES[k].label} · krediyle`, off: p.fin.mortgage ? "kredin var" : undefined }])]),
       },
     ];
-    if (evSemti(w) === FIRST) groups.push(...tasinmaGruplari(w));
+    groups.push(...baskaYerler(w));
     if (p.props.length)
       groups.unshift({
         title: "Mülklerin", lines: p.props.map((x): [string, string] => [`${x.label}${x.let ? " · kirada" : p.home.prop === x.id ? " · oturuyorsun" : x.work ? " · tadilatta" : x.ask ? " · ilanda" : ""}`, `${tl(valueOf(w, x))} (alış ${tl(x.paid)})`]),
@@ -751,5 +755,5 @@ export function lifeView(w: World, svc: string): View {
           ],
   };
 }
-const instalmentMortgage = (price: number, rate: number): number => r2((price * 0.75 * rate) / (1 - Math.pow(1 + rate, -MORTGAGE_MONTHS)));
+export const instalmentMortgage = (price: number, rate: number): number => r2((price * 0.75 * rate) / (1 - Math.pow(1 + rate, -MORTGAGE_MONTHS)));
 export { instalmentOf };

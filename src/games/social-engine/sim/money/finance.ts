@@ -9,6 +9,7 @@ import { bump } from "../stats.ts";
 import { onPayroll } from "../work/career.ts";
 import { profitOf, shopWorth } from "../work/shop.ts";
 import { valueOf } from "./estate.ts";
+import { kirasi } from "../family/tasinma.ts";
 import { TRADES, rentalNow } from "../family/life.ts";
 import { coinOf, sellCoin } from "../family/family.ts";
 import { nestWorth } from "./nest.ts";
@@ -155,7 +156,7 @@ export function financeMinute(w: World, m: number): void {
         sale = prop ? valueOf(w, prop) * 0.85 : 0,
         left = r2(sale - mortgageLeft(f));
       p.props = p.props.filter((x) => x.id !== mg.prop);
-      if (p.home.prop === mg.prop) p.home = { kind: "kira", tier: 0, rent: rentalNow(w, 0), prop: null, since: m };
+      if (p.home.prop === mg.prop) p.home = { kind: "kira", tier: 0, rent: p.home.semt ? kirasi(w, 0, p.home.semt) : rentalNow(w, 0), prop: null, since: m, ...(p.home.semt ? { semt: p.home.semt } : {}) };
       f.mortgage = null;
       f.sicil = 0;
       if (left >= 0) f.bank = r2(f.bank + left);

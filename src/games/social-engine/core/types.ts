@@ -566,6 +566,7 @@ export type Player = {
   /** A move to another quarter that has been signed for (sim/family/tasinma.ts): where to, what size of rooms, for how much, when the lorry is at the door;
    *  `adim` 1: on the way; `mulk`: a flat of one's own; `soz`: who was promised a visit. */
   kayip?: Kayip;
+  mudur?: Mudurun;
   tasin?: { to: string; tier: number; rent: number; at: number; adim?: 1; mulk?: string; soz?: string };
   props: Property[];
   love: Love;
@@ -1065,6 +1066,13 @@ export type Works = { k: string; arg: string; from: number; until: number; said?
 export type Property = {
   id: string; kind: string; label: string; base: number; paid: number; let: boolean;
   cond?: number; faults?: Broken[]; tenant?: Tenant | null; ask?: number; offers?: string[]; work?: Works | null; done?: Record<string, number>; look?: { wall?: string; floor?: string }; f?: Record<string, number>;
+  /** Away from Daramcık: which size it is, since its price does not say. And whether the manager sees to it. */
+  tier?: number; mud?: 1;
+};
+/** Whoever sees to one's places (sim/money/mudur.ts): how far one has not offended him, this month's account and the last, what he has kept, when he was last asked. */
+export type Mudurun = {
+  id: string; since: number; guven: number; fazla: number; sor?: number;
+  ay: { gelir: number; gider: number; pay: number; fazla: number; not: string[] }; son?: { gelir: number; gider: number; pay: number };
 };
 /** A child of the player's (sim/family/child.ts). Out of a hundred: how close, how glad, how school goes, the weight of lessons and of
  *  friends, and whether they are open, easy, curious. Abilities are out of ten: `gen` is what they were born with. */
