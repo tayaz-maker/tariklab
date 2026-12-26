@@ -15,7 +15,7 @@ test("ten games are closed and out of every list", () => {
     "amiral-batti", "bukucu", "esik", "gett-oh", "kayip-telefon", "labirent", "peg-solitaire", "satranc", "tc-sim-devlet", "veto-h",
   ]);
   assert.deepEqual(GAMES.filter((game) => game.status === "live").map((game) => game.slug), [
-    "social-engine", "cete-savaslari", "hanedanian", "racon", "fetret", "addicted", "son-100-gun", "tc-sim", "tc-sim-boardworld", "apartman", "son-kasaba",
+    "social-engine", "cete-savaslari", "hanedanian", "racon", "fetret", "addicted", "son-100-gun", "irrevocable", "tc-sim", "tc-sim-boardworld", "apartman", "son-kasaba",
   ]);
   const listed = new Set([...GAMES.map((game) => game.slug), ...HTML5_SLUGS, ...GAME_CATEGORIES.flatMap((shelf) => shelf.slugs), ...Object.values(PLAY_ALIASES)]);
   const site = { localStorage: { getItem: () => "en" } };

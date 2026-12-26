@@ -434,6 +434,13 @@ html:not([lang="tr"]) .home[lang="tr"] {
   .shelf {
     --cover: 12.7;
   }
+  /* The last one has nobody to its right: it leans over the one before it instead of over the edge. */
+  .book:last-child .book-body {
+    transition: transform var(--draw) var(--ease);
+  }
+  .book:last-child[data-open] .book-body {
+    transform: translateX(calc(var(--cm) * -2.4));
+  }
 }
 /* Little height: the wall begins under the lamps, and the plate hangs there. */
 @media (orientation: portrait), (max-height: 520px) {
