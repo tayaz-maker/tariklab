@@ -509,6 +509,8 @@ export const WALLS: Record<string, [string, string]> = {
   firin: ["#ffe4a8", "#c9602a"],
   lale: ["#ffd8dc", "#d0607a"],
 };
+/** In another quarter a room has the colours of its own house: the trim on the wall, the roof's for its line. */
+const wallsOf = (id: string): [string, string] => (HERE.look ? [styleOf(id).trim, styleOf(id).top] : WALLS[id]);
 const PLANKED = new Set(["marti", "fener", "poyraz", "lale"]);
 /** The inside of a shop by its trade: the two colours of the floor, the wall and its line, and whether the floor is of boards. */
 const SHOP_LOOK: Record<string, { f: [string, string]; w: [string, string]; boards?: 1 }> = {
@@ -548,14 +550,14 @@ export function paintRoom(b: Building, kind = "", look: { wall?: string; floor?:
     laid = FLOOR_INK[look.floor ?? ""],
     papered = WALL_INK[look.wall ?? ""],
     [f0, f1] = (own?.f ?? (laid ? [laid[1], laid[2]] : floorOf(b.id))).map(hex),
-    [w0, w1] = (own?.w ?? (papered ? [papered[1], papered[2]] : WALLS[b.id])).map(hex),
+    [w0, w1] = (own?.w ?? (papered ? [papered[1], papered[2]] : wallsOf(b.id))).map(hex),
     x0 = WALL + 1,
     y0 = WALL + 1;
   for (let j = 0; j < D; j++)
     for (let x = 0; x < W; x++) {
       const y = j - REACH + 60; // so that the boards and tiles keep to the cells
       let k: Ink;
-      if (own ? own.boards : laid ? laid[3] : PLANKED.has(b.id)) {
+      if (own ? own.boards : laid ? laid[3] : PLANKED.has(b.id) || !!HERE.look?.houses[b.id]?.balcony) {
         const r = Math.floor(y / 5),
           e = y % 5;
         k = hash(Math.floor((x + r * 13) / 26), r, 3) > 0.5 ? f0 : f1;

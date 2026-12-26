@@ -20,7 +20,7 @@ import { release, say, stir, till } from "./people/npc.ts";
 import { TRAM_FARE } from "./street/tram.ts";
 import { hold } from "./body/vice.ts";
 import { text } from "./phone.ts";
-import { fits, nameOf, roadNear } from "./street/wheels.ts";
+import { fits, nameOf, roadNear, strangers } from "./street/wheels.ts";
 import { burasi, semtiOf, yerles } from "./yer.ts";
 
 export const KAPI = new Set(["kapi"]);
@@ -217,6 +217,7 @@ export function gec(w: World, to: string, kapi = 0, car = -1): void {
   w.dogs = back?.dogs ?? (to === FIRST ? undefined : []); // the three of the street are Daramcık's
   if (!w.dogs) delete w.dogs;
   w.street = back?.street ?? [];
+  if (!back && to !== FIRST) strangers(w, w.street, dayOf(m));
   w.kareli = back?.kareli;
   if (!w.kareli) delete w.kareli;
   for (const [id, x, y] of back?.cars ?? []) {

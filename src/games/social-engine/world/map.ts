@@ -2,7 +2,7 @@
 // which one it is: the lists stay the same lists and are filled anew when one goes somewhere else (lay).
 // What stands in another quarter is far away rather than missing: whoever asks for a house, a seat or a counter by name gets one that is out
 // of everybody's reach, and nothing that lists what is here shows it.
-import { H, NOWHERE, T, W, cell as idx, pairKey, type AreaMap, type Building, type Goz, type Hat, type Look, type Prop, type Room, type Service, type Spot } from "./plan.ts";
+import { H, NOWHERE, T, W, cell as idx, pairKey, type AreaMap, type Building, type Goz, type Hat, type Look, type Park, type Prop, type Room, type Service, type Spot } from "./plan.ts";
 import { daramcik } from "./areas/istanbul/kadikoy/daramcik.ts";
 
 export { H, T, W } from "./plan.ts";
@@ -10,7 +10,7 @@ export type { Building, Goz, Prop, Spot } from "./plan.ts";
 
 /** What is known of the quarter as a whole: which it is, whether it lies on the water, and its look if it is not Daramcık. `n` goes up
  *  every time one arrives somewhere: whoever has worked something out from the map does it again. */
-export const HERE: { id: string; n: number; sea: boolean; look?: Look; hat?: Hat } = { id: "", n: 0, sea: true };
+export const HERE: { id: string; n: number; sea: boolean; look?: Look; hat?: Hat; park?: Park } = { id: "", n: 0, sea: true };
 /** Water that runs through it, from where to where. */
 export const CANAL: [number, number] = [NOWHERE, NOWHERE];
 export const BUILDINGS: Building[] = [];
@@ -113,7 +113,7 @@ export function lay(id: string): void {
   for (const to of [SPOTS, SHOP_ROOMS]) Object.setPrototypeOf(to, Object.prototype);
   now = q;
   ({ tiles, rooms, blocked, doors } = q);
-  Object.assign(HERE, { id, n: HERE.n + 1, sea: q.sea, look: q.look, hat: q.hat });
+  Object.assign(HERE, { id, n: HERE.n + 1, sea: q.sea, look: q.look, hat: q.hat, park: q.park });
   list(CANAL, q.canal);
   list(GANGWAY, q.gangway);
   list(BUILDINGS, q.buildings);

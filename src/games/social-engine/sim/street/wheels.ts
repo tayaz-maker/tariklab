@@ -9,7 +9,7 @@ import type { Npc, Player, Wheels, World } from "../../core/types.ts";
 import { DAY, dateText, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { r2, tl } from "../../core/money.ts";
 import { rint2, rnd2 } from "../../core/rng.ts";
-import { T, W, H, isOpen, roomAt, tileAt, areaName } from "../../world/district.ts";
+import { HERE, T, W, H, isOpen, roomAt, tileAt, areaName } from "../../world/district.ts";
 import { isWinter } from "../../core/season.ts";
 import { bump } from "../stats.ts";
 import { train } from "../rpg.ts";
@@ -621,14 +621,15 @@ export function streetAtStart(w: World): Wheels[] {
   return out;
 }
 /** The cars of people passing through: a different few every day. */
-function strangers(w: World, list: Wheels[], day: number): void {
-  const n = 2 + (Math.floor((w.seed % 997) / 7 + day * 5) % 3);
-  for (let i = 0; i < n; i++) {
-    const s = KERB[(day * 2 + i * 5 + (w.seed % 6)) % KERB.length];
+export function strangers(w: World, list: Wheels[], day: number): void {
+  const n = 2 + (Math.floor((w.seed % 997) / 7 + day * 5) % 3),
+    [kerb, rail] = HERE.look ? [HERE.park?.arabalar ?? [], HERE.park?.motorlar ?? []] : [KERB, RAIL];
+  for (let i = 0; i < n && kerb.length; i++) {
+    const s = kerb[(day * 2 + i * 5 + (w.seed % 6)) % kerb.length];
     if (list.some((c) => Math.hypot(c.x - s[0], c.y - s[1]) < 1.5)) continue;
     list.push({ id: 910 + i + (day % 50) * 10, k: (day + i) % 5 === 4 ? "panelvan" : "araba", x: s[0], y: s[1], a: s[2], v: 0, fuel: 0.3 + ((day * 7 + i * 3) % 6) / 10, cond: 55 + ((day * 11 + i * 17) % 40), col: (day * 3 + i * 7) % 6, how: "other", tax: 0 });
   }
-  RAIL.forEach((s, i) => {
+  rail.forEach((s, i) => {
     if ((day * 3 + i * 5 + (w.seed % 11)) % 4 === 0 || list.some((c) => Math.hypot(c.x - s[0], c.y - s[1]) < 1.2)) return;
     list.push({ id: 930 + i + (day % 50) * 10, k: (day + i) % 6 === 5 ? "motor" : "scooter", x: s[0], y: s[1], a: s[2], v: 0, fuel: 0.4 + ((day + i) % 5) / 10, cond: 60 + ((day * 13 + i * 9) % 34), col: (day * 5 + i * 3) % 6, how: "other", tax: 0 });
   });

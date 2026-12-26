@@ -1,9 +1,9 @@
 // One command for whoever writes a place: is it whole, is it in the format, and what does it look like. Nothing outside /tmp is written.
 //   node --experimental-strip-types --no-warnings scripts/social-engine/semt-bak.mjs cankaya [out=/tmp/semt/cankaya] [--yalniz-denetim]
 // It says what is missing (tests/semt-kurallari.ts), which files were touched that are not the place's own, and leaves these pictures: the landmarks by
-// day and by night, the place in the morning, in the evening, at night and in the snow, on a telephone, and on the map.
+// day and by night, the place in the morning, in the evening, at night and in the snow, on a telephone, on the map, and every room from inside.
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -60,7 +60,8 @@ const { chromium } = await import("playwright"),
   { life } = await import("./road.mjs"),
   { resim } = await import(pathToFileURL(`${game}/render/resim.ts`).href);
 const server = await serve(),
-  browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }),
+  chrome = [process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH, chromium.executablePath(), "/usr/bin/google-chrome", "/usr/bin/chromium"].find((f) => f && existsSync(f)),
+  browser = await chromium.launch({ executablePath: chrome }),
   base = `http://127.0.0.1:${server.address().port}/games/social-engine/index.html`;
 /** Several pictures on one sheet, each with a word under it. */
 async function sheet(name, pics, cols, width) {
@@ -102,8 +103,10 @@ const q = semt.plan,
   want = [...q.buildings.filter((b) => q.look.houses[b.id]?.anit).map((b) => [b.name, (b.x0 + b.x1) / 2, b.y1 + 2]), ...q.look.decor.filter((d) => (q.look.resimler?.[d.k]?.w ?? 0) >= 90).map((d) => [d.k, d.x + q.look.resimler[d.k].w / 40, Math.min(25.5, d.y - 1)]), ...semt.kapilar.map((k) => [k.ad, k.x, k.y]), ...q.names.slice(0, -1).map(([x0, y0, x1, y1, t]) => [t, (x0 + x1) / 2, (y0 + y1) / 2])],
   spots = [];
 for (const [t, x, y] of want) if (spots.length < 12 && !spots.some(([, a, b]) => Math.hypot(a - x, b - y) < 8)) spots.push([t, Math.max(3, Math.min(117, x)), y]);
+// and inside every room with a door, by its opening hours
+const rooms = q.buildings.filter((b) => b.venue && b.door).map((b) => [b.name, b.door.in[0] + 0.5, b.door.in[1] + 0.2]);
 const HIDE = "#hud,#prompt,#soz,.soz-ler,#toast,#area,#way,#panel,#pall,#die,.scene,[class^=cl-]{visibility:hidden !important}";
-async function walk(name, viewport, times, clean, phone) {
+async function walk(name, viewport, times, clean, phone, where = spots) {
   const ctx = await browser.newContext({ viewport, ...(phone ? { deviceScaleFactor: 2, hasTouch: true, isMobile: true } : {}) }),
     { page, errs, se } = await life(ctx, base, phone);
   await se((k) => window.__se.git(k), id);
@@ -113,7 +116,7 @@ async function walk(name, viewport, times, clean, phone) {
     await se((t) => window.__se.skipTo(t), tod);
     await se((m) => window.__se.season(m, 15), mo);
     const pics = [];
-    for (const [t, x, y] of phone ? spots.slice(0, 8) : spots) {
+    for (const [t, x, y] of phone ? where.slice(0, 8) : where) {
       await se(([x, y]) => {
         const s = window.__se, w = s.world();
         for (let r = 0; r < 8; r += 0.5) for (let a = 0; a < 6.28; a += 0.4) {
@@ -143,6 +146,7 @@ async function walk(name, viewport, times, clean, phone) {
 }
 await walk("masaüstü", { width: 1140, height: 640 }, [["2-sabah", 600, 5], ["3-aksam", 1130, 9], ["4-gece", 1300, 9], ["5-kar", 640, 1]], true, false);
 await walk("telefon", { width: 390, height: 700 }, [["6-telefon", 1080, 5]], false, true);
+await walk("odalar", { width: 1140, height: 640 }, [["8-odalar", 780, 5]], true, false, rooms);
 await browser.close();
 server.close();
 rmSync(site, { recursive: true, force: true });

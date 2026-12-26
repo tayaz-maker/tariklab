@@ -104,7 +104,7 @@ export const semt: Semt = {
       posta: [[8, 12], [26, 11], [46, 11], [58, 11], [72, 12], [91, 11], [109, 11], [112, 17], [108, 22], [86, 22], [64, 22], [45, 22], [33, 22], [15, 16]],
     },
     naps: [[18.4, 16.4], [31.6, 21.4], [91.4, 14.4], [103.4, 25.4], [70.4, 12.4]],
-    hours: { cay: [420, 1410], bakkal: [480, 1439], lokanta: [600, 1380], "kad.cay": [17, 9], "kad.bufe": [16, 9], "kad.lokanta": [73, 9], "kad.plak": [84, 9], "kad.kitap": [600, 1200] },
+    hours: { cay: [420, 1410], bakkal: [480, 1439], lokanta: [600, 1380], "kad.cay": [420, 1410], "kad.bufe": [480, 1439], "kad.lokanta": [600, 1380], "kad.plak": [660, 1200], "kad.kitap": [600, 1200] },
     boxes: [
       { id: "kad.banka", ad: "Dershanenin önündeki bankamatiğin", x: 31.6, y: 9, yon: 0, r: 3.4, kimin: "" }, { id: "kad.goz", ad: "Gececi Büfe'nin", x: 21.6, y: 9, yon: 0, r: 5, kimin: "kad.nazif" }, { id: "kad.meydan", ad: "Altıyol'daki", x: 48.6, y: 13, yon: 0, r: 6, kimin: "" },
     ],
@@ -113,6 +113,7 @@ export const semt: Semt = {
       [36, 13, 39, 20, "Güneşlibahçe Sokak"], [72, 13, 76, 20, "Kadife Sokak"], [88, 13, 106, 20, "Moda Parkı"], [30, 20, 60, 24, "Mühürdar Caddesi"], [60, 20, 118, 24, "Moda Caddesi"], [106, 24, 114, 27, "Tek Pota"], [0, 24, 84, 27, "Rıhtım"], [84, 24, 120, 27, "Moda Sahili"],
       [42, 3, 44, 9, "Kuşdili Caddesi"], [111, 13, 113, 20, "Şifa Sokak"], [0, 0, 120, 36, "Kadıköy"],
     ],
+    park: { arabalar: [[42.9, 5.6, 1.57], [65, 23.2, 0], [76, 23.2, 0], [80.5, 23.2, 0], [90, 23.2, 0], [106.6, 23.2, 0]], motorlar: [[34.6, 12.5, 1.2], [68.6, 12.5, 1.9], [91.6, 12.5, 1.2], [58.6, 21.2, 1.9]] },
     look: {
       houses: {
         "kad.menekse": { wall: "#c8a8e8", trim: "#fff2ff", roof: "flat", top: "#6a4a9a", balcony: true, shutter: "#5a3a8a", sign: ["MENEKŞE APT", "#3f2270", "#ffe08a"] },

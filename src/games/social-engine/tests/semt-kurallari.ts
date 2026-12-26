@@ -14,7 +14,7 @@ import { gec } from "../sim/gecis.ts";
 import { findPath } from "../sim/path.ts";
 import { YER } from "../sim/people/yerel.ts";
 import { serviceView } from "../sim/services.ts";
-import { CH, CW, signSpot } from "../render/buildings.ts";
+import { CH, CW, paintRoom, signSpot } from "../render/buildings.ts";
 import { TONES } from "../render/ground.ts";
 import { resim } from "../render/resim.ts";
 import { isThing } from "../render/things.ts";
@@ -36,6 +36,7 @@ function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: st
   no((s.hikayeler ?? []).length >= GERCEK.hikaye, `hikayeler: en az ${GERCEK.hikaye}`);
   no((s.soylenti ?? []).length >= GERCEK.soylenti, `soylenti: en az ${GERCEK.soylenti}`);
   no((s.sohbet ?? []).length >= GERCEK.sohbet, `sohbet: en az ${GERCEK.sohbet}`);
+  no((q.park?.arabalar ?? []).length >= 3 && (q.park?.motorlar ?? []).length >= 2, "park: dışarıdan gelenlerin bırakacağı en az üç araba, iki motor yeri (Taslak.park)");
   no(s.gunu, "gunu: yılda bir günü yok");
   for (const n of s.kisiler) no(s.own[n.id] && s.bio[n.id], `${n.id}: ${s.own[n.id] ? "bio" : "own"} yok; gerçek yerde herkesin sözü ve hikâyesi olur`);
   const left = /Sabri Kocataş|Nermin Bulut|Refik Soylu|Kestane Apartmanı|Durak Çay Ocağı|Kayıt Dairesi|Saat Meydanı|İğde Parkı|Memur Caddesi/;
@@ -115,10 +116,14 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
     const sign = q.look.houses[b.id] && signSpot(b, q.look.houses[b.id]);
     no(!sign || (sign.x >= b.x0 * CW && sign.x + sign.w <= b.x1 * CW && sign.y >= b.y0 * CH && sign.y + sign.h <= b.y1 * CH), `${b.id}: tabela binaya sığmıyor, yazıyı kısalt`);
     if (b.venue) {
+      const [from, to] = q.hours?.[b.id] ?? [0, 1440];
+      no(from >= 0 && to <= 1440 && to - from >= 240, `hours: ${b.id} ${from}–${to}; gece yarısından sayılan dakika olmalı ve en az dört saat açık kalmalı`);
+      no(q.hours?.[b.id] || q.homes.includes(b.id), `${b.id} girilen bir yer ama hours içinde saati yok (ev değilse yazılır)`);
       no(b.door, `${b.id} girilen bir yer ama kapısı yok`);
       no(q.look.floors[b.id], `${b.id} için look.floors yok`);
     }
   }
+  for (const k of ["cay", "bakkal", "lokanta"]) if (q.hours?.[k]) no(q.hours[k][1] - q.hours[k][0] >= 240, `hours: ${k} ${q.hours[k].join("–")}`);
   for (const k of Object.keys(q.look.houses)) no(q.buildings.some((b) => b.id === k), `look.houses: ${k} diye bir bina yok`);
   for (const k of Object.keys(q.look.tones ?? {})) no(TONES.has(k), `look.tones: "${k}" diye bir renk yok`);
   for (const [k, x, y] of q.props) no((isThing(k) || !!q.look.resimler?.[k]) && x >= 0 && x < W && y >= 0 && y < H, `"${k}" (${x},${y}) çizilemiyor ya da haritanın dışında`);
@@ -211,10 +216,17 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
     for (const [x, y] of q.stroll) reach(x + 0.5, y + 0.5, "stroll");
     for (const k in q.routes ?? {}) for (const [x, y] of q.routes![k]) reach(x + 0.5, y + 0.5, `yol "${k}"`);
     for (const [x, y] of q.naps ?? []) clear(x, y, "kedi uykusu");
+    for (const [k, l] of Object.entries(q.park ?? {})) for (const [x, y, a] of l) {
+      const r = k === "arabalar" ? [-1, -0.4, 0.4, 1] : [0];
+      no(r.every((t) => isGround(x + Math.cos(a) * t, y + Math.sin(a) * t) && !roomAt(Math.floor(x + Math.cos(a) * t), Math.floor(y + Math.sin(a) * t))), `park.${k} (${x},${y}): altı dolu ya da bir binanın içi`);
+      no(q.lamps.every(([u, v]) => Math.hypot(u - x, v - y) > (k === "arabalar" ? 1.3 : 0.7)), `park.${k} (${x},${y}): lambaya dayanıyor`);
+    }
     for (const [x, y] of q.lamps) no(tileAt(Math.floor(x), Math.floor(y)) !== T.SEA, `lamba (${x},${y}) denizde`);
     for (const v of q.services) reach(v.x, v.y, `tezgâh "${v.id}"`);
     for (const v of s.isler ?? []) reach(v.x, v.y, `iş "${v.id}" kapısı`);
     if (s.gunu) reach(s.gunu.x, s.gunu.y, "gunu yeri");
+
+    for (const b of q.buildings) if (b.venue && b.door) no(paintRoom(b).d.some((c) => c > 0), `${b.id}: odası çizilemiyor`);
 
     // ---- everybody has a bed and a place to be ----
     for (const n of s.kisiler) {
