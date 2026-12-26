@@ -240,6 +240,10 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     for (const cx of [CANAL[0], CANAL[1]]) if (cx >= x0 && cx <= x1) for (let y = Math.max(y0, -24); y < 27; y++) if ((y < 10 || y >= 12) && (y < 25 || y >= 26)) c.fillRect(X(cx) - (cx === CANAL[0] ? 0 : 3), Y(y), 3, CH);
     // the pier's own legs
     for (const [a, b, y] of piers) if (seen(X(a), Y(y), (b - a) * CW, 10)) {
+      if (HERE.look?.tasIskele) {
+        for (let x = a * CW; x < b * CW; x += 48) c.drawImage(quayWall(), 0, 0, Math.min(48, b * CW - x), 11, x - ix, Y(y), Math.min(48, b * CW - x), 11);
+        continue;
+      }
       c.fillStyle = "#6b3f24";
       c.fillRect(X(a), Y(y), (b - a) * CW, 4);
       for (let x = a; x < b; x++) c.fillRect(X(x) + 7, Y(y) + 4, 5, 5);
@@ -489,6 +493,10 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       } else if (on && p.k === "pump") {
         bright.push([tx + 4, ty + 2, 11, 11]);
         glows.push([tx + 9, ty + 8, 34, "#ffe0a0", dark], [tx + 9, ty + 42, 46, "#ffb45a", dark * 0.8]);
+      } else if (on && (th.parlak || th.projektor)) {
+        // a picture that says itself where its light is
+        for (const [x, y, ww, hh] of th.parlak ?? []) bright.push([tx + x, ty + y, ww, hh]);
+        for (const [x, y, r, col] of th.projektor ?? []) glows.push([tx + x, ty + y, r, col, dark * 0.85]);
       } else if (on) {
         glows.push([tx + (th.cv.width >> 1), ty + 22, 30, "#8fd8ff", dark * 0.8]);
         bright.push([tx + 4, ty + 13, 14, 9]);

@@ -8,7 +8,7 @@ import { semtChecks } from "./semt.mjs";
 export async function semtlerChecks(browser, base, out) {
   const problems = [];
   let looked = 0;
-  const walked = await semtChecks(browser, base, out, "saatcayiri", [[13, 11], [60, 19], [49, 20], [22, 11], [89, 21], [109, 21]]);
+  const walked = await semtChecks(browser, base, out, "kadikoy", [[10, 22], [53, 17], [69, 10], [74, 16], [97, 20], [104, 25]]);
   const ctx = await browser.newContext({ viewport: { width: 390, height: 632 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }),
     { page, errs, se } = await life(ctx, base, true),
     look = async (label, picture) => {
@@ -32,10 +32,10 @@ export async function semtlerChecks(browser, base, out) {
   await stand(1.5, 25.5);
   await page.waitForTimeout(400);
   await page.keyboard.press("e");
-  await page.waitForSelector("#panel:not([hidden]) [data-svc^='git:saatcayiri:yaya']");
+  await page.waitForSelector("#panel:not([hidden]) [data-svc^='git:kadikoy:yaya']");
   await look("the end of the shore road", "yaya");
-  await page.locator("[data-svc^='git:saatcayiri:yaya']").tap();
-  await page.waitForFunction(() => window.__se.world().place === "saatcayiri" && !window.__se.world().player.held, null, { timeout: 60000 });
+  await page.locator("[data-svc^='git:kadikoy:yaya']").tap();
+  await page.waitForFunction(() => window.__se.world().place === "kadikoy" && !window.__se.world().player.held, null, { timeout: 60000 });
   await page.waitForTimeout(600);
 
   // ---- the posts in the telephone, and an interview at the door ----
@@ -50,9 +50,9 @@ export async function semtlerChecks(browser, base, out) {
   await shut();
   await se(() => {
     const s = window.__se, w = s.world(), c = w.player.career;
-    c.seek = { post: "sc.pasaj", m: s.minute() + 10, ref: "" };
+    c.seek = { post: "kad.pasaj", m: s.minute() + 10, ref: "" };
   });
-  await stand(14.5, 10.2);
+  await stand(69.5, 10.2);
   await page.waitForTimeout(500);
   assert.match(await page.textContent("#prompt"), /Görüşmeye gir/);
   await page.keyboard.press("e");
@@ -68,11 +68,11 @@ export async function semtlerChecks(browser, base, out) {
     const s = window.__se, w = s.world(), c = w.player.career;
     c.at = null;
     c.seek = null;
-    c.job = { post: "sc.pasaj", rung: 0, m: s.minute(), up: s.minute(), trial: s.minute() + 86400, note: 50, off: false, pay: 1404, day: 0, in: 0, miss: 0, worked: 0, since: 0, leave: 0, away: 0, mate: 0 };
+    c.job = { post: "kad.pasaj", rung: 0, m: s.minute(), up: s.minute(), trial: s.minute() + 86400, note: 50, off: false, pay: 1404, day: 0, in: 0, miss: 0, worked: 0, since: 0, leave: 0, away: 0, mate: 0 };
   });
   await page.waitForTimeout(400);
   await shut();
-  await se(() => { const s = window.__se; s.world().player.career.at = { k: "an", id: "sc.pasaj", what: "miras", m: s.minute() }; });
+  await se(() => { const s = window.__se; s.world().player.career.at = { k: "an", id: "kad.pasaj", what: "miras", m: s.minute() }; });
   await page.waitForTimeout(400);
   assert.match(await page.textContent("#panel"), /dört koli plak/);
   await look("something that comes up in the shop", "an");
@@ -87,13 +87,13 @@ export async function semtlerChecks(browser, base, out) {
 
   // ---- a story, to its first answer; and the book ----
   await se(() => {
-    const s = window.__se, w = s.world(), n = w.npcs.find((q) => q.id === "sc.muammer");
-    Object.assign(n, { x: 60.5, y: 18.5, hidden: null, path: [], pi: 0, goal: null, act: { type: "sit", until: s.minute() + 200 } });
+    const s = window.__se, w = s.world(), n = w.npcs.find((q) => q.id === "kad.muammer");
+    Object.assign(n, { x: 53.5, y: 17.5, hidden: null, path: [], pi: 0, goal: null, act: { type: "sit", until: s.minute() + 200 } });
     n.rel.player = 20;
   });
-  await stand(61.6, 18.6);
+  await stand(54.6, 17.6);
   await page.waitForTimeout(400);
-  await se(() => window.__se.talk("sc.muammer"));
+  await se(() => window.__se.talk("kad.muammer"));
   await page.waitForTimeout(400);
   await look("somebody with a story", "konus");
   await page.locator("text=Bu saat neden yedi buçukta").first().tap();
@@ -101,7 +101,7 @@ export async function semtlerChecks(browser, base, out) {
   await look("the story", "hikaye");
   await page.locator("text=Beklerim. Anlatın.").first().tap();
   await page.waitForTimeout(300);
-  assert.equal(await se(() => window.__se.world().player.story["sc.muammer"]?.at), "sc.saat2");
+  assert.equal(await se(() => window.__se.world().player.story["kad.muammer"]?.at), "kad.saat2");
   await se(() => window.__se.world().convo && window.__se.talk(""));
   await page.keyboard.press("Escape");
   await shut();
@@ -112,7 +112,7 @@ export async function semtlerChecks(browser, base, out) {
   await shut();
 
   // ---- and what is told of it back home: the job is at the stop ----
-  await stand(3.5, 23.5);
+  await stand(1.5, 25.5);
   await page.waitForTimeout(400);
   await page.keyboard.press("e");
   await page.waitForSelector("#panel:not([hidden]) [data-svc^='git:daramcik:yaya']");

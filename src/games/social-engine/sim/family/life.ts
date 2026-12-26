@@ -31,6 +31,8 @@ import { spend } from "../money/purse.ts";
 import { kopekOf } from "../people/kopek.ts";
 import { petOf } from "../people/pet.ts";
 import { allHere } from "../../core/late.ts";
+import { semtOf } from "../../world/areas/index.ts";
+import { burasi } from "../yer.ts";
 import { sozAt } from "../people/ses.ts";
 import { disLines } from "../play/dis.ts";
 import { vefaLines } from "./vefa.ts";
@@ -210,10 +212,17 @@ const TEMPLE: Record<string, { place: string; daily: string; weekly: string; dow
   yahudi: { place: "Daramcık Sinagogu", daily: "Dua et", weekly: "Şabat duasına katıl", dow: 5, from: hm(9), to: hm(12), alms: "Tzedaka ver" },
 };
 
+/** The same in another quarter, under the roof there is there. */
+const temple = (w: World) => {
+  const t = TEMPLE[w.player.bio.faith],
+    here = semtOf(burasi(w))?.ibadet?.[w.player.bio.faith];
+  return t && here ? { ...t, place: here } : t;
+};
+
 function faithAct(w: World, id: string, amount: number): string {
   const p = w.player,
     m = minuteOf(w),
-    t = TEMPLE[p.bio.faith];
+    t = temple(w);
   if (id.startsWith("din:")) {
     const to = id.slice(4);
     if (p.bio.converted) return "İnsan inancını bir kez değiştirir; sen o hakkını kullandın.";
@@ -687,7 +696,7 @@ export function lifeView(w: World, svc: string): View {
     return { title: "Emlakçı Nevzat", sub: `Sahaf Pasajı, birinci kat. Fiyat endeksi ${num(idx * level(), level() === 1 ? 3 : idx * level() < 10 ? 2 : 1)} (18 Nisan 2017 = 1).`, lines: cash, closed: open ? undefined : "Kapalı · pazartesi–cumartesi 09:30–19:00", groups: open ? groups : [] };
   }
   if (svc === "ibadet") {
-    const t = TEMPLE[p.bio.faith],
+    const t = temple(w),
       faith = FAITHS.find(([f]) => f === p.bio.faith)![1];
     const change: Group = { title: "İnanç değiştir", note: "İnsan bunu ömründe bir kez yapar. Mahalle konuşur.", actions: FAITHS.filter(([f]) => f !== p.bio.faith).map(([f, label]) => ({ id: `din:${f}`, label, off: p.bio.converted ? "bir kez değiştirdin" : undefined })) };
     return {

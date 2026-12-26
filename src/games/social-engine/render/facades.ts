@@ -114,6 +114,8 @@ export function createFacades() {
         }
       }
       c.globalAlpha = 1;
+      for (const [x, y, ww, hh] of kesik ? [] : (h.parlak ?? [])) bright.push([hx + x, hy + y, ww, hh]);
+      for (const [x, y, r, col] of kesik ? [] : (h.projektor ?? [])) glows.push([hx + x, hy + y, r, col, k * 0.85]);
     };
     for (const b of BACKDROP) {
       if (!seen(X(b.x0) - 14, Y(b.y0) - 20, (b.x1 - b.x0) * CW + 28, (b.y1 - b.y0) * CH + 34)) continue;
@@ -124,9 +126,11 @@ export function createFacades() {
       } });
     }
     for (const b of BUILDINGS) {
-      if (!seen(X(b.x0) - 14, Y(b.y0) - 20, (b.x1 - b.x0) * CW + 28, (b.y1 - b.y0) * CH + 34)) continue;
+      // (a landmark is as tall as its picture)
+      if (!HERE.look?.houses[b.id]?.anit && !seen(X(b.x0) - 14, Y(b.y0) - 20, (b.x1 - b.x0) * CW + 28, (b.y1 - b.y0) * CH + 34)) continue;
       const h = houseOf(b, false, season[3], w),
         a = b.venue ? cut[b.id] : 0;
+      if (!seen(h.x - ix, h.y - iy, h.w, h.h)) continue;
       if (wet > 0 && dark > 0.12 && h.neon && h.sign && a < 0.5 && !kesik) {
         const hours = SHOP_HOURS[b.id];
         if (isShopRoom(b.id) ? w.player.shop?.at === b.id && isOpenNow(w) : b.venue || !hours || b.id === "eczane" || (now >= hours[0] && now < hours[1])) mirrors.push([h.x - ix + h.sign.x + h.sign.w / 2, Y(b.y1) + 5, h.sign.w * 0.9, 62, h.sign.ink, wet * Math.min(1, dark * 1.8)]);

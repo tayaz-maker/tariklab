@@ -3,10 +3,11 @@
 import type { World } from "../core/types.ts";
 import { CANAL, HERE, TRAM_XS, isHere, isHome, BUILDINGS, H, PROPS, SERVICES, T, W, homeOfTier, tileAt, venueAt, type Building, buildingById } from "../world/district.ts";
 import { hash } from "../core/rng.ts";
-import { styleOf } from "../render/buildings.ts";
+import { CW, styleOf } from "../render/buildings.ts";
+import { thing } from "../render/things.ts";
 import { kapilarOf, seferVar } from "../world/areas/index.ts";
 import { burasi, disarida } from "../sim/yer.ts";
-import { TRAM_STOPS } from "../sim/street/tram.ts";
+import { duraklar } from "../sim/street/tram.ts";
 import { iconUrl } from "./icons.ts";
 import { TURFS, colourOf, rivalDef } from "../world/crime/turf.ts";
 import { meetNow } from "../sim/street/garage.ts";
@@ -48,13 +49,13 @@ function paint(k: number): HTMLCanvasElement {
     box(-MARGIN, 27, W + MARGIN, 27.6, "#111e46");
     box(-MARGIN, 27.6, W + MARGIN, 27.8, "#55d1dc");
   }
-  const cols: Record<number, string> = { [T.COBBLE]: COL.cobble, [T.ALLEY]: COL.alley, [T.PLAZA]: COL.plaza, [T.QUAY]: COL.quay, [T.PIER]: COL.pier, [T.GRASS]: COL.grass, [T.BRIDGE]: COL.bridge };
+  const cols: Record<number, string> = { [T.COBBLE]: COL.cobble, [T.ALLEY]: COL.alley, [T.PLAZA]: COL.plaza, [T.QUAY]: COL.quay, [T.PIER]: HERE.look?.tasIskele ? COL.quay : COL.pier, [T.GRASS]: COL.grass, [T.BRIDGE]: COL.bridge };
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       const t = tileAt(x, y);
       if (cols[t]) box(x, y, x + 1, y + 1, own && x >= 9 && x < 16 && y >= 13 && y < 23 && t === T.PLAZA ? COL.tea : cols[t]);
       if (!wide || !cols[t]) continue;
-      if (t === T.PIER) {
+      if (t === T.PIER && !HERE.look?.tasIskele) {
         box(x, y, x + 1, y + 0.14, "#794856");
         box(x, y + 0.16, x + 1, y + 0.28, "#f9ca79");
       } else if (t === T.GRASS) {
@@ -71,15 +72,34 @@ function paint(k: number): HTMLCanvasElement {
     for (const x of [25 - a, 25 + a]) box(x - 0.14, b, x + 0.14, b + 0.23, "#fce199");
   }
   if (TRAM_XS.length) {
-  box(8, 10, 45, 12, COL.road);
-  box(51, 10, W, 12, COL.road);
+  // (Daramcık's goes over a bridge; another one's runs from end to end)
+  const from = own ? 8 : 2,
+    to = own ? W : W - 2;
+  if (own) box(8, 10, 45, 12, COL.road);
+  box(own ? 51 : from, 10, to, 12, COL.road);
   if (wide) {
-    for (let x = 8; x < W; x++) box(x, 10.35, x + 0.25, 11.65, "#725385");
-    for (const y of [10.52, 11.28]) box(8, y, W, y + 0.18, COL.rail);
-  } else box(8, 10.85, W, 11.15, COL.rail);
+    for (let x = from; x < to; x++) box(x, 10.35, x + 0.25, 11.65, "#725385");
+    for (const y of [10.52, 11.28]) box(from, y, to, y + 0.18, COL.rail);
+  } else box(from, 10.85, to, 11.15, COL.rail);
   }
+  // a landmark is on the map as itself, only small: its foot in the middle of the south edge of its plot
+  const small = (name: string, x: number, y: number, mid: boolean): void => {
+    const th = thing(name),
+      ww = (th.g.w / CW) * k,
+      hh = (th.g.h / CW) * k;
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = "high";
+    c.drawImage(th.cv, Math.round((x + MARGIN) * k - (mid ? ww / 2 : 0)), Math.round((y + TOP) * k - hh), Math.round(ww), Math.round(hh));
+    c.imageSmoothingEnabled = false;
+  };
   for (const b of BUILDINGS) {
     const st = styleOf(b.id);
+    if (st.anit) {
+      const front = tileAt((b.x0 + b.x1) >> 1, b.y1);
+      box(b.x0, b.y0, b.x1, b.y1, front === T.PLAZA || front === T.QUAY ? COL.plaza : COL.grass);
+      small(st.anit, (b.x0 + b.x1) / 2, b.y1, true);
+      continue;
+    }
     if (wide) box(b.x0 + 0.4, b.y0 + 0.3, b.x1 + 0.4, b.y1 + 0.45, "#19112d69");
     box(b.x0, b.y0, b.x1, b.y1, "#130b1b");
     box(b.x0 + 0.25, b.y0 + 0.25, b.x1 - 0.25, b.y1 - 0.25, st.top);
@@ -99,6 +119,7 @@ function paint(k: number): HTMLCanvasElement {
       box(x, b.y1 - 1.45, x + 1, b.y1 - 1.25, "#7affe3");
     }
   }
+  for (const d of HERE.look?.decor ?? []) if ((HERE.look!.resimler?.[d.k]?.w ?? 0) >= 100) small(d.k, d.x, d.y, false);
   for (const p of PROPS) {
     if (p.k === "tree") {
       const x = Math.floor(p.x), y = Math.floor(p.y);
@@ -129,7 +150,7 @@ function dots(c: CanvasRenderingContext2D, w: World, marks: Mark[], k: number, a
     c.fillRect(Math.round(x - r), Math.round(y - r), Math.round(r * 2), Math.round(r * 2));
   };
   const s = Math.max(1, k / 5);
-  if (TRAM_XS.length) for (const st of TRAM_STOPS) {
+  if (TRAM_XS.length) for (const st of duraklar()) {
     const [X, Y] = at(st.x, 9.6);
     sq(X, Y, 2.4 * s, "#130b1b");
     sq(X, Y, 1.5 * s, "#ff4fa3");
@@ -272,7 +293,7 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
     c.fillStyle = fg;
     c.fillText(text, X, Y + 0.5 * dpr);
   };
-  BUILDINGS.forEach((bl: Building, i) => tag((bl.x0 + bl.x1) / 2, bl.y0 + (bl.y1 - bl.y0) * (i % 2 ? 0.62 : 0.3), bl.id === own ? `Evin` : (HERE.look?.short?.[bl.id] ?? SHORT[bl.id] ?? bl.name), bl.id === own ? "#ffc93f" : "#2b1d52", bl.id === own ? "#2a1604" : "#f6efff"));
+  BUILDINGS.forEach((bl: Building, i) => tag((bl.x0 + bl.x1) / 2, styleOf(bl.id).anit ? bl.y1 + 0.35 : bl.y0 + (bl.y1 - bl.y0) * (i % 2 ? 0.62 : 0.3), bl.id === own ? `Evin` : (HERE.look?.short?.[bl.id] ?? SHORT[bl.id] ?? bl.name), bl.id === own ? "#ffc93f" : "#2b1d52", bl.id === own ? "#2a1604" : "#f6efff"));
   for (const [x, y, t] of HERE.look?.labels ?? [[25, 21.5, "İskele Meydanı"], [12.3, 18.2, "Çay Bahçesi"], [65.5, 17, "Park"], [96, 21.2, "Pazaryeri"], [112, 18, "Halı Saha"], [25, 31.5, "İskele"], [30, 11.9, "Çarşı Sokağı"], [70, 11.9, "Değirmen Caddesi"], [100, 11.9, "Pazar Caddesi"], [60, 25.6, "Rıhtım"],
     [43.6, 6, "Sokkum|Sokak"], [49.6, 6, "Amvere|Çıkmazı"], [118.6, 17.6, "Amcıklı|Yokuşu"], [53.3, 21.6, "Amısulu|Parkı"], [111, 23.4, "Amağacı"], [99, 34, "Kangele"], [117.4, 31, "Sikkale"], [41, 15.4, "Amgülü"], [11, 24.6, "Ampınar"], [118.4, 22.4, "Amıvar"]] as [number, number, string][]) {
     const lines = t.split("|"), size = lines.length > 1 || /^(Am|Kan|Sik)/.test(t) ? 10 : 11;

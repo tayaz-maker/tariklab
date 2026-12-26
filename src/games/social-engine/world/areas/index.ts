@@ -13,12 +13,12 @@ import type { Kapi, Semt } from "./semt.ts";
 export type Kayit = { id: string; ad: string; ilce: string; /** What every name in it begins with. */ on?: string; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }>; /** What the paper of the street prints about it, once, to whoever has not been there. */ haber?: string };
 export const SEMTLER: Kayit[] = [
   { id: FIRST, ad: "Daramcık", ilce: "kadikoy" },
-  { id: "saatcayiri", on: "sc.", ad: "Saatçayırı", nin: true, ilce: "kadikoy", getir: () => import("./istanbul/kadikoy/saatcayiri.ts"),
-    haber: "Kanal durağından Saatçayırı'na otobüs kalkıyor; sahil yolundan yürüyen on sekiz dakikada varıyor. Orada saat hep yedi buçuk, plakçı hâlâ plak satıyor, eleman da arıyorlarmış." },
+  { id: "kadikoy", on: "kad.", ad: "Kadıköy", ilce: "kadikoy", getir: () => import("./istanbul/kadikoy/kadikoy.ts"),
+    haber: "Kadıköy'e artık her yerden yol var: iskeleden vapur, Kanal durağından otobüs, rıhtımdan yürüyerek on sekiz dakika. Boğa yerinde duruyor, plakçı eleman arıyor." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
 ];
 export const semtAdi = (id: string): string => SEMTLER.find((s) => s.id === id)?.ad ?? id;
-/** To a quarter, and in one: "Daramcık'a", "Saatçayırı'nda". */
+/** To a quarter, and in one: "Daramcık'a", "Feneryolu'nda". */
 export const semte = (id: string): string => (kayitOf(id)?.nin ? dativeOf : dative)(semtAdi(id));
 export const semtte = (id: string): string => (kayitOf(id)?.nin ? locativeOf : locative)(semtAdi(id));
 export const kayitOf = (id: string): Kayit | undefined => SEMTLER.find((s) => s.id === id);
@@ -35,7 +35,7 @@ export const ANLAR: Record<string, Moment[]> = {};
 export const SOYLENTILER: Record<string, string[]> = {};
 export const SOHBETLER: Record<string, string[][]> = {};
 export const HIKAYELER: Record<string, Hikaye> = {};
-/** Which quarter something with a name of its own (`sc.plak`) belongs to. */
+/** Which quarter something with a name of its own (`kad.plak`) belongs to. */
 export const semtinden = (name: string): string => SEMTLER.find((s) => s.on && name.startsWith(s.on))?.id ?? FIRST;
 
 const ILK: Kapi[] = [{ tur: "iskele", ad: "Daramcık İskelesi", x: 25.5, y: 28.5 }, { tur: "durak", ad: "Kanal durağı", x: 42.5, y: 9.5 }, { tur: "otogar", ad: "Rüzgâr Turizm servisi", x: 118.6, y: 12.5 }, { tur: "yaya", ad: "Sahil yolu", x: 1.5, y: 25.5 }];

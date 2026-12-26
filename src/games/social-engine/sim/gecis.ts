@@ -93,6 +93,11 @@ export function engel(w: World): string {
   return "";
 }
 
+/** "Daramcık, Kadıköy"; and where a quarter is the middle of its district, "Kadıköy, İstanbul". */
+const yeri = (id: string): string => {
+  const d = ilceOf(kayitOf(id)!.ilce)!;
+  return `${semtAdi(id)}, ${d.ad === semtAdi(id) ? ilOf(d.id)!.ad : d.ad}`;
+};
 export function kapiView(w: World): View {
   const k = kapiAt(w),
     p = w.player,
@@ -104,7 +109,7 @@ export function kapiView(w: World): View {
   return {
     title: k?.ad ?? "Yol",
     sub: k?.tur === "yaya" ? "Sokak burada bitmiyor, yalnız adı değişiyor. Yokuş var, bilet yok." : k?.tur === "iskele" ? "Vapur tarifesi camda asılı; martılar tarifesiz çalışıyor." : k?.tur === "otogar" ? "Peronda anons var; ne dediğini kimse anlamadı, herkes doğru otobüse bindi." : "Tabelada saatler yazıyor. Otobüs de kendi saatini yazıyor.",
-    lines: [["Buradasın", `${semtAdi(burasi(w))}, ${ilceOf(kayitOf(burasi(w))!.ilce)!.ad}`], ["Cebindeki", tl(p.money)]],
+    lines: [["Buradasın", yeri(burasi(w))], ["Cebindeki", tl(p.money)]],
     groups: iller.map((ad) => ({
       title: ad,
       actions: l.filter((s) => ilceOf(kayitOf(s.to)!.ilce)!.ad === ad).map((s) => ({ id: `git:${s.to}:${s.tur}`, label: line(s), off: why || s.off })),

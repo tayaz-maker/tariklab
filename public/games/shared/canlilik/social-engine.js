@@ -23,10 +23,17 @@
       parse: (text) => dayOf(text),
       maxStep: 1,
       cooldown: 20,
-      kicker: {
-        tr: "DARAMCIK’TA YENİ GÜN",
-        en: "A NEW DAY IN DARAMCIK",
-        pl: "NOWY DZIEŃ W DARAMCIKU",
+      // the player may be in another district by now (KADIKÖY · YENİ GÜN)
+      get kicker() {
+        const at = document.querySelector("#hud #hud-district"),
+          place = at ? at.textContent.trim() : "DARAMCIK";
+        return place === "DARAMCIK" || !place
+          ? {
+              tr: "DARAMCIK’TA YENİ GÜN",
+              en: "A NEW DAY IN DARAMCIK",
+              pl: "NOWY DZIEŃ W DARAMCIKU",
+            }
+          : { tr: `${place} · YENİ GÜN`, en: `${place} · A NEW DAY`, pl: `${place} · NOWY DZIEŃ` };
       },
       label: (_value, ctx) =>
         (ctx && ctx.dateText) || { tr: "YENİ GÜN", en: "NEW DAY", pl: "NOWY DZIEŃ" },

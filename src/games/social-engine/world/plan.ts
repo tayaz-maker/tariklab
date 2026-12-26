@@ -52,10 +52,28 @@ export type Komut =
   | ["tugla", x: number, y: number, w: number, h: number, renk: string]
   | ["harf", x: number, y: number, yazi: string, renk: string]
   | ["levha", x: number, y: number, yazi: string, zemin: string, renk: string]
-  | ["satir", x: number, y: number, satirlar: string[], renkler: Record<string, string>];
+  | ["satir", x: number, y: number, satirlar: string[], renkler: Record<string, string>]
+  // what a landmark is made of: `cam` and `kemer` are windows, and somebody is behind some of them at night
+  | ["cam", x: number, y: number, w: number, h: number, pervaz: string]
+  | ["kemer", x: number, y: number, w: number, h: number, pervaz: string]
+  | ["tas", x: number, y: number, w: number, h: number, renk: string]
+  | ["almasik", x: number, y: number, w: number, h: number, tas: string, tugla: string]
+  | ["govde", x: number, y: number, w: number, h: number, renk: string]
+  | ["kubbe", cx: number, taban: number, rx: number, ry: number, renk: string]
+  | ["kulah", cx: number, tepe: number, taban: number, r: number, renk: string, kavis: number]
+  | ["cati", x: number, y: number, w: number, h: number, renk: string, egim: number, tur: "arduvaz" | "kiremit"]
+  | ["alinlik", x: number, y: number, w: number, h: number, renk: string]
+  | ["sutun", x: number, y: number, h: number, renk: string]
+  | ["korkuluk", x: number, y: number, w: number, renk: string];
 /** Something that stands nowhere else, drawn stroke by stroke: how large it is, where its top left corner goes from the corner of its cell, the
- *  shadow it throws (x, y, rx, ry from there), and what lights up at night. The dark line round it is drawn by itself. */
-export type Resim = { w: number; h: number; ox: number; oy: number; sh?: [number, number, number, number]; ciz: Komut[]; gece?: Komut[] };
+ *  shadow it throws (x, y, rx, ry from there), and what lights up at night. The dark line round it is drawn by itself. `parlak`: what the
+ *  night does not darken; `projektor`: the floodlights on it (x, y, how wide, colour). A landmark one cannot go into is a house whose Style
+ *  names its picture (`anit`): it is then put with its foot on the house's south edge, in the middle, and `ox`, `oy` only move it from there. */
+export type Resim = {
+  w: number; h: number; ox: number; oy: number; sh?: [number, number, number, number]; ciz: Komut[]; gece?: Komut[];
+  parlak?: [x: number, y: number, w: number, h: number][];
+  projektor?: [x: number, y: number, r: number, renk: string][];
+};
 
 /** What a quarter looks like where it is not Daramcık, whose own look is written into render/: how each house is painted, what lies about, and
  *  the colours of its stones. */
@@ -72,6 +90,10 @@ export type Look = {
   levhalar?: [string, string][];
   yazilar?: Partial<Record<"cesme" | "cicekci" | "bufe" | "kule", string>>;
   boats?: [x: number, y: number, which: number][];
+  /** Pebbles laid in circles round the middle of a square: where, and how wide (in cells). */
+  mozaik?: [x: number, y: number, r: number];
+  /** Its piers are of stone, not of planks. */
+  tasIskele?: boolean;
   /** Little flags across the street: from where, and how many cells of them. */
   flags?: [x: number, y: number, length: number][];
   /** Where the pigeons are. */
@@ -90,8 +112,9 @@ export type AreaMap = {
   homes: string[];
   bins: [number, number][]; stroll: [number, number][]; routes: Record<string, [number, number][]>; naps: [number, number][];
   hours: Record<string, [number, number]>; boxes: Goz[];
-  /** Where the tram stops along the street; a quarter without one has none. */
+  /** Where the tram stops along the street; a quarter without one has none. `hat`: what those stops are called, and what is said of the line. */
   tram: number[];
+  hat?: Hat;
   /** From where to where water runs through it, and where one goes aboard a ferry; a quarter without them has them off the map. */
   canal: [number, number]; gangway: [number, number];
   /** Whether it lies on the water: the south is sea then, and houses otherwise. */
@@ -101,6 +124,8 @@ export type AreaMap = {
   name(x: number, y: number, ground: number): string;
   shelter(x: number, y: number): boolean;
 };
+/** A tram line along the first street: its stops from west to east, and a sentence about it. */
+export type Hat = { duraklar: [x: number, ad: string][]; soz: string };
 /** Off every map. */
 export const NOWHERE = -999;
 
@@ -204,7 +229,7 @@ export type Taslak = {
   naps?: [number, number][];
   hours?: AreaMap["hours"];
   boxes?: Goz[];
-  tram?: number[];
+  hat?: Hat;
   canal?: [number, number];
   gangway?: [number, number];
   /** What each stretch of ground is called; the first that fits, and the last is the name of the whole. */
@@ -234,8 +259,8 @@ export function mapOf(q: Taslak): AreaMap {
   for (const v of q.lamps) p.lamp(...v);
   for (const [x0, y0, x1, y1] of q.solid ?? []) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) p.blocked[cell(x, y)] = 1;
   return p.done({
-    services: q.services, homes: q.homes, shopRooms: q.shopRooms ?? {}, rear: q.rear ?? {}, bins: q.bins, stroll: q.stroll, routes: q.routes ?? {}, naps: q.naps ?? [],
-    hours: q.hours ?? {}, boxes: q.boxes ?? [], tram: q.tram ?? [], canal: q.canal ?? [NOWHERE, NOWHERE], gangway: q.gangway ?? [NOWHERE, NOWHERE], sea: !!q.sea,
+    services: [...q.services, ...(q.hat?.duraklar ?? []).map(([x, ad]) => ({ id: "tramvay", label: `Tramvaya bin · ${ad}`, x, y: 9.5 }))], homes: q.homes, shopRooms: q.shopRooms ?? {}, rear: q.rear ?? {}, bins: q.bins, stroll: q.stroll, routes: q.routes ?? {}, naps: q.naps ?? [],
+    hours: q.hours ?? {}, boxes: q.boxes ?? [], tram: (q.hat?.duraklar ?? []).map(([x]) => x), hat: q.hat, canal: q.canal ?? [NOWHERE, NOWHERE], gangway: q.gangway ?? [NOWHERE, NOWHERE], sea: !!q.sea,
     look: { ...q.look, labels: q.look.labels ?? q.names.slice(0, -1).map(([x0, y0, x1, y1, name]) => [(x0 + x1) / 2, (y0 + y1) / 2, name]) },
     name: (x, y) => (q.names.find((r) => inside(r, x, y)) ?? q.names.at(-1)!)[4],
     shelter: (x, y) => (q.shelter ?? []).some((r) => inside(r, x, y)),

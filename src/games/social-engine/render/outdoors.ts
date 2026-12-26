@@ -3,7 +3,7 @@ import { type Piece, strung } from "./feast.ts";
 import type { World } from "../core/types.ts";
 import { hash } from "../core/rng.ts";
 import { START_MIN, TPM } from "../core/time.ts";
-import { BINS, HERE, TRAM_XS, W, isOpen, tileAt, T, isOpenAt } from "../world/district.ts";
+import { BINS, GANGWAY, HERE, TRAM_XS, W, isOpen, tileAt, T, isOpenAt } from "../world/district.ts";
 import { ferryAt } from "../sim/street/ferry.ts";
 import { tramCar } from "../sim/street/tram.ts";
 import { CH, CW } from "./buildings.ts";
@@ -110,13 +110,17 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
     const th = d.th,
       dx = X(d.x) + th.ox,
       dy = Y(d.y) + th.oy,
-      on = dark > 0.2 && !!th.lit;
+      on = dark > 0.2 && !!th.lit && !(kesik && th.parlak);
     if (!seen(dx, dy, th.cv.width, th.cv.height)) continue;
     nodes.push({ d: d.y * CH, draw: () => c.drawImage(on ? th.lit! : th.cv, dx, dy) });
     if (on && th.neon) {
       const [u, v, ww, hh, ink] = th.neon;
       bright.push([dx + u, dy + v, ww, hh]);
       glows.push([dx + u + (ww >> 1), dy + v + hh, ww * 0.8, ink, dark * 0.9]);
+    }
+    if (on && !kesik) {
+      for (const [u, v, ww, hh] of th.parlak ?? []) bright.push([dx + u, dy + v, ww, hh]);
+      for (const [u, v, r, ink] of th.projektor ?? []) glows.push([dx + u, dy + v, r, ink, dark * 0.85]);
     }
   }
   for (const q of laid) {
@@ -179,10 +183,10 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
 
   // ---- the ferry and the tram ----
   const fer = ferryAt(tod % 1440);
-  if (own && fer.phase && !f.posed) {
+  if (GANGWAY[0] >= 0 && fer.phase && !f.posed) {
     const ease = fer.phase === 1 ? 1 - (1 - fer.k) ** 2 : fer.phase === 3 ? 1 - fer.k ** 2 : 1,
       th = ferry(dark > 0.3),
-      sx = Math.round((27.4 + (1 - ease) * 34) * CW) - ix,
+      sx = Math.round((GANGWAY[0] + 0.85 + (1 - ease) * 34) * CW) - ix,
       sy = Y(33.4) - 100 + Math.round(Math.sin(t / 1100));
     if (seen(sx, sy, th.cv.width, th.cv.height)) {
       nodes.push({ d: 33.4 * CH, draw: () => {

@@ -33,6 +33,10 @@ export type Semt = {
   isler?: Is[];
   hikayeler?: Hikaye[];
   gunu?: Gun;
+  /** Words of Daramcık's that are true here as well (sim/people/yerel.ts: YER): neighbours who live here say them too. */
+  bilir?: string[];
+  /** Where one prays here, by faith (sunni, alevi, hristiyan, yahudi). Goes with a service called `ibadet` at the door. */
+  ibadet?: Partial<Record<string, string>>;
   /** What is said of the place when there is nothing new. */
   soylenti?: string[];
   /** What two of them say to each other on the pavement: a handful of short lines on each matter, drawn as they come. */

@@ -4,7 +4,7 @@ import type { World } from "../core/types.ts";
 import { tl } from "../core/money.ts";
 import type { Target } from "../sim/player.ts";
 import type { Lead } from "../sim/time/guide.ts";
-import { TRAM_STOPS } from "../sim/street/tram.ts";
+import { duraklar } from "../sim/street/tram.ts";
 
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
@@ -67,5 +67,5 @@ export function goWhere(w: World, lead: Lead): string {
 export function waitLabel(w: World, m: number, far: { ad: string; alt: string } | null): string {
   const p = w.player;
   if (p.held === "yolda") return yoldaSoz(w);
-  return p.held === "tramvay" ? (p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : `Tramvaydasın · Sonraki durak: ${p.ride ? TRAM_STOPS[p.ride.b].name : ""}`) : p.held === "taksi" && w.taksi ? `Taksidesin · ${w.taksi.ad} · ${tl(w.taksi.ucret)}` : far ? `${far.ad} · ${far.alt}` : (AWAY[p.held ?? ""] ?? "Uyuyorsun…");
+  return p.held === "tramvay" ? (p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : `Tramvaydasın · Sonraki durak: ${p.ride ? duraklar()[p.ride.b].name : ""}`) : p.held === "taksi" && w.taksi ? `Taksidesin · ${w.taksi.ad} · ${tl(w.taksi.ucret)}` : far ? `${far.ad} · ${far.alt}` : (AWAY[p.held ?? ""] ?? "Uyuyorsun…");
 }

@@ -135,7 +135,8 @@ export function postFrom(here: string, id: string): Post {
 }
 function yoldan(here: string, post: Post, own: string): Post {
   const y = yolu(kayitOf(here)!.ilce, kayitOf(own)!.ilce),
-    k = y.uzak ? undefined : kapilarOf(here).find((q) => q.tur !== "otogar" && q.tur !== "yaya" && gider(here, q, kayitOf(own)!));
+    // to work one takes what runs at every hour: the bus, or else the underground, or else the ferry
+    k = y.uzak ? undefined : (["durak", "metro", "iskele"] as const).flatMap((tur) => kapilarOf(here).filter((q) => q.tur === tur && gider(here, q, kayitOf(own)!)))[0];
   if (!k) return { ...post, x: -999, y: -999, uzakta: true };
   const round = (t: number): number => (t + DAY) % DAY;
   return { ...post, x: k.x, y: k.y, from: round(post.from - y.dk), to: round(post.to + y.dk), ferry: true, yol: k.tur === "iskele" ? "vapurla" : k.tur === "metro" ? "metroyla" : "otobüsle" };

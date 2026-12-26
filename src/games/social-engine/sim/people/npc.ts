@@ -11,7 +11,7 @@ import { marketOpen } from "../street/selvili.ts";
 import { pass } from "./gossip.ts";
 import { callShop, serve, street } from "../work/shop.ts";
 import { allHere } from "../../core/late.ts";
-import { TRAM_FARE, TRAM_LAP, TRAM_STOPS, nextRide, tramCar, tramRuns, tramStopAt, tramWait } from "../street/tram.ts";
+import { TRAM_FARE, TRAM_LAP, duraklar, nextRide, tramCar, tramRuns, tramStopAt, tramWait } from "../street/tram.ts";
 
 // Each resident runs the same small loop: when the current activity ends, pick the next
 // one from sleep → urgent hunger → work → mealtime → leisure. Everything else in the
@@ -176,7 +176,7 @@ function tramStep(w: World, n: Npc, m: number): void {
   const t = n.tram!;
   if (n.act.type === "waitTram") {
     const c = tramCar(m);
-    if (tramRuns(m) && c.stop === t.a && c.dir === Math.sign(TRAM_STOPS[t.b].x - TRAM_STOPS[t.a].x)) {
+    if (tramRuns(m) && c.stop === t.a && c.dir === Math.sign(duraklar()[t.b].x - duraklar()[t.a].x)) {
       if (!ridesFree(n)) pay(w, n, "tramvay", TRAM_FARE);
       n.hidden = "tramvay";
       t.on = true;

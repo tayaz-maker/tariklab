@@ -5,12 +5,13 @@ import { pathToFileURL } from "node:url";
 import type { Semt } from "../world/areas/semt.ts";
 import { FIRST, H, HERE, SERVICES, SPOTS, W, VENUES, isGround, isOpen, lay, roomAt, tileAt } from "../world/district.ts";
 import { SEMTLER, ekle } from "../world/areas/index.ts";
-import { PEOPLE } from "../world/people.ts";
+import { FAITHS, PEOPLE } from "../world/people.ts";
 import { ilceOf } from "../world/turkiye.ts";
 import { T } from "../world/plan.ts";
 import { createWorld } from "../sim/create.ts";
 import { gec } from "../sim/gecis.ts";
 import { findPath } from "../sim/path.ts";
+import { YER } from "../sim/people/yerel.ts";
 import { serviceView } from "../sim/services.ts";
 import { CH, CW, signSpot } from "../render/buildings.ts";
 import { TONES } from "../render/ground.ts";
@@ -46,8 +47,11 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
   no(q.lamps.length >= EN_AZ.lamba, `en az ${EN_AZ.lamba} lamba`);
   no(q.homes.length >= EN_AZ.ev, `homes en az ${EN_AZ.ev} büyüklükte ev saymalı`);
   no(Object.values(s.imza).every((t) => t.trim().length > 3), "imzanın bir satırı boş");
-  no(!q.tram?.length, "tramvay yalnız Daramcık'ta çalışır; tram boş kalmalı");
+  if (q.hat) no(q.hat.duraklar.length >= 3 && q.hat.duraklar.every(([x], i, l) => x > 2 && x < W - 2 && (!i || x - l[i - 1][0] >= 8)) && q.hat.soz.length > 10, "hat: tramvayın en az üç durağı, aralarında en az sekiz karo ve bir cümlesi olmalı");
   no(q.names.length > 1, "names: her sokağın ve meydanın bir adı olmalı");
+
+  for (const t of s.bilir ?? []) no(YER.includes(t) && t !== "Daramcık", `bilir: "${t}" sim/people/yerel.ts içindeki YER listesinde yok`);
+  if (s.ibadet || q.services.some((v) => v.id === "ibadet")) no(s.ibadet && q.services.some((v) => v.id === "ibadet") && Object.keys(s.ibadet).every((k) => FAITHS.some(([f]) => f === k)), "ibadet: hem kapıda \"ibadet\" hizmeti hem de inançlara göre yer adı olmalı");
 
   // ---- names that nobody else has ----
   two([...q.buildings.map((b) => b.id), ...s.kisiler.map((n) => n.id), ...s.kediler.map((c) => c[0])], "kimlik");
@@ -73,9 +77,12 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
   }
   for (const k of Object.keys(q.look.houses)) no(q.buildings.some((b) => b.id === k), `look.houses: ${k} diye bir bina yok`);
   for (const k of Object.keys(q.look.tones ?? {})) no(TONES.has(k), `look.tones: "${k}" diye bir renk yok`);
-  for (const [k, x, y] of [...q.props, ...q.look.decor.map((d): [string, number, number] => [d.k, d.x, d.y])]) no((isThing(k) || !!q.look.resimler?.[k]) && x >= 0 && x < W && y >= 0 && y < H, `"${k}" (${x},${y}) çizilemiyor ya da haritanın dışında`);
+  for (const [k, x, y] of q.props) no((isThing(k) || !!q.look.resimler?.[k]) && x >= 0 && x < W && y >= 0 && y < H, `"${k}" (${x},${y}) çizilemiyor ya da haritanın dışında`);
+  // a landmark may stand across the water, off the map: it is seen from there
+  for (const { k, x, y } of q.look.decor) no((isThing(k) || !!q.look.resimler?.[k]) && x >= -16 && x < W + 4 && y >= 0 && y < H + 8, `"${k}" (${x},${y}) çizilemiyor ya da haritanın dışında`);
+  for (const [k, h] of Object.entries(q.look.houses)) no(!h.anit || q.look.resimler?.[h.anit], `${k}: "${h.anit}" diye bir resim yok`);
   for (const [k, r] of Object.entries(q.look.resimler ?? {})) {
-    no(r.w > 4 && r.h > 4 && r.w <= 200 && r.h <= 200, `resim "${k}": boyu 5 ile 200 piksel arasında olmalı`);
+    no(r.w > 4 && r.h > 4 && r.w <= 280 && r.h <= 200, `resim "${k}": eni 5 ile 280, boyu 5 ile 200 piksel arasında olmalı`);
     try {
       const { g } = resim(r);
       no([...g.d].some((c) => c), `resim "${k}": boş`);

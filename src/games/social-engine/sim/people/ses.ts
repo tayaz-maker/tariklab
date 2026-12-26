@@ -6,6 +6,8 @@ import { hash, hashStr } from "../../core/rng.ts";
 import { dayOf, dowOf, hm, todOf } from "../../core/time.ts";
 import type { Npc, World } from "../../core/types.ts";
 import { EK, HABER, SELAM } from "../../world/people/ses.ts";
+import { semtte } from "../../world/areas/index.ts";
+import { burasi } from "../yer.ts";
 import { yerel } from "./yerel.ts";
 
 /** How many of the last lines are remembered. */
@@ -34,7 +36,7 @@ export const sozAt = (w: World, m: number, n: Npc | undefined, base: readonly st
 export function sabah(w: World, m: number, sky: "" | "yagmur" | "kar"): string {
   const own = sky || (dowOf(m) === 6 ? "pazar" : ""),
     key = own && hash(w.seed, m, 6199) < 0.5 ? `SABAH.${own}` : "SABAH";
-  return sozAt(w, m, undefined, key === "SABAH" || !allHere() ? ["Daramcık'ta yeni bir gün."] : [], key);
+  return sozAt(w, m, undefined, key === "SABAH" || !allHere() ? [`${semtte(burasi(w))} yeni bir gün.`] : [], key);
 }
 /** What somebody sees who looks: a handful of small things a day, each of them so at that minute, for the street's own news (sim/engine.ts). */
 export function haber(w: World, m: number): string {

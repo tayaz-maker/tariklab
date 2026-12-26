@@ -1,5 +1,5 @@
 // What a quarter has besides its streets (world/areas/semt.ts): posts that can be had there and reached from home, stories told there, a day of its
-// own, and the way there on foot. Tried on the first of them, Saatçayırı.
+// own, and the way there on foot. Tried on the first of them, Kadıköy.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DAY, TPM, dateOf, dayOf, hm, minuteOf } from "../core/time.ts";
@@ -12,11 +12,11 @@ import { decodeSave, encodeSave } from "../sim/save.ts";
 import { epilogue, storyChoose, storyLine, storyOptions, tellers } from "../sim/people/story.ts";
 import { apply, bestWay, hire, momentAct, momentView, nerede, nextShift, postAt, vacancies, vacant, workDo, workStop } from "../sim/work/career.ts";
 import { semtiGetir } from "../world/areas/index.ts";
-import { semt } from "../world/areas/istanbul/kadikoy/saatcayiri.ts";
+import { semt } from "../world/areas/istanbul/kadikoy/kadikoy.ts";
 import { FIRST, lay } from "../world/district.ts";
 import { POSTS, isOf, postFrom, postOf } from "../world/work/jobs.ts";
 
-await semtiGetir("saatcayiri");
+await semtiGetir("kadikoy");
 const well = (w: World): void => void Object.assign(w.player, { hunger: 10, energy: 90, thirst: 0 });
 /** On until this minute, fed, rested and never held up by a question. */
 function until(w: World, m: number): void {
@@ -29,8 +29,8 @@ function until(w: World, m: number): void {
 const there = (seed = 5): World => {
   const w = createWorld(seed);
   stepMany(w, TPM);
-  gec(w, "saatcayiri");
-  w.player.done["semt:saatcayiri"] = 1;
+  gec(w, "kadikoy");
+  w.player.done["semt:kadikoy"] = 1;
   return w;
 };
 
@@ -41,7 +41,7 @@ test("its posts hang where one is or has been, and nowhere before that", () => {
   let seen = 0;
   for (let seed = 1; seed < 12; seed++) {
     const v = there(seed);
-    seen += vacancies(v).filter((q) => q.semt === "saatcayiri").length;
+    seen += vacancies(v).filter((q) => q.semt === "kadikoy").length;
     for (const q of semt.isler!) if (typeof q.boss === "string") assert.equal(postAt(v, q.boss)?.id, vacant(v, isOf(q.id)!) ? q.id : undefined);
     gec(v, FIRST);
     assert.ok(vacancies(v).some((q) => q.semt) || vacancies(v).length, "and at home as well");
@@ -51,20 +51,20 @@ test("its posts hang where one is or has been, and nowhere before that", () => {
 
 test("a post is at its own door there, and at the stop from anywhere else in the city", () => {
   lay(FIRST);
-  const far = postOf("sc.pasaj"),
-    own = postFrom("saatcayiri", "sc.pasaj");
-  assert.deepEqual([own.x, own.y, own.from, own.to], [14.5, 9.6, hm(11), hm(20)]);
+  const far = postOf("kad.pasaj"),
+    own = postFrom("kadikoy", "kad.pasaj");
+  assert.deepEqual([own.x, own.y, own.from, own.to], [69.5, 9.6, hm(11), hm(20)]);
   assert.deepEqual([far.x, far.y, far.from, far.to, far.yol], [42.5, 9.5, hm(10, 48), hm(20, 12), "otobüsle"]);
-  assert.equal(nerede("sc.pasaj"), "Saatçayırı, otobüsle");
-  const back = postFrom("saatcayiri", "lokanta");
-  assert.deepEqual([back.x, back.from, back.to, back.yol], [99.5, hm(10, 48), hm(18, 42), "otobüsle"]);
+  assert.equal(nerede("kad.pasaj"), "Kadıköy, otobüsle");
+  const back = postFrom("kadikoy", "lokanta");
+  assert.deepEqual([back.x, back.from, back.to, back.yol], [28.5, hm(10, 48), hm(18, 42), "otobüsle"]);
   assert.equal(postFrom(FIRST, "lokanta").x, 35.5);
   assert.ok(postOf("yok.is").uzakta, "one whose quarter never came is far away, and breaks nothing");
 });
 
 test("a month of working there and living at home: the bus, the day, the wage", () => {
   const w = there(9);
-  hire(w, postOf("sc.pasaj"), 0, false);
+  hire(w, postOf("kad.pasaj"), 0, false);
   assert.equal(w.player.routine.work.from, hm(10, 48), "the day is reckoned from home");
   gec(w, FIRST);
   let days = 0;
@@ -82,22 +82,22 @@ test("a month of working there and living at home: the bus, the day, the wage", 
     days++;
   }
   const c = w.player.career;
-  assert.equal(c.job?.post, "sc.pasaj");
+  assert.equal(c.job?.post, "kad.pasaj");
   assert.equal(c.job!.miss, 0);
   assert.ok(c.job!.note > 50 && days === 24, `the boss thinks ${c.job!.note} of a hundred`);
   assert.ok((c.exp.market ?? 0) > 3.5);
   const again = decodeSave(encodeSave(w));
-  assert.equal(again.player.career.job!.post, "sc.pasaj");
+  assert.equal(again.player.career.job!.post, "kad.pasaj");
 });
 
 test("Daramcık's own posts are reached from there by the same bus", () => {
   const w = createWorld(12);
   hire(w, postOf("lokanta"), 0, false);
   until(w, nextShift(w) - 3 * 60);
-  gec(w, "saatcayiri");
+  gec(w, "kadikoy");
   until(w, nextShift(w) - 10);
   const s = workStop(w)!;
-  assert.deepEqual([s.x, s.y], [99.5, 10.5]);
+  assert.deepEqual([s.x, s.y], [28.5, 10.5]);
   Object.assign(w.player, { x: s.x, y: s.y + 0.4 });
   assert.equal(findTarget(w)?.id, "kariyer");
   workDo(w);
@@ -173,22 +173,22 @@ test("its stories: every way through them comes to an end, and every end is come
     assert.deepEqual(Object.keys(ends).sort(), Object.keys(h.sonlar).sort(), h.ad);
   }
   const w = there(4);
-  w.player.story["sc.muammer"] = { at: "", wait: 0, end: "kurdu", f: {} };
-  assert.equal(storyLine(w, "sc.muammer").head, "Bitti.");
+  w.player.story["kad.muammer"] = { at: "", wait: 0, end: "kurdu", f: {} };
+  assert.equal(storyLine(w, "kad.muammer").head, "Bitti.");
   assert.deepEqual(epilogue(w.player), [["Yedi buçuk", semt.hikayeler![0].sonlar.kurdu]]);
 });
 
-test("the third of June: they come down to the meadow, and whoever is there at half past seven was there", () => {
+test("the third of June: they come out to Altıyol, and whoever is there at half past seven was there", () => {
   const w = there(6);
   let d = dayOf(minuteOf(w));
   while (dateOf(d * DAY + 600).mo !== 6 || dateOf(d * DAY + 600).d !== 3) d++;
   jump(w, d * DAY + hm(17, 50));
   for (const n of w.npcs) if (n.area) Object.assign(n, { hidden: n.home, act: { type: "rest", until: d * DAY + hm(18) }, goal: null, path: [], hunger: 10, mealDay: -1, mealMask: 0 });
-  Object.assign(w.player, { x: 60.5, y: 18.6 });
+  Object.assign(w.player, { x: 53.5, y: 17.6 });
   until(w, d * DAY + hm(19, 31));
-  const round = w.npcs.filter((n) => n.area && !n.hidden && Math.hypot(n.x - 60.5, n.y - 18.6) < 8).length;
+  const round = w.npcs.filter((n) => n.area && !n.hidden && Math.hypot(n.x - 53.5, n.y - 17.6) < 8).length;
   assert.ok(round >= 6, `${round} of them sit there`);
-  Object.assign(w.player, { x: 60.5, y: 18.6, seat: null });
+  Object.assign(w.player, { x: 53.5, y: 17.6, seat: null });
   const before = w.player.stats.moral;
   assert.equal(findTarget(w)?.id, "gun");
   interact(w);
@@ -203,10 +203,10 @@ test("on foot: along the shore and up the hill, for nothing but breath", () => {
   Object.assign(w.player, { x: 1.5, y: 25.5, money: 0, energy: 80 });
   const page = kapiView(w);
   assert.equal(page.groups[0].actions.length, 1);
-  assert.match(kapiAct(w, page.groups[0].actions[0].id), /Saatçayırı'na gidiyorsun/);
+  assert.match(kapiAct(w, page.groups[0].actions[0].id), /Kadıköy'e gidiyorsun/);
   assert.ok(w.player.energy < 80);
   stepMany(w, 20 * TPM);
-  assert.equal(w.place, "saatcayiri");
-  assert.deepEqual([w.player.x, w.player.y], [3.5, 23.5]);
+  assert.equal(w.place, "kadikoy");
+  assert.deepEqual([w.player.x, w.player.y], [1.5, 25.5]);
   assert.equal(w.player.money, 0);
 });

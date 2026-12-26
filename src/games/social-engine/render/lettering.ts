@@ -21,7 +21,7 @@ import { arrow, badge } from "./sprites.ts";
 /** What two on the pavement talk about: each quarter has its own matters, and one that has none borrows those that are not about Daramcık. */
 let ortak: string[][] | undefined;
 const sohbet = (n: Npc, topic: number): string[] => {
-  const l = !n.area ? AMBIENT : (SOHBETLER[n.area] ?? (ortak ??= AMBIENT.filter((q) => !q.some(daramciktan))));
+  const l = !n.area ? AMBIENT : (SOHBETLER[n.area] ?? (ortak ??= AMBIENT.filter((q) => !q.some((t) => daramciktan(t)))));
   return l[topic % l.length];
 };
 const CRIES: Record<string, string[]> = {
