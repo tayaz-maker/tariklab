@@ -1025,7 +1025,6 @@ takipDi
 {ad}, {ulke}
 {ad}, {yer}, {n}. gBn
 {depo} ~l depo, 100 kilometrede {yakit} ~l, {su} ~l su, {yuk} kg yBk
-{kanal}, {frekans}
 {km} kilometre, {gun}, {gece}.
 {km} km, {gun}, {gece}.
 {mola}, {yer}, {gun}. gBn
@@ -2181,104 +2180,6 @@ K~a~y ~t~a~z~e@~y~o~l ~b~a~y~a~t
 ~m~o~t~e~l
 ~b~oN ~o~d~a ~v~a~r
 ~k~a~r~p~u~z
-~uykusuz caz
-G~uyuyamayanlar, dFnmeyenler, park yeri arayanlar. ~hepinize iyi yollar.H
-G~bir dinleyici sormuC: ev neresi? ~cevabA bilen aramasAn, DalsAn.H
-G~sAradaki parDa, tek baCAna yemek yiyenlere.H
-G~saat geD oldu diyenlere: saat kimseye geD kalmaz, siz kalArsAnAz.H
-G~bu frekansta reklam yok. ~reklam veren de yok.H
-G~biri az Fnce telefonu aDAk unuttu. ~bir sBre birlikte bulaCAk yAkadAk.H
-G~yine bir masada karCAlAklA iki fincan. Ikisi de benim.H
-G~sesi biraz kAstAm. ~aranAzda koltukta uyuyakalanlar var.H
-G~gece vardiyasAndan DAkan hemCireye, evine kadar eClik edelim.H
-G~bantta bir sandalye gAcArdAyor. ~her seferinde dFnBp bakAyorum.H
-G~penceresi aydAnlAk kalmAC tek daireye iyi geceler.H
-G~saatin kAsa kolu da uzun yolu seDti bu gece.H
-G~beklediEiniz haber geldiyse gerisini yarAn dinlersiniz.H
-GNu son notanAn biraz daha kalmasAna izin verelim.H
-~yol 98
-~blues ve toz
-G~trafik yok. KBnkB burada kimse yok.H
-G~reklamlar: ~lastiEiniz kel mi? ~biz de keliz, anlarAz.H
-G~hava gBzel, siz de gBzelsiniz, benzin pahalA.H
-G~dBn bir geyik aradA, kapattA. ~dikkatli sBrBn.H
-GIstek parDa almAyoruz. Istekleri bize kasabanAn berberi bildiriyor.H
-G~usta, pompa solda. ~sen yine saEa yanaCtAn.H
-G~bizde yol tarifi kolay. ~yaE kokusunu geD, lastik kokusundan dFn.H
-G~kaportacA kardeCim, bu solo sana. KekiDle eClik etme.H
-G~bir somun arttAysa yedektir. ~bizim stBdyo da Fyle kuruldu.H
-G~bugBn kamyonlarAn arkasAnda yazanlarA okuyoruz. Ilki Damur.H
-G~yakAt ibresiyle kBs yatmayAn. ~sabah ilk onu gFreceksiniz.H
-GKekici yola DAkmAC usta. ~biz buradan DalalAm, o oradan Deksin.H
-G~yol raporu geldi. ~saE Ceritte bir buzdolabA kapaEA var. ~bizimki mi?H
-G~sAradaki gitarAn ayarAnA kim yaptAysa bizim minibBse de baksAn.H
-~radio ~paciencia
-~latin, acelesiz
-G~tranquilo. ~despacio. ~llegas.H ~yani: sakin ol, varArsAn.
-G~kamyoncular iDin bir selam: korna DalmayAn, uyuyorum.H
-G~hoy no hay prisa.H ~bugBn acele yok.
-G~saat kaD mA? ~yemek saati.H
-G~otobBs gecikti diyenler: otobBs de sizi bekledi, siz yoktunuz.H
-G~hola, sofrada yer aDtAk. ~tabure biraz kAsa, idare et.H
-G~henBz kalkma. ~en gBzel kAsmA tabaEAn dibinde.H
-GIki CarkA arasAna bir dilim mango sAEar mA? ~deneyelim.H
-G~bugBn gFlgede kaD derece var, bilmiyorum. ~gFlgeyi biri kapmAC.H
-G~kFCedeki masayA senin iDin tuttum. ~acele etme, ben oturuyorum.H
-G~bir tur daha dFnelim mi? ~bu sefer adAmlarA sen say.H
-G~kahven soEuduysa buzu benden. ~bardaEAnA getir.H
-G~gracias, kArmAzA bisikletli dostum. ~radyoyu yine sen kurtardAn.H
-G~tencerenin kapaEA oynuyor. ~birazdan ritmi o devralacak.H
-~anadolu 45Llik
-~baElama ve fuzz
-G~gurbetteki dinleyicimize: annen aradA, ‘yemek yedi miL diye soruyor.H
-G~bu plaEA bulana kadar BD Cehir, bir de evlilik eskittik.H
-GKayA koyan kapatsAn radyoyu. ~kapatmayan ikinci bardaEA iDsin.H
-G~okyanusun FbBr yanAndan sesleniyoruz. ~sinyal iyi, moral orta.H
-G~baElamanAn teli koptu, canlA yayAnda taktAk. ~fark etmediniz, aferin.H
-GNu iEneyi usulca indireyim de kapAdaki komCu uyanmasAn.H
-G~gidenin ardAndan su dFktBk efendim. ~saksAlar da nasibini aldA.H
-G~mendili kim sallAyorsa baCa o geDsin. ~biz buradan yetiCiriz.H
-G~muavin kardeCim, arka dFrtlBnBn selamAnA aldAk.H
-G~gurbetten mektup geldi. ~zarfAn iDinde tek bir ayva DekirdeEi.H
-GInce belli bardakta bir kaCAk eksik. ~stBdyoda ritim tutuyor.H
-G~kFyden gelen peynir tenekesinde bu kez kArk beClik DAktA.H
-G~dBEBn sahibi rica etti. ~gelinle damat gelene kadar bir yBz daha.H
-GNu plaEAn gFbeEine adAnA yazan kimse hJlJ aklAmda.H
-~neon 88
-~gece sBrBCB
-G~farlarA yak, camA aD, geleceEi 1986Ldan dinle.H
-G~bu kanal gBneC gFzlBEB takAlarak yayAmlanmaktadAr.H
-G~hAz yapmayAn. ~parDa zaten hAzlA.H
-G~neon yanAyorsa biz de buradayAz.H
-G~stBdyo mor. ~saat dijital. ~ben biraz geriden geliyorum.H
-G~kaset sAkACtA. ~bir kalem ve iki dakika rica edeceEim.H
-G~gece modu aDAk. ~kaldArAm taClarA pembe.H
-G~tBnelde kaybolursam DAkACta aynA vuruCta buluCuruz.H
-G~kArmAzA ACAk. ~dur. ~davul girsin.H
-G~voltmetre oynuyor. ~ya baslar iyi ya priz gevCek.H
-G~son dansA robotlara bAraktAk. ~birbirlerine baElanamadAlar.H
-G~aynada iki far. MD saniye sonra iki Dizgi.H
-G~yarAn sabahAn ilk otobBsB dBnden kalktA.H
-G~kasetin FbBr yBzBnde bu caddenin sabahA var.H
-~kuzey ~iCAEA
-~sakin, uzun, soEuk
-G~dACarAsA eksi on. IDerisi size kalmAC.H
-G~bu parDa on bir yAl Fnce baCladA. ~bitince haber veririz.H
-G~ren geyikleri bu saatte dinliyor. ~sesi fazla aDmayAn.H
-G~buzun altAndan su geDiyor. ~az sonra duyulur.H
-G~kAyAdaki son ev ACAEAnA sFndBrdB.H
-G~kupa avucunda AsAnana kadar buradayAz.H
-G~gFle bir kar tanesi daha dBCtB. Iz kalmadA.H
-G~bugBn gBn doEumunu iki kiCi bekledik. ~biri tilkiydi.H
-G~pusula kuzeyi buldu. ~ben eldivenimi arAyorum.H
-GKamlarAn arasAndaki beyazlAk birazdan yol olacak.H
-G~kayAt sBrByor. ~az Fnce boC sandAEAnAz yerde kar yaEAyordu.H
-G~kAyAdaki kayAEAn ipi donmuC. ~bahara kadar bir yere gitmez.H
-G~rBzgJr yFn deEiCtirdi. ~bacanAn dumanAndan anladAm.H
-GNimdi biraz susalAm. ~su AsAtAcAsA da sustu.H
-~radyo kapalA
-~yolun kendi sesi
-~sessizlik. ~bazen en iyi CarkA.
 GmerhabaH
 GteCekkBrlerH
 GlBtfenH
@@ -2662,7 +2563,6 @@ Onceki
 ~english
 ~polski
 ~oyun sahnesi
-~radyoyu aD
 ~akAllA saat: nabAz ve saElAk
 I~s~t~a~n~b~u~l
 ~u~s~h~u~a~i~a
@@ -2715,8 +2615,6 @@ IC
 ~beyaz bir tavan
 MD gBn geDmiC. ~biri seni bulmuC.
 ~yarAn: {hava}.
-~radyo sFyledi, yarAn: {hava}.
-Kekmiyor. ~hava durumu iDin radyoyu aD ya da uydu internet al.
 {n} gBn
 ~var
 ~sat
@@ -2756,19 +2654,8 @@ Kekmiyor. ~hava durumu iDin radyoyu aD ya da uydu internet al.
 ~yolun Fzeti
 {n} arAza
 {n} tuvalet faciasA
-~radyo
 ~kapalA
-~sessizlik
-~aD
-~sAradaki
-~sesi kAs
-~sesi aD
-~kanallar
-~haber
 ~ayarlar
-~radyo: aDAk
-~radyo: kapalA
-~oyundaki tek ses radyodur
 ~kBfBr: aDAk
 ~kBfBr: kapalA
 Insanlar gerDek hayattaki gibi konuCur
@@ -2860,17 +2747,6 @@ Nehir: iC, tamirhane, klinik ve tuvalet boCaltma istasyonu var.
 ~fotoEraf Dek
 ~kamera
 ~hAzlA geD
-G~yarAn fArtAna var. ~aDAk arazide kalan bizi aramasAn, hat Dekmiyor.H
-G~yarAn kar geliyor. ~zinciri olan taksAn, olmayan dua etsin.H
-G~yarAn yaEmur. KatAsA akAtan karavanlara sabAr diliyoruz.H
-G~yarAn hava bulutlu. ~bahaneniz kalmadA.H
-G~yarAn hava aDAk. ~bahaneniz kalmadA.H
-G{ad} yFnBnde yol aDAk. ~bizim bildiEimiz kadarAyla, ki pek bilmeyiz.H
-G~gece sBrenler: yolda gFzleri parlayan her Cey geyik deEildir. ~yine de fren.H
-G~bir banka dinleyicimizi arAyor. ~kim olduEunu o biliyor.H
-G~bFlgede aEAr bir koku ihbarA var. ~karavancAlar, tankAnAza bakAn.H
-GOn koltuEun sahibi {ad}, sana da selam. ~asAl dinleyicimiz sensin.H
-GNu karavancA yine buralarda diyorlar. ~selam sana BnlB.H
 {ad} yolu
 ~kare deftere eklendi
 ~mola: {ad}
@@ -2941,7 +2817,6 @@ Kizime dFn
 ~eylem iDinden ~karavanLA aD. ~akCam olduysa geceyi geDir. ~gBndBz biraz kestir.
 ~mola tabelasA DAkAnca dokun. ~karavan kendi durur. ~her sBrBCte bir kez.
 ~hayvan uyarAsAnda hemen ~frenLe bas. ~ben buradan pedala yetiCemiyorum.
-~yoldayken radyo dBEmesi kanal deEiCtirir. ~ses ayarA telefondaki ~radyoLda.
 Ipucunu kapat
 ~y~o~l ~b~u~r~a~d~a / ~bI~tI~y~o~r
 ~kBnye
@@ -2952,7 +2827,6 @@ Ipucunu kapat
 ~tuClar
 ~boCluk
 ~kamera deEiCtir
-~radyo kanalA deEiCtir
 ~hAzlA sBrBC
 ~sBrBCte mola, kampta ~atlas
 ~esc
@@ -2960,7 +2834,8 @@ Ipucunu kapat
 ~tamam
 ~nasAl oynanAr
 ~oyunlara dFn
-~amaD, karavanla ~new ~yorkLtan ~ushuaiaLya varmak. ~yakAtA, suyu, tuvaleti, uykunu ve moralini gFzet. ~yolda DalAC, insanlarla tanAC, defterindeki 12 hayalin peCine dBC.`),v=ac("’“”éá°ę…·¡ıç→¿óíü★−›",`~january
+~amaD, karavanla ~new ~yorkLtan ~ushuaiaLya varmak. ~yakAtA, suyu, tuvaleti, uykunu ve moralini gFzet. ~yolda DalAC, insanlarla tanAC, defterindeki 12 hayalin peCine dBC.
+Kekmiyor. ~yarAnAn havasA iDin uydu internet al.`),v=ac("’“”éá°ę…·¡ıç→¿óíü★−›",`~january
 ~february
 ~march
 ~april
@@ -3987,7 +3862,6 @@ followers
 {ad}, {ulke}
 {ad}, {yer}, day {n}
 {depo} ~l tank, {yakit} ~l/100 km, {su} ~l water, {yuk} kg load
-{kanal}, {frekans}
 {km} kilometers, {gun}, {gece}.
 {km} km in {gun} and {gece}.
 {mola}, {yer}, day {gun}
@@ -5143,104 +5017,6 @@ B~every time ~dad came back from a trip, ~mom gave him one.C ~he folded the char
 ~m~o~t~e~l
 ~v~a~c~a~n~c~y
 ~m~e~l~o~n~s
-~sleepless jazz
-B~canAt sleep, canAt go back, canAt find a parking spot. ~safe travels, all of you.C
-B~a listener asks where home is. ~if you know, donAt call. ~play it.C
-B~this one goes out to everyone eating alone tonight.C
-B~getting late, you say? ~the clockAs always on time. ~itAs you running late.C
-B~no commercials on this frequency. ~no sponsors, either.C
-B~somebody forgot to hang up. ~we did the dishes together for a while.C
-B~two cups across the table from each other again. ~both mine.C
-B~i turned it down a little. ~a few of you nodded off on the couch.C
-B~to the nurse getting off nights, let us keep you company all the way home.C
-B~thereAs a chair squeaking on this tape. ~i turn around every time.C
-B~good night to the one apartment with a light still on.C
-B~even the short hand took the long way around tonight.C
-B~if you got the news you were waiting for, the rest can wait till tomorrow.C
-B~letAs give that last note a little more time.C
-~yol 98
-~dust and blues
-B~no traffic. ~no people, either.C
-B~an ad break. ~tires going bald? ~us too. ~we get it.C
-B~lovely weather, lovely people, lousy gas prices.C
-B~a deer called yesterday and hung up. ~drive safe.C
-B~we donAt take requests. ~the town barber tells us what you want.C
-B~pumpAs on the left, buddy. ~you pulled up on the right again.C
-B~directions are easy here. ~go past the smell of oil. ~turn when you smell rubber.C
-B~for my guy at the body shop. ~sit this solo out, hammer and all.C
-B~one nut left over? ~itAs a spare. ~thatAs how we built the studio.C
-B~today weAre reading the backs of trucks. ~first one says mud.C
-B~make peace with your fuel gauge before bed. ~youAll see it first thing tomorrow.C
-B~tow truckAs on its way, buddy. ~weAll spin the records. ~heAll get your wheels turning.C
-B~traffic update. ~fridge door in the right lane. ~is that ours?C
-B~whoever tuned this next guitar, could you take a look at our van?C
-~radio ~paciencia
-~latin, nice and easy
-B~tranquilo. ~despacio. ~llegas.C ~take it easy. ~youAll get there.
-B~a shout-out to the truckers. ~donAt honk, ~iAm asleep.C
-B~hoy no hay prisa.C ~no rush today.
-B~what time is it? ~time to eat.C
-B~bus running late? ~it waited for you once, too. ~you werenAt there.C
-B~hola, we saved you a seat. ~the stoolAs a little low. ~make it work.C
-B~stay put. ~the best partAs at the bottom of the bowl.C
-B~got room for a slice of mango between songs? ~letAs see.C
-B~no idea how hot it is in the shade. ~somebody got there first.C
-B~saved you the corner table. ~take your time. ~iAm sitting here.C
-B~one more spin? ~you count the steps this time.C
-B~coffee gone cold? ~ice is on me. ~bring your own glass.C
-B~gracias, my friend on the red bike. ~you saved the station again.C
-B~the lidAs rattling on the pot. ~itAs about to take over on percussion.C
-~anadolu 45Alik
-~saz and fuzz
-B~to our listener far from home, your mom called. ~wants to know if youAve eaten.C
-B~we wore out three cities and a marriage looking for this record.C
-B~whoever poured the tea, turn off the radio. ~if you leave it on, have a second glass.C
-B~coming to you from across the ocean. ~signalAs strong. ~moraleAs so-so.C
-B~a string snapped on the saz. ~we fixed it live. ~you didnAt notice. ~good job.C
-B~let me set the needle down gently. ~donAt want to wake the neighbor.C
-B~we poured water for a safe journey. ~the flowers got some, too.C
-B~whoeverAs waving the handkerchief, lead the dance. ~weAll catch up from here.C
-B~hey, bus attendant. ~got the shout-out from the four in the back.C
-B~a letter came from overseas. ~inside the envelope, a single quince seed.C
-B~that tea glass is short a spoon. ~itAs keeping time here in the studio.C
-B~this time the cheese tin from the village had a 45 inside.C
-B~a request from the wedding party. ~one more side till the bride and groom get here.C
-B~i still think about whoever signed their name on this record label.C
-~neon 88
-~night drive
-B~lights on, window down. ~hereAs the future, straight from 1986.C
-B~we broadcast this station in sunglasses.C
-B~watch your speed. ~the trackAs fast enough.C
-B~as long as the neonAs on, so are we.C
-B~purple studio. ~digital clock. ~iAm running a little behind.C
-B~tapeAs jammed. ~iAll need a pencil and two minutes.C
-B~night mode on. ~pink sidewalks.C
-B~lose me in the tunnel? ~iAll meet you on the same beat on the way out.C
-B~red light. ~stop. ~cue the drums.C
-B~the voltmeterAs jumping. ~great bass or a loose plug.C
-B~we gave the robots the last dance. ~they couldnAt pair up.C
-B~two headlights in the mirror. ~three seconds later, two streaks.C
-B~tomorrowAs first bus left yesterday.C
-B~flip the tape for morning on this same street.C
-~northern ~lights
-~slow, long, cold
-B~ten below outside. ~inside is up to you.C
-B~this track started eleven years ago. ~weAll let you know when itAs over.C
-B~the reindeer tune in around now. ~keep it down.C
-B~waterAs running under the ice. ~youAll hear it in a minute.C
-B~the last house on the shore turned out its light.C
-B~weAre here till the mug gets warm in your hands.C
-B~another snowflake hit the lake. ~no trace.C
-B~two of us waited for sunrise today. ~one was a fox.C
-B~the compass found north. ~iAm looking for my glove.C
-B~that white strip between the pines is about to become a road.C
-B~weAre still recording. ~that silence a moment ago was snow falling.C
-B~the line on the boatAs frozen solid. ~itAll stay put till spring.C
-B~the wind turned. ~the chimney smoke gave it away.C
-B~letAs be quiet for a minute. ~even the kettleAs stopped.C
-~radio off
-~just the road
-~silence. ~sometimes itAs the best song.
 BhelloC
 BthanksC
 BpleaseC
@@ -5624,7 +5400,6 @@ B~guardC
 ~english
 ~polski
 ~game view
-~turn on radio
 ~smartwatch: pulse and health
 ~i~s~t~a~n~b~u~l
 ~u~s~h~u~a~i~a
@@ -5677,8 +5452,6 @@ R {ad}
 ~a white ceiling
 ~three days gone. ~someone found you.
 ~tomorrow: {hava}.
-~on the radio, {hava} tomorrow.
-~no signal. ~turn on the radio or get satellite internet for the forecast.
 {n} day^{n} days
 ~owned
 ~sell
@@ -5718,19 +5491,8 @@ R {ad}
 ~trip summary
 {n} breakdown^{n} breakdowns
 {n} toilet disaster^{n} toilet disasters
-~radio
 ~off
-~silence
-~on
-~next
-~volume down
-~volume up
-~stations
-~news
 ~settings
-~radio on
-~radio off
-~the radio is the only sound in the game
 ~swearing on
 ~swearing off
 ~people talk like they do in real life
@@ -5822,17 +5584,6 @@ R {ad}
 ~take a photo
 ~camera
 ~fast-forward
-B~storm tomorrow. ~if you camp out in the open, donAt call us. ~no reception.C
-B~snow tomorrow. ~got chains? ~put Aem on. ~donAt? ~start praying.C
-B~rain tomorrow. ~to everyone in a leaky camper, hang in there.C
-B~cloudy tomorrow. ~youAre out of excuses.C
-B~clear skies tomorrow. ~youAre out of excuses.C
-B~road to {ad} is open. ~as far as we know. ~we donAt know much.C
-B~night drivers, not every pair of glowing eyes belongs to a deer. ~brake anyway.C
-B~a bank is trying to reach one of our listeners. ~you know who you are.C
-B~reports of a strong smell in the area. ~folks in campers, check your tanks.C
-B~and hello to {ad}, owner of the front seat. ~youAre the one who really listens.C
-B~word is that camperAs back in town. ~hey there, superstar.C
 ~road to {ad}
 ~photo added to journal
 ~break: {ad}
@@ -5903,7 +5654,6 @@ B~word is that camperAs back in town. ~hey there, superstar.C
 ~open ~camper under ~actions. ~at night, turn in. ~during the day, grab a nap.
 ~tap the break sign when it pops up. ~the camper pulls over for you. ~once per drive.
 ~animal alert? ~hit ~brake right away. ~i canAt reach the pedal from here.
-~on the road, the radio button changes stations. ~adjust the volume under ~radio on your phone.
 ~close tip
 ~r~o~a~d ~e~n~d~s / ~h~e~r~e
 ~credits
@@ -5914,7 +5664,6 @@ B~word is that camperAs back in town. ~hey there, superstar.C
 ~keys
 ~space
 ~switch camera
-~change station
 ~fast-forward
 ~break on the road, ~atlas at camp
 ~esc
@@ -5922,4 +5671,5 @@ B~word is that camperAs back in town. ~hey there, superstar.C
 ~o~k
 ~how to play
 ~back to games
-~the goal is to get your camper from ~new ~york to ~ushuaia. ~keep an eye on fuel, water, the toilet, your sleep and your morale. ~work along the way, meet people, chase the 12 dreams in your journal.`);return Object.fromEntries(k.map((m,i)=>[m,v[i].includes("^")?v[i].split("^"):v[i]]))})();
+~the goal is to get your camper from ~new ~york to ~ushuaia. ~keep an eye on fuel, water, the toilet, your sleep and your morale. ~work along the way, meet people, chase the 12 dreams in your journal.
+~no signal. ~get satellite internet for tomorrowAs weather.`);return Object.fromEntries(k.map((m,i)=>[m,v[i].includes("^")?v[i].split("^"):v[i]]))})();
