@@ -1428,7 +1428,12 @@ function openPanel(name: string, tab = "goals"): void {
     drawCity(cv, w, mapMarks(w, lead), mapK, performance.now());
     box.scrollLeft = cityX(w.player.x, mapK) - box.clientWidth / 2;
   } else if (name === "help") {
-    el.innerHTML = helpPage(w);
+    el.innerHTML = helpPage(w, {
+      title: "<h2>Nasıl oynanır</h2>",
+      movement: "<h3>Hareket</h3>",
+      livelihood: "<h3>Geçim</h3>",
+      neighbours: "<h3>Komşuluk</h3>",
+    });
   } else if (name === "saves") {
     const metas = listSlots(store);
     const row = (slot: string, label: string) => {

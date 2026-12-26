@@ -217,6 +217,10 @@ export async function phoneChecks(browser, base, out) {
       await page.tap("#panel .chapter[open] .topic > summary");
       assert.ok(await page.locator("#panel .chapter .topic[open] p").first().isVisible());
       const guide = await se(unfoldGuide);
+      assert.equal(await page.locator("#panel .guide h2").innerText(), "Nasıl oynanır");
+      const headings = page.locator("#panel .guide .topic > summary > h3");
+      assert.deepEqual((await headings.allTextContents()).sort(), ["Geçim", "Hareket", "Komşuluk"]);
+      for (const heading of await headings.all()) assert.ok(await heading.isVisible());
       assert.ok(guide.folded >= 75 && guide.titles >= 77 && guide.visible === guide.titles, JSON.stringify(guide));
       await look("help, fully open");
     }

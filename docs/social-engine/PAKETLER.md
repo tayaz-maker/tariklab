@@ -1244,7 +1244,7 @@ Sahibinin sözü: "diğer semtlere geçmeden önce fable ile cila atalım istiyo
 | Ölçüm | Önce | C1 |
 |---|---:|---:|
 | İlk ekran / toplam JS dosyası | 26 / 75 | 4 / 12 |
-| İlk ekran / toplam JS, gzip bayt | 304.257 / 1.585.817 | 285.128 / 1.563.615 |
+| İlk ekran / toplam JS, gzip bayt | 304.257 / 1.585.817 | 285.179 / 1.563.660 |
 | Yeni hayat düğmesi hazır | 1,45 sn | 1,21 sn |
 | Sayfa açılışından oynanabilir hayata | 3,32 sn | 3,31 sn |
 | Çizim, kare başına ortanca süre | 1,37 ms | 1,23 ms |

@@ -1447,6 +1447,7 @@ img.sis { display: block; width: min(100%, 240px); margin: 4px auto 12px; image-
 .chapter small { display: block; margin-top: 2px; color: #d4c7f9; font-weight: 550; font-size: 13px; }
 .chapter .topic + .topic { border-top: 2px solid var(--line); }
 .guide .topic p { color: #d9cff5; line-height: 1.5; margin: 0; padding: 0 0 10px; overflow-wrap: anywhere; }
+.guide .topic summary h3 { margin: 0; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; }
 .guide .topic b { color: white; }
 .guide .times { padding-bottom: 10px; }
 .first-step { border-left: 4px solid var(--cyan); padding-left: 6px; }
