@@ -9,7 +9,8 @@ adlı Worker. İkinci bir Worker açılmaz. `main` geçmişi ezilmez; hata olurs
 | --- | --- |
 | `https://www.tariklab.com` | Site. Çıplak `tariklab.com` buraya yönlenir |
 | `https://tariklab.tayaz29.workers.dev` | Aynı site, yedek adres |
-| `https://<dal-adı-tireli>-tariklab.tayaz29.workers.dev` | Her dalın kendi önizlemesi; yayına dokunmaz |
+
+Dalların kendi önizleme adresi yok; 26 Aralık 2026'da kapatıldı.
 
 ## Cloudflare Workers Builds
 
@@ -18,7 +19,7 @@ adlı Worker. İkinci bir Worker açılmaz. `main` geçmişi ezilmez; hata olurs
 | Depo, dal | `tayaz-maker/tariklab`, `main` |
 | Kurma komutu | `npm run build` |
 | Yayın komutu | `npm run deploy:cloudflare` |
-| Diğer dallar | `npx wrangler versions upload` |
+| Diğer dallar | Kurulmaz; önizlemeler 26 Aralık 2026'da kapatıldı |
 
 `deploy:cloudflare` yayına çıkmadan önce aynı commit için `ci`, `tc-job-start-outcome` ve `boardworld-quality` denetimlerinin
 geçtiğini, bir de `main`'in o arada ilerlemediğini kontrol eder; biri eksikse yayını durdurur. O zaman denetim bitince Cloudflare'de
@@ -30,9 +31,11 @@ aynı kurulum bir kez yeniden başlatılır. Yayından sonra **Cloudflare produc
 
 ## Cloudflare dakikaları
 
-Sahibin bütün projeleri ayda 3.000 kurulum dakikasını paylaşır. Bir dala giden her gönderi yaklaşık iki dakika yer, canlı yayın da
-öyle. Dakikalar biterse site açık kalır, yalnız yeni yayınlar ay dönene kadar çıkmaz. Bunun için işler önce kendi bilgisayarında
-denenir, dala bitince tek seferde gönderilir. Kural `AGENTS.md` içinde.
+Sahibin bütün projeleri ayda 3.000 kurulum dakikasını paylaşır. Bu depoda dakikayı yalnız `main`'e giren yayın yer, her biri
+yaklaşık bir buçuk dakika; dala gönderim yemez, dal önizlemeleri 26 Aralık 2026'da kapatıldı. Dakikalar biterse site açık kalır, yalnız yeni
+yayınlar ay dönene kadar çıkmaz. Bunun için biten işe tek yayın yapılır. Açık bir PR'a giden her gönderi GitHub testlerini baştan
+koşturur; onlar da boşuna koşmasın diye işler önce kendi bilgisayarında denenir, dala bitince tek seferde gönderilir. Kural
+`AGENTS.md` içinde.
 
 ## Eski dallar
 

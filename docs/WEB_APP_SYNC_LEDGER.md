@@ -3466,3 +3466,8 @@ and saves are untouched. What was found and repaired:
 - **Unchanged:** a language chosen in the game stays until the bar changes; opened alone, the game still follows the browser. Saves and keys as they were.
 - **Release:** waits for the next update, no release of its own (the owner's word).
 - Native follow-up: no.
+
+## 2026-12-26 — Guides: branches are no longer built at Cloudflare
+
+- **What:** `AGENTS.md` and `OPS.md` say what is true since 26 December 2026: previews of branches are off, only a merge into `main` takes build minutes, about one and a half. The rules stay: push once when the work is finished, one release for a finished piece.
+- Native follow-up: no.
