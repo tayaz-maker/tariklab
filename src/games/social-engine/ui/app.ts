@@ -9,7 +9,7 @@ import { bodyLine } from "../sim/body/vice.ts";
 import { doing, handOver } from "../sim/time/routine.ts";
 import { beginPass, endPass, passMinute, passWhy, resumePass, type Go, type Stop } from "../sim/time/pass.ts";
 import type { Run } from "./time/time.ts";
-import { BUILDINGS, SERVICES, SHOP_ROOMS, SPOTS, W, areaName, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/district.ts";
+import { BUILDINGS, SERVICES, SHOP_ROOMS, SPOTS, W, areaName, buildingById, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/district.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/street/ferry.ts";
@@ -2158,6 +2158,11 @@ if (qa) {
       fx: () => renderer.fx,
       banner: (text: string, sub = "") => feel.banner(text, sub, "#7dffb0"),
       bed: () => (world ? Object.values(SPOTS).flatMap((q) => (q.t === "bed" && venueAt(q.x, q.y)?.id === homeOfTier(world!.player.home.tier) ? [[q.x, q.y]] : []))[0] : null),
+      /** Before one's own door, or just inside it. */
+      home: (inside = false) => {
+        const d = world && buildingById(homeOfTier(world.player.home.tier)).door![inside ? "in" : "out"];
+        return d && [d[0] + 0.5, d[1] + 0.5];
+      },
       target: () => (world ? findTarget(world) : null),
       venue: () => (world ? (venueAt(world.player.x, world.player.y)?.id ?? null) : null),
       goto: (x: number, y: number) => {

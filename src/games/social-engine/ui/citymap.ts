@@ -6,7 +6,7 @@ import { hash } from "../core/rng.ts";
 import { CW, styleOf } from "../render/buildings.ts";
 import { thing } from "../render/things.ts";
 import { kapilarOf, seferVar } from "../world/areas/index.ts";
-import { burasi, disarida } from "../sim/yer.ts";
+import { burasi, disarida, evdenUzak } from "../sim/yer.ts";
 import { duraklar } from "../sim/street/tram.ts";
 import { iconUrl } from "./icons.ts";
 import { TURFS, colourOf, rivalDef } from "../world/crime/turf.ts";
@@ -324,7 +324,9 @@ export const cityX = (x: number, k: number): number => (x + MARGIN) * k;
 export type Place = { id: string; name: string; icon: string; x: number; y: number; act?: boolean };
 /** Where the player can ask to be walked to. */
 export function places(w: World): Place[] {
+  const ev = evdenUzak(w) ? undefined : buildingById(homeOfTier(w.player.home.tier)).door!.in;
   if (disarida(w)) return [
+    ...(ev ? [{ id: "ev", name: "Evin", icon: "hayat", x: ev[0] + 0.5, y: ev[1] + 0.5 }] : []),
     ...kapilarOf(burasi(w)).filter((k) => seferVar(burasi(w), k.x, k.y)).map((k, i): Place => ({ id: `kapi-${i}`, name: k.ad, icon: "bin", x: k.x, y: k.y, act: true })),
     ...BUILDINGS.filter((b) => b.door && !isHome(b.id)).map((b): Place => ({ id: b.id, name: b.name, icon: "saat", x: b.door!.in[0] + 0.5, y: b.door!.in[1] + 0.5 })),
     ...SERVICES.filter((s) => isHere(s) && s.id !== "kapi").map((s, i): Place => ({ id: `s${i}-${s.id}`, name: s.label, icon: "git", x: s.x, y: s.y, act: true })),
@@ -340,7 +342,7 @@ export function places(w: World): Place[] {
   const v = (id: string, name: string, icon: string): Place => ({ id, name, icon, x: door(id)[0], y: door(id)[1] });
   const s = (id: string, name: string, icon: string): Place => ({ id, name, icon, x: svc(id)[0], y: svc(id)[1], act: true });
   return [
-    { ...v(homeOfTier(w.player.home.tier), "Evin", "hayat") },
+    ...(ev ? [v(homeOfTier(w.player.home.tier), "Evin", "hayat")] : []),
     v("cay", "Çay ocağı", "saat"),
     v("bakkal", "Bakkal", "cep"),
     v("lokanta", "Lokanta", "pisir"),
