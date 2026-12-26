@@ -35,7 +35,7 @@ test("reading the page changes nothing, and an old life without any of these boo
   const s = life(), before = JSON.stringify(s); evatandasHtml(s, { money }); assert.equal(JSON.stringify(s), before); assert.equal(daramcikSicili(s), 0);
   delete s.flags.askerlik; delete s.flags.socialInsurance; delete s.flags.criminalJustice; delete s.flags.icra;
   assert.match(evatandasHtml(s, { money }), /Kayıtların temiz/);
-  assert.match(evatandasHtml(migrateState(structuredClone(s)), { money }), /Kayıtların temiz/);
+  assert.match(evatandasHtml(migrateState(structuredClone(s)).state, { money }), /Kayıtların temiz/);
 });
 
 test("petitions are ordinary weekly decisions, offices are the counters that exist", () => {

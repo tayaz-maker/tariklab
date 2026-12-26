@@ -4,7 +4,6 @@
  * are the weekly decisions and the counters that exist anyway. The page changes nothing by being opened.
  * Before the smartphone the same page is the window at the office: the game's service opens in 2008.
  */
-import { criminalRecords } from "../js/criminal-justice.js?v=10";
 import { icraCase } from "../js/icra.js?v=10";
 import { fiscalSocialSummary } from "../js/social-insurance.js?v=10";
 import { ikon } from "./ikon.js?v=10";
@@ -23,7 +22,7 @@ const medeni = (state) => {
 };
 /** `ad` holds names the page already speaks in the player's language; `sicil` counts what the police desk of the quarter wrote. */
 export function belgeler(state, { money, ad = {}, sicil = 0 } = {}) {
-  const d = tarihParca(state.player.birthDate), work = fiscalSocialSummary(state), file = icraCase(state), late = Math.round(state.finances.arrears || 0), records = criminalRecords(state).length + sicil;
+  const d = tarihParca(state.player.birthDate), work = fiscalSocialSummary(state), file = icraCase(state), late = Math.round(state.finances.arrears || 0), records = (state.flags?.criminalJustice?.records?.length || 0) + sicil;
   const army = state.flags?.askerlik || {}, owned = (state.wealth.properties || []).length, retired = state.career.retirement?.status === "retired";
   const rows = [
     { id: "nufus", git: "relationships", simge: "kisi", ad: soz("Nüfus kaydı", "Civil record", "Akta stanu cywilnego"), alt: `${soz(`${d.gun} ${d.ay} ${d.yil}`, `${d.gun} ${d.ay} ${d.yil}`, `${d.gun}.${String(d.ayNo).padStart(2, "0")}.${d.yil}`)}, ${kacir(state.player.city)}`, son: medeni(state) },

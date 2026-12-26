@@ -19,6 +19,7 @@
     akis: ['............', 'WWWWWWWWWW..', 'WKKKKKKKWWW.', 'WWWWWWWWWDW.', 'WCCCWKKKWDW.', 'WCCCWWWWWDW.', 'WCCCWKKKWDW.', 'WWWWWWWWWDW.', 'WKKKKKKKWDW.', 'WWWWWWWWWWW.', '............', '............'],
     gunluk: ['..K..K..K...', '.YYYYYYYYYY.', '.YYYYYYYYYY.', '.WWWWWWWWWW.', '.WDDDDDDDWW.', '.WWWWWWWWWW.', '.WDDDDDWWWW.', '.WWWWWWWWWW.', '.WDDDDDDDDW.', '.WWWWWWWWWW.', '.WWWWWWWWWW.', '............'],
     ses: ['....VVVV....', '..VVVVVVVV..', '.VVVVVVVVVV.', '.VVWWVVWWVV.', '.VVWKVVWKVV.', '.VVWWVVWWVV.', '.VVVVVVVVVV.', '.VVVKKKKVVV.', '.VVVVVVVVVV.', '.VVVVVVVVVV.', '.VV.VVVV.VV.', '.V...VV...V.'],
+    vatandas: ['............', '.WWWWWWWW...', '.WDDDDDWWW..', '.WWWWWWWWWW.', '.WDDDDDDDWW.', '.WWWWWWWWWW.', '.WDDDDDWWWW.', '.WWWWWWRRWW.', '.WDDDWRRRRW.', '.WWWWWRRRRW.', '.WWWWWWRRWW.', '............'],
     ayar: ['.....WW.....', '..W.WWWW.W..', '.WWWWWWWWWW.', '..WWWWWWWW..', '.WWWWDDWWWW.', 'WWWWD..DWWWW', 'WWWWD..DWWWW', '.WWWWDDWWWW.', '..WWWWWWWW..', '.WWWWWWWWWW.', '..W.WWWW.W..', '.....WW.....'],
     telefon: ['..KKKKKKKK..', '..KCCCCCCK..', '..KCWWCCCK..', '..KCCCCCCK..', '..KCPPYYCK..', '..KCPPYYCK..', '..KCCCCCCK..', '..KCGGVVCK..', '..KCGGVVCK..', '..KCCCCCCK..', '..KKKWWKKK..', '..KKKKKKKK..'],
   };
