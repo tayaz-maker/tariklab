@@ -1165,11 +1165,13 @@ function goWhere(w: World): string {
   return n ? (w.player.met[n.id] ? n.title : "hedefe") : lead?.svc ? (SVC_SHORT[lead.svc] ?? "hedefe") : "hedefe";
 }
 /** How far down the cards reach on either side of a phone held upright: what is drawn over the street keeps clear of them. */
-let cards = { at: -1e9, left: 0, right: 0, toast: 0 };
-function cardsEnd(now: number): { left: number; right: number; toast: number } {
-  if (now - cards.at > 300) {
+let cards = { at: -1e9, left: 0, right: 0, toast: 0, words: { left: 0, right: 0, top: 0, bottom: 0 } };
+function cardsEnd(now: number): typeof cards {
+  // (for the half second in which a notice is still sliding to its place, it is looked at with every picture)
+  if (now - cards.at > (toastUntil - now > 2700 ? 0 : 300)) {
     const foot = (id: string): number => ($(id).hidden ? 0 : $(id).getBoundingClientRect().bottom);
-    cards = { at: now, left: Math.max(...["need", "goal", "job", "self", "ping", "arrange", "feed"].map(foot)), right: foot("mini-open"), toast: $("toast").offsetHeight };
+    const { left, right, top, bottom } = $("toast").getBoundingClientRect();
+    cards = { at: now, left: Math.max(...["need", "goal", "job", "self", "ping", "arrange", "feed"].map(foot)), right: foot("mini-open"), toast: $("toast").offsetHeight, words: { left, right, top, bottom } };
   }
   return cards;
 }
@@ -1197,7 +1199,8 @@ function pointWay(w: World, now: number): void {
         : { l: 34, r: 34, t: Math.max(190, 30 + (dx > innerWidth * 0.1 ? end.right : end.left)), b: $("coach").hidden ? 262 : 300 },
     spot = wayPoint(dx, dy, innerWidth, innerHeight, free),
     // where something is being said just now, it is the words that are read; the arrow is back in three seconds
-    said = touching() && !$("toast").hidden && !!spot && spot.y > innerHeight - free.b - end.toast - 44,
+    q = end.words,
+    said = !$("toast").hidden && !!spot && ((touching() && spot.y > innerHeight - free.b - end.toast - 44) || (spot.x > q.left - 48 && spot.x < q.right + 48 && spot.y > q.top - 48 && spot.y < q.bottom + 48)),
     turn = Math.round((Math.atan2(dy, dx) / Math.PI) * 4),
     slant = Math.abs(turn) % 2 === 1;
   el.hidden = !spot || said;

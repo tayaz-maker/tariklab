@@ -16,7 +16,8 @@ steps again, and the shelf has a new book.
 | 7 | `raf.py` | The walnut cabinet with its lamp, its crown (the bar of the page), a drawer front and the brass plate |
 | 8 | `paketle.py` | Web pictures in `public/brand/kitap/` |
 
-The seventeen prints of step 1 are kept in the branch `assets/kapak-gravurleri`, so steps 2 to 8 need no image model.
+The prints of step 1 are kept in the branch `assets/kapak-gravurleri` (that of Son 100 Gün in `scripts/son100-gravur/kapak.png`), so
+steps 2 to 8 need no image model.
 
 ## From print to shelf
 

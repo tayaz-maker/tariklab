@@ -556,7 +556,7 @@
     return `${c.ad} sana inanmış gibi yaptı.`;
   }
   // Biri hayatından çıkınca ona bağlı her şey de kapanır: görev, borç, emanet kart, yarım kalan mesaj ve sıradaki olay
-  const KIME_AIT = { partner: /^(partner_soru|ultimatom|ayrilik|cekmece|tutarsizlik|deniz_|ece_ekran)/, kaan: /^kaan_/, is: /^(is_cagri|terfi|ofis_parti|isten_cikis|arazam|kripto|metrobus)$/, nuri: /^nuri_/ };
+  const KIME_AIT = { partner: /^(partner_soru|ultimatom|ayrilik|cekmece|tutarsizlik|deniz_|ece_ekran)/, kaan: /^kaan_/, is: /^(is_cagri|selin_eller|terfi|ofis_parti|isten_cikis|arazam|kripto|metrobus)$/, nuri: /^nuri_/ };
   function ayrildi(s, kim) {
     if (kim === 'partner') { s.partnerGitti = true; s.kisiler.partner.bag = 0; s.kisiler.partner.suphe = 0; s.ultimatomGun = 0; if (s.kilitKim === 'partner') { s.paraKilit = 0; s.kilitKim = null; } if (s.hik) s.hik.ihanet = false; }
     if (kim === 'kaan') { s.kaanOldu = true; s.kaanMadde = null; s.kaanSoz = false; s.borc.kaan = 0; }
@@ -741,8 +741,9 @@
     { id: 'kaan_alacak', baslik: 'Kaan parasını istiyor', metin: '"Kanka, o altı bin lazım. Ben de sıkıştım biliyorsun."',
       kosul: (s) => (s.borc.kaan > 0 && s.gun - (s.borcGun.kaan || s.gun) >= 6 && !s.kaanOldu ? 3 : 0),
       sec: [
-        { ad: 'Öde', ac: '−6.000₺', kosul: (s) => s.para >= s.borc.kaan, f: (s) => { d(s, 'para', -s.borc.kaan); s.borc.kaan = 0; dc(s, 'kaan', 'bag', 4); return 'Kaan parayı saymadı. "Tamam," dedi.'; } },
+        { ad: 'Öde', ac: 'Bütün borcu kapat.', kosul: (s) => s.para >= s.borc.kaan, f: (s) => { d(s, 'para', -s.borc.kaan); s.borc.kaan = 0; dc(s, 'kaan', 'bag', 4); return 'Kaan parayı saymadı. "Tamam," dedi.'; } },
         { ad: 'Biraz daha zaman', ac: 'Kaan kırılır.', f: (s) => { s.borcGun.kaan = s.gun; dc(s, 'kaan', 'bag', -8); return 'Kaan: "Hep böyle zaten."'; } },
+        { ad: 'Yarısını yolla', ac: 'Yarısı gider, yarısı kalır. Bir kez.', kosul: (s) => !s.kaanYarim && s.para >= r1(s.borc.kaan / 2), f: (s) => { const y = r1(s.borc.kaan / 2); d(s, 'para', -y); s.borc.kaan -= y; s.borcGun.kaan = s.gun; s.kaanYarim = true; dc(s, 'kaan', 'bag', 1); return `Kaan sayıyı gördü: ${TL(y)}. Teşekkür etmedi, kızmadı da. "Öbür yarısı duruyor."`; } },
       ] },
     { id: 'cemo_tahsilat', baslik: 'Cemo kapıda', metin: 'Gece yarısı kapı çaldı. Cemo, yanında tanımadığın biri. "Borcun ne oldu? Faizi işliyor."',
       kosul: (s) => (s.borc.satici > 0 && s.gun - (s.borcGun.satici || s.gun) >= 5 ? 6 : 0),
@@ -1471,6 +1472,7 @@
     const km = o.id.startsWith('kaan') ? s.kaanMadde || s.madde : s.madde;
     if (o.id === 'madde_kaymasi') metin = `Son günlerde elin hep ${ek(madAd(b.yeni), 'a')} gidiyor. ${madAd(s.madde)} için verdiğin savaş başka bir kapıdan geri döndü. Bağımlılık maddeyi değil, beyni yakalar: asıl derdin artık ${madAd(b.yeni)}.`;
     if (o.id === 'karisim_acil') metin = s.acilTur === 'kalp' ? 'Göğsünde bir mengene, nabzın kulaklarında. Sonra yer ayağının altından kaydı. Gözünü açtığında acildeydin, kolunda serum.' : 'Gece yarısı nefesin yavaşladı, dudakların morardı. ' + D(s, 'Deniz seni sarsarak uyandırmaya çalıştı, sonra 112\'yi aradı.', 'Alt komşu düşen bardağın sesine çıkmış, kapı aralıkmış; 112\'yi o aramış.');
+    if (o.id === 'kaan_alacak' && s.kaanYarim) metin = '"Kanka, öbür yarısı da lazım. Yarım borç yarım dost gibi, insanın aklında kalıyor."';
     if (o.id === 'cemo_teklif') metin = metin.replace('{hesapSifir}', s.borc.satici > 0 ? 'Hesabın da sıfır.' : 'İki sokak, on dakika.');
     if (o.id === 'deniz_gece') metin = metin.replace('{geceHava}', s.hava === 'yagmur' ? 'Yağmur camı dövüyor.' : s.hava === 'kar' ? 'Kar camın kenarında birikiyor.' : 'Sokak sustu, saat on biri geçti.');
     if (o.id === 'alkol_nobet' && s.partnerGitti) metin = 'Sabaha karşı titreme durmadı, sonra her şey karardı. Gözünü açtığında alt komşu telefonda 112 ile konuşuyordu; sesini duyup çıkmış.';
@@ -1499,12 +1501,14 @@
     return t;
   }
 
+  // Deniz biliyorsa günleri o da sayar: on dört temiz geceden sonraki ilk kaymanın sabahında sorar
+  const denizSayar = (s) => !s.partnerGitti && s.kisiler.partner.biliyor && (s.kaymaOncesiSeri || 0) >= 14 && !s.olayTek.deniz_sayi;
   function yeniGun(s) {
     if (s.bitti) return;
     s.gun++;
     if (s.gun > MAX_GUN) { s.bitti = sonHesapla(s); s.faz = 'son'; return; }
     sabah(s);
-    if (s.kaymaYarin) { s.kaymaYarin = false; s.bekleyen.unshift({ olay: 'kayma_sonrasi' }); s.olaySon.kayma_sonrasi = s.gun; }
+    if (s.kaymaYarin) { s.kaymaYarin = false; s.bekleyen.unshift({ olay: 'kayma_sonrasi' }); s.olaySon.kayma_sonrasi = s.gun; if (denizSayar(s)) { s.olayTek.deniz_sayi = true; s.bekleyen.push({ olay: 'deniz_sayi' }); } }
   }
 
   /* ---------- Sonlar ---------- */
@@ -1759,7 +1763,8 @@
       if (s.kredi) { if (perk(s, 'hesapKitap') && !s.kredi.indirim) { s.kredi.indirim = true; s.kredi.taksit = r1(s.kredi.taksit * 0.85); } etiketli(s, 'Kredi taksiti', () => d(s, 'para', -s.kredi.taksit)); s.kredi.kalan--; satirlar.push(`Kredi taksiti: −${TL(s.kredi.taksit)} (kalan ${s.kredi.kalan})`); if (s.kredi.kalan <= 0) { s.kredi = null; satirlar.push('Kredi bitti. Bir yük kalktı.'); } }
       if (s.yapilandirma) { etiketli(s, 'İcra taksiti', () => d(s, 'para', -200)); s.yapilandirma--; satirlar.push(`İcra yapılandırma taksiti: −${TL(200)}`); if (s.yapilandirma <= 0) { s.haciz = false; satirlar.push('İcra dosyası kapandı.'); } }
     }
-    if (dow(s) === 4 && s.borc.nuri > 0) { if (s.para >= s.borc.nuri) { etiketli(s, 'Nuri amca, veresiye', () => d(s, 'para', -s.borc.nuri)); satirlar.push(`Nuri amcanın veresiyesini kapattın: −${TL(s.borc.nuri)}`); s.borc.nuri = 0; } else { d(s, 'mood', -3); satirlar.push('Nuri amcanın defteri hâlâ açık. "Olsun evlat, sonra." Utandın.'); } }
+    if (dow(s) === 4 && s.borc.nuri > 0 && s.nuriAtla === s.gun) satirlar.push('Nuri amca bu cuma sayfanı açmadı. "Bir hafta," demişti.');
+    else if (dow(s) === 4 && s.borc.nuri > 0) { if (s.para >= s.borc.nuri) { etiketli(s, 'Nuri amca, veresiye', () => d(s, 'para', -s.borc.nuri)); satirlar.push(`Nuri amcanın veresiyesini kapattın: −${TL(s.borc.nuri)}`); s.borc.nuri = 0; } else { d(s, 'mood', -3); satirlar.push('Nuri amcanın defteri hâlâ açık. "Olsun evlat, sonra." Utandın.'); } }
     if (s.paraKilit >= s.gun && s.dunKullandi && s.kilitKim) { const c = s.kisiler[s.kilitKim]; if (c && !c.biliyor) { dc(s, s.kilitKim, 'suphe', 7); satirlar.push(`Kartın ${c.ad === 'Annen' ? 'annende' : 'Deniz\'de'} olmasına rağmen bir yolunu buldun. Hesap soracaklar.`); } }
   }
   // ---- yeni eylemler ----
@@ -2669,6 +2674,35 @@
         { ad: 'Doğru sayıyı söyle', ac: 'Söylemek gitmek değildir; ama yalan da değildir.', f: (s) => { const g = gorevAktif(s, 'sponsor_toplanti'), n = g ? g.veri.say || 0 : 0; dc(s, 'sponsor', 'bag', 3); return `"${n}," dedin. Hasan abi başını salladı: "Üçe ${3 - n} kaldı. Sandalyen duruyor."`; } },
         { ad: 'Bir fazla söyle', ac: 'Yalan. Hasan abi yoklama tutmaz; ama kimin gelmediğini bilir.', f: (s) => { dc(s, 'sponsor', 'bag', -5); d(s, 'mood', -2); return 'Hasan abi bardağını aldı. "Dün seni görmedim evlat. Saymayı ben de bilirim." Sayı değişmedi.'; } },
         { ad: '"Bırakıyorum ödevi."', ac: 'Ödev kapanır. Hasan abi kırılır, istek artar.', f: (s) => { const g = gorevAktif(s, 'sponsor_toplanti'); dc(s, 'sponsor', 'bag', -5); d(s, 'istek', 3); if (g) gorevBitir(s, g, false, 'Ödevi bıraktın.'); return 'Hasan abi bir şey demedi. Bardağını yıkadı, yerine koydu. "Kapı aynı kapı. Gelecek toplantı da yerinde."'; } },
+      ] },
+    // Aynı paketten dört sahne daha; koşulları ve bedelleri oyunun kurallarına göre yeniden yazıldı
+    { id: 'selin_eller', baslik: '"Ellerin."', tekSefer: true, metin: 'Sabah. Selin Hanım masanın yanında durdu, uzattığın dosyayı almadı. Kâğıdın ucu titriyordu. Tek kelime etti: "Ellerin."',
+      kosul: (s) => (s.isVar && !s.kisiler.is.biliyor && s.madde !== 'bahis' && dow(s) < 4 && s.gun >= 3 && (s.hangover || s.yoksunluk >= 0.6) ? 1.6 : 0),
+      sec: [
+        { ad: '"Uykusuzum."', ac: 'Şüphe biraz düşer, bir yalan daha birikir.', f: (s) => { yalan(s, 'is', 8); return 'Selin Hanım dosyayı masaya bıraktırdı. "Uyuyun o zaman," dedi. Bir daha sormadı; ama gün boyu iki kez ellerine baktı.'; } },
+        { ad: '"Bırakmaya çalışıyorum."', ac: 'İşyeri bilir.', f: (s) => { itiraf(s, 'is'); return 'Selin Hanım kapıyı itip kapattı. Uzun bir sessizlik. "Bunu bana söylemeniz kolay olmadı," dedi. "Dosya öğleden sonraya kalsın." Kimseye anlatmadı.'; } },
+        { ad: 'Dosyayı bırak, koridora çık', ac: 'Performans düşer, şüphe artar.', f: (s) => { d(s, 'perf', -2); dc(s, 'is', 'suphe', 5); return 'Lavaboda soğuk suyun altında tuttun; geçmedi. Döndüğünde toplantı senin cümlen olmadan bitmişti.'; } },
+      ] },
+    { id: 'nuri_persembe', baslik: 'Kareli defter', tekSefer: true, metin: 'Perşembe akşamı, bakkal kapanmak üzere. Nuri amcanın defteri tezgâhta açık. "Yarın maaş günü evlat. Benim sayfam da yarın."',
+      kosul: (s) => (dow(s) === 3 && s.isVar && (s.borc.nuri || 0) > 0 && !s.bakkalKapali ? 2.5 : 0),
+      sec: [
+        { ad: '"Bu hafta dursun amca."', ac: 'Bu cuma kesilmez, borç durur. Bir kez.', f: (s) => { s.nuriAtla = s.gun + 1; d(s, 'mood', -1); return 'Nuri amca kalemi kulağının arkasına koydu. "Bir hafta," dedi. İkincisini söylemedi; sen de sormadın.'; } },
+        { ad: 'Şimdi öde', ac: 'Sayfa bu akşam kapanır.', kosul: (s) => s.para >= s.borc.nuri, f: (s) => { d(s, 'para', -s.borc.nuri); s.borc.nuri = 0; dc(s, 'nuri', 'bag', 4); d(s, 'mood', 2); return 'Nuri amca saydı, üstüne bir çizgi çekti, çizginin yanına tarih attı. "Cumayı beklemedin," dedi. Bir ekmek uzattı: "Bu deftere girmez."'; } },
+        { ad: '"O hesap kapanmadı mı?"', ac: 'Yalan. Defter ondadır; borç yerinde durur.', f: (s) => { dc(s, 'nuri', 'bag', -6); d(s, 'mood', -2); return 'Nuri amca sayfayı sana çevirdi. Kendi el yazınla imzan duruyordu. "Unutmuşsundur," dedi. İkiniz de unutmadığını biliyordunuz.'; } },
+      ] },
+    { id: 'bos_sandalye', baslik: 'Boş sandalye', tekSefer: true, metin: 'Toplantı. En arkada bir sandalye boş kaldı. Kaan\'ın numarası hâlâ telefonunda; "gel" yazmıştın, "bir gün" yazmıştı.',
+      kosul: (s) => (s.kaanOldu && s.kaanDavetSay >= 1 && s.bugun.includes('grup') ? 5 : 0),
+      sec: [
+        { ad: 'O sandalyeye otur', ac: 'Ağır gelir; ama istek düşer.', f: (s) => { d(s, 'mood', -4); d(s, 'istek', -6); if (s.sponsor) dc(s, 'sponsor', 'bag', 2); return 'Kimse adını anmadı. Çayın bitti, kalktın. Arkandan biri sandalyeyi yerine itti, sıradan çıkarmadı.'; } },
+        { ad: 'Kendi yerinde kal, ona bakma', ac: 'Kolay olan.', f: (s) => { d(s, 'mood', -1); return 'Konuşanlara baktın, saate baktın, çaydanlığa baktın. Oraya bakmadın. Çıkarken orada olduğunu yine de biliyordun.'; } },
+        { ad: 'Çık, eski sokaktan yürü', ac: 'İstek artar.', f: (s) => { d(s, 'mood', -2); d(s, 'istek', 8); return 'İkinizin hep durduğu köşe. Duvar aynı, lamba aynı. Ses hemen yanındaydı: "Onun için bir tane." Durmadan yürüdün, ama yavaş yürüdün.'; } },
+      ] },
+    { id: 'deniz_sayi', baslik: 'Kaçıncı gün', tekSefer: true, metin: 'Deniz kahveni önüne koydu. Buzdolabının kapağında, mıknatısın altında küçük bir kâğıt: her sabah bir çizgi atıyormuş. "Bugün kaç oldu?"',
+      kosul: () => 0, // kaymanın ertesi sabahı yeniGun() sıraya koyar
+      sec: [
+        { ad: 'Sıfırlandığını söyle', ac: 'Zor cümle. Bağ güçlenir, istek düşer.', f: (s) => { dc(s, 'partner', 'bag', 4); d(s, 'istek', -4); d(s, 'mood', -2); return 'Deniz kâğıdı çıkardı, arkasını çevirdi. Yeni bir çizgi çekti, kalemi sana uzattı: "Yarınkini sen at."'; } },
+        { ad: 'Eski sayıdan devam et', ac: 'Yalan. Tutmazsa ağır düşer.', kontrol: ['maske', 6], f: (s, ok) => { s.kisiler.partner.yalan++; if (ok) { d(s, 'mood', -4); return 'Deniz bir çizgi daha attı, gülümsedi. Kâğıtta artık yalnız senin bildiğin bir yanlış var.'; } dc(s, 'partner', 'bag', -9); return 'Deniz kalemi bıraktı. "Dün gece uyanıktım," dedi. Kâğıdı yırtmadı; mıknatısın altından alıp cebine koydu.'; } },
+        { ad: '"Sayma şunu."', ac: 'Bağ zayıflar.', f: (s) => { dc(s, 'partner', 'bag', -4); return 'Deniz kâğıdı indirdi. Mıknatıs kapakta tek başına kaldı. O akşam ne sen sordun ne o.'; } },
       ] },
     { id: 'kom_oda', baslik: 'Üç numara', kosul: () => 0,
       metin: 'Garaj otelinin merdiven altı. Meryem Han önüne bir bardak su, yanına bir kesekâğıdı koydu. İçinde iki horoz şekeri ve katlanmış bir maaş bordrosu: Mecit Marmara. "Üç numara. Günlerdir yok. Hesabı kapandı. Bu kaldı."',

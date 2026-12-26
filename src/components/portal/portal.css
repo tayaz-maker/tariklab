@@ -55,7 +55,7 @@
   --display: "Tlab Kapi", "Palatino Linotype", Palatino, Georgia, serif;
   --read: "EB Garamond", Georgia, "Times New Roman", serif;
   --hand: "Ysabeau", "Gill Sans", "Segoe UI", system-ui, sans-serif;
-  --cm: min((100vw - 24px) / 71, max(8.4px, (100svh - var(--bar) - var(--say)) / 39.2));
+  --cm: min((100vw - 24px) / 73.4, max(8.4px, (100svh - var(--bar) - var(--say)) / 39.2));
   --book: calc(var(--cm) * 17.952);
   min-height: 100dvh;
   background: var(--ink);
@@ -414,7 +414,7 @@ html:not([lang="tr"]) .home[lang="tr"] {
 @media (orientation: portrait) {
   .home {
     --say: 160px;
-    --cm: min(100vw / 31.6, max(12.4px, (100svh - var(--bar) - 2 * var(--say)) / 60));
+    --cm: min(100vw / 34.3, max(12.4px, (100svh - var(--bar) - 2 * var(--say)) / 60));
   }
   .cabinet {
     display: block;
@@ -424,6 +424,15 @@ html:not([lang="tr"]) .home[lang="tr"] {
     background:
       linear-gradient(transparent calc(var(--cm) * (39 - var(--up))), var(--ink) calc(var(--cm) * (44.6 - var(--up)))),
       url("/brand/kitap/raf.webp") 50% calc(var(--cm) * -1 * var(--up)) / calc(var(--cm) * 39.1) auto repeat-x;
+  }
+}
+/* The smallest phones: the book that is out leans over its neighbour a little, so that every spine stays wide enough for a finger. */
+@media (orientation: portrait) and (max-width: 349px) {
+  .home {
+    --cm: min(100vw / 31.8, max(12.4px, (100svh - var(--bar) - 2 * var(--say)) / 60));
+  }
+  .shelf {
+    --cover: 12.7;
   }
 }
 /* Little height: the wall begins under the lamps, and the plate hangs there. */

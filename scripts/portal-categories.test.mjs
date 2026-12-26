@@ -3,17 +3,17 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { GAME_CATEGORIES, GAMES } from "../src/lib/games.ts";
 
-test("portal shelves partition the ten live games once; the one archived game stands on none", () => {
+test("portal shelves partition the eleven live games once; the one archived game stands on none", () => {
   const live = GAMES.filter((game) => game.status === "live");
   const listed = GAME_CATEGORIES.flatMap((category) => category.slugs);
 
   assert.deepEqual(live.map((game) => game.slug).sort(), [
-    "addicted", "apartman", "cete-savaslari", "fetret", "hanedanian", "racon", "social-engine", "son-kasaba", "tc-sim", "tc-sim-boardworld",
+    "addicted", "apartman", "cete-savaslari", "fetret", "hanedanian", "racon", "social-engine", "son-100-gun", "son-kasaba", "tc-sim", "tc-sim-boardworld",
   ]);
   assert.deepEqual(GAMES.filter(game => game.status !== "live").map((game) => [game.slug, game.status]), [["ihtilal", "archived"]]);
   assert.deepEqual(GAME_CATEGORIES.map((category) => category.id), ["strategy", "life"]);
-  assert.equal(listed.length, 10);
-  assert.equal(new Set(listed).size, 10);
+  assert.equal(listed.length, 11);
+  assert.equal(new Set(listed).size, 11);
   assert.deepEqual(new Set(listed), new Set(live.map((game) => game.slug)));
 });
 
@@ -34,7 +34,7 @@ test("portal shelves stay balanced: none a catch-all", () => {
   assert.ok(Math.min(...sizes) >= 4, `every shelf has at least 4 games (${sizes})`);
   assert.ok(Math.max(...sizes) <= 7, `no shelf holds more than 7 games (${sizes})`);
   const live = new Set(GAMES.filter((game) => game.status === "live").map((game) => game.slug));
-  assert.deepEqual(GAME_CATEGORIES.map((category) => category.slugs.filter((slug) => live.has(slug)).length), [5, 5], "five books on each shelf: they stand under the lamps, and none is alone in its row");
+  assert.deepEqual(GAME_CATEGORIES.map((category) => category.slugs.filter((slug) => live.has(slug)).length), [5, 6], "five and six books: they stand under the lamps, and none is alone in its row");
   assert.ok(Math.max(...sizes) < 9, "the old 9-game strategy pile-up is gone");
 });
 

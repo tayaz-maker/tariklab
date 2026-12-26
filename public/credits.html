@@ -326,14 +326,15 @@
       <img src="/brand/kitap/tc-sim-boardworld-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-tc-sim-boardworld" />
       <img src="/brand/kitap/apartman-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-apartman" />
       <img src="/brand/kitap/addicted-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-addicted" />
+      <img src="/brand/kitap/son-100-gun-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-son-100-gun" />
     </div></div>
     <main>
       <h1>Kaynaklar</h1>
       <p class="kicker">TarikLab · oyunlar ve teknik yapı</p>
 
       <h2>Katalog</h2>
-      <p>TarikLab'da 10 oyun canlı katalogda oynanabilir.</p>
-      <ul class="catalog" data-live-count="10" data-soon-count="0">
+      <p>TarikLab'da 11 oyun canlı katalogda oynanabilir.</p>
+      <ul class="catalog" data-live-count="11" data-soon-count="0">
         <li data-game="social-engine" data-status="live" data-route="/oyna/social-engine">
           <a href="/oyna/social-engine">SOCIAL ENGINE</a>
           <p>DARAMCIK’ta bir işe gir, komşularını tanı ve kararlarının mahalleyi nasıl değiştirdiğini izle. Oyun dili Türkçe.</p>
@@ -369,6 +370,13 @@
           <p>
             18+. Otuz günlük, piksel sanatlı bir bağımlılık RPG'si: her akşam diren ya da işlevsel maskeni taşı; on bir bağımlılık,
             karakter nitelikleri, hikâye zincirleri, iç mekânlar. Doz, kullanım ya da tedarik bilgisi içermez.
+          </p>
+        </li>
+        <li data-game="son-100-gun" data-status="live" data-route="/oyna/son-100-gun">
+          <a href="/oyna/son-100-gun">Son 100 Gün</a>
+          <p>
+            18+. Bir hayatın son yüz gününün hikâyesi: bitirilecek üç iş, kendi istekleri ve hafızası olan üç yakın, günü gelen sözler,
+            yaptıklarını tartan bir defter; Cennet, Araf ya da Cehennem'de dokuz son. İntihar ve doz bilgisi içermez.
           </p>
         </li>
         <li data-game="tc-sim" data-status="live" data-route="/oyna/tc-sim">
@@ -417,7 +425,7 @@
           tutar; kayıt dosyası dışa ve içe aktarılabilir. Eski HANEDAN kayıtları eski oyun üzerinden
           erişilebilir kalır.
         </li>
-        <li>Sekiz oyun Türkçe ve İngilizce, bunların yedisi Lehçe de oynanır; SOCIAL ENGINE ve ADDICTED Türkçedir. Dil değişimi oyun durumunu veya rastgeleliği değiştirmez.</li>
+        <li>Dokuz oyun Türkçe ve İngilizce, bunların sekizi Lehçe de oynanır; SOCIAL ENGINE ve ADDICTED Türkçedir. Dil değişimi oyun durumunu veya rastgeleliği değiştirmez.</li>
         <li>Lehçe, arayüzü ve bir çeviri katmanıyla oyun metnini (hikâye, olay, kart, yardım) kapsar; Lehçe çevirisi olmayan metin İngilizce gösterilir. Lehçe metinler henüz anadili Lehçe olan biri tarafından gözden geçirilmedi.</li>
         <li>
           Arayüzler telefon, tablet ve masaüstüne uyarlanır; her oyunun kendi görsel ve etkileşim
@@ -437,8 +445,9 @@
         <li>Üçüncü taraf harita verisi üç oyunda vardır: TC SIM: Boardworld'ün şehir haritaları ile Çete Savaşları'nın İstanbul haritası (© OpenStreetMap katkıcıları, ODbL 1.0) ve FETRET 1402-1413'ün haritası (Natural Earth, AWS Terrain Tiles, ESA WorldCover 2021; atıflar oyunun harita notundadır).</li>
       </ul>
       <ul data-chain="review">
-        <li>Ana sayfadaki dolap ve on deri cilt TarikLab'ın kendi kodundan çıkar: <code>scripts/kapak-studyo</code> içinde kuruldu ve Blender ile fotoğraflandı.</li>
-        <li>Kapaklardaki on gravürü yapay zekâ çizdi: yazılı tariflerle, açık lisanslı FLUX.2 klein 4B modeliyle (Black Forest Labs, Apache 2.0). Dışarıdan örnek görsel verilmedi. Düzeltmeler, renk ayrımı, yaldız ve cilt TarikLab'ındır; tariflerin tamamı <code>gravur.json</code> dosyasındadır.</li>
+        <li>Ana sayfadaki dolap ve on bir deri cilt TarikLab'ın kendi kodundan çıkar: <code>scripts/kapak-studyo</code> içinde kuruldu ve Blender ile fotoğraflandı.</li>
+        <li>Son 100 Gün'ün sahnelerini ve portrelerini de aynı model yazılı tariflerle çizdi; portreler gerçek bir kişiye ait değildir. Tarifler <code>scripts/son100-gravur</code> içindedir.</li>
+        <li>Kapaklardaki on bir gravürü yapay zekâ çizdi: yazılı tariflerle, açık lisanslı FLUX.2 klein 4B modeliyle (Black Forest Labs, Apache 2.0). Dışarıdan örnek görsel verilmedi. Düzeltmeler, renk ayrımı, yaldız ve cilt TarikLab'ındır; tariflerin tamamı <code>gravur.json</code> dosyasındadır.</li>
         <li>Kodla yeniden çizilen görseller: paylaşım görsellerini <code>scripts/ip/render-original-art.mjs</code> aynı dolaptan ve ciltlerden dizer; yaratıcısı kayda geçmemiş eski dosyalar kaldırıldı.</li>
       </ul>
 

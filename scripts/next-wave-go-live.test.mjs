@@ -54,9 +54,9 @@ test("İhtilâl play runtime is original and not a duel-core reskin", () => {
   assert.match(read("public/games/ihtilal/index.html"), /app\.js/);
 });
 
-test("the catalogue holds ten live games and İhtilâl", () => {
-  assert.equal(catalogEntries.length, 11);
+test("the catalogue holds eleven live games and İhtilâl", () => {
+  assert.equal(catalogEntries.length, 12);
   assert.deepEqual(catalogEntries.filter((game) => game.status === "archived").map((game) => game.slug), ["ihtilal"]);
-  assert.equal(catalogEntries.filter((game) => game.status === "live").length, 10);
+  assert.equal(catalogEntries.filter((game) => game.status === "live").length, 11);
   assert.deepEqual(catalogEntries.filter((game) => game.status === "soon").map((game) => game.slug), []);
 });
