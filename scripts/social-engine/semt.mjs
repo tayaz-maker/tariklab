@@ -4,7 +4,7 @@
 // The pictures are for looking at; what is measured is that one gets there and back, that nothing is thrown, that nobody stands in a wall and that
 // every counter and every page opens.
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 
@@ -68,6 +68,42 @@ export async function semtChecks(browser, base, out, id = "ornek", look = [[12, 
   await page.waitForFunction(() => window.__se);
   const errors = errs.slice();
   await ctx.close();
+  return { looked, problems, errors };
+}
+
+/** The places that are on the list, by their ids. */
+export const listed = () => [...readFileSync(new URL("../../src/games/social-engine/world/areas/index.ts", import.meta.url), "utf8").matchAll(/^\s*\{ id: "([a-z]+)".*getir:/gm)].map((m) => m[1]);
+
+/** Every other place that is listed, shortly: along both streets in the evening and at night, by thumb, with its map; nothing thrown, nothing that covers something else. */
+export async function shortly(browser, base, out, ids) {
+  const problems = [],
+    errors = [];
+  let looked = 0;
+  for (const id of ids) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 632 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }),
+      { page, errs, se } = await life(ctx, base, true);
+    await se((q) => window.__se.git(q), id);
+    for (const [tod, xs] of [[1080, [[12, 11], [60, 22], [108, 11]]], [1290, [[12, 22], [60, 11], [108, 22]]]]) {
+      await se((t) => window.__se.skipTo(t), tod);
+      for (const [x, y] of xs) {
+        await se(([a, b]) => Object.assign(window.__se.world().player, { x: a + 0.5, y: b + 0.5, hunger: 10, energy: 95, sleepUntil: 0, held: null, seat: null }), [x, y]);
+        await page.waitForTimeout(400);
+        for (const b of await se(audit)) problems.push(`${id} (${x},${y}) at ${tod}: ${b}`);
+        looked++;
+      }
+      await page.screenshot({ path: `${out}/semt-${id}-${tod}.png` });
+    }
+    await se(() => window.__se.open("map"));
+    for (const [width, height] of [[320, 568], [844, 390], [390, 632]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(120);
+      for (const b of await se(audit)) problems.push(`the map of ${id} at ${width}×${height}: ${b}`);
+      looked++;
+    }
+    assert.equal(await se(() => window.__se.world().place), id);
+    errors.push(...errs.map((t) => `${id}: ${t}`));
+    await ctx.close();
+  }
   return { looked, problems, errors };
 }
 

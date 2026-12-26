@@ -9,7 +9,7 @@ import { stepMany } from "../sim/engine.ts";
 import { gec, kapiAct, kapiView } from "../sim/gecis.ts";
 import { findTarget, interact } from "../sim/reach.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { epilogue, storyChoose, storyLine, storyOptions, tellers } from "../sim/people/story.ts";
+import { epilogue, storyLine } from "../sim/people/story.ts";
 import { apply, bestWay, hire, momentAct, momentView, nerede, nextShift, postAt, vacancies, vacant, workDo, workStop } from "../sim/work/career.ts";
 import { semtiGetir } from "../world/areas/index.ts";
 import { semt } from "../world/areas/istanbul/kadikoy/kadikoy.ts";
@@ -122,56 +122,9 @@ test("an interview is asked for there and gone to from home", () => {
   assert.fail("no card in thirty weeks");
 });
 
-test("everything that comes up in its posts can be answered in every way", () => {
-  for (const q of semt.isler!) for (const a of q.anlar) for (let i = 0; i < a.ways.length; i++) {
-    const w = there(3);
-    hire(w, postOf(q.id), 0, false);
-    w.player.career.at = { k: "an", id: q.id, what: a.id, m: minuteOf(w) };
-    const v = momentView(w)!;
-    assert.ok(v.text.length > 10 && v.ways.length === a.ways.length, a.id);
-    assert.ok(momentAct(w, v.ways[i].id).length > 10, `${a.id}, ${i}`);
-  }
-});
-
 /** The clock put to a minute, and nothing of what would have happened meanwhile. */
 const jump = (w: World, m: number): void => void (w.tick += Math.round((m - minuteOf(w)) * TPM));
-/** Every way through a story: what was pressed, and how it ended. */
-function walk(who: string, w0: World, path: string[], ends: Record<string, number>): void {
-  const h = semt.hikayeler!.find((q) => q.kim === who)!,
-    t = w0.player.story[who],
-    s = h.sahneler.find((q) => q.id === (t?.at || h.sahneler[0].id))!;
-  const n = w0.npcs.find((q) => q.id === who)!;
-  n.rel.player = Math.max(n.rel.player ?? 0, 30);
-  jump(w0, (dayOf(Math.max(minuteOf(w0), t?.wait ?? 0)) + 1) * DAY + (s.saat?.[0] ?? hm(12)) + 30);
-  w0.player.money = 5000;
-  w0.convo = { npc: who, text: "", opts: [], turns: 0 } as unknown as World["convo"];
-  const opt = storyOptions(w0, n).find((o) => o.id.startsWith("story:"));
-  assert.ok(opt, `${who} has something to tell after ${path.join(", ") || "nothing"}`);
-  storyChoose(w0, opt.id);
-  const ways = w0.convo!.opts.map((o) => o.id);
-  assert.ok(ways.length >= 1, path.join());
-  for (const id of ways) {
-    const w = structuredClone(w0);
-    storyChoose(w, id);
-    assert.ok(w.convo!.text.length > 10);
-    const now = w.player.story[who];
-    if (now.end) ends[now.end] = (ends[now.end] ?? 0) + 1;
-    else walk(who, w, [...path, id], ends);
-  }
-}
-test("its stories: every way through them comes to an end, and every end is come to", () => {
-  for (const h of semt.hikayeler!) {
-    const ends: Record<string, number> = {};
-    // with every roll lost and with every roll won, as near as dice go
-    for (const [seed, attr] of [[4, 1], [4, 10], [5, 10], [6, 10]]) {
-      const w = there(seed);
-      for (const k in w.player.rpg.attr) w.player.rpg.attr[k as "zihin"] = attr;
-      assert.ok(tellers(w).includes(h.kim));
-      assert.ok(storyLine(w, h.kim).head.length > 3);
-      walk(h.kim, w, [], ends);
-    }
-    assert.deepEqual(Object.keys(ends).sort(), Object.keys(h.sonlar).sort(), h.ad);
-  }
+test("a story that is over says so, and is told of at the end of a life", () => {
   const w = there(4);
   w.player.story["kad.muammer"] = { at: "", wait: 0, end: "kurdu", f: {} };
   assert.equal(storyLine(w, "kad.muammer").head, "Bitti.");

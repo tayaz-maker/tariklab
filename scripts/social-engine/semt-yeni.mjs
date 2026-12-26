@@ -29,10 +29,10 @@ const head = `// ${ad.toLocaleUpperCase("tr")}: burası neresi, hangi köşeleri
 // Yön: yukarısı …, aşağısı …, solu …, sağı …
 // Sıra: gelinen kapı > meydan > cadde > yapı > park > varılan yer
 // Tanınan: en az altı yapı ya da köşe, virgülle
-// Kaynak: https://
+// Kaynak: tr.wikipedia.org/wiki/…
 `;
 mkdirSync(dirname(file), { recursive: true });
-writeFileSync(file, head + body.replace('import type { Semt } from "../../semt.ts";\n', `import type { Semt } from "../../semt.ts";\nimport { YAPILAR } from "./${id}.yapilar.ts";\n`).replace("      resimler: {\n", "      resimler: {\n        ...YAPILAR,\n"));
+writeFileSync(file, head + body.replace('import type { Semt } from "../../semt.ts";\n', `import type { Semt } from "../../semt.ts";\nimport { YAPILAR } from "./${id}.yapilar.ts";\n`).replace("      resimler: {\n", "      resimler: {\n        ...YAPILAR,\n").replace("    look: {\n", "    // dışarıdan gelenler burada durur: x, y, yön (0 cadde boyunca, 1.57 aşağı doğru)\n    park: { arabalar: [], motorlar: [] },\n    look: {\n"));
 writeFileSync(file.replace(/\.ts$/, ".yapilar.ts"), `// ${ad} yapıları: gerçeğe bakılarak çizilir; onu o yapan şey kalır, gerisi bırakılır. Çizim komutları world/plan.ts içinde: Komut.
 import type { Resim } from "../../../plan.ts";
 import { bayrakDiregi, dolmus, otobus, pencereler } from "../../ortak.yapilar.ts";

@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
-import { semtChecks } from "./semt.mjs";
+import { listed, semtChecks, shortly } from "./semt.mjs";
 
 export async function semtlerChecks(browser, base, out) {
   const problems = [];
@@ -131,7 +131,8 @@ export async function semtlerChecks(browser, base, out) {
   await page.locator('[data-ph="kapi:isim"]').tap();
   assert.match(await page.textContent("#panel"), /Plakçı yamağı · Plak Pasajı/);
   await look("a post in another quarter, seen from home", "evden");
-  const errors = [...walked.errors, ...errs];
+  const others = await shortly(browser, base, out, listed().filter((id) => id !== "kadikoy"));
+  const errors = [...walked.errors, ...errs, ...others.errors];
   await ctx.close();
-  return { looked: looked + walked.looked, problems: [...walked.problems, ...problems], errors };
+  return { looked: looked + walked.looked + others.looked, problems: [...walked.problems, ...problems, ...others.problems], errors };
 }

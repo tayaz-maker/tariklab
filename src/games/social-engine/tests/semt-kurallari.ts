@@ -8,7 +8,7 @@ import { FIRST, H, HERE, SERVICES, SPOTS, W, VENUES, isGround, isOpen, lay, room
 import { SEMTLER, ekle } from "../world/areas/index.ts";
 import { FAITHS, PEOPLE } from "../world/people.ts";
 import { ilceOf } from "../world/turkiye.ts";
-import { T } from "../world/plan.ts";
+import { T, mapOf } from "../world/plan.ts";
 import { createWorld } from "../sim/create.ts";
 import { gec } from "../sim/gecis.ts";
 import { findPath } from "../sim/path.ts";
@@ -22,7 +22,7 @@ import { isThing } from "../render/things.ts";
 /** At least so many of each. */
 export const EN_AZ = { bina: 12, mekan: 4, komsu: 18, is: 3, kedi: 2, ev: 4, soz: 12, kapi: 1, bank: 4, lamba: 10 } as const;
 /** What a real place has to have on top of that (docs/social-engine/SEMT_REHBERI.md, 4). The one for the tests is no place. */
-export const GERCEK = { yapi: 5, resim: 8, taninan: 6, kaynak: 5, is: 3, hikaye: 3, soylenti: 10, sohbet: 6 } as const;
+export const GERCEK = { bina: 22, mekan: 6, komsu: 28, bosluk: 0.08, yapi: 5, resim: 8, taninan: 6, kaynak: 5, is: 3, hikaye: 3, soylenti: 10, sohbet: 6 } as const;
 /** What a quarter's file may take from elsewhere, and what never stands in one. */
 const ICERI = /^(\.\.\/)+(core\/time|world\/(kisi|oda|areas\/semt|areas\/ortak\.yapilar|plan)|kisi|oda|plan|semt|ortak\.yapilar)\.ts$|^\.\/[a-z-]+(\.yapilar)?\.ts$/,
   DISARI = /\b(document|window|fetch|localStorage|Math\.random|Date\.now|new Date|Image|Audio|eval)\b|url\(|data:|\.(png|jpe?g|webp|gif|svg|mp3|ogg|wav|ttf|woff2?)\b/;
@@ -30,6 +30,18 @@ function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: st
   const q = s.plan,
     r = q.look.resimler ?? {},
     big = Object.keys(r).filter((k) => Math.max(r[k].w, r[k].h) >= 90 && (Object.values(q.look.houses).some((h) => h.anit === k) || q.look.decor.some((d) => d.k === k) || q.props.some((p) => p[0] === k)));
+  no(q.buildings.length >= GERCEK.bina, `gerçek yer: ${q.buildings.length} bina, en az ${GERCEK.bina}`);
+  no(q.buildings.filter((b) => b.venue).length >= GERCEK.mekan, `gerçek yer: ${q.buildings.filter((b) => b.venue).length} girilen mekân, en az ${GERCEK.mekan}`);
+  no(s.kisiler.length >= GERCEK.komsu, `gerçek yer: ${s.kisiler.length} komşu, en az ${GERCEK.komsu}`);
+  // the whole width is lived in: both streets run from edge to edge (they go on past them), and hardly any bare ground lies between the houses
+  const m = mapOf(q),
+    seen = (x: number, y: number): boolean =>
+      q.buildings.some((b) => x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1) ||
+      q.look.decor.some((d) => r[d.k] && x >= d.x - 0.5 && x <= d.x + r[d.k].w / CW + 0.5 && y <= d.y && y >= d.y - r[d.k].h / CH);
+  let bare = 0;
+  for (let y = 3; y < 24; y++) for (let x = 2; x < W - 2; x++) if (m.tiles[y * W + x] === T.SOLID && !seen(x, y)) bare++;
+  no(bare / (21 * (W - 4)) <= GERCEK.bosluk, `gerçek yer: haritanın %${Math.round((bare / (21 * (W - 4))) * 100)}'i boş toprak, en çok %${GERCEK.bosluk * 100}; bina, park, avlu, meydan koy`);
+  for (const y of [10, 22]) for (const x of [2, W - 3]) no(m.tiles[y * W + x] !== T.SOLID, `gerçek yer: ${y}. satırdaki cadde haritanın ${x < 9 ? "sol" : "sağ"} ucuna kadar gitmiyor`);
   no(big.length >= GERCEK.yapi, `gerçek yer: ${big.length} büyük yapı çizilmiş (eni ya da boyu 90 piksel ve üstü), en az ${GERCEK.yapi}`);
   no(Object.keys(r).length >= GERCEK.resim, `gerçek yer: ${Object.keys(r).length} kendi resmi var, en az ${GERCEK.resim}`);
   no((s.isler ?? []).length >= GERCEK.is, `isler: en az ${GERCEK.is}`);
@@ -47,7 +59,7 @@ function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: st
   no(head("Yön").length === 1 && head("Yön")[0].length > 20, 'dosyanın başında "// Yön: …" satırı yok (yukarısı, aşağısı, solu, sağı neresi)');
   no((head("Sıra")[0] ?? "").split(">").length >= 5, 'dosyanın başında "// Sıra: a > b > c > d > e" yok (gelen, hangi sırayla yürür)');
   no((head("Tanınan")[0] ?? "").split(",").length >= GERCEK.taninan, `dosyanın başında "// Tanınan: …" en az ${GERCEK.taninan} yer saymalı`);
-  no(new Set(head("Kaynak").filter((t) => /^https:\/\/\S+$/.test(t))).size >= GERCEK.kaynak, `dosyanın başında en az ${GERCEK.kaynak} ayrı "// Kaynak: https://…" satırı olmalı`);
+  no(new Set(head("Kaynak").filter((t) => /^(?!https?:)[\w-]+(\.[\w-]+)+\/\S+$/.test(t))).size >= GERCEK.kaynak, `dosyanın başında en az ${GERCEK.kaynak} ayrı "// Kaynak: tr.wikipedia.org/wiki/…" satırı olmalı (başına protokol yazılmaz; oyun ağdan bir şey almaz, testi de böyle bakar)`);
   for (const f of [file, file.replace(/\.ts$/, ".yapilar.ts")]) {
     if (!existsSync(f)) continue;
     const code = readFileSync(f, "utf8"),

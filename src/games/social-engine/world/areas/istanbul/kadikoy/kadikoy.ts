@@ -3,13 +3,13 @@
 // Yön: yukarısı doğu (şehrin içi), aşağısı deniz, sol Haydarpaşa, sağ Moda.
 // Sıra: Kadıköy İskelesi > İskele Meydanı ve İskele Camii > Söğütlüçeşme Caddesi ve Osmanağa Camii > Altıyol ve Boğa > Bahariye Caddesi ve Süreyya Operası > Aya Triada > Moda Caddesi > Moda İskelesi
 // Tanınan: Haydarpaşa Garı, Kadıköy İskelesi, İskele Camii, eski hal, Osmanağa Camii, Boğa, Süreyya Operası, Aya Triada, Moda İskelesi, nostaljik tramvay
-// Kaynak: https://en.wikipedia.org/wiki/Haydarpa%C5%9Fa_railway_station
-// Kaynak: https://en.wikipedia.org/wiki/S%C3%BCreyya_Opera_House
-// Kaynak: https://haber.sol.org.tr/kent-gundemleri/haydarpasa-gari-artik-sessiz-haberi-74955
-// Kaynak: https://commons.wikimedia.org/wiki/File:Moda_%C4%B0skelesi_2019-08.jpg
-// Kaynak: https://commons.wikimedia.org/wiki/File:Ayia_Triada_Greek_Orthodox_Church_in_Kad%C4%B1k%C3%B6y_11.07.2023.jpg
-// Kaynak: https://commons.wikimedia.org/wiki/File:Kadikoy.jpg
-// Kaynak: https://commons.wikimedia.org/wiki/File:2021-04-04_Osmanaga-camii-Kadikoy.jpg
+// Kaynak: en.wikipedia.org/wiki/Haydarpa%C5%9Fa_railway_station
+// Kaynak: en.wikipedia.org/wiki/S%C3%BCreyya_Opera_House
+// Kaynak: haber.sol.org.tr/kent-gundemleri/haydarpasa-gari-artik-sessiz-haberi-74955
+// Kaynak: commons.wikimedia.org/wiki/File:Moda_%C4%B0skelesi_2019-08.jpg
+// Kaynak: commons.wikimedia.org/wiki/File:Ayia_Triada_Greek_Orthodox_Church_in_Kad%C4%B1k%C3%B6y_11.07.2023.jpg
+// Kaynak: commons.wikimedia.org/wiki/File:Kadikoy.jpg
+// Kaynak: commons.wikimedia.org/wiki/File:2021-04-04_Osmanaga-camii-Kadikoy.jpg
 import { hm } from "../../../../core/time.ts";
 import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";

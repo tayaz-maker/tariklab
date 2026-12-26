@@ -1,6 +1,7 @@
 // One command for whoever writes a place: is it whole, is it in the format, and what does it look like. Nothing outside /tmp is written.
 //   node --experimental-strip-types --no-warnings scripts/social-engine/semt-bak.mjs cankaya [out=/tmp/semt/cankaya] [--yalniz-denetim]
-// It says what is missing (tests/semt-kurallari.ts), which files were touched that are not the place's own, and leaves these pictures: the landmarks by
+// It says what is missing (tests/semt-kurallari.ts), which files were touched that are not the place's own and what breaks when it is lived in
+// (tests/semtler.test.ts), and leaves these pictures: the landmarks by
 // day and by night, the place in the morning, in the evening, at night and in the snow, on a telephone, on the map, and every room from inside.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync } from "node:fs";
@@ -32,7 +33,9 @@ const git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8" }).sp
 let since = "HEAD";
 try {
   since = git("merge-base", "HEAD", "origin/main")[0];
-} catch {}
+} catch {
+  console.log("   (origin/main bulunamadı; son kayıttan bu yana bakılıyor)");
+}
 const own = relative(root, resolve(file, "..")).replaceAll("\\", "/"),
   list = "src/games/social-engine/world/areas/index.ts",
   touched = [...new Set([...git("diff", "--name-only", since), ...git("ls-files", "--others", "--exclude-standard")])].filter((f) => f !== "node_modules"),
@@ -42,16 +45,24 @@ if (alien.length || lost.length) {
   bad++;
   console.log(`2. BİÇİM: kendi dosyaların dışına çıkılmış\n${[...alien.slice(0, 12).map((f) => `   - ${f}`), ...(alien.length > 12 ? [`   - … ve ${alien.length - 12} dosya daha`] : []), ...lost.map((l) => `   - listeden satır silinmiş: ${l.slice(1).trim()}`)].join("\n")}\n   (Bir semt yazan yalnız ${own}/ içindekileri ve listedeki kendi satırını değiştirir. Eksik olan altyapıysa PR'a yaz.)`);
 } else console.log("2. BİÇİM: yalnız kendi dosyaların");
-if (only || wrong.some((t) => t.startsWith("hata:"))) process.exit(bad ? 1 : 0);
+if (wrong.some((t) => t.startsWith("hata:"))) process.exit(1);
 
-// ---- 3. what it looks like ----
+// ---- 3. lived in for two days ----
+const lived = spawnSync(process.execPath, ["--test", "--experimental-strip-types", "--no-warnings", `${game}/tests/semtler.test.ts`], { cwd: root, env: { ...process.env, SE_SEMT: id }, encoding: "utf8" });
+if (lived.status) {
+  bad++;
+  console.log(`3. HAYAT: işler, hikâyeler ya da sohbet takılıyor\n${lived.stdout.split("\n").filter((l) => /not ok|error:|^\s+[+-] /.test(l)).slice(0, 24).join("\n")}`);
+} else console.log("3. HAYAT: tamam (işlerin anları, hikâyelerin bütün yolları, iki gün sohbet, her tezgâh)");
+if (only) process.exit(bad ? 1 : 0);
+
+// ---- 4. what it looks like ----
 const out = resolve(given ?? `/tmp/semt/${id}`),
   site = `/tmp/semt/.site-${process.pid}`;
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 const built = spawnSync(process.execPath, [`${root}/scripts/social-engine/build.mjs`], { cwd: root, env: { ...process.env, SE_OUT_DIR: site }, encoding: "utf8" });
 if (built.status) {
-  console.log(`3. DERLEME olmadı:\n${built.stderr.slice(0, 2000)}`);
+  console.log(`4. DERLEME olmadı:\n${built.stderr.slice(0, 2000)}`);
   process.exit(1);
 }
 process.env.SE_ROOT = site;
@@ -150,6 +161,6 @@ await walk("odalar", { width: 1140, height: 640 }, [["8-odalar", 780, 5]], true,
 await browser.close();
 server.close();
 rmSync(site, { recursive: true, force: true });
-console.log(`3. RESİMLER: ${out}
+console.log(`4. RESİMLER: ${out}
    Hepsine bak: yapılar tanınıyor mu, sokakta boş ya da bozuk yer var mı, tabelalar okunuyor mu, gece ışığı doğru mu, telefonda ne görünüyor?`);
 process.exit(bad ? 1 : 0);
