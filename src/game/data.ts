@@ -1007,6 +1007,7 @@ export function hydratePlayer(raw: Partial<Player> & Pick<Player, "name" | "neig
 		baglanti: baglantiOku(raw.baglanti),
 		baglantiArayan: typeof raw.baglantiArayan === "string" && Object.hasOwn(BAGLANTI_MAP, raw.baglantiArayan) ? raw.baglantiArayan : null,
 		baglantiGun: finite(raw.baglantiGun),
+		ifadeGun: finite(raw.ifadeGun),
 	};
 }
 export function crewWageHourly(player: Player) {

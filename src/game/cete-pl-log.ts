@@ -55,6 +55,7 @@ const patterns: Array<[RegExp, (...parts:string[])=>string]> = [
  [/^Borç kapatıldı\. (.+) (.+) ₺ kesti\.$/, (name,n)=>`Dług spłacony. ${name}: pobrano ${n} ₺.`],
  [/^Köşe haftalık getirdi\. \+(.+) ₺\.$/, n=>`Tygodniowy dochód z punktu: +${n} ₺.`],
  [/^Rüşvet kasasına (.+) ₺ ayrıldı\.$/, n=>`Do funduszu łapówek odłożono ${n} ₺.`],
+ [/^Karakola çağrılmadan gittin, ifadeni verdin\. Emniyet biraz düştü\.$/, ()=>"Zgłaszasz się na komisariat, zanim cię wezwą, i składasz zeznanie. Presja policji trochę spada."],
  [/^Emniyet amiri zarfı aldı\. Bu gece nezarethane yok\. −(.+) ₺$/, n=>`Komendant przyjął kopertę. Tej nocy ominie cię areszt. −${n} ₺`],
  [/^Kliniğe kendin gittin\. Doktor peşin istedi: (.+) ₺\. 40 dakika\.$/, n=>`Sam zgłosiłeś się do kliniki. Lekarz zażądał z góry ${n} ₺. Leczenie trwa 40 minut.`],
  [/^Kasaya (.+) ₺ indi\. Sokak bunu gasp etmez\.$/, n=>`Wpłacono ${n} ₺ do kasy. Tam pieniądze są bezpieczne przed napadem.`],

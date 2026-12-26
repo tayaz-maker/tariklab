@@ -1,7 +1,7 @@
 /** What is on the boss's telephone. The route knows the ids, so that a link can open one. */
 import type { SimgeAdi } from "../simge";
 
-export type UygulamaId = "mesaj" | "rehber" | "harita" | "banka" | "borsa" | "tezgah" | "oto" | "emlak" | "bahis" | "defter";
+export type UygulamaId = "mesaj" | "rehber" | "harita" | "banka" | "borsa" | "tezgah" | "oto" | "emlak" | "bahis" | "vatandas" | "defter";
 
 export const UYGULAMALAR: readonly { id: UygulamaId; ad: [tr: string, en: string, pl: string]; simge: SimgeAdi }[] = [
   { id: "mesaj", ad: ["Mesajlar", "Messages", "Wiadomości"], simge: "mesaj" },
@@ -13,6 +13,7 @@ export const UYGULAMALAR: readonly { id: UygulamaId; ad: [tr: string, en: string
   { id: "oto", ad: ["Oto", "Cars", "Auta"], simge: "araba" },
   { id: "emlak", ad: ["Emlak", "Property", "Lokale"], simge: "emlak" },
   { id: "bahis", ad: ["Bahis", "Betting", "Zakłady"], simge: "zar" },
+  { id: "vatandas", ad: ["e-Vatandaş", "e-Citizen", "e-Obywatel"], simge: "belge" },
   { id: "defter", ad: ["Defter", "Ledger", "Dziennik"], simge: "defter" },
 ];
 
