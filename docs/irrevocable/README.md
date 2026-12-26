@@ -37,7 +37,8 @@
 | Pictures | `public/games/irrevocable/r/`, 131 WebP files of at most 24 KB (the two backgrounds 90 KB) |
 
 - **Saves:** three slots, browser storage, keys `irv.*`. Never rename them. A save can be copied as a code and loaded elsewhere.
-- **Language:** follows the site's own button (`tariklab.language`) while the game runs; the journey goes on where it was.
+- **Language:** inside the site it follows the site's own button (`tariklab.language`), also while the game runs, and is Turkish like
+  the button when nothing was chosen; opened alone it follows the browser. The journey goes on where it was.
 - **Weight:** 530 KB for the first screen, packed; pictures and a dictionary come when they are needed.
 - **Weak devices:** the game measures its own frame rate and turns to a lighter picture; `Ayarlar` can fix either. A lost WebGL
   context saves the journey and offers to reopen it.

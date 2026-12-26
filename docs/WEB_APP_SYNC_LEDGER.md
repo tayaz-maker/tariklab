@@ -3459,3 +3459,10 @@ and saves are untouched. What was found and repaired:
 - **Saves:** new keys `irv.*`; nothing of another game is touched.
 - **Proof:** `scripts/irrevocable-oyun.test.mjs`, the shared checks of the home page and Sources with twelve books, the built site looked at on a phone and a desktop.
 - Native follow-up: no.
+
+## 2026-12-26 — Irrevocable: the first screen on a small phone, and the language of the bar
+
+- **What:** on 320 px the names of the languages stay on one line. Inside the site the game opens in the language the bar shows, Turkish when nothing was chosen, instead of the browser's.
+- **Unchanged:** a language chosen in the game stays until the bar changes; opened alone, the game still follows the browser. Saves and keys as they were.
+- **Release:** waits for the next update, no release of its own (the owner's word).
+- Native follow-up: no.
