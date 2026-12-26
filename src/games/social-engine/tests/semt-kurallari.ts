@@ -1,7 +1,8 @@
 // What a quarter has to have before anybody may be sent there. It says everything that is wrong at once, so that whoever is writing one can go down
 // the list: `node --experimental-strip-types --no-warnings src/games/social-engine/tests/semt-kurallari.ts <file> [district]`.
-import { readFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { existsSync, readFileSync } from "node:fs";
+import { basename } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import type { Semt } from "../world/areas/semt.ts";
 import { FIRST, H, HERE, SERVICES, SPOTS, W, VENUES, isGround, isOpen, lay, roomAt, tileAt } from "../world/district.ts";
 import { SEMTLER, ekle } from "../world/areas/index.ts";
@@ -20,9 +21,50 @@ import { isThing } from "../render/things.ts";
 
 /** At least so many of each. */
 export const EN_AZ = { bina: 12, mekan: 4, komsu: 18, is: 3, kedi: 2, ev: 4, soz: 12, kapi: 1, bank: 4, lamba: 10 } as const;
+/** What a real place has to have on top of that (docs/social-engine/SEMT_REHBERI.md, 4). The one for the tests is no place. */
+export const GERCEK = { yapi: 5, resim: 8, taninan: 6, kaynak: 5, is: 3, hikaye: 3, soylenti: 10, sohbet: 6 } as const;
+/** What a quarter's file may take from elsewhere, and what never stands in one. */
+const ICERI = /^(\.\.\/)+(core\/time|world\/(kisi|oda|areas\/semt|areas\/ortak\.yapilar|plan)|kisi|oda|plan|semt|ortak\.yapilar)\.ts$|^\.\/[a-z-]+(\.yapilar)?\.ts$/,
+  DISARI = /\b(document|window|fetch|localStorage|Math\.random|Date\.now|new Date|Image|Audio|eval)\b|url\(|data:|\.(png|jpe?g|webp|gif|svg|mp3|ogg|wav|ttf|woff2?)\b/;
+function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: string) => void): void {
+  const q = s.plan,
+    r = q.look.resimler ?? {},
+    big = Object.keys(r).filter((k) => Math.max(r[k].w, r[k].h) >= 90 && (Object.values(q.look.houses).some((h) => h.anit === k) || q.look.decor.some((d) => d.k === k) || q.props.some((p) => p[0] === k)));
+  no(big.length >= GERCEK.yapi, `gerçek yer: ${big.length} büyük yapı çizilmiş (eni ya da boyu 90 piksel ve üstü), en az ${GERCEK.yapi}`);
+  no(Object.keys(r).length >= GERCEK.resim, `gerçek yer: ${Object.keys(r).length} kendi resmi var, en az ${GERCEK.resim}`);
+  no((s.isler ?? []).length >= GERCEK.is, `isler: en az ${GERCEK.is}`);
+  no((s.hikayeler ?? []).length >= GERCEK.hikaye, `hikayeler: en az ${GERCEK.hikaye}`);
+  no((s.soylenti ?? []).length >= GERCEK.soylenti, `soylenti: en az ${GERCEK.soylenti}`);
+  no((s.sohbet ?? []).length >= GERCEK.sohbet, `sohbet: en az ${GERCEK.sohbet}`);
+  no(s.gunu, "gunu: yılda bir günü yok");
+  for (const n of s.kisiler) no(s.own[n.id] && s.bio[n.id], `${n.id}: ${s.own[n.id] ? "bio" : "own"} yok; gerçek yerde herkesin sözü ve hikâyesi olur`);
+  const left = /Sabri Kocataş|Nermin Bulut|Refik Soylu|Kestane Apartmanı|Durak Çay Ocağı|Kayıt Dairesi|Saat Meydanı|İğde Parkı|Memur Caddesi/;
+  for (const t of [...s.kisiler.map((n) => n.name), ...q.buildings.map((b) => b.name), ...q.names.map((n) => n[4] ?? "")]) no(!left.test(t), `"${t}" örnekten kalmış`);
+  if (!file) return;
+  const text = readFileSync(file, "utf8"),
+    head = (k: string): string[] => [...text.matchAll(new RegExp(`^// ${k}: (.+)$`, "gmu"))].map((m) => m[1].trim());
+  no(head("Yön").length === 1 && head("Yön")[0].length > 20, 'dosyanın başında "// Yön: …" satırı yok (yukarısı, aşağısı, solu, sağı neresi)');
+  no((head("Sıra")[0] ?? "").split(">").length >= 5, 'dosyanın başında "// Sıra: a > b > c > d > e" yok (gelen, hangi sırayla yürür)');
+  no((head("Tanınan")[0] ?? "").split(",").length >= GERCEK.taninan, `dosyanın başında "// Tanınan: …" en az ${GERCEK.taninan} yer saymalı`);
+  no(new Set(head("Kaynak").filter((t) => /^https:\/\/\S+$/.test(t))).size >= GERCEK.kaynak, `dosyanın başında en az ${GERCEK.kaynak} ayrı "// Kaynak: https://…" satırı olmalı`);
+  for (const f of [file, file.replace(/\.ts$/, ".yapilar.ts")]) {
+    if (!existsSync(f)) continue;
+    const code = readFileSync(f, "utf8"),
+      bare = code.replace(/^\s*\/\/.*$/gm, "");
+    for (const m of code.matchAll(/^import .* from "([^"]+)";$/gm)) no(ICERI.test(m[1]), `${basename(f)}: "${m[1]}" alınamaz; yalnız kisi, oda, plan, semt, ortak.yapilar, core/time ve kendi dosyası`);
+    no(!DISARI.test(bare), `${basename(f)}: biçimin dışında bir şey var: ${DISARI.exec(bare)?.[0]}`);
+    no(readFileSync(f).length <= EN_COK, `${basename(f)} ${EN_COK / 1000} KB'yi geçiyor`);
+  }
+}
 /** The largest a quarter's file may be, as it is written; what is fetched is a third of it. */
 export const EN_COK = 240_000;
 
+/** Which file a quarter of the list is in. */
+export function dosyaOf(id: string): string | undefined {
+  const at = new URL("../world/areas/", import.meta.url),
+    m = new RegExp(`id: "${id}"[^\\n]*(?:\\n[^\\n]*)?import\\("\\./([^"]+)"\\)`).exec(readFileSync(new URL("index.ts", at), "utf8"));
+  return m ? fileURLToPath(new URL(m[1], at)) : undefined;
+}
 /** Everything that is wrong with it. The quarter is taken in under its name while it is looked at, and Daramcık is laid out again afterwards. */
 export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): string[] {
   const out: string[] = [],
@@ -52,6 +94,8 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
 
   for (const t of s.bilir ?? []) no(YER.includes(t) && t !== "Daramcık", `bilir: "${t}" sim/people/yerel.ts içindeki YER listesinde yok`);
   if (s.ibadet || q.services.some((v) => v.id === "ibadet")) no(s.ibadet && q.services.some((v) => v.id === "ibadet") && Object.keys(s.ibadet).every((k) => FAITHS.some(([f]) => f === k)), "ibadet: hem kapıda \"ibadet\" hizmeti hem de inançlara göre yer adı olmalı");
+
+  if (s.on !== "orn.") gercekYer(s, file, no);
 
   // ---- names that nobody else has ----
   two([...q.buildings.map((b) => b.id), ...s.kisiler.map((n) => n.id), ...s.kediler.map((c) => c[0])], "kimlik");

@@ -1,5 +1,15 @@
 // KADIKÖY itself: the pier and its square, Altıyol with the bull, Bahariye and its tram, the fish market, Kadife Sokak, Moda and its shore. The streets
 // carry their real names; every shop and everybody in it is made up. The map keeps the order of the place, not its measure.
+// Yön: yukarısı doğu (şehrin içi), aşağısı deniz, sol Haydarpaşa, sağ Moda.
+// Sıra: Kadıköy İskelesi > İskele Meydanı ve İskele Camii > Söğütlüçeşme Caddesi ve Osmanağa Camii > Altıyol ve Boğa > Bahariye Caddesi ve Süreyya Operası > Aya Triada > Moda Caddesi > Moda İskelesi
+// Tanınan: Haydarpaşa Garı, Kadıköy İskelesi, İskele Camii, eski hal, Osmanağa Camii, Boğa, Süreyya Operası, Aya Triada, Moda İskelesi, nostaljik tramvay
+// Kaynak: https://en.wikipedia.org/wiki/Haydarpa%C5%9Fa_railway_station
+// Kaynak: https://en.wikipedia.org/wiki/S%C3%BCreyya_Opera_House
+// Kaynak: https://haber.sol.org.tr/kent-gundemleri/haydarpasa-gari-artik-sessiz-haberi-74955
+// Kaynak: https://commons.wikimedia.org/wiki/File:Moda_%C4%B0skelesi_2019-08.jpg
+// Kaynak: https://commons.wikimedia.org/wiki/File:Ayia_Triada_Greek_Orthodox_Church_in_Kad%C4%B1k%C3%B6y_11.07.2023.jpg
+// Kaynak: https://commons.wikimedia.org/wiki/File:Kadikoy.jpg
+// Kaynak: https://commons.wikimedia.org/wiki/File:2021-04-04_Osmanaga-camii-Kadikoy.jpg
 import { hm } from "../../../../core/time.ts";
 import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
@@ -182,7 +192,7 @@ export const semt: Semt = {
       levhalar: [["ALTIYOL", "MEYDANI"], ["BAHARİYE", "CADDESİ"], ["KADİFE", "SOKAK"], ["GÜNEŞLİ", "BAHÇE SK"], ["MODA", "CADDESİ"]],
       yazilar: { cicekci: "ÇİÇEK", bufe: "SİMİT" },
       decor: [
-        { k: "haydarpasa", x: -4.2, y: 39.6 }, { k: "vapuriskelesi", x: 10.5, y: 33.6 }, { k: "modaiskelesi", x: 96.3, y: 37.7 }, { k: "kayalar", x: 85.6, y: 27.9 }, { k: "kayalar", x: 91.4, y: 28.1 }, { k: "kayalar", x: 103.4, y: 28 }, { k: "kayalar", x: 109.6, y: 27.9 }, { k: "kayalar", x: 114.8, y: 28.1 },
+        { k: "haydarpasa", x: -4.2, y: 39.6 }, { k: "bayrak", x: 13.6, y: 24.2 }, { k: "vapuriskelesi", x: 10.5, y: 33.6 }, { k: "modaiskelesi", x: 96.3, y: 37.7 }, { k: "kayalar", x: 85.6, y: 27.9 }, { k: "kayalar", x: 91.4, y: 28.1 }, { k: "kayalar", x: 103.4, y: 28 }, { k: "kayalar", x: 109.6, y: 27.9 }, { k: "kayalar", x: 114.8, y: 28.1 },
         { k: "levha", x: 46.6, y: 13.4, a: 0 }, { k: "levha", x: 61, y: 12.6, a: 1 }, { k: "levha", x: 73.6, y: 20.8, a: 2 }, { k: "levha", x: 37.6, y: 20.8, a: 3 }, { k: "levha", x: 90, y: 20.9, a: 4 }, { k: "saat", x: 48, y: 9.05 }, { k: "metro", x: 14, y: 15.4 }, { k: "kasa", x: 66.4, y: 9.6 }, { k: "kasa", x: 71.4, y: 9.6 },
         { k: "afisler", x: 80, y: 20.9 }, { k: "afisler", x: 57, y: 12.6 }, { k: "atkilar", x: 97.6, y: 9.7 }, { k: "atkilar", x: 65, y: 20.6 }, { k: "notice", x: 41.4, y: 9.5 }, { k: "board", x: 15.4, y: 9.8, a: 1 }, { k: "board", x: 19, y: 9.9, a: 0 }, { k: "baliktezgahi", x: 31, y: 20.9 }, { k: "stall", x: 34.6, y: 20.7 }, { k: "kavanozlar", x: 39.6, y: 20.8 }, { k: "dolmus", x: 49.2, y: 22.9 }, { k: "dolmus", x: 52.8, y: 22.9 }, { k: "belediyeotobusu", x: 22.5, y: 13.95 }, { k: "duvarresmi", x: 83.35, y: 20.04 }, { k: "ortu", x: 92, y: 24.5 }, { k: "ortu", x: 115.4, y: 24.6 }, { k: "bollard", x: 3.4, y: 26.5 }, { k: "bollard", x: 9, y: 26.5 }, { k: "bollard", x: 30, y: 26.5 }, { k: "bollard", x: 44, y: 26.5 },
         { k: "flowers", x: 91, y: 13.6, a: 0 }, { k: "flowers", x: 101, y: 13.4, a: 2 }, { k: "flowers", x: 103.4, y: 19.2, a: 1 }, { k: "flowers", x: 89, y: 19.2, a: 0 }, { k: "flowers", x: 91, y: 24.3, a: 1 }, { k: "flowers", x: 102.6, y: 24.3, a: 2 }, { k: "pot", x: 63.6, y: 9.45, a: 3 }, { k: "pot", x: 60.4, y: 9.45, a: 5 }, { k: "pot", x: 107.6, y: 9.45, a: 2 }, { k: "pot", x: 113.6, y: 9.45, a: 4 },

@@ -2203,6 +2203,13 @@ if (qa) {
       attractTo: (tod: number) => {
         while (todOf(minuteOf(attract)) !== tod) step(attract);
       },
+      /** Be in another place at once, without the road: for the pictures of it (scripts/social-engine/semt-bak.mjs). */
+      git: async (id: string) => {
+        await semtiGetir(id);
+        const { gec } = await import("../sim/gecis.ts");
+        if (world) gec(world, id);
+        if (world) world.player.done[`semt:${id}`] = 1;
+      },
       skipTo: (tod: number) => {
         if (world) while (todOf(minuteOf(world)) !== tod) step(world);
       },

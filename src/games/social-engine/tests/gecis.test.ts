@@ -16,12 +16,12 @@ import { SEMTLER, ekle, kapilarOf, semtiGetir } from "../world/areas/index.ts";
 import { FIRST, HERE, SERVICES, SPOTS, buildingById, isHere, isOpen, lay } from "../world/district.ts";
 import { ILCELER, ILLER, YAKIN, ilceOf, yolu } from "../world/turkiye.ts";
 import { semt as ornek } from "./fixtures/ornek-semt.ts";
-import { semtHatalari } from "./semt-kurallari.ts";
+import { dosyaOf, semtHatalari } from "./semt-kurallari.ts";
 import { KINDS, setUp } from "./watcher.ts";
 
 const HOME = SERVICES.map((s) => s.id);
 test("every quarter that is on the list keeps the rules", async () => {
-  for (const s of SEMTLER) if (s.getir) assert.deepEqual(semtHatalari(s.id, s.ilce, (await s.getir()).semt), [], s.ad);
+  for (const s of SEMTLER) if (s.getir) assert.deepEqual(semtHatalari(s.id, s.ilce, (await s.getir()).semt, dosyaOf(s.id)), [], s.ad);
 });
 SEMTLER.push({ id: "ornek", ad: "Örnek", ilce: "uskudar", getir: async () => ({ semt: ornek }) });
 test("so does the one for the tests, and one that does not is told what is wrong", () => {
@@ -33,6 +33,9 @@ test("so does the one for the tests, and one that does not is told what is wrong
   const lost = structuredClone(ornek);
   lost.plan.spots.push(["orn.kuyu", "bench", 110.5, 30.5, 0, 1]);
   assert.ok(semtHatalari("kayip", "uskudar", lost).some((t) => t.includes("orn.kuyu")));
+  // a real place says where it was looked up, draws what it is known by, and takes nothing from outside
+  const said = semtHatalari("ornek", "uskudar", { ...ornek, on: "xyz." }, dosyaOf("kadikoy"));
+  assert.ok(said.some((t) => t.includes("büyük yapı")) && said.some((t) => t.includes("örnekten kalmış")) && !said.some((t) => t.includes("Kaynak")));
 });
 ekle("ornek", ornek);
 
