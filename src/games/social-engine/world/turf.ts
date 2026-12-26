@@ -1,5 +1,6 @@
 // The four quarters of Daramcık as the street divides them, the corner each is held from, and the two crews that were
 // there before the player.
+import { FIRST, HERE } from "./district.ts";
 export type TurfDef = { id: string; name: string; /** "to it", "in it", "of it" */ to: string; at: string; of: string; corner: [number, number]; };
 export const TURFS: TurfDef[] = [
   { id: "carsi", name: "Çarşı", to: "Çarşı'ya", at: "Çarşı'da", of: "Çarşı'nın", corner: [35.4, 13.7] },
@@ -7,9 +8,11 @@ export const TURFS: TurfDef[] = [
   { id: "degirmen", name: "Değirmenaltı", to: "Değirmenaltı'na", at: "Değirmenaltı'nda", of: "Değirmenaltı'nın", corner: [60.5, 22.8] },
   { id: "selvili", name: "Selvili", to: "Selvili'ye", at: "Selvili'de", of: "Selvili'nin", corner: [101.5, 13.6] },
 ];
-export const turfDef = (id: string): TurfDef => TURFS.find((t) => t.id === id)!;
+/** Any other quarter, where nobody of Daramcık holds a corner (sim/gecis.ts). */
+export const ELSEWHERE = "disari";
+export const turfDef = (id: string): TurfDef => TURFS.find((t) => t.id === id) ?? { ...TURFS[0], id: ELSEWHERE, name: "Bu semt", corner: [-999, -999] };
 /** Which quarter a spot belongs to. */
-export const turfAt = (x: number, y: number): string => (x >= 83 ? "selvili" : x >= 48 ? "degirmen" : y >= 20 ? "rihtim" : "carsi");
+export const turfAt = (x: number, y: number): string => (HERE.id !== FIRST ? ELSEWHERE : x >= 83 ? "selvili" : x >= 48 ? "degirmen" : y >= 20 ? "rihtim" : "carsi");
 
 export type RivalDef = { id: string; name: string; /** "Necmi'nin" */ of: string; /** "Necmi'ye" */ to: string; crew: string; col: string; men: number; home: string; grip: number };
 export const RIVALS: RivalDef[] = [

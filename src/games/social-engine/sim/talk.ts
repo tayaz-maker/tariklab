@@ -1,4 +1,5 @@
 // Meeting a neighbour, the opening lines and the choices each conversation offers.
+import { OWNLAR } from "../world/areas/index.ts";
 import { isWinter } from "../core/season.ts";
 import type { ConvoOpt, Npc, World } from "../core/types.ts";
 import { rnd, pick, rnd2 } from "../core/rng.ts";
@@ -133,7 +134,7 @@ export function smallTalk(w: World, n: Npc, m: number): string {
   if (here) return here;
   const roll = rnd(w),
     working = key.startsWith("work_");
-  if ((n.rel.player ?? 0) >= 8 && roll < 0.3 && L.OWN[n.id]) return pick(w, L.OWN[n.id]);
+  if ((n.rel.player ?? 0) >= 8 && roll < 0.3 && (L.OWN[n.id] ?? OWNLAR[n.id])) return pick(w, L.OWN[n.id] ?? OWNLAR[n.id]);
   if (key !== "rain" && key !== "hungry" && roll >= 0.3 && roll < (working ? 0.5 : 0.7)) key = "";
   return key ? soz(w, rnd(w), L.SMALL[key], `SMALL.${key}`, n) : season(seasonKey(m));
 }

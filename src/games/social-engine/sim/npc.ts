@@ -4,7 +4,7 @@ import type { Act, Job, Npc, World } from "../core/types.ts";
 import { hash, hashStr, rnd, rint, pick } from "../core/rng.ts";
 import { sozAt } from "./ses.ts";
 import { DAY, TPM, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
-import { HERE, SPOTS, STROLL, ROUTES, buildingById, isOpenAt, roomAt, isSheltered } from "../world/district.ts";
+import { HERE, TRAM_XS, SPOTS, STROLL, ROUTES, buildingById, isOpenAt, roomAt, isSheltered } from "../world/district.ts";
 import { findPath } from "./path.ts";
 import { nextFerry } from "./ferry.ts";
 import { marketOpen } from "./selvili.ts";
@@ -70,7 +70,7 @@ export const fitNpc = (n: Npc): Npc => ({
   job: n.job && { kind: n.job.kind, label: n.job.label, spot: n.job.spot, door: n.job.door, place: n.job.place, start: n.job.start, end: n.job.end, days: n.job.days, route: n.job.route, sells: n.job.sells, alt: n.job.alt },
   wake: n.wake, bed: n.bed, hobbies: n.hobbies, social: n.social, x: n.x, y: n.y, fx: n.fx, fy: n.fy, hidden: n.hidden, path: n.path, pi: n.pi, speed: n.speed, ox: n.ox, oy: n.oy,
   act: fitAct(n.act)!, goal: fitAct(n.goal), hunger: n.hunger, money: n.money, rel: n.rel, chatCd: n.chatCd, commuted: n.commuted, wp: n.wp, meals: n.meals, mealDay: n.mealDay, mealMask: n.mealMask,
-  aim: n.aim, tram: n.tram, deal: n.deal, custom: n.custom, rides: n.rides, dodge: n.dodge, mem: n.mem, knows: n.knows, flu: n.flu, fluSafe: n.fluSafe, hurt: n.hurt, gen: n.gen, since: n.since, kin: n.kin, rg: n.rg,
+  aim: n.aim, tram: n.tram, deal: n.deal, custom: n.custom, rides: n.rides, dodge: n.dodge, mem: n.mem, knows: n.knows, flu: n.flu, fluSafe: n.fluSafe, hurt: n.hurt, gen: n.gen, since: n.since, kin: n.kin, area: n.area, rg: n.rg,
 });
 const fitAct = (a: Act | null): Act | null => a && { type: a.type, until: a.until, data: a.data, spot: a.spot };
 
@@ -144,6 +144,7 @@ export const ridesFree = (n: Npc): boolean => n.age >= 65;
  * with a little more waiting to stay dry. Constables and the sweeper on their rounds walk.
  */
 function tramLeg(w: World, n: Npc, x: number, y: number, goal: Act, exact: boolean): boolean {
+  if (!TRAM_XS.length) return false; // the line runs in Daramcık
   const direct = Math.abs(x - n.x) + Math.abs(y - n.y);
   if (direct < 20 || goal.type === "patrol" || goal.type === "sweep") return false;
   if (!ridesFree(n) && n.money < TRAM_FARE) return false;

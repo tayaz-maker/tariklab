@@ -1,43 +1,12 @@
-import type { Job, Look } from "../core/types.ts";
+import { ALL, L, P, SIX, WEEK, commute, hiddenJob, vendor, type PersonDef } from "./kisi.ts";
+export type { PersonDef } from "./kisi.ts";
 import { hm } from "../core/time.ts";
 
 // The thirty residents of the İskele Meydanı slice. Everyone is an adult and fictional.
 // look = [skin, hair, style, top, bottom, build, extra]; extra bits: 1 moustache, 2 beard,
 // 4 glasses, 8 apron, 16 bag, 32 hi-vis vest, 64 cardigan, 128 peaked cap, 256 guitar, 512 long skirt.
-export type PersonDef = {
-  id: string;
-  name: string;
-  title: string;
-  age: number;
-  home: string;
-  look: Look;
-  wake: number;
-  bed: number;
-  social: number;
-  hobbies: string[];
-  job: Job | null;
-};
-
-const ALL = 127,
-  WEEK = 31,
-  SIX = 63,
-  /** Tuesday only: market day in Selvili. */
-  TUE = 2;
-const L = (a: number[]): Look => ({ skin: a[0], hair: a[1], style: a[2], top: a[3], bottom: a[4], build: a[5], extra: a[6] });
-const vendor = (label: string, spot: string, s: number, e: number, days = ALL, sells?: string[], alt?: [number, number]): Job => ({
-  kind: "vendor", label, spot, start: s, end: e, days, sells, alt,
-});
-const hiddenJob = (label: string, door: [number, number], place: string, s: number, e: number, days = SIX): Job => ({
-  kind: "hidden", label, door, place, start: s, end: e, days,
-});
-const commute = (label: string, ferry: number, end: number): Job => ({ kind: "commute", label, start: ferry, end, days: WEEK });
-
-function P(
-  id: string, name: string, title: string, age: number, home: string, look: number[],
-  wake: number, bed: number, social: number, hobbies: string, job: Job | null,
-): PersonDef {
-  return { id, name, title, age, home, look: L(look), wake, bed, social, hobbies: hobbies.split(" "), job };
-}
+/** Tuesday only: market day in Selvili. */
+const TUE = 2;
 
 /** The women of Daramcık, for their portraits and their voices. */
 export const WOMEN: ReadonlySet<string> = new Set("hatice songul gulay selin aylin meltem elif nazli muzeyyen sukran cansu derya yildiz gulsum zeliha feride deniz naile sehrazat merve".split(" ").concat("Gülten Hanım|Aysun ile Kerem|Nermin|Mualla Hanım|Rana|Handan|Çiçekçi Dilek|Diş Teknisyeni Berna".split("|")));

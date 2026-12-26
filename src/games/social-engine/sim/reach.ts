@@ -39,6 +39,8 @@ import { load, loadNow } from "./shade.ts";
 import { homeId } from "./movement.ts";
 import { BUCKET } from "./upkeep.ts";
 import { talkStart } from "./talk.ts";
+import { burasi, disarida } from "./yer.ts";
+import { seferVar } from "../world/areas/index.ts";
 
 export type Target = { kind: "npc" | "zil" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook" | "job" | "wheels" | "steal" | "off" | "use" | "dolap" | "aile"; id: string; label: string; x: number; y: number };
 
@@ -49,19 +51,21 @@ export function findTarget(w: World): Target | null {
   if (p.sleepUntil || w.convo) return null;
   if (p.seat) return { kind: "stand", id: p.seat, label: SPOTS[p.seat].t === "fish" ? `Oltayı topla · kovada ${p.fish} balık` : "Kalk", x: p.x, y: p.y };
   const room = roomAt(Math.floor(p.x), Math.floor(p.y)),
-    stop = gigStop(w),
-    work = workStop(w),
+    // doors, corners, posts and errands of Daramcık are where they are; in another quarter nothing of them is underfoot
+    own = !disarida(w),
+    stop = own ? gigStop(w) : null,
+    work = own ? workStop(w) : null,
     at = stop ? Math.hypot(stop.x - p.x, stop.y - p.y) : 99,
     on = rideOf(w);
   // nobody of them is looking just now
   if (w.chase && canDuck(w)) return { kind: "use", id: "dal", label: `Ara sokağa dal · 🎲 %${Math.round(duckOdds(w) * 100)}`, x: p.x, y: p.y };
   // at the wheel there are two things to do: the job, without getting off, and getting off
   if (on) {
-    if (p.golge?.depo?.kiyi && on.v < 2.4) {
+    if (p.golge?.depo?.kiyi && !disarida(w) && on.v < 2.4) {
       const q = loadNow(w);
       if (q) return { kind: "use", id: "yukle", label: q.label, x: p.x, y: p.y };
     }
-    if (p.garaj && atDoor(w, on) && on.v < 3) return { kind: "use", id: "garaj", label: `Garaja sok · ${nameOf(on)}`, x: p.x, y: p.y };
+    if (p.garaj && !disarida(w) && atDoor(w, on) && on.v < 3) return { kind: "use", id: "garaj", label: `Garaja sok · ${nameOf(on)}`, x: p.x, y: p.y };
     if (stop && at < 2.1 && on.v < 2.4 && w.player.phone.gig!.kind !== "vardiya") return { kind: "job", id: "is", label: `${stop.label} · ${stop.name}`, x: stop.x, y: stop.y };
     return on.v < 1.6 ? { kind: "off", id: String(on.id), label: `İn · ${nameOf(on)}`, x: p.x, y: p.y } : null;
   }
@@ -73,7 +77,7 @@ export function findTarget(w: World): Target | null {
       bestD = d;
     }
   };
-  const bell = room === 0 ? doorTrade(w) : null;
+  const bell = room === 0 && own ? doorTrade(w) : null;
   if (bell) offer({ kind: "zil", ...bell }, Math.hypot(bell.x - p.x, bell.y - p.y) - 1.2, 0.2);
   if (work && room === roomAt(Math.floor(work.x), Math.floor(work.y))) offer({ kind: "job", id: "kariyer", label: `${work.label} · ${work.name}`, x: work.x, y: work.y }, Math.hypot(work.x - p.x, work.y - p.y) - 1.1, 0.7);
   if (stop && room === 0) offer({ kind: "job", id: "is", label: `${stop.label} · ${stop.name}`, x: stop.x, y: stop.y }, at - 1, 0.7);
@@ -114,10 +118,10 @@ export function findTarget(w: World): Target | null {
   }
   // something goes on in the street; there is a cart in one's hand and a lid before one
   const olay = w.olay && room === 0 && allHere() ? olayNear(w) : null,
-    cop = p.sok?.cek && room === 0 && allHere() ? copNear(w) : null;
+    cop = p.sok?.cek && own && room === 0 && allHere() ? copNear(w) : null;
   if (olay) offer({ kind: "use", id: "olay", ...olay }, -0.4, 9);
   if (cop) offer({ kind: "use", id: `cop:${cop.i}`, label: cop.label, x: cop.x, y: cop.y }, -0.3, 9);
-  const yapi = w.yapi && room === 0 && allHere() ? yapiNear(w) : null;
+  const yapi = w.yapi && own && room === 0 && allHere() ? yapiNear(w) : null;
   if (yapi) offer({ kind: "use", ...yapi }, Math.hypot(yapi.x - p.x, yapi.y - p.y), 1.4);
   if (w.dogs && allHere()) for (const c of w.dogs) {
     const says = dogLabel(w, c);
@@ -138,24 +142,24 @@ export function findTarget(w: World): Target | null {
     } else if (SEATS.has(s.t) && !w.spots[id]) offer({ kind: "seat", id, label: "Otur", x: s.x, y: s.y }, d + 0.1, 1.2);
     else if (s.t === "fish" && !w.spots[id]) offer({ kind: "fish", id, label: p.fish >= BUCKET ? "Kova dolu · önce balıkları sat" : "Olta at", x: s.x, y: s.y }, d + 0.25, 1.1);
   }
-  const shop = shopTarget(w);
+  const shop = own ? shopTarget(w) : null;
   if (shop) offer(shop.t, shop.d, 1);
   // the paper on the wall beside a door: read by whoever stands before it, and by nobody walking past
-  if (room === 0) for (const id in DEEDS) {
+  if (room === 0 && own) for (const id in DEEDS) {
     const q = DEEDS[id],
       d = Math.hypot(q.x - p.x, q.y - p.y);
     offer({ kind: "svc", id: `mulk:${id}`, label: `Satılık, kiralık · ${q.name}`, x: q.x, y: q.y }, d + 0.35, 1.15);
   }
   // where somebody waits for one of one's own
-  const hane = room === 0 && p.crew.hands.length && allHere() ? haneNear(w) : null;
+  const hane = own && room === 0 && p.crew.hands.length && allHere() ? haneNear(w) : null;
   if (hane) offer({ kind: "svc", ...hane }, Math.hypot(hane.x - p.x, hane.y - p.y) - 0.2, 1.2);
-  const thing = thingNear(w);
+  const thing = own ? thingNear(w) : null;
   if (thing) offer({ kind: "use", id: String(thing.i.id), label: thing.label, x: thing.i.x + 0.5, y: thing.i.y + 0.5 }, thing.d, 0.75);
-  if (room === 0) for (const t of TURFS) {
+  if (room === 0 && own) for (const t of TURFS) {
     const held = w.turf[t.id].who;
     offer({ kind: "svc", id: "kose", label: `${t.name} köşesi · ${held === "sen" ? "senin" : held ? rivalDef(held).name : "sahipsiz"}`, x: t.corner[0], y: t.corner[1] }, Math.hypot(t.corner[0] - p.x, t.corner[1] - p.y) + 0.15, 1.15);
   }
-  if (p.golge?.depo?.kiyi && allHere()) {
+  if (p.golge?.depo?.kiyi && own && allHere()) {
     const q = loadNow(w);
     if (q) offer({ kind: "use", id: "yukle", label: q.label, x: p.x, y: p.y }, -1, 9);
   }
@@ -163,28 +167,28 @@ export function findTarget(w: World): Target | null {
     const q = overheard(w);
     if (q) offer({ kind: "use", id: "kulak", label: `Kulak ver · ${q.a.title} ile ${q.b.title}`, x: (q.a.x + q.b.x) / 2, y: (q.a.y + q.b.y) / 2 }, 0.9, 9);
   }
-  if (room === 0 && allHere()) {
+  if (room === 0 && own && allHere()) {
     const cab = w.taksi ? taksiNear(w) : null,
       moped = kareliNear(w);
     if (cab) offer({ kind: "use", id: "taksi", label: cab.label, x: cab.x, y: cab.y }, cab.d - 1.2, 1.3);
     if (moped) offer({ kind: "use", id: `kareli:${moped.id}`, label: moped.label, x: moped.x, y: moped.y }, moped.d - 0.4, 1);
   }
-  if (p.mah && room === 0 && allHere()) {
+  if (p.mah && own && room === 0 && allHere()) {
     // a line in a margin has led here; the sea has left something; or there is somebody to clap for
     if (nearClue(w)) offer({ kind: "use", id: "not", label: `Buraya bak · ${clueOf(w)!.yer}`, x: p.x, y: p.y }, 0.3, 9);
     else if (shoreOpen(w)) offer({ kind: "use", id: "kiyi", label: "Kıyıda ara · yağmurdan sonra", x: p.x, y: p.y }, 1.05, 9);
     const q = streetWave(w);
     if (q) offer({ kind: "use", id: "sokak", label: q.label, x: q.x, y: q.y }, 1.1, 9);
   }
-  if (p.nizam?.masa && allHere()) {
+  if (p.nizam?.masa && own && allHere()) {
     const q = tableNow(w);
     if (q) offer({ kind: "use", id: "masa", label: q.label, x: p.x, y: p.y }, -1, 9);
   }
-  if (p.nizam?.cuma && allHere()) {
+  if (p.nizam?.cuma && own && allHere()) {
     const q = cumaNow(w);
     if (q) offer({ kind: "use", id: "cuma", label: q.label, x: p.x, y: p.y }, -1, 9);
   }
-  if (p.isler?.plan && allHere()) {
+  if (p.isler?.plan && own && allHere()) {
     // before the place that has been talked about at the table
     const s = readyNow(w),
       f = lookNow(w);
@@ -194,6 +198,7 @@ export function findTarget(w: World): Target | null {
   for (const s of SERVICES) {
     if ((s.id === "bulusma" || s.id === "luna" || s.id === "kar" || s.id === "deste") && !(allHere() && vardir(s.id, minuteOf(w)))) continue; // one night a month, two weeks of a summer, while it lies, before it is light
     if (s.id === "gorus" && !(allHere() && (gorusNow(w) || w.player.crew.cam))) continue; // of a Sunday, while one of one's own is inside
+    if (s.id === "kapi" && !(allHere() && seferVar(burasi(w)))) continue; // once there is somewhere to go
     if (s.id === "deniz" && !(allHere() && inSeason(minuteOf(w)))) continue; // a quarter of the year
     const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);
     // standing right at a counter or a stop means that's what the player is there for: someone

@@ -31,6 +31,7 @@ import { SECRETS, secretSheet } from "./secret.ts";
 import { QUARTER, quarterPress, quarterSheet } from "./quarter.ts";
 import { HAL, halPress, halSheets } from "./hal.ts";
 import { AKS, aksPress, aksSheets } from "./aksam.ts";
+import { KAPI, kapiAct, kapiView } from "./gecis.ts";
 import { DIS, disEk, disEkPress, disPress, disSheets } from "./dis.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
@@ -48,6 +49,7 @@ export const PARENT: Record<string, string> = { huy: "canta", sir: "canta", hal:
 export const serviceView = (w: World, id: string): View => (allHere() ? disEk(w, id, sheetOf(w, id)) : sheetOf(w, id));
 function sheetOf(w: World, id: string): View {
   if (id === "tramvay") return tramView(w);
+  if (KAPI.has(id)) return kapiView(w);
   if (id.startsWith("yer:")) return yerView(w, id.slice(4));
   if (id.startsWith("cocuk:")) return childView(w, Number(id.slice(6)));
   if (id.startsWith("mulk:")) return doorView(w, id.slice(5));
@@ -99,6 +101,7 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (w.over) return "Artık yapılacak bir şey yok.";
   if (w.player.sleepUntil > 0) return "Şu an hiçbir şey yapacak hâlde değilsin.";
   if (id === "tramvay") return tramAct(w, action);
+  if (KAPI.has(id)) return kapiAct(w, action);
   const more = allHere() ? disEkPress(w, id, action, !!sheetOf(w, id).closed) : null;
   if (more !== null) return more;
   if (id.startsWith("yer:")) return yerAct(w, id.slice(4), action);

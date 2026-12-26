@@ -337,9 +337,10 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     }
     for (const d of decorations) casts(d.th, X(d.x), Y(d.y));
     // what has been put out for the day, if it is one of those
-    const day = allHere() ? outAt(m) : null,
+    const inDaramcik = !HERE.look, // in Daramcık: what is put out for a day, sprayed on a corner or parked for a night is put there
+      day = allHere() && inDaramcik ? outAt(m) : null,
       quay = day ? quayside(Object.values(w.player.golge?.depo?.kiyi ?? {}).reduce((s, v) => s + v, 0)).concat(gozler(w.kor, m), yapilar(w.yapi, dayOf(m), dateOf(m).mo), disarda(w, t), sabahki(w), w.olay ? olayEsya(w, t) : []) : [],
-      laid = day?.mid || day?.tree ? [...laidOut(day), ...quay] : quay;
+      laid = day?.mid || day?.tree ? [...laidOut(day), ...quay] : inDaramcik ? quay : allHere() ? gozler(w.kor, m) : [];
     for (const q of laid) casts(q.th, X(q.x), Y(q.y));
     const foot = (id: string, x: number, y: number): void => {
       if (venueAt(x, y)) return;
@@ -368,7 +369,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       indoors = inside > 0.01 && !!openRoom;
     const marks = (): void => {
       // whose corner it is, sprayed on the ground
-      for (const q of TURFS) {
+      if (inDaramcik) for (const q of TURFS) {
         const ex = X(q.corner[0]) - (EMBLEM[0] >> 1),
           ey = Y(q.corner[1]) - (EMBLEM[1] >> 1);
         if (!seen(ex, ey, EMBLEM[0], EMBLEM[1])) continue;
@@ -425,7 +426,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     };
     const { nodes, within, glows, bright, late } = scene;
     // paint like that takes the light at night
-    if (dark > 0.15) for (const q of TURFS) if (w.turf[q.id].who) glows.push([X(q.corner[0]), Y(q.corner[1]), 34, colourOf(w.turf[q.id].who), dark * 0.7]);
+    if (dark > 0.15 && inDaramcik) for (const q of TURFS) if (w.turf[q.id].who) glows.push([X(q.corner[0]), Y(q.corner[1]), 34, colourOf(w.turf[q.id].who), dark * 0.7]);
     if (dayOf(m) === DOLU.gun && tod >= DOLU.den && tod < DOLU.e) late.push(() => {
       c.fillStyle = "#e6f0ff";
       for (let i = 0; i < 150; i++) {
@@ -542,7 +543,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       for (const n of within) n.draw();
     }
     // gulls over the water
-    if (!raining && dark < 0.6)
+    if (!raining && dark < 0.6 && HERE.sea)
       for (let i = 0; i < 6; i++) {
         const a = t / (5200 + i * 700) + i * 2.1,
           gx = 24 + (i % 3) * 14 + Math.cos(a) * (7 + i),
@@ -592,7 +593,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       }
       if (dark > 0.05) {
         for (const b of VENUES) if (b.id !== "marti" && isOpenAt(b.id, now)) shine(X(b.door!.out[0] + 0.5), Y(b.door!.out[1] + 0.4), 46, "#ffb870", dark * 0.8);
-        shine(X(25), Y(18), 60, "#7fd8ff", dark * 0.5);
+        if (inDaramcik) shine(X(25), Y(18), 60, "#7fd8ff", dark * 0.5);
         // a little light of the player's own, so that the way ahead can always be made out
         if (f.showPlayer) shine(X(ppx), Y(ppy) - 12, 52, "#b8a4ff", dark * 0.55);
         if (f.posed) shine(X(f.posed.x), Y(f.posed.y) - 14, f.posed.r, "#fff0d4", dark * 0.95);

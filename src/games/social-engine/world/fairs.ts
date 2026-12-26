@@ -4,7 +4,7 @@
 import type { Look, World } from "../core/types.ts";
 import { dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { festsOn, ramadanOn } from "../core/season.ts";
-import { SPOTS, W, setFurniture } from "./district.ts";
+import { FIRST, HERE, SPOTS, W, setFurniture } from "./district.ts";
 
 export type Out = {
   /** On the eight cells in the middle of the square. */
@@ -55,14 +55,17 @@ export const FAIR: [number, number][] = [[16, 17], [20, 17], [29, 18], [33, 18]]
 export const TREE: [number, number] = [22, 17];
 
 let last: World | null = null,
+  lastHere = -1,
   laid = NONE;
 /** Tell the map what has been put out. Asked before every step, like what stands in the player's own rooms. */
 export function layStreet(w: World, m = minuteOf(w)): void {
   const o = outAt(m);
   // The calendar reuses its answer for ten minutes. Only three of its flags move furniture.
-  if (last === w && (o === laid || (o.mid === laid.mid && o.fair === laid.fair && o.tree === laid.tree))) return;
+  if (last === w && lastHere === HERE.n && (o === laid || (o.mid === laid.mid && o.fair === laid.fair && o.tree === laid.tree))) return;
   last = w;
+  lastHere = HERE.n;
   laid = o;
+  if (HERE.id !== FIRST) return; // the tables and the stalls are put out in Daramcık
   const cells = [...(o.mid === "masa" ? MID : o.mid ? BOARDS : []), ...(o.fair ? FAIR : []), ...(o.tree ? [TREE] : [])],
     p = w.player;
   setFurniture(cells.map(([x, y]) => y * W + x), "gun");

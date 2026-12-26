@@ -97,6 +97,8 @@ export type Npc = {
   gen?: number;
   since?: number;
   kin?: string;
+  /** The quarter they live in, if it is not Daramcık (world/areas). */
+  area?: string;
   /** What they ask of the player for a thing, against what they ask of others. */
   deal?: number;
   /** Times the player has bought something from them today (day × 100 + times). */
@@ -1488,6 +1490,11 @@ export type World = {
   /** Since when the days are only told of (sim/years.ts); the first step taken after that finds everybody at their own door. */
   paper?: number;
   fight: Fight | null;
+  /** The quarter one is in, if it is not Daramcık; on the way to another, by what, and when one is there; and what each quarter that is asleep
+   *  has kept for the day somebody comes back (sim/gecis.ts). */
+  place?: string;
+  yolda?: { to: string; how: string; at: number; kapi: number } | null;
+  areas?: Record<string, { m: number; cats: Cat[]; dogs?: Dog[]; street: Wheels[]; kareli?: World["kareli"]; cars: [id: number, x: number, y: number][] }>;
   chase?: Chase | null;
   /** The boxes over the doors that see nothing just now, and until when (sim/tani.ts). */
   kor?: Record<string, number>;

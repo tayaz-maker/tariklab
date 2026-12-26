@@ -72,6 +72,11 @@ export const solid = new Uint8Array(W * H);
 const known: Record<string, AreaMap> = {};
 export const know = (id: string, q: AreaMap): void => void (known[id] = q);
 export const isKnown = (id: string): boolean => id in known;
+/** Counters that have come to stand in a quarter since it was drawn: the ways out of it, once there is somewhere to go. */
+export function addServices(id: string, more: Service[]): void {
+  known[id].services = [...known[id].services, ...more];
+  if (HERE.id === id) SERVICES.push(...more);
+}
 /** Another quarter's houses, seats and rooms, as they are to somebody who is not there. */
 const elsewhere: { houses: Record<string, Building>; spots: Record<string, Spot>; rooms: Record<string, Room> } = { houses: {}, spots: {}, rooms: {} };
 const OUT: [number, number] = [NOWHERE, NOWHERE];
@@ -111,6 +116,7 @@ export function lay(id: string): void {
   list(BUILDINGS, q.buildings);
   list(VENUES, q.buildings.filter((b) => b.venue));
   list(PROPS, q.props);
+  list(HOMES, [...new Set([...known[FIRST].homes, ...q.homes])]);
   list(TRAM_XS, q.tram);
   list(SERVICES, q.services);
   list(BINS, q.bins);
@@ -180,6 +186,5 @@ export const isOpenAt = (id: string, tod: number): boolean => !!OPEN_HOURS[id] &
 know(FIRST, daramcik);
 /** Where one lives: the flats of every size and the blocks behind them are that quarter's, wherever one happens to be. */
 TIERS.push(...daramcik.homes);
-HOMES.push(...new Set(daramcik.homes));
 Object.assign(REAR, daramcik.rear);
 lay(FIRST);

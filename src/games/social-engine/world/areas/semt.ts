@@ -2,7 +2,7 @@
 // is said that is said nowhere else. How to write one, step by step: docs/social-engine/SEMT_REHBERI.md. What a finished one has to have is
 // checked by tests/semt-kurallari.ts.
 import type { Taslak } from "../plan.ts";
-import type { PersonDef } from "../people.ts";
+import type { PersonDef } from "../kisi.ts";
 
 /** Where one comes in and goes out: a pier, a bus stop, a station under the ground, a coach station. `x`, `y`: where one stands. */
 export type Kapi = { tur: "iskele" | "durak" | "metro" | "otogar"; ad: string; x: number; y: number };
@@ -11,6 +11,8 @@ export type Semt = {
   on: string;
   plan: Taslak;
   kisiler: PersonDef[];
+  /** Which of them are women: for their portraits and their voices. */
+  kadinlar: string[];
   kediler: [id: string, name: string, coat: number][];
   kapilar: Kapi[];
   /** What makes it itself: the square or the building one knows it by, what it sounds like, the colour of its air, a day of its own in the year

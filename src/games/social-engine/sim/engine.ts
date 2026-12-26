@@ -8,6 +8,7 @@ import { nestMinute } from "./nest.ts";
 import { daysMinute } from "./days.ts";
 import { chaseMinute, chaseTick } from "./chase.ts";
 import { garageMinute } from "./garage.ts";
+import { FIRST } from "../world/district.ts";
 import { layStreet } from "../world/fairs.ts";
 import { openingMinute } from "./opening.ts";
 import { DOLU } from "../core/genelge.ts";
@@ -72,6 +73,8 @@ import { aksMinute } from "./aksam.ts";
 import { disMinute, disTick } from "./dis.ts";
 import { dogMinute, dogTick } from "./kopek.ts";
 import { secretStep } from "./secret.ts";
+import { burasi, disarida, semtiOf, yerles } from "./yer.ts";
+import { gec, yoldaMinute } from "./gecis.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -89,6 +92,7 @@ export function rollWeather(w: World, m: number): void {
 /** Advance the world by one tick (50 ms at 1× speed, three seconds of game time). */
 export function step(w: World): void {
   if (w.over) return; // a life that has ended does not go on
+  if (!yerles(w)) return; // the quarter this life is in is still being fetched
   if (w.paper) wakeStreet(w);
   if (w.player.routine.on) routineTick(w);
   w.tick++;
@@ -110,7 +114,7 @@ export function step(w: World): void {
     for (const c of w.cats) catTick(c);
     if (w.dogs && allHere()) dogTick(w);
   }
-  if (w.player.house.folk?.length) folkTick(w);
+  if (w.player.house.folk?.length && !disarida(w)) folkTick(w);
   if (w.player.house.sokak || w.player.house.yan) kidTick(w);
   if (w.tick % TPM === 0) minute(w, m);
 }
@@ -129,7 +133,8 @@ function minute(w: World, m: number): void {
     if (m === w.weather.from) say(w, m, isWinter(m) ? "Kar başladı; meydan boşalıyor." : "Yağmur başladı; meydan boşalıyor.");
     if (m === w.weather.to) say(w, m, isWinter(m) ? "Kar dindi." : "Yağmur dindi.");
   }
-  ferryMinute(w, m);
+  const away = disarida(w);
+  if (!away) ferryMinute(w, m);
   for (const n of w.npcs) if (n.rg === undefined) npcMinute(w, n, m);
   else {
     // whoever has come later draws from a luck of their own: the others go on as they would have
@@ -142,6 +147,8 @@ function minute(w: World, m: number): void {
   chatMinute(w, m);
   for (let i = 0; i < w.cats.length; i++) catMinute(w, w.cats[i], i, m);
   if (!allHere()) return wheelsMinute(w, m); // the street behind the title is nobody's life yet
+  if (w.yolda) yoldaMinute(w, m);
+  if (away) return elsewhere(w, m);
   pricesMinute(w, m);
   const seen = haber(w, m);
   if (seen) say(w, m, seen);
@@ -211,6 +218,66 @@ function minute(w: World, m: number): void {
   goalsMinute(w, m);
 }
 
+/** A minute in another quarter. What is about the player goes on wherever they are: hunger, money, papers, the telephone, a conversation. What is
+ *  about Daramcık's own streets waits there. Whatever takes the player by the arm and stands them before a door of Daramcık (a ward, a cell, a
+ *  court) has taken them back there, and the quarter follows. */
+function elsewhere(w: World, m: number): void {
+  const p = w.player,
+    { x, y } = p;
+  pricesMinute(w, m);
+  playerMinute(w, m);
+  fightMinute(w, m);
+  marketMinute(w, m);
+  financeMinute(w, m);
+  viceMinute(w, m);
+  gambleMinute(w, m);
+  lifeMinute(w, m);
+  crimeMinute(w, m);
+  winterMinute(w, m);
+  phoneMinute(w, m);
+  careerMinute(w, m);
+  schoolMinute(w, m);
+  serviceMinute(w, m);
+  estateMinute(w, m);
+  familyMinute(w, m);
+  householdMinute(w, m);
+  duesMinute(w, m);
+  billsMinute(w, m);
+  cardMinute(w, m);
+  nestMinute(w, m);
+  daysMinute(w, m);
+  garageMinute(w, m);
+  jailMinute(w, m);
+  shadeMinute(w, m);
+  nizamMinute(w, m);
+  adMinute(w, m);
+  habitMinute(w, m);
+  fameMinute(w, m);
+  damaPaper(w);
+  quarterMinute(w, m);
+  halMinute(w, m);
+  aksMinute(w, m);
+  witnessMinute(w, m);
+  taniMinute(w, m);
+  gorusMinute(w, m);
+  childMinute(w, m);
+  careMinute(w, m);
+  fateMinute(w, m);
+  saatMinute(w, m);
+  bulasMinute(w, m);
+  comersMinute(w, m);
+  heirMinute(w, m);
+  wheelsMinute(w, m);
+  crewMinute(w, m);
+  aimsMinute(w, m);
+  goalsMinute(w, m);
+  if (disarida(w) && Math.abs(p.x - x) + Math.abs(p.y - y) > 3) {
+    const at = { x: p.x, y: p.y };
+    gec(w, FIRST);
+    Object.assign(p, at);
+  }
+}
+
 /** The same for days that are only told of (sim/years.ts): everything with a date of its own, and nothing that walks. */
 export function paperMinute(w: World, m: number): void {
   const tod = todOf(m);
@@ -269,6 +336,7 @@ function wakeStreet(w: World): void {
   delete w.paper;
   Object.assign(w, { chats: [], convo: null, spots: {} });
   for (const n of w.npcs) {
+    if (semtiOf(n) !== burasi(w)) continue; // asleep with the rest of their quarter
     Object.assign(n, { x: 0, y: 0, hidden: n.home, path: [], pi: 0, goal: null, commuted: -1, mealDay: -1, mealMask: 0, hunger: 26 + (n.hunger % 9) });
     n.act = till("sleep", m + 1 + Math.floor(hash(w.seed, hashStr(n.id), dayOf(m)) * 24));
     n.tram = undefined;
