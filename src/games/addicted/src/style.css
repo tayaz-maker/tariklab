@@ -1036,7 +1036,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
 .tel-alt{display:flex;justify-content:center;padding-top:3px}.tel-alt button{width:120px;height:36px;display:grid;place-items:center}.tel-alt i{width:86px;height:6px;background:#8a7ab8;box-shadow:0 0 0 2px #07040e}
 .tel[data-app=ana] #phone{height:100%}
 .tana{min-height:100%;display:flex;flex-direction:column;padding:12px 10px 10px}
-.tana{position:relative}.tdisli{position:absolute;top:6px;left:4px;z-index:1;width:44px;height:44px;display:grid;place-items:center;background:none;border:0}.tdisli img{width:24px;height:24px;image-rendering:pixelated}.bkart b.kucuk{font-size:20px}
+.tana{position:relative}.tdisli{position:absolute;top:6px;left:6px;z-index:1;width:40px;height:40px;display:grid;place-items:center;background:#140d26cc;box-shadow:inset 0 0 0 2px #3d2f6b;border:0}.tdisli::after{content:'';position:absolute;inset:-3px}.tdisli img{width:24px;height:24px;image-rendering:pixelated}.bkart b.kucuk{font-size:20px}
 .tsaat{text-align:center;text-shadow:0 2px 0 #120a2c;margin:0 0 12px}.tsaat b{display:block;font:800 42px/1.05 ui-monospace,Menlo,Consolas,monospace}.tsaat span{font-size:13px;color:#f0e6ff}
 .tbil{display:block;width:100%;min-height:44px;margin:0 0 12px;padding:7px 11px;text-align:left;background:#140d26e6;box-shadow:inset 0 0 0 2px #6b4fae}.tbil b{display:block;font-size:13.5px}.tbil small{font-size:12px;color:#cfc4ee}.tbil.gen{margin:0 0 8px;background:#1b1333}
 .tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 2px;margin-top:auto}
