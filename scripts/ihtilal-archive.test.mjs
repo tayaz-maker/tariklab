@@ -15,7 +15,7 @@ test("archive removes the live listings in all three resource languages", () => 
   vm.runInNewContext(read("public/i18n/tlab-i18n.js"), sandbox);
   for (const key of ["CREDITS_EN", "CREDITS_PL"]) {
     const items = sandbox.tlabI18n[key].sections[0].items;
-    assert.equal(items.length, 11);
+    assert.equal(items.length, 12);
     assert.ok(items.every(item => !item.includes("/oyna/ihtilal")));
   }
 });
