@@ -10,7 +10,7 @@ const read = path => readFileSync(new URL(`../${path}`, import.meta.url), "utf8"
 test("archive removes the live listings in all three resource languages", () => {
   const credits = read("public/credits.html");
   assert.doesNotMatch(credits, /data-game="ihtilal"|href="\/oyna\/ihtilal"/);
-  assert.match(credits, /data-live-count="11" data-soon-count="0"/);
+  assert.match(credits, /data-live-count="12" data-soon-count="0"/);
   const sandbox = { localStorage: { getItem: () => "en" } };
   vm.runInNewContext(read("public/i18n/tlab-i18n.js"), sandbox);
   for (const key of ["CREDITS_EN", "CREDITS_PL"]) {
