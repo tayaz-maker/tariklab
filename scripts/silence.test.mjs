@@ -7,7 +7,11 @@
 // sound, synthesised in the browser by its own audio module. The exception is as
 // narrow as it can be: that one source file and the game's built script may use
 // the Web Audio synthesis APIs and nothing else on the list; no media files, no
-// voice, no vibration, no autoplay. The last test in this file holds it to that.
+// voice, no vibration, no autoplay. A test near the end of this file holds it to that.
+//
+// A second one of the same kind, approved by the owner on 26 December 2026: the car
+// radio of Irrevocable, the only sound of that game. One source file and the built
+// script, the synthesis APIs and nothing else; the last test holds it to that.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -38,6 +42,7 @@ const NOISE = [
 // The Web Audio synthesis APIs, and the only places allowed to use them.
 const SYNTHESIS = new Set([/\bAudioContext\b/.source, /\bwebkitAudioContext\b/.source, /\bcreateOscillator\s*\(/.source]);
 const SOCIAL_ENGINE_SOUND = /(^|[/\\])(src[/\\]games[/\\]social-engine[/\\]ui[/\\]audio\.ts|games[/\\]social-engine[/\\]app-[0-9a-f]+\.js)$/;
+const IRREVOCABLE_RADIO = /(^|[/\\])(src[/\\]games[/\\]irrevocable[/\\]radyo\.js|games[/\\]irrevocable[/\\]oyun\.js)$/;
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -89,7 +94,7 @@ test("no sound, voice, vibration or autoplay code in shipped source", () => {
           : 0;
       const text = readFileSync(file, "utf8");
       for (const re of NOISE) {
-        if (SYNTHESIS.has(re.source) && SOCIAL_ENGINE_SOUND.test(file)) continue;
+        if (SYNTHESIS.has(re.source) && (SOCIAL_ENGINE_SOUND.test(file) || IRREVOCABLE_RADIO.test(file))) continue;
         const isAutoplayPattern = re.source === /\bautoplay\b/.source;
         if (known && isAutoplayPattern) {
           const count = (text.match(new RegExp(re.source, "g")) || []).length;
@@ -148,6 +153,29 @@ test("SOCIAL ENGINE's sound is synthesised, starts only after the player acts, a
   // no other source file in the game touches the audio APIs
   for (const file of walk(join(root, "src/games/social-engine"))) {
     if (!TEXT.test(file) || SOCIAL_ENGINE_SOUND.test(file)) continue;
+    assert.doesNotMatch(readFileSync(file, "utf8"), /AudioContext|createOscillator|createBufferSource/, relative(root, file));
+  }
+});
+
+test("Irrevocable's radio is synthesised, starts only after the player acts, and can be switched off", () => {
+  const folder = join(root, "src/games/irrevocable");
+  const radio = readFileSync(join(folder, "radyo.js"), "utf8");
+  const main = readFileSync(join(folder, "main.js"), "utf8");
+  // nothing recorded or fetched: no files, no URLs, no decoding, no microphone, no speech
+  assert.doesNotMatch(radio, /fetch\(|decodeAudioData|getUserMedia|https?:\/\/|import\(|new\s+Audio\s*\(|speechSynthesis/);
+  // the context is created in one place, ac(), and every line that calls it answers a press or a key
+  assert.equal((radio.match(/new\s*\(window\.AudioContext\|\|window\.webkitAudioContext\)/g) || []).length, 1);
+  assert.match(radio, /\bac\(\)\{if\(C\)\{[^}]*return\}try\{C=new\(window\.AudioContext/);
+  const calls = main.split("\n").filter((line) => /rad\.ac\(\)/.test(line));
+  assert.ok(calls.length > 0);
+  for (const line of calls) assert.match(line, /onclick|pointerdown|keydown|tik:d=>|function kanalDegis/, line.slice(0, 90));
+  // an off switch in the settings, remembered on the device
+  assert.match(main, /satir\('ses',T\(rad\.acik\?'Radyo: açık':'Radyo: kapalı'\)/);
+  assert.match(main, /const radKoy=\(\)=>koy\('irv\.radyo',\{acik:rad\.acik/);
+  assert.match(radio, /ackapa\(b\)\{acik=b;/);
+  // no other source file in the game touches the audio APIs
+  for (const file of walk(folder)) {
+    if (!TEXT.test(file) || IRREVOCABLE_RADIO.test(file)) continue;
     assert.doesNotMatch(readFileSync(file, "utf8"), /AudioContext|createOscillator|createBufferSource/, relative(root, file));
   }
 });
