@@ -4,9 +4,9 @@
 // The words are read by tests/olay.test.ts, ufak.test.ts and yol.test.ts.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { OLAYLAR } from "../../src/games/social-engine/world/olay.ts";
-import { COPTE, KAPIDA } from "../../src/games/social-engine/world/ufak.ts";
-import { YERLER, YOLDA } from "../../src/games/social-engine/world/yol.ts";
+import { OLAYLAR } from "../../src/games/social-engine/world/people/olay.ts";
+import { COPTE, KAPIDA } from "../../src/games/social-engine/world/work/ufak.ts";
+import { YERLER, YOLDA } from "../../src/games/social-engine/world/play/yol.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

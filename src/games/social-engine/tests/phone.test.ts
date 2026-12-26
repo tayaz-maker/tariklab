@@ -1,16 +1,17 @@
+import { dosyalar } from "./kaynak.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld, SAVE_VERSION } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { walkTo } from "../sim/autopilot.ts";
+import { walkTo } from "../sim/time/autopilot.ts";
 import { findTarget, interact, talkChoose, talkStart } from "../sim/player.ts";
-import { groupChat } from "../sim/group.ts";
+import { groupChat } from "../sim/people/group.ts";
 import { OFFICES, PLAN, answer, callChoose, canDo, gigStop, hasNumber, makeGig, phoneLead, planOn, rentByPhone, renewPlan, repay, ring, starsOf, takeGig, text } from "../sim/phone.ts";
-import { callTow, makeWheels } from "../sim/wheels.ts";
+import { callTow, makeWheels } from "../sim/street/wheels.ts";
 import { SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
 import { PEOPLE } from "../world/people.ts";
 
@@ -400,7 +401,7 @@ test("a real life saved by version 10 opens, has a telephone with its friends in
 
 test("no button of a page is read by the telephone itself before the page has had its turn", () => {
   // The keys to a flat and the keys to a life were once pressed under the same word: whoever wanted to hand a flat to a tenant got nothing.
-  const read = (f: string): string => readFileSync(new URL(`../ui/${f}.ts`, import.meta.url), "utf8"),
+  const read = (f: string): string => readFileSync(new URL(`../ui/${dosyalar("ui").find((q) => q === `${f}.ts` || q.endsWith(`/${f}.ts`))}`, import.meta.url), "utf8"),
     words = (t: string): string[] => [...[...t.matchAll(/verb === "([^"]+)"/g)].map((q) => q[1]), ...[...t.matchAll(/\[((?:"[^"]+",? ?)+)\]\.includes\(verb\)/g)].flatMap((q) => [...q[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]))],
     phone = read("phone"),
     from = phone.indexOf("export function phonePress"),
@@ -414,7 +415,7 @@ test("whoever writes has a name: no message comes from somebody unknown", () => 
     known = new Set([...Object.keys(OFFICES), ...PEOPLE.map((q) => q.id)]),
     icons = readFileSync(new URL("../ui/icons.ts", import.meta.url), "utf8");
   let n = 0;
-  for (const f of readdirSync(dir)) for (const q of readFileSync(new URL(f, dir), "utf8").matchAll(/\btext\(w, "([^"]+)"/g)) {
+  for (const f of dosyalar("sim")) for (const q of readFileSync(new URL(f, dir), "utf8").matchAll(/\btext\(w, "([^"]+)"/g)) {
     n++;
     assert.ok(known.has(q[1]), `${f}: who is “${q[1]}”?`);
   }

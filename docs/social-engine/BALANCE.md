@@ -373,7 +373,7 @@ Gelenin cezası son iki ayda geçirilenin yüzde elli beşi: en hızlı yol, en 
 
 ## Edebiyat komşuları (E2)
 
-On iki yeni komşu mahallenin parasını **artırmaz**. İlk ölçümde artırıyordu: başkasına bırakılan dükkân ayda −₺490 yerine ₺578 getiriyordu. Artık sonradan gelen, alışverişten bir **pay** alır, üstüne eklemez (`sim/shop.ts pay`). Tek tohum, yüz gün, ₺7.092'ye açılan kafe:
+On iki yeni komşu mahallenin parasını **artırmaz**. İlk ölçümde artırıyordu: başkasına bırakılan dükkân ayda −₺490 yerine ₺578 getiriyordu. Artık sonradan gelen, alışverişten bir **pay** alır, üstüne eklemez (`sim/work/shop.ts pay`). Tek tohum, yüz gün, ₺7.092'ye açılan kafe:
 
 | Dükkân | On ikiden önce | İlk yazılışta | Şimdi |
 | --- | --- | --- | --- |
@@ -613,7 +613,7 @@ Son basamakta her pazar kurulan sofra haftada ₺120 götürür; sakin sütunund
 
 **Başkasının ocağı.** Her işte ocağın en çok hoşuna giden yolu seçen biri: ilk basamak ortalama on yedinci gün, sağ kolluk altmışıncı gün. Yarım yılda ₺10.231 (ayda ₺1.705; asgari ücret ₺1.404'tü), karşılığında maneviyat 19 düşer.
 
-**İşi nasıl yaptığın** (`sim/ad.ts`; adı üç tarzdan biriyle anılmayan için hepsi 1 ya da 0'dır):
+**İşi nasıl yaptığın** (`sim/crime/ad.ts`; adı üç tarzdan biriyle anılmayan için hepsi 1 ya da 0'dır):
 
 | | Sessiz | Sert | Kanlı |
 | --- | ---: | ---: | ---: |
@@ -650,7 +650,7 @@ Son basamakta her pazar kurulan sofra haftada ₺120 götürür; sakin sütunund
 
 Yani boyunluk küçük işi örter, büyüğünü örtmez; büyüğünde mont da değişmeli, asıl çare evde oturmaktır. Karşılığı: örtülü birinin raconu yarısından az artar (adını kimse bilmez), haraç toplayamaz, üniforma görünce açması istenir.
 
-**Avukatın satırları** (`world/tani.ts: TUR`): hâkim yüzü yüzde 50, montu 68, plakayı 46, kamerayı 60, saati 64 ihtimalle dosyadan çıkarır; ağır suçta sekiz puan eksik, tanıdığı çok olana biraz fazla.
+**Avukatın satırları** (`world/crime/tani.ts: TUR`): hâkim yüzü yüzde 50, montu 68, plakayı 46, kamerayı 60, saati 64 ihtimalle dosyadan çıkarır; ağır suçta sekiz puan eksik, tanıdığı çok olana biraz fazla.
 
 **İçeridekinin evi** (200'er hayat, kırk gün içeride, başlangıç sadakati 58):
 
@@ -675,7 +675,7 @@ Yeniden ölçmek: `node --experimental-strip-types src/games/social-engine/tests
 
 "Habersiz": önünde hiçbir işaret, tehdit ya da görünen tehlike olmadan biten hayat. "Can pazarı": ömür boyu kaç kere son şansa kalındığı. Aynı tohum aynı ömrü ve aynı nedeni verir.
 
-**Zemin: ülkenin tablosu.** Bin kişiden kaçı bir yıl sonrasını görmez (TÜİK, Hayat Tabloları 2017–2019, bülten 33711; tek yaşlık tablo `world/fate.ts: TABLO`):
+**Zemin: ülkenin tablosu.** Bin kişiden kaçı bir yıl sonrasını görmez (TÜİK, Hayat Tabloları 2017–2019, bülten 33711; tek yaşlık tablo `world/body/fate.ts: TABLO`):
 
 | Yaş | Erkek | Kadın | Bunun dış nedenlere düşen payı |
 | ---: | ---: | ---: | ---: |

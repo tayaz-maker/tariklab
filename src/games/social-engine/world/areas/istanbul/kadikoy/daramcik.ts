@@ -20,7 +20,7 @@ const BUILDINGS: Building[] = [
   { id: "kose", name: "Köşe Han", x0: 2, y0: 3, x1: 8, y1: 9, floors: 4 },
   { id: "eczane", name: "Derman Eczanesi", x0: 2, y0: 9, x1: 8, y1: 13, floors: 3, res: [8, 11] },
   { id: "cay", name: "Karabatak Çay Ocağı", x0: 2, y0: 13, x1: 8, y1: 19, floors: 2, venue: true, res: [8, 13], door: { out: [8, 16], in: [7, 16] } },
-  // a pavilion on the square, let to whoever pays for it (world/shops.ts)
+  // a pavilion on the square, let to whoever pays for it (world/work/shops.ts)
   { id: "kosk", name: "Meydan Köşkü", x0: 36, y0: 18, x1: 41, y1: 22, floors: 1, venue: true, door: { out: [38, 22], in: [38, 21] } },
   { id: "poyraz", name: "Poyraz Apartmanı", x0: 2, y0: 19, x1: 8, y1: 24, floors: 4, venue: true, res: [8, 21], door: { out: [8, 21], in: [7, 21] } },
   // Değirmenaltı, across the canal
@@ -273,7 +273,7 @@ spot("w.busk", "work", 29.5, 21.5, 0, 1);
   spot(`aud${i}`, "aud", x, y, x < 29.5 ? 1 : -1, -1),
 );
 
-// where one sits, looks and walks on the few days a year on which something is put out here (world/fairs.ts)
+// where one sits, looks and walks on the few days a year on which something is put out here (world/time/fairs.ts)
 [20, 21, 22, 23, 24, 25, 26, 27].forEach((x, i) => spot(`ms${i}`, "masa", x + 0.5, 15.5, 0, -1, true));
 [20, 22, 23, 24, 25, 26, 27].forEach((x, i) => spot(`mk${i}`, "karsi", x + 0.5, 13.5, 0, 1, true));
 [16, 20, 29, 33].forEach((x, i) => [0, 1].forEach((k) => spot(`fu${i * 2 + k}`, "fuar", x + k * 0.9 + 0.1, (i < 2 ? 17 : 18) + 1.5, 0, -1)));
@@ -380,7 +380,7 @@ tableSet("ta2", "aga", "ttable", 113, 22, "x");
 spot("fish16", "fish", 98.7, 32.5, 0, 1);
 spot("fish17", "fish", 99.4, 32.5, 0, 1);
 
-/** Where the tram stops along the street (sim/tram.ts names them). */
+/** Where the tram stops along the street (sim/street/tram.ts names them). */
 const TRAM_XS = [10.5, 24.5, 39.5, 60.5, 72.5, 94.5, 110.5];
 /** Counters the player deals with instead of a person: where to stand to use each. */
 const SERVICES: Service[] = [
@@ -434,7 +434,7 @@ const SERVICES: Service[] = [
   { id: "sikkale", label: "Sikkale'ye çık", x: 114.4, y: 32.3 },
   { id: "kangele", label: "Kangele'de soluklan", x: 99, y: 31.4 },
   { id: "motor", label: "Kangele Motoru'na bin", x: 22.4, y: 26.3 },
-  // the tram stops, on the north pavement of the street (sim/tram.ts keeps the same list)
+  // the tram stops, on the north pavement of the street (sim/street/tram.ts keeps the same list)
   ...TRAM_XS.map((x) => ({ id: "tramvay", label: "Tramvaya bin", x, y: 9.5 })),
 ];
 spot("w.iskele", "work", 26.4, 28.45, -1, 0);
@@ -451,7 +451,7 @@ spot("w.iskele", "work", 26.4, 28.45, -1, 0);
   [88, 12.85], [96, 12.85], [102, 12.85], [110, 12.85], [118, 12.85], [88, 24.25], [96, 24.25], [104, 24.25], [114, 24.25], [105.6, 18], [118.6, 18],
 ].forEach(([x, y]) => lamp(x, y));
 
-/** Ten bins: what the quarter throws away stands here until somebody comes by with a cart (sim/ufak.ts). */
+/** Ten bins: what the quarter throws away stands here until somebody comes by with a cart (sim/work/ufak.ts). */
 const BINS: [number, number][] = [[9.5, 12.8], [27.4, 24.4], [41.2, 13.4], [20.4, 24.4], [63.2, 12.8], [98.8, 24.4], [50.4, 13.4], [77.4, 24.4], [84.4, 13.4], [110.4, 12.8]];
 const GANGWAY: [number, number] = [26.55, 31.5];
 const STROLL: [number, number][] = [

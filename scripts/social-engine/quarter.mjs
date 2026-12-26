@@ -4,11 +4,11 @@
 // are read by tests/quarter.test.ts.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { HALLER } from "../../src/games/social-engine/world/pet.ts";
-import { KENDI, KULUPLER, KUR } from "../../src/games/social-engine/world/club.ts";
-import { KAMPANYA, MUHUR, SOZLER } from "../../src/games/social-engine/world/vote.ts";
-import { ANLAR, MUZIK, SOFRA, TEMA } from "../../src/games/social-engine/world/party.ts";
-import { HARITA, ROZETLER, TAKIMLAR } from "../../src/games/social-engine/world/shelf.ts";
+import { HALLER } from "../../src/games/social-engine/world/people/pet.ts";
+import { KENDI, KULUPLER, KUR } from "../../src/games/social-engine/world/play/club.ts";
+import { KAMPANYA, MUHUR, SOZLER } from "../../src/games/social-engine/world/street/vote.ts";
+import { ANLAR, MUZIK, SOFRA, TEMA } from "../../src/games/social-engine/world/family/party.ts";
+import { HARITA, ROZETLER, TAKIMLAR } from "../../src/games/social-engine/world/play/shelf.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

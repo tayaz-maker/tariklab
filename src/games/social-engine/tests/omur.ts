@@ -1,20 +1,20 @@
 // How long lives are, by the way they are led: node --experimental-strip-types src/games/social-engine/tests/omur.ts [seeds] [path] [--years]
 // Whole lives of sixty years do not fit into an afternoon minute by minute, so what is not asked here is not walked: every day of a life goes
-// through the game's own rules for the body, for illness and for danger (sim/clinic.ts, sim/fate.ts, sim/heir.ts, sim/vice.ts, sim/fight.ts), and
+// through the game's own rules for the body, for illness and for danger (sim/body/clinic.ts, sim/body/fate.ts, sim/family/heir.ts, sim/body/vice.ts, sim/crime/fight.ts), and
 // every question is put and answered through the same two functions as a button. How somebody lives (what they smoke, what they earn it with,
 // how often they come to blows) is written down here per path, and is what the full engine's lives have shown (tests/lives.ts).
 import { createWorld } from "../sim/create.ts";
 import { DAY, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
 import { hash } from "../core/rng.ts";
 import type { World } from "../core/types.ts";
-import { ageOf, momentAct, momentView } from "../sim/career.ts";
-import { topHealth, topStrength } from "../sim/age.ts";
-import { careMinute, clinicAct } from "../sim/clinic.ts";
-import { heirMinute } from "../sim/heir.ts";
-import { carpan, fateMinute, kalan, lodos, nedenAd, omurOf, tabloOdds } from "../sim/fate.ts";
-import { consume } from "../sim/vice.ts";
-import { fightAct, fightClose, fightMoves, startFight } from "../sim/fight.ts";
-import { OLUM, type Cause } from "../world/fate.ts";
+import { ageOf, momentAct, momentView } from "../sim/work/career.ts";
+import { topHealth, topStrength } from "../sim/body/age.ts";
+import { careMinute, clinicAct } from "../sim/body/clinic.ts";
+import { heirMinute } from "../sim/family/heir.ts";
+import { carpan, fateMinute, kalan, lodos, nedenAd, omurOf, tabloOdds } from "../sim/body/fate.ts";
+import { consume } from "../sim/body/vice.ts";
+import { fightAct, fightClose, fightMoves, startFight } from "../sim/crime/fight.ts";
+import { OLUM, type Cause } from "../world/body/fate.ts";
 
 export const YOLLAR = ["dikkatli", "siradan", "bagimli", "suclu"] as const;
 export type Yolu = (typeof YOLLAR)[number];

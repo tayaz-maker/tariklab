@@ -1,6 +1,6 @@
 // What a lira is worth. Every sum in the game — a price, a wage, a threshold, what is in a pocket — is kept in the lira of 2017, the year it
 // begins in, and is said in the lira of the day (core/money.ts): one number in one place, for however many years there are. What was agreed on
-// in the lira of its own day, a rent or a debt or a wage, is worth a little less every month (sim/prices.ts).
+// in the lira of its own day, a rent or a debt or a wage, is worth a little less every month (sim/money/prices.ts).
 import { DAY, dateOf, dayOf, nextMonthStart } from "./time.ts";
 
 /** Consumer prices month on month, in hundredths of a per cent, January 2018 to December 2025: TÜİK (2003=100), as the Treasury prints them. */

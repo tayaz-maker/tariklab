@@ -1,5 +1,5 @@
 // Two years in which it was written on the doors when one might be where. The table stands here, by itself, because people on their way about the street look
-// at it (sim/npc.ts) before anything that comes later has arrived; what is said and done about it is sim/donem.ts. The days and hours are those of the
+// at it (sim/people/npc.ts) before anything that comes later has arrived; what is said and done about it is sim/time/donem.ts. The days and hours are those of the
 // ministry's letters: cafés and cinemas shut from 17 March 2020, the first weekend indoors 11 April, open again until ten from 1 June, delivery only from 20
 // November, evenings and weekends indoors from December, a freer March, everybody at home from the evening of 29 April 2021 to 17 May, the end of it at five
 // in the morning of 1 July 2021.
@@ -72,12 +72,12 @@ const MASKE: [number, number] = [gunNo("2020-04-04"), gunNo("2022-05-30")];
 /** Whether half of every face is covered. */
 export const maskeli = (m: number): boolean => m >= MASKE[0] * DAY && m < MASKE[1] * DAY;
 
-/** What a month's wage is worth of itself while doors are shut: the fund pays part of it (sim/career.ts). `yuz`: a post at which one is needed face to face. */
+/** What a month's wage is worth of itself while doors are shut: the fund pays part of it (sim/work/career.ts). `yuz`: a post at which one is needed face to face. */
 export function maasPayi(m: number, yuz: boolean): number {
   const g = genelge(m);
   return !g || !yuz ? 1 : g.kapali === 1 ? 0.62 : 0.85;
 }
-/** How many of the usual come through one's own door (sim/shop.ts). `masa`: they would have sat down. */
+/** How many of the usual come through one's own door (sim/work/shop.ts). `masa`: they would have sat down. */
 export function musteriPayi(m: number, masa: boolean): number {
   const g = genelge(m);
   if (!g) return 1;

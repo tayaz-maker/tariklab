@@ -5,11 +5,11 @@ import { DAY, START_MIN, TPM, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { openingStart } from "../sim/opening.ts";
-import { leadOf, leadOpts, needOf } from "../sim/guide.ts";
-import { GOALS } from "../sim/goals.ts";
+import { openingStart } from "../sim/time/opening.ts";
+import { leadOf, leadOpts, needOf } from "../sim/time/guide.ts";
+import { GOALS } from "../sim/time/goals.ts";
 import { interact, talkChoose, talkStart } from "../sim/player.ts";
-import { walkTo } from "../sim/autopilot.ts";
+import { walkTo } from "../sim/time/autopilot.ts";
 import { findPath } from "../sim/path.ts";
 import { SERVICES, SPOTS, buildingById, venueAt } from "../world/map.ts";
 

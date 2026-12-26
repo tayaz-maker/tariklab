@@ -1,9 +1,9 @@
 // The houses and shops of Daramcık. Seen from straight above and a little in front: a roof, and under it the front with
 // its windows, one big sign and one plain door. Every house has a colour of its own, so a street is known at a glance.
 import { hash, hashStr } from "../core/rng.ts";
-import { FLOOR_INK, WALL_INK } from "../world/lease.ts";
+import { FLOOR_INK, WALL_INK } from "../world/money/lease.ts";
 import { HERE, BUILDINGS, REAR, SERVICES, isShopRoom, type Building } from "../world/district.ts";
-import { SHOPS } from "../world/shops.ts";
+import { SHOPS } from "../world/work/shops.ts";
 import { LINE, wordWidth, write } from "./font.ts";
 import { CLEAR, OUT, Pix, blend, css, dk, hex, lt, rgb, type Ink } from "./pix.ts";
 

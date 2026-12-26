@@ -1,12 +1,12 @@
-// What the street gets up to by itself (sim/olay.ts), drawn on the same grid as the rest of it: whoever stands about, whoever lies there, a motorcycle on
+// What the street gets up to by itself (sim/people/olay.ts), drawn on the same grid as the rest of it: whoever stands about, whoever lies there, a motorcycle on
 // its side, a jet out of the ground, twenty balloons; whoever runs with a bag that is not theirs; what has come with a light on its roof. And the cart that
-// is pulled from bin to bin (sim/ufak.ts). It comes after the first screen (core/late.ts).
+// is pulled from bin to bin (sim/work/ufak.ts). It comes after the first screen (core/late.ts).
 import type { Look, World } from "../core/types.ts";
 import { minuteOf } from "../core/time.ts";
 import { isOpen } from "../world/district.ts";
-import { olayDef } from "../sim/olay.ts";
-import { matchLookOf } from "../sim/yuzsuz.ts";
-import { DESTE_YER, desteVar, yuk } from "../sim/ufak.ts";
+import { olayDef } from "../sim/people/olay.ts";
+import { matchLookOf } from "../sim/people/yuzsuz.ts";
+import { DESTE_YER, desteVar, yuk } from "../sim/work/ufak.ts";
 import type { Piece } from "./feast.ts";
 import type { Pose } from "./folk.ts";
 import { c } from "./kit.ts";

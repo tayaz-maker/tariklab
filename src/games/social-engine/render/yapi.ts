@@ -1,4 +1,4 @@
-// What the quarter has settled and built (sim/meclis.ts), drawn once each on the same grid as the rest of the street: a lamp or a bench, a hump or stripes,
+// What the quarter has settled and built (sim/street/meclis.ts), drawn once each on the same grid as the rest of the street: a lamp or a bench, a hump or stripes,
 // a machine for bottles or a row of bowls, a fish ten steps long or a board to let, beds of tomatoes or white lines, a watchman's box or one more eye on a
 // pole; and a pavement that is what it says, or is not. It comes after the first screen (core/late.ts).
 import type { World } from "../core/types.ts";

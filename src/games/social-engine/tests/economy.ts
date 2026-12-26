@@ -10,12 +10,12 @@ import { DAY, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2 } from "../core/money.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { steerTo } from "../sim/autopilot.ts";
+import { steerTo } from "../sim/time/autopilot.ts";
 import { findPath } from "../sim/path.ts";
 import { BUCKET, LANDLORD, findTarget, homeId, interact, talkChoose, talkEnd, talkStart } from "../sim/player.ts";
 import { serviceAct } from "../sim/services.ts";
-import { netWorth } from "../sim/finance.ts";
-import { COAL_DAY, heatingSeason, usesStove } from "../sim/winter.ts";
+import { netWorth } from "../sim/money/finance.ts";
+import { COAL_DAY, heatingSeason, usesStove } from "../sim/time/winter.ts";
 import { SPOTS, homeSpots } from "../world/map.ts";
 import { ITEMS } from "../world/people.ts";
 

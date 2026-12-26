@@ -1,21 +1,21 @@
-// The second shelf (sim/zanaat.ts): that five evenings are a story and four stories a book, that what comes off two needles is worth its hours to whoever gets
+// The second shelf (sim/play/zanaat.ts): that five evenings are a story and four stories a book, that what comes off two needles is worth its hours to whoever gets
 // it and little to whoever buys it, that each of the twelve photographs and each of the twelve birds is somewhere on some day and nowhere else, that a pantry
 // is filled in its month, that the twelve boards are what Nuri Amca says they are, that a day on a set is a day; and that nobody is asked for any of it twice.
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { Npc, World, Zanaat } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { momentAct, momentView, quietWay } from "../sim/career.ts";
+import { momentAct, momentView, quietWay } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
-import { FURN } from "../sim/house.ts";
+import { FURN } from "../sim/family/house.ts";
 import { talkChoose, talkStart } from "../sim/player.ts";
-import { handOver } from "../sim/routine.ts";
+import { handOver } from "../sim/time/routine.ts";
 import { step } from "../sim/engine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { KADRAJ, KITAP_TL, SET_TL, adaylar, albume, cek, cekWhy, dolunay, emptyZanaat, kabulSans, kareNow, kurWhy, kusBak, kusNow, matSira, matVar, oku, orguDeger, zanCall, zanDates, zanDo, zanLines, zanMinute, zanNow, zanOf } from "../sim/zanaat.ts";
-import { TAHTALAR, hamleAdi, tasta } from "../world/tahta.ts";
-import { DERGI, DIZI, FOTO, KARAOKE, KARELER, KISLIK, KISLIKLAR, KITAP, KUS, KUSLAR, ORGU, ORGULER, SATRANC, SERGI, SERGI_SOZ, SET, SET_SOZ, YAZI, YAZI_ADI, YAZI_BAS, YAZI_OLDU, YAZI_SOR } from "../world/zanaat.ts";
+import { KADRAJ, KITAP_TL, SET_TL, adaylar, albume, cek, cekWhy, dolunay, emptyZanaat, kabulSans, kareNow, kurWhy, kusBak, kusNow, matSira, matVar, oku, orguDeger, zanCall, zanDates, zanDo, zanLines, zanMinute, zanNow, zanOf } from "../sim/play/zanaat.ts";
+import { TAHTALAR, hamleAdi, tasta } from "../world/play/tahta.ts";
+import { DERGI, DIZI, FOTO, KARAOKE, KARELER, KISLIK, KISLIKLAR, KITAP, KUS, KUSLAR, ORGU, ORGULER, SATRANC, SERGI, SERGI_SOZ, SET, SET_SOZ, YAZI, YAZI_ADI, YAZI_BAS, YAZI_OLDU, YAZI_SOR } from "../world/play/zanaat.ts";
 import { mate, moves, play, read } from "./satranc.ts";
 
 const EV = { x: 10.5, y: 5.5 },

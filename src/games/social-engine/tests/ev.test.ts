@@ -1,20 +1,20 @@
-// A kitchen, and whatever gives up at home (sim/ev.ts): that a dish comes out as good as the hand and the head it was cooked with, that what is left feeds
+// A kitchen, and whatever gives up at home (sim/family/ev.ts): that a dish comes out as good as the hand and the head it was cooked with, that what is left feeds
 // one tomorrow or a neighbour today, that a plate does not come home empty, that a pan on fire has a right way and a wrong one, and that nobody is ever
 // reminded by the wall who has pulled the plug.
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, hm, minuteOf } from "../core/time.ts";
-import { momentAct, momentView, ownToAnswer } from "../sim/career.ts";
+import { momentAct, momentView, ownToAnswer } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
-import { faultsAt, mend, ownHands } from "../sim/estate.ts";
-import { ESIK, adaylar, ayir, basamak, bozuk, dene, elin, evMinute, evOf, evOptions, evSay, kendince, kivam, mutfakOf, mutfakSheet, onar, pisir, pisirWhy, tarif, ye } from "../sim/ev.ts";
-import { FURN, doThing } from "../sim/house.ts";
+import { faultsAt, mend, ownHands } from "../sim/money/estate.ts";
+import { ESIK, adaylar, ayir, basamak, bozuk, dene, elin, evMinute, evOf, evOptions, evSay, kendince, kivam, mutfakOf, mutfakSheet, onar, pisir, pisirWhy, tarif, ye } from "../sim/family/ev.ts";
+import { FURN, doThing } from "../sim/family/house.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { talkChoose, talkStart } from "../sim/player.ts";
-import { GERI, KAPIDA, KIVAM, OCAK, TARIFLER, TENCERE, YANGIN } from "../world/mutfak.ts";
-import { BELIRTILER, FIS, SEBEPLER } from "../world/tamirat.ts";
+import { GERI, KAPIDA, KIVAM, OCAK, TARIFLER, TENCERE, YANGIN } from "../world/family/mutfak.ts";
+import { BELIRTILER, FIS, SEBEPLER } from "../world/family/tamirat.ts";
 
 const HOME: [number, number] = [12.4, 4.6];
 function life(seed = 5, day = 60, tod = hm(19), at = HOME): World {

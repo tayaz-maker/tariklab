@@ -4,9 +4,9 @@
 // the first morning of whoever has the keys now, in the same street; and the keys handed over while there is still somebody to hand them over.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { makeKid } from "../../src/games/social-engine/sim/child.ts";
-import { COMING, FAREWELL, LEAVING, WED, WIDOW } from "../../src/games/social-engine/world/comers.ts";
-import { HOUSE, LOSS, SEASON } from "../../src/games/social-engine/world/heir.ts";
+import { makeKid } from "../../src/games/social-engine/sim/family/child.ts";
+import { COMING, FAREWELL, LEAVING, WED, WIDOW } from "../../src/games/social-engine/world/people/comers.ts";
+import { HOUSE, LOSS, SEASON } from "../../src/games/social-engine/world/family/heir.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

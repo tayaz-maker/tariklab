@@ -8,13 +8,13 @@ import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
 import { findPath } from "../sim/path.ts";
 import { H, W, canCross, isGround, setFurniture, solid } from "../world/map.ts";
-import { doorOfName, emptyRoutine, handOver, setAlarm, watch } from "../sim/routine.ts";
-import { beginPass, endPass, passMinute, passTo, passWhy, resumePass, type Pass, type Stop } from "../sim/pass.ts";
-import { tell } from "../sim/diary.ts";
-import { agenda, callOff, cannot, clash, laterTimes, promise, putOff, slots, stoodUp, wordOf } from "../sim/agenda.ts";
+import { doorOfName, emptyRoutine, handOver, setAlarm, watch } from "../sim/time/routine.ts";
+import { beginPass, endPass, passMinute, passTo, passWhy, resumePass, type Pass, type Stop } from "../sim/time/pass.ts";
+import { tell } from "../sim/time/diary.ts";
+import { agenda, callOff, cannot, clash, laterTimes, promise, putOff, slots, stoodUp, wordOf } from "../sim/time/agenda.ts";
 import { answer, text } from "../sim/phone.ts";
 import { decodeSave } from "../sim/save.ts";
-import { unpackAll } from "../sim/house.ts";
+import { unpackAll } from "../sim/family/house.ts";
 import { KINDS, watchOver } from "./watcher.ts";
 
 /** The world without the routine's own notes, which are the one thing a hand at the wheel does not leave behind. */

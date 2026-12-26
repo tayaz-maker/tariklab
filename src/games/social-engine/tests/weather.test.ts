@@ -4,7 +4,7 @@ import type { Npc, World } from "../core/types.ts";
 import { TPM, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { stepMany } from "../sim/engine.ts";
-import { moving } from "../sim/npc.ts";
+import { moving } from "../sim/people/npc.ts";
 import { DOLU } from "../core/genelge.ts";
 import { falling, onGround } from "../render/weather.ts";
 import { CW } from "../render/buildings.ts";

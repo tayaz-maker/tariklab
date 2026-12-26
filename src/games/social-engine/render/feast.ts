@@ -1,8 +1,8 @@
 // What the days that are not like the others look like: a table of forty cloths, a stage of two pallets, a tree with bulbs on it, flags,
 // lights and paper lanterns over the road. Drawn once each, on the same grids as the rest of the street (render/things.ts); where it stands
-// is in world/fairs.ts. It comes after the first screen (core/late.ts): no such day begins there.
+// is in world/time/fairs.ts. It comes after the first screen (core/late.ts): no such day begins there.
 import { hash } from "../core/rng.ts";
-import { FAIR, MID, TREE, type Out } from "../world/fairs.ts";
+import { FAIR, MID, TREE, type Out } from "../world/time/fairs.ts";
 import { HERE, GOZLER, SPOTS } from "../world/district.ts";
 import { c, planks } from "./kit.ts";
 import { OUT, Pix, dk, hex, lt, type Ink } from "./pix.ts";

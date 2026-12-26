@@ -6,12 +6,12 @@ import { hash } from "../core/rng.ts";
 import { styleOf } from "../render/buildings.ts";
 import { kapilarOf } from "../world/areas/index.ts";
 import { burasi, disarida } from "../sim/yer.ts";
-import { TRAM_STOPS } from "../sim/tram.ts";
+import { TRAM_STOPS } from "../sim/street/tram.ts";
 import { iconUrl } from "./icons.ts";
-import { TURFS, colourOf, rivalDef } from "../world/turf.ts";
-import { meetNow } from "../sim/garage.ts";
-import { vardir } from "../sim/dis.ts";
-import { gorusNow, iceride, kapi } from "../sim/gorus.ts";
+import { TURFS, colourOf, rivalDef } from "../world/crime/turf.ts";
+import { meetNow } from "../sim/street/garage.ts";
+import { vardir } from "../sim/play/dis.ts";
+import { gorusNow, iceride, kapi } from "../sim/crime/gorus.ts";
 import { genitive } from "../core/suffix.ts";
 import { minuteOf } from "../core/time.ts";
 

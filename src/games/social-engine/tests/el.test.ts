@@ -1,16 +1,16 @@
-// What is done with one's own hands (sim/el.ts): that whoever knows can win every one of them, that doing nothing is not enough, that it does not
+// What is done with one's own hands (sim/play/el.ts): that whoever knows can win every one of them, that doing nothing is not enough, that it does not
 // matter how a machine cuts up the seconds, and that a slow finger, an ordinary one and a quick one are told apart.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DEMIR, NISAN, PIST, demirHiz, halka, itis, salinim, solukta, type Bilek, type Dans, type Demir, type Nisan } from "../sim/el2.ts";
-import { BILARDO, enIyi, type Bilardo } from "../sim/el3.ts";
-import { MASAJ, degeri, type Masaj } from "../sim/el5.ts";
-import { ILMEK, KARE, RAKET, gecis, kareDeger, type Ilmek, type Kare, type Raket } from "../sim/el6.ts";
-import { ONDA, YETER } from "../sim/oyun.ts";
+import { DEMIR, NISAN, PIST, demirHiz, halka, itis, salinim, solukta, type Bilek, type Dans, type Demir, type Nisan } from "../sim/play/el2.ts";
+import { BILARDO, enIyi, type Bilardo } from "../sim/play/el3.ts";
+import { MASAJ, degeri, type Masaj } from "../sim/play/el5.ts";
+import { ILMEK, KARE, RAKET, gecis, kareDeger, type Ilmek, type Kare, type Raket } from "../sim/play/el6.ts";
+import { ONDA, YETER } from "../sim/play/oyun.ts";
 import { hash } from "../core/rng.ts";
-import { ATES, KABLO, TEL, TEZGAH, elsiz, istek, kabloY, kasikta, oyna, yolu, type Ates, type Giris, type Kablo, type OyunId, type Tel, type Tezgah } from "../sim/el.ts";
+import { ATES, KABLO, TEL, TEZGAH, elsiz, istek, kabloY, kasikta, oyna, yolu, type Ates, type Giris, type Kablo, type OyunId, type Tel, type Tezgah } from "../sim/play/el.ts";
 
-/** The eight of a cellar, a hoop, a road, the water and a green table (sim/el3.ts, sim/el4.ts, sim/el6.ts) are asked the same things further down, against what it takes to win them. */
+/** The eight of a cellar, a hoop, a road, the water and a green table (sim/play/el3.ts, sim/play/el4.ts, sim/play/el6.ts) are asked the same things further down, against what it takes to win them. */
 const DIS = ["bilardo", "basket", "yaris", "kulac", "kurek", "vapur", "tirtil", "raket"] as const satisfies readonly OyunId[],
   ALL = (Object.keys(TEZGAH) as OyunId[]).filter((id): id is Exclude<OyunId, (typeof DIS)[number]> => !(DIS as readonly string[]).includes(id)),
   HARD = [0, 1, 2, 3, 4, 5],
@@ -316,7 +316,7 @@ test("a breath held steadies a hand and held too long unsteadies it; ten is in t
 });
 
 // ---- a cellar, a hoop, a road, the water -------------------------------------------------------------------------------------------------------------------------
-/** What it takes to have won, as the rules have it (sim/oyun.ts, sim/su.ts); a boat and two machines are not won, they are done well. */
+/** What it takes to have won, as the rules have it (sim/play/oyun.ts, sim/play/su.ts); a boat and two machines are not won, they are done well. */
 const CIZGI: Record<(typeof DIS)[number], (z: number) => number> = { bilardo: (z) => YETER[z], basket: (z) => ONDA[z], yaris: () => 0.62, kulac: () => 0.62, kurek: () => 0.7, vapur: () => 0.6, tirtil: () => 0.6, raket: () => 0.55 };
 test("a heart is kept going by pushes that are deep enough, quick enough and let go of: too soft, too slow or never quite up is worth less each", () => {
   // what is in front of whoever presses is what a course says: 100 to 120 a minute, and green is five to six centimetres of seven and a half

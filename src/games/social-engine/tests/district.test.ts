@@ -7,12 +7,12 @@ import { createWorld, SAVE_VERSION } from "../sim/create.ts";
 import { stepMany } from "../sim/engine.ts";
 import { decodeSave } from "../sim/save.ts";
 import { findPath } from "../sim/path.ts";
-import { walkTo } from "../sim/autopilot.ts";
+import { walkTo } from "../sim/time/autopilot.ts";
 import { findTarget } from "../sim/player.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { PROPS, SPOTS, BUILDINGS, CANAL, H, ROUTES, SERVICES, STROLL, T, W, areaName, isGround, isOpen, tileAt, venueAt } from "../world/map.ts";
 import { EDEBIYAT, PEOPLE } from "../world/people.ts";
-import { TRAM_FARE, TRAM_LAP, TRAM_STOPS, rideX, shuttleX, tramCar, tramMinutes, tramStopAt, tramWait } from "../sim/tram.ts";
+import { TRAM_FARE, TRAM_LAP, TRAM_STOPS, rideX, shuttleX, tramCar, tramMinutes, tramStopAt, tramWait } from "../sim/street/tram.ts";
 import { r2 } from "../core/money.ts";
 import { isWinter, seasonOf } from "../core/season.ts";
 

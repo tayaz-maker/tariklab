@@ -1,7 +1,7 @@
 import type { World } from "../core/types.ts";
 import type { Building } from "../world/district.ts";
 import type { Target } from "../sim/player.ts";
-import type { Out } from "../world/fairs.ts";
+import type { Out } from "../world/time/fairs.ts";
 
 export type View = { x: number; y: number; zoom: number };
 

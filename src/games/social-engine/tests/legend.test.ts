@@ -4,10 +4,10 @@ import type { World } from "../core/types.ts";
 import { DAY, START_MIN, TPM } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { encodeSave } from "../sim/save.ts";
-import { ENDINGS } from "../sim/story.ts";
-import { SAID, legendOf, type Legend } from "../sim/legend.ts";
+import { ENDINGS } from "../sim/people/story.ts";
+import { SAID, legendOf, type Legend } from "../sim/time/legend.ts";
 import { legible, lineWidth, wrap, writable } from "../render/font.ts";
-import { TURFS } from "../world/turf.ts";
+import { TURFS } from "../world/crime/turf.ts";
 import { live } from "./lives.ts";
 
 /** The card's own measure: a saying has this many of the game's pixels to a row, and two rows at the most. */

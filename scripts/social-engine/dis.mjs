@@ -4,8 +4,8 @@
 // are read by tests/oyun.test.ts and su.test.ts.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { BILARDOCU, KUPA, LAF, YOL } from "../../src/games/social-engine/world/oyun.ts";
-import { CIMENDE, SANDALDA } from "../../src/games/social-engine/world/su.ts";
+import { BILARDOCU, KUPA, LAF, YOL } from "../../src/games/social-engine/world/play/oyun.ts";
+import { CIMENDE, SANDALDA } from "../../src/games/social-engine/world/play/su.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";
@@ -182,7 +182,7 @@ export async function disChecks(browser, base, out) {
   report.met = met;
 
   // ---- fourteen steps down again, to other lamps: two tables, two machines, four screens ----
-  const cup = first(56, (q) => q.getUTCMonth() % 3 === 0 && q.getUTCDate() === 4); // July: the green table's month (sim/oyun.ts: kupaAy)
+  const cup = first(56, (q) => q.getUTCMonth() % 3 === 0 && q.getUTCDate() === 4); // July: the green table's month (sim/play/oyun.ts: kupaAy)
   await to(cup * DAY + 14 * 60, CELLAR);
   await enter("jeton", /Jeton Oyun Salonu[\s\S]*Bilgisayarlar/);
   await look("the cellar, from the stairs", "jeton");
@@ -288,7 +288,7 @@ export async function disChecks(browser, base, out) {
 
   // ---- the water ----
   let day = first(cup, (q) => q.getUTCDate() === 12);
-  // the first calm day from there on: the sea is settled by the seed (sim/sea.ts)
+  // the first calm day from there on: the sea is settled by the seed (sim/play/sea.ts)
   for (let i = 0; i < 12; i++, day++) {
     await to(day * DAY + 11 * 60, [30.5, 15.5]);
     if (!/dalga var/.test(await counter("deniz"))) break;

@@ -2,45 +2,45 @@
 // and the neighbourhood's group. What it can do is decided in sim/phone.ts; this lays it out and says which button was
 // pressed. Every page is a string of markup built from the world as it stands.
 import type { Gig, Meet, Msg, World } from "../core/types.ts";
-import { cagir, damaWhy, kareliBirak, kareliOf, kareliler, saati, soforOf, ucret, vazgec, yerler } from "../sim/dama.ts";
-import { DAMA, KARELI } from "../world/dama.ts";
+import { cagir, damaWhy, kareliBirak, kareliOf, kareliler, saati, soforOf, ucret, vazgec, yerler } from "../sim/street/dama.ts";
+import { DAMA, KARELI } from "../world/street/dama.ts";
 import { clockText, dateText, dayOf, minuteOf, todOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
 import { atTime } from "../core/suffix.ts";
 import { areaName } from "../world/district.ts";
 import { PEOPLE, isi } from "../world/people.ts";
-import { instalmentOf, loanLeft } from "../sim/finance.ts";
+import { instalmentOf, loanLeft } from "../sim/money/finance.ts";
 import { OFFICES, PLAN, answer, callChoose, canDo, gigStop, hangUp, open, planOn, presence, quitGig, renewPlan, rentByPhone, repay, ring, sender, starsOf, takeGig, unread } from "../sim/phone.ts";
-import { groupChat } from "../sim/group.ts";
-import { bondWord } from "../sim/memory.ts";
-import { advertise, callTow, enrol, insure, KINDS, LICENCE, nameOf, WINCH, worthOf } from "../sim/wheels.ts";
-import { cezaOde, cezaSatir } from "../sim/trafik.ts";
+import { groupChat } from "../sim/people/group.ts";
+import { bondWord } from "../sim/people/memory.ts";
+import { advertise, callTow, enrol, insure, KINDS, LICENCE, nameOf, WINCH, worthOf } from "../sim/street/wheels.ts";
+import { cezaOde, cezaSatir } from "../sim/street/trafik.ts";
 import { faceLook, portrait } from "../render/folk.ts";
 import { Pix, hex, blend, type Ink } from "../render/pix.ts";
 import { icon, iconUrl } from "./icons.ts";
-import { clash } from "../sim/agenda.ts";
-import { jobPage, jobPress, postsPage, workTabs } from "./work.ts";
-import { schoolPage, schoolPress } from "./school.ts";
-import { shopPage, shopPress } from "./shop.ts";
-import { estatePage, estatePress, homeCalls, homeWorks } from "./estate.ts";
-import { freePage, freePress } from "./orders.ts";
-import { familyPage, familyPress } from "./family.ts";
-import { shopCall } from "../sim/shop.ts";
-import { callNow } from "../sim/wedding.ts";
-import { choices } from "../sim/service.ts";
-import { agendaList, agendaPress, zaman } from "./time.ts";
-import { carPic, thingPic } from "./wares.ts";
-import { crewBadge, crewPage, crewPress, handPage, turfPage } from "./crew.ts";
-import { adPage, eldenPage, eldenPress, goodPage } from "./elden.ts";
-import { eldenBadge } from "../sim/trade.ts";
-import { BETTER, FURN, SECOND_HAND, atHome, nameOfThing, order, sellThing, sumOf, tasteWord } from "../sim/house.ts";
-import { desk } from "./heir.ts";
-import { bankBadge, bankLeaf, bankLeaves, bankPress, monthPage } from "./bank.ts";
-import { balkonPage, famePress, kibritPage } from "./fame.ts";
-import { paketPage } from "./quarter.ts";
-import { yolla } from "../sim/kart.ts";
-import { basvur, belgeler } from "../sim/evatandas.ts";
-import { vatandasPage } from "./evatandas.ts";
+import { clash } from "../sim/time/agenda.ts";
+import { jobPage, jobPress, postsPage, workTabs } from "./work/work.ts";
+import { schoolPage, schoolPress } from "./work/school.ts";
+import { shopPage, shopPress } from "./work/shop.ts";
+import { estatePage, estatePress, homeCalls, homeWorks } from "./money/estate.ts";
+import { freePage, freePress } from "./work/orders.ts";
+import { familyPage, familyPress } from "./family/family.ts";
+import { shopCall } from "../sim/work/shop.ts";
+import { callNow } from "../sim/family/wedding.ts";
+import { choices } from "../sim/work/service.ts";
+import { agendaList, agendaPress, zaman } from "./time/time.ts";
+import { carPic, thingPic } from "./money/wares.ts";
+import { crewBadge, crewPage, crewPress, handPage, turfPage } from "./crime/crew.ts";
+import { adPage, eldenPage, eldenPress, goodPage } from "./money/elden.ts";
+import { eldenBadge } from "../sim/money/trade.ts";
+import { BETTER, FURN, SECOND_HAND, atHome, nameOfThing, order, sellThing, sumOf, tasteWord } from "../sim/family/house.ts";
+import { desk } from "./family/heir.ts";
+import { bankBadge, bankLeaf, bankLeaves, bankPress, monthPage } from "./money/bank.ts";
+import { balkonPage, famePress, kibritPage } from "./street/fame.ts";
+import { paketPage } from "./street/quarter.ts";
+import { yolla } from "../sim/play/kart.ts";
+import { basvur, belgeler } from "../sim/money/evatandas.ts";
+import { vatandasPage } from "./money/evatandas.ts";
 import { esc } from "./esc.ts";
 
 /** Where the telephone was left: which page, about whom, and what it last said. */
@@ -300,7 +300,7 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
     tel.top = true;
     return null;
   }
-  // not "yolla": that is how somebody is sent away from the crew (ui/crew.ts)
+  // not "yolla": that is how somebody is sent away from the crew (ui/crime/crew.ts)
   if (verb === "paketle") {
     tel.said = yolla(w, a, b);
     tel.top = true;

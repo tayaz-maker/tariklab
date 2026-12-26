@@ -4,9 +4,9 @@ import { TPM } from "../core/time.ts";
 import { bump } from "./stats.ts";
 import { tireRate, train } from "./rpg.ts";
 import { isOpen, canCross, roomAt, isGround, venueAt, isHome, homeOfTier } from "../world/district.ts";
-import { rideTick } from "./wheels.ts";
-import { legsOf } from "./age.ts";
-import { cekHiz } from "./ufak.ts";
+import { rideTick } from "./street/wheels.ts";
+import { legsOf } from "./body/age.ts";
+import { cekHiz } from "./work/ufak.ts";
 
 const R = 0.2;
 

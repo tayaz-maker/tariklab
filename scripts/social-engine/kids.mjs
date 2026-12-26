@@ -4,8 +4,8 @@
 // hand out of the door and across the park, in front of whom nothing goes on; two houses after a divorce; and somebody grown up.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { kidsIn, makeKid } from "../../src/games/social-engine/sim/child.ts";
-import { BIRTHDAY, COMING, DOES, KID_MOMENTS, REPORT, VELI } from "../../src/games/social-engine/world/kids.ts";
+import { kidsIn, makeKid } from "../../src/games/social-engine/sim/family/child.ts";
+import { BIRTHDAY, COMING, DOES, KID_MOMENTS, REPORT, VELI } from "../../src/games/social-engine/world/family/kids.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

@@ -2,10 +2,10 @@
 import type { World } from "../core/types.ts";
 import { count, tl } from "../core/money.ts";
 import { clockText } from "../core/time.ts";
-import { PENSION } from "../sim/career.ts";
-import { FERRIES } from "../sim/ferry.ts";
-import { STORY_PEOPLE } from "../sim/story.ts";
-import { TRAM_FARE, TRAM_STOPS } from "../sim/tram.ts";
+import { PENSION } from "../sim/work/career.ts";
+import { FERRIES } from "../sim/street/ferry.ts";
+import { STORY_PEOPLE } from "../sim/people/story.ts";
+import { TRAM_FARE, TRAM_STOPS } from "../sim/street/tram.ts";
 import { RENT } from "../world/people.ts";
 import { icon } from "./icons.ts";
 

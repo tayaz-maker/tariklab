@@ -1,30 +1,30 @@
-// An evening out (sim/gezi.ts): that what is on is on whoever asks, that every question of it can be answered by anybody, that whoever is asked comes on
+// An evening out (sim/play/gezi.ts): that what is on is on whoever asks, that every question of it can be answered by anybody, that whoever is asked comes on
 // their own feet and is hurt if nobody opens, that a whole evening goes from the poster to the pavement, what a library and somebody's pencil do, and that
 // a thing chosen for one person is worth more than a thing.
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { Npc, World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
-import { agenda } from "../sim/agenda.ts";
-import { momentAct, momentView, quietWay } from "../sim/career.ts";
+import { agenda } from "../sim/time/agenda.ts";
+import { momentAct, momentView, quietWay } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
-import { verdict } from "../sim/crime.ts";
-import { birthday } from "../sim/days.ts";
-import { donemOf } from "../sim/donem.ts";
+import { verdict } from "../sim/crime/crime.ts";
+import { birthday } from "../sim/time/days.ts";
+import { donemOf } from "../sim/time/donem.ts";
 import { step, stepMany } from "../sim/engine.ts";
 import {
   FIYAT, MASA, PLANLI, SAAT, davet, davetSans, davetWhy, emptyGezi, film, gelecek, geziCall, geziDates, geziMinute, geziNow, geziOf, geziOptions, geziSay, kapi, kutupPress, kutupSheet, olayAd, program, programPress,
   programSheet, raftaki, sahneler, sevdi, tekBilet, vazgec, ver, vitrin, yazlik, zevkTur, zevkler, type Olay, type Tur_,
-} from "../sim/gezi.ts";
-import { huyOf } from "../sim/habit.ts";
-import { emptyHeves } from "../sim/heves.ts";
+} from "../sim/play/gezi.ts";
+import { huyOf } from "../sim/body/habit.ts";
+import { emptyHeves } from "../sim/body/heves.ts";
 import { talkChoose, talkStart } from "../sim/player.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { ATTRS } from "../sim/rpg.ts";
-import { aksDo, sor } from "../sim/aksam.ts";
-import { ARMAGAN, CIKIS, FILMLER, GRUPLAR, KENAR, KOMIKLER, OYUNLAR, PERDE, RAF, SOFRA, TUR, ZEVK, type Zevk } from "../world/gezi.ts";
+import { aksDo, sor } from "../sim/play/aksam.ts";
+import { ARMAGAN, CIKIS, FILMLER, GRUPLAR, KENAR, KOMIKLER, OYUNLAR, PERDE, RAF, SOFRA, TUR, ZEVK, type Zevk } from "../world/play/gezi.ts";
 import { SPOTS } from "../world/map.ts";
-import type { Way } from "../world/nizam.ts";
+import type { Way } from "../world/crime/nizam.ts";
 
 const at = (day: number, tod: number): number => day * DAY + tod;
 function life(seed = 5, m = at(48, hm(17))): World {

@@ -2,7 +2,7 @@
 // in; it is taken out and brought back; and everything that comes up with it is put on the page and looked at, on the smallest screens as well.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { HALLER_K } from "../../src/games/social-engine/world/kopek.ts";
+import { HALLER_K } from "../../src/games/social-engine/world/people/kopek.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

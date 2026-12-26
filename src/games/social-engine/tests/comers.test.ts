@@ -6,18 +6,18 @@ import { readFileSync } from "node:fs";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { PEOPLE, WOMEN } from "../world/people.ts";
-import { COMING, FAREWELL, FIRST, LAST, LEAVING, NEWS, WED, WHY, WIDOW, type Said } from "../world/comers.ts";
+import { COMING, FAREWELL, FIRST, LAST, LEAVING, NEWS, WED, WHY, WIDOW, type Said } from "../world/people/comers.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { bornAs, comersMinute, replace, tied, yearsGoBy } from "../sim/comers.ts";
-import { npcEcel, tabloOdds } from "../sim/fate.ts";
-import { momentAct, momentView, quietWay } from "../sim/career.ts";
-import { newSpouse } from "../sim/household.ts";
-import { makeKid } from "../sim/child.ts";
+import { bornAs, comersMinute, replace, tied, yearsGoBy } from "../sim/people/comers.ts";
+import { npcEcel, tabloOdds } from "../sim/body/fate.ts";
+import { momentAct, momentView, quietWay } from "../sim/work/career.ts";
+import { newSpouse } from "../sim/family/household.ts";
+import { makeKid } from "../sim/family/child.ts";
 import { bringForward, decodeSave, encodeSave } from "../sim/save.ts";
-import { fitNpc } from "../sim/npc.ts";
-import { beginPass, endPass, passMinute, passTo, resumePass } from "../sim/pass.ts";
-import { tell } from "../sim/diary.ts";
+import { fitNpc } from "../sim/people/npc.ts";
+import { beginPass, endPass, passMinute, passTo, resumePass } from "../sim/time/pass.ts";
+import { tell } from "../sim/time/diary.ts";
 
 const street = (seed = 5): World => {
   const w = createWorld(seed, "Deniz", undefined, true, { sex: "k", age: 26, ev: "isci", town: "van" });
@@ -267,7 +267,7 @@ test("a year that is told has them in it, nobody is asked twice, and an older li
 });
 
 test("everything that may be written about a neighbour is put away with them", () => {
-  // what a neighbour is, as core/types.ts has it, against what sim/npc.ts carries over
+  // what a neighbour is, as core/types.ts has it, against what sim/people/npc.ts carries over
   const src = readFileSync(new URL("../core/types.ts", import.meta.url), "utf8"),
     from = src.indexOf("export type Npc = {"),
     keys = [...src.slice(from, src.indexOf("\n};", from)).matchAll(/^ {2}(\w+)\??:/gm)].map((q) => q[1]),

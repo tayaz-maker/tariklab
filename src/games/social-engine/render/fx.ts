@@ -1,4 +1,4 @@
-import { MOTION } from "../render/motion.ts";
+import { MOTION } from "./motion.ts";
 // What happens leaves a mark for a moment: dust under a runner's heel, prints in the snow, coins that jump, sparks and
 // sweat off a blow, a column of light when a level is gained. Everything is a few flat pixels with a place in the world
 // (cells across and down, picture pixels up) and a life of its own; nothing here is part of the simulation.

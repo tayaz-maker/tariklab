@@ -3,7 +3,7 @@
 // a browser only opens its sheet for a finger that has just come down.
 import type { World } from "../core/types.ts";
 import { asFile } from "../core/name.ts";
-import { legendOf } from "../sim/legend.ts";
+import { legendOf } from "../sim/time/legend.ts";
 import { clip, lifeCard, lifeReel, type Clip } from "./share.ts";
 import { icon } from "./icons.ts";
 import { esc } from "./esc.ts";

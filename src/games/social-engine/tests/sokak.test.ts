@@ -7,10 +7,10 @@ import { TPM, minuteOf } from "../core/time.ts";
 import { roomAt } from "../world/map.ts";
 import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
-import { fightAct, startFight } from "../sim/fight.ts";
-import { visible } from "../sim/npc.ts";
-import { bagirir, panik, soyle, yakin } from "../sim/sokak.ts";
-import { YATISTIR } from "../world/sokak.ts";
+import { fightAct, startFight } from "../sim/crime/fight.ts";
+import { visible } from "../sim/people/npc.ts";
+import { bagirir, panik, soyle, yakin } from "../sim/people/sokak.ts";
+import { YATISTIR } from "../world/people/sokak.ts";
 
 const OUT: [number, number] = [30.5, 15.5];
 /** Somebody standing beside the player in the open, and nobody else about. */

@@ -1,4 +1,4 @@
-// What the years bring by themselves (sim/donem.ts, core/genelge.ts): that each day comes on its day and at its hour, once, to whoever is there; that what one
+// What the years bring by themselves (sim/time/donem.ts, core/genelge.ts): that each day comes on its day and at its hour, once, to whoever is there; that what one
 // has done about it beforehand is what one has when it comes; that for two years the doors, the street, a wage and a till are what the letters made of them,
 // and that it is over when it was over; that nobody has to be afraid of a page, and that a life from before all this goes on as it was.
 import test from "node:test";
@@ -6,29 +6,29 @@ import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { DOLU, ekmekSaati, evdeKal, genelge, gunNo, kapaliMi, maasPayi, maskeli, musteriPayi, yasak } from "../core/genelge.ts";
-import { agenda } from "../sim/agenda.ts";
-import { powerOn, waterOn } from "../sim/bills.ts";
-import { momentAct, momentView, nextCall, ownToAnswer, quietWay } from "../sim/career.ts";
+import { agenda } from "../sim/time/agenda.ts";
+import { powerOn, waterOn } from "../sim/money/bills.ts";
+import { momentAct, momentView, nextCall, ownToAnswer, quietWay } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
-import { asiOlur, bugun, cantaTam, daskTl, donemMinute, donemOf, evdemi, gelir, karanlik, nedeni, salginRiski } from "../sim/donem.ts";
-import { sorDis } from "../sim/dis.ts";
+import { asiOlur, bugun, cantaTam, daskTl, donemMinute, donemOf, evdemi, gelir, karanlik, nedeni, salginRiski } from "../sim/time/donem.ts";
+import { sorDis } from "../sim/play/dis.ts";
 import { rollWeather, step } from "../sim/engine.ts";
-import { costNow } from "../sim/estate.ts";
-import { atHome } from "../sim/house.ts";
-import { geziOf } from "../sim/gezi.ts";
-import { huyOf } from "../sim/habit.ts";
-import { sokOf } from "../sim/olay.ts";
+import { costNow } from "../sim/money/estate.ts";
+import { atHome } from "../sim/family/house.ts";
+import { geziOf } from "../sim/play/gezi.ts";
+import { huyOf } from "../sim/body/habit.ts";
+import { sokOf } from "../sim/people/olay.ts";
 import { ring } from "../sim/phone.ts";
-import { hevesOf } from "../sim/heves.ts";
-import { handOver, routineTick } from "../sim/routine.ts";
+import { hevesOf } from "../sim/body/heves.ts";
+import { handOver, routineTick } from "../sim/time/routine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { enrol, schoolCall, schoolMinute } from "../sim/school.ts";
-import { schoolPage } from "../ui/school.ts";
+import { enrol, schoolCall, schoolMinute } from "../sim/work/school.ts";
+import { schoolPage } from "../ui/work/school.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { FAULTS } from "../world/lease.ts";
+import { FAULTS } from "../world/money/lease.ts";
 import { SERVICES, roomAt } from "../world/map.ts";
-import type { Way } from "../world/nizam.ts";
-import { ASI_SIRA, CANTA, EVDE, GENELGE, GUNLER, GUNUN } from "../world/donem.ts";
+import type { Way } from "../world/crime/nizam.ts";
+import { ASI_SIRA, CANTA, EVDE, GENELGE, GUNLER, GUNUN } from "../world/time/donem.ts";
 
 const at = (iso: string, tod: number): number => gunNo(iso) * DAY + tod;
 /** Inside one's own four walls: the flat every life here begins in. */

@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import type { Npc, World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
-import { crimeView, record } from "../sim/crime.ts";
+import { crimeView, record } from "../sim/crime/crime.ts";
 import { step } from "../sim/engine.ts";
 import { answer } from "../sim/phone.ts";
 import { talkChoose, talkStart } from "../sim/player.ts";
-import { ENVELOPE, FARE, GONE, chance, copOptions, covered, price, sawOf, witnessLines, witnessMinute, witnessOptions } from "../sim/witness.ts";
-import { ASK, FRIEND, HOW, LINE, SLIP } from "../world/witness.ts";
+import { ENVELOPE, FARE, GONE, chance, copOptions, covered, price, sawOf, witnessLines, witnessMinute, witnessOptions } from "../sim/crime/witness.ts";
+import { ASK, FRIEND, HOW, LINE, SLIP } from "../world/crime/witness.ts";
 
 /** An afternoon with everybody else out of the way, and one of them two steps off. */
 function life(id = "nuri", rel = 10, seed = 5): [World, Npc] {

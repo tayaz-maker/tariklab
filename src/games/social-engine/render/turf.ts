@@ -1,6 +1,6 @@
 // What is sprayed on the ground at a quarter's corner: a ring and the sign of whoever holds it.
 import { hash } from "../core/rng.ts";
-import { colourOf } from "../world/turf.ts";
+import { colourOf } from "../world/crime/turf.ts";
 import { Pix, hex, lt } from "./pix.ts";
 
 const SIGNS: Record<string, string[]> = {

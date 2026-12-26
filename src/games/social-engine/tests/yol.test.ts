@@ -1,4 +1,4 @@
-// A journey (sim/yol.ts): that every place is where it says it is and asks for the paper it asks for, that what is paid at a border and for a stamp is what
+// A journey (sim/play/yol.ts): that every place is where it says it is and asks for the paper it asks for, that what is paid at a border and for a stamp is what
 // was paid that year, that a ticket is a promise with an hour on it, that whoever is gone is gone (for a wage, a cat, a court, whoever waits with a
 // glass of tea) and comes back with whoever went along, and that a card arrives after one has.
 import test from "node:test";
@@ -6,18 +6,18 @@ import assert from "node:assert/strict";
 import type { Npc, World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { levelIn, monthNo } from "../core/prices.ts";
-import { agenda } from "../sim/agenda.ts";
-import { momentAct, momentView } from "../sim/career.ts";
+import { agenda } from "../sim/time/agenda.ts";
+import { momentAct, momentView } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
-import { disMinute } from "../sim/dis.ts";
+import { disMinute } from "../sim/play/dis.ts";
 import { step } from "../sim/engine.ts";
-import { huyOf } from "../sim/habit.ts";
-import { sokOf } from "../sim/olay.ts";
+import { huyOf } from "../sim/body/habit.ts";
+import { sokOf } from "../sim/people/olay.ts";
 import { ATTRS } from "../sim/rpg.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { NUFUSTA, YOL_LABEL, acentePress, cikisHarci, donus, emptyYol, gelirMi, hesap, kalkis, neredesin, pasaportYeri, vizeAvro, vizeSans, yerOf, yerWhy, yolCall, yolLines, yolMinute, yolNow, yolOf, yolOver } from "../sim/yol.ts";
-import type { Way } from "../world/nizam.ts";
-import { ANAHTAR, DONUS, KART_SAHNE, SAATI, YERLER, YOLDA } from "../world/yol.ts";
+import { NUFUSTA, YOL_LABEL, acentePress, cikisHarci, donus, emptyYol, gelirMi, hesap, kalkis, neredesin, pasaportYeri, vizeAvro, vizeSans, yerOf, yerWhy, yolCall, yolLines, yolMinute, yolNow, yolOf, yolOver } from "../sim/play/yol.ts";
+import type { Way } from "../world/crime/nizam.ts";
+import { ANAHTAR, DONUS, KART_SAHNE, SAATI, YERLER, YOLDA } from "../world/play/yol.ts";
 
 const at = (day: number, tod: number): number => day * DAY + tod;
 function life(seed = 5, m = at(50, hm(11))): World {

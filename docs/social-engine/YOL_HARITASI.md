@@ -117,7 +117,7 @@ D10 envanteri C1 ile karşılaştırıldı. "Eksik" sütununda yalnız başka se
 | Konuşma, ilişki, hafıza, dedikodu | `memory.ts`, `gossip.ts`, `aims.ts`, `secret.ts`, `sokak.ts`, `edebiyat.ts`, `ses.ts`: selam, sataşma, sır, tanıklık, arkadaş grupları; on iki edebiyat komşusu; gençle yaşlının ayrı konuştuğu, hemen geri gelmeyen sözler | |
 | Hikâyeler | `story.ts`, `tales.ts`, `world/` altındaki sahneler | Daramcık dışına uzanan hikâye |
 | Aşk, evlilik, çocuk, kuşak | `life.ts`, `match.ts`, `wedding.ts`, `household.ts`, `child.ts`, `family.ts`, `heir.ts`, `vefa.ts`: tanışma, düğün, eşin işi, çocuğun büyümesi ve okulu, anne babaya bakmak, koruyucu aile, miras, çocukla devam | |
-| Çalışma | `career.ts`, `world/jobs.ts`: on işyeri, meslek yolları, görüşme, terfi, kovulma, işsizlik, emeklilik; gazete, çekçek, kurye, nakliye | Başka semtin işleri (W2) |
+| Çalışma | `career.ts`, `world/work/jobs.ts`: on işyeri, meslek yolları, görüşme, terfi, kovulma, işsizlik, emeklilik; gazete, çekçek, kurye, nakliye | Başka semtin işleri (W2) |
 | İşletme | `shop.ts`, `orders.ts`, `life.ts`: üç dükkân yeri, sekiz iş, stok, veresiye, eleman, denetim, batma; seyyar tezgâh, ithalat ofisi | Şube (W3) |
 | Eğitim, askerlik | `school.ts`, `service.ts`: açık lise, kurslar, ustalık, kamu sınavı, üniversite; yoklama, tecil, sevk, bedelli | |
 | Banka, piyasa, borç, fatura | `finance.ts`, `market.ts`, `card.ts`, `bills.ts`, `nest.ts`, `dues.ts`, `prices.ts`: kredi, kart, birikim, altın günü, icra, elektrik ve su, kefil, senet, enflasyon | |

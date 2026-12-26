@@ -6,10 +6,10 @@ import { r2, tl } from "../core/money.ts";
 import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { ridesFree } from "../sim/npc.ts";
+import { ridesFree } from "../sim/people/npc.ts";
 import { findTarget } from "../sim/player.ts";
 import { SERVICES } from "../world/map.ts";
-import { TRAM_FARE, TRAM_FINE, TRAM_LAP, TRAM_PASS, TRAM_STOPS, hasPass, nextRide, rideX, tramCar, tramMinute, tramMinutes, tramWait } from "../sim/tram.ts";
+import { TRAM_FARE, TRAM_FINE, TRAM_LAP, TRAM_PASS, TRAM_STOPS, hasPass, nextRide, rideX, tramCar, tramMinute, tramMinutes, tramWait } from "../sim/street/tram.ts";
 
 const setClock = (w: World, day: number, tod: number): void => {
   w.tick = (day * DAY + tod - START_MIN) * TPM;

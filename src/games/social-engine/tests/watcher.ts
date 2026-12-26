@@ -1,4 +1,4 @@
-// A second pair of eyes for the days that go by (sim/pass.ts). It was written from the list of what must stop the clock
+// A second pair of eyes for the days that go by (sim/time/pass.ts). It was written from the list of what must stop the clock
 // (a message, an invitation, a raid, a bill, the rent, an illness, a court, a debt, a fight, a question at work), knows nothing of how the
 // first pair looks, and asks the world itself after every minute. Whatever it sees that nothing was said about is a miss.
 //
@@ -20,33 +20,33 @@ import type { Bill, World } from "../core/types.ts";
 import { DAY, START_MIN, TPM, dayOf, dowOf, hm, minuteOf, nextMonthStart } from "../core/time.ts";
 import { gunNo } from "../core/genelge.ts";
 import { createWorld } from "../sim/create.ts";
-import { emptyQuarter } from "../sim/quarter.ts";
+import { emptyQuarter } from "../sim/street/quarter.ts";
 import { step } from "../sim/engine.ts";
-import { openShop } from "../sim/shop.ts";
-import { begin, offer } from "../sim/estate.ts";
-import { orderFood } from "../sim/orders.ts";
-import { newSpouse } from "../sim/household.ts";
-import { arrange } from "../sim/wedding.ts";
-import { unpackAll } from "../sim/house.ts";
-import { SALES, askingPrice } from "../sim/life.ts";
-import { SHOPS } from "../world/shops.ts";
-import { beginPass, passMinute, resumePass, type Stop, type StopKind } from "../sim/pass.ts";
-import { ageOf, apply, hire, vacancies } from "../sim/career.ts";
-import { enrol } from "../sim/school.ts";
-import { ABLE } from "../sim/crew.ts";
+import { openShop } from "../sim/work/shop.ts";
+import { begin, offer } from "../sim/money/estate.ts";
+import { orderFood } from "../sim/work/orders.ts";
+import { newSpouse } from "../sim/family/household.ts";
+import { arrange } from "../sim/family/wedding.ts";
+import { unpackAll } from "../sim/family/house.ts";
+import { SALES, askingPrice } from "../sim/family/life.ts";
+import { SHOPS } from "../world/work/shops.ts";
+import { beginPass, passMinute, resumePass, type Stop, type StopKind } from "../sim/time/pass.ts";
+import { ageOf, apply, hire, vacancies } from "../sim/work/career.ts";
+import { enrol } from "../sim/work/school.ts";
+import { ABLE } from "../sim/crime/crew.ts";
 import { bringForward } from "../sim/save.ts";
-import { makeKid } from "../sim/child.ts";
-import { POSTS } from "../world/jobs.ts";
+import { makeKid } from "../sim/family/child.ts";
+import { POSTS } from "../world/work/jobs.ts";
 import { level } from "../core/prices.ts";
-import { board, walls } from "../sim/prices.ts";
-import { makeWheels } from "../sim/wheels.ts";
+import { board, walls } from "../sim/money/prices.ts";
+import { makeWheels } from "../sim/street/wheels.ts";
 import type { Wheels } from "../core/types.ts";
-import { baslat, omurOf } from "../sim/fate.ts";
-import { saatOf } from "../sim/saat.ts";
-import { edebOf, yerles } from "../sim/edebiyat.ts";
+import { baslat, omurOf } from "../sim/body/fate.ts";
+import { saatOf } from "../sim/body/saat.ts";
+import { edebOf, yerles } from "../sim/people/edebiyat.ts";
 import { EDEBIYAT } from "../world/people.ts";
-import { sonCuma } from "../sim/hobi.ts";
-import type { Cause } from "../world/fate.ts";
+import { sonCuma } from "../sim/play/hobi.ts";
+import type { Cause } from "../world/body/fate.ts";
 
 export const KINDS = ["sakin", "dostlu", "dosyali", "tayfali", "kredili", "borclu", "karda", "evli", "maasli", "isarayan", "ogrenci", "askerlik", "esnaf", "mulklu", "aileli", "cocuklu", "yasli", "yillar", "faturali", "bayramci", "tekerlekli", "isli", "golgeli", "tehlikede", "adli", "bagimli", "unlu", "mahalleli", "goruntulu", "hevesli", "aksamci", "oyuncu", "yolcu", "devirli", "vefali", "rafli", "komsulu"] as const;
 export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } {

@@ -5,24 +5,24 @@ import { DAY, START_MIN, TPM, hm, nextMonthStart } from "../core/time.ts";
 import { CAT_NAPS } from "../world/district.ts";
 import { EDEBIYAT, PEOPLE, CATS, ORIGINS } from "../world/people.ts";
 import { DEFAULT_STATS } from "./stats.ts";
-import { createMarket } from "./market.ts";
-import { emptyFin } from "./finance.ts";
-import { emptyBody, emptyLaw } from "./vice.ts";
+import { createMarket } from "./money/market.ts";
+import { emptyFin } from "./money/finance.ts";
+import { emptyBody, emptyLaw } from "./body/vice.ts";
 import { RENT } from "../world/people.ts";
 import { rollWeather, stepMany } from "./engine.ts";
 import { emptyRpg, makeRpg } from "./rpg.ts";
 import { emptyPhone } from "./phone.ts";
-import { emptyHouse } from "./house.ts";
-import { emptyCloset } from "./wear.ts";
-import { streetAtStart } from "./wheels.ts";
-import { emptyTalk } from "./gossip.ts";
+import { emptyHouse } from "./family/house.ts";
+import { emptyCloset } from "./body/wear.ts";
+import { streetAtStart } from "./street/wheels.ts";
+import { emptyTalk } from "./people/gossip.ts";
 import { yerles } from "./yer.ts";
-import { giveAims } from "./aims.ts";
-import { fitNpc } from "./npc.ts";
-import { serviceAtStart } from "./service.ts";
+import { giveAims } from "./people/aims.ts";
+import { fitNpc } from "./people/npc.ts";
+import { serviceAtStart } from "./work/service.ts";
 import { hash } from "../core/rng.ts";
 import { allHere } from "../core/late.ts";
-import { makeFamily } from "./family.ts";
+import { makeFamily } from "./family/family.ts";
 
 export const SAVE_VERSION = 11;
 /** Rent falls due at 20:00 on the 1st of every month; the game starts on 18 April 2017. */
@@ -86,7 +86,7 @@ export function createWorld(seed: number, name = "Ada", look: Look = DEFAULT_LOO
   };
   yerles(w); // every life begins in Daramcık, wherever another one on this page may be
   w.street = streetAtStart(w);
-  // twelve of them come later, by the ferry (sim/edebiyat.ts)
+  // twelve of them come later, by the ferry (sim/people/edebiyat.ts)
   for (const d of PEOPLE) if (!EDEBIYAT.includes(d.id)) w.npcs.push(makeNpc(w, d));
   if (allHere()) giveAims(w); // the street behind the title is nobody's life yet, and nobody in it is after anything
   CATS.forEach(([id, catName, coat], i) => {

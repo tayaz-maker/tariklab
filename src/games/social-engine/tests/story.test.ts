@@ -9,11 +9,11 @@ import { stepMany } from "../sim/engine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceAct } from "../sim/services.ts";
 import { talkChoose, talkEnd, talkStart } from "../sim/player.ts";
-import { ENDINGS, MEETING, STORY_PEOPLE, chanceOf, dueScene, epilogue, isHarsh, setHarsh, storyLine } from "../sim/story.ts";
-import { GOALS, goalMet } from "../sim/goals.ts";
-import { STUFF } from "../sim/vice.ts";
+import { ENDINGS, MEETING, STORY_PEOPLE, chanceOf, dueScene, epilogue, isHarsh, setHarsh, storyLine } from "../sim/people/story.ts";
+import { GOALS, goalMet } from "../sim/time/goals.ts";
+import { STUFF } from "../sim/body/vice.ts";
 import { EDEBIYAT, PEOPLE } from "../world/people.ts";
-import { fightAct, fightClose } from "../sim/fight.ts";
+import { fightAct, fightClose } from "../sim/crime/fight.ts";
 
 const START = { origin: "tasra", traits: ["sabirli", "okumus"] };
 /** Put the player beside someone, wherever they are and whatever they are doing, and open a word. */
@@ -319,7 +319,7 @@ test("one roll a day to win somebody over, and rough language only when it is sw
 
 test("no story text says how much of a substance, how it is taken, or where it is found", () => {
   // the owner's 18+ line: scan every word the stories can show, scenes and endings alike
-  const src = readFileSync(new URL("../sim/story.ts", import.meta.url), "utf8") + JSON.stringify(ENDINGS);
+  const src = readFileSync(new URL("../sim/people/story.ts", import.meta.url), "utf8") + JSON.stringify(ENDINGS);
   assert.doesNotMatch(src, /\b(gram|miligram|doz|dozu|enjekte|şırınga|damar|burnundan|toz çek|nereden bulunur)\b/i);
 });
 

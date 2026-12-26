@@ -1,19 +1,19 @@
-// The twelve names of the district that are not houses to live in (world/semt.ts, sim/semt.ts): that each is a real place on the ground, with a
+// The twelve names of the district that are not houses to live in (world/street/semt.ts, sim/street/semt.ts): that each is a real place on the ground, with a
 // board, an address, a name on the map and in somebody's mouth; that one can walk there; that each takes something and leaves something in more
 // than one other corner of a life; and that none of the old places has gone.
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
-import { momentAct, momentView, quietWay } from "../sim/career.ts";
+import { momentAct, momentView, quietWay } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { findPath } from "../sim/path.ts";
 import { findTarget, interact, talkChoose } from "../sim/player.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { UCRET, semtSoz } from "../sim/semt.ts";
-import { saatOf, takili } from "../sim/saat.ts";
-import { ADRES, AGIZ, SOZ } from "../world/semt.ts";
+import { UCRET, semtSoz } from "../sim/street/semt.ts";
+import { saatOf, takili } from "../sim/body/saat.ts";
+import { ADRES, AGIZ, SOZ } from "../world/street/semt.ts";
 import { LEVHA } from "../render/yer.ts";
 import { STYLES } from "../render/buildings.ts";
 import { PEOPLE } from "../world/people.ts";

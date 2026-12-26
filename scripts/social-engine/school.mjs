@@ -4,8 +4,8 @@
 // things that can come up there on the smallest screens, the days let go by and the way back.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { SCHOOLS } from "../../src/games/social-engine/world/schools.ts";
-import { BARRACKS, PAID } from "../../src/games/social-engine/world/barracks.ts";
+import { SCHOOLS } from "../../src/games/social-engine/world/work/schools.ts";
+import { BARRACKS, PAID } from "../../src/games/social-engine/world/work/barracks.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

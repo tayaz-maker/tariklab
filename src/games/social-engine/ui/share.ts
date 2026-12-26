@@ -4,7 +4,7 @@
 // last: the seasons turn, the days are counted, and people come and stand beside the player one by one.
 import type { Npc, World } from "../core/types.ts";
 import { DAY, START_MIN, TPM, dateText, dayOf, hm, minuteOf } from "../core/time.ts";
-import { legendOf, type Legend, type Place } from "../sim/legend.ts";
+import { legendOf, type Legend, type Place } from "../sim/time/legend.ts";
 import { createRenderer, type Frame } from "../render/renderer.ts";
 import { Pix, css, dk, hex, lt } from "../render/pix.ts";
 import { LINE, ROW, legible, lineWidth, print, tellable, word, wrap } from "../render/font.ts";

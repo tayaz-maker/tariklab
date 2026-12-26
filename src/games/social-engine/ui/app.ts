@@ -2,71 +2,71 @@ import { MOTION, trimNumbers } from "../render/motion.ts";
 import type { World } from "../core/types.ts";
 import { DAY, DAY_NAMES, TPM, clockText, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { amountOf, count, r2, tl, tlShort, typed as ofToday } from "../core/money.ts";
-import { ownToAnswer } from "../sim/career.ts";
-import { serviceAtStart } from "../sim/service.ts";
+import { ownToAnswer } from "../sim/work/career.ts";
+import { serviceAtStart } from "../sim/work/service.ts";
 import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
-import { bodyLine } from "../sim/vice.ts";
-import { doing, handOver } from "../sim/routine.ts";
-import { beginPass, endPass, passMinute, passWhy, resumePass, type Go, type Stop } from "../sim/pass.ts";
-import type { Run } from "./time.ts";
+import { bodyLine } from "../sim/body/vice.ts";
+import { doing, handOver } from "../sim/time/routine.ts";
+import { beginPass, endPass, passMinute, passWhy, resumePass, type Go, type Stop } from "../sim/time/pass.ts";
+import type { Run } from "./time/time.ts";
 import { BUILDINGS, SERVICES, SHOP_ROOMS, SPOTS, W, areaName, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/district.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { FERRIES } from "../sim/ferry.ts";
+import { FERRIES } from "../sim/street/ferry.ts";
 import { BUCKET, dative, findTarget, interact, talkChoose, talkEnd, talkStart, type Target } from "../sim/player.ts";
-import { chaseNow, pullOver } from "../sim/chase.ts";
-import { meetNow } from "../sim/garage.ts";
+import { chaseNow, pullOver } from "../sim/crime/chase.ts";
+import { meetNow } from "../sim/street/garage.ts";
 import { PEOPLE } from "../world/people.ts";
-import { type Lead, type Need, leadOf, leadOpts, needOf } from "../sim/guide.ts";
-import { openingStart } from "../sim/opening.ts";
+import { type Lead, type Need, leadOf, leadOpts, needOf } from "../sim/time/guide.ts";
+import { openingStart } from "../sim/time/opening.ts";
 import { findPath } from "../sim/path.ts";
 import { icon, iconUrl, logo, paintIcons } from "./icons.ts";
 import { createStick, hostInsets, watchHand, watchPicture } from "./touch.ts";
 import { wayPoint } from "./way.ts";
-import { driveTo, steerTo } from "../sim/autopilot.ts";
+import { driveTo, steerTo } from "../sim/time/autopilot.ts";
 import { hangUp, sender, unread } from "../sim/phone.ts";
 import { allHere, whenHere } from "../core/late.ts";
-import { HALLER } from "../world/duygu.ts";
-import { HAL_LABELS, bench as workbench, pan, stage } from "../sim/hal.ts";
-import { aksBench } from "../sim/aksam.ts";
-import { disBench } from "../sim/dis.ts";
-import { mikCal, resimYap } from "../sim/hobi.ts";
-import { KADRAJ, albume } from "../sim/zanaat.ts";
+import { HALLER } from "../world/body/duygu.ts";
+import { HAL_LABELS, bench as workbench, pan, stage } from "../sim/body/hal.ts";
+import { aksBench } from "../sim/play/aksam.ts";
+import { disBench } from "../sim/play/dis.ts";
+import { mikCal, resimYap } from "../sim/play/hobi.ts";
+import { KADRAJ, albume } from "../sim/play/zanaat.ts";
 import { cityAt, cityX, closet, closetPage, closetPress, desk, drawCity, drawMini, elDurum, elKendi, elKey, elOyna, elOynuyor, gorulen, helpPage, kol, kolBakildi, kolDugme, kolPage, kolPress, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, placeIcon, places, ringPic, runPress, sendLife, sendPage, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, yuzDurum, yuzles, yuzlesKey, yuzlesiyor, zaman } from "./pages.ts";
-import { KINDS, horn, rideOf, roadNear } from "../sim/wheels.ts";
-import { decor, decorBar, decorFrame, decorPress, decorTap } from "./decor.ts";
-import { atShop, handsOn, shopName, stepOut, tend } from "../sim/shop.ts";
-import { atHome, stepClear } from "../sim/house.ts";
-import { omurOf } from "../sim/fate.ts";
+import { KINDS, horn, rideOf, roadNear } from "../sim/street/wheels.ts";
+import { decor, decorBar, decorFrame, decorPress, decorTap } from "./family/decor.ts";
+import { atShop, handsOn, shopName, stepOut, tend } from "../sim/work/shop.ts";
+import { atHome, stepClear } from "../sim/family/house.ts";
+import { omurOf } from "../sim/body/fate.ts";
 import { OLD_SAVE, decodeSave, encodeSave, listSlots, readSlot, slotState } from "../sim/save.ts";
-import { endPage, heirPress, tablePage } from "./heir.ts";
+import { endPage, heirPress, tablePage } from "./family/heir.ts";
 import { atStake, canLeave, fromFile, keep, openable, savePrevious, saveWarning, store, titleSaves, toFile, trackSave, watchSaves, seal, sealed } from "./keep.ts";
 import { brawlPose, createRenderer, type View } from "../render/renderer.ts";
-import { heatStars, heatWord } from "../sim/crime.ts";
-import { aranan } from "../sim/tani.ts";
-import { gorusNow } from "../sim/gorus.ts";
-import { rideX } from "../sim/tram.ts";
+import { heatStars, heatWord } from "../sim/crime/crime.ts";
+import { aranan } from "../sim/crime/tani.ts";
+import { gorusNow } from "../sim/crime/gorus.ts";
+import { rideX } from "../sim/street/tram.ts";
 import { DOLU, ekmekSaati, yasak } from "../core/genelge.ts";
 import { isWinter, showSeason } from "../core/season.ts";
 import { createAudio } from "./audio.ts";
 import { FACE, LADY, drawFace, faceLook, portrait } from "../render/folk.ts";
 import { createFeel } from "./feel.ts";
-import { fightAct, fightClose, fightMoves, moveChance, moveWords, startFight, type Move } from "../sim/fight.ts";
-import { isHarsh, setHarsh } from "../sim/story.ts";
+import { fightAct, fightClose, fightMoves, moveChance, moveWords, startFight, type Move } from "../sim/crime/fight.ts";
+import { isHarsh, setHarsh } from "../sim/people/story.ts";
 import { learnPerk } from "../sim/rpg.ts";
 import { esc } from "./esc.ts";
-import { posta, postaPress } from "./fame.ts";
-import { raf } from "./quarter.ts";
-import { uzakta } from "./yol.ts";
+import { posta, postaPress } from "./street/fame.ts";
+import { raf } from "./street/quarter.ts";
+import { uzakta } from "./play/yol.ts";
 import { burasi, yerles } from "../sim/yer.ts";
 import { seferVar, semtAdi, semtiGetir } from "../world/areas/index.ts";
-import { sozBas, sozCiz, sozTus } from "./soz.ts";
+import { sozBas, sozCiz, sozTus } from "./people/soz.ts";
 import { book } from "./book.ts";
-import { counterPage, type Counter } from "./counter.ts";
+import { counterPage, type Counter } from "./work/counter.ts";
 import { mapMarks, marksOf } from "./marks.ts";
 import { rich, withOdds } from "./odds.ts";
 import { deed, goWhere, waitLabel } from "./prompt.ts";
-import { createTalk, moodOf } from "./talk.ts";
+import { createTalk, moodOf } from "./people/talk.ts";
 import { mountPhoto } from "./photo.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -111,7 +111,7 @@ const keys = new Set<string>();
 type Aim = { kind: "npc"; id: string } | { kind: "at"; x: number; y: number };
 type Walk = { x: number; y: number; aim: Aim | null; run: boolean; still: number; lx: number; ly: number };
 let auto: Walk | null = null;
-/** Days being let go by (ui/time.ts), when the street is to be glimpsed next and when the life was last written down meanwhile. */
+/** Days being let go by (ui/time/time.ts), when the street is to be glimpsed next and when the life was last written down meanwhile. */
 let run: Run | null = null,
   /** From where the street is watched meanwhile: one spot, so that the houses are drawn once and only the people and the light go by. */
   bench: [number, number] = [0, 0],
@@ -707,7 +707,7 @@ function hud(w: World, now: number): void {
     $(id).classList.toggle("low", v < 25);
     $(id).closest(".need")!.setAttribute("aria-label", `${$(id).closest<HTMLElement>(".need")!.title} ${Math.round(v)}`);
   }
-  // the fourth of them has a face: whatever has the upper hand looks out of it (sim/duygu.ts)
+  // the fourth of them has a face: whatever has the upper hand looks out of it (sim/body/duygu.ts)
   const mood = p.duygu?.k ?? "";
   if (mood !== moodShown) {
     const el = $("bar-mood").closest<HTMLElement>(".need")!;
@@ -771,7 +771,7 @@ function hud(w: World, now: number): void {
   const bag: string[] = [];
   const small = innerHeight < 480 || (touching() && innerHeight < 620), // a phone on its side, or a short one: under this card there is a map as well
     state = bodyLine(p, m, small ? 2 : touching() ? 3 : 99); // the card grows with it, and a phone has a street to show
-  // two years in which it matters whether one may be out of doors (sim/donem.ts): when it begins, that it is so, and until when
+  // two years in which it matters whether one may be out of doors (sim/time/donem.ts): when it begins, that it is so, and until when
   const yas = yasak(m);
   if (yas) bag.push(`<span class="warn">${m < yas.from ? `Yasak başlıyor: ${clockText(yas.from)}` : ekmekSaati(m) ? "Sokak yasak · ekmek saati" : `Sokak yasak · bitişi ${yas.to - m > DAY ? `${DAY_NAMES[dowOf(yas.to)]} ` : ""}${clockText(yas.to)}`}</span>`);
   if (state) bag.push(`<span class="warn">${esc(state.charAt(0).toLocaleUpperCase("tr") + state.slice(1))}</span>`);
@@ -1206,7 +1206,7 @@ function timeButton(w: World, code: string): void {
   openPanel("gecis");
 }
 
-/** One answer is given with one's hands before it is given at all: the voice of an evening is had out (ui/yuzles.ts). Whoever walks off leaves it to the
+/** One answer is given with one's hands before it is given at all: the voice of an evening is had out (ui/body/yuzles.ts). Whoever walks off leaves it to the
  * dice as it stands. True: it is under way, and `then` follows when it is over. */
 function byHand(w: World, id: string, then: () => void): boolean {
   const h = w.player.huy,
@@ -1226,7 +1226,7 @@ function byHand(w: World, id: string, then: () => void): boolean {
   });
   return true;
 }
-/** Some of what a counter offers is done with one's own hands (ui/el.ts): a pot is kept over its flame, a tune is played, a bar is lifted, an arm put on a
+/** Some of what a counter offers is done with one's own hands (ui/play/el.ts): a pot is kept over its flame, a tune is played, a bar is lifted, an arm put on a
  * table. How it went goes along with the press; whoever leaves it to the dice presses as ever. True: it is under way. */
 function atHand(w: World, page: string, id: string): boolean {
   if (!allHere()) return false;
@@ -1402,7 +1402,7 @@ function openPanel(name: string, tab = "goals"): void {
       answer = hits.includes("land") ? 560 : 90; // when the foe's blow arrives (render/renderer.ts: WIND, ANSWER)
     if (fightSeen.round !== f.round) fightSeen = { round: f.round, hp: p.stats.saglik, foe: f.hp, dealt: f.round ? Math.max(0, fightSeen.foe - f.hp) : 0, taken: f.round ? Math.max(0, fightSeen.hp - p.stats.saglik) : 0 };
     const result: Record<string, string> = { yendi: "Kazandın.", yenildi: w.over ? "Hayat bitti." : "Yere serildin.", kacti: "Kaçtın.", yatisti: "Yatıştı.", korkuttu: "Geri çekildi.", verdi: "Canını kurtardın." };
-    // between ropes the street is upstairs: what goes on is shown over the page (ui/aksam.ts)
+    // between ropes the street is upstairs: what goes on is shown over the page (ui/play/aksam.ts)
     const ring = f.why !== "ring" ? "" : ringPic(w, f.done === "yendi" ? "kazandi" : f.done ? "bitti" : hits === " hurt land" ? "ikisi" : hits === " land" ? "vurdu" : hits === " hurt" ? "yedi" : "gong");
     el.innerHTML = `${ring ? `<div class="ringde" aria-hidden="true"><div class="an-sahne" style="--kare:url(${ring})"><i></i><i></i><i></i><i></i></div></div>` : ""}<div class="sheet card fight${hits}" style="--late:${answer}ms" role="dialog" aria-label="Kavga"><p class="eyebrow">${f.why === "ring" ? "Dövüş gecesi" : "Kavga"} · ${f.done ? f.round : f.round + 1}. ${f.why === "ring" ? "raunt" : "tur"}</p><h2>${esc(f.name)}${f.armed >= 2 ? " <small>bıçaklı</small>" : f.armed ? " <small>sopalı</small>" : ""}</h2>
       <div class="vs"><div><b>${esc(p.name)}</b>${bar(p.stats.saglik, 100, "hp", before.hp, answer)}<em>Sağlık ${Math.round(p.stats.saglik)}</em>${bar(p.energy, 100, "en")}<em>Nefes ${Math.round(p.energy)}</em></div>

@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { dateOf } from "../../src/games/social-engine/core/time.ts";
-import { meetDay } from "../../src/games/social-engine/sim/garage.ts";
+import { meetDay } from "../../src/games/social-engine/sim/street/garage.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

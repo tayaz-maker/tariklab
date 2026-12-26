@@ -6,8 +6,8 @@ import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceAct } from "../sim/services.ts";
-import { CHAPTERS, GOALS, ahbap, goalMet, nextGoal } from "../sim/goals.ts";
-import { walkTo } from "../sim/autopilot.ts";
+import { CHAPTERS, GOALS, ahbap, goalMet, nextGoal } from "../sim/time/goals.ts";
+import { walkTo } from "../sim/time/autopilot.ts";
 
 const setClock = (w: World, day: number, tod: number): void => {
   w.tick = (day * DAY + tod - START_MIN) * TPM;

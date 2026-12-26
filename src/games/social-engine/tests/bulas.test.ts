@@ -1,4 +1,4 @@
-// The four that go from one to another (sim/bulas.ts): how often a condom keeps them off, how long each stays silent and how often for good, that
+// The four that go from one to another (sim/body/bulas.ts): how often a condom keeps them off, how long each stays silent and how often for good, that
 // they are found only by whoever looks, what a week does and what it does not, the one at home, and lives from when there was only one word for it.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -6,13 +6,13 @@ import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { bulasMinute, gece, kap, sonucVar, tasir } from "../sim/bulas.ts";
-import { clinicAct, clinicView, errandThere, newCare } from "../sim/clinic.ts";
-import { nightAct, nightView } from "../sim/night.ts";
-import { semtAct, semtView } from "../sim/semt.ts";
+import { bulasMinute, gece, kap, sonucVar, tasir } from "../sim/body/bulas.ts";
+import { clinicAct, clinicView, errandThere, newCare } from "../sim/body/clinic.ts";
+import { nightAct, nightView } from "../sim/play/night.ts";
+import { semtAct, semtView } from "../sim/street/semt.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { BULAS, SOZ, type Bulas } from "../world/bulas.ts";
+import { BULAS, SOZ, type Bulas } from "../world/body/bulas.ts";
 
 const KEYS = Object.keys(BULAS) as Bulas[];
 function life(seed = 5, sex: "k" | "e" = "k", day = 60, tod = hm(12)): World {

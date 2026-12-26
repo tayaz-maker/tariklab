@@ -1,4 +1,4 @@
-// One of one's own is inside, and somebody waits at home (sim/gorus.ts): the first word of a mother, a door that can be knocked at, an envelope of
+// One of one's own is inside, and somebody waits at home (sim/crime/gorus.ts): the first word of a mother, a door that can be knocked at, an envelope of
 // a Friday, a pane of glass of a Sunday; what comes of looking after them, and of not.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -6,16 +6,16 @@ import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { agenda } from "../sim/agenda.ts";
+import { agenda } from "../sim/time/agenda.ts";
 import { answer } from "../sim/phone.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { findPath } from "../sim/path.ts";
 import { findTarget } from "../sim/player.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { ABLE, crewMinute } from "../sim/crew.ts";
-import { eveGelen, gorusMinute, gorusNow, haneNear, iceride, kapi, zarfTutar } from "../sim/gorus.ts";
-import { hold } from "../sim/vice.ts";
-import { CAM, EVE, HANE } from "../world/tani.ts";
+import { ABLE, crewMinute } from "../sim/crime/crew.ts";
+import { eveGelen, gorusMinute, gorusNow, haneNear, iceride, kapi, zarfTutar } from "../sim/crime/gorus.ts";
+import { hold } from "../sim/body/vice.ts";
+import { CAM, EVE, HANE } from "../world/crime/tani.ts";
 
 const INSIDE = "baris";
 /** A crew of four, one of them inside for three weeks since yesterday. Day 41 is a Monday. */

@@ -41,11 +41,11 @@ export const homeName = (home: { tier: number; prop: string | null }): string =>
 
 export const PROPS: Prop[] = [];
 export const SPOTS: Record<string, Spot> = {};
-/** Where the tram stops along the street (sim/tram.ts names them). */
+/** Where the tram stops along the street (sim/street/tram.ts names them). */
 export const TRAM_XS: number[] = [];
 /** Counters the player deals with instead of a person: where to stand to use each. */
 export const SERVICES: Service[] = [];
-/** The bins: what the quarter throws away stands here until somebody comes by with a cart (sim/ufak.ts). */
+/** The bins: what the quarter throws away stands here until somebody comes by with a cart (sim/work/ufak.ts). */
 export const BINS: [number, number][] = [];
 export const GANGWAY: [number, number] = [NOWHERE, NOWHERE];
 export const STROLL: [number, number][] = [];
@@ -62,7 +62,7 @@ let tiles: Uint8Array,
   moves = 0,
   /** Places that come and go with what stands in the player's shop: at its counter and at its tables. */
   extra: string[] = [];
-/** What the player has stood in their own flat (sim/house.ts) and in their shop (sim/shop.ts), on top of what the map
+/** What the player has stood in their own flat (sim/family/house.ts) and in their shop (sim/work/shop.ts), on top of what the map
  * itself puts there. */
 let placedAt: Record<string, number[]> = {};
 /** Every cell that something stands on: the map's own things and the player's. */

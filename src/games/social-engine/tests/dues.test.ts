@@ -6,19 +6,19 @@ import type { World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, hm, minuteOf } from "../core/time.ts";
 import { at, level, unit } from "../core/prices.ts";
 import { tl } from "../core/money.ts";
-import { COURT_SAID, FALLING, NEED_IT, RENT_SAID, RENT_TALK } from "../world/dues.ts";
-import { contractLines, duesAct, duesMinute, duesView, rentTalk, roofDates } from "../sim/dues.ts";
-import { pricesMinute, rentCap, walls } from "../sim/prices.ts";
+import { COURT_SAID, FALLING, NEED_IT, RENT_SAID, RENT_TALK } from "../world/money/dues.ts";
+import { contractLines, duesAct, duesMinute, duesView, rentTalk, roofDates } from "../sim/money/dues.ts";
+import { pricesMinute, rentCap, walls } from "../sim/money/prices.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { momentAct, momentView, ownToAnswer, quietWay } from "../sim/career.ts";
-import { rentalNow } from "../sim/life.ts";
-import { agenda } from "../sim/agenda.ts";
+import { momentAct, momentView, ownToAnswer, quietWay } from "../sim/work/career.ts";
+import { rentalNow } from "../sim/family/life.ts";
+import { agenda } from "../sim/time/agenda.ts";
 import { LANDLORD, homeId } from "../sim/player.ts";
-import { offer, propOf, raiseRent, rentOf, sign, sueForRent, yearRent } from "../sim/estate.ts";
+import { offer, propOf, raiseRent, rentOf, sign, sueForRent, yearRent } from "../sim/money/estate.ts";
 import { answer } from "../sim/phone.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { beginPass, passMinute, passTo } from "../sim/pass.ts";
+import { beginPass, passMinute, passTo } from "../sim/time/pass.ts";
 import { venueAt } from "../world/map.ts";
 
 /** Noon of the first day of a month. */

@@ -1,21 +1,21 @@
-import { fitNpc } from "./npc.ts";
+import { fitNpc } from "./people/npc.ts";
 import { emptyCareer, emptyCrew, emptyElden, emptyFree, emptyRoutine, emptyService, rivalsAtStart, schoolingOf, turfAtStart } from "./bare.ts";
-import { emptyTalk } from "./gossip.ts";
-import { moveIn } from "./shop.ts";
-import { settleIn } from "./estate.ts";
-import { SALES } from "./life.ts";
+import { emptyTalk } from "./people/gossip.ts";
+import { moveIn } from "./work/shop.ts";
+import { settleIn } from "./money/estate.ts";
+import { SALES } from "./family/life.ts";
 import { yerles } from "./yer.ts";
-import { giveAims } from "./aims.ts";
+import { giveAims } from "./people/aims.ts";
 import type { World } from "../core/types.ts";
 import { hashStr } from "../core/rng.ts";
 import { START_MIN, TPM, dateOf, minuteOf } from "../core/time.ts";
 import { SAVE_VERSION, makeNpc } from "./create.ts";
 import { EDEBIYAT, PEOPLE } from "../world/people.ts";
 import { fitPhone } from "./phone.ts";
-import { streetAtStart } from "./wheels.ts";
-import { emptyHouse } from "./house.ts";
-import { emptyCloset } from "./wear.ts";
-import { settleKids } from "./child.ts";
+import { streetAtStart } from "./street/wheels.ts";
+import { emptyHouse } from "./family/house.ts";
+import { emptyCloset } from "./body/wear.ts";
+import { settleKids } from "./family/child.ts";
 
 // A save is the whole world as JSON plus a checksum. Old SOCIAL ENGINE saves are a
 // different game and are deliberately not readable here.

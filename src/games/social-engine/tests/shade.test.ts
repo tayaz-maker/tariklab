@@ -2,19 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
-import { agenda } from "../sim/agenda.ts";
+import { agenda } from "../sim/time/agenda.ts";
 import { createWorld } from "../sim/create.ts";
-import { arrest } from "../sim/crime.ts";
-import { FURN, unpackAll } from "../sim/house.ts";
+import { arrest } from "../sim/crime/crime.ts";
+import { FURN, unpackAll } from "../sim/family/house.ts";
 import { step } from "../sim/engine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { blockAt } from "../world/map.ts";
 import { answer } from "../sim/phone.ts";
 import { findTarget } from "../sim/player.ts";
 import { serviceView } from "../sim/services.ts";
-import { CHANGE, CUT, LANDING, LOANS, MONTHLY, ORDER, POCKET, RENT, SHELVES, STORE_AT, bulk, holdsOf, hush, intoTin, landing, load, loadNow, marketOf, pledges, redeem, seized, shadeAct, shadeDates, shadeMinute, shadeOf, shadeView, sharkAnswer, takings } from "../sim/shade.ts";
-import { faults, makeWheels, mount, reclaim, worthOf } from "../sim/wheels.ts";
-import { CRATES, PAWN, SHARK, STORE, TAX, TIN, WASH } from "../world/shade.ts";
+import { CHANGE, CUT, LANDING, LOANS, MONTHLY, ORDER, POCKET, RENT, SHELVES, STORE_AT, bulk, holdsOf, hush, intoTin, landing, load, loadNow, marketOf, pledges, redeem, seized, shadeAct, shadeDates, shadeMinute, shadeOf, shadeView, sharkAnswer, takings } from "../sim/crime/shade.ts";
+import { faults, makeWheels, mount, reclaim, worthOf } from "../sim/street/wheels.ts";
+import { CRATES, PAWN, SHARK, STORE, TAX, TIN, WASH } from "../world/crime/shade.ts";
 
 const at = (day: number, tod: number): number => day * DAY + tod;
 function life(m = at(41, hm(12)), seed = 5): World {

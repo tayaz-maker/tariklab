@@ -4,9 +4,9 @@ import type { World } from "../core/types.ts";
 import { DAY, TPM, hm, minuteOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { basvur, basvurular, belgeler, ozet } from "../sim/evatandas.ts";
+import { basvur, basvurular, belgeler, ozet } from "../sim/money/evatandas.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { AID, selviliAct } from "../sim/selvili.ts";
+import { AID, selviliAct } from "../sim/street/selvili.ts";
 import { phonePress, tel } from "../ui/phone.ts";
 
 const at = (seed: number, day: number, tod: number, sex: "e" | "k" = "e"): World => {

@@ -4,10 +4,10 @@
 // read by tests/hal.test.ts, ev.test.ts, hobi.test.ts and el.test.ts.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { HALLER, NEDEN } from "../../src/games/social-engine/world/duygu.ts";
-import { AMACLAR, KORKULAR } from "../../src/games/social-engine/world/heves.ts";
-import { KURSLAR, MIKROFON } from "../../src/games/social-engine/world/hobi.ts";
-import { sonCuma } from "../../src/games/social-engine/sim/hobi.ts";
+import { HALLER, NEDEN } from "../../src/games/social-engine/world/body/duygu.ts";
+import { AMACLAR, KORKULAR } from "../../src/games/social-engine/world/body/heves.ts";
+import { KURSLAR, MIKROFON } from "../../src/games/social-engine/world/play/hobi.ts";
+import { sonCuma } from "../../src/games/social-engine/sim/play/hobi.ts";
 import { SIZES, audit, parmak } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

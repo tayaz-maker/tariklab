@@ -7,17 +7,17 @@ import type { World } from "../core/types.ts";
 import { DAY, START_MIN, TPM, dateOf, dateOfDay, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { beginPass, endPass, passMinute, passTo, passed, resumePass, yearWhy, type Pass, type Stop } from "../sim/pass.ts";
-import { ageOf, hire, momentAct, momentView, quietWay } from "../sim/career.ts";
-import { netWorth } from "../sim/finance.ts";
-import { newSpouse } from "../sim/household.ts";
-import { ageOf as kidAge, makeKid } from "../sim/child.ts";
-import { enrol } from "../sim/school.ts";
-import { tell } from "../sim/diary.ts";
+import { beginPass, endPass, passMinute, passTo, passed, resumePass, yearWhy, type Pass, type Stop } from "../sim/time/pass.ts";
+import { ageOf, hire, momentAct, momentView, quietWay } from "../sim/work/career.ts";
+import { netWorth } from "../sim/money/finance.ts";
+import { newSpouse } from "../sim/family/household.ts";
+import { ageOf as kidAge, makeKid } from "../sim/family/child.ts";
+import { enrol } from "../sim/work/school.ts";
+import { tell } from "../sim/time/diary.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { TOLD } from "../sim/years.ts";
-import { passPage, runPress, type Run } from "../ui/time.ts";
-import { POSTS } from "../world/jobs.ts";
+import { TOLD } from "../sim/time/years.ts";
+import { passPage, runPress, type Run } from "../ui/time/time.ts";
+import { POSTS } from "../world/work/jobs.ts";
 
 const CALM = ["selam", "mesaj", "para", "saglik", "is", "aile", "takvim"];
 function life(seed = 3, bank = 6000, age = 26, sex: "e" | "k" = "k"): World {

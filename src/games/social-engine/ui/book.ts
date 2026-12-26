@@ -1,33 +1,33 @@
 // The six pages of the notebook and their subpages.
 import type { World } from "../core/types.ts";
-import { CHAPTERS, GOALS, goalMet, nextGoal } from "../sim/goals.ts";
+import { CHAPTERS, GOALS, goalMet, nextGoal } from "../sim/time/goals.ts";
 import { DAY, clockText, dateOf, dateText, minuteOf } from "../core/time.ts";
 import { count, tl } from "../core/money.ts";
-import { ageOf } from "../sim/career.ts";
-import { LEVELS } from "../world/schools.ts";
+import { ageOf } from "../sim/work/career.ts";
+import { LEVELS } from "../world/work/schools.ts";
 import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
-import { netWorth } from "../sim/finance.ts";
+import { netWorth } from "../sim/money/finance.ts";
 import { homeOfTier, buildingById } from "../world/district.ts";
-import { FERRIES } from "../sim/ferry.ts";
-import { yearLines } from "../sim/days.ts";
+import { FERRIES } from "../sim/street/ferry.ts";
+import { yearLines } from "../sim/time/days.ts";
 import { FAITHS, ORIGINS, PEOPLE, isi } from "../world/people.ts";
-import type { Lead } from "../sim/guide.ts";
+import type { Lead } from "../sim/time/guide.ts";
 import { icon } from "./icons.ts";
 import { allHere } from "../core/late.ts";
 import { face as faceTag } from "./pages.ts";
-import { aimShort } from "../sim/aims.ts";
-import { bondWord, memoryShort } from "../sim/memory.ts";
-import { reach } from "../sim/gossip.ts";
-import { handOf } from "../sim/crew.ts";
-import { bornAs } from "../sim/comers.ts";
-import { kart, yerSoz } from "../sim/edebiyat.ts";
+import { aimShort } from "../sim/people/aims.ts";
+import { bondWord, memoryShort } from "../sim/people/memory.ts";
+import { reach } from "../sim/people/gossip.ts";
+import { handOf } from "../sim/crime/crew.ts";
+import { bornAs } from "../sim/people/comers.ts";
+import { kart, yerSoz } from "../sim/people/edebiyat.ts";
 import { BIO } from "../world/lines.ts";
-import { STORY_NAMES, STORY_PEOPLE, storyLine } from "../sim/story.ts";
+import { STORY_NAMES, STORY_PEOPLE, storyLine } from "../sim/people/story.ts";
 import { ATTRS, ATTR_LABELS, PERKS, TRAITS, attrNeed, levelNeed, perkBlock } from "../sim/rpg.ts";
 import { esc } from "./esc.ts";
-import { paperPage } from "./fame.ts";
-import { kartRow, rafPage } from "./quarter.ts";
-import { counterPage, type Counter } from "./counter.ts";
+import { paperPage } from "./street/fame.ts";
+import { kartRow, rafPage } from "./street/quarter.ts";
+import { counterPage, type Counter } from "./work/counter.ts";
 
 /** What this year was meant for and how far it has come, and what became of the ones before it. */
 function aimsOf(w: World): string {

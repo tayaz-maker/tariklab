@@ -1,26 +1,27 @@
-// What is felt, wanted and feared (sim/duygu.ts, sim/heves.ts): that nothing is felt without a reason and nothing for ever, that every promise a feeling
+// What is felt, wanted and feared (sim/body/duygu.ts, sim/body/heves.ts): that nothing is felt without a reason and nothing for ever, that every promise a feeling
 // makes is kept somewhere in the game, that a wish can come about however it comes about, that a large thing can be reached step by step, and that a fear
 // has a day it was born on and an evening it goes.
+import { dosyalar } from "./kaynak.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import type { Heves, World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { sunset } from "../core/season.ts";
-import { momentAct, momentView, ownToAnswer } from "../sim/career.ts";
+import { momentAct, momentView, ownToAnswer } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
-import { bakimAct, bakimlar, duy, duyguMinute, duyguOptions, duyguSay, emptyDuygu, halAdi, halOf, huyuna, kalan, nedenler, sure, terazi } from "../sim/duygu.ts";
+import { bakimAct, bakimlar, duy, duyguMinute, duyguOptions, duyguSay, emptyDuygu, halAdi, halOf, huyuna, kalan, nedenler, sure, terazi } from "../sim/body/duygu.ts";
 import { step, stepMany } from "../sim/engine.ts";
-import { halt, pull } from "../sim/habit.ts";
-import { halSheets } from "../sim/hal.ts";
-import { amacAdim, amacSec, emptyHeves, hevesMinute, hevesOf, huySec, huyVar, istekSoz, istekYol, korkut, uygunlar } from "../sim/heves.ts";
+import { halt, pull } from "../sim/body/habit.ts";
+import { halSheets } from "../sim/body/hal.ts";
+import { amacAdim, amacSec, emptyHeves, hevesMinute, hevesOf, huySec, huyVar, istekSoz, istekYol, korkut, uygunlar } from "../sim/body/heves.ts";
 import { talkChoose, talkStart } from "../sim/player.ts";
-import { chanceOf } from "../sim/story.ts";
+import { chanceOf } from "../sim/people/story.ts";
 import { quick } from "../sim/rpg.ts";
-import { olc } from "../sim/saat.ts";
+import { olc } from "../sim/body/saat.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { BAKIM, DERTLER, HALLER, NEDEN, SAKIN, type Hal } from "../world/duygu.ts";
-import { AMACLAR, BIRAKIR, HUYLAR, ISTEKLER, KORKULAR, OLDU } from "../world/heves.ts";
+import { BAKIM, DERTLER, HALLER, NEDEN, SAKIN, type Hal } from "../world/body/duygu.ts";
+import { AMACLAR, BIRAKIR, HUYLAR, ISTEKLER, KORKULAR, OLDU } from "../world/body/heves.ts";
 
 const SRC = new URL("..", import.meta.url).pathname,
   KINDS = Object.keys(HALLER) as Hal[];
@@ -70,7 +71,7 @@ const to = (w: World, day: number, tod: number): void => void (w.tick = (day * D
 
 test("eleven of them, a reason for each, and every reason is one that somebody gives", () => {
   assert.equal(KINDS.length, 11);
-  const code = readdirSync(`${SRC}sim`).map((f) => readFileSync(`${SRC}sim/${f}`, "utf8")).join("\n"),
+  const code = dosyalar("sim").map((f) => readFileSync(`${SRC}sim/${f}`, "utf8")).join("\n"),
     said = new Set<string>();
   for (const [id, n] of Object.entries(NEDEN)) {
     assert.ok(n.k in HALLER && n.g >= 15 && n.g <= 70 && n.h >= 1 && n.h <= 96, id);

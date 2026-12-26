@@ -4,10 +4,10 @@
 // table to the last dance. Every page on the way is measured at every size.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { RINGS, TOWNS, HOUSES } from "../../src/games/social-engine/world/kin.ts";
-import { STAY } from "../../src/games/social-engine/world/stay.ts";
-import { BETWEEN, SECRETS, SHARED } from "../../src/games/social-engine/world/couple.ts";
-import { STEPS } from "../../src/games/social-engine/world/wedding.ts";
+import { RINGS, TOWNS, HOUSES } from "../../src/games/social-engine/world/family/kin.ts";
+import { STAY } from "../../src/games/social-engine/world/family/stay.ts";
+import { BETWEEN, SECRETS, SHARED } from "../../src/games/social-engine/world/family/couple.ts";
+import { STEPS } from "../../src/games/social-engine/world/family/wedding.ts";
 import { SIZES, audit, turned } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

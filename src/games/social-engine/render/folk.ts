@@ -3,7 +3,7 @@
 import type { Look } from "../core/types.ts";
 import { CLEAR, OUT, Pix, blend, css, dk, hex, lt, type Ink } from "./pix.ts";
 import { BOTTOMS, COATS, HAIR, SKIN, TOPS } from "./palette.ts";
-import { BIT, EK, NAILS } from "../sim/wear.ts";
+import { BIT, EK, NAILS } from "../sim/body/wear.ts";
 import { WOMEN } from "../world/people.ts";
 
 /** A figure's frame, and where its feet stand in it. */
@@ -230,7 +230,7 @@ export type Figure = { dir: Dir; pose: Pose; step: number; winter?: boolean; bli
 
 /** A knitted hat of their own: it goes with the hair and does not change with the shirt. */
 const beanie = (L: Look): Ink => TP[(L.hair * 3 + L.skin * 2 + 4) % TP.length];
-/** How tall somebody is stands above their clothes, in three bits: 0 grown, up to 6 for a babe in arms (sim/child.ts: SIZE). A child is the
+/** How tall somebody is stands above their clothes, in three bits: 0 grown, up to 6 for a babe in arms (sim/family/child.ts: SIZE). A child is the
  *  same figure with rows left out of the trunk and of the legs; the head stays as it is, as heads do. */
 export const sizeOf = (L: Look): number => (L.extra >> 21) & 7;
 const ROWS: [number, number][] = [[0, 0], [1, 1], [2, 2], [3, 3], [4, 5], [5, 6], [5, 6]];

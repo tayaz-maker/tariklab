@@ -1,18 +1,18 @@
 import { MOTION } from "./motion.ts";
 import { calledBy } from "../core/name.ts";
 import { allHere } from "../core/late.ts";
-import { havlar } from "../sim/kopek.ts";
-import { bagirir } from "../sim/sokak.ts";
-import { STORY_PEOPLE, dueScene } from "../sim/story.ts";
-import { edebVar, ikiliLines } from "../sim/edebiyat.ts";
+import { havlar } from "../sim/people/kopek.ts";
+import { bagirir } from "../sim/people/sokak.ts";
+import { STORY_PEOPLE, dueScene } from "../sim/people/story.ts";
+import { edebVar, ikiliLines } from "../sim/people/edebiyat.ts";
 import type { World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { TPM, dayOf, hm, minuteOf } from "../core/time.ts";
-import { selam } from "../sim/ses.ts";
+import { selam } from "../sim/people/ses.ts";
 import { SPOTS, venueAt, homeOfTier, homeSpots } from "../world/district.ts";
 import { AMBIENT, BICKER } from "../world/lines.ts";
 import { CH, CW } from "./buildings.ts";
-import { SAYS, kindOf } from "../world/shops.ts";
+import { SAYS, kindOf } from "../world/work/shops.ts";
 import { type Frame, goalSpot } from "./frame.ts";
 import { arrow, badge } from "./sprites.ts";
 
@@ -126,7 +126,7 @@ export function createLettering(mc: CanvasRenderingContext2D, cut: Record<string
         idx = Math.floor(slot),
         frac = slot - idx;
       if (idx < 0 || frac > 0.82) continue;
-      // two of the twelve have something to say to each other, in this order and once (world/edebiyat.ts)
+      // two of the twelve have something to say to each other, in this order and once (world/people/edebiyat.ts)
       if (ch.iki !== undefined) {
         const own = ikiliLines(ch)[idx],
           by = w.npcs.find((n) => n.id === (idx % 2 ? ch.b : ch.a));

@@ -5,7 +5,7 @@ import { minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { Pix, blend, dk, hex, lt, type Ink } from "../render/pix.ts";
 import { FH, FW, LADY, faceLook, person, type Dir, type Pose } from "../render/folk.ts";
-import { inLaw, planOf } from "../sim/wedding.ts";
+import { inLaw, planOf } from "../sim/family/wedding.ts";
 
 export const PW = 176;
 export const PH = 70;

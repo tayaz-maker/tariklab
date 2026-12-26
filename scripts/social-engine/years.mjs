@@ -4,7 +4,7 @@
 // are told, what is asked on the way, a finger on "Dur" in the middle of them, and the story of the year.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { CHAIR, ILLS, KEPT, LOST, TALKS, TOOTH, WILL, YEARS } from "../../src/games/social-engine/world/clinic.ts";
+import { CHAIR, ILLS, KEPT, LOST, TALKS, TOOTH, WILL, YEARS } from "../../src/games/social-engine/world/body/clinic.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

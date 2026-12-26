@@ -8,8 +8,8 @@ import { SIZES, audit, unfoldGuide } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { createWorld } from "../../src/games/social-engine/sim/create.ts";
 import { step } from "../../src/games/social-engine/sim/engine.ts";
-import { openShop, takeOn } from "../../src/games/social-engine/sim/shop.ts";
-import { makeKid } from "../../src/games/social-engine/sim/child.ts";
+import { openShop, takeOn } from "../../src/games/social-engine/sim/work/shop.ts";
+import { makeKid } from "../../src/games/social-engine/sim/family/child.ts";
 
 export const COUNTERS = "canta sir huy kedi kopek kulup parti secim emek bina hal mutfak tamirat hobi hayat salon dovme program kutup kitap armagan suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane saglik keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber kose yer:selvi yer:kosk mulk:marti mulk:han saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus hane:kamil zula".split(" ");
 export const PAGES = ["home", "mesaj", "rehber", "is", "banka", "arac", "grup", "esya", "tayfa", "elden", "bende", "ajanda", "okul", "dukkan", "mulk", "balkon", "kibrit"];

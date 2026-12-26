@@ -17,7 +17,7 @@ const dot = (g: Pix, x: number): void => void g.r(x, 6, 1, 3, C.ink),
   shut = (g: Pix, x: number): void => void g.r(x - 1, 7, 3, 1, C.ink).p(x - 1, 6, C.ink).p(x + 1, 6, C.ink),
   low = (g: Pix, x: number): void => void g.r(x - 1, 6, 3, 1, C.ink).r(x, 7, 1, 1, C.ink);
 const DRAW: Record<string, (g: Pix) => void> = {
-  // what is felt (sim/duygu.ts)
+  // what is felt (sim/body/duygu.ts)
   ynese: face("#ffd23f", dot, (g) => void g.r(5, 10, 6, 1, C.ink).r(6, 11, 4, 1, C.red).p(4, 9, C.ink).p(11, 9, C.ink)),
   ygurur: face("#ff9f43", low, (g) => void g.r(6, 11, 4, 1, C.ink).p(10, 10, C.ink), (g) => void g.r(5, 0, 1, 2, C.gold).r(8, 0, 1, 2, C.gold).r(11, 0, 1, 2, C.gold).r(5, 1, 7, 1, C.gold)),
   yask: face("#ff8fc0", (g, x) => void g.p(x - 1, 6, C.red).p(x + 1, 6, C.red).r(x - 1, 7, 3, 1, C.red).p(x, 8, C.red), (g) => void g.r(6, 11, 4, 1, C.ink).p(5, 10, C.ink).p(10, 10, C.ink)),

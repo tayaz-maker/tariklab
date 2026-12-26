@@ -3,7 +3,7 @@
 // somebody whose son is inside, the minibus of a Sunday and the pane of glass. Every page on the eight sizes of phone.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { ARANAN, CAM, MASKE } from "../../src/games/social-engine/world/tani.ts";
+import { ARANAN, CAM, MASKE } from "../../src/games/social-engine/world/crime/tani.ts";
 import { GOZLER } from "../../src/games/social-engine/world/map.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";

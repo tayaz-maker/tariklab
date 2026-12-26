@@ -4,8 +4,8 @@
 import type { World } from "../core/types.ts";
 import { DAY, hm, minuteOf } from "../core/time.ts";
 import { isWinter } from "../core/season.ts";
-import { isRaining } from "../sim/npc.ts";
-import { ADAM, lunaGunu } from "../sim/su.ts";
+import { isRaining } from "../sim/people/npc.ts";
+import { ADAM, lunaGunu } from "../sim/play/su.ts";
 import { wordWidth, write } from "./font.ts";
 import type { Piece } from "./feast.ts";
 import { c } from "./kit.ts";

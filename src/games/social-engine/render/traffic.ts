@@ -1,14 +1,14 @@
 import { HERE } from "../world/district.ts";
 import { allHere } from "../core/late.ts";
-import { kareliler, soforOf } from "../sim/dama.ts";
-import { gorusNow } from "../sim/gorus.ts";
+import { kareliler, soforOf } from "../sim/street/dama.ts";
+import { gorusNow } from "../sim/crime/gorus.ts";
 import { olayAraclar } from "./olay.ts";
 import type { Look, Wheels, World } from "../core/types.ts";
 import { CH } from "./buildings.ts";
 import { LAMPS, SEAT, looksOf, sight } from "./wheels.ts";
-import { meetNow } from "../sim/garage.ts";
-import { SHOWN } from "../world/garage.ts";
-import { ridden } from "../sim/wheels.ts";
+import { meetNow } from "../sim/street/garage.ts";
+import { SHOWN } from "../world/street/garage.ts";
+import { ridden } from "../sim/street/wheels.ts";
 import type { Frame, Scene } from "./frame.ts";
 import { arrow, HX, HY, riding } from "./sprites.ts";
 

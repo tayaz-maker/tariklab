@@ -13,7 +13,7 @@ export const WOMEN: ReadonlySet<string> = new Set("hatice songul gulay selin ayl
 
 /** The people of the RPG's stories. They live only in Social Engine: the neighbourhood pack other games share keeps the 43 neighbours. */
 export const STORY_CAST = ["nuri", "kaan", "deniz", "cemo", "hasan", "sedat"];
-/** Twelve who have read themselves somewhere (world/edebiyat.ts, owner's design of December 2026). They are neighbours like everybody else, in this game and,
+/** Twelve who have read themselves somewhere (world/people/edebiyat.ts, owner's design of December 2026). They are neighbours like everybody else, in this game and,
  *  through the shared pack (scripts/daramcik-lines-build.mjs), in the owner's other two that tell the same life; only what they ask for and what becomes of it is
  *  told here alone. In a new life they come one after the other in the first weeks. */
 export const EDEBIYAT = ["kihano", "sadik", "bodrumlu", "naile", "sehrazat", "rasit", "sahin", "vedat", "pertan", "celasun", "merve", "celil"];

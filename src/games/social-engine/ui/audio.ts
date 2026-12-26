@@ -5,9 +5,9 @@
 import type { World } from "../core/types.ts";
 import { stillAt } from "../core/season.ts";
 import { hm, minuteOf, todOf } from "../core/time.ts";
-import { ferryAt } from "../sim/ferry.ts";
-import { tramCar, tramRuns } from "../sim/tram.ts";
-import { rideOf } from "../sim/wheels.ts";
+import { ferryAt } from "../sim/street/ferry.ts";
+import { tramCar, tramRuns } from "../sim/street/tram.ts";
+import { rideOf } from "../sim/street/wheels.ts";
 import { HERE, CANAL, venueAt } from "../world/district.ts";
 
 const STORE = "tariklab.social-engine.sound";

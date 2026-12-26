@@ -1,4 +1,4 @@
-// What a life can end of (sim/fate.ts): that the ground of it is the country's own table; that each of the thirty-two comes out of its own system,
+// What a life can end of (sim/body/fate.ts): that the ground of it is the country's own table; that each of the thirty-two comes out of its own system,
 // shows itself first, can be done something about, and kills only whoever has been asked; that the same life ends the same way; that a life from
 // before all this is let be; that neighbours, spouses, parents and rivals go by the same table; and that no child is ever in it.
 import test from "node:test";
@@ -6,23 +6,23 @@ import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
-import { ageOf, momentAct, momentView, ownToAnswer, quietWay } from "../sim/career.ts";
-import { newCare, careMinute, clinicAct } from "../sim/clinic.ts";
-import { an, agirlik, baslat, canAct, canView, carpan, disPay, ecel, fateMinute, kalan, kavurucu, lastOdds, lodos, neden, npcEcel, npcNeden, omurOf, sansOf, sor, tabloOdds, taburcu, yasPay, yuk } from "../sim/fate.ts";
-import { heirMinute } from "../sim/heir.ts";
-import { beginPass, endPass, passMinute, resumePass } from "../sim/pass.ts";
-import { fightAct, fightClose, startFight } from "../sim/fight.ts";
-import { consume } from "../sim/vice.ts";
-import { makeWheels, mount, rideTick } from "../sim/wheels.ts";
-import { dalgali, inSeason, seaAct, seaView } from "../sim/sea.ts";
-import { pursue, chaseTick } from "../sim/chase.ts";
-import { chiefGone } from "../sim/crew.ts";
-import { comersMinute, untie } from "../sim/comers.ts";
-import { makeKid } from "../sim/child.ts";
+import { ageOf, momentAct, momentView, ownToAnswer, quietWay } from "../sim/work/career.ts";
+import { newCare, careMinute, clinicAct } from "../sim/body/clinic.ts";
+import { an, agirlik, baslat, canAct, canView, carpan, disPay, ecel, fateMinute, kalan, kavurucu, lastOdds, lodos, neden, npcEcel, npcNeden, omurOf, sansOf, sor, tabloOdds, taburcu, yasPay, yuk } from "../sim/body/fate.ts";
+import { heirMinute } from "../sim/family/heir.ts";
+import { beginPass, endPass, passMinute, resumePass } from "../sim/time/pass.ts";
+import { fightAct, fightClose, startFight } from "../sim/crime/fight.ts";
+import { consume } from "../sim/body/vice.ts";
+import { makeWheels, mount, rideTick } from "../sim/street/wheels.ts";
+import { dalgali, inSeason, seaAct, seaView } from "../sim/play/sea.ts";
+import { pursue, chaseTick } from "../sim/crime/chase.ts";
+import { chiefGone } from "../sim/crime/crew.ts";
+import { comersMinute, untie } from "../sim/people/comers.ts";
+import { makeKid } from "../sim/family/child.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { step } from "../sim/engine.ts";
-import { legendOf } from "../sim/legend.ts";
-import { OLUM, TABLO, TEDAVI, SON_AKSAM, type Cause } from "../world/fate.ts";
+import { legendOf } from "../sim/time/legend.ts";
+import { OLUM, TABLO, TEDAVI, SON_AKSAM, type Cause } from "../world/body/fate.ts";
 import { omur, ozet, tablo, YOLLAR } from "./omur.ts";
 
 const YEAR = 365.25;

@@ -10,11 +10,11 @@ import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { findTarget, interact, talkChoose, talkStart } from "../sim/player.ts";
-import { loanLeft, mortgageLeft } from "../sim/finance.ts";
-import { KINDS, repairPrice, worthOf } from "../sim/wheels.ts";
-import { SCRAP, askFor, worth } from "../sim/trade.ts";
-import { GOODS } from "../world/goods.ts";
-import { FURN, SECOND_HAND } from "../sim/house.ts";
+import { loanLeft, mortgageLeft } from "../sim/money/finance.ts";
+import { KINDS, repairPrice, worthOf } from "../sim/street/wheels.ts";
+import { SCRAP, askFor, worth } from "../sim/money/trade.ts";
+import { GOODS } from "../world/money/goods.ts";
+import { FURN, SECOND_HAND } from "../sim/family/house.ts";
 
 /** Everywhere something is bought, sold, borrowed or paid. Left out: what turns on luck (the tables, the horses, a hand of
  *  cards) and what is taken rather than bought, both of which tests/lives.ts weighs over whole lives. */

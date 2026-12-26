@@ -1,17 +1,17 @@
-// What is said all day long (sim/ses.ts, world/ses.ts): enough of it, by the right mouths, and not the same thing again at once.
+// What is said all day long (sim/people/ses.ts, world/people/ses.ts): enough of it, by the right mouths, and not the same thing again at once.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DAY, TPM, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import type { Npc, World } from "../core/types.ts";
 import { createWorld } from "../sim/create.ts";
-import { momentAct, quietWay } from "../sim/career.ts";
+import { momentAct, quietWay } from "../sim/work/career.ts";
 import { step } from "../sim/engine.ts";
 import { remark, talkChoose, talkStart } from "../sim/player.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { haber, sabah, selam, soz } from "../sim/ses.ts";
+import { haber, sabah, selam, soz } from "../sim/people/ses.ts";
 import * as L from "../world/lines.ts";
 import { PEOPLE } from "../world/people.ts";
-import { EK, HABER, SELAM, YAZAN } from "../world/ses.ts";
+import { EK, HABER, SELAM, YAZAN } from "../world/people/ses.ts";
 
 const bare = (t: string): string => t.replace(/^[<>]/, "");
 /** What may stand in braces, by the pool: whoever fills it in knows no other (sim/player.ts). */

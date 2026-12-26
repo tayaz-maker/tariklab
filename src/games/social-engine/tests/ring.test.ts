@@ -1,24 +1,24 @@
-// Hands against hands (sim/ring.ts) and a floor to dance on (sim/pist.ts): that a night between ropes is a night with rules, that nobody is taken away
+// Hands against hands (sim/play/ring.ts) and a floor to dance on (sim/play/pist.ts): that a night between ropes is a night with rules, that nobody is taken away
 // from it and nobody is charged for it, that a word given in the corner is remembered, that the table by the stove has a ladder and a purse, that a sheet
 // of paper is shot at and nothing else, and that a cellar full of music asks something of whoever is in it.
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
-import { sor } from "../sim/aksam.ts";
-import { agenda } from "../sim/agenda.ts";
-import { momentAct, momentView } from "../sim/career.ts";
+import { sor } from "../sim/play/aksam.ts";
+import { agenda } from "../sim/time/agenda.ts";
+import { momentAct, momentView } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
 import { stepMany } from "../sim/engine.ts";
-import { fightAct, fightMoves, moveWords } from "../sim/fight.ts";
-import { govdeOf } from "../sim/govde.ts";
-import { huyOf } from "../sim/habit.ts";
-import { BAHIS, bilekGrup, bilekGures, bilekSans, bilekSira, dovusWhy, el_, geceAcik, geceGunu, kol, kupaGunu, poligonAt, poligonGrup, rakip, ringOf, sonrakiGece } from "../sim/ring.ts";
-import { dansEt, kabinGrup, kabinYap, kapida, karaokeGrup, karaokeSans, karaokeYap } from "../sim/pist.ts";
+import { fightAct, fightMoves, moveWords } from "../sim/crime/fight.ts";
+import { govdeOf } from "../sim/body/govde.ts";
+import { huyOf } from "../sim/body/habit.ts";
+import { BAHIS, bilekGrup, bilekGures, bilekSans, bilekSira, dovusWhy, el_, geceAcik, geceGunu, kol, kupaGunu, poligonAt, poligonGrup, rakip, ringOf, sonrakiGece } from "../sim/play/ring.ts";
+import { dansEt, kabinGrup, kabinYap, kapida, karaokeGrup, karaokeSans, karaokeYap } from "../sim/play/pist.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { ATTRS } from "../sim/rpg.ts";
-import { BILEKCI, DANS_SOZ, ERTESI, GECE, KABIN, KAPIDA, KOSE, PISTTE, POLIGON, RAKIPLER } from "../world/ring.ts";
-import { KARAOKE } from "../world/zanaat.ts";
+import { BILEKCI, DANS_SOZ, ERTESI, GECE, KABIN, KAPIDA, KOSE, PISTTE, POLIGON, RAKIPLER } from "../world/play/ring.ts";
+import { KARAOKE } from "../world/play/zanaat.ts";
 
 const at = (day: number, tod: number): number => day * DAY + tod,
   go = (w: World, m: number): void => void (w.tick = (m - 300) * TPM),

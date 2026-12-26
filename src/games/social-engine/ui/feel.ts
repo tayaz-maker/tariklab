@@ -6,7 +6,7 @@ import type { World } from "../core/types.ts";
 import { dateOf, minuteOf } from "../core/time.ts";
 import { seasonShown } from "../core/season.ts";
 import { homeOfTier, isSheltered, T, tileAt, venueAt } from "../world/district.ts";
-import { KINDS, rideOf } from "../sim/wheels.ts";
+import { KINDS, rideOf } from "../sim/street/wheels.ts";
 import { word } from "../render/font.ts";
 import { Pix, OUT, hex, lt } from "../render/pix.ts";
 import type { Fx, Ground } from "../render/fx.ts";

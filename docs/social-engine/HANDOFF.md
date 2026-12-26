@@ -34,10 +34,10 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   her insanın dış hatlı ve sınırlı paletli olduğunu, çizimde eğri ve dosya bulunmadığını sınar; bot ekranın
   gerçekten tam piksel olduğunu ölçer. Ölçümler: öğle meydanı doygunluğu 38 → 118, masaüstü kare süresi (ekran
   kartsız makinede) 39 → 17 ms, 4 kat yavaş işlemcide 170 → 35 ms.
-- **C bitti.** Karşılama metni kalktı; hayat kapının çalınmasıyla başlar (`sim/opening.ts`): Şükran Hanım kapıya gelir
+- **C bitti.** Karşılama metni kalktı; hayat kapının çalınmasıyla başlar (`sim/time/opening.ts`): Şükran Hanım kapıya gelir
   ve kendisi konuşur, tencere Rıza Usta'ya gider (para, ilk çay), Cemo'nun zarfı bir seçim ve bir risktir (polise yakın
   geçince Maske zarı), sonra Nuri Amca'nın hikâyesi. Durum `player.opening` alanındadır; eski kayıtlarda ve testlerin
-  kurduğu dünyalarda bu alan yoktur ve hiçbir şey değişmez. `sim/guide.ts` hedefleri yere çevirir: `leadOf` (sırada ne
+  kurduğu dünyalarda bu alan yoktur ve hiçbir şey değişmez. `sim/time/guide.ts` hedefleri yere çevirir: `leadOf` (sırada ne
   var, nerede, konuşmada hangi seçenek), `needOf` (açlık, yorgunluk, hastalık, moral, soğuk: yalnız kritikse). Arayüz
   aynı yeri dört biçimde gösterir: yerde sarı ışıklar ve halka (`Frame.trail`, `Frame.goal`), hedefin üstünde ok, ekran
   kenarında yön oku (`#way`), iki haritada işaret. Karta dokununca ya da **G** ile oraya yürünür; telefonda boş kalan
@@ -58,38 +58,38 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
 - **E1 bitti (telefon ve tekerlek).** `sim/phone.ts` telefonun kurallarıdır: numara konuşarak alınır, yazan herkes
   oyunun kendi kurallarıyla yazar (selam, davet, borç, iş, kira, dolandırıcı, gece işi); verilen söz tutulur, çünkü karşıdaki
   gerçekten çay ocağına gidip bekler. İş Kapısı'nda paket (yaya), kurye (tekerlek), nakliye (araba) ve vardiya vardır.
-  `sim/wheels.ts` araçtır: yön, hız, ağırlık, yakıt, hasar, sigorta, ehliyet, çevirme, kaza, çalma, ilan; rıhtımda kiralık,
-  Yokuş Han'da galeri, Tulumba Sokak'ta pompa (`ROAD`). `sim/group.ts` mahalle grubudur: hiçbir şey saklamaz, dünyayı
+  `sim/street/wheels.ts` araçtır: yön, hız, ağırlık, yakıt, hasar, sigorta, ehliyet, çevirme, kaza, çalma, ilan; rıhtımda kiralık,
+  Yokuş Han'da galeri, Tulumba Sokak'ta pompa (`ROAD`). `sim/people/group.ts` mahalle grubudur: hiçbir şey saklamaz, dünyayı
   değiştirmez, konuşma tarihten çıkar. Ekran `ui/phone.ts`'tedir. Araçlar `render/wheels.ts`'te küçük bloklardan kurulur ve
   24 yönde bir kez çizilir. Bu aşamadan sonra eklenen bütün şans **`w.rng2`** akışından çekilir (`core/rng.ts: rnd2, rint2,
   pick2`): eski sistemlerin günü yeni özellik yüzünden değişmesin diye; yeni kod `rnd` kullanmamalı. Dokunarak sürüşü
-  `sim/autopilot.ts: driveTo` yapar: güney şeridi tutar, yayaya yavaşlar ve korna çalar, köprüde tramvaya yol verir.
+  `sim/time/autopilot.ts: driveTo` yapar: güney şeridi tutar, yayaya yavaşlar ve korna çalar, köprüde tramvaya yol verir.
   Kayıt sürümü 11'dir; 9 ve 10 açılır (`sim/save.ts: bringForward` eksik ne varsa verir). `tests/fixtures/life-v10.json`
   eski kodla üretilmiş gerçek bir sürüm 10 hayatıdır. `scripts/social-engine/road.mjs` telefonu ve yolu elle kullanır gibi sınar.
   Ek ve saat ekleri tek yerdedir: `core/suffix.ts` ("Tarık'ı", "18:30'da").
-- **E2 bitti (ev ve kıyafet).** `sim/house.ts` evin eşyasıdır: 14 eşya (`FURN`) ve eskisinin yerine geçen dört şey (`BETTER`:
-  yatak, kanepe, kilit, alarm). Alınan ertesi sabah 10:30'da kutuyla gelir, oyuncu yerleştirir (`ui/decor.ts`; dünya o
+- **E2 bitti (ev ve kıyafet).** `sim/family/house.ts` evin eşyasıdır: 14 eşya (`FURN`) ve eskisinin yerine geçen dört şey (`BETTER`:
+  yatak, kanepe, kilit, alarm). Alınan ertesi sabah 10:30'da kutuyla gelir, oyuncu yerleştirir (`ui/family/decor.ts`; dünya o
   sırada durur). Yere konan eşya yürümeyi gerçekten kapatır (`world/map.ts: setFurniture, blockAt`); `canPut` kapıya, yatağa,
   ocağa, dolaba ve misafir yerine giden yolu kapatacak yeri kabul etmez. Rahatlık uykuyu ve günlük morali, zevk misafiri,
   göz alıcılık hırsızı etkiler. Ahbap telefonla eve çağrılır, gelir ve sözü o açar; ev için ne düşündüğünü söyler, çay,
   sofra, film ve plak ayrı ayrı işler. Hırsız gece ev boşken ya da uyurken girer (kilit, alarm ve sokaktaki ad caydırır);
-  evde yakalanırsa kavga olur, yenilen eşyayı bırakır. `sim/wear.ts` kıyafettir: 16 parça (`CLOTHES`), dört yer (üst, dış,
+  evde yakalanırsa kavga olur, yenilen eşyayı bırakır. `sim/body/wear.ts` kıyafettir: 16 parça (`CLOTHES`), dört yer (üst, dış,
   alt, baş). `player.look` artık dolaptan çıkar (`lookIn`); doğrudan `look` yazma, `closet.base`i değiştirip `dress` çağır.
   Şıklık Karizma zarına, sokak Sokak zarına, kapüşon ve gözlük Maskeye işler; sıcaklık kışı keser; üst baş kirlenir ve
   yıkanır. Suçtan sonra üstünü değiştiren, tarifteki kişi değildir (`law.worn`, `changed`): takip daha çabuk soğur. Dükkânlar
   Değirmenaltı'nda: Değirmen Giyim, Tepe Mobilya, Berber Cemil; takım elbise Terzi Arif'te. `scripts/social-engine/flat.mjs`
   yerleştirmeyi, dolabı ve misafiri elle kullanır gibi sınar.
-- **E3 bitti (tayfa, bölge, dedikodu, dertler, beş yeni hikâye).** `world/turf.ts` mahalleyi dörde böler; her bölgenin sokakta bir
-  köşesi vardır. `sim/crew.ts`: Keten Necmi Değirmenaltı'nı, Bulut Ferdi Selvili'yi tutar; Çarşı ve Rıhtım sahipsiz başlar.
+- **E3 bitti (tayfa, bölge, dedikodu, dertler, beş yeni hikâye).** `world/crime/turf.ts` mahalleyi dörde böler; her bölgenin sokakta bir
+  köşesi vardır. `sim/crime/crew.ts`: Keten Necmi Değirmenaltı'nı, Bulut Ferdi Selvili'yi tutar; Çarşı ve Rıhtım sahipsiz başlar.
   Racon 10 ya da itibar 40 olunca ahbap komşular (`ABLE`, 11 kişi) işe alınır. Nöbetçi akşam gerçekten köşeye gidip durur
   (`npc.ts: postAt`, act `nobet`), baskı başkasının tutuşunu gevşetir, tahsilat cumartesi zarf toplar, haftalık cuma kasadan
   çıkar. Bölge kollanır (az para, itibar, %8 indirim) ya da haraca bağlanır (çok para, dosya, küskün esnaf). Baskın telefona
   yazılır (paket bittiyse yazılmaz); gidilir, adamlara bırakılır ya da çekilinir. Sadakati düşeni öbür taraf ayartır: önce ihbar
-  gelir, yüzüne sorulabilir, yoksa kasayla gider, köşeyi açar ya da karakola konuşur. `sim/memory.ts` komşunun oyuncuyla
-  ilgili hatırladığıdır (`remember`, `heart`): selamda söylenir, fiyata yansır, çok ağırsa mal satılmaz. `sim/gossip.ts`
+  gelir, yüzüne sorulabilir, yoksa kasayla gider, köşeyi açar ya da karakola konuşur. `sim/people/memory.ts` komşunun oyuncuyla
+  ilgili hatırladığıdır (`remember`, `heart`): selamda söylenir, fiyata yansır, çok ağırsa mal satılmaz. `sim/people/gossip.ts`
   dedikodudur (`w.talk`): gören bilir, sohbeti biten çiftler birbirine aktarır, adı geçen kendi hakkında söyleneni duyar.
-  `sim/aims.ts` herkesin kendi derdidir (para, araya girecek biri, cesaret); oyuncu karışmasa da kendi kendine olur ya da
-  olmaz. `sim/tales.ts` beş yeni hikâyedir (Emre, Songül, Cansu, Feride Teyze, Yıldız Hanım: 16 sahne); `story.ts` ile aynı
+  `sim/people/aims.ts` herkesin kendi derdidir (para, araya girecek biri, cesaret); oyuncu karışmasa da kendi kendine olur ya da
+  olmaz. `sim/people/tales.ts` beş yeni hikâyedir (Emre, Songül, Cansu, Feride Teyze, Yıldız Hanım: 16 sahne); `story.ts` ile aynı
   biçimdedir ve onun içinden okunur. Küskün iki komşu yan yana gelince atışır (`feuding`); sohbet zarı yine ana akıştan
   çekilir, böylece eski günler değişmez. Komşuların kendi ağzından bilgileri `world/lines.ts: BIO`dadır: yeni metin yazarken
   önce oraya bak. `scripts/social-engine/crew.mjs` tayfayı, köşeyi, baskını ve uzun konuşma listesini telefonda sınar.
@@ -100,12 +100,12 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   yeniden okunur; ispatlanamayan dosya düşer, evde durmak takibi gerçekten söndürür; cezaların en ağırı tam, ötekiler üçte bir
   yatılır; uyuşturucu alıcısı kendi cebinden, dört günde bir öder; üçüncü kira ödenmezse evden çıkılır; açlık ve bakımsızlık
   öldürmez, hastaneye düşürür; ilk hafta sokakta bıçaklanan ölmez (`Fight.early`); küçük iyilikler adı ancak bir yere kadar
-  taşır (`stats.ts: inch`). **Elden** (`sim/trade.ts`, `world/goods.ts`, `render/goods.ts`, `ui/elden.ts`) ikinci el alım
+  taşır (`stats.ts: inch`). **Elden** (`sim/money/trade.ts`, `world/money/goods.ts`, `render/goods.ts`, `ui/money/elden.ts`) ikinci el alım
   satımdır: ilan telefona düşer, eşya sahibinin kapısında ya da yanında görülür, kusuru zarla bulunur, pazarlık edilir, evde
   onarılır, ilana konur, alana götürülür; kusuru saklanan mal geri konuşulur, üstünde isim kazılı olan çalıntıdır. Satıcı
   tanındıkça pahalı mal gelir ama herkes fiyatı bilir (`RANKS`). `tests/loops.test.ts` bütün tezgâhlarda ikişerli bütün
   basışları dener: hiçbiri zaman ya da emek harcamadan para bırakmaz. Yol bulucu aynı yolları 2,6 kat hızlı bulur.
-- **G bitti (paylaşım).** Bir hayat tek karta ve üç saniyelik filme sığar. Ne yazacağına `sim/legend.ts` karar verir: hayat
+- **G bitti (paylaşım).** Bir hayat tek karta ve üç saniyelik filme sığar. Ne yazacağına `sim/time/legend.ts` karar verir: hayat
   boyunca bir şey saklanmaz, her şey kayıtta zaten duranlardan okunur (unvan, en çok dört cümle, dört rakam, yanında duracak en
   çok altı kişi, yer). Resmi `ui/share.ts` çizer: oyunun kendi pikselleriyle 216×270, her piksel beş nokta (1080×1350); sokak
   oyundaki çizicinin ta kendisidir (`createRenderer(canvas, true)`), kurulmuş küçük bir dünyayı çizer ve oynanan hayata
@@ -147,16 +147,16 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
     komşu onu değiştirmez (`app.ts: inHand`). Bunlara ve eksik seçim uyarısının okunduğuna `phone.mjs` bakar.
 - **D1 bitti: zaman ve düzen (23 Aralık 2026).** Karakter kurulan düzeni kendi yaşar; "yarına", "haftaya", "aya" geçilir; önemli bir şey olunca
   zaman durur, nedenini tek cümleyle söyler ve oyuncuyu olayın yerine götürür.
-  - *Tek kural:* ayrı bir hızlı hesap yoktur. Düzen (`sim/routine.ts`) her adımda ne yapılacağını seçer (`next`), işi `DO` tablosu yürütür ve dünyaya
-    **yalnız oyuncunun kapılarından** dokunur (`DOORS`: tezgâh, konuşma, telefon, iş). Zaman geçirme (`sim/pass.ts`) aynı `step`'i çağırır, üstünde
+  - *Tek kural:* ayrı bir hızlı hesap yoktur. Düzen (`sim/time/routine.ts`) her adımda ne yapılacağını seçer (`next`), işi `DO` tablosu yürütür ve dünyaya
+    **yalnız oyuncunun kapılarından** dokunur (`DOORS`: tezgâh, konuşma, telefon, iş). Zaman geçirme (`sim/time/pass.ts`) aynı `step`'i çağırır, üstünde
     dakikada bir bakan bir göz taşır. `tests/time.test.ts` düzenin bir haftasını kapı kapı kaydeder, düzen kapalıyken elle yeniden basar: aynı dünya çıkar.
   - *Durma:* `pass.ts: judge` neyin önemli olduğunu, `WEIGHT` hangisinin önce geldiğini söyler. **Yeni bir önemli olay ekleyen, onu buraya da yazar.**
     `tests/watcher.ts` ayrı yazılmış ikinci bir gözdür: on iki çeşit hayatta görülmesi gerekeni kendisi arar, duranla karşılaştırır.
     `node --experimental-strip-types tests/watcher.ts 200 14 1` → 200 hayat, görülmesi gereken 3.907 şey, kaçan 0 (altı on dakika).
-  - *Ajanda* (`sim/agenda.ts`): gelecek her şey (`agenda`), söz verme, saat önerme (`slots`, `nameTime`), erteleme, iptal, çakışma (`clash`: başka söz,
+  - *Ajanda* (`sim/time/agenda.ts`): gelecek her şey (`agenda`), söz verme, saat önerme (`slots`, `nameTime`), erteleme, iptal, çakışma (`clash`: başka söz,
     vardiya, tutulduğu yer). Söz bozmak ilişkiyi, tekrarı mahalledeki adı bozar (`wordOf`, `wordBroken`).
-  - *Hikâye* (`sim/diary.ts`): defterden, ilişkiden ve mahalle olaylarından seçilir; olmayan bir şeyi söylemez (`tell`).
-  - *Ekran* (`ui/time.ts`, `ui/app.ts: startRun, run, endRun`): saat kartına basınca ya da N ile açılır. Geçerken sokak arada bir görünür, çubuk ilerler,
+  - *Hikâye* (`sim/time/diary.ts`): defterden, ilişkiden ve mahalle olaylarından seçilir; olmayan bir şeyi söylemez (`tell`).
+  - *Ekran* (`ui/time/time.ts`, `ui/app.ts: startRun, run, endRun`): saat kartına basınca ya da N ile açılır. Geçerken sokak arada bir görünür, çubuk ilerler,
     "Dur" hep çalışır; bir seferde en çok 92 ms çalışılır. İlk gün kapalıdır, ikinci sabah kendini bir kez tanıtır. Tuşa, çubuğa ya da ekrana dokunan
     direksiyonu geri alır (`letGo`).
   - *Hız:* bir hafta 4 kat yavaş işlemcide 2–3,5 sn, ay 9–14,5 sn (`scripts/social-engine/time.mjs` ölçer, 5 saniyeyi aşan hafta düşürür). Kazanç
@@ -167,8 +167,8 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Klavye:* açık sayfada Tab sayfanın içinde döner (`app.ts`, `keydown`); eskiden sayfayı kapatıyordu.
 - **D2 bitti: kariyer (23 Aralık 2026).** On işyeri, dokuz meslek yolu. İlan, görüşme, iki aylık deneme, ayın beşinde maaş, izin, terfi, kovulma, tazminat,
   işsizlik ödeneği, emeklilik.
-  - *Veri ve kural ayrıdır:* `world/jobs.ts` işyerlerini (`Post`: yer kimliği, saat, günler, basamaklar, patron, yanındaki), `world/moments.ts` işte
-    olanları tutar; `sim/career.ts` ikisini de okur. Yeni işyeri eklemek iki satır veridir; `career.test.ts` yürünüp gidildiğini, altı an'ı ve
+  - *Veri ve kural ayrıdır:* `world/work/jobs.ts` işyerlerini (`Post`: yer kimliği, saat, günler, basamaklar, patron, yanındaki), `world/work/moments.ts` işte
+    olanları tutar; `sim/work/career.ts` ikisini de okur. Yeni işyeri eklemek iki satır veridir; `career.test.ts` yürünüp gidildiğini, altı an'ı ve
     ücretin asgariden aşağı olmadığını kendisi denetler.
   - *An'ların dili:* her yol `[etiket, zar, olan, iz, tutmazsa, izi]`; iz harfleri `n` patronun notu, `b` patronla ilişki, `a` yanındaki, `m` moral,
     `p` para, `e` enerji, `i` ad. `momentView` ekrana, `momentAct` dünyaya bakar; görüşme, terfi ve zam da aynı kapıdan geçer.
@@ -179,7 +179,7 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Durma:* görüşme, terfi, zam ve işten çıkarılma her zaman, işteki an'lar istenirse zamanı durdurur (`quiet: "is"`). `tests/watcher.ts` artık on çeşit
     hayat dener: işi olan ve iş arayan da var.
   - *Denge:* gündelik iş doyar (`phone.ts: glut, oddDone`), maaşlının üstünlüğü bankada, eczanede ve depozitoda görünür (`onPayroll`, `insured`).
-  - *Ekran:* `ui/work.ts` görüşme ve an sayfasını (`mesai` paneli), İş Kapısı'nın Kadrolu ve İşim sayfalarını çizer. Geri alınamayan iki şey
+  - *Ekran:* `ui/work/work.ts` görüşme ve an sayfasını (`mesai` paneli), İş Kapısı'nın Kadrolu ve İşim sayfalarını çizer. Geri alınamayan iki şey
     (istifa, şikâyet) iki kez sorulur.
   - *Durma kartı:* yeni açılan kart ilk 300 milisaniyede basışı saymaz (`app.ts: timeButton`): "Dur"a giden parmak davete cevap vermiş olmasın.
   - *Betik:* `build.mjs` telefona giden boyu ölçer, 450 KB'ı aşınca derlemez. Ham boy sınırı kalktı, çünkü açılışı o belirlemiyor: D1 ile D2 arasında 68 KB
@@ -187,11 +187,11 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Kanıt:* `career.test.ts` (14 sınama), `career.mjs` (görüşmeye yürür, on işyerinde birer gün çalışır, 66 an'ı en küçük ekranlarda ölçer),
     `lives.ts`'te "kariyer" yolu.
 - **D3 bitti: eğitim ve askerlik (24 Aralık 2026).** On okul, altı belge, üç diploma; yoklama, tecil, sevk, bir yıl, dönüş, bedelli.
-  - *Veri ve kural ayrıdır:* `world/schools.ts` okulları (`School`: yer, gün, saat, dönem, gereken adım, harç, verdiği belge), `world/barracks.ts` kışlada olanları,
-    bedellinin üç an'ını (`PAID`) ve ücretini (`PRICE`: tarih, lira) tutar. `sim/school.ts` ve `sim/service.ts` okur. Yeni okul bir satırdır.
+  - *Veri ve kural ayrıdır:* `world/work/schools.ts` okulları (`School`: yer, gün, saat, dönem, gereken adım, harç, verdiği belge), `world/work/barracks.ts` kışlada olanları,
+    bedellinin üç an'ını (`PAID`) ve ücretini (`PRICE`: tarih, lira) tutar. `sim/work/school.ts` ve `sim/work/service.ts` okur. Yeni okul bir satırdır.
   - *Tek liste:* saati ve kapısı olan her şey (mesai, görüşme, ders, sınav, sevk) `career.ts: nextCall`'dan çıkar; hedef kartı, sarı düğme, ajanda ve düzen aynı
     yeri okur. İki şeyin çakışıp çakışmadığını `engaged` söyler: gündelik iş, davet, görüşme saati buna bakar.
-  - *Sınav ve sevk de birer an'dır:* `career.at.k` = `sinav` ya da `asker`; ekranı `ui/work.ts` ve geçiş kartı ortak çizer.
+  - *Sınav ve sevk de birer an'dır:* `career.at.k` = `sinav` ya da `asker`; ekranı `ui/work/work.ts` ve geçiş kartı ortak çizer.
   - *Adım:* derse gitmek, evde okumak ve birlikte çalışmak aynı sayacı doldurur (`school.at.steps`, gereken `per`); yorgun ve aç öğrenmez. Geçme olasılığı `ready`
     ile ekranda yazar, sonuç `rng2`'den çekilir.
   - *Belgenin karşılığı* `career.ts: papered, learnt, entryRung`: belge, istenen haftanın bir kısmı yerine geçer ve işe yukarıdan başlatır.
@@ -203,15 +203,15 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Kanıt:* `school.test.ts` (13 sınama; `SE_N=100` ile yüz kişinin bir yılı), `scripts/social-engine/school.mjs` (kayıt, ilk ders, sınav, on sekiz kışla an'ı, sevk ve
     dönüş, eski hayatın sorusu), `watcher.ts` on iki çeşit hayat, `lives.ts`'te "diploma" yolu.
 - **D4a bitti: içine girilen dükkân (24 Aralık 2026).** Üç boş dükkân, sekiz iş, toptancı, fiyat, veresiye, eleman, denetim, batma.
-  - *Veri:* `world/shops.ts`: `ROOMS` (yer, kira, tapu), `SHOPS` (iş: haftada kaç kez gelinir [genç, orta, yaşlı], sepet, saat, mal, mevsim, kurulum), `FIX` (demirbaş: boyu, raf ya
-    da soğuk yeri, oturulan yeri, güzelliği), `HANDS` (eleman). Tezgâhta olanlar `world/counter.ts: COUNTER`. Yeni iş bir satır, bir oda resmi (`render/shopfit.ts`) ve bir tabeladır.
+  - *Veri:* `world/work/shops.ts`: `ROOMS` (yer, kira, tapu), `SHOPS` (iş: haftada kaç kez gelinir [genç, orta, yaşlı], sepet, saat, mal, mevsim, kurulum), `FIX` (demirbaş: boyu, raf ya
+    da soğuk yeri, oturulan yeri, güzelliği), `HANDS` (eleman). Tezgâhta olanlar `world/work/counter.ts: COUNTER`. Yeni iş bir satır, bir oda resmi (`render/shopfit.ts`) ve bir tabeladır.
   - *Müşteri gerçek komşudur:* `callShop` boş vakti ya da açlığı olana sorulur, `wishes` haftada kaç kez geleceğini (ad, fiyat, çeşit, görünüş, yakınlık, ilişki, alışkanlık,
     sahibin gözü) hesaplar, `serve` parayı komşunun cebinden kasaya geçirir. An'lardan gelen para `month.out`'a yazılır, ciroya karışmaz.
   - *Para tek kapıdan çıkar:* `fromShop` sırayla kasadan, hesaptan, cepten öder ve hikâyeye yazar.
   - *Saatler:* dükkânın sabahı da `career.ts: nextCall`'dan çıkar; ajanda, hedef kartı, düzen ve söz çakışması onu mesai gibi görür. `held = "dukkan"` iken oyun
     dakikaları tezgâhtaki "Hız" düğmesine göre akar (`app.ts: PACE`).
   - *Eleman* `npc.job.spot = "w.dk"` olur, tezgâhta yer, evinden vaktinde çıkar (`npc.ts: decide`). İşten ayrılınca eski işine ve saatine döner.
-  - *Yerleştirme* evinkiyle aynı araçtır (`ui/decor.ts`); dükkânın karoları `SHOP_ROOMS`'tadır, tezgâhın arkası ve önü boş kalır.
+  - *Yerleştirme* evinkiyle aynı araçtır (`ui/family/decor.ts`); dükkânın karoları `SHOP_ROOMS`'tadır, tezgâhın arkası ve önü boş kalır.
   - *Geç gelen parçalar:* betik bütçesi (450 KB) doluyordu. `core/late.ts` ve `build.mjs`'teki `LATE` listesi, uzun metinleri ve ilk dakikada açılmayan sayfaları (telefon,
     yaratıcı, zaman, okul, iş; kışla, işyeri ve tezgâh an'ları) ayrı dosyaya koyar. Oyun açılınca hemen arkadan inerler; hayat, hepsi gelince başlar (`app.ts: onceHere`).
     **Yeni uzun metin ve yeni sayfa bu listeye girer.** Yolda inen betik 440 KB'tan 374 KB'a indi.
@@ -220,10 +220,10 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Kanıt:* `shop.test.ts` (19 sınama), `scripts/social-engine/shop.mjs`, `watcher.ts`'te on üçüncü hayat, `lives.ts`'te "esnaf" yolu; ölçüm GitHub'da yalnız istenen yol
     için de başlatılabilir (`paths`).
 - **D4b bitti: mülk, tadilat, evden iş, kapıya gelen (24 Aralık 2026).**
-  - *Veri:* `world/lease.ts` (`DEEDS`: kâğıdın yeri; `DOOR_OF`: hangi tapu hangi kapıda; `FAULTS`, `WORKS`, `WALL_INK`, `FLOOR_INK`), `world/tenancy.ts` (`TENANTS`, `LEASE`: kiracının
-    aradığı an'lar; etkiler tek harflidir, dosyanın başında yazar), `world/orders.ts` (`CRAFTS`, `DISHES`). Son ikisi ayrı parçayla iner.
+  - *Veri:* `world/money/lease.ts` (`DEEDS`: kâğıdın yeri; `DOOR_OF`: hangi tapu hangi kapıda; `FAULTS`, `WORKS`, `WALL_INK`, `FLOOR_INK`), `world/money/tenancy.ts` (`TENANTS`, `LEASE`: kiracının
+    aradığı an'lar; etkiler tek harflidir, dosyanın başında yazar), `world/work/orders.ts` (`CRAFTS`, `DISHES`). Son ikisi ayrı parçayla iner.
   - *Mülk* `player.props[]`'tadır: `cond`, `faults`, `tenant`, `ask`, `offers`, `work`, `done`, `look`. Değer = taban × mahalle fiyatı × hâl × yapılanlar (`estate.ts: worthOf`). Kira = değerin
-    binde 4,2'si (`YIELD`). Alım satım `life.ts`'te, kalanı `sim/estate.ts`'te, telefon sayfaları `ui/estate.ts`'te.
+    binde 4,2'si (`YIELD`). Alım satım `life.ts`'te, kalanı `sim/money/estate.ts`'te, telefon sayfaları `ui/money/estate.ts`'te.
   - *Kapı* bir tezgâhtır: `services.ts` `mulk:<kapı>`yı `life.ts: doorView`'a yollar; döngü testi de onu açar.
   - *Kiracının ve kapının soruları* iş an'ları gibi `career.at`'ten geçer (`kiraci`, `kapi`). Düzen işini sana bırakmadığında sakince kendi cevaplar.
   - *Evden iş* `player.free`'dedir; bir saat oturunca `held = "evis"`. Düzen, akşam boş vakit bulursa oturur (`routine.ts: evis`) ve biteni teslim eder.
@@ -231,54 +231,54 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Hikâyede para bir kez yazılır:* kapının öbür tarafı parayı kendisi yazdıysa `door()` bir daha yazmaz. Tarihler oyundan öncesini de gösterir (`dateOfDay`).
   - *Kanıt:* `estate.test.ts` (15 sınama), `scripts/social-engine/estate.mjs`, `watcher.ts`'te on dördüncü hayat (mülk sahibi), `loops.test.ts`'te beş kapı.
 - **D5a bitti: aile, ev arkadaşı, eş, düğün (24 Aralık 2026).**
-  - *Veri* (dördü de ayrı parçayla iner, `build.mjs: LATE`): `world/kin.ts` (`TOWNS`, `HOUSES`, `RINGS`: aradıkları şeyler), `world/stay.ts` (`STAY`: kalmaya geldiklerinde),
-    `world/couple.ts` (`BETWEEN`, `SECRETS`, `MATES`, `SHARED`), `world/wedding.ts` (`PLAN`, `LISTS`, `STEPS`). Etkiler tek harflidir, `kin.ts`'in başında yazar. `{anne}`, `{sen}` gibi yerleri
+  - *Veri* (dördü de ayrı parçayla iner, `build.mjs: LATE`): `world/family/kin.ts` (`TOWNS`, `HOUSES`, `RINGS`: aradıkları şeyler), `world/family/stay.ts` (`STAY`: kalmaya geldiklerinde),
+    `world/family/couple.ts` (`BETWEEN`, `SECRETS`, `MATES`, `SHARED`), `world/family/wedding.ts` (`PLAN`, `LISTS`, `STEPS`). Etkiler tek harflidir, `kin.ts`'in başında yazar. `{anne}`, `{sen}` gibi yerleri
     `family.ts: said` doldurur; cümle başını o büyütür.
   - *Durum:* `player.family` (kişiler, borç, altın, ziyaret), `player.ortak` (ev arkadaşı), `love.es` (eşin maaşı, kesesi, sırrı), `love.plan` (düğün). Aile hayatın tohumundan kurulur (`makeFamily`),
     `rng2`'den hiç çekmez; bu yüzden aynı tohum eski hayatın aynısıdır.
-  - *Kod:* `sim/family.ts` (telefon, ziyaret, para, `said`), `sim/household.ts` (evdekiler, ev arkadaşı, eş), `sim/wedding.ts`, `ui/family.ts` (telefondaki on altıncı uygulama), `ui/scene.ts`
+  - *Kod:* `sim/family/family.ts` (telefon, ziyaret, para, `said`), `sim/family/household.ts` (evdekiler, ev arkadaşı, eş), `sim/family/wedding.ts`, `ui/family/family.ts` (telefondaki on altıncı uygulama), `ui/scene.ts`
     (memleketin ve gecelerin resmi; `an-sahne` dört kareyi yalnız saydamlıkla çevirir).
   - *Evdeki insanlar komşu değildir:* `house.folk`'ta dururlar, `w.npcs`'e girmezler; suç, aşk ve kavga onlara uzanamaz. D5b'deki çocuk da burada durur.
   - *Sorular* `career.at.k = "aile"` ile gelir (`id`: ara, kal, ortak, es, sir, dugun). `far` işaretli yol (gitmek, çağırmak) yalnız oyuncunun kendisinden çıkar; sakin cevap onu seçmez.
   - *Yola çıkan haber verir:* `ties` nelerin beklemeyeceğini söyler, kalan sözler geri alınır (`depart`). Askerlikten farkı budur; oradaki sözler silinir.
   - *Kanıt:* `family.test.ts` (19 sınama), `scripts/social-engine/family.mjs`, `watcher.ts`'te on beşinci hayat.
 - **D5b bitti: çocuk (24 Aralık 2026).**
-  - *Veri:* `world/kids.ts` (ayrı parçayla iner): `COMING` (bekleyiş), `KID_MOMENTS` (yaşa göre), `BIRTHDAY`, `REPORT` (karne), `VELI`, `CARE`, `SCHOOLING`, `CLUBS`, `DOES`, `SAYS`. Etki harfleri dosyanın
+  - *Veri:* `world/family/kids.ts` (ayrı parçayla iner): `COMING` (bekleyiş), `KID_MOMENTS` (yaşa göre), `BIRTHDAY`, `REPORT` (karne), `VELI`, `CARE`, `SCHOOLING`, `CLUBS`, `DOES`, `SAYS`. Etki harfleri dosyanın
     başında yazar: r yakınlık, n keyif, o okul, l dersin yükü, w arkadaşın yükü. `from`–`to` yaştır; tam sayı o yaşı içine alır.
   - *Durum:* `love.kids[]` (`Kid`: `gen` doğuştan sınır, `attr` bugünkü yetenek, `rel`, `nese`, `okul`, `yuk`, `care`, `school`, `club`, `kimde`, `next`, `f`). `makeKid` şansını yalnız `hash`'ten alır. Eski
     kayıttaki `{name, born}` ilk açılışta tamamlanır (`settleKids`).
-  - *Kod:* `sim/child.ts`. `whereIs` bir çocuğun o dakika nerede olduğunu söyler (ev, dışarı, okul, elde, onda, uzakta) ve yalnız saate bakar; çizim de oradan bilir. `ui/kids.ts` telefondaki "Çocuk" sekmesi.
+  - *Kod:* `sim/family/child.ts`. `whereIs` bir çocuğun o dakika nerede olduğunu söyler (ev, dışarı, okul, elde, onda, uzakta) ve yalnız saate bakar; çizim de oradan bilir. `ui/family/kids.ts` telefondaki "Çocuk" sekmesi.
   - *Sorular* `career.at = {k: "aile", id: "cocuk", what: "<kaçıncı>:<olay>"}`; bekleyişte kaçıncı −1'dir. Beş ad ayrılmıştır, `KID_MOMENTS`'ta kullanılamaz: isim, izin, okul, yol, velayet.
   - *Elinden tutulan* çocuk `house.yan`'dadır, `house.el` kaçıncı olduğudur (1'den başlar). `crime.ts` ve `wheels.ts` bunu sorar.
   - *Kanıt:* `child.test.ts` (15 sınama), `scripts/social-engine/kids.mjs`, `watcher.ts`'te on altıncı hayat.
 - **D5c bitti: yıllar (24 Aralık 2026).**
-  - *Veri:* `world/clinic.ts` (ayrı parçayla iner): `ILLS` (belirti, teşhis sözü, aylık ilaç), `KEPT` (hastalıkla yaşarken), `TOOTH`, `LOST`, `CHAIR`, `TALKS` (sekiz perşembe), `YEARS`, `WILL`. Etki harfleri dosyanın
+  - *Veri:* `world/body/clinic.ts` (ayrı parçayla iner): `ILLS` (belirti, teşhis sözü, aylık ilaç), `KEPT` (hastalıkla yaşarken), `TOOTH`, `LOST`, `CHAIR`, `TALKS` (sekiz perşembe), `YEARS`, `WILL`. Etki harfleri dosyanın
     başında yazar: y hastalığın hızı, d adı konur, t dişler, f terapiden kalan taban.
   - *Durum:* `player.care` (`Care`: `ills[]` 0–3 arası ilerleme, `teeth`, `talk`, `floor`, `next`, `f`). İlk sabah 05.40'ta kurulur; şansını yalnız `hash`'ten alır, sokağın zarlarına dokunmaz.
-  - *Kod:* `sim/clinic.ts` (hastalık, sorular, Köşe Han tezgâhı `saglik`), `sim/age.ts` (yaşın sayıları; her adımda okunduğu için ilk parçada durur), `sim/years.ts` ("Seneye geç").
+  - *Kod:* `sim/body/clinic.ts` (hastalık, sorular, Köşe Han tezgâhı `saglik`), `sim/body/age.ts` (yaşın sayıları; her adımda okunduğu için ilk parçada durur), `sim/time/years.ts` ("Seneye geç").
   - *Anlatılan yıl:* `beginPass(w, to, true)` bir `Paper` açar; ilk ay bitince `paperStep` beşer dakika atlar ve engine.ts'teki `paperMinute`'u çağırır. **Kendi günü olan yeni bir sistem yazan onu
     `paperMinute`'a da eklemelidir**, yoksa o yıl hiç yaşanmamış gibi olur. `w.paper` doluyken sokak uyur; ilk gerçek adım herkesi kapısından uyandırır (`wakeStreet`).
   - *Sorular* `career.at = {k: "aile", id: "beden", what: "<liste>:<olay>"}`. Listeler: is, terapi, dis, dustu, koltuk, tut, yil, vasiyet.
   - *Parça kuralı:* `build.mjs`'teki `LATE` listesindeki bir modülü başka bir `LATE` modülü en üst satırda okuyamaz (henüz inmemiş olabilir); yalnız fonksiyon içinde okunur.
   - *Kanıt:* `clinic.test.ts` (8), `years.test.ts` (9), `scripts/social-engine/years.mjs`, `watcher.ts`'te on yedinci hayat; ömür boyu denge için `scripts/social-engine/lifetimes.mjs`.
 - **D5d bitti: kuşak (24 Aralık 2026).**
-  - *Veri:* `world/comers.ts` (veda, taşınma, düğün, yeni gelen; ad havuzu), `world/heir.ts` (son mevsim, noter masası, anne babanın kaybı, memleketteki ev). İkisi de ayrı parçayla iner.
+  - *Veri:* `world/people/comers.ts` (veda, taşınma, düğün, yeni gelen; ad havuzu), `world/family/heir.ts` (son mevsim, noter masası, anne babanın kaybı, memleketteki ev). İkisi de ayrı parçayla iner.
   - *Durum:* `w.folk` (yıl, o yılın planı, evli çiftler, olanların günlüğü), `n.gen` / `n.kin` / `n.since` (zilin arkasındaki kaçıncı kişi, kimin nesi, ne zamandan beri), `w.nesil[]` (öncekiler),
     `care.son` (son mevsimin bittiği dakika), `bio.born` (devralanın doğum dakikası; yaş buradan hesaplanır, yoksa `bio.age`'den).
-  - *Kod:* `sim/comers.ts`: `plan` yılbaşında kurulur, `replace` kişiyi değiştirir. **Kimlik (`id`), lakap (`title`), iş ve kapı değişmez;** yeni bir komşu listesi yazan bu dördüne güvenebilir, `n.name`,
+  - *Kod:* `sim/people/comers.ts`: `plan` yılbaşında kurulur, `replace` kişiyi değiştirir. **Kimlik (`id`), lakap (`title`), iş ve kapı değişmez;** yeni bir komşu listesi yazan bu dördüne güvenebilir, `n.name`,
     `n.look`, `n.age`'e güvenemez. Oyuncuyla yeni bir bağ kuran sistem onu `tied()`'a eklemelidir, yoksa komşu işin ortasında gider.
-  - *Kod:* `sim/heir.ts`: `estateOf` (mal ve borç dökümü; yeni bir varlık türü buraya da yazılır), `shareOf`, `taxOn`, `giftTax`, `inherit`. Yeni oyuncu `create.ts`'teki `blankPlayer`'dan başlar.
+  - *Kod:* `sim/family/heir.ts`: `estateOf` (mal ve borç dökümü; yeni bir varlık türü buraya da yazılır), `shareOf`, `taxOn`, `giftTax`, `inherit`. Yeni oyuncu `create.ts`'teki `blankPlayer`'dan başlar.
   - *Sorular:* `id: "mahalle"` (cenaze, veda, dugun, yeni, es), `id: "son"`, `id: "yas"`. Karaktere bırakılamayanlar tek yerde sayılır: `career.ts` → `ownToAnswer`.
-  - *Ekran:* `ui/heir.ts` (hayatın sonu, masa, yeni sabah). Devralınca kayıt yazılır ve yeniden açılır; sayfada önceki hayattan iz kalmaz.
+  - *Ekran:* `ui/family/heir.ts` (hayatın sonu, masa, yeni sabah). Devralınca kayıt yazılır ve yeniden açılır; sayfada önceki hayattan iz kalmaz.
   - *Kanıt:* `comers.test.ts` (8), `heir.test.ts` (11), `scripts/social-engine/heir.mjs`, `lifetimes.mjs` → `kusak`.
 - **D6a bitti: para (24 Aralık 2026).** *Kural:* `World`'deki **her tutar 2017 lirasıdır**; ekrana `core/money.ts: tl()` çıkarır, günün lirasıyla.
   - *Yeni bir fiyat:* 2017 lirasıyla tek sabit. Etikette `tl(q25(x))`, "100 / 500" düğmelerinde `even(x)`, hazır metindeki ₺ rakamında `priced(metin)` (başka tutar yerine konmadan önce). Oyuncunun yazdığı
     `amountOf` → `typed` ile 2017'ye çevrilir. **Hiçbir modülün en üstünde `tl()` çağrılmaz:** o satır 2017'de donar.
-  - *Üstünde anlaşılmış yeni bir tutar* (alacak, borç, maaş, birikim) `sim/prices.ts: fade` listesine yazılır; yazılmazsa enflasyon ona işlemez.
+  - *Üstünde anlaşılmış yeni bir tutar* (alacak, borç, maaş, birikim) `sim/money/prices.ts: fade` listesine yazılır; yazılmazsa enflasyon ona işlemez.
   - *Ayın saati:* `core/time.ts: minuteOf(w)` fiyatları o güne çevirir (`core/prices.ts: at`). Başka bir günün fiyatı gerekirse `levelIn(monthNo(m))`.
-  - *Veri:* aylık fiyatlar `core/prices.ts`'te; asgari ücret, kira tavanı, tabela, konut `sim/prices.ts`'te; sözler `world/dues.ts`'te. 2025'ten sonrası `LATER`.
+  - *Veri:* aylık fiyatlar `core/prices.ts`'te; asgari ücret, kira tavanı, tabela, konut `sim/money/prices.ts`'te; sözler `world/money/dues.ts`'te. 2025'ten sonrası `LATER`.
   - *Durum:* `eco.lev` (fiyatların son eridiği düzey; eski kayıtta yoktur, ilk dakikada kurulur), `job.lev` ve `hand.lev` (maaşın anlaşıldığı düzey), `home.since`, `home.f` (yil, ihtiyac, dava, tespit, cik, son).
-  - *Kod:* `sim/dues.ts` (sözleşme yılı, "ev bana lazım", dava, tespit, 2018 yazı), sorular `k: "para"`. Ev sahibinin tarafı `estate.ts: raiseRent, sueForRent`.
+  - *Kod:* `sim/money/dues.ts` (sözleşme yılı, "ev bana lazım", dava, tespit, 2018 yazı), sorular `k: "para"`. Ev sahibinin tarafı `estate.ts: raiseRent, sueForRent`.
   - *İlk ekran* 436 KB'tan 395 KB'a indi: hikâyeler, sokak lafları ve düğün de artık sonradan iner (`build.mjs: LATE`). O modüllerin adları ilk anda boştur; en üstte okuyan satırı `late.test.ts` yakalar, yavaş ve
     kopan hattı `slow.mjs` dener.
   - *Kanıt:* `prices.test.ts` (14), `dues.test.ts` (11), `late.test.ts`, `scripts/social-engine/dues.mjs`, `watcher.ts` → "yillar".
@@ -286,155 +286,155 @@ dedikodu; en az 12 yeni sahne), **F** denge (200 tohum × 180 gün), **G** payla
   - *Bulunan eski hata:* tutar kutusuna "1.250" yazan 1,25 lira yatırıyordu.
 - **D6b bitti: faturalar, kart, birikim (24 Aralık 2026).** *Durum:* `player.bills` (sayaçlar, kâğıtlar, kesikler, hat, üyelikler, altın günü), `fin.card`, `fin.bes`, `fin.coin`, `routine.save`. Eski kayıtta hiçbiri
     yoktur; `billsOf(w)` ilk sorulduğunda kurar.
-  - *Para nereden çıkar:* `sim/purse.ts: able, spend` — önce cep ve banka, yetmezse (ya da oyuncu öyle istediyse) kart. **Yeni bir alışverişte** `p.money -= x` yazılmaz, `spend(p, x, "ne")` çağrılır; kartın
+  - *Para nereden çıkar:* `sim/money/purse.ts: able, spend` — önce cep ve banka, yetmezse (ya da oyuncu öyle istediyse) kart. **Yeni bir alışverişte** `p.money -= x` yazılmaz, `spend(p, x, "ne")` çağrılır; kartın
     geçtiği yerler (`TAKEN`) orada sayılıdır.
-  - *Kod:* `sim/bills.ts` (sayaç, kâğıt, kesme, hat, üyelik, `monthSum`), `sim/card.ts` (limit, ekstre, faiz, icraya giden yol), `sim/nest.ts` (emeklilik, artan para, altın günü, Mangır), sözler ve gerçek
-    fiyatlar `world/bills.ts`, sayfa `ui/bank.ts`. Hepsi sonradan iner (`LATE`). Dakikada bir sorulur, işini günde birkaç kere yapar; "Seneye geç"in adımında da vardır.
+  - *Kod:* `sim/money/bills.ts` (sayaç, kâğıt, kesme, hat, üyelik, `monthSum`), `sim/money/card.ts` (limit, ekstre, faiz, icraya giden yol), `sim/money/nest.ts` (emeklilik, artan para, altın günü, Mangır), sözler ve gerçek
+    fiyatlar `world/money/bills.ts`, sayfa `ui/money/bank.ts`. Hepsi sonradan iner (`LATE`). Dakikada bir sorulur, işini günde birkaç kere yapar; "Seneye geç"in adımında da vardır.
   - *Işık:* `powerOn(p)`, `waterOn(p)`, `lineAt(w)` (0 yok, 1 telefon, 2 hat). Elektrikle çalışan yeni bir eşya ya da iş önce bunu sorar.
   - *Kanıt:* `bills.test.ts` (20), `scripts/social-engine/bills.mjs` (üç motorda), `watcher.ts` → "faturali", en kötü hayatlarda bankanın dört yaprağı.
 - **D6c bitti: takvim (24 Aralık 2026).** *Durum:* `player.cal` (oruç kararı, tutulan gün, evdeki şeker, bilet, hangisi en son hangi gün soruldu), `player.yil` (yılın hedefleri, başındaki hâl, geçmiş yıllar). Eski
     kayıtta yoktur; ilk dakikada kurulur.
-  - *Hangi gün ne:* `core/season.ts: festsOn(gün)`, `feastOn`, `ramadanOn`, `muharremOn`, `isHoliday`, `sunset`, `dawn`, `stillAt`. Yeni bir özel gün önce oraya, sonra `world/days.ts: DAYS`'e yazılır (metin, cevaplar,
-    etkiler; harflerin anlamı dosyanın başında), ne zaman sorulacağı `sim/days.ts: dueAt`'e.
+  - *Hangi gün ne:* `core/season.ts: festsOn(gün)`, `feastOn`, `ramadanOn`, `muharremOn`, `isHoliday`, `sunset`, `dawn`, `stillAt`. Yeni bir özel gün önce oraya, sonra `world/time/days.ts: DAYS`'e yazılır (metin, cevaplar,
+    etkiler; harflerin anlamı dosyanın başında), ne zaman sorulacağı `sim/time/days.ts: dueAt`'e.
   - *Sorular:* `k: "takvim"`; kendi kararı olanlar `ownDay` (hedef, hesap, oruç, Muharrem), ötekiler "sessiz" denebilir.
-  - *Sokak:* `world/fairs.ts: outAt(dakika)` ne kurulu olduğunu söyler; `layStreet(w)` haritaya basar (`setFurniture(..., "gun")`), `render/feast.ts` çizer, `sim/days.ts: gather` komşuları çağırır (`callOver`),
+  - *Sokak:* `world/time/fairs.ts: outAt(dakika)` ne kurulu olduğunu söyler; `layStreet(w)` haritaya basar (`setFurniture(..., "gun")`), `render/feast.ts` çizer, `sim/time/days.ts: gather` komşuları çağırır (`callOver`),
     `extrasAt` komşu olmayanları koyar (tezgâhtar, sınıf, bando). Yerler `map.ts`'te: "masa", "karsi", "fuar", "alay".
   - *Kanıt:* `days.test.ts` (14), `scripts/social-engine/days.mjs` (dokuz manzara, 60'tan çok soru, üç motorda), `watcher.ts` → "bayramci".
 - **D7a bitti: araç ve kaçış (24 Aralık 2026).** *Durum:* `w.chase` (peşindekiler, görüyorlar mı, kaç tiktir görmüyorlar, okunan plaka), `player.garaj`, araçta `mod` (üstündekiler, "plaka" dahil), `iz` (çalıntının
     arandığı, 0–1), `usta` (kaportada, ne zamana kadar), `garaj` (kepengin arkasında); ustadaki ve garajdaki araç `towed`'dur, yediemindekini `wheels.ts: pound` ayırır. `law.plaka`: ertesi sabahki mektup.
-  - *Kovalamaca:* `sim/chase.ts`: `pursue(w, neden)` başlatır (nedenler `world/chase.ts: WHY`), `chaseTick` her tikte yürütür, `giveUp` / `pullOver` bitirir. Yol bulma: harita bir hücreye doğru bir kez taranır
+  - *Kovalamaca:* `sim/crime/chase.ts`: `pursue(w, neden)` başlatır (nedenler `world/crime/chase.ts: WHY`), `chaseTick` her tikte yürütür, `giveUp` / `pullOver` bitirir. Yol bulma: harita bir hücreye doğru bir kez taranır
     (`field`), en son sorulan 24 tanesi saklanır. Araba `fits("araba")`, memur `isOpen` zemininde kalır. Konuşma, kavga, uyku ve "seneye geç" sırasında kimse kovalanmaz.
-  - *Kaporta, garaj, buluşma:* `sim/garage.ts` (`GARAGE` servisleri, `services.ts` üstünden), sözleri `world/garage.ts`; ne işe yaradıkları `sim/wheels.ts: MODS` ve `spec(araç)`. Hız, kalkış, dönüş her yerde
+  - *Kaporta, garaj, buluşma:* `sim/street/garage.ts` (`GARAGE` servisleri, `services.ts` üstünden), sözleri `world/street/garage.ts`; ne işe yaradıkları `sim/street/wheels.ts: MODS` ve `spec(araç)`. Hız, kalkış, dönüş her yerde
     `KINDS[k]` yerine `spec(c)`'den okunur. Buluşma `meetNow(dakika)`; orada duranlar `SHOWN`, `STANDERS`.
   - *Ekran:* `#chase` şeridi (`chaseNow`), `render/wheels.ts`: "ekip" modeli, jant, koyu cam, ses kutusu (`looksOf`), neon ve tepe ışığı `renderer.ts`'te ışık olarak; siren, egzoz ve bas `audio.ts`'te.
   - *Kanıt:* `chase.test.ts` (13), `garage.test.ts` (11), `scripts/social-engine/chase.mjs`, `watcher.ts` → "tekerlekli".
 - **D7b bitti: iş ve tanık (24 Aralık 2026).** *Durum:* `player.isler` (`plan` sofradaki, `now` içeride olan, `sack` çanta, `done`/`last` günleri, `talk` kimin ağzı gevşek, `news` ertesi sabahın lafı); dosyada `law.charges[].who`
     (gören), `sus` (nasıl susturuldu), `no` (hayır dediği güne kadar); `law.hat` (Kenan ile hat), `law.arsiv` (rafa kalkan dosyalar), `law.acil` (çekmecenin açılacağı an). Yeni suç: `CRIMES.nitelikli`.
-  - *Büyük iş ve gündüz soygunu:* `sim/caper.ts` (`tableView`, `lookAround`, `begin`, `holdUp`, `caperAct`, `settle`), anlatılan her şey `world/capers.ts`: bir an = `Beat`, bir yol = `[etiket, zar, tutarsa, etkisi, tutmazsa, etkisi]`;
+  - *Büyük iş ve gündüz soygunu:* `sim/crime/caper.ts` (`tableView`, `lookAround`, `begin`, `holdUp`, `caperAct`, `settle`), anlatılan her şey `world/crime/capers.ts`: bir an = `Beat`, bir yol = `[etiket, zar, tutarsa, etkisi, tutmazsa, etkisi]`;
     etki harfleri dosyanın başında. An `career.at.k === "isbasi"` olarak gelir, cevabı hep oyuncunundur; "kendin seç" diyen yaşam `cik` der. Çubuklar `View.bars`.
-  - *Tanık ve komiser:* `sim/witness.ts` (`witnessOptions`, `witnessTalk`, `copOptions`, `copTalk`, `lineAnswer`), sözleri `world/witness.ts`; konuşma ekranına `ConvoOpt` olarak girer.
-  - *Resimler:* `ui/caper.ts` (`caperPic` içerisi, `tablePic` sofra), `ui/work.ts` üstünden.
+  - *Tanık ve komiser:* `sim/crime/witness.ts` (`witnessOptions`, `witnessTalk`, `copOptions`, `copTalk`, `lineAnswer`), sözleri `world/crime/witness.ts`; konuşma ekranına `ConvoOpt` olarak girer.
+  - *Resimler:* `ui/crime/caper.ts` (`caperPic` içerisi, `tablePic` sofra), `ui/work/work.ts` üstünden.
   - *Kanıt:* `caper.test.ts` (15), `witness.test.ts` (8), `scripts/social-engine/caper.mjs`, `watcher.ts` → "isli".
 - **D7c bitti: içerisi ve kara para (24 Aralık 2026).** *Durum:* `player.kogus` (yalnız içerideyken: kaç gün, defterin hakkında ne dediği, Dayı ile ara, kantin, sabahların neye ayrıldığı, ne anlatıldı), `player.golge` (`kirli` kutu, `ekip` tayfa
     kasasına kutudan konan, `oran`/`gecti`/`muf` dükkândan geçen ve vergi dairesi, `cep`/`boz` bu haftanın sınırları, `rehin`, `sabri`, `depo`); araçta `rehin`. Yeni suç: `CRIMES.aklama`.
-  - *İçerisi:* `sim/jail.ts` (`jailMinute`, `wardView`, `wardAct`, `gate`), anlatılanlar `world/jail.ts` (etki harfleri başında). An `career.at.k === "icerde"` olarak gelir; geçen günlerde "polis" başlığıyla durdurur.
-  - *Para:* `sim/shade.ts`: tezgâhlar `kutu`, `rehin`, `tefeci`, `sandik` (`SHADE`). Bir işin parası `pocket(w, tutar)` ile verilir (₺600'den çoğu kutuya), sormayana `hush(w, tutar, ne)` ile ödenir (önce kutudan). `shadeMinute` haftanın ve ayın
-    günlerini yürütür, `shadeDates` ajandaya yazar. Sözleri `world/shade.ts`.
-  - *Sokakta:* `LANDING` (rıhtım), `STORE_AT` (yeşil kapı); görünüşleri `render/feast.ts: quayside`. Koğuşun ve görüş camının resmi `ui/caper.ts: wardPic`.
+  - *İçerisi:* `sim/crime/jail.ts` (`jailMinute`, `wardView`, `wardAct`, `gate`), anlatılanlar `world/crime/jail.ts` (etki harfleri başında). An `career.at.k === "icerde"` olarak gelir; geçen günlerde "polis" başlığıyla durdurur.
+  - *Para:* `sim/crime/shade.ts`: tezgâhlar `kutu`, `rehin`, `tefeci`, `sandik` (`SHADE`). Bir işin parası `pocket(w, tutar)` ile verilir (₺600'den çoğu kutuya), sormayana `hush(w, tutar, ne)` ile ödenir (önce kutudan). `shadeMinute` haftanın ve ayın
+    günlerini yürütür, `shadeDates` ajandaya yazar. Sözleri `world/crime/shade.ts`.
+  - *Sokakta:* `LANDING` (rıhtım), `STORE_AT` (yeşil kapı); görünüşleri `render/feast.ts: quayside`. Koğuşun ve görüş camının resmi `ui/crime/caper.ts: wardPic`.
   - *Kanıt:* `jail.test.ts` (7), `shade.test.ts` (10), `scripts/social-engine/ward.mjs`, `watcher.ts` → "golgeli".
 - **E1 bitti: ömür, saat, adlar (25 Aralık 2026).** *Durum:* `player.omur` (`a`: aylara yayılan ortalamalar; `kilo`; `acik`: kendini göstermiş ya da yolda olan tehlikeler; `f`: en son ne zaman; `ihmal`: geçiştirilenler; `ayar`: "yasli"; `son`, `oldu`), `player.saat`, `player.bulas`.
     Eski kayıtta hiçbiri yoktur; `omurOf(w)`, `saatOf(w)` ilk sorulduğunda kurar ve on dört gün kimseye dokunmaz.
-  - *Ömür:* `world/fate.ts` (tablo `TABLO`, sebepler `OLUM`: işaretler, son şans, sözler; etki harfleri dosyanın başında), `sim/fate.ts`. Yeni bir sebep: `Cause`'a adı, `OLUM`'a kaydı, `ALL`'a sırası, `fateMinute`'a ne zaman başlayacağı (`baslat(w, sebep, dakika)`), `fate.test.ts`'e bir test.
+  - *Ömür:* `world/body/fate.ts` (tablo `TABLO`, sebepler `OLUM`: işaretler, son şans, sözler; etki harfleri dosyanın başında), `sim/body/fate.ts`. Yeni bir sebep: `Cause`'a adı, `OLUM`'a kaydı, `ALL`'a sırası, `fateMinute`'a ne zaman başlayacağı (`baslat(w, sebep, dakika)`), `fate.test.ts`'e bir test.
     Oyuncunun önünde olan bir şey son şansı doğrudan açar: `an(w, sebep)`. İhtimal tek yerde hesaplanır: `sansOf`. Soru `career.at.k === "can"` olarak gelir ve hiçbir düzen onun yerine cevap vermez; geçen günlerde "hastalik", "polis" ya da "aile" başlığıyla durdurur (`pass.ts: judge`).
   - *Kapanan hayat:* `ui/keep.ts: seal, sealed` (anahtar `tariklab.social-engine.bitti`). Kayıtlar silinmez.
-  - *Saat:* `sim/saat.ts: olc(w)` her değeri o anın durumundan hesaplar, zar yoktur; `saatMinute` adımı, uykuyu, şarjı ve uyarıyı yürütür, anlatılan yıllarda `saatPaper`. Suçun izi `iz`, çalınması `calinir`, 112 `arar`. Ekranı `ui/saat.ts`, düğmesi `#kol-open`.
-  - *Yerler:* `world/map.ts` (`SERVICES`, `areaName`), adres ve sözler `world/semt.ts`, tezgâhlar `sim/semt.ts`, görünüş `render/yer.ts`. Çınarın altındaki masaların türü `aga`'dır: çay ocağında verilen söz çay ocağında tutulsun diye ayrı.
-  - *Hastalıklar:* `world/bulas.ts`, `sim/bulas.ts` (`gece`, `kap`, `bulasMinute`, `tahlilGrup`). `body.ill` "bir şey hissediliyor" demektir.
+  - *Saat:* `sim/body/saat.ts: olc(w)` her değeri o anın durumundan hesaplar, zar yoktur; `saatMinute` adımı, uykuyu, şarjı ve uyarıyı yürütür, anlatılan yıllarda `saatPaper`. Suçun izi `iz`, çalınması `calinir`, 112 `arar`. Ekranı `ui/body/saat.ts`, düğmesi `#kol-open`.
+  - *Yerler:* `world/map.ts` (`SERVICES`, `areaName`), adres ve sözler `world/street/semt.ts`, tezgâhlar `sim/street/semt.ts`, görünüş `render/yer.ts`. Çınarın altındaki masaların türü `aga`'dır: çay ocağında verilen söz çay ocağında tutulsun diye ayrı.
+  - *Hastalıklar:* `world/body/bulas.ts`, `sim/body/bulas.ts` (`gece`, `kap`, `bulasMinute`, `tahlilGrup`). `body.ill` "bir şey hissediliyor" demektir.
   - *Kanıt:* `fate.test.ts`, `saat.test.ts`, `bulas.test.ts`, `semt.test.ts`, `ties.test.ts`; ömürler `tests/omur.ts`; ekranda `scripts/social-engine/fate.mjs`; `watcher.ts` → "tehlikede"; en kötü hayatlarda saatin bütün sayfaları.
   - *Bulunan eski hatalar:* büyük haritanın listesinde bir satır "undefined" yazıyordu (Köşk); tehdit edilen tanık dosyayı hafifletmek yerine bazen ağırlaştırabiliyordu; bir söze giderken gelen iftar sorusu sözü kaçırtabiliyordu; akşam yemeğine giden biri panayıra geri çağrılıyordu.
 - **D7c'nin kalanı bitti: neyle tanındığın, içeridekinin evi (25 Aralık 2026).** *Durum:* `law.maske`, `law.dilek`, `charges[].iz` (`yuz`, `ort`, `mont`, `arac`, `kam`, `at`, `hal`, `red`), `World.kor` (hangi kutu ne zamana kadar kör), `Hand.aile`, `crew.cam`. Hepsi isteğe bağlıdır; `iz`'i olmayan eski bir suç "yüzü
     bilinen" sayılır.
-  - *Tanınma:* `sim/tani.ts`; sözleri `world/tani.ts`; kutular `world/map.ts: GOZLER` (yeri, baktığı yön, sahibi). Suç dosyaya girerken `yazil(w, suç)` ne görüldüyse yazar; `bilinen(w)` ve `taniRate(w)` polisin gözünü, `aranan(w)` yıldızların altındaki cümleyi verir. Yeni bir suç türü sokakta işleniyorsa
+  - *Tanınma:* `sim/crime/tani.ts`; sözleri `world/crime/tani.ts`; kutular `world/map.ts: GOZLER` (yeri, baktığı yön, sahibi). Suç dosyaya girerken `yazil(w, suç)` ne görüldüyse yazar; `bilinen(w)` ve `taniRate(w)` polisin gözünü, `aranan(w)` yıldızların altındaki cümleyi verir. Yeni bir suç türü sokakta işleniyorsa
     `SOKAKTA` kümesine girer.
-  - *Kapı:* `sim/gorus.ts`; tezgâhı `hane:<komşu>` (yaşadığı evin sokak kapısı) ve `gorus` (pazar minibüsü, yalnız içeride biri varken). Tutulan zamanın adı `gorus`.
+  - *Kapı:* `sim/crime/gorus.ts`; tezgâhı `hane:<komşu>` (yaşadığı evin sokak kapısı) ve `gorus` (pazar minibüsü, yalnız içeride biri varken). Tutulan zamanın adı `gorus`.
   - *Kanıt:* `tani.test.ts`, `gorus.test.ts`, `ties.test.ts`; ekranda `scripts/social-engine/tani.mjs`; `watcher.ts` → "goruntulu".
 - **D7d bitti: örgüt ve insan (25 Aralık 2026); D7 bitti.** *Durum:* `player.nizam` (types.ts'te `Nizam`): `unvan` 0–5, `rol`, `lakap`, `rica`, `adam`, `son` (sokakta sonradan söylenecek), `husum`, `masa`, `soz`, `kirik`, `orgut`, `temiz`, `yan`. Adı ve adamı
     olmayan bir hayatta hiç oluşmaz. İzinli adam `why: "izin"`.
-  - *Kurallar:* `sim/nizam.ts`; anlatılan her şey `world/nizam.ts` (bir olay = `Tale`, etki harfleri başında, kendine özgü sonuçlar `!sözcük` → `OWN`). An `career.at.k === "nizam"`, `id` = `tür:kim:öbürü`. Akşam 19:40'ta en çok bir şey gelir (`evening`),
+  - *Kurallar:* `sim/crime/nizam.ts`; anlatılan her şey `world/crime/nizam.ts` (bir olay = `Tale`, etki harfleri başında, kendine özgü sonuçlar `!sözcük` → `OWN`). An `career.at.k === "nizam"`, `id` = `tür:kim:öbürü`. Akşam 19:40'ta en çok bir şey gelir (`evening`),
     sırası: tören, husumet, ocak, ittifak çağrısı, adamlar, kapı.
   - *Bağları:* sandalyeler ve basamaklar `crew.ts`, `caper.ts`, `crime.ts`, `fight.ts` içinde yalnız okunur (`player.nizam?.…`), çünkü o dosyalar ilk ekranla gelir. Köşedeki ek sözler `cornerMore`, masa `tableNow` / `sitDown`, yanında yürüyen `besideTick`
     (oyuncunun bastığı yerlerden, bir iki adım geriden; yol aramaz).
-  - *Tarz, ad, yük, cuma:* `sim/ad.ts`, sözleri `world/ad.ts`. `law.tarz` (üç puan) ve `law.tarzNe`; `tarzYaz` her suçta çağrılır, etkileri okuyan yerde sorulur (`sogur`, `bakis`, `cezaPay`, `haracGuc`, `tanikPay`, `kapiAra`). Sokağın adı `nizam.ad`, avludaki randevu `nizam.cuma`, dolaptaki ve bagajdaki
+  - *Tarz, ad, yük, cuma:* `sim/crime/ad.ts`, sözleri `world/crime/ad.ts`. `law.tarz` (üç puan) ve `law.tarzNe`; `tarzYaz` her suçta çağrılır, etkileri okuyan yerde sorulur (`sogur`, `bakis`, `cezaPay`, `haracGuc`, `tanikPay`, `kapiAra`). Sokağın adı `nizam.ad`, avludaki randevu `nizam.cuma`, dolaptaki ve bagajdaki
     `player.zula` (tezgâhı `zula`), eşyalar `celik` ve `yardim`. Dosyası olan eski bir hayatın tarzı dosyasından çıkarılır (`dosyadan`).
-  - *Resimler:* `ui/nizam.ts` (merdiven sahanlığı, arka oda, sandalye halkası).
+  - *Resimler:* `ui/crime/nizam.ts` (merdiven sahanlığı, arka oda, sandalye halkası).
   - *Kanıt:* `nizam.test.ts` (13), `ad.test.ts` (10), `scripts/social-engine/nizam.mjs`, `watcher.ts` → "adli".
 - **D8a bitti: bağımlılık (25 Aralık 2026).** *Durum:* `player.huy` (types.ts'te `Habit`): `k` (alışkanlık başına kaç akşam, en derin yer, son geceler, bıraktığı an, son kayma), `istek` 0–100, `kim` (konuşan), `cevap`, `rozet`, `iz`, `suphe`, `bilen`, `yalan`,
     `borc`, `tedavi`, `komsu`, `f`. Hiçbir şeyi olmayan bir hayatta oluşmaz (ilk teklife ya da bağımlılık 5'i geçene kadar) ve **şans çekmez**: tekliflerin günü ve cinsi `hash` ile tohumdan gelir.
-  - *Veri:* `world/habits.ts` (on üç alışkanlık, karışım, basamak, ilk teklif, iz), `world/voice.ts` (on üç bahane ve cevapları, oyalanmalar, sınav geceleri), `world/mend.ts` (şüphe, soran, borç, poliklinik, yatış, perşembe, sabah, komşular, tahlil).
-  - *Kurallar:* `sim/habit.ts`; maddelerin kendisi `sim/vice.ts` (`YOKS`: saat saat yoksunluk, `without()`; `mixed()`; aşırı doz). An `career.at.k === "huy"`, `id` = `tür:kim`; `score: 1` "bunu yalnız oyuncu cevaplar" demektir. Sıra: 07:30–10:00 ertesi sabah, 09:40
-    poliklinik ve tahlil, 19:00–23:30 akşam. `habitMinute` `nizamMinute`'tan sonra çağrılır; `sim/pass.ts` durakları "hal", kapatılan durak "saglik".
-  - *Öbür ucu:* `sim/sabah.ts` (niyet, eğri, neden, satış, nöbet, koruma), sözleri `world/sabah.ts`; `h.niyet`, `h.neden`, `h.nobet`, `h.bu.e`. Yüzleşme `sim/yuzles.ts` (saf kural) ve `ui/yuzles.ts` (çizim, parmak, tuş); sonuç `h.f.duel`'e yazılır, `yol:d` onu bir kez okur. Kanıt: `sabah.test.ts` (10).
-  - *Resimler:* `ui/habit.ts` (gece mutfağı ve karşısında kendi gölgesi, acilin koridoru, boş ev, sabah, soran, koridor, koğuş, bahçe, arka sokağın lambası). Yüzdeki iz `ui/work.ts` portresine sınıf olarak girer (`ic`).
+  - *Veri:* `world/body/habits.ts` (on üç alışkanlık, karışım, basamak, ilk teklif, iz), `world/body/voice.ts` (on üç bahane ve cevapları, oyalanmalar, sınav geceleri), `world/body/mend.ts` (şüphe, soran, borç, poliklinik, yatış, perşembe, sabah, komşular, tahlil).
+  - *Kurallar:* `sim/body/habit.ts`; maddelerin kendisi `sim/body/vice.ts` (`YOKS`: saat saat yoksunluk, `without()`; `mixed()`; aşırı doz). An `career.at.k === "huy"`, `id` = `tür:kim`; `score: 1` "bunu yalnız oyuncu cevaplar" demektir. Sıra: 07:30–10:00 ertesi sabah, 09:40
+    poliklinik ve tahlil, 19:00–23:30 akşam. `habitMinute` `nizamMinute`'tan sonra çağrılır; `sim/time/pass.ts` durakları "hal", kapatılan durak "saglik".
+  - *Öbür ucu:* `sim/body/sabah.ts` (niyet, eğri, neden, satış, nöbet, koruma), sözleri `world/body/sabah.ts`; `h.niyet`, `h.neden`, `h.nobet`, `h.bu.e`. Yüzleşme `sim/body/yuzles.ts` (saf kural) ve `ui/body/yuzles.ts` (çizim, parmak, tuş); sonuç `h.f.duel`'e yazılır, `yol:d` onu bir kez okur. Kanıt: `sabah.test.ts` (10).
+  - *Resimler:* `ui/body/habit.ts` (gece mutfağı ve karşısında kendi gölgesi, acilin koridoru, boş ev, sabah, soran, koridor, koğuş, bahçe, arka sokağın lambası). Yüzdeki iz `ui/work/work.ts` portresine sınıf olarak girer (`ic`).
   - *Yazarken uyulan sınır:* metinlerde doz, miktar, yöntem ve satılan yer yok; `habit.test.ts` bütün metinleri bunun için tarar. Yardım satırları (112, 115, 191) sayfanın altında, yardım sayfasında ve bu yüzden biten hayatın sonundadır.
   - *Kanıt:* `habit.test.ts` (22), `scripts/social-engine/habit.mjs`, `watcher.ts` → "bagimli", `lives.ts` → "bagimli" ve "birakan".
-  - *D8a'da bulunan, E1'den beri canlıda duran hata:* `sim/fate.ts` "tutulmayan söz"ü `(f.soz ?? 0) > day - 60` ile soruyordu; hiç yazılmamış bir gün sıfır sayılınca **ilk iki ay herkes sözünden dönmüş** görünüyordu (200 hayatın 117'sinde boş yere tehdit). Artık gün yalnız söz gerçekten bozulunca yazılır (`sim/nizam.ts: broken`), yazılmamışsa sorulmaz; `fate.test.ts` 120 hayatla korur. Ders: bir günü `?? 0` ile karşılaştırma.
+  - *D8a'da bulunan, E1'den beri canlıda duran hata:* `sim/body/fate.ts` "tutulmayan söz"ü `(f.soz ?? 0) > day - 60` ile soruyordu; hiç yazılmamış bir gün sıfır sayılınca **ilk iki ay herkes sözünden dönmüş** görünüyordu (200 hayatın 117'sinde boş yere tehdit). Artık gün yalnız söz gerçekten bozulunca yazılır (`sim/crime/nizam.ts: broken`), yazılmamışsa sorulmaz; `fate.test.ts` 120 hayatla korur. Ders: bir günü `?? 0` ile karşılaştırma.
 - **D8b bitti: ün, sır ve taksi (25 Aralık 2026).** *Durum:* `player.un` (types.ts'te `Fame`): `bakan`, `top`, `as` (ipteki son on iki), `sir`, `ric`, `kibrit`, `posta`, `yan` (dönecek olanlar), `had`, `f`. Her hayatın üçüncü gününde oluşur; hiçbirini istemeyen bir hayatta **yalnız gazetenin** ve kulağa çalınanların izi vardır.
-  - *Akış:* `world/fame.ts` (yirmi beş kare, yorumlar, canlı yayın, reklam, rezil olmalar), `sim/fame.ts` (`canHang`, `hang`, `goLive`, `fameMinute`). An `career.at.k === "un"`, `id` = `tür:kim`; `sim/told.ts` anlatılan her şeyin ortak harflerini okur (`leave`).
-  - *Sır:* `world/secret.ts`, `sim/secret.ts` (`listen`, `tail`, `secretSay`; sayfası `sir` tezgâhı). *Eşleşme:* `world/match.ts`, `sim/match.ts`. *Gazete:* `world/paper.ts`, `sim/paper.ts`; `issue(w)` aynı hafta hep aynı sayıyı verir. *Yankı:* `world/echo.ts`, `sim/echo.ts` (`remembered` her cevapta bir satır saklar).
-  - *Taksi:* `world/dama.ts`, `sim/dama.ts` (`cagir`, `binTaksi`, `damaTick` arabayı güney şeridinden getirir ve götürür; `w.taksi`), çizimi `render/wheels.ts cab()`. Dakikayla motosiklet `w.kareli` ve `car.dk`; aynı arabanın kurallarıyla sürülür (`sim/wheels.ts`).
-  - *Ekranlar:* `ui/fame.ts` (ip, sır defteri, kart, yazışma, gazete, taksi kartı). Telefonun beş uygulaması: balkon, kibrit, posta, dama, kareli.
+  - *Akış:* `world/street/fame.ts` (yirmi beş kare, yorumlar, canlı yayın, reklam, rezil olmalar), `sim/street/fame.ts` (`canHang`, `hang`, `goLive`, `fameMinute`). An `career.at.k === "un"`, `id` = `tür:kim`; `sim/people/told.ts` anlatılan her şeyin ortak harflerini okur (`leave`).
+  - *Sır:* `world/people/secret.ts`, `sim/people/secret.ts` (`listen`, `tail`, `secretSay`; sayfası `sir` tezgâhı). *Eşleşme:* `world/family/match.ts`, `sim/family/match.ts`. *Gazete:* `world/street/paper.ts`, `sim/street/paper.ts`; `issue(w)` aynı hafta hep aynı sayıyı verir. *Yankı:* `world/people/echo.ts`, `sim/people/echo.ts` (`remembered` her cevapta bir satır saklar).
+  - *Taksi:* `world/street/dama.ts`, `sim/street/dama.ts` (`cagir`, `binTaksi`, `damaTick` arabayı güney şeridinden getirir ve götürür; `w.taksi`), çizimi `render/wheels.ts cab()`. Dakikayla motosiklet `w.kareli` ve `car.dk`; aynı arabanın kurallarıyla sürülür (`sim/street/wheels.ts`).
+  - *Ekranlar:* `ui/street/fame.ts` (ip, sır defteri, kart, yazışma, gazete, taksi kartı). Telefonun beş uygulaması: balkon, kibrit, posta, dama, kareli.
   - *Kanıt:* `fame.test.ts`, `dama.test.ts`, `scripts/social-engine/fame.mjs`, `dama.mjs`, `watcher.ts` → "unlu".
 - **D8c bitti: mahalle hayatı (25 Aralık 2026); D8 bitti.** *Durum:* `player.mah` (types.ts'te `Quarter`): `kedi`, `okus`, `kopek`, `besle`, `kulup`, `kur`, `secim`, `muhur`, `emek`, `ihale`, `ust`, `kart`, `yolda`, `parti`, `tarz`, `rozet`, `parca`, `harita`, `hal`, `f`. İkinci günden sonra her hayatta vardır (kart); şans
     çeken her şey oyuncunun başlattığı bir şeydir, gerisi `hash`. Dünya: `w.dogs`, `w.yapi` (meclisin yaptırdıkları), `w.soz` (havadaki söz), `w.kacis` (kaçılan yer).
-  - *An:* `career.at.k === "mah"`; hepsi `sim/quarter.ts`'te dağıtılır, `at.id`'nin ilk sözcüğü parçayı söyler (kedi, kopek, kulup, secim, muhur, emek, meclis, ihale, bina, ortak, parti, tarz). `quarterMinute` beş dakikada bir bakar; yeni bir parça `ask()` ile sorar.
-  - *Parçalar:* `sim/quarter.ts` + `sim/kopek.ts` (köpek), `sim/meclis.ts` (cumartesi, meclis, ihale; `yapiAt` sokakta duranlar, `render/yapi.ts` çizimi), `sim/bina.ts` (apartman ve ev arkadaşı), `sim/kart.ts` (kart, hediye, oyun), `sim/sokak.ts` (söz ve kaçış). Sözleri `world/` altında aynı adlarla.
+  - *An:* `career.at.k === "mah"`; hepsi `sim/street/quarter.ts`'te dağıtılır, `at.id`'nin ilk sözcüğü parçayı söyler (kedi, kopek, kulup, secim, muhur, emek, meclis, ihale, bina, ortak, parti, tarz). `quarterMinute` beş dakikada bir bakar; yeni bir parça `ask()` ile sorar.
+  - *Parçalar:* `sim/street/quarter.ts` + `sim/people/kopek.ts` (köpek), `sim/street/meclis.ts` (cumartesi, meclis, ihale; `yapiAt` sokakta duranlar, `render/yapi.ts` çizimi), `sim/family/bina.ts` (apartman ve ev arkadaşı), `sim/play/kart.ts` (kart, hediye, oyun), `sim/people/sokak.ts` (söz ve kaçış). Sözleri `world/` altında aynı adlarla.
   - *Bağları:* meclisin yaptırdığı şey soran yerde okunur (`geceTehlike`, `yolTehlike`, `kapiTehlike`, `panoda`), köpek `bekci(w)` ile, gönüllü belgesi `belgePay` ile. Kapı gibi saati olan işler `career.ts workStop/workDo`'dadır ("Kolları sıva", "Meclise gir", "Misafirleri karşıla", "Yürü").
-  - *Ekranlar:* `ui/quarter.ts` (Defter › Mahallen, el oyunu, paket), `ui/soz.ts` (Q tuşu ve telefonda kornanın yerindeki düğme). Tezgâhlar: kedi, kopek, kulup, secim, parti, emek, bina.
+  - *Ekranlar:* `ui/street/quarter.ts` (Defter › Mahallen, el oyunu, paket), `ui/people/soz.ts` (Q tuşu ve telefonda kornanın yerindeki düğme). Tezgâhlar: kedi, kopek, kulup, secim, parti, emek, bina.
   - *Kanıt:* `quarter.test.ts`, `sokak.test.ts`, `kopek.test.ts`, `meclis.test.ts`, `bina.test.ts`, `kart.test.ts`; `scripts/social-engine/quarter.mjs`, `sokak.mjs`, `kopek.mjs`, `meclis.mjs`, `bina.mjs`, `kart.mjs`; `watcher.ts` → "mahalleli".
 - **D9a bitti: hâl ve heves (25 Aralık 2026).** *Durum:* `player.duygu` (hâl: `l` nedenler, `s` son bakış, `f` alışkanlık ve sayaç), `player.heves` (`amac`, `l` istekler, `kork`, `huy`), `player.mutfak` (`bil`, `n`, `dolap`, `tabak`, `geri`), `player.ev` (`boz`), `player.hobi` (`k`, `saksi`, `resim`, `sarki`, `kurs`). Hepsi seçmelidir;
     eski kayıtta yoktur, ilk gün kendiliğinden doğar.
-  - *An:* `career.at.k === "hal"`; hepsi `sim/hal.ts`'te dağıtılır, `at.id`'nin ilk sözcüğü parçayı söyler (amac, kork, yangin, tamir, ders, mik…). `halMinute` beş dakikada bir bakar.
-  - *Parçalar:* `sim/duygu.ts` (hâl; kimse ona bir şey söylemez, o hayata bakar; dışarıdan görülmeyen için `duy(w, neden)`), `sim/heves.ts` (hedef, istek, korku), `sim/ev.ts` (mutfak, yangın, bozulanlar), `sim/hobi.ts` (dört hobi, kurs, mikrofon). Sözleri `world/duygu, heves, mutfak, tamirat, hobi`. Hiçbirini açılışta gelen bir dosya okumaz (LATE).
-  - *Küçük oyunlar:* kuralı `sim/el.ts` (`TEZGAH`: `kur`, `adim`, `nokta`, `bitti`, `yol`, `puan`, `kendi`), ekranı `ui/el.ts` (`elOyna`). Puan kurala bir sayı olarak girer (`ocak:<yemek>:0.83`), yani oyun kaydı ve tohumu bozmaz; sınama `kendi()` ile kendi kendine oynar. **Yeni bir küçük oyun buraya bir satır olarak eklenir.**
-  - *Ekranlar:* `ui/hal.ts` (soruların resimleri, duvardaki resimler, `gorulen(w)`: sokağın 24×16 karelik resmi), Defter › Hayat › "Sen" (hâlin, mutfak, hobi, tamirat), üstteki yüz (`ui/icons.ts y<hâl>`). Tezgâhlar: hal, mutfak, tamirat, hobi.
+  - *An:* `career.at.k === "hal"`; hepsi `sim/body/hal.ts`'te dağıtılır, `at.id`'nin ilk sözcüğü parçayı söyler (amac, kork, yangin, tamir, ders, mik…). `halMinute` beş dakikada bir bakar.
+  - *Parçalar:* `sim/body/duygu.ts` (hâl; kimse ona bir şey söylemez, o hayata bakar; dışarıdan görülmeyen için `duy(w, neden)`), `sim/body/heves.ts` (hedef, istek, korku), `sim/family/ev.ts` (mutfak, yangın, bozulanlar), `sim/play/hobi.ts` (dört hobi, kurs, mikrofon). Sözleri `world/duygu, heves, mutfak, tamirat, hobi`. Hiçbirini açılışta gelen bir dosya okumaz (LATE).
+  - *Küçük oyunlar:* kuralı `sim/play/el.ts` (`TEZGAH`: `kur`, `adim`, `nokta`, `bitti`, `yol`, `puan`, `kendi`), ekranı `ui/play/el.ts` (`elOyna`). Puan kurala bir sayı olarak girer (`ocak:<yemek>:0.83`), yani oyun kaydı ve tohumu bozmaz; sınama `kendi()` ile kendi kendine oynar. **Yeni bir küçük oyun buraya bir satır olarak eklenir.**
+  - *Ekranlar:* `ui/body/hal.ts` (soruların resimleri, duvardaki resimler, `gorulen(w)`: sokağın 24×16 karelik resmi), Defter › Hayat › "Sen" (hâlin, mutfak, hobi, tamirat), üstteki yüz (`ui/icons.ts y<hâl>`). Tezgâhlar: hal, mutfak, tamirat, hobi.
   - *Düzen:* `routine.free = "heves"`; evdeki dört eşya `routine.ts OWN` ile seçilir (yanına gidilebilen tarafı aranır, bir şey çıkmazsa o gün bir daha denenmez).
   - *Kanıt:* `hal.test.ts`, `ev.test.ts`, `hobi.test.ts`, `el.test.ts`, `ties.test.ts`; `scripts/social-engine/hal.mjs`; `watcher.ts` → "hevesli".
   - *Sınamalarda sessizlik:* `scripts/social-engine/road.mjs` her sayfaya `__sus()` verir: kendiliğinden soru soran ne varsa uzağa atılır. **Yeni bir soru kaynağı ekleyen, satırını oraya da ekler.**
 - **D9b bitti: beden ve akşam (25 Aralık 2026).** *Durum:* `player.govde` (üyelik, program, son idmanlar, `kon` nefes, `agri`, `sakat`, `k0` ilk beden ölçüsü, sakal, tırnak, `dovme`), `player.gezi` (`plan` tek söz, `gordu`, `kitap`, `bilir`, `paket`, `verdi`), `player.ring` (basamak, galip, `bilek`, `nisan`). Üçü de seçmelidir. `look.ek`: yüzdeki ekler
-    (sakal, dövme, göz altı, kas, tırnak; bitleri `sim/wear.ts EK`); çizen `render/folk.ts`.
-  - *An:* `career.at.k === "aks"`; hepsi `sim/aksam.ts`'te dağıtılır, `at.id`'nin ilk sözcüğü parçayı söyler (salon, ring, sok; gerisi gezi). Hepsi `world/nizam.ts` biçiminde hikâyedir, `sim/told.ts leave` okur.
-  - *Parçalar:* `sim/govde.ts` (salon, dövme, sakal, silme, görünüş), `sim/gezi.ts` (program, davet, kapı, akşam, kütüphane, hediye), `sim/ring.ts` (dövüş gecesi, bilek, poligon), `sim/pist.ts` (Sokhane). Sözleri `world/govde, gezi, ring`. Hepsi LATE.
+    (sakal, dövme, göz altı, kas, tırnak; bitleri `sim/body/wear.ts EK`); çizen `render/folk.ts`.
+  - *An:* `career.at.k === "aks"`; hepsi `sim/play/aksam.ts`'te dağıtılır, `at.id`'nin ilk sözcüğü parçayı söyler (salon, ring, sok; gerisi gezi). Hepsi `world/crime/nizam.ts` biçiminde hikâyedir, `sim/people/told.ts leave` okur.
+  - *Parçalar:* `sim/body/govde.ts` (salon, dövme, sakal, silme, görünüş), `sim/play/gezi.ts` (program, davet, kapı, akşam, kütüphane, hediye), `sim/play/ring.ts` (dövüş gecesi, bilek, poligon), `sim/play/pist.ts` (Sokhane). Sözleri `world/govde, gezi, ring`. Hepsi LATE.
   - *Söz:* `aksCall` ajandaya ve düzene (`career.ts nextCall`) bağlıdır; `engaged()` artık kurs, meclis ve bilet akşamına vardiya yazdırmaz. Kapıda yarım saat önceden "İçeri gir" çıkar; on sekiz dakika geç kalan sözünü kaçırmıştır.
-  - *Dövüş:* `sim/fight.ts` `why: "ring"`: yalnız dört hamle, `bas` (başlangıç canı), erken durdurma; `ring.ts ringBitti` sonucu yazar.
-  - *Küçük oyunlar:* kuralı `sim/el2.ts`, ressamı `ui/el2.ts`; ortak parçalar `ui/ressam.ts`. Hangi tezgâhta hangisi: `sim/aksam.ts aksBench`.
-  - *Ekranlar:* `ui/aksam.ts` (akşamın resimleri, ring), Defter › Hayat › "Akşam", telefonda "Akşam" uygulaması, tezgâhlar: salon, program, kutup, kitap, armagan, dovme. Sokakta konser: `world/fairs.ts konserGunu`, `render/feast.ts rig`.
+  - *Dövüş:* `sim/crime/fight.ts` `why: "ring"`: yalnız dört hamle, `bas` (başlangıç canı), erken durdurma; `ring.ts ringBitti` sonucu yazar.
+  - *Küçük oyunlar:* kuralı `sim/play/el2.ts`, ressamı `ui/play/el2.ts`; ortak parçalar `ui/play/ressam.ts`. Hangi tezgâhta hangisi: `sim/play/aksam.ts aksBench`.
+  - *Ekranlar:* `ui/play/aksam.ts` (akşamın resimleri, ring), Defter › Hayat › "Akşam", telefonda "Akşam" uygulaması, tezgâhlar: salon, program, kutup, kitap, armagan, dovme. Sokakta konser: `world/time/fairs.ts konserGunu`, `render/feast.ts rig`.
   - *Düzen:* `routine.ts` `salon`, `kutup`, `oku`; istekten bilet `kendiGecesi`.
   - *Kanıt:* `gezi.test.ts`, `govde.test.ts`, `ring.test.ts`, `el.test.ts`, `ties.test.ts`; `scripts/social-engine/aksam.mjs`; `watcher.ts` → "aksamci".
 - **D9c bitti: oyun ve su (25 Aralık 2026).** *Durum:* `player.dis` (`bil`, `pota` yenilenler, `yaris`, `rekor`, `kupa` raftakiler, `tur` yazıldığın kupa, `yuz` kaçıncı mesafe, `kar` kardan adam, `f` günlük sayaçlar). Seçmelidir; ilk oyunda doğar.
-  - *An:* `career.at.k === "dis"`; `sim/dis.ts`'te dağıtılır, `at.id`'nin ilk sözcüğü parçayı söyler (kup, laf: `sim/oyun.ts`; dalis, yuzuk, firtina, carpan, top: `sim/su.ts`). Sözleri `world/oyun.ts`, `world/su.ts`; biçim `world/nizam.ts`, okuyan `sim/told.ts leave`. Hepsi LATE.
+  - *An:* `career.at.k === "dis"`; `sim/play/dis.ts`'te dağıtılır, `at.id`'nin ilk sözcüğü parçayı söyler (kup, laf: `sim/play/oyun.ts`; dalis, yuzuk, firtina, carpan, top: `sim/play/su.ts`). Sözleri `world/play/oyun.ts`, `world/play/su.ts`; biçim `world/crime/nizam.ts`, okuyan `sim/people/told.ts leave`. Hepsi LATE.
   - *Tezgâhlar:* `jeton`, `konsol`, `pota`, `sandal`, `luna`, `kar` (`dis.ts disSheets/disPress`); eski tezgâhlara eklenenler `disEk/disEkPress` (deniz, sikkale, kahve, halisaha, bulusma). Mevsimlik olanlar `vardir()` ile görünür.
   - *Söz:* kupanın akşamı `kupaCall` ile ajandaya ve düzene bağlıdır; yarım saat önceden "Maçına çık" çıkar.
-  - *Piknik ve sandal:* `sim/gezi.ts` türleri (`DISARI`); resimleri `ui/dis.ts`.
-  - *Küçük oyunlar:* kuralları `sim/el3.ts` (bilardo, basket, yarış) ve `sim/el4.ts` (kulaç, kürek, vapur, tırtıl), ressamları `ui/el3.ts`, `ui/el4.ts`. Bilardo saniyenin 1/120'si sabit adımla yuvarlanır: aynı vuruş her makinede aynı yere gider. Eşikler: `oyun.ts YETER` (bilardo), `ONDA` (pota), 0,62 (yarış, kulaç).
-  - *Yüzü olmayanlar:* rakiplerin ve çocukların yüzü `sim/yuzsuz.ts`'te adlarından doğar; kayda yazılmaz.
+  - *Piknik ve sandal:* `sim/play/gezi.ts` türleri (`DISARI`); resimleri `ui/play/dis.ts`.
+  - *Küçük oyunlar:* kuralları `sim/play/el3.ts` (bilardo, basket, yarış) ve `sim/play/el4.ts` (kulaç, kürek, vapur, tırtıl), ressamları `ui/play/el3.ts`, `ui/play/el4.ts`. Bilardo saniyenin 1/120'si sabit adımla yuvarlanır: aynı vuruş her makinede aynı yere gider. Eşikler: `oyun.ts YETER` (bilardo), `ONDA` (pota), 0,62 (yarış, kulaç).
+  - *Yüzü olmayanlar:* rakiplerin ve çocukların yüzü `sim/people/yuzsuz.ts`'te adlarından doğar; kayda yazılmaz.
   - *Çizim:* dönme dolap, çadır, pist ve kardan adam `render/dis.ts disarda`; tabela ve çember `render/yer.ts`.
   - *Kanıt:* `oyun.test.ts`, `su.test.ts`, `el.test.ts`, `ties.test.ts`; `scripts/social-engine/dis.mjs`; `watcher.ts` → "oyuncu".
 - **D9d bitti: iş, yol ve sokak (25 Aralık 2026).** *Durum:* `player.sok` (`next`, `son` son görülen gün, `dost` kapıya gelecekler, `deste`, `cek`, `f`), `player.yol` (`at` şu an nerede, `soz` bilet, `pas`, `vize`, `bas` bekleyen başvuru, `gitti`, `posta`, `f`), `world.olay` (sokakta şu an olan tek şey). Hepsi seçmelidir.
-  - *An:* yine `career.at.k === "dis"`; ilk sözcük parçayı söyler: `olay`, `dost` → `sim/olay.ts`; `kapida`, `copte` → `sim/ufak.ts`; `yol` → `sim/yol.ts`. Sözleri `world/olay.ts`, `world/ufak.ts`, `world/yol.ts`. Hepsi LATE.
+  - *An:* yine `career.at.k === "dis"`; ilk sözcük parçayı söyler: `olay`, `dost` → `sim/people/olay.ts`; `kapida`, `copte` → `sim/work/ufak.ts`; `yol` → `sim/play/yol.ts`. Sözleri `world/people/olay.ts`, `world/work/ufak.ts`, `world/play/yol.ts`. Hepsi LATE.
   - *Sokakta:* `olayMinute` başlatır (dışarıda, elin boşken, 9–30 hücre ötede), `olayTick` koşanı koşturur (`engine.ts` her adımda, yalnız `st === "kac"` iken), `olayNear/olayBak` düğmesidir. Düzen açıkken karakter kendi bakar; `agir` olanı sana sorar.
   - *Küçük işler:* gazete, `phone.gig` türü `"gazete"`dir (kapılar `gig.stops`; `gigDo` → `kapiya`); çekçek `sok.cek`'tir, çöpler `world/map.ts BINS` (çizilen kutular da oradan). Elde çekçek varken araca binilmez, başka iş alınmaz; 23.00'te kendiliğinden iade olur.
   - *Yol:* `acenteSheet/acentePress`, `yolCall/yolNow` (ajanda ve "Yola çık"), `yolaCik` → `held "uzak"`, `yolMinute` anları yayar, `yolOver` (player.ts, dönüş). İşten izin, sözlerin iptali `family.ts goneUntil`, gidilemeyecek günler `family.ts clash`. Yanındakiler `hidden "away"`, `act.until` ile döner.
-  - *El oyunu:* kalp masajı `sim/el5.ts`, `ui/el5.ts`; sonucu `olay.ts kalpEl`.
-  - *Çizim:* `render/olay.ts` (kişiler, eşya, ambulans, itfaiye, çekçek, deste); araçlar `render/wheels.ts` "ambulans", "itfaiye". Resimler `ui/yol.ts`: on dört yer, yol, sokak yakından; uzaktayken perdenin içinde (`#sleep-pic`).
+  - *El oyunu:* kalp masajı `sim/play/el5.ts`, `ui/play/el5.ts`; sonucu `olay.ts kalpEl`.
+  - *Çizim:* `render/olay.ts` (kişiler, eşya, ambulans, itfaiye, çekçek, deste); araçlar `render/wheels.ts` "ambulans", "itfaiye". Resimler `ui/play/yol.ts`: on dört yer, yol, sokak yakından; uzaktayken perdenin içinde (`#sleep-pic`).
   - *Kanıt:* `olay.test.ts`, `ufak.test.ts`, `yol.test.ts`, `el.test.ts`, `ties.test.ts`; `scripts/social-engine/yol.mjs`; `watcher.ts` → "yolcu".
 - **D9e bitti: yılların izi (25 Aralık 2026).** *Durum:* `player.donem` (`gor` hangi gün görüldü, `canta`, `dask` sigortanın sonu, `asi`, `asiM`, `cov` hastalık ve evde kalınan son dakika, `f`). Seçmelidir; eski kayıtta yoktur, ilk dokunuşta doğar.
-  - *Takvim:* `core/genelge.ts` erken gelir ve başka hiçbir şeyi okumaz: `genelge(m)`, `kapaliMi(m)`, `evdeKal(m)`, `maasPayi`, `musteriPayi`, `maskeli`, `DOLU`. **Kapanan bir yer ekleyen, `sim/donem.ts EGLENCE`'ye yazar.**
-  - *An:* `career.at.k === "dis"`, ilk sözcük `donem`; `donemMinute` getirir, `donemAct` işler, sözleri `world/donem.ts`. `f.sus`: sınamalarda hiçbir şey sorulmaz.
+  - *Takvim:* `core/genelge.ts` erken gelir ve başka hiçbir şeyi okumaz: `genelge(m)`, `kapaliMi(m)`, `evdeKal(m)`, `maasPayi`, `musteriPayi`, `maskeli`, `DOLU`. **Kapanan bir yer ekleyen, `sim/time/donem.ts EGLENCE`'ye yazar.**
+  - *An:* `career.at.k === "dis"`, ilk sözcük `donem`; `donemMinute` getirir, `donemAct` işler, sözleri `world/time/donem.ts`. `f.sus`: sınamalarda hiçbir şey sorulmaz.
   - *Kesinti:* `karanlik(w)`, `susuz(w)`; `bills.ts powerOn/waterOn` bunları da okur. Yeni bir elektrikli şey ekleyen yalnız `powerOn`'a bakar.
-  - *Çizim:* `ui/donem.ts` (on dokuz resim), sokakta dolu ve maske `render/`, masada mum.
+  - *Çizim:* `ui/time/donem.ts` (on dokuz resim), sokakta dolu ve maske `render/`, masada mum.
   - *Kanıt:* `donem.test.ts`, `ties.test.ts`; `scripts/social-engine/donem.mjs`; `watcher.ts` → "devirli".
 - **D9f bitti: verilen sözler (25 Aralık 2026).** *Durum:* `player.vefa` (`sira` bekleyen anlar, `kefil`, `kefilim`, `senet`, `cay`, `bakim`, `yuva`, `kagit` vasiyet, `f`). Seçmelidir.
-  - *An:* ilk sözcük `vefa`; `sirala(w, id, gün)` sıraya koyar, eli boş olunca sorulur (`bos`). Sözleri `world/vefa.ts`, kuralı `sim/vefa.ts`, resimleri `ui/vefa.ts`.
+  - *An:* ilk sözcük `vefa`; `sirala(w, id, gün)` sıraya koyar, eli boş olunca sorulur (`bos`). Sözleri `world/family/vefa.ts`, kuralı `sim/family/vefa.ts`, resimleri `ui/family/vefa.ts`.
   - *Bağlar:* kredi `finance.ts loanLimit`, kart `mobilya` ve `banka` tezgâhlarına eklenen gruplar (`dis.ts EK`), miras `heir.ts shareOf` (`vasiyetPay`), evdeki kişi `household.ts present`, takas `trade.ts`.
   - *Kanıt:* `vefa.test.ts`, `ties.test.ts`; `scripts/social-engine/vefa.mjs`; `watcher.ts` → "vefali".
 - **E2 yazıldı: edebiyat komşuları (25 Aralık 2026).** *Durum:* `player.edeb` (`from` sayılmaya başlanan gün, `k` kişi başına son söz ve basamak, `g` açık ve bitmiş dertler, `haber`, `gece` radyoda dinlenen, `f`; `cak`, `cakSira`, `cakPost` aynı saate düşenler; `conk` defter). Hepsi seçmelidir. `npc.rg`: kendi şansı (`engine.ts` onun dakikasında `w.rng` yerine onu kullanır).
-  - *Kadro:* `world/people.ts` sonunda on iki `P(...)`, `EDEBIYAT`; kartları `world/edebiyat.ts KARTLAR`, dertleri `world/edebgorev.ts`. `createWorld` onları koymaz; `sim/edebiyat.ts gelenler` 10.32'de getirir. **Yeni bir kişi:** `PEOPLE`'a bir satır, `BIO` ve `OWN`'a sözleri, işi yoksa `NE`'ye bir kelime, kartı ve derdi; sonra ortak paketin üç adımı (aşağıda).
-  - *An:* `career.at.k === "dis"`; ilk sözcük `edeb` → `sim/edebiyat.ts` (`SONUC` tablosu), `cakis` → `sim/cakisma.ts` (kendiliğinden gelenler `GELIR`, bir işin peşinden gelenler `hemen(w, id)`), `cakis:conk:<id>` → `sim/conk.ts` (`YERI`: hangi cümle nerede).
+  - *Kadro:* `world/people.ts` sonunda on iki `P(...)`, `EDEBIYAT`; kartları `world/people/edebiyat.ts KARTLAR`, dertleri `world/people/edebgorev.ts`. `createWorld` onları koymaz; `sim/people/edebiyat.ts gelenler` 10.32'de getirir. **Yeni bir kişi:** `PEOPLE`'a bir satır, `BIO` ve `OWN`'a sözleri, işi yoksa `NE`'ye bir kelime, kartı ve derdi; sonra ortak paketin üç adımı (aşağıda).
+  - *An:* `career.at.k === "dis"`; ilk sözcük `edeb` → `sim/people/edebiyat.ts` (`SONUC` tablosu), `cakis` → `sim/people/cakisma.ts` (kendiliğinden gelenler `GELIR`, bir işin peşinden gelenler `hemen(w, id)`), `cakis:conk:<id>` → `sim/people/conk.ts` (`YERI`: hangi cümle nerede).
   - *Kapılar:* saati olan dört buluşma `edebCall/edebNow` ile ajandaya ve düzene bağlıdır (`EDEB_LABELS`). Sınamalarda sessizlik: `edeb.f.sus`.
-  - *Ekranlar:* sorular `ui/edebiyat.ts` ve `ui/cakisma.ts`; telefonda "Radyo"; Defter › Hayat'ta "Edebiyat komşuları" ve cönk; kartta "Esin". Başkasının sözü `View.soz` / `Group.soz` ile, kendi dilinde (`lang`) bir kâğıda yazılır (`ui/work.ts alinti`).
+  - *Ekranlar:* sorular `ui/people/edebiyat.ts` ve `ui/people/cakisma.ts`; telefonda "Radyo"; Defter › Hayat'ta "Edebiyat komşuları" ve cönk; kartta "Esin". Başkasının sözü `View.soz` / `Group.soz` ile, kendi dilinde (`lang`) bir kâğıda yazılır (`ui/work/work.ts alinti`).
   - *Ortak paket (55 komşu):* `world/people.ts` ya da `world/lines.ts` değişince sırayla `node scripts/daramcik-lines-build.mjs`, `node scripts/daramcik-pack-sync.mjs`, `node scripts/daramcik-locale-apply.mjs`; çıktı aynı PR'a girer. `scripts/daramcik-pack.test.mjs` sayıyı, `scripts/management-desk.test.mjs` TC SIM'in bakılmış özetini tutar; ikisi bilerek, notuyla değiştirilir. Yalnız `STORY_CAST` (altı hikâye kişisi) ve `STORY_REMARKS` pakete girmez. Yeni adın, işin ve ürünün İngilizcesi ile Lehçesi `src/games/daramcik-pack/daramcik-locale.mjs`'e yazılır.
   - *Pakette bizden alınan tablolar:* `NIGHTS`, `DRUGS`, `STUFF`, `CRIMES`, `JOBS_PER_DAY`. Bunlarda bir sayı ya da ad değişirse **rapora yazılır**; paketi SOHBET YÖNETİMİ düzeltir, buradan dokunulmaz.
   - *Kanıt:* `edebiyat.test.ts`, `cakisma.test.ts`, `ties.test.ts`; `scripts/social-engine/edebiyat.mjs` (`edebChecks`, `cakisChecks`); `watcher.ts` → "komsulu".
 - **D9g bitti: eller ve oyunlar (25 Aralık 2026).** *Durum:* `player.zanaat` (yazılan cümleler, öyküler, kitap, şişteki iş, bitenler, on iki kare ve kuş, kavanozlar, çözülen tahta sayısı, dizi), `player.trafik` (gelen cezalar, sayaç), `player.dis.masa` (masa tenisinde yenilenler), `Wheels.mua` (muayene sonu), `vefa.f.yas65`. Hepsi seçmelidir; eski kayıtta yoktur, ilk dokunuşta doğar.
-  - *Raf:* `sim/zanaat.ts` kuralı, `world/zanaat.ts` ve `world/tahta.ts` sözleri, `ui/zanaat.ts` resimleri. Sayfa `svc:zanaat` (`services.ts PARENT` ile `hobi`den açılır); grubun `pic` alanı yanına ne çizileceğini söyler. Becerileri `HOBILER`dedir (`yazi`, `orgu`, `foto`), `kac`/`ilerle` ortaktır.
-  - *Üç el oyunu:* `sim/el6.ts` (`ilmek`, `kare`, `raket`), ressamları `ui/el6.ts`. Yeni bir el oyunu ekleyen `el.test.ts`'e onu oynayan birini de yazar.
+  - *Raf:* `sim/play/zanaat.ts` kuralı, `world/play/zanaat.ts` ve `world/play/tahta.ts` sözleri, `ui/play/zanaat.ts` resimleri. Sayfa `svc:zanaat` (`services.ts PARENT` ile `hobi`den açılır); grubun `pic` alanı yanına ne çizileceğini söyler. Becerileri `HOBILER`dedir (`yazi`, `orgu`, `foto`), `kac`/`ilerle` ortaktır.
+  - *Üç el oyunu:* `sim/play/el6.ts` (`ilmek`, `kare`, `raket`), ressamları `ui/play/el6.ts`. Yeni bir el oyunu ekleyen `el.test.ts`'e onu oynayan birini de yazar.
   - *Kapılar:* imza, sergi, set `zanCall/zanNow/zanDo` ile öbür saatli kapılara katılır; an `career.at` içinde ilk sözcüğü `zan`dır.
-  - *Yol:* `sim/trafik.ts`; `wheels.ts` erken gelir, bu yüzden onu yalnız `allHere()` ile çağırır. Ceza tutarı `cezaTl`'dedir, tek yerde.
+  - *Yol:* `sim/street/trafik.ts`; `wheels.ts` erken gelir, bu yüzden onu yalnız `allHere()` ile çağırır. Ceza tutarı `cezaTl`'dedir, tek yerde.
   - *Kanıt:* `zanaat.test.ts` (içinde `tests/satranc.ts` motoru), `trafik.test.ts`, `el.test.ts`, `oyun.test.ts`, `ring.test.ts`, `vefa.test.ts`, `ties.test.ts`; `scripts/social-engine/zanaat.mjs`; `watcher.ts` → "rafli".
 - **D10 bitti: son kontrol (26 Aralık 2026).**
-  - *Her gün duyulan sözler:* `world/lines.ts`'teki ilk birkaç söz hemen vardır (ortak pakete de gider); kalanı `world/ses.ts`'te, sonradan iner. Çekmek için `soz(w, r, ilkler, anahtar, n)` (kendi şansını sen verirsin) ya da `sozAt(w, m, n, …)` (şans harcamaz). `<` genç, `>` yaşlı ağzıdır. `player.duyulan` son kırk sözün sayısıdır; eski kayıtta yoktur, ilk sözde doğar.
+  - *Her gün duyulan sözler:* `world/lines.ts`'teki ilk birkaç söz hemen vardır (ortak pakete de gider); kalanı `world/people/ses.ts`'te, sonradan iner. Çekmek için `soz(w, r, ilkler, anahtar, n)` (kendi şansını sen verirsin) ya da `sozAt(w, m, n, …)` (şans harcamaz). `<` genç, `>` yaşlı ağzıdır. `player.duyulan` son kırk sözün sayısıdır; eski kayıtta yoktur, ilk sözde doğar.
     **Yeni bir yerde tek cümle yazma:** her gün görülen şeyin en az beş sözü olsun (`ses.test.ts` sayar). `HABER`: mahallenin küçük haberi; yazdığın şey o anda doğru olmalı (`ev`, `is`, `dis`).
-  - *Yasak saatleri:* takvim `core/genelge.ts`'tedir (`evdeKal`, `ekmekSaati`, `yasak`), kimin sokakta olabileceği `sim/donem.ts nedeni`'nde. Sokağa çıkaran yeni bir iş eklersen ikisine de bak: hem oyuncunun sebebi sayılmalı mı, hem düzen o saatte onu yapmaya kalkar mı.
+  - *Yasak saatleri:* takvim `core/genelge.ts`'tedir (`evdeKal`, `ekmekSaati`, `yasak`), kimin sokakta olabileceği `sim/time/donem.ts nedeni`'nde. Sokağa çıkaran yeni bir iş eklersen ikisine de bak: hem oyuncunun sebebi sayılmalı mı, hem düzen o saatte onu yapmaya kalkar mı.
   - *Parçalar:* `LATE` listesindekiler `build.mjs PARCELS` (sekiz) parçada iner; kural aynıdır (HANDOFF "Parça kuralı").
 - Bu aşamalarda düzeltilen hatalar: hastaneden taburcu olan oyuncu anıtın içine konuyor, bir daha yürüyemiyordu; W/A/S/D eski izometrik düzenden kaldığı için çapraz yürütüyordu; dar yere
   dokununca karakter olduğu yerde yürüyordu; perşembe toplantısı cumaya yazılmıştı; arka kapıdaki
@@ -463,7 +463,7 @@ her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 
 - `world/district.ts` Daramcık haritasındaki güncel değerleri aktarır. Eşya ve yer listelerini kopyalama. `district-boundary.test.ts` oyunda doğrudan `map.ts` okuyan başka dosya kalmadığını denetler.
 - `sim/player.ts` eski çağrıları korur. Yürüme `movement.ts`, günlük bakım `upkeep.ts`, gündelik işler `errands.ts`, konuşma `talk.ts`, yanıt `reply.ts`, erişim ve etkileşim `reach.ts` içindedir.
-- `sim/dis.ts` sokaktaki her soru için `questions` tablosuna bakar. Sonradan inen bir parçadaki değeri tablo kurulurken okuma. Değeri onu kullanan işlev içinde al.
+- `sim/play/dis.ts` sokaktaki her soru için `questions` tablosuna bakar. Sonradan inen bir parçadaki değeri tablo kurulurken okuma. Değeri onu kullanan işlev içinde al.
 - `render/renderer.ts` çizim sırasını yönetir. Kare ve kamera `frame.ts`, insanlar `actors.ts`, dış cepheler `facades.ts`, odalar `interiors.ts`, sokak `outdoors.ts`, araçlar `traffic.ts`, yazılar `lettering.ts`, şekiller `sprites.ts`, hava `weather.ts`, hareket süreleri `motion.ts` içinde.
 - `ui/app.ts` döngü ve panelleri bağlar. Defter `book.ts`, tezgâh `counter.ts`, konuşma `talk.ts`, işaretler `marks.ts`, eylem düğmesi `prompt.ts`, zar `odds.ts`, fotoğraf `photo.ts`, yardım `help.ts` içinde.
 
@@ -480,7 +480,7 @@ her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 
 Simülasyon deterministiktir: `World` düz JSON'dur, aynı tohum aynı sonucu verir. **Görünüme
 özgü şeyler (kuşlar, duman, düşen yapraklar) kurallara dokunmaz.** Kurala giren her şey `sim/`
-altında ve testlidir. Tramvay vagonu artık kuralın sefer çizelgesine göre gider (`sim/tram.ts:
+altında ve testlidir. Tramvay vagonu artık kuralın sefer çizelgesine göre gider (`sim/street/tram.ts:
 tramCar`); görünüm vagonu oraya çizer, böylece binen de inen de vagonun yanında olur.
 
 ## 3. Çalışma döngüsü
@@ -560,7 +560,7 @@ Hiçbiri görüntü motoruna dokunmayı gerektirmez.
 
 1. ~~**Kış içeriği**~~ — yapıldı (Aralık 2026): sıcak yiyecek/içecek üşümeyi alır, kışın çay ocağında salep; Martı'daki iki evde soba ve kömür (Hayat menüsünden kömürcü, günde 15 kg), üst evlerde kombi ve her ayın biri doğalgaz faturası; soğuk evde uyku dinlendirmez, moral düşer; ayazda ya da soğuk evde grip, eczanede ilacı; karlı sabahlarda esnafın önünü kürüme işi. Mahalleli de grip olur (soğuk aylarda günde kişi başı %0,4, kar varken %1,2): 3–6 gün evden çıkmaz, esnafın tezgâhı boş kalır, mahallede konuşulur; dün ya da bugün konuştuğun biri hastalanırsa %25 sana da bulaşır.
 2. ~~**Tramvay**~~ — yapıldı (Aralık 2026): tek vagon, sabit çizelge (44 dk'da bir tur); oyuncu ve mahalleli durakta bekleyip vagon gelince biner; uzun yolda yürümekten hızlıysa (yağmurda/karda biraz daha sabırlı) mahalleli tramvaya biner, 65 yaş üstü ücretsiz; 30 günlük abonman ₺69; kaçak binişte %18 kontrolör, ₺60 ceza ve ilk durakta indirilme.
-3. ~~**Hedefler**~~ — yapıldı (Aralık 2026): hedefler `sim/goals.ts`'e taşındı ve yedi bölüme çıktı (İlk gün, Geçim, Mahalleli, Ayakta, Esnaf, Yuva, Mahallenin büyüğü). Tutturulan hedef kalıcıdır (`done["g:<id>"]`); bölüm bitince moral, uzun bölümlerde tanınırlık ve mahalle haberi gelir. Defterde geçilen bölümler, içinde olunan ve bir sonraki görünür.
+3. ~~**Hedefler**~~ — yapıldı (Aralık 2026): hedefler `sim/time/goals.ts`'e taşındı ve yedi bölüme çıktı (İlk gün, Geçim, Mahalleli, Ayakta, Esnaf, Yuva, Mahallenin büyüğü). Tutturulan hedef kalıcıdır (`done["g:<id>"]`); bölüm bitince moral, uzun bölümlerde tanınırlık ve mahalle haberi gelir. Defterde geçilen bölümler, içinde olunan ve bir sonraki görünür.
 4. ~~**Diyalog**~~ — yapıldı (Aralık 2026): her komşunun selamlaşınca açtığı kendi üç lafı (`lines.ts: OWN`), mevsime ve kara göre sohbet (`SEASON_TALK`), oyuncunun hâline ve dedikodusuna göre selamın ardından gelen söz (`REMARK`: sabıka, polisin gözü, grip, ayaz, sarhoşluk, yeni tahliye, geciken kira, tramvay cezası, kar küreme, iş, evlilik, itibar, tanınırlık).
 5. ~~**Denge**~~ — ölçüldü (Aralık 2026): `node --experimental-strip-types src/games/social-engine/tests/economy.ts 365 1 tasra` dürüst ve çok çalışkan bir oyuncuyu (emanet, balık, kar küreme, kira, kömür, ısınma) bir yıl oynatıp aylık dökümü basar (~30 sn). Balık ₺2,50 iken ayda ~₺5.000 (asgarinin 3,5 katı) çıkıyordu; ₺1'e indi. Şimdi günde 16 saat, haftada 7 gün çalışan ayda ~₺3.200 kazanır (saatte ₺6–7, asgarinin biraz altı), kışın sıcak içecek ve kömürle fazlası ~₺600'e düşer, bir yılın sonunda net varlık ~₺18.700. En fakir başlangıç (₺300) ilk kirayı öder. Moral artık anlamlı: kendi hâline bırakılınca 65'e doğru yavaşça döner; üç gün üst üste hiç soluklanmayan (sohbet, çay, ısmarlama, kedi sevme, bankta/masada oturma, hamam, maç yok) bezginleşir, moral günde ~4 düşer ve balıktan alınan keyif azalır (HUD'da "bezgin", sabah 10'da uyarı). Ölçüm: hiç mola vermeyen çalışkan bot ~47'de, günde bir kez iki laf eden ~100'de kalır (`economy.ts … mola`, `mood.test.ts`). Kumar ve yatırım kâğıt üstünde denetlendi (Aralık 2026): rulet tek sıfırlıdır (kasa %2,7), ganyan gişesi yatırılanın %28'ini tutar, pokerde masa her pottan %5 alır, yirmi birde krupiye 17'de durur; hiçbirinde oyuncunun lehine beklenti yoktur. Vadeli net ~%8,8, tahvil bir yıllıktır, tüketici kredisi yılda ~%18'dir; borç alıp vadeliye yatırmak kazandırmaz, döviz ve hisse kazandırabilir ama risklidir (günlük rastgele yürüyüş, ara sıra şok). İş kurma ölçüldü (Aralık 2026, `tests/business.test.ts`): eskiden dükkânlar yılda fiyatlarının %50–100'ünü, ₺12.500'lük ithalat ofisi ayda ₺20.000'e kadar getiriyordu. Şimdi tanınan, sevilen birinin dükkânı yılda fiyatının üçte biri kadar, tanınmayanınki onda biri kadar kazandırır; seyyar tezgâh cep harçlığıdır; ithalat ofisi tanıdıksız zarar eder, en iyi tanıdıklarla iyi kazandırır. Yankesicilik ve gaspta alınan para kurbanın cebinden çıkar. Suç yolu kâğıt üstünde: yankesicilik uzun vadede kazandırmaz (yakalanınca ceza ve hapis); gece soygunu ve haraç kazandırabilir ama şikâyet ve dava riski taşır.
 6. ~~**Yeni mahalle**~~ — yapıldı (Aralık 2026): **Selvili** (x 84–119). Has Fırın (girilebilir, fırıncı Kadir), Selvili Çifte Hamamı (yıkanma ₺30, kese köpük ₺55: üşümeyi alır, moral ve sağlık verir, gribi bir gün kısaltır), Selvili Muhtarlığı (haftalık çay → nüfuz; eli dara ayda ₺150 nakit yardım; sobalı fakir eve kışta bir kez 250 kg kömür), Lale/Selvi/Çınar apartmanları, Yokuş Han, Selvi Yokuşu. Salı Pazarı: sekiz tezgâh, üçü pazarcı (Bayram, Zeliha'nın gözlemesi, Kâmil), salı 07:30–18:00; alışverişi seven mahalleli o gün pazara gider. Erzak: pazardan ₺24, bakkaldan ₺35 (7 öğün, en çok 21); evde ocağın başında **E** ile pişer (açlık −62, 25 dk). Işıklı halı saha (akşam 18:00–23:30, karda kapalı, ₺15, 75 dk): güç, moral, birlikte oynayanlarla yakınlık; maç seven gençler akşamları sahada koşturur. Tramvay iki durak uzadı (Pazaryeri, Selvili; tur 70 dk). Dokuz yeni komşu (biyografi + kendi lafları). Polis devriyesi Selvili'yi de dolaşır, kurye Barış iki mahalleyi arşınlar.
@@ -575,10 +575,10 @@ Hiçbiri görüntü motoruna dokunmayı gerektirmez.
    **Kalite kuralı (sahibinin isteği):** hafifleme çözünürlük, ayrıntı ya da efekt düşürerek değil, gereksiz işi silerek yapılır (her karede yeniden çizilen sabit katmanlar, tekrar eden hesaplar, kullanılmayan kod). Işık, gece atmosferi, canlandırmalar, insan ve araç çeşitliliği, mevsimler ve HUD aynı ya da daha iyi kalır. Her büyük değişiklikten önce ve sonra aynı noktadan ekran görüntüsü alınır (4. bölümdeki yöntem); gözle görülür kayıp varsa değişiklik geri alınır ya da başka yoldan çözülür.
 11. **RPG genişlemesi (sahibinin planı, 18 Aralık 2026).** SOCIAL ENGINE; GTA 6, Sanalika, The Sims, TC SIM, TC SIM Boardworld, Racon Manager ve ADDICTED'ın harmanı, gerçekçi ve oyun içi akıllı sistemle (canlı yapay zekâ yok; sahibinin seçimi) yürüyen bir RPG olur. Sahibinin kararları: eski kayıtlar taşınmaz (temiz başlangıç, `SAVE_VERSION` 9); ADDICTED'ın karakterleri (Nuri amca, Kaan, Deniz, Cemo, Hasan abi) Daramcık'a taşınır. Parçalar sırayla:
    - ~~**1. Karakter**~~ — yapıldı. Yaratıcıda isim, geçmiş, iki huy (`TRAITS`, 10 tane) ve 3 serbest nitelik puanı. Altı nitelik (`sim/rpg.ts`: İrade, Beden, Zihin, Karizma, Sokak, Maske; 1–10) **yapılan işle** büyür: koşu, emanet, kürek, pazar → Beden; sohbet, ısmarlama, gönül → Karizma; banka, evrak, kitap → Zihin; yatakta uyku, vaktinde kira, alışkanlıktan uzak geçen gün, yemek pişirmek → İrade; racon kazandıran işler → Sokak; iz bırakmadan yapılan işler → Maske. Eğitim iki noktadan bağlanır: `talkChoose` (seçenekten bir sonuç çıktıysa) ve `serviceAct` (tezgâhta bir şey değiştiyse); koşu `playerTick`, sabah İrade `playerMinute`'ta. Her nitelik bir şeyi gerçekten değiştirir (`tireRate`, `charm`, `hook`, `crave`, `sleight`, `brawn`, `proofRate`, `noticeRate`, `coolRate`, `foundRate`, `payRate`, `wageRate`, `raconRate`). Seviye her atlayışta 1 yetenek puanı verir; ağaç 6 × 3 basamak (`PERKS`), basamak için nitelik 3/5/7. Çanta Bedene göre kilo taşır (`capacity`, `room`, `WEIGHT`); erzak evdeki dolaptadır, çantaya sayılmaz. Sahaf Nurettin (Sahaf Pasajı) kitap ve sırt çantası satar; kitap günde bir oturuş okunur. Arayüz: seviye rozeti (HUD), **K** tuşu ve alt çubukta "yetenek" düğmesi, Defter'de "Karakter" ve "Yetenekler" sekmeleri, çantada "Yük" ve "Bırak".
-   - ~~**2. Zarlı diyalog**~~ — yapıldı (19 Aralık 2026). `sim/story.ts`: bir zar bir niteliği bir zorlukla sınar (`chanceOf`: nitelik zorluğa eşitse %50, her puan ±13, %5–%95). Şans **atılmadan önce** seçeneğin üstünde yazar (`🎲 Karizma 5 · %63`); zar dünyanın kendi rastgele akışından gelir, kayıt aynı şekilde yeniden oynar. Tutsa da tutmasa da nitelik öğrenir. Sıradan sohbette tanıdık herkese günde bir "gönlünü kazanmaya çalış" zarı.
+   - ~~**2. Zarlı diyalog**~~ — yapıldı (19 Aralık 2026). `sim/people/story.ts`: bir zar bir niteliği bir zorlukla sınar (`chanceOf`: nitelik zorluğa eşitse %50, her puan ±13, %5–%95). Şans **atılmadan önce** seçeneğin üstünde yazar (`🎲 Karizma 5 · %63`); zar dünyanın kendi rastgele akışından gelir, kayıt aynı şekilde yeniden oynar. Tutsa da tutmasa da nitelik öğrenir. Sıradan sohbette tanıdık herkese günde bir "gönlünü kazanmaya çalış" zarı.
    - ~~**3. Hikâye zincirleri**~~ — yapıldı. ADDICTED'ın beş kişisi Daramcık'a taşındı (`world/people.ts`): **Nuri Amca** (Çarşı Bakkalı'nın kurucusu; zincir market dükkânı istiyor), **Kaan** (motokurye, eski arkadaş; bırakamıyor), **Deniz** (Martı'da üst kat komşusu; fark eder), **Cemo** (gecenin iş adamı), **Hasan Abi** (nalbur; on bir yıldır temiz, perşembe toplantıları). Altıncısı mahallenin kendi insanı: **Sedat Reis** (kıraathanenin eski sözü geçeni). Her biri 2–3 sahnelik bir zincir taşır; sahneler `SCENES` içinde veridir (kim, kanca cümlesi, ne zaman, ne der, seçenekler). Oyuncunun `story` alanı her zincirin yerini, bekleme süresini, sonunu ve sahnelerin birbirine bıraktığı küçük sayaçları tutar; zincirler birbirine dokunur (Kaan'ı Hasan abiye götürmek Hasan'ın zincirini açar; Cemo'nun adamı olan Sedat Reis'in masasından kovulur; Kaan'ın borcu Cemo'ya gider). Sonlar `ENDINGS` içinde; mahalle sonları hatırlar (`remark` içindeki `nuriSaved`, `kaanDead` … satırları) ve hayat bitince son ekranda sıralanır (`epilogue`). Sırası gelenin başında sarı "!" (renderer), Defter'de **Hikâyeler** sekmesi. Kaan ölürse dünyadan çıkar (`storyMinute`).
-   - ~~**4. Kavga sistemi**~~ — yapıldı. `sim/fight.ts`: `World.fight` bir kavgayı tur tur tutar. Hamleler: yumruk, ağır vuruş, gard, kirli oyun (Sokak), silaha davranma, yatıştırma (Karizma), kaçma, soyguncuya parayı verme. Her hamlenin şansı düğmede yazar (`moveChance`). Sağlık 12'ye inince yere serilirsin (hastane); **bıçaklıya karşı ağır yaralıyken yenen son darbe hayatı bitirir** (`w.over`). "Darp" artık bir kavga başlatır (suç ilk darbede dosyaya girer); Cemo'yla hesaplaşma gerçek bir kavgadır ve hikâyenin sonunu kavga yazar. Gece 23:00–04:30 arası arka sokakta (ALLEY karosu), cebinde ₺150+ ile yalnız yürüyen oyuncunun önü kesilebilir (`fightMinute`; racon 40+ olana ya da yakında bekçi/polis varken olmaz; üç günde bir kereden fazla olmaz).
-   - ~~**5. Yeni aktiviteler**~~ — yapıldı. **Değirmen Kıraathanesi** (`sim/leisure.ts`, `kahve` tezgâhı, kapısı 59.5, 9.5): çay + günün söylentisi (sırası gelen hikâyeye yönlendirir), tavla (günde 3 el, şans Zihin'e göre), okey (40 dk, kaynaşma). **Halı sahada gündüz idman** (`drill`, günde bir, Beden'i en hızlı büyüten şey). **Perşembe toplantısı** (muhtarlığın alt katı, 20:00–21:30; isteği azaltır, İradeyi büyütür; Hasan abi sponsor olursa yoksunluk hafifler).
+   - ~~**4. Kavga sistemi**~~ — yapıldı. `sim/crime/fight.ts`: `World.fight` bir kavgayı tur tur tutar. Hamleler: yumruk, ağır vuruş, gard, kirli oyun (Sokak), silaha davranma, yatıştırma (Karizma), kaçma, soyguncuya parayı verme. Her hamlenin şansı düğmede yazar (`moveChance`). Sağlık 12'ye inince yere serilirsin (hastane); **bıçaklıya karşı ağır yaralıyken yenen son darbe hayatı bitirir** (`w.over`). "Darp" artık bir kavga başlatır (suç ilk darbede dosyaya girer); Cemo'yla hesaplaşma gerçek bir kavgadır ve hikâyenin sonunu kavga yazar. Gece 23:00–04:30 arası arka sokakta (ALLEY karosu), cebinde ₺150+ ile yalnız yürüyen oyuncunun önü kesilebilir (`fightMinute`; racon 40+ olana ya da yakında bekçi/polis varken olmaz; üç günde bir kereden fazla olmaz).
+   - ~~**5. Yeni aktiviteler**~~ — yapıldı. **Değirmen Kıraathanesi** (`sim/play/leisure.ts`, `kahve` tezgâhı, kapısı 59.5, 9.5): çay + günün söylentisi (sırası gelen hikâyeye yönlendirir), tavla (günde 3 el, şans Zihin'e göre), okey (40 dk, kaynaşma). **Halı sahada gündüz idman** (`drill`, günde bir, Beden'i en hızlı büyüten şey). **Perşembe toplantısı** (muhtarlığın alt katı, 20:00–21:30; isteği azaltır, İradeyi büyütür; Hasan abi sponsor olursa yoksunluk hafifler).
    - ~~**6. Ölümle bitebilen son ve küfür ayarı**~~ — yapıldı. Ölüm yolları: aşırı doz (eskiden vardı; son ekranda 112 ve 115 YEDAM notu), bıçaklı soygun/kavga. Kaan'ın ölümü ekran dışında olur. **Sert dil** Mola menüsünde aç/kapa (`setHarsh`, `localStorage`'da `tariklab.social-engine.harsh`; varsayılan kapalı); açıkken yalnız Kaan, Cemo ve Sedat Reis'in bazı cümleleri küfürlü hâliyle gelir (`h(yumuşak, sert)`). İçerik sınırı testle korunur (`tests/story.test.ts`: hiçbir hikâye metni doz, kullanım yolu ya da bulma yeri söylemez).
    - ~~**7. Derinlik turu**~~ — yapıldı (20 Aralık 2026). Hikâyeler 24 sahne, her zincir en az üç sahne; yeni sonlar (`cirak`, `terazi`, `nalbur`, `vefa`, `dost`, `kitap`). Kavga sokakta çizilir (`brawlPose`; panel kenara çekilir). Tarayıcıda üretilen müzik: gündüz, gece ve kavga havası; Mola menüsünde ayrı düğme.
    - **Kayıt:** `SAVE_VERSION` 10. Sürüm 9 kayıtları açılır ve ileri taşınır (hikâyeler boş başlar, altı kişi mahalleye eklenir); 9'dan eskiler açılmaz.

@@ -3,8 +3,8 @@ import { hash, hashStr } from "../core/rng.ts";
 import { dayOf, hm, minuteOf } from "../core/time.ts";
 import { HERE, BUILDINGS, CANAL, W, type Building, isOpenAt, isHome, homeOfTier, isShopRoom } from "../world/district.ts";
 import { CH, CW, DOORS, type Front, type House, frontOfShop, mat, paintHouse, plate, beyond, styleOf } from "./buildings.ts";
-import { DEEDS, DOOR_OF } from "../world/lease.ts";
-import { isOpenNow, shopName } from "../sim/shop.ts";
+import { DEEDS, DOOR_OF } from "../world/money/lease.ts";
+import { isOpenNow, shopName } from "../sim/work/shop.ts";
 import type { Scene } from "./frame.ts";
 import { pic, pool } from "./sprites.ts";
 

@@ -10,18 +10,18 @@ import { gunNo } from "../core/genelge.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { bringForward, decodeSave, encodeSave } from "../sim/save.ts";
-import { handOver } from "../sim/routine.ts";
-import { momentAct, momentView, quietWay } from "../sim/career.ts";
+import { handOver } from "../sim/time/routine.ts";
+import { momentAct, momentView, quietWay } from "../sim/work/career.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { findTarget } from "../sim/player.ts";
-import { mount } from "../sim/wheels.ts";
-import { agenda } from "../sim/agenda.ts";
-import { lifeMinute } from "../sim/life.ts";
-import { householdMinute, newSpouse, present, soulOf, spouseMonth } from "../sim/household.ts";
+import { mount } from "../sim/street/wheels.ts";
+import { agenda } from "../sim/time/agenda.ts";
+import { lifeMinute } from "../sim/family/life.ts";
+import { householdMinute, newSpouse, present, soulOf, spouseMonth } from "../sim/family/household.ts";
 import {
   ATTRIBUTES, SIZE, SWINGS, ageOf, bill, birth, careWhy, childMinute, classOf, custody, custodyOdds, doWhy, doWith, homeForKids, kidLook, kidTick, letGo, makeKid, nameOfKid, setCare, setClub, setSchool, stageOf, support, tell, term, upkeep, whereIs, withChild, withMe,
-} from "../sim/child.ts";
-import { BIRTHDAY, CARE, CLUBS, COMING, DOES, KID_MOMENTS, REPORT, SAYS, SCHOOLING, VELI, type Care, type KidMoment } from "../world/kids.ts";
+} from "../sim/family/child.ts";
+import { BIRTHDAY, CARE, CLUBS, COMING, DOES, KID_MOMENTS, REPORT, SAYS, SCHOOLING, VELI, type Care, type KidMoment } from "../world/family/kids.ts";
 import { homeOfTier, isGround, isOpen, roomAt, venueAt } from "../world/map.ts";
 
 const YEAR = 365 * DAY;

@@ -3,7 +3,7 @@
 // the page and looked at; the moped is hired, ridden and left, and its clock with it.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { YOLLUK } from "../../src/games/social-engine/world/dama.ts";
+import { YOLLUK } from "../../src/games/social-engine/world/street/dama.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

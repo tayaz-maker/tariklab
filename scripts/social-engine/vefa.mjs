@@ -3,7 +3,7 @@
 // child at the door; a sheet of paper; the diary and the pages on which it all stands. The words and the sums are read by tests/vefa.test.ts.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { BAKIM_EV, BAKIM_UZAK, GORUCU, KEFIL_SOR, SENET_GUN, YASLAR, YUVA_AN } from "../../src/games/social-engine/world/vefa.ts";
+import { BAKIM_EV, BAKIM_UZAK, GORUCU, KEFIL_SOR, SENET_GUN, YASLAR, YUVA_AN } from "../../src/games/social-engine/world/family/vefa.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

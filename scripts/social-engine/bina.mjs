@@ -3,7 +3,7 @@
 // wakes whoever is asleep under it. What is said is read by tests/bina.test.ts.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { KAVANOZ, KOMSU } from "../../src/games/social-engine/world/bina.ts";
+import { KAVANOZ, KOMSU } from "../../src/games/social-engine/world/family/bina.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";

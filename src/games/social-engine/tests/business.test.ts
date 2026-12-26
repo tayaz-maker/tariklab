@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TRADES } from "../sim/life.ts";
+import { TRADES } from "../sim/family/life.ts";
 
 /** What a month brings on average for an owner of a given standing (`quality` as the till computes it, 0.3–1). */
 function monthNet(kind: string, quality: number): number {

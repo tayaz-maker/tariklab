@@ -1,23 +1,23 @@
-// What one's own hands are for (sim/hobi.ts): that an hour at it teaches something and the third in a day hardly anything, that it does not pay like work,
+// What one's own hands are for (sim/play/hobi.ts): that an hour at it teaches something and the third in a day hardly anything, that it does not pay like work,
 // that a picture is a picture of what was seen, that four pots want a month and some water, that six evenings with somebody who knows are worth the money
 // and that every answer in them is an answer, and that a room full of people is there on the last Friday of the month and on no other.
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
-import { momentAct, momentView, ownToAnswer, workDo, workStop } from "../sim/career.ts";
+import { momentAct, momentView, ownToAnswer, workDo, workStop } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
-import { mutfakOf } from "../sim/ev.ts";
-import { FURN, thingNear } from "../sim/house.ts";
+import { mutfakOf } from "../sim/family/ev.ts";
+import { FURN, thingNear } from "../sim/family/house.ts";
 import {
   BOYALAR, TUVAL, akildan, aletVar, ayinda, boy, calis, calisWhy, deger, ek, hobiDates, hobiMinute, hobiOf, hobiOptions, hobiSay, hobiSheet, kac, kursYaz, mikCal, mikNow, mikYaz, resimAct, resimWhy, resimYap, salon, sokakCal, sokakWhy, sonCuma, sula, topla, tuvale, yolu,
-} from "../sim/hobi.ts";
-import { belgePay } from "../sim/meclis.ts";
+} from "../sim/play/hobi.ts";
+import { belgePay } from "../sim/street/meclis.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { adaylar, cek, zanOf } from "../sim/zanaat.ts";
-import { duy } from "../sim/duygu.ts";
-import { BITKILER, HOBILER, KURSLAR, MIKROFON, SOKAKTA, VERDI, type HobiId } from "../world/hobi.ts";
+import { adaylar, cek, zanOf } from "../sim/play/zanaat.ts";
+import { duy } from "../sim/body/duygu.ts";
+import { BITKILER, HOBILER, KURSLAR, MIKROFON, SOKAKTA, VERDI, type HobiId } from "../world/play/hobi.ts";
 
 const HOME: [number, number] = [12.4, 4.6],
   STREET: [number, number] = [30.5, 15.5],
@@ -47,7 +47,7 @@ const now = (w: World): number => minuteOf(w),
 
 test("seven of them, five steps each: a week to begin, a season to be good, and nobody buys the skill", () => {
   assert.equal(IDS.length, 7);
-  /** The three of the second shelf (sim/zanaat.ts), an evening each: a sentence, an hour of a sweater, a photograph of the square. */
+  /** The three of the second shelf (sim/play/zanaat.ts), an evening each: a sentence, an hour of a sweater, a photograph of the square. */
   const shelf: Partial<Record<HobiId, (w: World) => void>> = {
     yazi: (w) => void serviceAct(w, "zanaat", `cum:${adaylar(w)[1]}`, 0),
     orgu: (w) => {

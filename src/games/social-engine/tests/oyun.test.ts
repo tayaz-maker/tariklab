@@ -1,26 +1,26 @@
-// What is played (sim/oyun.ts, sim/dis.ts): that a table, a hoop, a cup and a road are climbed one step at a time and none of them feeds anybody, that a
+// What is played (sim/play/oyun.ts, sim/play/dis.ts): that a table, a hoop, a cup and a road are climbed one step at a time and none of them feeds anybody, that a
 // machine keeps its best and no more than eight tokens of an evening, that four nights before a screen are felt, that whoever has written a name down is
 // expected at eight, that nobody drinks and races, and that every question there is can be answered by whoever has neither money nor luck.
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { Npc, World } from "../core/types.ts";
 import { DAY, TPM, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
-import { agenda } from "../sim/agenda.ts";
-import { momentAct, momentView, ownToAnswer, quietWay } from "../sim/career.ts";
+import { agenda } from "../sim/time/agenda.ts";
+import { momentAct, momentView, ownToAnswer, quietWay } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
-import { disBench, disDates, disMinute, sorDis } from "../sim/dis.ts";
+import { disBench, disDates, disMinute, sorDis } from "../sim/play/dis.ts";
 import { step } from "../sim/engine.ts";
-import { meetNow } from "../sim/garage.ts";
-import { huyOf } from "../sim/habit.ts";
-import { sumOf } from "../sim/house.ts";
+import { meetNow } from "../sim/street/garage.ts";
+import { huyOf } from "../sim/body/habit.ts";
+import { sumOf } from "../sim/family/house.ts";
 import {
   KUPA_LABEL, ONDA, YETER, bilardoOyna, bilardoSans, bilardocu, cvPay, disOf, elSut, emptyDis, istaka, jetonAcik, kupaAy, kupaCall, kupaGrup, kupaPress, kupaSans, lafGel, makine, net, potaAcik, potaPress, potaSans, potaci, sira, yarisGrup, yarisYap, raketEl, tenisOyna, tenisSans, tenisci,
-} from "../sim/oyun.ts";
+} from "../sim/play/oyun.ts";
 import { ATTRS } from "../sim/rpg.ts";
 import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
-import { makeWheels } from "../sim/wheels.ts";
-import type { Way } from "../world/nizam.ts";
-import { BILARDOCU, BILARDO_SON, CAM, JETON, KUPA, KUPA_SOZ, LAF, MAKINELER, NET, POTACI, TENIS, TENISCI, YARISCI, YOL } from "../world/oyun.ts";
+import { makeWheels } from "../sim/street/wheels.ts";
+import type { Way } from "../world/crime/nizam.ts";
+import { BILARDOCU, BILARDO_SON, CAM, JETON, KUPA, KUPA_SOZ, LAF, MAKINELER, NET, POTACI, TENIS, TENISCI, YARISCI, YOL } from "../world/play/oyun.ts";
 
 const at = (day: number, tod: number): number => day * DAY + tod;
 /** A quiet life on a day with nothing in the sky, standing before the stair of the cellar. */

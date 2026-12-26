@@ -4,11 +4,11 @@ import { minuteOf } from "../core/time.ts";
 import { PROPS, type Building, venueAt, homeOfTier, isShopRoom, SHOP_ROOMS } from "../world/district.ts";
 import { type Board, CH, CW } from "./buildings.ts";
 import { thing } from "./things.ts";
-import { FURN, catOn, cellsOf } from "../sim/house.ts";
-import { BOYALAR, boy } from "../sim/hobi.ts";
+import { FURN, catOn, cellsOf } from "../sim/family/house.ts";
+import { BOYALAR, boy } from "../sim/play/hobi.ts";
 import { TUVALDE } from "./furniture.ts";
-import { shopFills } from "../sim/shop.ts";
-import { FIX, SHOPS, kindOf } from "../world/shops.ts";
+import { shopFills } from "../sim/work/shop.ts";
+import { FIX, SHOPS, kindOf } from "../world/work/shops.ts";
 import type { Frame, Scene } from "./frame.ts";
 import { pool } from "./sprites.ts";
 

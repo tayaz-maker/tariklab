@@ -3,12 +3,12 @@
 // A life in progress finishes even when the budget runs out. To replay just seed 47, use: stress.mjs 47 7200 47
 import assert from "node:assert/strict";
 import { DAY, TPM, minuteOf } from "../../src/games/social-engine/core/time.ts";
-import { steerTo } from "../../src/games/social-engine/sim/autopilot.ts";
-import { momentAct, momentView } from "../../src/games/social-engine/sim/career.ts";
-import { makeKid } from "../../src/games/social-engine/sim/child.ts";
+import { steerTo } from "../../src/games/social-engine/sim/time/autopilot.ts";
+import { momentAct, momentView } from "../../src/games/social-engine/sim/work/career.ts";
+import { makeKid } from "../../src/games/social-engine/sim/family/child.ts";
 import { step } from "../../src/games/social-engine/sim/engine.ts";
-import { fightAct, fightClose, fightMoves } from "../../src/games/social-engine/sim/fight.ts";
-import { beginPass, endPass, passMinute, passTo, resumePass, yearWhy } from "../../src/games/social-engine/sim/pass.ts";
+import { fightAct, fightClose, fightMoves } from "../../src/games/social-engine/sim/crime/fight.ts";
+import { beginPass, endPass, passMinute, passTo, resumePass, yearWhy } from "../../src/games/social-engine/sim/time/pass.ts";
 import { answer, open } from "../../src/games/social-engine/sim/phone.ts";
 import { findTarget, interact, talkChoose, talkEnd, talkStart } from "../../src/games/social-engine/sim/player.ts";
 import { decodeSave, encodeSave } from "../../src/games/social-engine/sim/save.ts";

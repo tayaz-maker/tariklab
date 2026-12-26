@@ -10,8 +10,8 @@ import { step, stepMany } from "../sim/engine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { SHOVEL_MINUTES, genitive, talkChoose, talkStart } from "../sim/player.ts";
-import { COAL_DAY, COAL_ORDERS, FLU_CURE, GAS_BILL, catchFlu, hasFlu, heated, heatingSeason, npcFluMinute, usesStove } from "../sim/winter.ts";
-import { bodyLine } from "../sim/vice.ts";
+import { COAL_DAY, COAL_ORDERS, FLU_CURE, GAS_BILL, catchFlu, hasFlu, heated, heatingSeason, npcFluMinute, usesStove } from "../sim/time/winter.ts";
+import { bodyLine } from "../sim/body/vice.ts";
 import { ITEMS, PEOPLE } from "../world/people.ts";
 import { SERVICES } from "../world/map.ts";
 

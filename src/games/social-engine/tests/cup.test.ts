@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { minuteOf } from "../core/time.ts";
 import type { World } from "../core/types.ts";
-import { momentAct, momentView } from "../sim/career.ts";
+import { momentAct, momentView } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
-import { disBench, sorDis } from "../sim/dis.ts";
-import { YETER, disOf, kupaSans } from "../sim/oyun.ts";
+import { disBench, sorDis } from "../sim/play/dis.ts";
+import { YETER, disOf, kupaSans } from "../sim/play/oyun.ts";
 
 function match(round: number, games = 0): World {
   const w = createWorld(7);

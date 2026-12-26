@@ -1,27 +1,28 @@
 // What a lira is worth from year to year: that the years go the way they went, that what was agreed on in lira stays that many lira, that
 // nobody who earns a wage is left with nothing by it, that 2017 is untouched, and that every price is written down once.
+import { dosyalar } from "./kaynak.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, hm, minuteOf } from "../core/time.ts";
 import { at, level, levelIn, monthNo, noughts, unit } from "../core/prices.ts";
 import { amountOf, even, lira, priced, q25, r2, tl, tlShort, typed } from "../core/money.ts";
-import { FALL, board, minWageIn, moneyLines, pricesMinute, raised, raiseMonth, rentCap, talkOfTheDay, wageLevel, walls, yearly } from "../sim/prices.ts";
-import { ERAS, PAPER } from "../world/dues.ts";
+import { FALL, board, minWageIn, moneyLines, pricesMinute, raised, raiseMonth, rentCap, talkOfTheDay, wageLevel, walls, yearly } from "../sim/money/prices.ts";
+import { ERAS, PAPER } from "../world/money/dues.ts";
 import { ITEMS } from "../world/people.ts";
-import { MIN_WAGE, POSTS } from "../world/jobs.ts";
-import { SHOPS } from "../world/shops.ts";
+import { MIN_WAGE, POSTS } from "../world/work/jobs.ts";
+import { SHOPS } from "../world/work/shops.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { hire, wageNow } from "../sim/career.ts";
-import { depositRate, netWorth } from "../sim/finance.ts";
-import { quoteOf } from "../sim/market.ts";
-import { rentalNow } from "../sim/life.ts";
+import { hire, wageNow } from "../sim/work/career.ts";
+import { depositRate, netWorth } from "../sim/money/finance.ts";
+import { quoteOf } from "../sim/money/market.ts";
+import { rentalNow } from "../sim/family/life.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { beginPass, endPass, passMinute, passTo } from "../sim/pass.ts";
-import { tell } from "../sim/diary.ts";
+import { beginPass, endPass, passMinute, passTo } from "../sim/time/pass.ts";
+import { tell } from "../sim/time/diary.ts";
 
 const SRC = new URL("..", import.meta.url).pathname;
 /** The minute of a morning. */
@@ -290,9 +291,9 @@ test("the walls are let for what walls are let for: a new contract in every year
 test("no price is written down twice, and none is said in the lira of 2017 by a place that forgot the years", () => {
   // The words of the world (world/, the stories, the first days) hold their sums as they stood in 2017 and are read through `priced`. Anywhere
   // else a sum in a sentence is a number that went through `tl`.
-  const words = new Set(["sim/story.ts", "sim/tales.ts", "sim/opening.ts"]),
+  const words = new Set(["sim/people/story.ts", "sim/people/tales.ts", "sim/time/opening.ts"]),
     bad: string[] = [];
-  for (const dir of ["core", "sim", "render", "ui"]) for (const f of readdirSync(join(SRC, dir))) {
+  for (const dir of ["core", "sim", "render", "ui"]) for (const f of dosyalar(dir)) {
     if (!f.endsWith(".ts") || words.has(`${dir}/${f}`)) continue;
     readFileSync(join(SRC, dir, f), "utf8").split("\n").forEach((l, k) => {
       const code = l.replace(/\/\/.*$/, "").replace(/\/\*.*?\*\//g, "").replace(/^\s*\*.*$/, "").replace(/^\s*\/\*.*$/, "");
@@ -302,7 +303,7 @@ test("no price is written down twice, and none is said in the lira of 2017 by a 
   assert.deepEqual(bad, []);
   // where a button in the words names its price, it is the price that is taken: "… · ₺40" and p-40 in the same line
   const twice: string[] = [];
-  for (const f of [...readdirSync(join(SRC, "world")).map((q) => `world/${q}`), ...words]) readFileSync(join(SRC, f), "utf8").split("\n").forEach((l, k) => {
+  for (const f of [...dosyalar("world").map((q) => `world/${q}`), ...words]) readFileSync(join(SRC, f), "utf8").split("\n").forEach((l, k) => {
     for (const q of l.matchAll(/\["([^"]*₺(\d+)[^"]*)", (?:null|\[[^\]]*\]), "(?:[^"\\]|\\.)*", "([^"]*)"/g)) if (/(^| )p-/.test(q[3]) && !new RegExp(`(^| )p-${q[2]}( |$)`).test(q[3])) twice.push(`${f}:${k + 1} ${q[1]} / ${q[3]}`);
   });
   assert.deepEqual(twice, []);

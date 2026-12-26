@@ -8,13 +8,13 @@ import { DAY, TPM, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from ".
 import { applesOn, bowlDay, dawn, fairDay, feastFrom, feastOn, festsOn, isHoliday, muharremOn, ramadanOn, stillAt, sunset } from "../core/season.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { momentAct, momentView, ownToAnswer, quietWay, shiftOnPaper, worksOn } from "../sim/career.ts";
-import { aimAt, aimLine, aimsFor, asBefore, dayDates, daysMinute, fasting, keeps, ownBirthday, yearLines } from "../sim/days.ts";
-import { agenda } from "../sim/agenda.ts";
+import { momentAct, momentView, ownToAnswer, quietWay, shiftOnPaper, worksOn } from "../sim/work/career.ts";
+import { aimAt, aimLine, aimsFor, asBefore, dayDates, daysMinute, fasting, keeps, ownBirthday, yearLines } from "../sim/time/days.ts";
+import { agenda } from "../sim/time/agenda.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { netWorth } from "../sim/finance.ts";
-import { AIMS, CRIER, DAYS } from "../world/days.ts";
-import { FAIR, MID, TREE, extrasAt, layStreet, outAt } from "../world/fairs.ts";
+import { netWorth } from "../sim/money/finance.ts";
+import { AIMS, CRIER, DAYS } from "../world/time/days.ts";
+import { FAIR, MID, TREE, extrasAt, layStreet, outAt } from "../world/time/fairs.ts";
 import { SPOTS, blockAt, isOpen } from "../world/map.ts";
 
 /** The day somebody would circle on a calendar. */

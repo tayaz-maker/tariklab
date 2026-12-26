@@ -7,10 +7,10 @@ import { stepMany } from "../sim/engine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { answer } from "../sim/phone.ts";
 import { findTarget, interact, talkChoose, talkStart } from "../sim/player.ts";
-import { recall } from "../sim/memory.ts";
-import { leadOf } from "../sim/guide.ts";
-import { CLOTH, PORTER, SCRAP, askFor, clothWhy, doorOf, eldenLead, goSee, kept, lookThrough, makeAd, mend, mendCost, mendWhy, putUp, rankOf, roomFor, scrap, spreadCloth, starsOfDealer, worth } from "../sim/trade.ts";
-import { GOODS, OWN_WHY, RANKS, SHADY } from "../world/goods.ts";
+import { recall } from "../sim/people/memory.ts";
+import { leadOf } from "../sim/time/guide.ts";
+import { CLOTH, PORTER, SCRAP, askFor, clothWhy, doorOf, eldenLead, goSee, kept, lookThrough, makeAd, mend, mendCost, mendWhy, putUp, rankOf, roomFor, scrap, spreadCloth, starsOfDealer, worth } from "../sim/money/trade.ts";
+import { GOODS, OWN_WHY, RANKS, SHADY } from "../world/money/goods.ts";
 import { PEOPLE } from "../world/people.ts";
 import { VENUES, homeOfTier } from "../world/map.ts";
 

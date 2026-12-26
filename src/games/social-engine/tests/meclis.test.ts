@@ -4,17 +4,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateText, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
-import { momentAct, momentView, ownToAnswer, quietWay, workDo } from "../sim/career.ts";
+import { momentAct, momentView, ownToAnswer, quietWay, workDo } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
-import { CRIMES } from "../sim/crime.ts";
+import { CRIMES } from "../sim/crime/crime.ts";
 import { step, stepMany } from "../sim/engine.ts";
-import { burglarOdds } from "../sim/house.ts";
+import { burglarOdds } from "../sim/family/house.ts";
 import {
   BOSTAN, EMEK_COK, OTOMAT, belgePay, dusTehlike, emekCall, emekDates, emekDo, emekNow, emekPress, emekSheet, geceTehlike, kapiTehlike, meclisDay, meclisMinute, panoda, sozuGecer, yapili, yapiNear, yazil, yolTehlike,
-} from "../sim/meclis.ts";
+} from "../sim/street/meclis.ts";
 import { findTarget, interact } from "../sim/player.ts";
-import { mahOf, quarterStop } from "../sim/quarter.ts";
-import { BELGE, EMEKLER, IHALE, KARARLAR, SOHBET, ZARF } from "../world/meclis.ts";
+import { mahOf, quarterStop } from "../sim/street/quarter.ts";
+import { BELGE, EMEKLER, IHALE, KARARLAR, SOHBET, ZARF } from "../world/street/meclis.ts";
 
 function life(seed = 5, day = 9, tod = hm(12)): World {
   const w = createWorld(seed, "Deniz", undefined, true, {}),

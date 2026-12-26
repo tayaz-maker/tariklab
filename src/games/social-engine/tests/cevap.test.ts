@@ -1,16 +1,16 @@
 // Whatever is asked can be answered, by whoever owes money as well. A life among two hundred stood still for good on its hundred and thirtieth day:
-// thirty pairs of shoes on the stairs, an account in the red, and not one button on the page (sim/nizam.ts, 25 December 2026).
+// thirty pairs of shoes on the stairs, an account in the red, and not one button on the page (sim/crime/nizam.ts, 25 December 2026).
+import { dosyalar } from "./kaynak.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
 import { DAY, TPM, hm, minuteOf } from "../core/time.ts";
 import type { World } from "../core/types.ts";
-import { momentAct, momentView, quietWay } from "../sim/career.ts";
+import { momentAct, momentView, quietWay } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
-import { nizamOf } from "../sim/nizam.ts";
-import { TOREN } from "../world/nizam.ts";
-import { YERLER } from "../world/yol.ts";
+import { nizamOf } from "../sim/crime/nizam.ts";
+import { TOREN } from "../world/crime/nizam.ts";
+import { YERLER } from "../world/play/yol.ts";
 
 type Way = [string, unknown, string, string?];
 type Scene = { id: string; ways: Way[] };
@@ -82,7 +82,7 @@ test("of all the scenes of the game no more than a handful ask for money whichev
     }
     for (const [k, q] of Object.entries(v)) go(q, at || k);
   };
-  for (const f of readdirSync(dir).filter((q) => q.endsWith(".ts"))) go({ ...(await import(new URL(f, dir).href)) as object }, "");
+  for (const f of dosyalar("world").filter((q) => q.endsWith(".ts"))) go({ ...(await import(new URL(f, dir).href)) as object }, "");
   assert.ok(n > 1100, `${n} scenes`);
   assert.deepEqual(dear.map((q) => q.split(":")[1]).sort(), ["alti", "carsi", "cesme", "kopru", "masa", "menu"]);
 });

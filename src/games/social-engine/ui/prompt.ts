@@ -3,8 +3,8 @@ import { yoldaSoz } from "../sim/gecis.ts";
 import type { World } from "../core/types.ts";
 import { tl } from "../core/money.ts";
 import type { Target } from "../sim/player.ts";
-import type { Lead } from "../sim/guide.ts";
-import { TRAM_STOPS } from "../sim/tram.ts";
+import type { Lead } from "../sim/time/guide.ts";
+import { TRAM_STOPS } from "../sim/street/tram.ts";
 
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {

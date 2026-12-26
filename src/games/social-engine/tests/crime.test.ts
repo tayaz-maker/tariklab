@@ -7,7 +7,7 @@ import { createWorld, SAVE_VERSION } from "../sim/create.ts";
 import { stepMany } from "../sim/engine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
-import { CRIMES, MAX_DAYS, WARY, arrest, crimeAct, heatStars, heatWord, mark, verdict } from "../sim/crime.ts";
+import { CRIMES, MAX_DAYS, WARY, arrest, crimeAct, heatStars, heatWord, mark, verdict } from "../sim/crime/crime.ts";
 import { BUILDINGS } from "../world/map.ts";
 
 /** A world at mid-morning with the player standing next to somebody on the street. */
@@ -91,7 +91,7 @@ test("an arrest seizes what is forbidden, holds a heavy case on remand and sets 
         assert.equal(w.player.held, "cezaevi");
         const days = (w.player.sleepUntil - minuteOf(w)) / DAY;
         assert.ok(days > 0 && days <= MAX_DAYS, `sentence within the cap (${days})`);
-        // the time is served, or a quarter of it at most is let off for how one behaved (sim/jail.ts)
+        // the time is served, or a quarter of it at most is let off for how one behaved (sim/crime/jail.ts)
         const from = minuteOf(w),
           until = w.player.sleepUntil;
         while (w.player.held && minuteOf(w) < until + 2) stepMany(w, 1);

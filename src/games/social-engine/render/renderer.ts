@@ -2,7 +2,7 @@
 // on the page without smoothing: every pixel of every person, roof and paving stone keeps its edges. Light is a second
 // small canvas multiplied over the first. Speech and prices are lettered on top at the screen's own sharpness.
 import { allHere } from "../core/late.ts";
-import { outAt } from "../world/fairs.ts";
+import { outAt } from "../world/time/fairs.ts";
 import { yapilar } from "./yapi.ts";
 import { disarda } from "./dis.ts";
 import { olayEsya, sabahki } from "./olay.ts";
@@ -13,7 +13,7 @@ import { TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { DOLU } from "../core/genelge.ts";
 import { seasonShown } from "../core/season.ts";
 import { BUILDINGS, CANAL, HERE, PROPS, SPOTS, T, VENUES, W, H, tileAt, isOpenAt, venueAt, homeOfTier, isShopRoom } from "../world/district.ts";
-import { marketOpen } from "../sim/selvili.ts";
+import { marketOpen } from "../sim/street/selvili.ts";
 import { falling, onGround, reflection } from "./weather.ts";
 import { daylight } from "./palette.ts";
 import { BOARDS, CH, CW, ROOM, roomSize, paintRoom, plate, roomWindows } from "./buildings.ts";
@@ -22,8 +22,8 @@ import { type Thing, thing, treeFor } from "./things.ts";
 import { YER } from "./yer.ts";
 import { type Fx, createFx } from "./fx.ts";
 import { SIZE, beam } from "./wheels.ts";
-import { lookAt } from "../sim/estate.ts";
-import { TURFS, colourOf } from "../world/turf.ts";
+import { lookAt } from "../sim/money/estate.ts";
+import { TURFS, colourOf } from "../world/crime/turf.ts";
 import { EMBLEM, emblem } from "./turf.ts";
 import { blend, css, hex } from "./pix.ts";
 import { type Cues, type Frame, type Scene, type View, goalSpot } from "./frame.ts";
@@ -42,7 +42,7 @@ export { BACKDROP } from "./facades.ts";
 
 type Ctx = CanvasRenderingContext2D;
 
-/** Whether the man with the meat balls has come (1), and whether he has been given his kiosk (2): sim/edebiyat.ts. */
+/** Whether the man with the meat balls has come (1), and whether he has been given his kiosk (2): sim/people/edebiyat.ts. */
 const kofteci = (w: World): number => (w.npcs.some((n) => n.id === "sadik") ? (w.player.edeb?.f.bufe ? 2 : 1) : 0);
 
 /** The largest and the smallest one picture pixel may be, in CSS pixels. */
@@ -167,11 +167,11 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       season = seasonShown(date.mo, date.d),
       snowing = raining && season[3] > 0.5,
       // falling snow is bright; only rain takes the colour out of a street
-      // one evening of hail (sim/donem.ts): at half past five the day goes as if it were nine, and comes back
+      // one evening of hail (sim/time/donem.ts): at half past five the day goes as if it were nine, and comes back
       hail = dayOf(m) === DOLU.gun ? Math.max(0, Math.min(1, (tod - DOLU.den + 22) / 18, (DOLU.e + 26 - tod) / 22)) : 0,
       light = daylight(hail ? tod + (hm(20, 25) - tod) * hail : tod, snowing ? { ...w.weather, kind: "cloudy" } : w.weather, raining && !snowing),
       dark = light.dark,
-      // the street without its current (sim/donem.ts): whatever light there is comes from a candle here and there
+      // the street without its current (sim/time/donem.ts): whatever light there is comes from a candle here and there
       kesik = (w.player.donem?.f.karanlik ?? 0) > m,
       now = todOf(m);
     // the ground and the roofs are painted once for a time of year; a new tenth of a season repaints them
