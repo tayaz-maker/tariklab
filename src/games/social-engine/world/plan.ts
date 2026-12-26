@@ -66,7 +66,7 @@ export type Komut =
   | ["sutun", x: number, y: number, h: number, renk: string]
   | ["korkuluk", x: number, y: number, w: number, renk: string];
 /** Something that stands nowhere else, drawn stroke by stroke: how large it is, where its top left corner goes from the corner of its cell, the
- *  shadow it throws (x, y, rx, ry from there), and what lights up at night. The dark line round it is drawn by itself. `parlak`: what the
+ *  shadow it throws (x, y, rx, ry on the picture), and what lights up at night. The dark line round it is drawn by itself. `parlak`: what the
  *  night does not darken; `projektor`: the floodlights on it (x, y, how wide, colour). A landmark one cannot go into is a house whose Style
  *  names its picture (`anit`): it is then put with its foot on the house's south edge, in the middle, and `ox`, `oy` only move it from there. */
 export type Resim = {
@@ -94,8 +94,10 @@ export type Look = {
   mozaik?: [x: number, y: number, r: number];
   /** Its piers are of stone, not of planks. */
   tasIskele?: boolean;
-  /** Little flags across the street: from where, and how many cells of them. */
-  flags?: [x: number, y: number, length: number][];
+  /** Little flags across the street: from where, and how many cells of them; or bulbs, or paper lanterns, which burn in the evening. */
+  flags?: [x: number, y: number, length: number, kind?: "isik" | "fener"][];
+  /** What stands parked there all day: a taxi rank, vans. `a`: where its nose points (0 east), `col`: its colour. The cells under it go into `solid`. */
+  araclar?: { k: "taksi" | "panelvan" | "araba" | "motor" | "scooter"; x: number; y: number; a: number; col?: number }[];
   /** Where the pigeons are. */
   birds?: [number, number];
   /** Names for the big map, where the full one is too long; and what is written on its ground (left out: every stretch of ground by its name). */

@@ -7,7 +7,7 @@ import { SHOPS } from "../world/work/shops.ts";
 import { LINE, wordWidth, write } from "./font.ts";
 import { CLEAR, OUT, Pix, blend, css, dk, hex, lt, rgb, type Ink } from "./pix.ts";
 import type { Resim } from "../world/plan.ts";
-import { camlar, strokes } from "./resim.ts";
+import { camlar, snowed, strokes } from "./resim.ts";
 
 /** A cell of the map in picture pixels. */
 export const CW = 20,
@@ -272,17 +272,6 @@ function curtain(g: Pix, x: number, w: number, base: number, dx: number, up: num
   if (how === "demir") g.r(x, base - 2, w, 1, hex("#4a5270")).r(Math.round(dx) - 2, base - 5, 4, 2, hex("#ffc93f"));
 }
 
-/** Snow on whatever looks up: the top of every column, and a little further down where it drifts. */
-function snowed(g: Pix, snow: number, seed: number): void {
-  if (snow <= 0.35) return;
-  const white = hex("#f4fbff"), shade = hex("#d8e6fa");
-  for (let x = 0; x < g.w; x++) {
-    let y = 0;
-    while (y < g.h && g.at(x, y) === CLEAR) y++;
-    const deep = Math.round(snow * (4 + hash(x >> 2, seed) * 9));
-    for (let j = 0; j < deep && y + j < g.h; j++) if (j < 3 || hash(x >> 1, j >> 1, seed) < 0.62) g.p(x, y + j, j < deep - 2 ? white : shade);
-  }
-}
 /** A landmark, from its picture. */
 function paintLandmark(b: Building, q: Resim, snow: number): House {
   const g = strokes(q, "ciz");

@@ -1,7 +1,7 @@
 // A picture that comes with a quarter, stroke by stroke (world/plan.ts: Resim), on the same grid and with the same dark line as everything else.
 import type { Komut, Resim } from "../world/plan.ts";
 import { hash } from "../core/rng.ts";
-import { OUT, Pix, dk, hex, lt, type Ink } from "./pix.ts";
+import { CLEAR, OUT, Pix, dk, hex, lt, type Ink } from "./pix.ts";
 import { write } from "./font.ts";
 import { plaque } from "./yer.ts";
 
@@ -164,8 +164,19 @@ export function strokes(q: Resim, which: "ciz" | "gece"): Pix {
   for (const k of q[which] ?? []) stroke(g, k);
   return g;
 }
+/** Snow on whatever looks up: the top of every column, and a little further down where it drifts. */
+export function snowed(g: Pix, snow: number, seed: number): void {
+  if (snow <= 0.35) return;
+  const white = hex("#f4fbff"), shade = hex("#d8e6fa");
+  for (let x = 0; x < g.w; x++) {
+    let y = 0;
+    while (y < g.h && g.at(x, y) === CLEAR) y++;
+    const deep = Math.round(snow * (4 + hash(x >> 2, seed) * 9));
+    for (let j = 0; j < deep && y + j < g.h; j++) if (j < 3 || hash(x >> 1, j >> 1, seed) < 0.62) g.p(x, y + j, j < deep - 2 ? white : shade);
+  }
+}
 export type Cizim = { g: Pix; ox: number; oy: number; sh?: [number, number, number, number]; lit?: Pix; parlak?: Resim["parlak"]; projektor?: Resim["projektor"] };
-export function resim(q: Resim): Cizim {
+export function resim(q: Resim, snow = 0): Cizim {
   // behind two windows out of three somebody is still up
   const up = camlar(q).filter((_, i) => hash(i, q.w, 3) < 0.66),
     night = q.gece || up.length || q.projektor;
@@ -175,10 +186,13 @@ export function resim(q: Resim): Cizim {
       for (const c of up) g.over(c.x, c.y, c.w, c.h, (k) => (k === GLASS || k === SKY || k === dk(GLASS, 1.4) ? hex("#ffd98a") : k));
       for (const k of q.gece ?? []) stroke(g, k);
     }
+    snowed(g, snow, q.w);
     return g.line(OUT);
   };
   return {
-    g: draw(false), ox: q.ox, oy: q.oy, ...(q.sh ? { sh: q.sh } : {}),
+    g: draw(false), ox: q.ox, oy: q.oy,
+    // (it is written from the corner of the picture, and laid from the corner of the cell)
+    ...(q.sh ? { sh: [q.sh[0] + q.ox, q.sh[1] + q.oy, q.sh[2], q.sh[3]] } : {}),
     ...(night ? { lit: draw(true) } : {}),
     ...(q.parlak || up.length ? { parlak: [...(q.parlak ?? []), ...up.map((c): [number, number, number, number] => [c.x, c.y, c.w, c.h])] } : {}),
     ...(q.projektor ? { projektor: q.projektor } : {}),

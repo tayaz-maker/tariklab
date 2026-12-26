@@ -22,8 +22,10 @@ export const BACKDROP: Building[] = [];
 export function backdropOf(): void {
   BACKDROP.length = 0;
   for (const gy of [-18, -11, -4]) for (let gx = -26; gx + 6 <= W + 18; gx += 7) if (gx + 6 <= CANAL[0] || gx >= CANAL[1]) BACKDROP.push({ id: `bn${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 6, floors: 3 });
-  for (const gx of [-26, -19, -12, -5]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `bw${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
-  for (const gx of [W + 1, W + 8, W + 15]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `be${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
+  // another quarter's streets run on past both ends of the map: its neighbours stand along them
+  if (HERE.look) for (const gx of [-26, -19, -12, -5, W, W + 7, W + 14]) for (const gy of [3, 14]) BACKDROP.push({ id: `by${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 7, y1: gy + 6, floors: 3 });
+  else for (const gx of [-26, -19, -12, -5]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `bw${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
+  if (!HERE.look) for (const gx of [W + 1, W + 8, W + 15]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `be${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
   // inland the city goes on to the south as well; on the water there is the water
   if (!HERE.sea) for (const gy of [27, 34, 41]) for (let gx = -26; gx + 6 <= W + 18; gx += 7) BACKDROP.push({ id: `bs${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 2 });
   BACKDROP.sort((a, b) => a.y1 - b.y1);

@@ -57,7 +57,7 @@ test("a post is at its own door there, and at the stop from anywhere else in the
   assert.deepEqual([far.x, far.y, far.from, far.to, far.yol], [42.5, 9.5, hm(10, 48), hm(20, 12), "otobüsle"]);
   assert.equal(nerede("kad.pasaj"), "Kadıköy, otobüsle");
   const back = postFrom("kadikoy", "lokanta");
-  assert.deepEqual([back.x, back.from, back.to, back.yol], [28.5, hm(10, 48), hm(18, 42), "otobüsle"]);
+  assert.deepEqual([back.x, back.from, back.to, back.yol], [25.5, hm(10, 48), hm(18, 42), "otobüsle"]);
   assert.equal(postFrom(FIRST, "lokanta").x, 35.5);
   assert.ok(postOf("yok.is").uzakta, "one whose quarter never came is far away, and breaks nothing");
 });
@@ -97,7 +97,7 @@ test("Daramcık's own posts are reached from there by the same bus", () => {
   gec(w, "kadikoy");
   until(w, nextShift(w) - 10);
   const s = workStop(w)!;
-  assert.deepEqual([s.x, s.y], [28.5, 10.5]);
+  assert.deepEqual([s.x, s.y], [25.5, 14.5]);
   Object.assign(w.player, { x: s.x, y: s.y + 0.4 });
   assert.equal(findTarget(w)?.id, "kariyer");
   workDo(w);

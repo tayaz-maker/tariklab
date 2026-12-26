@@ -249,7 +249,7 @@ function dry(px: number, py: number, cx: number, cy: number, t: number, s: reado
     return q;
   }
   // built-up land nobody walks on
-  const k = K.yard[(Math.floor(px / 14) + Math.floor(py / 14)) % 2];
+  const k = K.yard[(((Math.floor(px / 14) + Math.floor(py / 14)) % 2) + 2) % 2];
   return hash(px >> 1, py >> 1, 21) > 0.94 ? dk(k, 0.7) : k;
 }
 
@@ -259,6 +259,12 @@ function plot(cx: number, cy: number): number {
   if (!b) return T.SOLID;
   const front = tileAt((b.x0 + b.x1) >> 1, b.y1);
   return front === T.PLAZA || front === T.QUAY ? T.PLAZA : T.GRASS;
+}
+
+/** Past both ends of the map, and in the two cells before them, a street or a quay goes on as it was. */
+function onward(cx: number, cy: number): number {
+  const t = cy >= 0 && cy < H ? tileAt(cx < 2 ? 2 : W - 3, cy) : T.SOLID;
+  return t === T.COBBLE || t === T.QUAY || ((t === T.PLAZA || t === T.GRASS) && (cy === 13 || cy > 19)) ? t : T.SOLID;
 }
 
 /** Paint the block whose first cell is (gx·BX, gy·BY). */
@@ -273,7 +279,7 @@ export function paintBlock(gx: number, gy: number, s: readonly number[]): HTMLCa
         cy = gy * BY + v;
       if (seaAt(cx, cy)) continue;
       const here = inMap(cx, cy) ? tileAt(cx, cy) : T.SOLID,
-        t = here === T.SOLID && HERE.look && inMap(cx, cy) ? plot(cx, cy) : here,
+        t = here === T.SOLID && HERE.look ? (cx < 2 || cx >= W - 2 ? onward(cx, cy) : plot(cx, cy)) : here,
         road = t === T.COBBLE && (cy === 10 || cy === 11);
       for (let j = 0; j < CH; j++)
         for (let i = 0; i < CW; i++) {

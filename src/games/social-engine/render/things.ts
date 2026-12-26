@@ -544,13 +544,13 @@ function statue(): ReturnType<Make> {
 }
 
 const kept = new Map<string, Thing>();
-export function thing(k: string, a = 0): Thing {
-  // another quarter may have a thing of its own by this name, or another word on its plate
-  const key = HERE.look ? `${HERE.id}|${k}${a}` : `${k}${a}`;
+export function thing(k: string, a = 0, snow = 0): Thing {
+  // another quarter may have a thing of its own by this name, or another word on its plate; a landmark of its own keeps the snow
+  const key = HERE.look ? `${HERE.id}|${k}${a}${snow ? `*${snow}` : ""}` : `${k}${a}`;
   let t = kept.get(key);
   if (!t) {
     const own = HERE.look?.resimler?.[k],
-      m = own ? resim(own) : k === "statue" ? statue() : (MAKE[k] ?? MAKE.bin)(a);
+      m = own ? resim(own, snow) : k === "statue" ? statue() : (MAKE[k] ?? MAKE.bin)(a);
     t = { ...m, cv: m.g.canvas(), lit: m.lit?.canvas() } as Thing;
     kept.set(key, t);
   }

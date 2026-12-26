@@ -74,7 +74,7 @@ export const semt: Semt = {
       ["w.busk", "work", 56.5, 16.5, 0, 1], ["w.simit", "work", 17.5, 21.5, 0, 1], ["w.cicek", "work", 21.5, 15.5, 0, 1], ["w.iskele", "work", 19.4, 28.45, -1, 0], ["w.midye", "work", 75.4, 18.5, -1, 0], ["w.tren", "work", 7.5, 26.3, 0, 1], ["aud0", "aud", 54.5, 18.5, 0, -1], ["aud1", "aud", 56.5, 18.7, 0, -1], ["aud2", "aud", 58.5, 17.5, -1, 0],
       ["feed", "feed", 90.5, 18.5, 1, 0], ["meet0", "meet", 51.5, 17.5, 1, 0], ["meet1", "meet", 52.5, 17.5, -1, 0], ["meet2", "meet", 20.5, 14.5, 0, 1], ["meet3", "meet", 74.5, 15.5, 0, 1], ["meet4", "meet", 73.5, 18.5, 0, 1], ["meet5", "meet", 98.5, 25.5, 0, 1],
     ],
-    solid: [[52, 15, 55, 16]],
+    solid: [[52, 15, 55, 16], [31, 22, 37, 23], [49, 22, 56, 23], [22, 13, 30, 14]],
     lamps: [[7, 12.85], [19, 12.85], [31, 12.85], [43, 12.85], [55, 12.85], [67, 12.85], [82, 12.85], [94, 12.85], [106, 12.85], [117, 12.85], [33, 23.7], [46, 23.7], [62, 23.7], [72, 23.7], [84, 23.7], [96, 23.7], [110, 23.7], [4, 26.4], [14, 26.4], [24, 26.4], [34, 26.4], [44, 26.4], [54, 26.4], [64, 26.4], [74, 26.4], [86, 26.4], [102, 26.4], [114, 26.4], [10, 19], [22, 14], [28, 22], [73.6, 14.4]],
     services: [
       { id: "atm", label: "ATM'yi kullan · Söğütlüçeşme", x: 31.5, y: 9.5 }, { id: "eczane", label: "Aydın Eczanesi'ne gir", x: 92.5, y: 9.5 }, { id: "berber", label: "Kuaför İbo'nun koltuğuna otur", x: 45.5, y: 20.5 },
@@ -85,7 +85,7 @@ export const semt: Semt = {
     homes: ["kad.menekse", "kad.menekse", "kad.ihlamur", "kad.ihlamur", "kad.ihlamur"],
     bins: [[24.4, 12.7], [45.6, 12.7], [70.4, 12.7], [98.6, 12.7], [59.6, 20.4], [88.4, 23.4], [28.4, 26.2]],
     stroll: [
-      [6, 11], [16, 11], [27, 11], [38, 11], [50, 11], [64, 11], [77, 11], [88, 11], [103, 11], [116, 11], [13, 15], [18, 20], [26, 14], [12, 23], [22, 23], [37, 16], [51, 14], [57, 15], [74, 16], [91, 19], [105, 16], [112, 16],
+      [6, 11], [16, 11], [27, 11], [38, 11], [50, 11], [64, 11], [77, 11], [88, 11], [103, 11], [116, 11], [13, 15], [18, 20], [27, 14], [12, 23], [22, 23], [37, 16], [51, 14], [57, 15], [74, 16], [91, 19], [105, 16], [112, 16],
       [34, 22], [50, 23], [64, 22], [80, 23], [94, 23], [110, 22], [4, 25], [20, 25], [40, 25], [56, 25], [72, 25], [88, 25], [107, 25], [116, 26], [99, 28],
     ],
     routes: {
@@ -184,11 +184,12 @@ export const semt: Semt = {
       decor: [
         { k: "haydarpasa", x: -4.2, y: 39.6 }, { k: "vapuriskelesi", x: 10.5, y: 33.6 }, { k: "modaiskelesi", x: 96.3, y: 37.7 }, { k: "kayalar", x: 85.6, y: 27.9 }, { k: "kayalar", x: 91.4, y: 28.1 }, { k: "kayalar", x: 103.4, y: 28 }, { k: "kayalar", x: 109.6, y: 27.9 }, { k: "kayalar", x: 114.8, y: 28.1 },
         { k: "levha", x: 46.6, y: 13.4, a: 0 }, { k: "levha", x: 61, y: 12.6, a: 1 }, { k: "levha", x: 73.6, y: 20.8, a: 2 }, { k: "levha", x: 37.6, y: 20.8, a: 3 }, { k: "levha", x: 90, y: 20.9, a: 4 }, { k: "saat", x: 48, y: 9.05 }, { k: "metro", x: 14, y: 15.4 }, { k: "kasa", x: 66.4, y: 9.6 }, { k: "kasa", x: 71.4, y: 9.6 },
-        { k: "afisler", x: 80, y: 20.9 }, { k: "afisler", x: 57, y: 12.6 }, { k: "atkilar", x: 97.6, y: 9.7 }, { k: "atkilar", x: 65, y: 20.6 }, { k: "notice", x: 41.4, y: 9.5 }, { k: "board", x: 15.4, y: 9.8, a: 1 }, { k: "board", x: 19, y: 9.9, a: 0 }, { k: "stall", x: 34.6, y: 20.7 }, { k: "bollard", x: 3.4, y: 26.5 }, { k: "bollard", x: 9, y: 26.5 }, { k: "bollard", x: 30, y: 26.5 }, { k: "bollard", x: 44, y: 26.5 },
+        { k: "afisler", x: 80, y: 20.9 }, { k: "afisler", x: 57, y: 12.6 }, { k: "atkilar", x: 97.6, y: 9.7 }, { k: "atkilar", x: 65, y: 20.6 }, { k: "notice", x: 41.4, y: 9.5 }, { k: "board", x: 15.4, y: 9.8, a: 1 }, { k: "board", x: 19, y: 9.9, a: 0 }, { k: "baliktezgahi", x: 31, y: 20.9 }, { k: "stall", x: 34.6, y: 20.7 }, { k: "kavanozlar", x: 39.6, y: 20.8 }, { k: "dolmus", x: 49.2, y: 22.9 }, { k: "dolmus", x: 52.8, y: 22.9 }, { k: "belediyeotobusu", x: 22.5, y: 13.95 }, { k: "duvarresmi", x: 83.35, y: 20.04 }, { k: "ortu", x: 92, y: 24.5 }, { k: "ortu", x: 115.4, y: 24.6 }, { k: "bollard", x: 3.4, y: 26.5 }, { k: "bollard", x: 9, y: 26.5 }, { k: "bollard", x: 30, y: 26.5 }, { k: "bollard", x: 44, y: 26.5 },
         { k: "flowers", x: 91, y: 13.6, a: 0 }, { k: "flowers", x: 101, y: 13.4, a: 2 }, { k: "flowers", x: 103.4, y: 19.2, a: 1 }, { k: "flowers", x: 89, y: 19.2, a: 0 }, { k: "flowers", x: 91, y: 24.3, a: 1 }, { k: "flowers", x: 102.6, y: 24.3, a: 2 }, { k: "pot", x: 63.6, y: 9.45, a: 3 }, { k: "pot", x: 60.4, y: 9.45, a: 5 }, { k: "pot", x: 107.6, y: 9.45, a: 2 }, { k: "pot", x: 113.6, y: 9.45, a: 4 },
       ],
       boats: [[41, 28.2, 0], [62, 28.4, 1], [78, 28.2, 2]],
-      flags: [[60.4, 12.8, 9], [72.2, 14.6, 4], [36.2, 14.6, 3]],
+      flags: [[60.4, 12.8, 9], [72.1, 15.4, 3.9, "isik"], [72.1, 18.2, 3.9, "fener"], [36.05, 15.6, 2.9, "isik"], [36.05, 18.4, 2.9, "isik"], [89.6, 16.2, 4.6, "isik"], [100, 16.4, 5.6, "isik"]],
+      araclar: [{ k: "taksi", x: 32.6, y: 22.6, a: 0 }, { k: "taksi", x: 35.6, y: 22.6, a: 0 }, { k: "scooter", x: 24.4, y: 9.9, a: 1.57, col: 2 }],
       birds: [16, 18],
       short: { "kad.menekse": "Menekşe", "kad.lokanta": "Lokanta", "kad.bufe": "Büfe", "kad.fotokopi": "Kopya", "kad.dershane": "Dershane", "kad.yurt": "Yurt", "kad.cizgi": "Saatli Han", "kad.saz": "Telli", "kad.ihlamur": "Ihlamur", "kad.plak": "Plak Pasajı", "kad.opera": "Süreyya Operası", "kad.kitap": "Kitap", "kad.eczane": "Eczane", "kad.forma": "Forma", "kad.kilise": "Aya Triada", "kad.defne": "Defne", "kad.leylak": "Leylak", "kad.balik": "Balık Pazarı", "kad.berber": "Kuaför", "kad.camasir": "Köpük", "kad.dovme": "Dövme", "kad.kahve": "Doksan Artı", "kad.bodrum": "Bodrum", "kad.prova": "Prova", "kad.bisiklet": "Bisiklet", "kad.cay": "Çay Bahçesi", "kad.cami": "İskele Camii", "kad.hal": "Hal Sahnesi", "kad.osmanaga": "Osmanağa Camii", "kad.tursu": "Turşucu" },
       labels: [[24, 11, "Söğütlüçeşme Cd."], [90, 11, "Bahariye Cd."], [16.5, 17, "İskele Meydanı"], [53.5, 18.6, "Altıyol"], [74, 17, "Kadife Sk."], [45, 22, "Mühürdar Cd."], [84, 22, "Moda Cd."], [44, 25.6, "Rıhtım"], [90, 26, "Moda Sahili"]],
@@ -241,7 +242,7 @@ export const semt: Semt = {
   ],
   kadinlar: ["kad.melis", "kad.gonca", "kad.huriye", "kad.tulin", "kad.asli", "kad.nilay", "kad.sevgi", "kad.zubeyde", "kad.gizem", "kad.pelin", "kad.nimet", "kad.gulten", "kad.evdokya", "kad.derin"],
   kediler: [["kad.cizik", "Çizik", 2], ["kad.plakci", "Kırkbeşlik", 4], ["kad.bes", "Doksan Beş", 1], ["kad.finaller", "Bütünleme", 3], ["kad.hamsi", "Hamsi", 0]],
-  kapilar: [{ tur: "iskele", ad: "Kadıköy İskelesi", x: 18.5, y: 28.5 }, { tur: "durak", ad: "Rıhtım durakları", x: 28.5, y: 10.5 }, { tur: "metro", ad: "Kadıköy Metro", x: 15.5, y: 16.5 }, { tur: "yaya", ad: "Rıhtım yolu", x: 1.5, y: 25.5 }],
+  kapilar: [{ tur: "iskele", ad: "Kadıköy İskelesi", x: 18.5, y: 28.5 }, { tur: "durak", ad: "Rıhtım durakları", x: 25.5, y: 14.5 }, { tur: "metro", ad: "Kadıköy Metro", x: 15.5, y: 16.5 }, { tur: "yaya", ad: "Rıhtım yolu", x: 1.5, y: 25.5 }],
   imza: {
     yer: "Vapur boşalıyor, herkes Boğa'ya doğru yürüyor. Boğa'nın kimseyi beklediği yok.",
     ses: "martı, vapur düdüğü, tramvay zili, bodrumdan gelen davul",

@@ -35,7 +35,8 @@ const BUOYS: [number, number, number][] = [[31, 36, 0], [41, 31.5, 1], [17, 33, 
 /** What stands and floats about in another quarter: what it brings along, its own bins and stops, and posts along a quay if it has one. */
 let kept: { n: number; q: ReturnType<typeof look> } | null = null;
 const about = (): ReturnType<typeof look> => (kept?.n === HERE.n ? kept.q : (kept = { n: HERE.n, q: look() }).q);
-const look = (): { decor: Decor[]; posts: [number, number][]; boats: typeof BOATS; buoys: typeof BUOYS; flags: typeof FLAGS } => {
+type Flags = [number, number, number, ("isik" | "fener")?][];
+const look = (): { decor: Decor[]; posts: [number, number][]; boats: typeof BOATS; buoys: typeof BUOYS; flags: Flags } => {
   const q = HERE.look;
   if (!q) return { decor: DECOR, posts: BOLLARDS, boats: BOATS, buoys: BUOYS, flags: FLAGS };
   const posts: [number, number][] = [];
@@ -90,7 +91,7 @@ function flock(w: World, f: Frame, dt: number, raining: boolean, dark: number, i
 export const createDecorations = () => about().decor.map((d) => ({ ...d, th: thing(d.k, d.a ?? 0) }));
 
 export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof createDecorations>, laid: Piece[]): void {
-  const { w, f, t, dt, tod, now, day, dark, kesik, raining, pv, ix, iy, X, Y, c, seen, nodes, bright, glows } = scene;
+  const { w, f, t, dt, tod, now, day, season, dark, kesik, raining, pv, ix, iy, X, Y, c, seen, nodes, bright, glows } = scene;
   const { posts, boats, buoys, flags } = about(),
     own = !HERE.look;
   for (const [bx, by] of posts) {
@@ -106,8 +107,10 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
     const th = thing("buoy", a);
     if (seen(X(bx) - 8, Y(by) - 14, 16, 20)) nodes.push({ d: by * CH, draw: () => c.drawImage(th.cv, X(bx) + th.ox, Y(by) + th.oy + Math.round(Math.sin(t / 700 + bx))) });
   }
+  // snow lies on the landmarks across the water as it does on the roofs
+  const kar = season[3] > 0.35 ? Math.round(season[3] * 10) / 10 : 0;
   for (const d of decorations) {
-    const th = d.th,
+    const th = kar && (HERE.look?.resimler?.[d.k]?.w ?? 0) >= 100 ? thing(d.k, 0, kar) : d.th,
       dx = X(d.x) + th.ox,
       dy = Y(d.y) + th.oy,
       on = dark > 0.2 && !!th.lit && !(kesik && th.parlak);
@@ -134,13 +137,14 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
       glows.push([dx + u, dy + v, 13, col, dark]);
     });
   }
-  for (const [bx, by, len] of flags) {
-    const hung = day?.over ? strung(day.over, Math.round(len * CW)) : null,
+  for (const [bx, by, len, kind] of flags) {
+    const over = kind ?? day?.over,
+      hung = over ? strung(over, Math.round(len * CW)) : null,
       cv = hung?.cv ?? bunting(Math.round(len * CW));
     if (!seen(X(bx), Y(by) - 44, cv.width, 20)) continue;
     nodes.push({ d: by * CH + 1, draw: () => c.drawImage(cv, X(bx), Y(by) - 44) });
     if (hung && dark > 0.08) hung.lights.forEach(([u, v, col], i) => {
-      const big = day!.over === "fener";
+      const big = over === "fener";
       bright.push(big ? [X(bx) + u - 3, Y(by) - 47 + v, 7, 6] : [X(bx) + u - 1, Y(by) - 45 + v, 3, 3]);
       if (big || i % 3 === 1) glows.push([X(bx) + u, Y(by) - 42 + v, 22, col, dark]);
     });
