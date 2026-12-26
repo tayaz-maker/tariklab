@@ -182,12 +182,15 @@ html:not([lang="tr"]) .home[lang="tr"] {
   border: 0 solid transparent;
   border-width: 0 calc(var(--cm) * 3);
   border-image: url("/brand/kitap/plaka.webp") 0 100 fill / 0 calc(var(--cm) * 3) stretch;
+  /* The same brass under it, so that the wood does not show through where its three parts meet. */
+  background: url("/brand/kitap/plaka.webp") 0 0 / 100% 100% no-repeat border-box;
   font-size: calc(var(--cm) * 1.85);
   line-height: calc(var(--cm) * 4.35);
   white-space: nowrap;
   color: #160d04;
   text-shadow: 0 0.04em 0 rgba(244, 226, 186, 0.42);
-  filter: drop-shadow(0 calc(var(--cm) * 0.16) calc(var(--cm) * 0.3) rgba(0, 0, 0, 0.7));
+  /* The plate is a plain rectangle. As a filter the same shadow was blurred anew for every frame of the covers below. */
+  box-shadow: 0 calc(var(--cm) * 0.16) calc(var(--cm) * 0.6) rgba(0, 0, 0, 0.7);
 }
 .plate small {
   font: 600 0.62em/1 var(--hand);
@@ -333,7 +336,6 @@ html:not([lang="tr"]) .home[lang="tr"] {
   height: 11%;
   background: linear-gradient(90deg, #6d0f17, #c4293a 38%, #a11b2a 62%, #5f0c14);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%);
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
 }
 /* What the book is about, on the drawer under its shelf. */
 .shelf::after,
@@ -399,8 +401,10 @@ html:not([lang="tr"]) .home[lang="tr"] {
   from {
     background-position: 130% 0;
   }
+  /* Once the light has run over the cover its masked layer is not drawn any more. */
   to {
     background-position: -30% 0;
+    visibility: hidden;
   }
 }
 .home-soon {

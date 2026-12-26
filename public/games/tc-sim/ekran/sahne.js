@@ -73,8 +73,11 @@ export function evinTarifi(state) {
 
 // ---- which picture fits this device ----
 const TERCIH = "tariklab.tc-sim.sahne.v1";
-export function sahneTercihi() { try { const v = localStorage.getItem(TERCIH); return v === "3b" || v === "resim" ? v : "oto"; } catch { return "oto"; } }
-export function sahneTercihiYaz(value) { try { localStorage.setItem(TERCIH, value); } catch { /* the choice lasts for this visit */ } }
+// Until 27 December 2026 a tap on the room itself wrote a choice nobody had made, mostly "still picture". What was really
+// chosen in the settings carries a second mark; without it the game chooses again.
+const SECILDI = `${TERCIH}.secildi`;
+export function sahneTercihi() { try { const v = localStorage.getItem(SECILDI) && localStorage.getItem(TERCIH); return v === "3b" || v === "resim" ? v : "oto"; } catch { return "oto"; } }
+export function sahneTercihiYaz(value) { try { localStorage.setItem(TERCIH, value); localStorage.setItem(SECILDI, "1"); } catch { /* the choice lasts for this visit */ } }
 /** Asks for real graphics hardware before anything heavy is downloaded; software drawing would crawl. */
 function hasGraphicsCard() {
   try {

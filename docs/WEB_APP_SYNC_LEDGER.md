@@ -3496,3 +3496,14 @@ and saves are untouched. What was found and repaired:
 - **Silence:** `scripts/silence.test.mjs` is back to one exception, SOCIAL ENGINE; Irrevocable is held to the rule like every other game.
 - **Saves:** unchanged. The old preference `irv.radyo` is simply not read any more.
 - Native follow-up: no.
+
+## 2026-12-27 — Site and games: what made a phone freeze
+
+- **Why:** the owner's report, "freezes and trouble all over TarikLab on the phone".
+- **Weak line:** a game that was already on the phone still asked for each of its 40 to 142 files at every opening: 4 to 12 seconds on a weak line, and no game at all on a line that is up but silent. The site's worker now asks one question, which release is out (`/surum.json`), and opens the copy it has while that is the answer. Every release has a store of its own per game folder, a file is kept only when it is byte for byte the one the build listed, an open page keeps the release it began with, and one release back stays. `scripts/release-files.mjs` is the last step of the build. Without `surum.json` the worker behaves as before.
+- **TC SIM:** the frame of the living room carried the mark of a settings button and collected one more listener at every redraw. A tap on the room drew the page again as often as one had played (74 times after half a minute, two to eight seconds on a slow phone), and it silently wrote the choice "still picture". The buttons have a mark of their own (`data-sahne-secimi`). A look nobody chose is forgotten once: `tariklab.tc-sim.sahne.v1` keeps its name and counts only together with the new key `tariklab.tc-sim.sahne.v1.secildi`. Whoever really had chosen it chooses once more.
+- **Home page:** the shadow of the brass plates was a filter that was blurred anew for every frame of the living covers; it is a plain shadow now and looks the same. The light that runs over a cover is no longer drawn once it has passed. In WebKit without a graphics card 32 frames a second became 63.
+- **ADDICTED:** the heartbeat at the edge of the screen is a second sheet that fades in and out instead of a filter over the whole screen.
+- **Proof:** `scripts/release-files.test.mjs` (same release, new release, silent line, no line, wrong bytes, old stores), `scripts/tc-sim-responsive.test.mjs`; all twelve games and the home page opened in WebKit and Chromium on a line that went silent.
+- **Saves:** no key renamed, no field dropped.
+- Native follow-up: the listener on the frame of the room, if the native TC SIM shares that screen.

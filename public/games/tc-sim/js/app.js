@@ -1293,7 +1293,7 @@ function renderSaves() {
 function renderSettings() {
   const lang = window.tlabI18n?.getLang?.() || "tr", stage = sahneTercihi();
   const choice = (list, attribute, current) => `<div class="secenek dikey" role="group">${list.map(([id, label, note, sign]) => `<button class="button" ${attribute}="${id}" aria-pressed="${id === current}">${sign ? ikon(sign) : ""}<span>${label}${note ? `<small>${note}</small>` : ""}</span></button>`).join("")}</div>`;
-  return screenHead("settings") + `<div class="ayarlar"><section class="panel"><h2>${soz("Evin görünüşü", "How your home looks", "Wygląd domu")}</h2>${choice([["oto", soz("Kendi seçsin", "Automatic", "Automatycznie"), soz("Cihazına uygun olanı oyun seçer.", "The game picks what suits your device.", "Gra wybierze to, co pasuje do urządzenia."), "ayar"], ["3b", soz("Canlı oda", "Moving scene", "Żywa scena"), soz("Ev, insanlar ve ışık hareket eder.", "The home, the people and the light move.", "Dom, ludzie i światło się poruszają."), "ev"], ["resim", soz("Durgun resim", "Still picture", "Obraz"), soz("Telefonun ısınıyor ya da takılıyorsa bunu seç.", "Pick this if your phone gets warm or slow.", "Wybierz, jeśli telefon się grzeje lub zwalnia."), "fotograf"]], "data-sahne", stage)}<p class="context-note">${soz("Hareketleri azaltmak için cihazının ayarını kullanabilirsin.", "Your device setting for reduced motion is respected.", "Gra respektuje ustawienie ograniczenia ruchu.")}</p></section>
+  return screenHead("settings") + `<div class="ayarlar"><section class="panel"><h2>${soz("Evin görünüşü", "How your home looks", "Wygląd domu")}</h2>${choice([["oto", soz("Kendi seçsin", "Automatic", "Automatycznie"), soz("Cihazına uygun olanı oyun seçer.", "The game picks what suits your device.", "Gra wybierze to, co pasuje do urządzenia."), "ayar"], ["3b", soz("Canlı oda", "Moving scene", "Żywa scena"), soz("Ev, insanlar ve ışık hareket eder.", "The home, the people and the light move.", "Dom, ludzie i światło się poruszają."), "ev"], ["resim", soz("Durgun resim", "Still picture", "Obraz"), soz("Telefonun ısınıyor ya da takılıyorsa bunu seç.", "Pick this if your phone gets warm or slow.", "Wybierz, jeśli telefon się grzeje lub zwalnia."), "fotograf"]], "data-sahne-secimi", stage)}<p class="context-note">${soz("Hareketleri azaltmak için cihazının ayarını kullanabilirsin.", "Your device setting for reduced motion is respected.", "Gra respektuje ustawienie ograniczenia ruchu.")}</p></section>
     <section class="panel"><h2>${soz("Dil", "Language", "Język")}</h2>${choice([["tr", "Türkçe"], ["en", "English"], ["pl", "Polski"]], "data-settings-language", lang)}</section>
     <section class="panel"><h2>${soz("Oyun", "Game", "Gra")}</h2><label class="life-nav-remember"><input type="checkbox" data-remember-screen="">${soz("Son açtığım ekrandan başla", "Start from the last screen", "Zaczynaj od ostatniego ekranu")}</label><div class="screen-links"><button class="button button-quiet" data-view="saves">${ikon("kayit")}${escapeText(screenTitle("saves", lang))}</button><button class="button button-quiet" data-open-help="">${ikon("yardim")}${soz("Nasıl oynanır?", "How to play?", "Jak grać?")}</button></div></section></div>`;
 }
@@ -1482,8 +1482,10 @@ function render() {
   }));
   document.querySelectorAll("[data-open-main]").forEach(button => button.addEventListener("click", () => document.querySelector("#main-menu")?.click()));
   document.querySelectorAll("[data-open-help]").forEach(button => button.addEventListener("click", () => document.querySelector("#help-open")?.click()));
-  document.querySelectorAll("[data-sahne]").forEach((button) => button.addEventListener("click", () => {
-    sahneTercihiYaz(button.dataset.sahne);
+  // A mark of its own: the frame of the room carries data-sahne, outlives every redraw and collected one more listener
+  // each time, so that a tap on the room drew the page again as often as one had played.
+  document.querySelectorAll("[data-sahne-secimi]").forEach((button) => button.addEventListener("click", () => {
+    sahneTercihiYaz(button.dataset.sahneSecimi);
     sahneYenile();
     render();
   }));

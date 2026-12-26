@@ -41,3 +41,30 @@ test("real service-worker fetch handler updates cached TC SIM CSS then retains e
   handlers.fetch({ request, respondWith: result => { response = result; } });
   assert.equal(await (await response).text(), "new responsive CSS");
 });
+
+test("a redraw never listens on the frame of the room, which outlives every redraw", () => {
+  // It did once: a tap on the room drew the page again as often as one had played, seconds long on a phone.
+  const app = readFileSync(new URL("../public/games/tc-sim/js/app.js", import.meta.url), "utf8");
+  const stage = readFileSync(new URL("../public/games/tc-sim/ekran/sahne.js", import.meta.url), "utf8");
+  const marks = new Set([...stage.matchAll(/kap\.dataset\.(\w+)/g)].map(([, name]) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)));
+  assert.ok(marks.has("sahne"));
+  for (const mark of marks) assert.ok(!app.includes(`[data-${mark}]`), `[data-${mark}] also finds the frame of the room`);
+  assert.ok(app.includes('querySelectorAll("[data-sahne-secimi]")') && app.includes('"data-sahne-secimi"'));
+});
+
+test("a look of the home that nobody chose is forgotten; a real choice stays", async () => {
+  const kept = new Map();
+  const before = globalThis.localStorage;
+  globalThis.localStorage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => void kept.set(key, value) };
+  try {
+    const { sahneTercihi, sahneTercihiYaz } = await import("../public/games/tc-sim/ekran/sahne.js");
+    sahneTercihiYaz("resim");
+    assert.equal(sahneTercihi(), "resim");
+    const [mark] = [...kept.keys()].filter((key) => key.endsWith(".secildi"));
+    kept.delete(mark);
+    assert.equal(kept.get(mark.slice(0, -".secildi".length)), "resim", "the old key keeps its name and its value");
+    assert.equal(sahneTercihi(), "oto");
+  } finally {
+    globalThis.localStorage = before;
+  }
+});
