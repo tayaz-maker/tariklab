@@ -1,4 +1,4 @@
-/** The home page: a bookcase with eleven books, how one takes them out and how one goes into them. */
+/** The home page: a bookcase with twelve books, how one takes them out and how one goes into them. */
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import test from "node:test";
@@ -34,7 +34,7 @@ test("the books are presentation only", () => {
 
 test("every live game has a book of its own in all its photographs, and no book stands without a game", () => {
   assert.deepEqual(Object.keys(BOOKS).sort(), live);
-  assert.deepEqual(Object.keys(bindings).sort(), live, "the studio binds the same eleven");
+  assert.deepEqual(Object.keys(bindings).sort(), live, "the studio binds the same twelve");
   for (const slug of live) for (const path of [bookPhoto(slug, 480), bookPhoto(slug, 740), bookSpine(slug), bookFront(slug)]) assert.ok(kb(`public${path}`) > 12, path);
   assert.equal(readdirSync(url("public/brand/kitap/")).length, live.length * 4 + 4, "nothing left over");
   const weigh = (photo) => live.reduce((sum, slug) => sum + kb(`public${photo(slug)}`), 0);
@@ -135,6 +135,9 @@ test("the books walk from the home page to the shelf of Sources and back", () =>
   assert.deepEqual([...order].sort(), live);
   assert.deepEqual([...row.matchAll(/<img src="([^"]+)" alt="" width="167" height="1100" style="--kitap: kitap-([^"]+)" \/>/g)].map(([, src, slug]) => [src, slug]), order.map((slug) => [bookSpine(slug), slug]));
   assert.match(portal, /"--kitap": `kitap-\$\{game\.slug\}`/, "the same book has the same name on both pages");
+  // Side by side on the narrowest phone too, without being squeezed: a spine takes 4 cm less 0.1 on each side.
+  const across = Number(/--cm: min\(100vw \/ ([\d.]+),/.exec(credits)[1]);
+  assert.ok(across >= live.length * 3.8 + 0.2, `${live.length} spines need ${live.length * 3.8 + 0.2} cm, the page gives ${across}`);
   assert.match(credits, /<link rel="stylesheet" href="\/brand\/gecis\.css" \/>/);
   assert.match(read("src/routes/index.tsx"), /\{ rel: "stylesheet", href: "\/brand\/gecis\.css" \}/);
   // Whoever asked for less motion gets the new page at once, and nobody waits longer than a second.
@@ -165,7 +168,7 @@ test("the shelves stand at the top of the page: no question, no hall before them
   for (const key of ["home.title", "home.count", "home.last", "home.play", "portal.category.strategy", "portal.category.life"]) assert.equal(i18n.split(`"${key}":`).length - 1, 2, `${key}: EN and PL`);
 });
 
-test("all eleven books stand in one or two rows, and none is hidden behind an edge", () => {
+test("all twelve books stand in one or two rows, and none is hidden behind an edge", () => {
   const rule = (pattern, css = portalCss) => Number(pattern.exec(css)[1]);
   const upright = portalCss.slice(portalCss.indexOf("@media (orientation: portrait)"));
   const spine = rule(/--spine: ([\d.]+);/), cover = rule(/--cover: ([\d.]+);/), bay = 39.1;

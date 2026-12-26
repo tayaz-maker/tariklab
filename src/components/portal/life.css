@@ -10,7 +10,7 @@
   visibility: visible;
 }
 /* What grows, grows round its own middle; everything else keeps the origin of the engraving. */
-:is(.life-swell, .life-pupil),
+:is(.life-swell, .life-pupil, .life-dust),
 .life-smoke circle,
 .life-ring ellipse,
 .life-page {
@@ -54,6 +54,9 @@
 :is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-window {
   animation: life-window 4.8s ease-in-out var(--wait) infinite both;
 }
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-dust {
+  animation: life-dust 2.3s ease-out var(--wait) infinite both;
+}
 .life-rays {
   opacity: 0.5;
 }
@@ -62,6 +65,7 @@
 .life-smoke circle,
 .life-page,
 .life-ring ellipse,
+.life-dust,
 .life-window {
   opacity: 0;
 }
@@ -138,6 +142,11 @@
 @keyframes life-window {
   0%, 100% { opacity: 0; }
   14%, 70% { opacity: 0.55; }
+}
+@keyframes life-dust {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.35); }
+  18% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-14px, 84px) scale(3.1); }
 }
 @media (prefers-reduced-motion: reduce) {
   .life-room * {

@@ -65,6 +65,14 @@
       "plNote": "PL: interface and every story text in the game's own Polish file (public/games/son-100-gun/dil-pl.js). Names stay as written."
     },
     {
+      "id": "irrevocable",
+      "tr": "complete",
+      "en": "complete",
+      "model": "a drive a day with needs that run down, one event or meeting at a time, choices remembered at the next meeting",
+      "pl": "native",
+      "plNote": "PL: interface and every story text in the game's own Polish dictionary (src/games/irrevocable/sozluk/pl.json). Names, songs and stations stay as written."
+    },
+    {
       "id": "tc-sim",
       "tr": "complete",
       "en": "complete",

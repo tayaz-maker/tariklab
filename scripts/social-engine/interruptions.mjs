@@ -80,8 +80,10 @@ export async function interruptionChecks(browser, base, out) {
     });
     await page.keyboard.press("Escape");
     await page.waitForTimeout(350);
-    for (const [width, height] of [[390, 632], [390, 844], [320, 568], [568, 320], [375, 553], [667, 375], [844, 390], [390, 632]]) {
+    // the last three with a goal of four lines above everything, as some lives have it
+    for (const [width, height, tall] of [[390, 632], [390, 844], [320, 568], [568, 320], [375, 553], [667, 375], [844, 390], [390, 632], [320, 568, 1], [375, 553, 1], [390, 632, 1]]) {
       await page.setViewportSize({ width, height });
+      if (tall) await page.addStyleTag({ content: "#goal { min-height: 96px !important }" });
       await se(() => {
         const s = window.__se, w = s.world();
         w.toast = { text: "Kapının kilidi değişmiş. Kira borcun icrada, eşyaların kutularla bodrum kata indi. Orası ayda yedi yüz elli.", tick: w.tick };

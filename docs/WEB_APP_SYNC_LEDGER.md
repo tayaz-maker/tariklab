@@ -3450,7 +3450,26 @@ and saves are untouched. What was found and repaired:
 - **Saves:** optional fields only (`tel.ilaclama`, `flags.dilekceHafta`, `ifadeGun`); no key renamed, old saves open as before.
 - **Words:** the notices in TC SIM and ADDICTED that named the real service carry the made-up name now.
 - **Proof:** `scripts/tc-sim-evatandas.test.mjs`, `scripts/boardworld-evatandas.test.mjs`, `src/game/evatandas.test.ts`, new cases in `apartman-telefon`, `racon-telefon`, `son-koy-phone` and ADDICTED `v16`; the phone checks in a browser of Apartman (five sizes, three languages), Racon (122), Çete (133 pages) and ADDICTED; every page looked at on 390 x 632, 320 and sideways.
+
+## 2026-12-26 — Irrevocable: a twelfth game and a twelfth book
+
+- **Why:** the owner's own game about a one-way journey from New York to Ushuaia by way of Alaska, in a camper, with a dog; he played it and gave the word to publish.
+- **What:** `/oyna/irrevocable`, source in `src/games/irrevocable/`, page files built by `scripts/irrevocable/build.mjs`. Turkish, English and Polish, following the site's language button. A leather book in dark ochre with a camper driving into the sun; under a hand the sun burns, the tail lamps come on and the wheels leave dust, and one enters through the sun. On the smallest phones the last book of a shelf leans over its neighbour instead of over the edge of the screen. The shelf of Sources is measured for twelve spines, so a phone no longer squeezes them. Strategy & Management now holds six books, like Life & City.
+- **Sound:** the owner kept the car radio of the game (26 December 2026): synthesised, only after the first touch, with a switch. `scripts/silence.test.mjs` gives it the same narrow exception as SOCIAL ENGINE and a test of its own. No vibration.
+- **Saves:** new keys `irv.*`; nothing of another game is touched.
+- **Proof:** `scripts/irrevocable-oyun.test.mjs`, the shared checks of the home page and Sources with twelve books, the built site looked at on a phone and a desktop.
 - Native follow-up: no.
+
+## 2026-12-26 — Irrevocable: the first screen on a small phone, and the language of the bar
+
+- **What:** on 320 px the names of the languages stay on one line. Inside the site the game opens in the language the bar shows, Turkish when nothing was chosen, instead of the browser's.
+- **Unchanged:** a language chosen in the game stays until the bar changes; opened alone, the game still follows the browser. Saves and keys as they were.
+- **Release:** together with the guides below, on the owner's word.
+- Native follow-up: no.
+
+## 2026-12-26 — Guides: branches are no longer built at Cloudflare
+
+- **What:** `AGENTS.md` and `OPS.md` say what is true since 24 December 2026: previews of branches are off, only a merge into `main` takes build minutes, about one and a half. The rules stay: push once when the work is finished, one release for a finished piece.
 
 ## 2026-12-26 — SOCIAL ENGINE: e-Vatandaş on the telephone, and room for more than one quarter (package W1)
 

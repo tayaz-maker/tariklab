@@ -23,6 +23,11 @@ export default tseslint.config(
       // ADDICTED source is kept byte-for-byte so its build.py output matches the published file.
       "src/games/addicted/**",
       "docs/addicted/cevrimdisi/**",
+      // Irrevocable is written as tightly as it ships; scripts/irrevocable-oyun.test.mjs rebuilds and checks it.
+      "src/games/irrevocable/**",
+      "public/games/irrevocable/**",
+      "scripts/irrevocable/{cesit,denetle,denge,dil,ezgi}.mjs",
+      "scripts/irrevocable-browser.mjs",
     ],
   },
   js.configs.recommended,
