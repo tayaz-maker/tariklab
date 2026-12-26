@@ -10,7 +10,7 @@ adlı Worker. İkinci bir Worker açılmaz. `main` geçmişi ezilmez; hata olurs
 | `https://www.tariklab.com` | Site. Çıplak `tariklab.com` buraya yönlenir |
 | `https://tariklab.tayaz29.workers.dev` | Aynı site, yedek adres |
 
-Dalların kendi önizleme adresi yok; 26 Aralık 2026'da kapatıldı.
+Dalların kendi önizleme adresi yok; 24 Aralık 2026'da kapatıldı.
 
 ## Cloudflare Workers Builds
 
@@ -19,7 +19,7 @@ Dalların kendi önizleme adresi yok; 26 Aralık 2026'da kapatıldı.
 | Depo, dal | `tayaz-maker/tariklab`, `main` |
 | Kurma komutu | `npm run build` |
 | Yayın komutu | `npm run deploy:cloudflare` |
-| Diğer dallar | Kurulmaz; önizlemeler 26 Aralık 2026'da kapatıldı |
+| Diğer dallar | Kurulmaz; önizlemeler 24 Aralık 2026'da kapatıldı |
 
 `deploy:cloudflare` yayına çıkmadan önce aynı commit için `ci`, `tc-job-start-outcome` ve `boardworld-quality` denetimlerinin
 geçtiğini, bir de `main`'in o arada ilerlemediğini kontrol eder; biri eksikse yayını durdurur. O zaman denetim bitince Cloudflare'de
@@ -32,7 +32,7 @@ aynı kurulum bir kez yeniden başlatılır. Yayından sonra **Cloudflare produc
 ## Cloudflare dakikaları
 
 Sahibin bütün projeleri ayda 3.000 kurulum dakikasını paylaşır. Bu depoda dakikayı yalnız `main`'e giren yayın yer, her biri
-yaklaşık bir buçuk dakika; dala gönderim yemez, dal önizlemeleri 26 Aralık 2026'da kapatıldı. Dakikalar biterse site açık kalır, yalnız yeni
+yaklaşık bir buçuk dakika; dala gönderim yemez, dal önizlemeleri 24 Aralık 2026'da kapatıldı. Dakikalar biterse site açık kalır, yalnız yeni
 yayınlar ay dönene kadar çıkmaz. Bunun için biten işe tek yayın yapılır. Açık bir PR'a giden her gönderi GitHub testlerini baştan
 koşturur; onlar da boşuna koşmasın diye işler önce kendi bilgisayarında denenir, dala bitince tek seferde gönderilir. Kural
 `AGENTS.md` içinde.

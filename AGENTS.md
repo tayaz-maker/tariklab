@@ -28,7 +28,7 @@ Commits, pull requests and code comments are in English, sentences a player can 
 
 ### Cloudflare minutes are scarce
 
-All projects of the owner share 3,000 build minutes a month. Previews of branches were switched off on 26 December 2026: here a push
+All projects of the owner share 3,000 build minutes a month. Previews of branches were switched off on 24 December 2026: here a push
 to a branch costs none, only a release does, about one and a half for every merge into `main`. When the minutes are gone, nothing
 goes live until the month turns. A push to an open pull request still starts all of GitHub's checks again, and they should not
 run for nothing either. So:
