@@ -4,12 +4,12 @@ import { DAY, DAY_NAMES, TPM, clockText, dateText, dayOf, dowOf, hm, minuteOf, t
 import { amountOf, count, r2, tl, tlShort, typed as ofToday } from "../core/money.ts";
 import { ownToAnswer } from "../sim/work/career.ts";
 import { serviceAtStart } from "../sim/work/service.ts";
-import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
+import { PARENT, parentOf, serviceAct, serviceView } from "../sim/services.ts";
 import { bodyLine } from "../sim/body/vice.ts";
 import { doing, handOver } from "../sim/time/routine.ts";
 import { beginPass, endPass, passMinute, passWhy, resumePass, type Go, type Stop } from "../sim/time/pass.ts";
 import type { Run } from "./time/time.ts";
-import { BUILDINGS, SERVICES, SHOP_ROOMS, SPOTS, W, areaName, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/district.ts";
+import { BUILDINGS, SERVICES, SHOP_ROOMS, SPOTS, W, areaName, buildingById, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/district.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/street/ferry.ts";
@@ -58,7 +58,7 @@ import { esc } from "./esc.ts";
 import { posta, postaPress } from "./street/fame.ts";
 import { raf } from "./street/quarter.ts";
 import { uzakta } from "./play/yol.ts";
-import { bagliSemtler, burasi, yerles } from "../sim/yer.ts";
+import { bagliSemtler, beklenen, burasi, saati, yerles } from "../sim/yer.ts";
 import { seferVar, semtAdi, semtiGetir } from "../world/areas/index.ts";
 import { sozBas, sozCiz, sozTus } from "./people/soz.ts";
 import { book } from "./book.ts";
@@ -660,7 +660,7 @@ function hud(w: World, now: number): void {
     p = w.player,
     inside = venueAt(p.x, p.y),
     area = inside && inside.id === homeOfTier(p.home.tier) ? `Evin · ${homeName(p.home)}` : inside && p.shop?.at === inside.id ? shopName(p.shop) : areaName(p.x, p.y);
-  $("clock").textContent = clockText(m);
+  $("clock").textContent = saati(w);
   $("date").textContent = `${dateText(m)} · ${DAY_NAMES[dowOf(m)]}`;
   const raining = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to;
   const winter = isWinter(m);
@@ -1354,7 +1354,7 @@ function openPanel(name: string, tab = "goals"): void {
   } else if (name === "svc") {
     const [page, needs] = counterPage(w, svc);
     el.innerHTML = `<div class="sheet card svc">${page}
-      <div class="menu foot">${PARENT[svc.id] ? `<button data-svc="go:${PARENT[svc.id]}">← Geri</button>` : ""}<button class="primary" data-a="close">Çık</button></div></div>`;
+      <div class="menu foot">${parentOf(svc.id) ? `<button data-svc="go:${parentOf(svc.id)}">← Geri</button>` : ""}<button class="primary" data-a="close">Çık</button></div></div>`;
     if (needs && !touching()) $<HTMLInputElement>("svc-amount").focus();
     crossOut(el);
     // what a press brought about is said at the top; only the wares further down keep their place
@@ -1628,7 +1628,7 @@ $("panel").addEventListener("click", (e) => {
       if (diff) floats.push({ text: `${diff > 0 ? "+" : "−"}${tl(Math.abs(diff))}`, x: world.player.x, y: world.player.y, born: now, col: diff > 0 ? "#9be7a8" : "#ffd27a" });
       // whatever takes the player away for a while (a tram ride, a match, the bath-house, a cell) happens out in the
       // world, not at a counter: close the panel and say what happened in a toast
-      if (world.fight || ["isbasi", "nizam", "huy", "un", "mah", "hal", "aks", "dis"].includes(world.player.career.at?.k ?? "")) closePanel(); // what comes next has a page of its own
+      if (world.fight || ["isbasi", "nizam", "huy", "un", "mah", "hal", "aks", "dis", "kulup"].includes(world.player.career.at?.k ?? "")) closePanel(); // what comes next has a page of its own
       else if (world.player.held && world.player.held !== away) {
         world.toast = { text: said, tick: world.tick };
         closePanel();
@@ -1685,8 +1685,9 @@ function load(slot: string): boolean {
 function begin(w: World, inherited = false, tried = false): void {
   // a life that was put away in another quarter waits until that quarter has come
   if (!yerles(w)) {
-    $("boot").textContent = `${semtAdi(burasi(w))} yolda…`;
-    semtiGetir(burasi(w)).then(
+    const need = beklenen(w);
+    $("boot").textContent = `${semtAdi(need[0])} yolda…`;
+    Promise.all(need.map(semtiGetir)).then(
       () => begin(w, inherited),
       () => ($("boot").textContent = "Bağlantı koptu. Sayfayı yenileyip yeniden dene."),
     );
@@ -2157,6 +2158,11 @@ if (qa) {
       fx: () => renderer.fx,
       banner: (text: string, sub = "") => feel.banner(text, sub, "#7dffb0"),
       bed: () => (world ? Object.values(SPOTS).flatMap((q) => (q.t === "bed" && venueAt(q.x, q.y)?.id === homeOfTier(world!.player.home.tier) ? [[q.x, q.y]] : []))[0] : null),
+      /** Before one's own door, or just inside it. */
+      home: (inside = false) => {
+        const d = world && buildingById(homeOfTier(world.player.home.tier)).door![inside ? "in" : "out"];
+        return d && [d[0] + 0.5, d[1] + 0.5];
+      },
       target: () => (world ? findTarget(world) : null),
       venue: () => (world ? (venueAt(world.player.x, world.player.y)?.id ?? null) : null),
       goto: (x: number, y: number) => {

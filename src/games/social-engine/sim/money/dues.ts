@@ -16,7 +16,7 @@ import { homeName } from "../../world/district.ts";
 import { rentalNow } from "../family/life.ts";
 import { text } from "../phone.ts";
 import { rentCap } from "./prices.ts";
-import { LANDLORD, moveOver } from "../player.ts";
+import { evSahibi, moveOver } from "../player.ts";
 import { chanceOf } from "../people/story.ts";
 import { bump } from "../stats.ts";
 import { gunAct, gunView } from "./nest.ts";
@@ -33,7 +33,7 @@ const YEAR = 365.25 * DAY,
     return !!(p.held || p.sleepUntil || p.career.at || w.convo || w.fight || w.over);
   },
   of = <T>(w: World, l: readonly T[], k: number): T => l[Math.floor(hash(hash(w.seed, dayOf(minuteOf(w)), 7401) * 1e9, k, 3) * l.length)],
-  lady = (w: World): Npc | undefined => w.npcs.find((n) => n.id === LANDLORD),
+  lady = (w: World): Npc | undefined => w.npcs.find((n) => n.id === evSahibi(w)),
   warm = (w: World): number => lady(w)?.rel.player ?? 0;
 const like = (w: World, id: string, v: number): void => {
   const n = w.npcs.find((q) => q.id === id);

@@ -11,6 +11,7 @@ import { ablative } from "../../core/suffix.ts";
 import { ageOf, rungOf } from "../work/career.ts";
 import { netWorth } from "../money/finance.ts";
 import { ahbap } from "./goals.ts";
+import { enIyiAd } from "../yer.ts";
 import { mine } from "../crime/crew.ts";
 import { TURFS } from "../../world/crime/turf.ts";
 
@@ -90,7 +91,7 @@ export function legendOf(w: World): Legend {
   call(days <= 2, 95, from ? "Kapının yeni sahibi" : "Yeni komşu");
   call(turfs.length === TURFS.length, 100, "Daramcık'ın sahibi");
   call(turfs.length > 0, 80 + turfs.length, `${TURFS.find((t) => t.id === turfs[0])?.of ?? ""} reisi`);
-  call(p.stats.itibar >= 75 && p.stats.taninirlik >= 55, 78, "Mahallenin büyüğü");
+  call(enIyiAd(w).itibar >= 75 && enIyiAd(w).tanin >= 55, 78, "Mahallenin büyüğü");
   call((p.un?.top ?? 0) >= 8000, 74, "Vapurda tanınan");
   call((p.un?.top ?? 0) >= 1500, 52, "Balkon'un komşusu");
   call(p.law.served >= 60, 70, "Ranzanın eski sakini");
@@ -163,7 +164,7 @@ export function legendOf(w: World): Legend {
   const facts = [
     { icon: "para", value: tl(Math.round(Math.abs(worth))), label: worth < 0 ? "borç" : "servet" },
     { icon: "insan", value: count(friends), label: "ahbap" },
-    p.law.served >= 1 ? { icon: "kilit", value: count(p.law.served), label: "gün içeride" } : { icon: "yildiz", value: String(Math.round(p.stats.itibar)), label: "itibar" },
+    p.law.served >= 1 ? { icon: "kilit", value: count(p.law.served), label: "gün içeride" } : { icon: "yildiz", value: String(Math.round(enIyiAd(w).itibar)), label: "itibar" },
     ends.length ? { icon: "kitap", value: String(ends.length), label: "hikâye" } : { icon: "is", value: count(n("errand") + n("gig")), label: "iş" },
   ];
   const place: Place = p.home.tier === 4 ? "selvili" : p.law.arrests > 0 ? "karakol" : p.elden.n >= 12 ? "pasaj" : n("fishSold") >= 60 ? "rihtim" : p.stats.itibar >= 60 ? "meydan" : "sokak";

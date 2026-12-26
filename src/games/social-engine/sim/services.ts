@@ -32,6 +32,9 @@ import { QUARTER, quarterPress, quarterSheet } from "./street/quarter.ts";
 import { HAL, halPress, halSheets } from "./body/hal.ts";
 import { AKS, aksPress, aksSheets } from "./play/aksam.ts";
 import { KAPI, kapiAct, kapiView } from "./gecis.ts";
+import { semtEvView } from "./money/uzak.ts";
+import { YERKOSE, yerkoseAct, yerkoseView } from "./crime/yerkose.ts";
+import { KAYIP, kayipAct, kayipView } from "./play/kayip.ts";
 import { DIS, disEk, disEkPress, disPress, disSheets } from "./play/dis.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
@@ -45,6 +48,9 @@ const SEMTLER = new Set(["sokhane", "amhane", "cicekci", "cesme", "agac", "amiva
 /** Which counter a counter's "back" button returns to. */
 export const PARENT: Record<string, string> = { huy: "canta", sir: "canta", hal: "hayat", mutfak: "hayat", tamirat: "hayat", hobi: "hayat", zanaat: "hobi", konsol: "hayat", conk: "hayat", program: "hayat", kitap: "hayat", dovme: "pasaj", armagan: "pasaj", kedi: "hayat", kopek: "hayat", emek: "hayat", bina: "hayat", kulup: "hayat", parti: "hayat", secim: "hayat", masa: "suc", kutu: "suc", zula: "suc", rehin: "pasaj", saatci: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
 
+/** The same for a page of which there are as many as there are quarters. */
+export const parentOf = (id: string): string | undefined => (id.startsWith("semtev:") ? "emlak" : PARENT[id]);
+
 /** A counter as it is, and what has come to stand on it since (sim/play/dis.ts). */
 export const serviceView = (w: World, id: string): View => (allHere() ? disEk(w, id, sheetOf(w, id)) : sheetOf(w, id));
 function sheetOf(w: World, id: string): View {
@@ -53,6 +59,7 @@ function sheetOf(w: World, id: string): View {
   if (id.startsWith("yer:")) return yerView(w, id.slice(4));
   if (id.startsWith("cocuk:")) return childView(w, Number(id.slice(6)));
   if (id.startsWith("mulk:")) return doorView(w, id.slice(5));
+  if (id.startsWith("semtev:")) return semtEvView(w, id.slice(7));
   if (id.startsWith("hane:")) return haneView(w, id.slice(5));
   if (id === "gorus") return gorusView(w);
   if (SELVILI.has(id)) return selviliView(w, id);
@@ -66,6 +73,8 @@ function sheetOf(w: World, id: string): View {
   if (HAL.has(id)) return halSheets(w, id);
   if (AKS.has(id)) return aksSheets(w, id);
   if (DIS.has(id)) return disSheets(w, id);
+  if (KAYIP.has(id)) return kayipView(w, id);
+  if (YERKOSE.has(id)) return yerkoseView(w);
   if (GARAGE.has(id)) return withKit(w, id, garageView(w, id));
   if (id === "kose") {
     const v = cornerView(w);
@@ -106,7 +115,7 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (more !== null) return more;
   if (id.startsWith("yer:")) return yerAct(w, id.slice(4), action);
   if (id.startsWith("cocuk:")) return doWith(w, Number(id.slice(6)), action as Doing);
-  if (id.startsWith("mulk:")) return lifeAct(w, "emlak", action, amount);
+  if (id.startsWith("mulk:") || id.startsWith("semtev:")) return lifeAct(w, "emlak", action, amount);
   if (id.startsWith("hane:")) return haneAct(w, id.slice(5), action);
   if (id === "gorus") return gorusAct(w, action);
   if (action === "boyunluk") return id === "giyim" ? boyunlukAl(w) : "";
@@ -121,6 +130,8 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (HAL.has(id)) return halPress(w, id, action);
   if (AKS.has(id)) return aksPress(w, id, action);
   if (DIS.has(id)) return disPress(w, id, action);
+  if (KAYIP.has(id)) return kayipAct(w, id, action);
+  if (YERKOSE.has(id)) return yerkoseAct(w, action);
   if (GARAGE.has(id)) return garageAct(w, id, action);
   if (id === "kose") return (allHere() ? cornerMoreAct(w, action) : null) ?? cornerAct(w, action);
   if (id === "saglik") return clinicAct(w, action);

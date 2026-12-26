@@ -2,6 +2,7 @@
 // two needles that takes as many evenings as it takes; twelve photographs and twelve birds, each of which is only there at its own hour; a pantry in
 // September with whoever comes to help; twelve boards on which it is one move to mate; a series that is made in the quarter for a week. None of it pays like
 // work. What comes up by itself is asked on the page of sim/play/dis.ts ("zan"); the words are in world/play/zanaat.ts. It comes after the first screen (core/late.ts).
+import { disarida } from "../yer.ts";
 import type { Career, ConvoOpt, Npc, World, Zanaat } from "../../core/types.ts";
 import { DAY, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { hash, hashStr } from "../../core/rng.ts";
@@ -268,7 +269,7 @@ export function kareNow(w: World): string[] {
     kar: snow > 0.6 && tod >= hm(6) && tod < hm(9, 30),
     yagmur: wet && snow < 0.5 && Math.abs(p.y - 11.5) < 3.2,
     marti: tod >= hm(9) && tod < hm(18) && !wet && near(w, 24, 29, 6),
-    pazar: dowOf(m) === 1 && tod >= hm(9) && tod < hm(14) && p.x > 86 && p.y > 13 && p.y < 23,
+    pazar: dowOf(m) === 1 && tod >= hm(9) && tod < hm(14) && p.x > 86 && p.y > 13 && p.y < 23 && !disarida(w),
     neon: wet && isDark(m) && p.x < 50 && p.y < 25,
     kedi: !isDark(m) && w.cats.some((c) => Math.hypot(c.x - p.x, c.y - p.y) < 2.4),
     cinar: (mo === 10 || mo === 11) && !isDark(m) && svcNear(w, "agac", 5),

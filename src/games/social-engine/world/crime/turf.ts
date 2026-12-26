@@ -11,8 +11,10 @@ export const TURFS: TurfDef[] = [
 /** Any other quarter, where nobody of Daramcık holds a corner (sim/gecis.ts). */
 export const ELSEWHERE = "disari";
 export const turfDef = (id: string): TurfDef => TURFS.find((t) => t.id === id) ?? { ...TURFS[0], id: ELSEWHERE, name: "Bu semt", corner: [-999, -999] };
-/** Which quarter a spot belongs to. */
-export const turfAt = (x: number, y: number): string => (HERE.id !== FIRST ? ELSEWHERE : x >= 83 ? "selvili" : x >= 48 ? "degirmen" : y >= 20 ? "rihtim" : "carsi");
+/** Which of the four a spot of Daramcık belongs to, wherever one is oneself. */
+export const bolge = (x: number, y: number): string => (x >= 83 ? "selvili" : x >= 48 ? "degirmen" : y >= 20 ? "rihtim" : "carsi");
+/** Which quarter a spot of the map one is on belongs to. */
+export const turfAt = (x: number, y: number): string => (HERE.id !== FIRST ? ELSEWHERE : bolge(x, y));
 
 export type RivalDef = { id: string; name: string; /** "Necmi'nin" */ of: string; /** "Necmi'ye" */ to: string; crew: string; col: string; men: number; home: string; grip: number };
 export const RIVALS: RivalDef[] = [

@@ -90,6 +90,8 @@ export async function kartChecks(browser, base, out) {
 
   // ---- stone, paper, scissors ----
   await put(21 * DAY + 12 * 60);
+  // (on a slow machine the button may still be the last place's when a fifth of a second is over)
+  await page.waitForFunction(() => window.__se.target()?.id === "burak" && !document.querySelector("#prompt").hidden && document.querySelector("#panel").hidden, null, { timeout: 30000 });
   await page.waitForTimeout(200);
   await page.tap("#prompt");
   await page.waitForSelector("#talk .opts button");

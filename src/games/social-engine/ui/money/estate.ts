@@ -14,6 +14,10 @@ import { stateWord } from "../../sim/family/life.ts";
 import { CLEANING, callCleaner, cleanUp, dirtOf, dirtWord, orderFood } from "../../sim/work/orders.ts";
 import { atHome, homeComfort } from "../../sim/family/house.ts";
 import { buildingById } from "../../world/district.ts";
+import { MUDURLER } from "../../world/money/mudur.ts";
+import { PAY, birak, devret, hesapSor, mudur, tut } from "../../sim/money/mudur.ts";
+import { kapisi, nerede, yeri } from "../../sim/money/uzak.ts";
+import { burasi } from "../../sim/yer.ts";
 
 type Act = (id: string, label: string, off?: string, cls?: string) => string;
 type Rows = (list: [string, string][]) => string;
@@ -27,7 +31,11 @@ const face = (id: string): string => {
   if (!u) faces.set(id, (u = portrait(faceLook(tenantKind(id).name, tenantLook(id))).canvas().toDataURL()));
   return `<img class="face" alt="" src="${u}" />`;
 };
-const place = (id: string): [number, number] => {
+/** Where its door is; null when that is in a quarter one is not in. */
+const place = (w: World, id: string): [number, number] | null => {
+  if (yeri(id) !== burasi(w)) return null;
+  const far = kapisi(w, { id });
+  if (far) return far;
   const d = DEEDS[DOOR_OF[id] ?? ""];
   if (d) return [d.x, d.y + 0.2];
   const q = buildingById(DOOR_OF[id] ?? "selvi").door!.out;
@@ -69,6 +77,17 @@ function works(w: World, id: string, act: Act): string {
       ${why ? `<small class="mk-neden">${esc(why)}</small>` : `<div class="${k === "duvar" && home ? "ph-two" : ""}">${act(`yap:${id}:${k}`, `${k === "duvar" ? `Ustaya boyat · ${WALL_INK[mulk.wall][0]}` : k === "zemin" ? FLOOR_INK[mulk.floor][0] : "Yaptır"} · ${tl(cost)}`)}${k === "duvar" && home ? act(`boya:${id}`, `Kendin boya · ${tl(Math.round(paint * OWN_PAINT))}`) : ""}</div>`}</div>`;
   }).join("")}`;
 }
+/** Whoever sees to it all, or the three who would. */
+function mudurKutu(w: World, act: Act, rows: Rows): string {
+  const s = w.player.mudur,
+    x = mudur(w);
+  if (!w.player.props.some((q) => q.kind !== "arsa")) return "";
+  if (!s || !x) return `<h4>Müdür tut</h4><p class="ph-none">Kiranın yüzde ${PAY}'ini alır; kiracıya, ustaya, geciken kiraya o bakar. Tadilat ve satış sende kalır.</p>${MUDURLER.map((q) => `<div class="ph-job"><b>${esc(q.ad)}</b><small>${esc(q.is)}</small><q>${esc(q.say)}</q><small>Nevzat: ${esc(q.clue)}</small>${act(`mudurtut:${q.id}`, `${q.ad} baksın`, w.player.done[`mudur:yok:${q.id}`] ? "telefonu açmıyor" : "")}</div>`).join("")}`;
+  const a = s.ay,
+    n = w.player.props.filter((q) => q.mud).length;
+  return `<h4>Müdürün</h4><div class="ph-job on"><b>${esc(x.ad)}</b><small>${esc(x.is)} · ${n} yere bakıyor</small>${rows([["Bu ay kira", tl(a.gelir)], ["Masraf", tl(a.gider)], ["Payı", tl(a.pay)], ...(s.son ? ([["Geçen ay sana kalan", tl(r2(s.son.gelir - s.son.gider - s.son.pay))]] as [string, string][]) : [])])}
+    ${a.not.length ? `<small>${esc(a.not.at(-1)!)}</small>` : ""}<div class="ph-two">${act("mudurhesap", "Defteri göster")}${act(mulk.sure === "mudurbirak" ? "mudurbirak:evet" : "mudurbirak", mulk.sure === "mudurbirak" ? "Emin misin?" : "Yolları ayır")}</div></div>`;
+}
 /** Everything one owns. */
 export function estatePage(w: World, arg: string, head: Head, act: Act, rows: Rows): string {
   const p = w.player,
@@ -79,7 +98,8 @@ export function estatePage(w: World, arg: string, head: Head, act: Act, rows: Ro
       ${Object.entries(DEEDS).map(([, d]) => act(`yol:${d.x.toFixed(1)}:${(d.y + 0.2).toFixed(1)}`, `${d.name} · kâğıdı oku`, "", "go")).join("")}<p class="ph-none">Alım satım Nevzat'ta: Sahaf Pasajı, birinci kat.</p></div>`;
   const rent = p.props.reduce((v, x) => v + (x.tenant?.rent ?? 0), 0);
   return `${head("Mülk", `${p.props.length} tapu · ayda ${tl(rent)} kira`)}<div class="ph-body">${rows([["Değeri", tl(p.props.reduce((v, x) => v + valueOf(w, x), 0))], ["Aylık kira", tl(rent)], ["Kiracıların borcu", tl(r2(p.props.reduce((v, x) => v + (x.tenant?.owed ?? 0), 0)))]])}
-    ${p.props.map((x) => `<button class="ph-line" data-ph="mulkum:${x.id}">${x.tenant ? face(x.tenant.id) : `<i class="mk-ev" aria-hidden="true"></i>`}<span><b>${esc(x.label)}</b><small>${esc(status(w, x))}</small></span><em>${x.kind === "arsa" ? "" : `${(x.faults ?? []).length ? "<i>!</i>" : ""}${esc(stateWord(condOf(x)))}`}</em></button>`).join("")}</div>`;
+    ${p.props.map((x) => `<button class="ph-line" data-ph="mulkum:${x.id}">${x.tenant ? face(x.tenant.id) : `<i class="mk-ev" aria-hidden="true"></i>`}<span><b>${esc(x.label)}</b><small>${esc(status(w, x))}</small></span><em>${x.kind === "arsa" ? "" : `${(x.faults ?? []).length ? "<i>!</i>" : ""}${esc(stateWord(condOf(x)))}`}</em></button>`).join("")}
+    ${mudurKutu(w, act, rows)}</div>`;
 }
 function one(w: World, q: Property, head: Head, act: Act, rows: Rows): string {
   const p = w.player,
@@ -87,7 +107,7 @@ function one(w: World, q: Property, head: Head, act: Act, rows: Rows): string {
     kind = t ? tenantKind(t.id) : null,
     lives = p.home.prop === q.id,
     mine = p.shop && q.id === `dk-${p.shop.at}`,
-    [x, y] = place(q.id),
+    at = place(w, q.id),
     sure = (code: string, label: string): string => act(mulk.sure === code ? `${code}:evet` : code, mulk.sure === code ? "Emin misin? Bir daha bas" : label);
   const tenant = t && kind
     ? `<div class="mk-kisi">${face(t.id)}<div><b>${esc(kind.name)}</b><small>${kind.age} yaşında · ${esc(kind.job)}</small><small>${esc(ablative(dateText(t.since, false)))} beri</small></div></div>
@@ -108,7 +128,8 @@ function one(w: World, q: Property, head: Head, act: Act, rows: Rows): string {
     ${q.kind === "arsa" ? `<p class="ph-none">Bir tel çit, bir levha, bir de manzara. Arsa bekler; sen de beklersin.</p>` : `<div class="mk-hal"><span>Hâli · ${esc(stateWord(condOf(q)))}</span>${bar(condOf(q))}</div>`}
     ${lives ? `<p class="ph-none">Burada oturuyorsun. Tadilat da, çağıracakların da telefonundaki Ev sayfasında durur.</p>` : mine ? `<p class="ph-none">İçinde kendi dükkânın var; kira vermiyorsun.</p>` : ""}
     ${tenant}${broken(w, q.id, act)}${letting}${q.kind === "arsa" ? "" : works(w, q.id, act)}
-    ${q.kind === "arsa" ? "" : act(`yol:${x.toFixed(1)}:${y.toFixed(1)}`, "Kapısına git", "", "go")}
+    ${w.player.mudur && q.kind !== "arsa" && !lives ? `<h4>Müdür</h4><p class="ph-none">${q.mud ? `Burası ${esc(mudur(w)!.ad)}'de: kiracı, usta, kira ondan sorulur.` : "Buraya sen bakıyorsun."}</p>${act(`mudurver:${q.id}`, q.mud ? "Kendin bak" : "Müdüre bırak")}` : ""}
+    ${q.kind === "arsa" ? "" : at ? act(`yol:${at[0].toFixed(1)}:${at[1].toFixed(1)}`, "Kapısına git", "", "go") : `<p class="ph-none">Kapısı ${esc(nerede(q.id))}; önce oraya gitmen gerek.</p>`}
 </div>`;
 }
 /** At home: what can be done to it, and who can be called. For the furniture page's other two leaves. */
@@ -147,6 +168,14 @@ export function estatePress(w: World, verb: string, a: string, b: string, c: str
   if (verb === "cik") {
     if (c === "evet" && was === `cik:${a}:${b}`) return say(evict(w, a, b as "para" | "yil" | "dava"));
     mulk.sure = `cik:${a}:${b}`;
+    return say("Emin misin? Bir kez daha bas.");
+  }
+  if (verb === "mudurtut") return say(tut(w, a));
+  if (verb === "mudurver") return say(devret(w, a));
+  if (verb === "mudurhesap") return say(hesapSor(w));
+  if (verb === "mudurbirak") {
+    if (a === "evet" && was === "mudurbirak") return say(birak(w));
+    mulk.sure = "mudurbirak";
     return say("Emin misin? Bir kez daha bas.");
   }
   if (verb === "zamyap") return say(raiseRent(w, a, Number(b)));

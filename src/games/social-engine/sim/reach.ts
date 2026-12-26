@@ -7,13 +7,14 @@ import { shopTarget, tend } from "./work/shop.ts";
 import { wired } from "./body/vice.ts";
 import { DEEDS } from "../world/money/lease.ts";
 import { cook } from "./street/selvili.ts";
-import { SERVICES, SPOTS, isOpen, canCross, roomAt, homeSpots } from "../world/district.ts";
+import { SERVICES, SPOTS, isOpen, canCross, roomAt, homeSpots, venueAt } from "../world/district.ts";
 import { moving, visible } from "./people/npc.ts";
 import { gigDo, gigStop } from "./phone.ts";
 import { dismount, mount, nameOf, rideOf, wheelsNear } from "./street/wheels.ts";
 import { thingNear, doThing, atHome } from "./family/house.ts";
 import { doorTrade, ringBell } from "./money/trade.ts";
 import { TURFS, rivalDef } from "../world/crime/turf.ts";
+import { kimin, koseBurada } from "./crime/yerkose.ts";
 import { soulOf, speakTo } from "./family/household.ts";
 import { doWhy, isKid, near as nearSwings } from "./family/child.ts";
 import { canDuck, duck, duckOdds } from "./crime/chase.ts";
@@ -45,7 +46,7 @@ import { gunDo, gunNear } from "./semtgunu.ts";
 
 export type Target = { kind: "npc" | "zil" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook" | "job" | "wheels" | "steal" | "off" | "use" | "dolap" | "aile"; id: string; label: string; x: number; y: number };
 
-const SEATS = new Set(["bench", "teaOut", "teaIn", "aga", "lok", "home"]);
+const SEATS = new Set(["bench", "teaOut", "teaIn", "aga", "lok", "home", "kulup"]);
 
 export function findTarget(w: World): Target | null {
   const p = w.player;
@@ -198,6 +199,12 @@ export function findTarget(w: World): Target | null {
     if (s) offer({ kind: "use", id: "isbasi", label: "İçeri gir", x: p.x, y: p.y }, -1, 9);
     else if (f) offer({ kind: "use", id: "kesif", label: "Etrafa bak", x: p.x, y: p.y }, -1, 9);
   }
+  // the corner of a quarter that has one
+  const kose = !own && room === 0 && allHere() ? koseBurada(w) : undefined;
+  if (kose) offer({ kind: "svc", id: "yerkose", label: `${kose.yer} · ${kimin(w) === "sen" ? "senin" : kose.tayfa}`, x: kose.at[0], y: kose.at[1] }, Math.hypot(kose.at[0] - p.x, kose.at[1] - p.y) - (Math.hypot(kose.at[0] - p.x, kose.at[1] - p.y) < 0.8 ? 1 : -0.1), 1.5);
+  // behind the seventh machine: between the shelf and the table
+  const ic = !own ? venueAt(p.x, p.y) : null;
+  if (ic?.gizli) offer({ kind: "svc", id: "kayip", label: "Yayın masası, pikap, kayıp rafı", x: ic.x0 + 1.5, y: ic.y0 + 1.6 }, Math.hypot(ic.x0 + 1.5 - p.x, ic.y0 + 1.6 - p.y) - 0.3, 1.5);
   for (const s of SERVICES) {
     if ((s.id === "bulusma" || s.id === "luna" || s.id === "kar" || s.id === "deste") && !(allHere() && vardir(s.id, minuteOf(w)))) continue; // one night a month, two weeks of a summer, while it lies, before it is light
     if (s.id === "gorus" && !(allHere() && (gorusNow(w) || w.player.crew.cam))) continue; // of a Sunday, while one of one's own is inside

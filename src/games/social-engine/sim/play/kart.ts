@@ -1,6 +1,7 @@
 // A card with three errands a day on it, each read from a number the life keeps anyway; a parcel by courier to somebody whose taste one gets to know by
 // getting it wrong; and stone, paper, scissors against a face that gives something away, a different thing on every face. The words are in
 // world/play/kart.ts. It comes after the first screen (core/late.ts).
+import { disarida } from "../yer.ts";
 import type { Npc, Quarter, World } from "../../core/types.ts";
 import { DAY, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { r2, tl } from "../../core/money.ts";
@@ -88,7 +89,7 @@ function kartMinute(w: World, q: Quarter, m: number): void {
   const k = q.kart;
   // two of them are not counted anywhere else: sitting still, and having been at either end
   if (p.seat && SPOTS[p.seat]?.t === "bench" && !w.convo) q.f.bankta = (q.f.bankta ?? 0) + 1;
-  const side = p.x < 34 ? 1 : p.x > 86 ? 2 : 0;
+  const side = disarida(w) ? 0 : p.x < 34 ? 1 : p.x > 86 ? 2 : 0;
   if (side) {
     const v = q.f.uclar ?? 0,
       had = Math.floor(v / 4) === d ? v % 4 : 0;

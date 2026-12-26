@@ -5,7 +5,7 @@
 //
 // No dice are thrown here. Where one evening should differ from the next, the date and the seed decide (`hash`), so that
 // living by the routine does not change what the street rolls for itself.
-import { disarida } from "../yer.ts";
+import { evdenUzak } from "../yer.ts";
 import type { Chore, Convo, Npc, Player, Routine, World } from "../../core/types.ts";
 import { DAY, TPM, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../../core/time.ts";
 import { ekmekSaati, evdeKal } from "../../core/genelge.ts";
@@ -14,7 +14,7 @@ import { r2 } from "../../core/money.ts";
 import { SERVICES, SPOTS, STROLL, W, buildingById, homeOfTier, homeSpots, isOpen, roomAt } from "../../world/district.ts";
 import { ITEMS } from "../../world/people.ts";
 import { findPath, wayTo } from "../path.ts";
-import { BUCKET, LANDLORD, findTarget, interact, priceFor, talkChoose, talkEnd, talkStart, wantsRunner } from "../player.ts";
+import { BUCKET, evSahibi, findTarget, interact, priceFor, talkChoose, talkEnd, talkStart, wantsRunner } from "../player.ts";
 import { clash } from "./agenda.ts";
 import { bestWay, engaged, momentAct, nextCall, workDo, workStop } from "../work/career.ts";
 import { readAtHome } from "../work/school.ts";
@@ -346,8 +346,8 @@ function seeTo(w: World, r: Routine, m: number): Chore | null {
       door(w, "kira", "rentByPhone");
       giveUp(r, "kira", m + 30);
     } else if (p.money >= month && tod >= hm(9) && tod < hm(21)) {
-      const lady = npc(w, LANDLORD);
-      if (lady && !lady.hidden) return chore("kira", m, 90, { who: LANDLORD });
+      const lady = npc(w, evSahibi(w));
+      if (lady && !lady.hidden) return chore("kira", m, 90, { who: lady.id });
       giveUp(r, "kira", m + 20);
     }
   }
@@ -757,7 +757,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
   kira: (w, c, r, m) => {
     if (w.convo) return say(w, c, "kira", "rent");
     if (c.st || !w.player.rent.owed) return true;
-    const at = reach(w, c, npc(w, LANDLORD));
+    const at = reach(w, c, npc(w, evSahibi(w)));
     if (at === 0) return false;
     c.st = 1;
     giveUp(r, "kira", m + (at === 1 ? 60 : 20));
@@ -1172,8 +1172,8 @@ export function handOver(w: World, on: boolean): void {
   const p = w.player,
     r = p.routine;
   if (r.on === on) return;
-  // the routine knows the streets of Daramcık and no other
-  if (on && disarida(w)) return void (w.toast = { text: "Günlük düzen Daramcık'a göre kurulu. Önce dön.", tick: w.tick });
+  // the routine is laid out from one's own door
+  if (on && evdenUzak(w)) return void (w.toast = { text: "Günlük düzen evinin kapısından başlar. Önce eve dön.", tick: w.tick });
   r.on = on;
   r.at = null;
   p.mx = p.my = 0;

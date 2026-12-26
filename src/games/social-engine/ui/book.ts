@@ -8,6 +8,8 @@ import { LEVELS } from "../world/work/schools.ts";
 import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
 import { netWorth } from "../sim/money/finance.ts";
 import { homeOfTier, buildingById } from "../world/district.ts";
+import { semtAdi, semtte } from "../world/areas/index.ts";
+import { burasi } from "../sim/yer.ts";
 import { FERRIES } from "../sim/street/ferry.ts";
 import { yearLines } from "../sim/time/days.ts";
 import { FAITHS, ORIGINS, PEOPLE, isi } from "../world/people.ts";
@@ -47,6 +49,11 @@ const PAGES: [string, string, string, string[]][] = [
   ["life", "Hayat", "hayat", ["life"]],
   ["people", "Mahalle", "konus", ["people", "log", "gazete"]],
 ];
+/** A name is a quarter's own (sim/street/yeradi.ts): which one this is, and what one is called in the others. */
+function adlar(w: World): string {
+  const l = Object.entries(w.areas ?? {}).flatMap(([id, q]) => (q.ad ? [`${semtte(id)} itibar ${Math.round(q.ad[0])}, tanınırlık ${Math.round(q.ad[1])}${q.ad[2] >= 12 ? ", aranıyorsun" : ""}`] : []));
+  return l.length ? `<p>İtibar, tanınırlık ve aranma her yerde ayrıdır; aşağıdaki ${esc(semtAdi(burasi(w)))} için. ${esc(l.join(" · "))}.</p>` : "";
+}
 export function book(w: World, tab: string, svc: Counter, lead: Lead | null, perkMsg: string): string {
   const p = w.player,
     m0 = minuteOf(w),
@@ -81,7 +88,7 @@ export function book(w: World, tab: string, svc: Counter, lead: Lead | null, per
       traits = r.traits.map((id) => TRAITS.find((t) => t.id === id)?.label ?? id).join(", ");
     body = `<h2>${esc(p.name)}</h2><p>${left}${esc(origin.label)} · ${esc(LEVELS[p.school.level])} · ${ageOf(w)} yaşında (${born} doğumlu) · ${esc(faith)} · ${esc(traits || "huyu yok")}</p>
       <div class="sheet-lvl"><b>Seviye ${r.level}</b><span class="bar"><i style="transform:scaleX(${((r.xp) / levelNeed(r.level)).toFixed(3)})"></i></span><em>${Math.floor(r.xp)}/${levelNeed(r.level)} deneyim${r.points ? ` · <button data-tab="skills" class="link">${r.points} yetenek puanın var</button>` : ""}</em></div>
-      ${ATTRS.map((a) => `<div class="stat attr"><b>${ATTR_LABELS[a][0]}</b><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < r.attr[a] ? "on" : ""}"></i>`).join("")}</span><em>${r.attr[a]}/10${r.attr[a] < 10 ? ` · ${Math.floor(r.axp[a])}/${attrNeed(r.attr[a])}` : ""}</em><small>${esc(ATTR_LABELS[a][1])}</small></div>`).join("")}<h3>Hâl ve şan</h3>
+      ${ATTRS.map((a) => `<div class="stat attr"><b>${ATTR_LABELS[a][0]}</b><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < r.attr[a] ? "on" : ""}"></i>`).join("")}</span><em>${r.attr[a]}/10${r.attr[a] < 10 ? ` · ${Math.floor(r.axp[a])}/${attrNeed(r.attr[a])}` : ""}</em><small>${esc(ATTR_LABELS[a][1])}</small></div>`).join("")}<h3>Hâl ve şan</h3>${adlar(w)}
       ${STAT_KEYS.map((k) => `<div class="stat"><b>${STAT_LABELS[k][0]}</b><span class="bar"><i style="transform:scaleX(${Math.max(0.02, p.stats[k] / 100).toFixed(3)})"></i></span><em>${Math.round(p.stats[k])} · ${grade(p.stats[k])}</em><small>${STAT_LABELS[k][1]}</small></div>`).join("")}`;
   } else if (tab === "skills") {
     body = `<h2>Yetenekler</h2><p>${r.points ? `<b>${r.points} puanın var.</b> ` : ""}Seviye atladıkça bir puan kazanırsın; basamak için nitelik 3, 5 ya da 7 olmalı. Nitelikler yaptığın işle büyür.</p>${perkMsg ? `<p class="said" role="status">${esc(perkMsg)}</p>` : ""}

@@ -16,7 +16,7 @@ export const homeId = (w: World): string => homeOfTier(w.player.home.tier);
 function locked(cx: number, cy: number, nx: number, ny: number): boolean {
   if (roomAt(nx, ny) === roomAt(cx, cy)) return false;
   const v = venueAt(nx + 0.5, ny + 0.5);
-  return !!v && isHome(v.id) && v.id !== own;
+  return !!v && (!!v.gizli || (isHome(v.id) && v.id !== own));
 }
 function canStand(x: number, y: number, cx: number, cy: number): boolean {
   const nx = Math.floor(x),
@@ -103,7 +103,7 @@ export function playerTick(w: World): void {
     ay = Math.floor(p.y + Math.sign(my) * 0.6);
   for (const [tx, ty] of [[ax, cy], [cx, ay]])
     if ((tx !== cx || ty !== cy) && isGround(tx, ty) && canCross(cx, cy, tx, ty) && locked(cx, cy, tx, ty) && (!w.toast || w.tick - w.toast.tick > 60))
-      w.toast = { text: `${venueAt(tx + 0.5, ty + 0.5)!.name}: kapı kilitli, burası senin evin değil.`, tick: w.tick };
+      if (!venueAt(tx + 0.5, ty + 0.5)!.gizli) w.toast = { text: `${venueAt(tx + 0.5, ty + 0.5)!.name}: kapı kilitli, burası senin evin değil.`, tick: w.tick };
   if (mx) {
     if (canStand(p.x + mx * speed, p.y, cx, cy)) {
       p.x += mx * speed;

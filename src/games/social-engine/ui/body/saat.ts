@@ -10,6 +10,7 @@ import { fateDates } from "../../sim/body/fate.ts";
 import { atHome } from "../../sim/family/house.ts";
 import { sender, unread } from "../../sim/phone.ts";
 import { KAYISLAR, SAATLER, SAYFALAR, iyiGelir, kademeOf, nabizSoz, olc, omurSatir, saatAct, saatOf, sessiz, stresSoz, type Kol, type Olcum } from "../../sim/body/saat.ts";
+import { saati } from "../../sim/yer.ts";
 import { esc } from "../esc.ts";
 import { icon } from "../icons.ts";
 
@@ -140,6 +141,6 @@ export function kolDugme(w: World): { nabiz: string; alt: string; label: string;
   const s = saatOf(w),
     why = sessiz(w),
     o = why ? null : olc(w);
-  return { nabiz: o ? String(o.nabiz) : "", alt: o ? clockText(minuteOf(w)) : "Saat", label: o ? `Kolundaki saat: nabız ${o.nabiz}` : `Kolundaki saat: ${why}`, yeni: !!s.log[0] && s.log[0].m > (s.f.bakildi ?? 0) && minuteOf(w) - s.log[0].m < DAY };
+  return { nabiz: o ? String(o.nabiz) : "", alt: o ? saati(w) : "Saat", label: o ? `Kolundaki saat: nabız ${o.nabiz}` : `Kolundaki saat: ${why}`, yeni: !!s.log[0] && s.log[0].m > (s.f.bakildi ?? 0) && minuteOf(w) - s.log[0].m < DAY };
 }
 export const kolBakildi = (w: World): void => void (saatOf(w).f.bakildi = minuteOf(w));
