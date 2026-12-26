@@ -920,7 +920,8 @@
 .yuva small{font-size:19px;color:#ffe0a6}
 #baslik:has(.ilk) #basd{position:fixed;inset:0;place-items:center;width:auto;overflow:auto;padding:18px;background:#0e1424be;z-index:2}
 #baslik .ilk>div{display:flex;gap:10px;flex-wrap:wrap}
-#baslik .ilk>div button{flex:1;padding-inline:4px}
+#baslik .ilk>div button{flex:1 0 auto;padding-inline:4px;white-space:nowrap}
+@media(max-width:359px){#baslik .ilk>div{gap:6px}#baslik .ilk>div button{font-size:22px}}
 #baslik .ilk button{text-align:center}
 #baslik .ilk p,.yuva p{font-size:22px;line-height:1.25;margin:0;color:#fff4de}
 .kayit-uyari{position:fixed;z-index:110;top:12px;left:50%;transform:translateX(-50%);max-width:94vw;width:440px;background:#922c29;color:white}

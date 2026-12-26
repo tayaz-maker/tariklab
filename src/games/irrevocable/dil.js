@@ -32,7 +32,9 @@ export function dilSec(k){
 }
 // TarikLab sayfası oyunu çerçevede açar; üstteki TR/EN/PL seçimi aynı kökende bu anahtarda durur. Oyun yalnız okur.
 const SITE='tariklab.language',cerceve=()=>{try{return parent!==window}catch{return true}};
-export const siteDili=()=>{try{const d=cerceve()&&localStorage.getItem(SITE);return HAZIR.includes(d)?d:null}catch{return null}};
+// Üst çubuk seçim yokken TR gösterir; oyun da tarayıcının diline değil ona uyar. Başka bir sitenin çerçevesi sayılmaz.
+const sitede=()=>{try{return parent!==window&&parent.location.pathname.startsWith('/oyna/')}catch{return false}};
+export const siteDili=()=>{if(!sitede())return null;try{const d=localStorage.getItem(SITE);return HAZIR.includes(d)?d:'tr'}catch{return'tr'}};
 export const siteDiliDegisince=f=>{if(cerceve())addEventListener('storage',e=>{if(e.key===SITE&&HAZIR.includes(e.newValue)&&e.newValue!==kod)f(e.newValue)})};
 // Kayıtlı seçim, yoksa tarayıcının dili, o da hazır değilse Türkçe.
 export const ilkDil=kayitli=>[kayitli,...(navigator.languages||[navigator.language]).map(d=>String(d).slice(0,2))].find(d=>HAZIR.includes(d))||(HAZIR.includes('en')?'en':'tr');

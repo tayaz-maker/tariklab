@@ -3460,6 +3460,17 @@ and saves are untouched. What was found and repaired:
 - **Proof:** `scripts/irrevocable-oyun.test.mjs`, the shared checks of the home page and Sources with twelve books, the built site looked at on a phone and a desktop.
 - Native follow-up: no.
 
+## 2026-12-26 — Irrevocable: the first screen on a small phone, and the language of the bar
+
+- **What:** on 320 px the names of the languages stay on one line. Inside the site the game opens in the language the bar shows, Turkish when nothing was chosen, instead of the browser's.
+- **Unchanged:** a language chosen in the game stays until the bar changes; opened alone, the game still follows the browser. Saves and keys as they were.
+- **Release:** together with the guides below, on the owner's word.
+- Native follow-up: no.
+
+## 2026-12-26 — Guides: branches are no longer built at Cloudflare
+
+- **What:** `AGENTS.md` and `OPS.md` say what is true since 24 December 2026: previews of branches are off, only a merge into `main` takes build minutes, about one and a half. The rules stay: push once when the work is finished, one release for a finished piece.
+
 ## 2026-12-26 — SOCIAL ENGINE: e-Vatandaş on the telephone, and room for more than one quarter (package W1)
 
 - **e-Vatandaş:** the twenty-first application, under the same name and with the same papers as in the sister games. Eight papers read from the life as it stands (a clean record says so, and how many need looking at is said in one sentence), each of them leading to its own page or counter; five applications that go through the rules that were there. Nothing is saved, no figure was changed.
