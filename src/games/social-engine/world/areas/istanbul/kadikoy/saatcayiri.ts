@@ -509,4 +509,15 @@ export const semt: Semt = {
     "Kız yurdunun kapısı on birde kapanır, demiri kimse sökmez.",
     "Sahile inen yokuştan yürürsen Daramcık yirmi dakika. Çıkışı kimse saymamış.",
   ],
+  sohbet: [
+    ["Saat kaç?", "Yedi buçuk.", "Gerçekten kaç?", "Telefon da bozuk.", "Acelen mi var?", "Artık yok."],
+    ["Sınav nasıldı?", "Kalem çalıştı.", "Notlar kimde?", "Emin'de. Herkesinki Emin'de.", "Büte kaldım.", "Çayır yeşil, üzülme."],
+    ["Maç kaçta?", "İtiraz dokuzda.", "Ofsayttı.", "Değildi.", "Tekrarını izledin mi?", "İzledim. Hâlâ ofsayt."],
+    ["Dün gece uyudun mu?", "Davul uyudu, ben uyumadım.", "Huriye Hanım yazmış.", "Kaç sayfa?", "Yarım. Sakin geceydi.", "Bu akşam konser var."],
+    ["Kira kaça bölündü?", "Dörde.", "Beşinci kim?", "Kanepedeki.", "O misafir değil miydi?", "Üç aydır misafir."],
+    ["Aç mısın?", "Gececi açık mı?", "Gececi ne zaman kapandı ki?", "Soğansız söyle.", "Ayran benden.", "Tost senden o zaman."],
+    ["Ne dinliyorsun?", "Sado Abi'nin verdiğini.", "Çizik mi?", "Çiziği güzel.", "Bana da ver.", "Kulaklığın tekini al."],
+    ["Bisikletin nerede?", "Kilidi burada.", "Kilit sağlam mıydı?", "Kilit sağlam. Bisiklet yok.", "Halim Usta'ya sor.", "Sordum, yenisini gösterdi."],
+    ["Yeğen'in adı neydi?", "Yeğen.", "Asıl adı?", "Sormadım, ayıp olur.", "Kaç yıldır tanıyorsun?", "Sekiz."],
+  ],
 };

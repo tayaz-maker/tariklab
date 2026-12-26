@@ -58,6 +58,12 @@ export async function semtlerChecks(browser, base, out) {
   await page.keyboard.press("e");
   await page.waitForTimeout(400);
   await look("the interview", "gorusme");
+  // answered to the end, whatever comes of it
+  for (let i = 0; i < 9 && (await se(() => !document.querySelector("#panel").hidden)); i++) {
+    await page.locator("#panel button").first().tap();
+    await page.waitForTimeout(350);
+  }
+  assert.equal(await se(() => window.__se.world().player.career.seek), null, "the interview has been had");
   await se(() => {
     const s = window.__se, w = s.world(), c = w.player.career;
     c.at = null;
@@ -115,6 +121,16 @@ export async function semtlerChecks(browser, base, out) {
   await se(() => window.__se.phone("is"));
   await page.locator('[data-ph="kapi:kadro"]').tap();
   await page.waitForTimeout(200);
+  // put away at home and taken up again: the post is known by its name before the first minute
+  await shut();
+  await page.reload();
+  await page.waitForFunction(() => window.__se);
+  await page.locator("#continue").tap();
+  await page.waitForFunction(() => window.__se.world(), null, { timeout: 15000 });
+  await se(() => window.__se.phone("is"));
+  await page.locator('[data-ph="kapi:isim"]').tap();
+  assert.match(await page.textContent("#panel"), /Plakçı yamağı · Plak Pasajı/);
+  await look("a post in another quarter, seen from home", "evden");
   const errors = [...walked.errors, ...errs];
   await ctx.close();
   return { looked: looked + walked.looked, problems: [...walked.problems, ...problems], errors };

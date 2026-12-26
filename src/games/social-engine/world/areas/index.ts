@@ -10,10 +10,11 @@ import type { Moment } from "../work/moments.ts";
 import type { Hikaye } from "./hikaye.ts";
 import type { Kapi, Semt } from "./semt.ts";
 
-export type Kayit = { id: string; ad: string; ilce: string; /** What every name in it begins with. */ on?: string; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }> };
+export type Kayit = { id: string; ad: string; ilce: string; /** What every name in it begins with. */ on?: string; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }>; /** What the paper of the street prints about it, once, to whoever has not been there. */ haber?: string };
 export const SEMTLER: Kayit[] = [
   { id: FIRST, ad: "Daramcık", ilce: "kadikoy" },
-  { id: "saatcayiri", on: "sc.", ad: "Saatçayırı", nin: true, ilce: "kadikoy", getir: () => import("./istanbul/kadikoy/saatcayiri.ts") },
+  { id: "saatcayiri", on: "sc.", ad: "Saatçayırı", nin: true, ilce: "kadikoy", getir: () => import("./istanbul/kadikoy/saatcayiri.ts"),
+    haber: "Kanal durağından Saatçayırı'na otobüs kalkıyor; sahil yolundan yürüyen on sekiz dakikada varıyor. Orada saat hep yedi buçuk, plakçı hâlâ plak satıyor, eleman da arıyorlarmış." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
 ];
 export const semtAdi = (id: string): string => SEMTLER.find((s) => s.id === id)?.ad ?? id;
@@ -32,6 +33,7 @@ export const OWNLAR: Record<string, string[]> = {};
 export const ISLER: Record<string, Post> = {};
 export const ANLAR: Record<string, Moment[]> = {};
 export const SOYLENTILER: Record<string, string[]> = {};
+export const SOHBETLER: Record<string, string[][]> = {};
 export const HIKAYELER: Record<string, Hikaye> = {};
 /** Which quarter something with a name of its own (`sc.plak`) belongs to. */
 export const semtinden = (name: string): string => SEMTLER.find((s) => s.on && name.startsWith(s.on))?.id ?? FIRST;
@@ -69,6 +71,7 @@ export function ekle(id: string, s: Semt): void {
     ANLAR[q.id] = anlar;
   }
   if (s.soylenti) SOYLENTILER[id] = s.soylenti;
+  if (s.sohbet) SOHBETLER[id] = s.sohbet;
   for (const h of s.hikayeler ?? []) HIKAYELER[h.kim] = h;
   for (const k of s.kadinlar) (WOMEN as Set<string>).add(k);
   know(id, mapOf(s.plan));

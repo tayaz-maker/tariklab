@@ -75,7 +75,7 @@ import { dogMinute, dogTick } from "./people/kopek.ts";
 import { secretStep } from "./people/secret.ts";
 import { burasi, disarida, semtiOf, yerles } from "./yer.ts";
 import { gunMinute } from "./semtgunu.ts";
-import { gec, yoldaMinute } from "./gecis.ts";
+import { gec, semtHaberi, yoldaMinute } from "./gecis.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -172,6 +172,7 @@ function minute(w: World, m: number): void {
   serviceMinute(w, m);
   shopMinute(w, m);
   streetMinute(w, m);
+  semtHaberi(w, m);
   estateMinute(w, m);
   ordersMinute(w, m);
   doorMinute(w, m);

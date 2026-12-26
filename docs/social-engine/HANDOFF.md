@@ -10,6 +10,7 @@
 - `sim/gecis.ts: gec` semt değiştirir: geride kalanlar `hidden: "away"` olur (oyunun "karşıda" dediği hâl), gelinen semtin insanı kendi kapısında uyanır. Her yeni semtin insanı kendi zarını (`n.rg`) atar.
 - Başka semtteyken bir dakika `engine.ts: elsewhere` içindedir: oyuncuyla ilgili her şey sürer, Daramcık'ın sokağına bağlı olanlar bekler. Yeni bir `…Minute` yazan bu listeye de bakar. Hastane, karakol ya da mahkeme oyuncuyu Daramcık'ta bir kapıya bırakırsa semt de Daramcık olur.
 - Haritadan bir kez hesaplanıp saklanan her şey `HERE.n` değişince yeniden hesaplanmalıdır. Daramcık'a özel çizim ve kural `HERE.look` ya da `disarida(w)` ile ayrılır.
+- Başka semtin işi, hikâyesi ve günü de veridir (`world/areas/semt.ts`); `areas/index.ts: ekle` onları `ISLER`, `ANLAR`, `HIKAYELER` içine koyar. İşi **her zaman `postOf(id)` ile oku**: bulunduğun semtten görünen kapıyı ve saatleri verir. `POSTS` yalnız Daramcık'ındır. Bir hayatın işi başka semtteyse `ui/app.ts: begin` o dosyayı bekler (`sim/yer.ts: bagliSemtler`).
 - Yeni semt: [SEMT_REHBERI.md](SEMT_REHBERI.md). Dosyaların yeri: [DOSYALAR.md](DOSYALAR.md).
 
 **C1 bitti (PR #562).** Oyuncunun kayıt sürümü, anahtarları ve Daramcık’ın kuralları için yeni bir biçim yok. Kayıt listesi her yuvayı bir kez okur.

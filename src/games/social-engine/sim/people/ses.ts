@@ -6,6 +6,7 @@ import { hash, hashStr } from "../../core/rng.ts";
 import { dayOf, dowOf, hm, todOf } from "../../core/time.ts";
 import type { Npc, World } from "../../core/types.ts";
 import { EK, HABER, SELAM } from "../../world/people/ses.ts";
+import { yerel } from "./yerel.ts";
 
 /** How many of the last lines are remembered. */
 const KEEP = 40;
@@ -15,7 +16,7 @@ const bare = (t: string): string => (t[0] === "<" || t[0] === ">" ? t.slice(1) :
 /** One of `base` and of whatever else belongs to these keys. `r`: a number from 0 to 1, out of whichever luck the caller draws from. */
 export function soz(w: World, r: number, base: readonly string[], keys: string | string[], n?: Npc): string {
   const more = allHere() ? [keys].flat().flatMap((k) => EK[k] ?? []) : [],
-    all = [...base, ...more.filter((t) => fits(t, n)).map(bare)],
+    all = yerel(n, [...base, ...more.filter((t) => fits(t, n)).map(bare)]),
     heard = (w.player.duyulan ??= []),
     when = all.map((t) => heard.lastIndexOf(hashStr(t))),
     // what has not been heard for long; when everything has been, the older half of it

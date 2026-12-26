@@ -158,6 +158,8 @@ function remarkKey(w: World, n: Npc, m: number): [string, boolean] | null {
   if (p.law.heat >= 40 && rel >= 20 && !isPolice(n)) now.push("wanted");
   if (now.length) return [now[0], true];
   const talk: string[] = [];
+  // the rest is what Daramcık says about somebody of its own
+  if (n.area) return p.stats.taninirlik >= 60 ? ["famous", false] : null;
   if (p.law.sabika > 0 && rel < 30) talk.push("record");
   if (p.rent.owed && m - p.rent.since > 2 * DAY && n.id !== LANDLORD) talk.push("rentLate");
   if (within(m, p.done.tramFineAt, 3)) talk.push("fine");

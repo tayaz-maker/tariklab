@@ -3460,3 +3460,11 @@ and saves are untouched. What was found and repaired:
 - **Files:** rules, words and pages lie in nine folders by subject (`docs/social-engine/DOSYALAR.md`); how to write a quarter is in `docs/social-engine/SEMT_REHBERI.md`. `world/people.ts`, `world/lines.ts`, `ui/app.ts` and `ui/audio.ts`, which other scripts read, stay where they were.
 - **Saves:** optional fields only (`place`, `yolda`, `areas`, a neighbour's `area`), written when somebody leaves Daramcık. The version stays 11.
 - Native follow-up: no.
+
+## 2026-12-26 — SOCIAL ENGINE: Saatçayırı, the second quarter (package W2)
+
+- **What:** a quarter one can go to, by bus or on foot: 23 buildings, 30 people, four posts with twenty things that come up in them, four stories with twelve ends, and a day of the year of its own. One can work there and live in Daramcık, or the other way round.
+- **How:** posts, stories and the day are data in the quarter's own file, checked by `tests/semt-kurallari.ts`; the rules of work read a post as it stands from where the player is.
+- **Saves:** no new field. `career.job.post` may now name a post of another quarter (`sc.pasaj`); an older build would not know it, a newer one always does. The version stays 11.
+- **Proof:** `tests/saatcayiri.test.ts`, `scripts/social-engine/semtler.mjs` in the page checks.
+- Native follow-up: no.

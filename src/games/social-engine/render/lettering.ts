@@ -5,17 +5,25 @@ import { havlar } from "../sim/people/kopek.ts";
 import { bagirir } from "../sim/people/sokak.ts";
 import { dueScene } from "../sim/people/story.ts";
 import { edebVar, ikiliLines } from "../sim/people/edebiyat.ts";
-import type { World } from "../core/types.ts";
+import type { Npc, World } from "../core/types.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { TPM, dayOf, hm, minuteOf } from "../core/time.ts";
 import { selam } from "../sim/people/ses.ts";
 import { SPOTS, venueAt, homeOfTier, homeSpots } from "../world/district.ts";
 import { AMBIENT, BICKER } from "../world/lines.ts";
+import { SOHBETLER } from "../world/areas/index.ts";
+import { daramciktan } from "../sim/people/yerel.ts";
 import { CH, CW } from "./buildings.ts";
 import { SAYS, kindOf } from "../world/work/shops.ts";
 import { type Frame, goalSpot } from "./frame.ts";
 import { arrow, badge } from "./sprites.ts";
 
+/** What two on the pavement talk about: each quarter has its own matters, and one that has none borrows those that are not about Daramcık. */
+let ortak: string[][] | undefined;
+const sohbet = (n: Npc, topic: number): string[] => {
+  const l = !n.area ? AMBIENT : (SOHBETLER[n.area] ?? (ortak ??= AMBIENT.filter((q) => !q.some(daramciktan))));
+  return l[topic % l.length];
+};
 const CRIES: Record<string, string[]> = {
   "w.kofte": ["Köfte! Dumanı üstünde!", "Damlaya damlaya köfte olur!", "Sabreden derviş doymuş!"],
   "w.simit": ["Simiiit! Taze simit!", "Sıcak simit, çıtır simit!", "Simitçi geldi!"],
@@ -135,7 +143,7 @@ export function createLettering(mc: CanvasRenderingContext2D, cut: Record<string
       }
       const who = w.npcs.find((n) => n.id === (idx % 2 ? ch.b : ch.a));
       if (!who || who.hidden || !shown(who.x, who.y)) continue;
-      const lines = (who.rel[who.id === ch.a ? ch.b : ch.a] ?? 0) <= -20 ? BICKER : AMBIENT[ch.topic % AMBIENT.length];
+      const lines = (who.rel[who.id === ch.a ? ch.b : ch.a] ?? 0) <= -20 ? BICKER : sohbet(who, ch.topic);
       bubble(who.x, who.y, lines[Math.floor(hash(ch.seed, idx) * lines.length)], Math.min(1, frac * 8, (0.82 - frac) * 8));
     }
     // street cries, and neighbours who know the player saying hello as they pass

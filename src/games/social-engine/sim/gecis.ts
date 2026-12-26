@@ -19,6 +19,7 @@ import { DOCK, nextFerry } from "./street/ferry.ts";
 import { release, say, stir, till } from "./people/npc.ts";
 import { TRAM_FARE } from "./street/tram.ts";
 import { hold } from "./body/vice.ts";
+import { text } from "./phone.ts";
 import { fits, nameOf, roadNear } from "./street/wheels.ts";
 import { burasi, semtiOf, yerles } from "./yer.ts";
 
@@ -135,6 +136,16 @@ export function kapiAct(w: World, action: string): string {
 /** What the dark screen says meanwhile. */
 export const yoldaSoz = (w: World): string => (w.yolda ? `${semtAdi(w.yolda.to)} yolunda` : "");
 
+/** Once a week at most, the paper has a word on a quarter one has not been to yet. */
+export function semtHaberi(w: World, m: number): void {
+  const p = w.player;
+  if (todOf(m) !== hm(11, 20) || dayOf(m) < 2 || p.held || m - (p.done.semtHaber ?? -1e9) < 7 * DAY) return;
+  const s = SEMTLER.find((q) => q.haber && !p.done[`haber:${q.id}`] && !p.done[`semt:${q.id}`]);
+  if (!s) return;
+  p.done.semtHaber = m;
+  p.done[`haber:${s.id}`] = 1;
+  text(w, "gazete", s.haber!);
+}
 /** Half an hour before one gets off, the place one is going to wakes up, so that it is on its feet by then. */
 export function yoldaMinute(w: World, m: number): void {
   const y = w.yolda;

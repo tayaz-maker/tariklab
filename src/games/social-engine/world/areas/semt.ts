@@ -35,4 +35,6 @@ export type Semt = {
   gunu?: Gun;
   /** What is said of the place when there is nothing new. */
   soylenti?: string[];
+  /** What two of them say to each other on the pavement: a handful of short lines on each matter, drawn as they come. */
+  sohbet?: string[][];
 };

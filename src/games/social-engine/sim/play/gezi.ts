@@ -452,7 +452,8 @@ export function geziOptions(w: World, n: Npc): ConvoOpt[] {
     out: ConvoOpt[] = [];
   if (n.age < 16) return out;
   for (const q of (g?.paket ?? []).slice(0, 2)) out.push({ id: `gez:ver:${q.id}`, label: `Paketi uzat: ${armagan(q.id)?.[1].toLocaleLowerCase("tr")}` });
-  if (!g?.plan && r >= 8 && dayOf(m) >= 3 && (g?.f[`d:${n.id}`] ?? -99) < dayOf(m) - 2) out.push({ id: "gez:cagir", label: "Bir akşam bir şeye gidelim mi?" });
+  // the evenings out begin in Daramcık: with somebody who lives there
+  if (!n.area && !g?.plan && r >= 8 && dayOf(m) >= 3 && (g?.f[`d:${n.id}`] ?? -99) < dayOf(m) - 2) out.push({ id: "gez:cagir", label: "Bir akşam bir şeye gidelim mi?" });
   const f = anlatilacak(w, n);
   if (f && r >= 0) out.push({ id: `gez:film:${f}`, label: `"${film(f)![1]}" filmini gördün mü?`.replace("filmini", OYUNLAR.some((q) => q[0] === f) ? "oyununu" : "filmini") });
   if (r >= 6 && !g?.bilir[n.id]?.length && dayOf(m) >= 2 && hash(hashStr(n.id), dayOf(m), 9789) < 0.5) out.push({ id: "gez:sever", label: "Sen neyi seversin?" });

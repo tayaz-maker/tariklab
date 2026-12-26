@@ -58,7 +58,7 @@ import { esc } from "./esc.ts";
 import { posta, postaPress } from "./street/fame.ts";
 import { raf } from "./street/quarter.ts";
 import { uzakta } from "./play/yol.ts";
-import { burasi, yerles } from "../sim/yer.ts";
+import { bagliSemtler, burasi, yerles } from "../sim/yer.ts";
 import { seferVar, semtAdi, semtiGetir } from "../world/areas/index.ts";
 import { sozBas, sozCiz, sozTus } from "./people/soz.ts";
 import { book } from "./book.ts";
@@ -1661,7 +1661,7 @@ function load(slot: string): boolean {
 }
 
 // ---- title and character creation ----------------------------------------------------------
-function begin(w: World, inherited = false): void {
+function begin(w: World, inherited = false, tried = false): void {
   // a life that was put away in another quarter waits until that quarter has come
   if (!yerles(w)) {
     $("boot").textContent = `${semtAdi(burasi(w))} yolda…`;
@@ -1671,7 +1671,16 @@ function begin(w: World, inherited = false): void {
     );
     return;
   }
+  // and one with a post elsewhere until that post is known; if the line is dead it goes on without
+  const far = bagliSemtler(w);
+  if (far.is.length && !tried) {
+    $("boot").textContent = `${semtAdi(far.is[0])} yolda…`;
+    void Promise.allSettled(far.is.map(semtiGetir)).then(() => begin(w, inherited, true));
+    return;
+  }
+  void Promise.allSettled(far.gidilen.map(semtiGetir));
   if (!inherited) trackSave();
+  $("boot").textContent = "";
   world = w;
   mode = "play";
   paused = false;

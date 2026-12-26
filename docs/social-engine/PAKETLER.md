@@ -1274,10 +1274,22 @@ WebKit’te 320 pikselde haritayı örten kovalamaca şeridi daraltıldı. “Du
 - **Kanıt:** 20 tohum × 30 günün 620 kaydı bayt bayt aynı; gündüz ve gece yirmi görüntü piksel piksel aynı; `tests/gecis.test.ts` (on sınama); `tests/semt-kurallari.ts` denetçisi; `scripts/social-engine/semt.mjs` semti telefonda ve masaüstünde gezer.
 - **Klasörler:** 250 dosya dokuz konuya ayrıldı; kaynağı okuyan sınamalar alt klasörleri de okur.
 
+### W2 Saatçayırı (Kadıköy) (Claude Opus 5.6)
+
+- **Semt:** ortada bir çayır, ortasında yedi buçukta durmuş bir saat. Plak pasajı, gece büfesi, öğrenci lokantası, kitapçı, prova stüdyosu, bodrum sahne, kız yurdu, dershane, forma baskıcısı. 23 bina (yedisine girilir), 30 komşu, dört kedi, kendi renkleri ve kendi çizimleri (saat evi, plak kasaları, afiş panosu, atkı askısı). Tayfası yoktur; derdi gürültüdür.
+- **İşler veri oldu:** `Semt.isler`. Plakçı yamağı, büfeci yamağı, sahne işçisi, etüt görevlisi; yirmi an. `world/work/jobs.ts: postOf` bir işi bulunduğun semtten gösterir: oradaysan kendi kapısında, değilsen kendi durağında ve yol süresi mesaiye ekli. Daramcık'ın işlerine de Saatçayırı'ndan aynı otobüsle gidilir. Başka şehirden gidilmez; işe gitmeyen devamsız sayılır. Yol parası işverendendir **[Öneri]**.
+- **Hikâyeler veri oldu:** `Semt.hikayeler` (`world/areas/hikaye.ts`), kurallar `sim/people/semthikaye.ts`. Yedi buçuk, Raf dediği sahne, Dayının dükkânı, Gürültü defteri: on iki sahne, on iki son.
+- **Semtin günü:** `Semt.gunu`, `sim/semtgunu.ts`. 3 Haziran akşamı boşta olan herkes çayıra iner; yedi buçukta orada olan orada olmuştur.
+- **Yürümek:** aynı ilçenin semtleri arasında `yaya` kapısı. Sahil yolu ile Sahile inen yokuş, on sekiz dakika, bilet yok.
+- **Haber:** gitmemiş oyuncuya Daramcık Postası bir kez yazar; haftada en çok bir semt.
+- **Kayıt:** yeni alan yok. İşi başka semtte olan bir hayat açılırken o semtin dosyası beklenir; hat yoksa oyun onsuz açılır, bozulmaz.
+- **Kanıt:** `tests/saatcayiri.test.ts` (dokuz sınama: bir ay orada çalışıp burada oturmak, her anın her yolu, her hikâyenin her sonu, 3 Haziran, yürüyüş), denetçiye iş, hikâye ve gün kuralları, `scripts/social-engine/semtler.mjs` (telefonda ve masaüstünde yaşanan bir sabah).
+- **Kalan:** semtin kiralık evi, tayfası ve karakol düzeni W3'te. Tramvay Daramcık'tan çıkmaz; yerine otobüs vardır **[Öneri]**.
+
 ### A1 Dosyacılar (Ankara · Çankaya) [Öneri] (ChatGPT Codex Astra 6.3 Ultra)
 
 [SEMT_REHBERI.md](SEMT_REHBERI.md)'ye göre tek dosya. Aşağıdaki tablodaki satırı temel alır: memurluk, dershane, avukatlık; akşam beşte boşalan cadde, kuru ayaz; sıra, evrak, tanıdık.
-24–30 komşu, 16–20 bina, 5–6 girilen mekân; sabah 08.30 ile akşam 17.30 arasında başka, sonra başka bir semt. İş ilanı, satılık ev, hikâye bu pakette yoktur (altyapısı W2 ve W3'te).
+24–30 komşu, 16–20 bina, 5–6 girilen mekân; sabah 08.30 ile akşam 17.30 arasında başka, sonra başka bir semt. Üç-dört iş, üç-dört hikâye ve semtin günü de aynı dosyadadır. Satılık ve kiralık ev bu pakette yoktur (altyapısı W3'te).
 **Kabul:** denetçi "Tamam" der; `gecis.test.ts` geçer; resimlerde boş, bozuk ya da Daramcık'a benzeyen yer yok; Claude oynar, cilalar, yayınlar.
 
 **W1 Bölge altyapısı (ilk plan).** Oyuncu hiçbir fark görmez. `world/map.ts` tek harita olmaktan çıkar, `AreaDef` listesinin ilk satırı olur (tasarım yol

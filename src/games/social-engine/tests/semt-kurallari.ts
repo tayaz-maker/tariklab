@@ -123,6 +123,8 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
   }
   two((s.hikayeler ?? []).map((h) => h.kim), "hikâye anlatan");
   if (s.soylenti) no(s.soylenti.length >= 8 && s.soylenti.every((t) => t.length > 20 && t.length < 130), "soylenti: en az sekiz söz, her biri 20 ile 130 harf arasında");
+  if (s.sohbet) no(s.sohbet.length >= 6 && s.sohbet.every((l) => l.length >= 4 && l.every((t) => t.length > 2 && t.length <= 44)), "sohbet: en az altı konu, her birinde en az dört kısa söz (en çok 44 harf)");
+  for (const t of [...(s.soylenti ?? []), ...(s.sohbet ?? []).flat()]) no(!/undefined|\{/.test(t), `söz bozuk: "${t}"`);
   if (s.gunu) no(s.gunu.ay >= 1 && s.gunu.ay <= 12 && s.gunu.gun >= 1 && s.gunu.gun <= 28 && s.gunu.from < s.gunu.to && s.gunu.to - s.gunu.from >= 45 && s.gunu.r >= 3, "gunu: gün 1–28 arası, en az 45 dakika sürer, en az 3 karoluk yer ister");
   if (out.length) return out;
 
