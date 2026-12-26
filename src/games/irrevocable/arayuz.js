@@ -79,7 +79,6 @@ export const UI={
  "ad_ulke": "{ad}, {ulke}",
  "ad_yer_n_gun": "{ad}, {yer}, {n}. gün",
  "depo_L_depo_100_kilometrede_yakit_L_": "{depo} L depo, 100 kilometrede {yakit} L, {su} L su, {yuk} kg yük",
- "kanal_frekans": "{kanal}, {frekans}",
  "km_kilometre_gun_gece": "{km} kilometre, {gun}, {gece}.",
  "km_km_gun_gece": "{km} km, {gun}, {gece}.",
  "mola_yer_gun_gun": "{mola}, {yer}, {gun}. gün",

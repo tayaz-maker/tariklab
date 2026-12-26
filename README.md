@@ -3,7 +3,7 @@
 [![TarikLab'ın ana sayfasındaki raf ve oyunların deri ciltleri](public/og.jpg)](https://www.tariklab.com)
 
 **[www.tariklab.com](https://www.tariklab.com)**: tarayıcıda oynanan on iki oyun. Üyelik gerekmez, kayıtlar oyuncunun kendi
-cihazında durur. Site sessizdir (yalnız SOCIAL ENGINE ve Irrevocable'ın kapatılabilen kendi sesi var), reklam ve izleme yoktur. Türkçe, İngilizce ve Lehçe.
+cihazında durur. Site sessizdir (yalnız SOCIAL ENGINE'in kapatılabilen kendi sesi var), reklam ve izleme yoktur. Türkçe, İngilizce ve Lehçe.
 
 | Oyun | Adres | Kod | Belge |
 | --- | --- | --- | --- |

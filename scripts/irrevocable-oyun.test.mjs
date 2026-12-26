@@ -24,7 +24,7 @@ test("English and Polish hold every text, with the same places for names and num
 });
 
 test("the journey can be finished and no ending is the only one", { timeout: 300_000 }, () => {
-  for (const name of ["denge", "cesit", "ezgi"]) {
+  for (const name of ["denge", "cesit"]) {
     const { status, stdout, stderr } = run(name);
     assert.equal(status, 0, name + "\n" + stdout.slice(-1500) + stderr.slice(-500));
   }

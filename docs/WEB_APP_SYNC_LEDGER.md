@@ -3471,3 +3471,11 @@ and saves are untouched. What was found and repaired:
 
 - **What:** `AGENTS.md` and `OPS.md` say what is true since 24 December 2026: previews of branches are off, only a merge into `main` takes build minutes, about one and a half. The rules stay: push once when the work is finished, one release for a finished piece.
 - Native follow-up: no.
+
+## 2026-12-26 — Irrevocable: no radio and no sound
+
+- **Why:** the owner found the music unnecessary and asked for the radio to go entirely.
+- **What:** the synthesiser, the channels with their hosts, the chip on the screen, the app in the phone, the button and box while driving and the key R are gone. Tomorrow's weather comes from satellite internet alone. In the stories people still speak of radios.
+- **Silence:** `scripts/silence.test.mjs` is back to one exception, SOCIAL ENGINE; Irrevocable is held to the rule like every other game.
+- **Saves:** unchanged. The old preference `irv.radyo` is simply not read any more.
+- Native follow-up: no.

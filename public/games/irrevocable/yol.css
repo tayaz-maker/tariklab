@@ -535,7 +535,7 @@
 }
 #ust #tabela b{white-space:normal;overflow:visible;font-size:clamp(22px,2vw,28px);text-wrap:balance}
 #ust #tabela span{display:block;font-size:17px;margin-top:3px;color:#e5f5e8}
-#ust :is(#bar,#para,#saat),#alt #radyo{background:var(--tahta);box-shadow:var(--cerceve),var(--kabartma)}
+#ust :is(#bar,#para,#saat){background:var(--tahta);box-shadow:var(--cerceve),var(--kabartma)}
 #ust #bar{
  grid-template-columns:1.05fr 1.22fr 1.22fr .9fr 1.06fr .96fr .94fr;
  gap:8px;padding:8px 10px 9px;align-items:stretch;max-width:880px;
@@ -554,12 +554,6 @@
 #ust #saat span{color:var(--kagit)}
 #ust #saat span span{color:#97e5fc!important;display:block}
 #ust #saat canvas{align-self:center}
-#ust #calan{
- background:var(--tahta);box-shadow:var(--cerceve),inset 4px 0 var(--r);
- color:var(--kagit);gap:6px;min-height:44px;font-size:18px;max-width:100%;padding:6px 11px 7px 12px;
-}
-#ust #calan span{white-space:normal;overflow:visible;overflow-wrap:anywhere}
-#ust #calan.kapali{color:#f5dcba}
 #ust button:focus-visible,#alt button:focus-visible{outline:3px solid #ffde89;outline-offset:3px}
 #alt{gap:9px}
 #alt #oneri,#uyari.kut{
@@ -586,8 +580,6 @@
 #alt #dock .yes{flex:2.25}
 #alt #surus{gap:7px}
 #alt #surus .d{min-height:46px;font-size:21px;padding:7px 13px 9px}
-#alt #radyo{padding:6px 11px 8px;font-size:18px;line-height:1.12;color:#fff5d5;text-wrap:pretty}
-#alt #radyo b{color:var(--bal)!important}
 #alt #cizgi{height:25px;margin-inline:14px}
 #alt #cizgi::before{top:15px;height:4px;box-shadow:0 0 0 2px #281813;background:repeating-linear-gradient(90deg,var(--bal) 0 14px,#281813 14px 22px)}
 #alt #cizgi .sm{filter:drop-shadow(0 2px #24160f)}
@@ -607,7 +599,6 @@
  #ust #sag{display:flex;align-items:start;gap:8px}
  #ust #saat{min-height:46px}
  #ust #para{min-height:46px}
- #ust #calan{max-width:min(100%,360px)}
  #ust #tabela{max-width:100%;justify-self:start}
 }
 @container ust (max-width:640px){
@@ -620,7 +611,6 @@
  #ust #tabela{padding:8px 11px 9px;align-self:stretch;justify-self:stretch;display:flex;flex-direction:column;justify-content:center}
  #ust #tabela b{font-size:21px}
  #ust #tabela span{font-size:16px;line-height:1}
- #ust #calan{font-size:16px}
  #ust #bar,body.acik #ust #bar{grid-template-columns:1.05fr 1.32fr 1.32fr .8fr 1.08fr .9fr .85fr;gap:4px;padding:6px}
  #ust .st{font-size:16px}
  #ust .st :is(.ad,.dg){letter-spacing:-.35px}
@@ -649,7 +639,6 @@
  #alt #surus .d{font-size:18px;padding-inline:6px;gap:4px;min-height:46px}
  #alt #surus .sira .d{flex-grow:1}
  #alt #surus .d[data-t=kam]{flex-basis:81px}
- #alt #radyo{font-size:16px}
  #uyari.kut{top:max(175px,31%)}
 }
 @media(max-width:378px){
@@ -659,7 +648,6 @@
  body:not(.acik) #ust{grid-template-columns:24% minmax(0,1fr) auto;gap:6px 8px;padding-top:6px}
  body:not(.acik) #ust #bar{grid-area:1/2;align-self:stretch;align-items:center}
  body:not(.acik) #ust #sag{grid-area:1/3/3/4;display:grid;gap:6px}
- body:not(.acik) #ust #calan{grid-area:2/1;max-width:100%;font-size:16px}
  #ust #tabela{padding:7px 10px 8px;align-self:stretch;justify-self:stretch}
  #ust #tabela b{font-size:19px}
  #ust #tabela span{font-size:16px}
@@ -674,7 +662,6 @@
  #alt #tempo .d,#alt #dock .d{font-size:19px;min-height:46px;padding:4px}
  #alt #dock small{font-size:16px}
  #alt #surus{grid-template-columns:auto minmax(0,1fr);gap:5px 10px;align-items:center}
- #alt #surus #radyo{grid-area:1/2;font-size:16px;padding:4px 8px 5px}
  #alt #surus #molab{grid-area:1/1;font-size:18px;padding:4px 12px 6px}
  #alt #surus #cizgi{grid-area:2/1/3/3;height:19px}
  #alt #cizgi::before{top:11px}
@@ -894,7 +881,6 @@
 #panel :is(.is,.kart) .soluk{color:#60462e}
 #panel .uyg .d:focus-visible{outline:3px solid #6c2a16}
 #panel header .d:focus-visible{outline-color:#ffdd84}
-#ust #calan span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @container ust (max-width:420px){
  #ust #bar .st:nth-child(n){display:grid;grid-template-columns:1fr;justify-items:center;gap:1px}
  #ust #bar .st .cb{width:100%}
@@ -902,7 +888,6 @@
  #ust #bar .st:nth-child(n){grid-column:auto}
  #ust #bar .st .dg{letter-spacing:-.65px;white-space:normal;text-align:center}
  #ust #bar .st .ad{letter-spacing:-.7px}
- #ust #calan{max-width:70vw}
 }
 @container ust (max-width:330px){
  #ust #bar,body.acik #ust #bar{grid-template-columns:repeat(4,minmax(0,1fr))}

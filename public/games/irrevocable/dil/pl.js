@@ -1025,7 +1025,6 @@ takipDi
 {ad}, {ulke}
 {ad}, {yer}, {n}. gBn
 {depo} ~l depo, 100 kilometrede {yakit} ~l, {su} ~l su, {yuk} kg yBk
-{kanal}, {frekans}
 {km} kilometre, {gun}, {gece}.
 {km} km, {gun}, {gece}.
 {mola}, {yer}, {gun}. gBn
@@ -2181,104 +2180,6 @@ K~a~y ~t~a~z~e@~y~o~l ~b~a~y~a~t
 ~m~o~t~e~l
 ~b~oN ~o~d~a ~v~a~r
 ~k~a~r~p~u~z
-~uykusuz caz
-G~uyuyamayanlar, dFnmeyenler, park yeri arayanlar. ~hepinize iyi yollar.H
-G~bir dinleyici sormuC: ev neresi? ~cevabA bilen aramasAn, DalsAn.H
-G~sAradaki parDa, tek baCAna yemek yiyenlere.H
-G~saat geD oldu diyenlere: saat kimseye geD kalmaz, siz kalArsAnAz.H
-G~bu frekansta reklam yok. ~reklam veren de yok.H
-G~biri az Fnce telefonu aDAk unuttu. ~bir sBre birlikte bulaCAk yAkadAk.H
-G~yine bir masada karCAlAklA iki fincan. Ikisi de benim.H
-G~sesi biraz kAstAm. ~aranAzda koltukta uyuyakalanlar var.H
-G~gece vardiyasAndan DAkan hemCireye, evine kadar eClik edelim.H
-G~bantta bir sandalye gAcArdAyor. ~her seferinde dFnBp bakAyorum.H
-G~penceresi aydAnlAk kalmAC tek daireye iyi geceler.H
-G~saatin kAsa kolu da uzun yolu seDti bu gece.H
-G~beklediEiniz haber geldiyse gerisini yarAn dinlersiniz.H
-GNu son notanAn biraz daha kalmasAna izin verelim.H
-~yol 98
-~blues ve toz
-G~trafik yok. KBnkB burada kimse yok.H
-G~reklamlar: ~lastiEiniz kel mi? ~biz de keliz, anlarAz.H
-G~hava gBzel, siz de gBzelsiniz, benzin pahalA.H
-G~dBn bir geyik aradA, kapattA. ~dikkatli sBrBn.H
-GIstek parDa almAyoruz. Istekleri bize kasabanAn berberi bildiriyor.H
-G~usta, pompa solda. ~sen yine saEa yanaCtAn.H
-G~bizde yol tarifi kolay. ~yaE kokusunu geD, lastik kokusundan dFn.H
-G~kaportacA kardeCim, bu solo sana. KekiDle eClik etme.H
-G~bir somun arttAysa yedektir. ~bizim stBdyo da Fyle kuruldu.H
-G~bugBn kamyonlarAn arkasAnda yazanlarA okuyoruz. Ilki Damur.H
-G~yakAt ibresiyle kBs yatmayAn. ~sabah ilk onu gFreceksiniz.H
-GKekici yola DAkmAC usta. ~biz buradan DalalAm, o oradan Deksin.H
-G~yol raporu geldi. ~saE Ceritte bir buzdolabA kapaEA var. ~bizimki mi?H
-G~sAradaki gitarAn ayarAnA kim yaptAysa bizim minibBse de baksAn.H
-~radio ~paciencia
-~latin, acelesiz
-G~tranquilo. ~despacio. ~llegas.H ~yani: sakin ol, varArsAn.
-G~kamyoncular iDin bir selam: korna DalmayAn, uyuyorum.H
-G~hoy no hay prisa.H ~bugBn acele yok.
-G~saat kaD mA? ~yemek saati.H
-G~otobBs gecikti diyenler: otobBs de sizi bekledi, siz yoktunuz.H
-G~hola, sofrada yer aDtAk. ~tabure biraz kAsa, idare et.H
-G~henBz kalkma. ~en gBzel kAsmA tabaEAn dibinde.H
-GIki CarkA arasAna bir dilim mango sAEar mA? ~deneyelim.H
-G~bugBn gFlgede kaD derece var, bilmiyorum. ~gFlgeyi biri kapmAC.H
-G~kFCedeki masayA senin iDin tuttum. ~acele etme, ben oturuyorum.H
-G~bir tur daha dFnelim mi? ~bu sefer adAmlarA sen say.H
-G~kahven soEuduysa buzu benden. ~bardaEAnA getir.H
-G~gracias, kArmAzA bisikletli dostum. ~radyoyu yine sen kurtardAn.H
-G~tencerenin kapaEA oynuyor. ~birazdan ritmi o devralacak.H
-~anadolu 45Llik
-~baElama ve fuzz
-G~gurbetteki dinleyicimize: annen aradA, ‘yemek yedi miL diye soruyor.H
-G~bu plaEA bulana kadar BD Cehir, bir de evlilik eskittik.H
-GKayA koyan kapatsAn radyoyu. ~kapatmayan ikinci bardaEA iDsin.H
-G~okyanusun FbBr yanAndan sesleniyoruz. ~sinyal iyi, moral orta.H
-G~baElamanAn teli koptu, canlA yayAnda taktAk. ~fark etmediniz, aferin.H
-GNu iEneyi usulca indireyim de kapAdaki komCu uyanmasAn.H
-G~gidenin ardAndan su dFktBk efendim. ~saksAlar da nasibini aldA.H
-G~mendili kim sallAyorsa baCa o geDsin. ~biz buradan yetiCiriz.H
-G~muavin kardeCim, arka dFrtlBnBn selamAnA aldAk.H
-G~gurbetten mektup geldi. ~zarfAn iDinde tek bir ayva DekirdeEi.H
-GInce belli bardakta bir kaCAk eksik. ~stBdyoda ritim tutuyor.H
-G~kFyden gelen peynir tenekesinde bu kez kArk beClik DAktA.H
-G~dBEBn sahibi rica etti. ~gelinle damat gelene kadar bir yBz daha.H
-GNu plaEAn gFbeEine adAnA yazan kimse hJlJ aklAmda.H
-~neon 88
-~gece sBrBCB
-G~farlarA yak, camA aD, geleceEi 1986Ldan dinle.H
-G~bu kanal gBneC gFzlBEB takAlarak yayAmlanmaktadAr.H
-G~hAz yapmayAn. ~parDa zaten hAzlA.H
-G~neon yanAyorsa biz de buradayAz.H
-G~stBdyo mor. ~saat dijital. ~ben biraz geriden geliyorum.H
-G~kaset sAkACtA. ~bir kalem ve iki dakika rica edeceEim.H
-G~gece modu aDAk. ~kaldArAm taClarA pembe.H
-G~tBnelde kaybolursam DAkACta aynA vuruCta buluCuruz.H
-G~kArmAzA ACAk. ~dur. ~davul girsin.H
-G~voltmetre oynuyor. ~ya baslar iyi ya priz gevCek.H
-G~son dansA robotlara bAraktAk. ~birbirlerine baElanamadAlar.H
-G~aynada iki far. MD saniye sonra iki Dizgi.H
-G~yarAn sabahAn ilk otobBsB dBnden kalktA.H
-G~kasetin FbBr yBzBnde bu caddenin sabahA var.H
-~kuzey ~iCAEA
-~sakin, uzun, soEuk
-G~dACarAsA eksi on. IDerisi size kalmAC.H
-G~bu parDa on bir yAl Fnce baCladA. ~bitince haber veririz.H
-G~ren geyikleri bu saatte dinliyor. ~sesi fazla aDmayAn.H
-G~buzun altAndan su geDiyor. ~az sonra duyulur.H
-G~kAyAdaki son ev ACAEAnA sFndBrdB.H
-G~kupa avucunda AsAnana kadar buradayAz.H
-G~gFle bir kar tanesi daha dBCtB. Iz kalmadA.H
-G~bugBn gBn doEumunu iki kiCi bekledik. ~biri tilkiydi.H
-G~pusula kuzeyi buldu. ~ben eldivenimi arAyorum.H
-GKamlarAn arasAndaki beyazlAk birazdan yol olacak.H
-G~kayAt sBrByor. ~az Fnce boC sandAEAnAz yerde kar yaEAyordu.H
-G~kAyAdaki kayAEAn ipi donmuC. ~bahara kadar bir yere gitmez.H
-G~rBzgJr yFn deEiCtirdi. ~bacanAn dumanAndan anladAm.H
-GNimdi biraz susalAm. ~su AsAtAcAsA da sustu.H
-~radyo kapalA
-~yolun kendi sesi
-~sessizlik. ~bazen en iyi CarkA.
 GmerhabaH
 GteCekkBrlerH
 GlBtfenH
@@ -2662,7 +2563,6 @@ Onceki
 ~english
 ~polski
 ~oyun sahnesi
-~radyoyu aD
 ~akAllA saat: nabAz ve saElAk
 I~s~t~a~n~b~u~l
 ~u~s~h~u~a~i~a
@@ -2715,8 +2615,6 @@ IC
 ~beyaz bir tavan
 MD gBn geDmiC. ~biri seni bulmuC.
 ~yarAn: {hava}.
-~radyo sFyledi, yarAn: {hava}.
-Kekmiyor. ~hava durumu iDin radyoyu aD ya da uydu internet al.
 {n} gBn
 ~var
 ~sat
@@ -2756,19 +2654,8 @@ Kekmiyor. ~hava durumu iDin radyoyu aD ya da uydu internet al.
 ~yolun Fzeti
 {n} arAza
 {n} tuvalet faciasA
-~radyo
 ~kapalA
-~sessizlik
-~aD
-~sAradaki
-~sesi kAs
-~sesi aD
-~kanallar
-~haber
 ~ayarlar
-~radyo: aDAk
-~radyo: kapalA
-~oyundaki tek ses radyodur
 ~kBfBr: aDAk
 ~kBfBr: kapalA
 Insanlar gerDek hayattaki gibi konuCur
@@ -2860,17 +2747,6 @@ Nehir: iC, tamirhane, klinik ve tuvalet boCaltma istasyonu var.
 ~fotoEraf Dek
 ~kamera
 ~hAzlA geD
-G~yarAn fArtAna var. ~aDAk arazide kalan bizi aramasAn, hat Dekmiyor.H
-G~yarAn kar geliyor. ~zinciri olan taksAn, olmayan dua etsin.H
-G~yarAn yaEmur. KatAsA akAtan karavanlara sabAr diliyoruz.H
-G~yarAn hava bulutlu. ~bahaneniz kalmadA.H
-G~yarAn hava aDAk. ~bahaneniz kalmadA.H
-G{ad} yFnBnde yol aDAk. ~bizim bildiEimiz kadarAyla, ki pek bilmeyiz.H
-G~gece sBrenler: yolda gFzleri parlayan her Cey geyik deEildir. ~yine de fren.H
-G~bir banka dinleyicimizi arAyor. ~kim olduEunu o biliyor.H
-G~bFlgede aEAr bir koku ihbarA var. ~karavancAlar, tankAnAza bakAn.H
-GOn koltuEun sahibi {ad}, sana da selam. ~asAl dinleyicimiz sensin.H
-GNu karavancA yine buralarda diyorlar. ~selam sana BnlB.H
 {ad} yolu
 ~kare deftere eklendi
 ~mola: {ad}
@@ -2941,7 +2817,6 @@ Kizime dFn
 ~eylem iDinden ~karavanLA aD. ~akCam olduysa geceyi geDir. ~gBndBz biraz kestir.
 ~mola tabelasA DAkAnca dokun. ~karavan kendi durur. ~her sBrBCte bir kez.
 ~hayvan uyarAsAnda hemen ~frenLe bas. ~ben buradan pedala yetiCemiyorum.
-~yoldayken radyo dBEmesi kanal deEiCtirir. ~ses ayarA telefondaki ~radyoLda.
 Ipucunu kapat
 ~y~o~l ~b~u~r~a~d~a / ~bI~tI~y~o~r
 ~kBnye
@@ -2952,7 +2827,6 @@ Ipucunu kapat
 ~tuClar
 ~boCluk
 ~kamera deEiCtir
-~radyo kanalA deEiCtir
 ~hAzlA sBrBC
 ~sBrBCte mola, kampta ~atlas
 ~esc
@@ -2960,7 +2834,8 @@ Ipucunu kapat
 ~tamam
 ~nasAl oynanAr
 ~oyunlara dFn
-~amaD, karavanla ~new ~yorkLtan ~ushuaiaLya varmak. ~yakAtA, suyu, tuvaleti, uykunu ve moralini gFzet. ~yolda DalAC, insanlarla tanAC, defterindeki 12 hayalin peCine dBC.`),v=ac("łęśąóż„”ćńźŚŁŻ éáĘ°…ĄÓ·¡ıç",`styczeJ
+~amaD, karavanla ~new ~yorkLtan ~ushuaiaLya varmak. ~yakAtA, suyu, tuvaleti, uykunu ve moralini gFzet. ~yolda DalAC, insanlarla tanAC, defterindeki 12 hayalin peCine dBC.
+Kekmiyor. ~yarAnAn havasA iDin uydu internet al.`),v=ac("łęśąóżć„”ńźŚŁŻ éáĘ°…ĄÓ·¡ıç",`styczeJ
 luty
 marzec
 kwiecieJ
@@ -2981,19 +2856,19 @@ grudzieJ
 ~maAy grill
 ~smartwatch
 ~niebieski autobus
-~obok stoi szkolny autobus. ~z karoserii zAazi niebieska farba. ~wysiada kobieta i podaje ci klucz. G~zawEr w toalecie masz na odwrEt, zAotko. ~rano byC siB zdziwiAH.
+~obok stoi szkolny autobus. ~z karoserii zAazi niebieska farba. ~wysiada kobieta i podaje ci klucz. H~zawEr w toalecie masz na odwrEt, zAotko. ~rano byC siB zdziwiAI.
 ~naprawcie to razem
 ~czterdzieCci lat woziAa listy. ~od dziesiBciu wozi siebie. ~zawEr na miejscu, termos po kawie pusty.
 ~podziBkuj, zrEb to sam
-~daAeC radB. ~dwie godziny i jedna czBCI w zapasie.
+~daAeC radB. ~dwie godziny i jedna czBCG w zapasie.
 ~znowu ten autobus
-~dolores oglDda zachEd sAoJca z dachu autobusu. G~wiesz, co siB liczy w trasie? ~mieI na kogo liczyI. ~czBCci zamienne kupiszH.
+~dolores oglDda zachEd sAoJca z dachu autobusu. H~wiesz, co siB liczy w trasie? ~mieG na kogo liczyG. ~czBCci zamienne kupiszI.
 ~zaproC jD na kolacjB
 ~uczta prosto z puszki. ~dolores miaAa zastrzeFenia do przepisu. ~wziBAa dokAadkB.
 ~poproC o notes z adresami
 ~narysowaAa ci dojazd do trzech kempingEw. ~na odwrocie koperty.
 ~autobus nie odpala
-~bizony otoczyAy niebieski autobus. ~rozrusznik milczy. ~dolores wzrusza ramionami. G~mnie siB nie spieszy. ~im teFH.
+~bizony otoczyAy niebieski autobus. ~rozrusznik milczy. ~dolores wzrusza ramionami. H~mnie siB nie spieszy. ~im teFI.
 ~daj jej czBCci do silnika
 ~autobus zakaszlaA i ruszyA. ~dostaAeC od ~dolores stary stempel pocztowy. ~d~o~rR~c~z~o~n~o.
 ~podADcz kable rozruchowe
@@ -3001,49 +2876,49 @@ grudzieJ
 ~wezwij lawetB
 ~przyjechaAa laweta. ~rachunek na pEA.
 ~kraniec pEAnocy
-~dolores siedzi na pomoCcie. G~dalej nie jadB. ~ty masz jeszcze kawaA drogi. ~napisz do mnie z poAudnia. ~na papierze. ~tak, Febym nie musiaAa przewijaI palcemH.
+~dolores siedzi na pomoCcie. H~dalej nie jadB. ~ty masz jeszcze kawaA drogi. ~napisz do mnie z poAudnia. ~na papierze. ~tak, Febym nie musiaAa przewijaG palcemI.
 ~obiecaj
 ~obiecaAeC. ~daAa ci pustD kopertB ze znaczkiem.
-~powiedz, Fe nie umiesz siB FegnaI
-G~nikt nie umie. ~po to mam autobusH.
+~powiedz, Fe nie umiesz siB FegnaG
+H~nikt nie umie. ~po to mam autobusI.
 ~pusta koperta
 ~poCrodku najwiBkszego lustra Cwiata znalazAeC w schowku kopertB. ~znaczek wciDF na miejscu.
 ~napisz do ~dolores
-~cztery strony. ~na koJcu napisaAeC G~d~o~rR~c~z~o~n~oH. ~na pocztB byAo 90 km. ~warto byAo.
+~cztery strony. ~na koJcu napisaAeC H~d~o~rR~c~z~o~n~oI. ~na pocztB byAo 90 km. ~warto byAo.
 ~napiszesz pEKniej
 ~koperta wrEciAa do schowka. ~on pamiBta wszystko.
 ~akordeon i klucze
-~na parkingu spod pikapa wystajD tylko buty. ~wystukujD rytm. G~podaj dwunastkB, a bBdB ci winien piosenkBH.
+~na parkingu spod pikapa wystajD tylko buty. ~wystukujD rytm. H~podaj dwunastkB, a bBdB ci winien piosenkBI.
 ~podaj klucz i usiDdK
 ~mateo naprawiA pikapa, zagraA ci, a potem zajrzaA teF do twojego silnika.
 ~najpierw piosenka
 ~zagraA. ~pikap dalej stoi. ~nastrEj dopisuje.
 ~koncert na klifie
-~za zakrBtem znajomy akordeon. ~mateo gra dla oceanu. G~wracam do domu. ~trochB naokoAoH.
+~za zakrBtem znajomy akordeon. ~mateo gra dla oceanu. H~wracam do domu. ~trochB naokoAoI.
 ~naucz siB piosenki po hiszpaJsku
 ~twEj akcent rozbawiA go do Aez. ~chyba Fe to od wiatru.
 ~pomilcz i posAuchaj
 ~czasem tak siB najlepiej rozmawia.
-GX~hermano!H
-~pierwsze duFe miasto za granicD. ~mateo dopada ciB przy stoisku z krewetkami. G~mEj kraj, mEj rachunek. ~bez dyskusjiH.
+HX~hermano!I
+~pierwsze duFe miasto za granicD. ~mateo dopada ciB przy stoisku z krewetkami. H~mEj kraj, mEj rachunek. ~bez dyskusjiI.
 ~nie dyskutuj
 ~krewetki na jedenaCcie sposobEw. ~ostatnie wziDAeC za deser.
-~daj mu sprawdziI klocki hamulcowe
-G~najpierw robota, potem jedzenieH. ~zjedliCcie teF.
+~daj mu sprawdziG klocki hamulcowe
+H~najpierw robota, potem jedzenieI. ~zjedliCcie teF.
 ~w domu
-~w drzwiach mama. ~trzy metry przed niD ~mateo. ~pierwszy raz od lat nie wie, co zrobiI.
-~klepnij go w ramiB. G~idKH.
-~poszedA. ~dla ciebie teF nakryli. ~przepisu na mole siB nie zapisuje. ~trzeba go opowiedzieI.
+~w drzwiach mama. ~trzy metry przed niD ~mateo. ~pierwszy raz od lat nie wie, co zrobiG.
+~klepnij go w ramiB. H~idKI.
+~poszedA. ~dla ciebie teF nakryli. ~przepisu na mole siB nie zapisuje. ~trzeba go opowiedzieG.
 ~wymknij siB po cichu
-~wieczorem pod drzwiami kampera znalazAeC garnek mole. ~i kartkB. G~widziaAem ciBH.
+~wieczorem pod drzwiami kampera znalazAeC garnek mole. ~i kartkB. H~widziaAem ciBI.
 ~w pojedynkB
-~rowerzystka w deszczu. ~na sakwie chorDgiewka G~a~l~a~s~k~a → ~u~s~h~u~a~i~aH. G~a ty z silnikiem? ~tak siB nie liczy!H Lmieje siB.
+~rowerzystka w deszczu. ~na sakwie chorDgiewka H~a~l~a~s~k~a → ~u~s~h~u~a~i~aI. H~a ty z silnikiem? ~tak siB nie liczy!I Lmieje siB.
 ~daj herbatB i rBcznik
 ~po dwEch godzinach skarpetki wyschAy, a ty znaAeC kaFdy podjazd w trzech krajach.
 ~zaproponuj wyCcig
-G~do zobaczenia w ~ushuaiaH. ~mEwiAa serio.
+H~do zobaczenia w ~ushuaiaI. ~mEwiAa serio.
 ~wyprzedziA ciB rower
-~na placu znajomy rower. ~freya dotarAa tu dwa dni przed tobD. G~korki?H
+~na placu znajomy rower. ~freya dotarAa tu dwa dni przed tobD. H~korki?I
 ~postaw jej kawB
 ~ona opowiadaAa o zjazdach. ~ty o klimatyzacji. ~wygraAa.
 ~zaAataj dBtkB
@@ -3051,99 +2926,99 @@ Matka trzymaAa, rozmowa siB kleiAa. ~dostaAeC buteleczkB oleju do AaJcucha.
 ~kropka na pustyni
 ~kropka na horyzoncie roCnie. ~freya. ~woda siB skoJczyAa. ~upEr jeszcze nie.
 ~daj jej 20 litrEw wody
-G~teraz remisH. ~usiedliCcie na Crodku pustyni i parsknBliCcie Cmiechem.
+H~teraz remisI. ~usiedliCcie na Crodku pustyni i parsknBliCcie Cmiechem.
 ~podwieK jD do wioski
 ~zmieCciliCcie rower. MEFko pachnie teraz olejem do AaJcucha.
 ~pod wiatr
 ~wieje 90 km/h. ~tym razem to ~freya niesie rower. ~do ~ushuaia zostaA ostatni odcinek.
-G~jedK za mnD, osAoniB ciBH
+H~jedK za mnD, osAoniB ciBI
 ~przez 50 km osAaniaAeC jD od wiatru. ~w lusterku zobaczyAeC, jak ci macha.
 ~ugotuj zupB
-~dwie miski, dAugie spojrzenie na mapB. G~nie chcB, Feby to siB skoJczyAoH. ~ty teF nie.
+~dwie miski, dAugie spojrzenie na mapB. H~nie chcB, Feby to siB skoJczyAoI. ~ty teF nie.
 ~teleskop pod ladD
-~walt nie chce wziDI pieniBdzy za paliwo. G~najpierw popatrzH. ~w teleskopie ~saturn. ~z pierCcieniami i caAD resztD. ~malutki. ~prawdziwy.
+~walt nie chce wziDG pieniBdzy za paliwo. H~najpierw popatrzI. ~w teleskopie ~saturn. ~z pierCcieniami i caAD resztD. ~malutki. ~prawdziwy.
 ~zostaJ na noc
 ~siedem ciaA niebieskich, paczka ciastek. ~walt dolaA ci 15 litrEw do baku. ~na koszt firmy.
 ~popatrz, podziBkuj i ruszaj
 ~widziaAeC ~saturna. ~wszystko inne jakieC maAe.
 ~ciemne niebo
-~walt wziDA urlop na oglDdanie gwiazd w ~kanadzie. G~dziC kometa. ~wrEci za 4200 lat. ~a ja mam juF coC na tamten tydzieJH.
+~walt wziDA urlop na oglDdanie gwiazd w ~kanadzie. H~dziC kometa. ~wrEci za 4200 lat. ~a ja mam juF coC na tamten tydzieJI.
 ~dosuJ krzesAo
-~widzieliCcie jD. Nadnego zdjBcia. ~obaj bBdziecie pamiBtaI.
+~widzieliCcie jD. Nadnego zdjBcia. ~obaj bBdziecie pamiBtaG.
 ~zrEb zdjBcie i sprzedaj
 ~kupiAa je redakcja pisma. ~walt teF dostaA odbitkB.
 ~dzwoni ~cem
-G{~ty draniu|~stary}, biurko dalej puste. ~kwiatek ci usechA. ~wracasz, co?H ~w tle drukarka. ~znajomy Ccisk w FoADdku.
-G~nieH.
-~cisza. G{~brawo, skurczybyku.|~brawo.}H ~drukarka siB zaciBAa. ~rozADczyA siB.
-G~zobaczymyH.
+H{~ty draniu|~stary}, biurko dalej puste. ~kwiatek ci usechA. ~wracasz, co?I ~w tle drukarka. ~znajomy Ccisk w FoADdku.
+H~nieI.
+~cisza. H{~brawo, skurczybyku.|~brawo.}I ~drukarka siB zaciBAa. ~rozADczyA siB.
+H~zobaczymyI.
 ~nie zobaczycie. ~obaj to wiecie.
-G~jestem na zebraniu. ~wyciszyAem mikrofon. ~powiedz mi, co teraz widziszH.
+H~jestem na zebraniu. ~wyciszyAem mikrofon. ~powiedz mi, co teraz widziszI.
 ~opisz jezioro
 ~opowiadaAeC cztery minuty. ~w koJcu na zebraniu ktoC spytaA ~cema, z czego siB tak cieszy.
 ~wyClij zdjBcie
 ~ustawiA je na tapetB. ~caAe piBtro ma teraz twoje jezioro.
-G~rzuciAem pracBH. ~dAuga cisza. G~powiedz coC, caAy siB trzBsBH.
-G~gratulacje. ~znajdK kamper ze sprawnD toaletDH.
+H~rzuciAem pracBI. ~dAuga cisza. H~powiedz coC, caAy siB trzBsBI.
+H~gratulacje. ~znajdK kamper ze sprawnD toaletDI.
 LmiaA siB. ~potem pAakaA i znEw siB CmiaA. ~trzy godziny rozmowy.
-G~jesteC pewien?H
-G~nie. ~ty teF nie byAeCH. ~racja.
+H~jesteC pewien?I
+H~nie. ~ty teF nie byAeCI. ~racja.
 ~pocztEwka
-~pracownik kempingu podaje ci kopertB. ~cem w ~gruzji, przed busem. ~ramiB spalone sAoJcem. ~na odwrocie dwa sAowa. G~nie wracamH.
+~pracownik kempingu podaje ci kopertB. ~cem w ~gruzji, przed busem. ~ramiB spalone sAoJcem. ~na odwrocie dwa sAowa. H~nie wracamI.
 ~powieC na lusterku
 ~pocztEwka koAysze siB pod lusterkiem. ~teraz jedziecie we dwEch.
 ~odpisz
-~wysAaAeC mu zdjBcie jeziora. ~z tyAu G~zadzwoJ po zebraniuH. ~zadzwoniA wieczorem.
+~wysAaAeC mu zdjBcie jeziora. ~z tyAu H~zadzwoJ po zebraniuI. ~zadzwoniA wieczorem.
 ~nocna ~linia
-~wCrEd trzaskEw kobiecy gAos. ~i to po turecku. G~tu ~nocna ~linia. ~dla tych, co nie CpiD, nie wracajD albo szukajD miejsca do parkowania. ~szerokiej drogiH.
-~zapisz czBstotliwoCI
+~wCrEd trzaskEw kobiecy gAos. ~i to po turecku. H~tu ~nocna ~linia. ~dla tych, co nie CpiD, nie wracajD albo szukajD miejsca do parkowania. ~szerokiej drogiI.
+~zapisz czBstotliwoCG
 6180 k~hz. ~wyryAeC na schowku.
-~wyADcz, idK spaI
+~wyADcz, idK spaG
 ~zasnDAeC. ~przyCniA ci siB jej gAos.
 ~znEw ~nocna ~linia
-G~mam takiego sAuchaczaH, mEwi ~ada. G~co noc jego sygnaA dociera z coraz dalszej pEAnocy. ~ktoC ty, kolego z kampera?H
+H~mam takiego sAuchaczaI, mEwi ~ada. H~co noc jego sygnaA dociera z coraz dalszej pEAnocy. ~ktoC ty, kolego z kampera?I
 ~odpowiedz przez radio
-G~irrevocableH. ~dAugi szum. GMadna nazwa. ~nieodwoAalnieH.
+H~irrevocableI. ~dAugi szum. HMadna nazwa. ~nieodwoAalnieI.
 ~tylko sAuchaj
 ~nie kaFdy gAos czeka na odpowiedK.
 ~nocna ~linia zanika
-~wulkan dudni, gAos ~ady nabiera mocy. ~im dalej na poAudnie, tym lepiej jD sAychaI. ~tam musi byI nadajnik.
+~wulkan dudni, gAos ~ady nabiera mocy. ~im dalej na poAudnie, tym lepiej jD sAychaG. ~tam musi byG nadajnik.
 ~nakreCl liniB na mapie
 ~prowadzi w ~andy. ~i tak tam jedziesz.
 ~zamEw piosenkB
 ~puCciAa. ~stara piosenka ze ~stambuAu. ~rBce zostaAy na kierownicy.
 ~czerwone CwiateAko
-~na wzgErzu nadajnik, pod nim chatka. ~otwiera krEtko ostrzyFona kobieta ze sAuchawkami w rBku. G~kolego z kampera. ~masz czternaCcie tysiBcy kilometrEw spEKnieniaH.
+~na wzgErzu nadajnik, pod nim chatka. ~otwiera krEtko ostrzyFona kobieta ze sAuchawkami w rBku. H~kolego z kampera. ~masz czternaCcie tysiBcy kilometrEw spEKnieniaI.
 ~wejdK na antenB
 ~godzina w ~nocnej ~linii. ~trasa, psy, toalety. ~wiadomoCci z dwEch kontynentEw.
 ~poproC o herbatB
 ~podwEjny czajniczek, jak w ~turcji. ~ona teF kiedyC nie wrEciAa. ~duFo ci powiedziaAa bez sAEw.
 ~weterynarka w kolejce do odprawy
-~czekasz na kamper. ~kobieta obok kAEci siB z papugD. ~papuga wygrywa. G~inPs. ~jestem weterynarkD. ~a to ~coronel. ~on jest bezrobotnyH.
+~czekasz na kamper. ~kobieta obok kAEci siB z papugD. ~papuga wygrywa. H~inPs. ~jestem weterynarkD. ~a to ~coronel. ~on jest bezrobotnyI.
 ~przywitaj siB z ~coronelem
 ~coronel ciB zwyzywaA. ~zdaniem ~inPs to wielki komplement.
-~daj jej zbadaI psa
-G~ten pies bardzo ciB kocha. ~nawet badaJ nie trzebaH.
+~daj jej zbadaG psa
+H~ten pies bardzo ciB kocha. ~nawet badaJ nie trzebaI.
 ~plantacja kawy
-~plantacja ~inPs leFy ponad mgAD. G~mamy zbiory, brakuje rDk. ~pAacB kawD i gotEwkD. ~kolejnoCI dowolnaH.
-~poCwiBI dzieJ na zbiory
+~plantacja ~inPs leFy ponad mgAD. H~mamy zbiory, brakuje rDk. ~pAacB kawD i gotEwkD. ~kolejnoCG dowolnaI.
+~poCwiBG dzieJ na zbiory
 ~bolD ciB plecy, rBce pachnD kawD, w kieszeni pieniDdze. ~niezAy ukAad.
 ~pij kawB, podziwiaj widoki
 ~najCwieFsza kawa Cwiata. ~caAa reszta to teraz wrzDtek.
 ~paciencia
-~przy kamperze staje wielka ciBFarEwka. ~kierowca wysiada, patrzy na twojD oponB, krBci gAowD. G~na tym chcesz wjechaI w ~andy?H
-~naucz siB zmieniaI koAo
-~tomQs zna jedno sAowo po angielsku, po turecku ani jednego. ~nauczyA ciB zmieniaI koAo. ~zAapaAeC teF dwa sAowa po hiszpaJsku.
-~uCmiechnij siB. G~cierpliwoCciH
-~krzyknDA GX~paciencia!H i zatrDbiA. ~obudziA trzy wsie.
+~przy kamperze staje wielka ciBFarEwka. ~kierowca wysiada, patrzy na twojD oponB, krBci gAowD. H~na tym chcesz wjechaG w ~andy?I
+~naucz siB zmieniaG koAo
+~tomQs zna jedno sAowo po angielsku, po turecku ani jednego. ~nauczyA ciB zmieniaG koAo. ~zAapaAeC teF dwa sAowa po hiszpaJsku.
+~uCmiechnij siB. H~cierpliwoCciI
+~krzyknDA HX~paciencia!I i zatrDbiA. ~obudziA trzy wsie.
 ~ta, ktEra czeka
-~kobieta nad jeziorem od czterdziestu minut stoi bez ruchu przy statywie. G~za dziesiBI minut zmieni siB CwiatAoH. ~gdy siB zmienia, sAyszysz tylko migawkB.
+~kobieta nad jeziorem od czterdziestu minut stoi bez ruchu przy statywie. H~za dziesiBG minut zmieni siB CwiatAoI. ~gdy siB zmienia, sAyszysz tylko migawkB.
 ~poczekaj obok w ciszy
 ~ani sAowa. ~odchodzDc, podaAa ci odbitkB. ~twEj kamper. ~nawet nie zauwaFyAeC, kiedy zrobiAa zdjBcie.
-~zapytaj, jak robiI zdjBcia
-G~nie spiesz siBH. ~caAa lekcja. ~pomogAo.
+~zapytaj, jak robiG zdjBcia
+H~nie spiesz siBI. ~caAa lekcja. ~pomogAo.
 ~ta sama cisza, inne CwiatAo
-~leyla na targu. ~najpierw dostrzega ciB przez obiektyw. G~masz innD twarz. ~to dobrze. ~zmBczenie przeniosAo siB w inne miejsceH.
+~leyla na targu. ~najpierw dostrzega ciB przez obiektyw. H~masz innD twarz. ~to dobrze. ~zmBczenie przeniosAo siB w inne miejsceI.
 ~obejdKcie razem targ
 ~trzy godziny, jedno zdjBcie. ~warto byAo.
 ~poproC o portret psa
@@ -3151,19 +3026,19 @@ G~nie spiesz siBH. ~caAa lekcja. ~pomogAo.
 ~wystawa
 ~w maAej galerii w ~la ~paz wystawa ~leyli. ~najwiBksza odbitka przy wejCciu. ~kamper o zachodzie sAoJca. ~pod spodem jedno sAowo. ~i~r~r~e~v~o~c~a~b~l~e.
 ~popatrz dAuFej
-G~ciekawe, kto toH, rzuciA ktoC obok. G~nie znam goH, odparAeC z uCmiechem.
+H~ciekawe, kto toI, rzuciA ktoC obok. H~nie znam goI, odparAeC z uCmiechem.
 ~przytul ~leylB
 ~zdziwiAa siB, potem teF ciB objBAa. ~wtedy zmieniAo siB CwiatAo. ~nikt nie zrobiA zdjBcia.
 ~ten od liczenia Crub
-~marek juF leFy pod kamperem. G~powinno byI osiemnaCcie Crub. ~jest szesnaCcie. ~nie martw siB. ~no, trochB moFeszH.
-~wkrBIcie razem dwie Cruby
-~osiemnaCcie. ~marek odetchnDA. ~ty teF, choI sam nie wiesz czemu.
-~powiedz po polsku G~dziBkujBH
-~walnDA gAowD w zderzak. G~skDd znasz polski?H ~dAuga historia. ~na caAy termos herbaty.
+~marek juF leFy pod kamperem. H~powinno byG osiemnaCcie Crub. ~jest szesnaCcie. ~nie martw siB. ~no, trochB moFeszI.
+~wkrBGcie razem dwie Cruby
+~osiemnaCcie. ~marek odetchnDA. ~ty teF, choG sam nie wiesz czemu.
+~powiedz po polsku H~dziBkujBI
+~walnDA gAowD w zderzak. H~skDd znasz polski?I ~dAuga historia. ~na caAy termos herbaty.
 ~kilometr zero
-~pikap przy sAupie na poczDtku szosy na ~alaskB. ~marek kopie w opony. G~dalej Fwir. ~uczciwy jest. ~niczego nie wybaczaH.
+~pikap przy sAupie na poczDtku szosy na ~alaskB. ~marek kopie w opony. H~dalej Fwir. ~uczciwy jest. ~niczego nie wybaczaI.
 ~poproC o przeglDd czBCci zamiennych
-~wyliczyA braki, z kieszeni wyjDA pompB. G~mam dwie. ~ile moFna mieI pomp?H
+~wyliczyA braki, z kieszeni wyjDA pompB. H~mam dwie. ~ile moFna mieG pomp?I
 ~jedKcie razem
 ~dwieCcie kilometrEw za nim. ~naAykaAeC siB kurzu, zyskaAeC zaufanie.
 ~garnek
@@ -3171,146 +3046,146 @@ G~ciekawe, kto toH, rzuciA ktoC obok. G~nie znam goH, odparAeC z uCmiechem.
 ~usiDdK, zjedz, pozmywaj
 ~rozbawiAo go, Fe umyAeC miskB. ~spakowaA ci jedzenia dla czterech.
 ~zostaw pieniDdze
-~przeliczyA. ~oddaA poAowB. G~na kawBH.
+~przeliczyA. ~oddaA poAowB. H~na kawBI.
 ~sezon na Aososia
 ~kenji w zatoce, po kolana w wodzie. MosoC i uCmiech. ~dwa rzadkie okazy.
 ~rozpal grill
-Nar, morze, cisza. ~kenji wypowiedziaA trzy sAowa. G~caAkiem to dobreH.
+Nar, morze, cisza. ~kenji wypowiedziaA trzy sAowa. H~caAkiem to dobreI.
 ~weK przepis
-G~sEl. ~cierpliwoCIH. ~tyle.
+H~sEl. ~cierpliwoCGI. ~tyle.
 ~szyld
-~nowy lokal na rogu w ~limie. ~szeCI krzeseA, na szyldzie kamper. ~kenji w drzwiach. G~ja siB zatrzymaAem. ~ty jedKH.
+~nowy lokal na rogu w ~limie. ~szeCG krzeseA, na szyldzie kamper. ~kenji w drzwiach. H~ja siB zatrzymaAem. ~ty jedKI.
 ~bDdK pierwszym goCciem
 ~nie przyniEsA rachunku. ~pod talerzem breloczek. ~maleJki garnek.
 ~staJ na zmywaku
-~pamiBtaA pierwszD miskB. ~tym razem daA ci fartuch. ~sporo talerzy jak na szeCI krzeseA.
+~pamiBtaA pierwszD miskB. ~tym razem daA ci fartuch. ~sporo talerzy jak na szeCG krzeseA.
 ~reporterka
-~patrzy na mapB i krBci gAowD. G~poprawiam po tych, co piszD o przygodzie w ~dariPn. ~tam nie ma drogi. ~jest dFungla, a ona nie zna litoCci. ~wyClij kamper statkiemH.
+~patrzy na mapB i krBci gAowD. H~poprawiam po tych, co piszD o przygodzie w ~dariPn. ~tam nie ma drogi. ~jest dFungla, a ona nie zna litoCci. ~wyClij kamper statkiemI.
 ~zapytaj o transport
 ~spisaAa godziny pracy portu, tani fracht i namiar na uczciwego agenta.
 ~poczytaj jej teksty
-~czytaAeC do drugiej. ~dobre reportaFe nie dajD spaI.
+~czytaAeC do drugiej. ~dobre reportaFe nie dajD spaG.
 ~ostatnia strona
-~yara notuje coC przy wyjCciu z kolejki linowej. G~piszB o tych, ktErzy nie wrEcili. ~jedno pytanie. ~dlaczego?H
-G~nie chciaAem siB nikomu tAumaczyIH.
-~zapisaAa, podkreCliAa. G~mnie teF nic nie wytAumaczyAeCH. ~rozeCmiaAa siB.
-G~nie wiem. ~wciDF jadBH.
-G~szczera odpowiedKH. ~zmieniAa tytuA.
+~yara notuje coC przy wyjCciu z kolejki linowej. H~piszB o tych, ktErzy nie wrEcili. ~jedno pytanie. ~dlaczego?I
+H~nie chciaAem siB nikomu tAumaczyGI.
+~zapisaAa, podkreCliAa. H~mnie teF nic nie wytAumaczyAeCI. ~rozeCmiaAa siB.
+H~nie wiem. ~wciDF jadBI.
+H~szczera odpowiedKI. ~zmieniAa tytuA.
 ~las znakEw
-~poCrEd tysiBcy znakEw facet szuka tablicy ze swojej miejscowoCci. G~przybiAem jD dziewiBI lat temuH, mEwi ~nils. G~albo zdjDAemH.
-~pomEF szukaI
-~po dwEch godzinach jest. ~z tyAu napis G~wciDF w drodzeH. ~jego pismo.
+~poCrEd tysiBcy znakEw facet szuka tablicy ze swojej miejscowoCci. H~przybiAem jD dziewiBG lat temuI, mEwi ~nils. H~albo zdjDAemI.
+~pomEF szukaG
+~po dwEch godzinach jest. ~z tyAu napis H~wciDF w drodzeI. ~jego pismo.
 ~przybij nowD tablicB
-~obok ~stambuAu napisaliCcie G~t~u ~b~yM ~n~i~l~s. ~z~n~o~w~uH.
+~obok ~stambuAu napisaliCcie H~t~u ~b~yM ~n~i~l~s. ~z~n~o~w~uI.
 ~rEwnik
-~nils siedzi na rEwniku. ~jedna noga w zimie, druga w lecie. G~od dziewiBciu lat siB nie spieszB. ~polecamH.
+~nils siedzi na rEwniku. ~jedna noga w zimie, druga w lecie. H~od dziewiBciu lat siB nie spieszB. ~polecamI.
 ~usiDdK obok
 ~przez godzinB nie naleFeliCcie do Fadnej pEAkuli.
-G~do zobaczenia w ~ushuaiaH
-G~kiedyCH. ~u niego to konkretny termin.
+H~do zobaczenia w ~ushuaiaI
+H~kiedyCI. ~u niego to konkretny termin.
 ~kiedyC wypada dziC
-~znajoma czapka na wietrze. ~nils podaje ci termos. G~no i mamy kiedyC. ~tu poczekam. ~ostatni odcinek trzeba przejechaI samemuH.
+~znajoma czapka na wietrze. ~nils podaje ci termos. H~no i mamy kiedyC. ~tu poczekam. ~ostatni odcinek trzeba przejechaG samemuI.
 ~dopij kawB i ruszaj
 ~zimna kawa. ~rozgrzaAa.
 ~zamieJcie siB czapkami
-~twoja zasAoniAa mu uszy. G~dobrze. ~juF nie sAyszB wiatruH.
-~gErska uprzejmoCI
+~twoja zasAoniAa mu uszy. H~dobrze. ~juF nie sAyszB wiatruI.
+~gErska uprzejmoCG
 ~jeden pas, z przeciwka ~paciencia. ~ktoC bBdzie cofaA cztery kilometry. ~tomQs daje ci znak, FebyC jechaA.
 ~cofnij
 ~cztery kilometry na wstecznym. ~mijajDc ciB, ~tomQs zostawiA worek ziemniakEw.
-G~gracias, hermanoH
+H~gracias, hermanoI
 ~wycofaA. ~osiemnastometrowD ciBFarEwkD. ~przypomniaAeC sobie, jak parkujesz tyAem. ~nie powiedziaAeC nic.
 ~o dAoJ za nisko
 ~walt narysowaA na tablicy kometB, ktErD razem widzieliCcie. ~ktoC dorysowaA kEAka. ~na dworze czeka teleskop. ~najniFszemu z dzieciakEw brakuje do okularu jednej dAoni.
 ~w klasie ~walta wisi twoje zdjBcie komety. ~dzieci po kolei patrzD przez teleskop. ~najniFszy maluch stoi w kolejce trzeci raz. ~nadal nie siBga.
 ~zrEb podest
-~rozebraliCcie dwie skrzynki. ~maAy przyAoFyA oko do okularu. G~mogB teF drugim?H
+~rozebraliCcie dwie skrzynki. ~maAy przyAoFyA oko do okularu. H~mogB teF drugim?I
 ~kup niFszy statyw
-~walt zachowaA stary. G~dzieci rosnDH.
+~walt zachowaA stary. H~dzieci rosnDI.
 ~zmiana warty
 ~przed obserwatorium stoi ~walt, obok niego podest z ~alaski. ~na nim dwanaCcie imion oAEwkiem. ~pod dwunastym maleJki ~saturn.
-~walt czeka przed obserwatorium ze statywem, ktEry kupiAeC na ~alasce. ~na rurce wyrytych dwanaCcie imion. G~zrobiAem miejsce na trzynasteH.
+~walt czeka przed obserwatorium ze statywem, ktEry kupiAeC na ~alasce. ~na rurce wyrytych dwanaCcie imion. H~zrobiAem miejsce na trzynasteI.
 ~dopisz siB
-~pod spodem wpisaAeC dyFur. ~od dziC pilnujesz poAudniowego nieba. ~walt raz w Fyciu poszedA wczeCnie spaI.
+~pod spodem wpisaAeC dyFur. ~od dziC pilnujesz poAudniowego nieba. ~walt raz w Fyciu poszedA wczeCnie spaG.
 ~zostaw miejsce dla nastBpnego
 ~drzwi siB otworzyAy, do Crodka wpadA dzieciak. ~walt mrugnDA i wyjDA z kieszeni paczkB ciastek.
 ~siedemnaCcie
-~facet, ktEry daA ci pompB, woAa spod pikapa. G~ile naliczyAeC?H ~siedemnaCcie. ~pierwszy raz brakuje Cruby u niego. ~marek siBga do kieszeni. ~pusto.
-~pikap z czoAa kolumny stoi. ~spod auta woAa ~marek. G~ile naliczyAeC?H ~siedemnaCcie. G~jedna leFy miBdzy ~dawson ~creek a nami. ~dobrze, Fe znamy drogBH.
+~facet, ktEry daA ci pompB, woAa spod pikapa. H~ile naliczyAeC?I ~siedemnaCcie. ~pierwszy raz brakuje Cruby u niego. ~marek siBga do kieszeni. ~pusto.
+~pikap z czoAa kolumny stoi. ~spod auta woAa ~marek. H~ile naliczyAeC?I ~siedemnaCcie. H~jedna leFy miBdzy ~dawson ~creek a nami. ~dobrze, Fe znamy drogBI.
 ~biegnij do sklepu ze Crubami
-~podaAeC rozmiar. ~sprzedawca otworzyA szufladB. ~papierowa torebka byAa podpisana G~marekH.
+~podaAeC rozmiar. ~sprzedawca otworzyA szufladB. ~papierowa torebka byAa podpisana H~marekI.
 ~przeszukajcie Fwir
 ~godzina na kolanach. Lruba leFaAa na parkingu. ~marek teF coC odkryA. ~lewe kolano.
 ~ostatnie liczenie
-~kolejka na prom rusza. ~marek wygAadza torebkB ze swoim imieniem i pisze na odwrocie adres. G~zostajB. ~wynajDAem warsztatH.
-~marek sprzedaje nakolanniki w porcie. GNartujBH. ~pokazuje maAy warsztat za plecami. G~warsztat mEj. ~nakolanniki teF. ~te dwa sD dla ciebieH.
+~kolejka na prom rusza. ~marek wygAadza torebkB ze swoim imieniem i pisze na odwrocie adres. H~zostajB. ~wynajDAem warsztatI.
+~marek sprzedaje nakolanniki w porcie. HNartujBI. ~pokazuje maAy warsztat za plecami. H~warsztat mEj. ~nakolanniki teF. ~te dwa sD dla ciebieI.
 ~powieCcie razem szyld
 ~warsztat nazywa siB ~o~s~i~e~m~n~aL~c~i~e. ~szyld trzyma siB na czterech Crubach. ~na razie.
 ~zostaw mu klucz
-~twoja trzynastka zawisAa na Ccianie. ~gdy prom odbiA, ~marek uniEsA szklankB herbaty. G~dziBkujB!H
+~twoja trzynastka zawisAa na Ccianie. ~gdy prom odbiA, ~marek uniEsA szklankB herbaty. H~dziBkujB!I
 ~czyja kawa?
-~na targu ~inPs sprzedaje kawB, ktErD zbieraAeC. ~na paczkach zielona gEra i jej nazwa. G~nasza wieC jest po drugiej stronieH. ~na nowy druk brak pieniBdzy.
-~jeden Ayk na targu w ~huaraz. ~kawa z ~salento. ~inPs wzdycha na widok gEry na paczce. G~nazwB gEry znali. ~o nazwiska ludzi z plantacji nikt nie spytaAH.
-~zapAaI za etykiety
+~na targu ~inPs sprzedaje kawB, ktErD zbieraAeC. ~na paczkach zielona gEra i jej nazwa. H~nasza wieC jest po drugiej stronieI. ~na nowy druk brak pieniBdzy.
+~jeden Ayk na targu w ~huaraz. ~kawa z ~salento. ~inPs wzdycha na widok gEry na paczce. H~nazwB gEry znali. ~o nazwiska ludzi z plantacji nikt nie spytaAI.
+~zapAaG za etykiety
 ~czternaCcie nazwisk. ~najmniejsza litera wiBksza od nazwy gEry. ~pierwszD etykietB ~inPs nakleiAa na twEj kubek.
 ~znajdK dAugopis
-~inPs dyktowaAa, ty pisaAeC. ~przy trzeciej paczce znaAeC nazwiska na pamiBI. ~przy dwudziestej teF imiona dzieci.
+~inPs dyktowaAa, ty pisaAeC. ~przy trzeciej paczce znaAeC nazwiska na pamiBG. ~przy dwudziestej teF imiona dzieci.
 ~w drogB do domu
-~znalazAeC ~inPs na dworcu. ~etykiety pomogAy. ~sprzedaAa ostatni worek kawy. ~z pustego worka dobiega gAos. G~coronel, tym razem grzecznieH.
-~na dworcu ~inPs wypisuje na pustym worku czternaCcie nazwisk. G~ty miaAeC Aadniejsze pismoH. ~gAoCny sprzeciw z klatki. ~a ~coronela nawet wtedy nie byAo.
+~znalazAeC ~inPs na dworcu. ~etykiety pomogAy. ~sprzedaAa ostatni worek kawy. ~z pustego worka dobiega gAos. H~coronel, tym razem grzecznieI.
+~na dworcu ~inPs wypisuje na pustym worku czternaCcie nazwisk. H~ty miaAeC Aadniejsze pismoI. ~gAoCny sprzeciw z klatki. ~a ~coronela nawet wtedy nie byAo.
 ~zaparz ostatniD kawB
-~coronel pierwszy raz powiedziaA G~graciasH. ~inPs powDchaAa kawB. G~serio? ~za to?H ~wsiadAa do autobusu ze Cmiechem.
+~coronel pierwszy raz powiedziaA H~graciasI. ~inPs powDchaAa kawB. H~serio? ~za to?I ~wsiadAa do autobusu ze Cmiechem.
 ~pozdrEw wszystkich
 ~wymieniAeC caAD czternastkB. ~inPs dopisaAa palcem na szybie autobusu piBtnaste nazwisko. ~twoje.
 ~cztery kilometry
-~paciencia na solnisku. ~tomQs wyciDga rBkB. G~przyszedAem po ten worek na ziemniakiH. ~nie Fartuje. ~ciBFarEwka ugrzBzAa w piasku. ~trzeba coC podAoFyI pod koAa.
-~tylne koAa ciBFarEwki ugrzBzAy w piasku. G~ostatnio cofaAem cztery kilometryH, mEwi ~tomQs. G~dziC wystarczD mi cztery centymetryH.
+~paciencia na solnisku. ~tomQs wyciDga rBkB. H~przyszedAem po ten worek na ziemniakiI. ~nie Fartuje. ~ciBFarEwka ugrzBzAa w piasku. ~trzeba coC podAoFyG pod koAa.
+~tylne koAa ciBFarEwki ugrzBzAy w piasku. H~ostatnio cofaAem cztery kilometryI, mEwi ~tomQs. H~dziC wystarczD mi cztery centymetryI.
 ~podAEF dywaniki
 ~cztery centymetry, czterdzieCci, cztery metry. ~tomQs przyniEsA jeden dywanik. ~drugi jest juF czBCciD drogi.
 ~wynajmij traktor
 ~zapAaciAeC, pEki ~tomQs byA za kierownicD. ~wysiadA i spojrzaA na ciebie. ~pierwszy raz nie zatrDbiA.
 ~ostatni kurs
-~tomQs zostawiA pod drzwiami dwa nowe dywaniki. ~za szybD ciBFarEwki kartka ~s~p~r~z~e~d~a~m. G~cErka jutro idzie do szkoAy. ~pierwszy kurs jest mEjH.
-~tomQs puka w szybB. G~oddam ci kiedyC za traktorH. ~pokazuje kartkB ~s~p~r~z~e~d~a~m za szybD ciBFarEwki. G~jutro odprowadzam cErkB do szkoAy. ~pieszoH.
+~tomQs zostawiA pod drzwiami dwa nowe dywaniki. ~za szybD ciBFarEwki kartka ~s~p~r~z~e~d~a~m. H~cErka jutro idzie do szkoAy. ~pierwszy kurs jest mEjI.
+~tomQs puka w szybB. H~oddam ci kiedyC za traktorI. ~pokazuje kartkB ~s~p~r~z~e~d~a~m za szybD ciBFarEwki. H~jutro odprowadzam cErkB do szkoAy. ~pieszoI.
 ~uczcij pierwszy kurs
-~zamEwiAeC dwie lemoniady. ~z domu do szkoAy czterysta metrEw. ~tomQs juF trzy razy przeIwiczyA trasB.
-~przepuCI go
+~zamEwiAeC dwie lemoniady. ~z domu do szkoAy czterysta metrEw. ~tomQs juF trzy razy przeGwiczyA trasB.
+~przepuCG go
 ~daAeC znak rBkD. ~tomQs przeszedA przez ulicB. ~z drugiego chodnika maAa dAoJ daAa ci ten sam znak.
 ~godzina do druku
-~yara podsuwa ci prEbny wydruk. G~nie chciaAem siB nikomu tAumaczyIH. ~pod spodem twoje nazwisko. G~a teraz chcesz siB tAumaczyI czytelnikom?H
-~yara przynosi tekst do wglDdu. ~wielki tytuA ~w~c~iUN ~j~a~dR. G~to twoje sAowa. ~po druku bBdD wszystkich. ~podpisaI ciB?H
+~yara podsuwa ci prEbny wydruk. H~nie chciaAem siB nikomu tAumaczyGI. ~pod spodem twoje nazwisko. H~a teraz chcesz siB tAumaczyG czytelnikom?I
+~yara przynosi tekst do wglDdu. ~wielki tytuA ~w~c~iUN ~j~a~dR. H~to twoje sAowa. ~po druku bBdD wszystkich. ~podpisaG ciB?I
 ~pod nazwiskiem
 ~telefon dzwoniA caAD noc. ~pierwszy czytelnik spytaA, gdzie bierzesz prysznic. ~drugi teF.
 ~anonimowo
-~yara usunBAa nazwisko. ~zostaAo wielkie puste pole. G~to teF dobra odpowiedKH.
+~yara usunBAa nazwisko. ~zostaAo wielkie puste pole. H~to teF dobra odpowiedKI.
 ~listy do redakcji
-~w porcie ~yara wrBcza ci kopertB. ~na niej twoje nazwisko, w Crodku 32 adresy prysznicEw. ~jeden czytelnik pyta G~a czemu reporterka nie wraca?H
-~yara podaje ci w porcie kopertB. ~kreska zamiast nazwiska. G~drogi anonimowy podrEFniku, znamy twojD odpowiedK. ~a czemu reporterka nie wraca?H
+~w porcie ~yara wrBcza ci kopertB. ~na niej twoje nazwisko, w Crodku 32 adresy prysznicEw. ~jeden czytelnik pyta H~a czemu reporterka nie wraca?I
+~yara podaje ci w porcie kopertB. ~kreska zamiast nazwiska. H~drogi anonimowy podrEFniku, znamy twojD odpowiedK. ~a czemu reporterka nie wraca?I
 ~weK dAugopis i zapytaj
-G~nie wiem. ~wciDF jadBH. ~powtErzyAa, FebyC zdDFyA zapisaI. ~tym razem to ona czekaAa na statek.
+H~nie wiem. ~wciDF jadBI. ~powtErzyAa, FebyC zdDFyA zapisaG. ~tym razem to ona czekaAa na statek.
 ~oddaj jej kopertB
-~yara napisaAa na odwrocie adres. G~jak wrEcB, wyClB ci odpowiedKH. ~pierwszy raz w porcie nic nie notowaAa.
+~yara napisaAa na odwrocie adres. H~jak wrEcB, wyClB ci odpowiedKI. ~pierwszy raz w porcie nic nie notowaAa.
 ~fotografka
-~leyla ustawiAa statyw na tle ~fitz ~roy. G~ten facet, ktErego nie znaAeC w ~la ~paz. ~zrobi mi zdjBcie?H ~zdejmuje aparat z szyi. ~wreszcie widzisz jD caAD.
-~leyla podaje ci aparat. G~pamiBtasz ujBcie, ktEre przegapiliCmy w ~la ~paz? ~znEw zmienia siB CwiatAoH. ~ustawia statyw i staje obok.
+~leyla ustawiAa statyw na tle ~fitz ~roy. H~ten facet, ktErego nie znaAeC w ~la ~paz. ~zrobi mi zdjBcie?I ~zdejmuje aparat z szyi. ~wreszcie widzisz jD caAD.
+~leyla podaje ci aparat. H~pamiBtasz ujBcie, ktEre przegapiliCmy w ~la ~paz? ~znEw zmienia siB CwiatAoI. ~ustawia statyw i staje obok.
 ~ustaw samowyzwalacz
-~dziesiBI sekund. Nadne z was nie wiedziaAo, gdzie patrzeI. ~tym razem pod odbitkD sD dwa imiona.
+~dziesiBG sekund. Nadne z was nie wiedziaAo, gdzie patrzeG. ~tym razem pod odbitkD sD dwa imiona.
 ~poczekaj, aF zmieni siB CwiatAo
-~po czterdziestu minutach ~leyla straciAa cierpliwoCI. ~wtedy pstryknDAeC. G~to zachowam dla siebieH.
+~po czterdziestu minutach ~leyla straciAa cierpliwoCG. ~wtedy pstryknDAeC. H~to zachowam dla siebieI.
 ~siEdme krzesAo
-~pukanie. ~kenji przykAada garnek do twojego breloczka. G~urEsAH. ~zamknDA lokal na tydzieJ. ~ma jednD proCbB. G~dzisiaj ty gotujeszH.
-~kenji stoi pod drzwiami z fartuchem. G~twoja kolejH. ~zamknDA lokal na tydzieJ. ~pierwszy raz czeka, aF ktoC ugotuje coC dla niego.
+~pukanie. ~kenji przykAada garnek do twojego breloczka. H~urEsAI. ~zamknDA lokal na tydzieJ. ~ma jednD proCbB. H~dzisiaj ty gotujeszI.
+~kenji stoi pod drzwiami z fartuchem. H~twoja kolejI. ~zamknDA lokal na tydzieJ. ~pierwszy raz czeka, aF ktoC ugotuje coC dla niego.
 ~podziel siB zupD
 ~wytarA miskB chlebem, umyA jD i wyszedA. ~rano pod drzwiami staAo skAadane krzesAo. ~pod spodem siEdemka.
-G~kuchnia jest twojaH
-~nie gotowaA. ~wstawiA wodB. ~piliCcie herbatB do zachodu sAoJca. G~dobry urlopH.
+H~kuchnia jest twojaI
+~nie gotowaA. ~wstawiA wodB. ~piliCcie herbatB do zachodu sAoJca. H~dobry urlopI.
 ~za tablicD
-~nils miaA racjB. ~ostatni odcinek przejechaAeC sam. ~za tablicD w porcie kartka. ~plama po kawie wielkoCci korka od termosu. ~poniFej pismo ~nilsa. G~umEwiliCmy siB na kiedyCH.
-~za tablicB w porcie ktoC wsunDA kartkB. ~rysunek dwEch czapek. ~z jednej sterczD wielkie uszy. ~nils napisaA G~umEwiliCmy siB na kiedyCH.
+~nils miaA racjB. ~ostatni odcinek przejechaAeC sam. ~za tablicD w porcie kartka. ~plama po kawie wielkoCci korka od termosu. ~poniFej pismo ~nilsa. H~umEwiliCmy siB na kiedyCI.
+~za tablicB w porcie ktoC wsunDA kartkB. ~rysunek dwEch czapek. ~z jednej sterczD wielkie uszy. ~nils napisaA H~umEwiliCmy siB na kiedyCI.
 ~dopisz datB
 ~dzieJ, miesiDc, rok. ~godzinB pominDAeC. ~nils uznaAby to za przesadB.
-~odwrEI kartkB
-~z tyAu napisaAeC G~wciDF w drodzeH. ~jak wrEci za dziewiBI lat, rozpozna.
+~odwrEG kartkB
+~z tyAu napisaAeC H~wciDF w drodzeI. ~jak wrEci za dziewiBG lat, rozpozna.
 ~karabas
 ~strEF
 ~w nocy sAyszy niebezpieczeJstwo przed tobD.
@@ -3319,9 +3194,9 @@ G~kuchnia jest twojaH
 ~znajduje rEFne rzeczy na spacerach.
 ~duman
 ~spokojny
-~z nim samotnoCI doskwiera o poAowB mniej.
+~z nim samotnoCG doskwiera o poAowB mniej.
 ~na stopa
-~para z plecakami na poboczu. ~na kartonie G~g~d~z~i~e~k~o~l~w~i~e~kH.
+~para z plecakami na poboczu. ~na kartonie H~g~d~z~i~e~k~o~l~w~i~e~kI.
 ~bierz
 Lwietne historie. ~fatalny gust muzyczny. ~dorzucili siB do paliwa.
 ~spali z tyAu, zjedli ci konserwB. ~ale miaAeC towarzystwo.
@@ -3330,7 +3205,7 @@ Lwietne historie. ~fatalny gust muzyczny. ~dorzucili siB do paliwa.
 ~dziura
 ~na drodze byAa dziura. ~teraz w kamperze coC grzechocze.
 ~staJ i sprawdK opony
-~felga lekko krzywa. G~wyprostowaAeCH mAotkiem.
+~felga lekko krzywa. H~wyprostowaAeCI mAotkiem.
 ~dalej
 ~trochB CciDga w lewo. ~przywykAeC.
 ~punkt widokowy
@@ -3340,21 +3215,21 @@ Lwietne historie. ~fatalny gust muzyczny. ~dorzucili siB do paliwa.
 ~mam plan
 ~jaki plan? ~nikt nie spytaA. ~dobre pytanie.
 ~rutynowa kontrola
-~policjant przyglDda siB lampie. G~lewy kierunkowskaz nie dziaAaH.
+~policjant przyglDda siB lampie. H~lewy kierunkowskaz nie dziaAaI.
 ~wymieJ od razu
 ~zapasowa FarEwka byAa w schowku. ~policjant jeszcze wskazaA ci drogB.
 ~pokaF psa
 ~pogAaskaA psa. ~zapomniaA o kierunkowskazie.
 ~stoisko przy drodze
-~stEA, skrzynka owocEw, obciBta butelka z napisem G~tu wrzuI pieniDdzeH. ~nikogo.
-~weK i zapAaI
+~stEA, skrzynka owocEw, obciBta butelka z napisem H~tu wrzuG pieniDdzeI. ~nikogo.
+~weK i zapAaG
 ~najlepsza brzoskwinia w Fyciu. ~zaufanie teF jest sAodkie.
 ~zostaw wiBcej
-~pod stoAem znalazAeC odrBcznD kartkB. G~dziBki, nieznajomyH.
+~pod stoAem znalazAeC odrBcznD kartkB. H~dziBki, nieznajomyI.
 ~ten dKwiBk
 ~stuk. ~stuk, stuk. ~wyADczyAeC radio. ~stuk.
 ~zjedK i podnieC maskB
-~luKna obejma. ~dziesiBI minut roboty. ~postarzaAeC siB o dziesiBI lat.
+~luKna obejma. ~dziesiBG minut roboty. ~postarzaAeC siB o dziesiBG lat.
 ~wADcz z powrotem radio
 ~stuk zniknDA. ~a przynajmniej juF go nie sAyszysz.
 ~sDsiedzi
@@ -3368,35 +3243,35 @@ Lwietne historie. ~fatalny gust muzyczny. ~dorzucili siB do paliwa.
 ~uszczelnij
 ~trzyma. ~na razie. ~w kamperze wszystko jest na razie.
 ~podstaw garnek
-~gdzieC sprzedajD ten dKwiBk na bezsennoCI.
+~gdzieC sprzedajD ten dKwiBk na bezsennoCG.
 ~zero sztucznego CwiatAa
 ~zgasiAeC CwiatAa. ~jakby ktoC odsunDA zasAonB. ~droga ~mleczna w caAej okazaAoCci.
 ~poAEF siB na wznak
 ~trzy spadajDce gwiazdy. ~trzy razy to samo Fyczenie.
 ~zrEb zdjBcie
 ~kupiAa je agencja.
-~nieproszony goCI
+~nieproszony goCG
 ~szop, twEj chleb i ty. ~patrzycie sobie w oczy.
 ~oddaj chleb
 ~rozejm. ~zaCnij, zanim sprowadzi posiAki.
-G~a sio!H
-~tej nocy odkryAeC, Fe umie podnosiI pokrywB.
+H~a sio!I
+~tej nocy odkryAeC, Fe umie podnosiG pokrywB.
 ~zawoAaj psa
 ~pies spojrzaA. ~szop spojrzaA. ~szop nabraA szacunku.
 ~pEAka wymian
-~w pralni na kempingu regaA z ksiDFkami. G~jednD weK, jednD zostawH.
+~w pralni na kempingu regaA z ksiDFkami. H~jednD weK, jednD zostawI.
 ~weK ksiDFkB o podrEFach
 ~w caAej ksiDFce jedno podkreClone zdanie. ~to samo byC wybraA.
 ~weK sAownik hiszpaJskiego
 ~okAadki brak. ~sAEw komplet.
 ~mechanik
 ~mechanik patrzy na kamper. ~zaciska usta. ~dAugo milczy. ~to milczenie zna kaFdy.
-G~ile?H
+H~ile?I
 ~dobra robota. ~zaciskanie ust w cenie.
 ~targuj siB po hiszpaJsku
-G¿~y para un amigo?H ~mechanik siB rozeCmiaA, cena spadAa.
+H¿~y para un amigo?I ~mechanik siB rozeCmiaA, cena spadAa.
 ~podziBkuj i odejdK
-G~do zobaczeniaH, rzuciA za tobD. ~zabrzmiaAo jak stwierdzenie faktu.
+H~do zobaczeniaI, rzuciA za tobD. ~zabrzmiaAo jak stwierdzenie faktu.
 ~brakuje jednego
 ~szeCciu na piBciu. ~wszyscy patrzD na ciebie.
 ~wejdK
@@ -3412,11 +3287,11 @@ G~do zobaczeniaH, rzuciA za tobD. ~zabrzmiaAo jak stwierdzenie faktu.
 ~festyn
 ~orkiestra dBta, zapach frytek, balony. ~nikt ciB nie zna. ~kaFdy siB wita.
 ~doADcz
-~nie umiaAeC taJczyI. ~dalej nie umiesz. ~nikomu to nie przeszkadzaAo.
+~nie umiaAeC taJczyG. ~dalej nie umiesz. ~nikomu to nie przeszkadzaAo.
 ~kup frytki, popatrz z boku
 ~frytki Cwietne.
 ~co na ekranie?
-~chAopak zerka ci w laptop. G~robisz grB z ~a~i? ~pokaFH.
+~chAopak zerka ci w laptop. H~robisz grB z ~a~i? ~pokaFI.
 ~pokaF
 ~w dwie godziny zrobiliCcie maAD grB. ~w roli gAEwnej kamper.
 ~opowiedz o pomyCle za kawB
@@ -3429,12 +3304,12 @@ G~do zobaczeniaH, rzuciA za tobD. ~zabrzmiaAo jak stwierdzenie faktu.
 ~obudziAa siB caAa okolica. ~zAodziej chyba przeszedA na emeryturB.
 ~zostaw to psu
 ~jedno szczekniBcie. ~klamka wrEciAa na miejsce.
-G~tu nie wolnoH
-~latarka przy szybie, uprzejmy gAos. G~przykro mi, tu nie moFna nocowaIH.
+H~tu nie wolnoI
+~latarka przy szybie, uprzejmy gAos. H~przykro mi, tu nie moFna nocowaGI.
 ~przeparkuj
 ~prowadziAeC w piFamie. ~ciemna strona Fycia w kamperze.
-~przeproC i spytaj, gdzie stanDI
-~wskazaA park dwie ulice dalej. ~ludzka FyczliwoCI Fyje i jest dziC na sAuFbie.
+~przeproC i spytaj, gdzie stanDG
+~wskazaA park dwie ulice dalej. ~ludzka FyczliwoCG Fyje i jest dziC na sAuFbie.
 ~wielki nos
 ~kamper siB trzBsie. ~trzBsienie ziemi odpada. ~nie ma nosa.
 ~siedK cicho
@@ -3446,23 +3321,23 @@ G~tu nie wolnoH
 ~poczekaj do rana
 ~poranek. ~koAa do poAowy w bAocie.
 ~kontrolka
-~pomaraJczowa kontrolka silnika. ~instrukcja radzi Gw miarB moFliwoCciH siB zatrzymaI. ~a sD moFliwoCci?
+~pomaraJczowa kontrolka silnika. ~instrukcja radzi Hw miarB moFliwoCciI siB zatrzymaG. ~a sD moFliwoCci?
 ~staJ, ostudK
 ~pEA godziny, jedno ciastko. ~kontrolka zgasAa.
 ~zaklej taCmD
-~nie widaI kontrolki. ~problem z gAowy. ~jeden z problemEw.
+~nie widaG kontrolki. ~problem z gAowy. ~jeden z problemEw.
 ~ciBFkie powieki
 ~zamknDAeC oczy na sekundB. ~droga przez tB sekundB nie staAa w miejscu.
 ~zjedK i zdrzemnij siB pEA godziny
 ~obudziAeC siB Fywy. ~dobry wybEr.
-~otwErz okno, podkrBI muzykB
+~otwErz okno, podkrBG muzykB
 ~wiatr trzasnDA ciB w twarz. ~tym razem pomogAo.
 ~waga
 ~przy drodze waga dla ciBFarEwek. ~pracownik patrzy na kamper. ~kamper siB rumieni.
 ~wjedK na wagB
-G~nieKle. ~a po co ten kanister?H ~dAuga historia.
+H~nieKle. ~a po co ten kanister?I ~dAuga historia.
 ~waga znikAa z lusterka. Madunek zostaA.
-~widocznoCI zerowa
+~widocznoCG zerowa
 ~wycieraczki dziaAajD. ~nic to nie daje.
 ~wADcz awaryjne i poczekaj
 ~czterdzieCci minut sAuchaAeC radia. ~wichura teF posAuchaAa i poszAa.
@@ -3477,13 +3352,13 @@ G~nieKle. ~a po co ten kanister?H ~dAuga historia.
 ~wAasny gAos
 ~podziBkowaAeC nawigacji. ~dotarAo do ciebie, Fe od trzech dni z nikim nie gadaAeC.
 ~zadzwoJ do ~cema
-G{Nyjesz, dupku!|~stary, nareszcie!}H ~czterdzieCci minut o niczym. ~tego ci trzeba byAo.
+H{Nyjesz, dupku!|~stary, nareszcie!}I ~czterdzieCci minut o niczym. ~tego ci trzeba byAo.
 Lpiewaj na caAy gAos
 ~bez sAuchu. ~bez granic.
 ~zAy zjazd
 ~tej drogi nie ma na mapie. ~mapa teF zdziwiona.
 ~na koJcu byAo jezioro bez nazwy. ~daAeC mu jD.
-~zawrEI
+~zawrEG
 ~rozsDdnie. {~nudno jak cholera|~nudno}, ale rozsDdnie.
 ~pusta stacja
 LwiatAa siB palD, nikogo nie ma. ~dystrybutor dziaAa, kasa otwarta, kawa gorDca.
@@ -3495,17 +3370,17 @@ LwiatAa siB palD, nikogo nie ma. ~dystrybutor dziaAa, kasa otwarta, kawa gorDca.
 ~to samo szare auto. ~za tobD juF trzeci zakrBt.
 ~staJ w ruchliwym miejscu
 ~facet kupiA kawB i odjechaA. ~ty zostaAeC na dwie godziny.
-~skrBI w bocznD drogB
+~skrBG w bocznD drogB
 ~kurz, kamienie, Aomot serca. ~zgubiAeC go.
 ~okazja
-G~oryginaA, stary. ~biorB Club. ~pilnie sprzedamH. ~zamiast baterii w zegarku siedzi nadzieja.
+H~oryginaA, stary. ~biorB Club. ~pilnie sprzedamI. ~zamiast baterii w zegarku siedzi nadzieja.
 ~stanDA po pEA godzinie. ~pamiDtka na lata.
 ~rozCmiesz go
-G~mEj teF oryginalnyH. ~pokazaAeC goAy nadgarstek. ~zaCmiaA siB i postawiA herbatB.
+H~mEj teF oryginalnyI. ~pokazaAeC goAy nadgarstek. ~zaCmiaA siB i postawiA herbatB.
 ~zDb
 ~o drugiej w nocy przypomniaA o sobie trzonowiec.
 ~klinika
-G~od dawna pan to nosi?H ~ciaAo teF ma bagaF.
+H~od dawna pan to nosi?I ~ciaAo teF ma bagaF.
 ~samo przejdzie
 ~nie przeszAo. ~przywykAeC.
 ~gorDczka 38,6S~c
@@ -3527,27 +3402,27 @@ G~od dawna pan to nosi?H ~ciaAo teF ma bagaF.
 ~zapisz w notesie
 ~wpisaAeC datB. ~pod niD nic. ~wystarczy.
 ~haAas
-~sDsiad z kampera obok, w kapciach. G~sam urodziAeC ten {pieprzony generator|generator}?H
+~sDsiad z kampera obok, w kapciach. H~sam urodziAeC ten {pieprzony generator|generator}?I
 ~przeproC i wyADcz
 ~podaA ci piwo. ~tak smakuje pokEj.
-G~jeszcze dziesiBI minutH
+H~jeszcze dziesiBG minutI
 ~po czterdziestu ucichAo. ~sDsiad teF.
 ~kraina komarEw
 ~najpierw bzyknDA jeden. ~potem wszystkie. ~nieoficjalny ptak ~alaski.
 ~uciekaj do kampera
 ~trzy wleciaAy z tobD. ~teF rozbijajD obEz.
-~wrzuI mokrD gaADK w ogieJ
+~wrzuG mokrD gaADK w ogieJ
 ~dym wszystkim przeszkadzaA po rEwno.
 ~zieleJ
 ~niebo drgnBAo. ~potem poruszyAo siB caAe.
 ~nic nie rEb
 ~dobra odpowiedK.
 ~nadaj na Fywo
-~trzy razy zerwaAo poADczenie. ~dziewiBIset osEb czekaAo.
+~trzy razy zerwaAo poADczenie. ~dziewiBGset osEb czekaAo.
 ~trzy akordy
 ~sDsiad ma gitarB. ~wszyscy znajD te same trzy akordy.
 ~zaCpiewaj coC po turecku
-~nikt nie zrozumiaA ani sAowa. ~wszyscy ucichli, Feby sAuchaI.
+~nikt nie zrozumiaA ani sAowa. ~wszyscy ucichli, Feby sAuchaG.
 ~wybijaj rytm
 ~na garnku. ~nigdy juF nie byA taki sam.
 ~cztery Aapy
@@ -3559,33 +3434,33 @@ G~jeszcze dziesiBI minutH
 ~nietrafiony przysmak
 ~pies zjadA twojD skarpetkB. ~skarpetka w kiepskim stanie, pies zachwycony.
 ~weterynarz
-G~wyjdzieH, powiedziaA weterynarz. ~wyszAa. ~nie chciaAeC jej z powrotem.
+H~wyjdzieI, powiedziaA weterynarz. ~wyszAa. ~nie chciaAeC jej z powrotem.
 ~pilnuj go
 ~siedziaAeC przy nim caAD noc. ~rano juF biegaA.
 ~dystans
-~dziC pies spaA z tyAu. ~przednie siedzenie puste. ~chce ci coC powiedzieI.
-~poCwiBI mu caAy wieczEr
+~dziC pies spaA z tyAu. ~przednie siedzenie puste. ~chce ci coC powiedzieG.
+~poCwiBG mu caAy wieczEr
 ~piAka, potok, bAoto. ~w nocy spaA ci na stopie.
 ~daj mu smaczek
 MapEwka przyjBta. ~decyzja bez zmian.
 ~dzwoni bank
-G~szanowny kliencie, nie pytamy, gdzie pan jest. ~pytamy, gdzie sD pieniDdzeH.
-~wpAaI 500O$
-G~dziBkujemyH. ~gAos ociepliA siB o pEA stopnia.
-G~sAaby zasiBgT halo?H
+H~szanowny kliencie, nie pytamy, gdzie pan jest. ~pytamy, gdzie sD pieniDdzeI.
+~wpAaG 500O$
+H~dziBkujemyI. ~gAos ociepliA siB o pEA stopnia.
+H~sAaby zasiBgT halo?I
 ~klasyk. ~teF go znajD.
-G~to ty, ten z kampera!H
+H~to ty, ten z kampera!I
 ~para poznaAa ciB z filmEw. ~tak naprawdB najpierw poznali psa.
 ~pozuj do zdjBcia
 ~oznaczyli ciB. ~telefon grzaA siB caAD noc.
-G~to nie jaH
+H~to nie jaI
 ~puCcili oko. ~nikt siB nie nabraA.
 ~propozycja wspEApracy
 ~firma proponuje reklamB skAadanegoT masaFera do nEg. ~do kampera.
 ~przyjmij
 ~na filmie uFywaA go pies. ~sprzedaF wystrzeliAa.
 ~odmEw
-G~droga nie jest na sprzedaFH. ~ten wpis miaA wiBksze wziBcie.
+H~droga nie jest na sprzedaFI. ~ten wpis miaA wiBksze wziBcie.
 ~portfel na ziemi
 ~w Crodku 180O$, dowEd i zdjBcie dziecka.
 ~znajdK wAaCciciela
@@ -3593,17 +3468,17 @@ G~droga nie jest na sprzedaFH. ~ten wpis miaA wiBksze wziBcie.
 ~weK pieniDdze, zostaw portfel
 180O$. ~zdjBcie nie dawaAo ci spokoju.
 ~fryzjer
-~facet w lustrze od miesiDca jest w drodze. ~fryzjer zastyga z noFyczkami w rBku. G~wszystko?H
+~facet w lustrze od miesiDca jest w drodze. ~fryzjer zastyga z noFyczkami w rBku. H~wszystko?I
 ~wszystko
 ~czujesz wiatr na karku.
 ~tylko wyrEwnaj
 ~fryzura podrEFna zachowana.
 ~pusta Cciana
-~chAopak podaje ci pBdzel. G~kaFdy, kto tBdy przechodzi, coC tu malujeH.
+~chAopak podaje ci pBdzel. H~kaFdy, kto tBdy przechodzi, coC tu malujeI.
 ~namaluj swEj kamper
 ~krzywe koAa. ~i tak wszyscy poznali, Fe twEj.
 ~napisz coC
-G~n~i~e ~w~r~a~c~a~mH. ~chAopak kiwnDA gAowD i dorysowaA strzaAkB. ~na poAudnie.
+H~n~i~e ~w~r~a~c~a~mI. ~chAopak kiwnDA gAowD i dorysowaA strzaAkB. ~na poAudnie.
 ~grunt
 ~kamper zadrFaA. ~ani niedKwiedK, ani wiatr. ~odruch ze ~stambuAu obudziA siB przed tobD.
 ~wyjdK na otwartD przestrzeJ
@@ -3611,7 +3486,7 @@ G~n~i~e ~w~r~a~c~a~mH. ~chAopak kiwnDA gAowD i dorysowaA strzaAkB. ~na poAudnie.
 ~zostaJ na miejscu
 ~cztery sekundy. ~dAugie cztery sekundy.
 ~nie te drzwi
-~pijany facet prEbuje otworzyI twoje drzwi swoim kluczem. ~jest przekonany, Fe tu mieszka. ~bardzo przekonany.
+~pijany facet prEbuje otworzyG twoje drzwi swoim kluczem. ~jest przekonany, Fe tu mieszka. ~bardzo przekonany.
 ~wskaF mu drogB do domu
 ~ulica obok. ~popAakaA siB, uCciskaA ciB i poszedA.
 ~rusz w jego stronB
@@ -3626,7 +3501,7 @@ osioA
 pies
 ~konserwa
 3 posiAki. ~nigdy siB nie psuje
-LwieFa FywnoCI
+LwieFa FywnoCG
 4 posiAki. ~lepszy nastrEj. ~bez prDdu siB psuje
 ~karma dla psa
 ~starczy na 6 dni
@@ -3666,14 +3541,14 @@ Maduje akumulator bez sAoJca. ~spala paliwo. ~haAasuje
 ~bEl plecEw gwarantowany. ~obiad w cenie.
 ~pomocnik mechanika
 ~podawaj klucze, podpatruj. ~zajmiesz siB teF wAasnym silnikiem.
-~sprzedaF zdjBI
+~sprzedaF zdjBG
 ~wyClij zdjBcia do agencji. ~nowe miejsca dobrze pAacD.
 ~praca zdalna
 ~social media, teksty, grafika. ~biuro z widokiem.
 ~twErz z ~a~i
 ~twErz i sprzedawaj maAe gry, rysunki, opowiadania. ~zysk niepewny, frajda gwarantowana.
 ~stacja paliw
-~dystrybutor cyka. ~za kasD chAopak z wAosami na jeFa. ~na ekspresie kartka G~awariaH. ~dziaAa.
+~dystrybutor cyka. ~za kasD chAopak z wAosami na jeFa. ~na ekspresie kartka H~awariaI. ~dziaAa.
 ~kup 20 litrEw
 ~dwadzieCcia litrEw. ~jak zwykle cena rosAa szybciej niF liczba litrEw.
 ~kawa i kanapka
@@ -3681,7 +3556,7 @@ Maduje akumulator bez sAoJca. ~spala paliwo. ~haAasuje
 ~przetrzyj szyby i ruszaj
 ~tak wyczyCciAeC przedniD szybB, Fe gEra nagle siB przybliFyAa.
 ~bar przy drodze
-~czerwone stoAki, lepkie menu. ~kelnerka mEwi ci GskarbieH, zanim zapyta o imiB.
+~czerwone stoAki, lepkie menu. ~kelnerka mEwi ci HskarbieI, zanim zapyta o imiB.
 ~danie dnia
 ~nie spytaAeC, co to. ~nie powiedziaAa. ~talerz wrEciA pusty.
 ~ciasto i kawa
@@ -3691,11 +3566,11 @@ Maduje akumulator bez sAoJca. ~spala paliwo. ~haAasuje
 ~motel
 ~jedna litera neonu zgasAa. ~basen pusty. ~kostkarka trzyma fason.
 ~wykup gorDcy prysznic
-~dziesiBI minut pod prysznicem, dziesiBI lat spokoju. ~oddaAeC rBcznik.
+~dziesiBG minut pod prysznicem, dziesiBG lat spokoju. ~oddaAeC rBcznik.
 ~kup napEj z automatu
 ~automat wziDA pieniDdze, pomyClaA i wydaA dwie puszki. ~jesteC do przodu.
 ~pogadaj przed wejCciem
-~recepcjonistka pracuje tu Gtylko na latoH od 1994 roku.
+~recepcjonistka pracuje tu Htylko na latoI od 1994 roku.
 ~gospodarstwo
 ~czerwona stodoAa, wiatrak w ruchu. ~kogut patrzy na ciebie podejrzliwie.
 ~kup jajka i ser
@@ -3707,33 +3582,33 @@ Maduje akumulator bez sAoJca. ~spala paliwo. ~haAasuje
 ~stragan
 ~kolorowe skrzynki pod parasolem. ~wagi brak. ~wszystko na oko.
 ~napeAnij torbB
-~dorzuciAa trzy od siebie. ~przegraAeC, zanim zdDFyAeC siB potargowaI.
+~dorzuciAa trzy od siebie. ~przegraAeC, zanim zdDFyAeC siB potargowaG.
 ~zjedz kawaAek arbuza
 ~sok spAynDA ci po rBce aF do Aokcia. ~cywilizacja poczeka.
 ~koCciEAek
 ~uchylone drzwi, w Crodku chAEd. Lwiece wypalone do poAowy, Aawki puste.
-~usiDdK na dziesiBI minut
+~usiDdK na dziesiBG minut
 ~o nic nie pytaAeC. ~nie byAo odpowiedzi. ~i tak pomogAo.
 ~napij siB wody na schodach
 ~staruszek usiadA obok. ~ani sAowa. ~dobra rozmowa.
 ~latarnia morska
 ~wiatr otworzyA ci drzwi. ~u gEry CwiatAo, na dole woda bez koJca.
 ~wejdK na gErB
-132 stopnie. ~na dziewiBIdziesiDtym FaAowaAeC. ~na gErze juF nie.
+132 stopnie. ~na dziewiBGdziesiDtym FaAowaAeC. ~na gErze juF nie.
 ~popatrz na fale ze skaA
 ~podobno siEdma fala jest najwiBksza. ~policzyAeC. ~jedenasta.
 ~chata rybaka
 ~schnD sieci, radio trzeszczy. ~zapach nie owija w baweAnB.
 ~kup CwieFD rybB
-~ryba w papier, spojrzenie prosto w oczy. G~zjedz dzisiajH. ~rozkaz.
-~pomEF oczyCciI sieci
-~trzy metry w godzinB. ~on zrobiA dziesiBI w dwie minuty. ~staraA siB nie CmiaI.
+~ryba w papier, spojrzenie prosto w oczy. H~zjedz dzisiajI. ~rozkaz.
+~pomEF oczyCciG sieci
+~trzy metry w godzinB. ~on zrobiA dziesiBG w dwie minuty. ~staraA siB nie CmiaG.
 ~chata z bali
-~z komina leci dym. ~odrBczny napis na drzwiach. G~herbata jest. ~pytaJ nie maH.
+~z komina leci dym. ~odrBczny napis na drzwiach. H~herbata jest. ~pytaJ nie maI.
 ~wejdK na herbatB
 ~herbata pachniaAa sosnD. ~gospodarz powiedziaA dwa zdania. ~oba trafne.
 ~narDb drewna
-~dziesiBI polan, dwa odciski, sAoik dFemu.
+~dziesiBG polan, dwa odciski, sAoik dFemu.
 ~wieFa poFarowa
 ~budka nad koronami drzew. ~obserwator macha z gEry. ~chyba jesteC pierwszym goCciem od dawna.
 ~wejdK po schodach
@@ -3751,11 +3626,11 @@ Maduje akumulator bez sAoJca. ~spala paliwo. ~haAasuje
 ~inPs
 ~weterynarka, uprawia kawB. ~lepiej dogaduje siB ze zwierzBtami niF z ludKmi.
 ~tomQs
-~wozi towary przez ~andy. ~ciBFarEwkB nazwaA ~paciencia. ~cierpliwoCI.
+~wozi towary przez ~andy. ~ciBFarEwkB nazwaA ~paciencia. ~cierpliwoCG.
 ~leyla
 ~maAomEwna fotografka. ~czeka na dobry kadr. ~nie szuka porad.
 ~marek
-~mechanik w pikapie na polskich blachach. ~lubi liczyI Cruby.
+~mechanik w pikapie na polskich blachach. ~lubi liczyG Cruby.
 ~kenji
 ~wBdrowny kucharz. ~maAo mEwi, podaje garnek.
 ~yara
@@ -3779,21 +3654,21 @@ Maduje akumulator bez sAoJca. ~spala paliwo. ~haAasuje
 ~shenandoah
 ~w dolinach Cpi mgAa. ~pierwszy prawdziwy las, pierwsza prawdziwa cisza.
 ~chicago
-~wiatr od jeziora koAysze kamperem. ~zamEwiI tu pizzB to zobowiDzanie.
+~wiatr od jeziora koAysze kamperem. ~zamEwiG tu pizzB to zobowiDzanie.
 ~nashville
 ~na kaFdym rogu ktoC gra na gitarze. ~niektErzy nawet umiejD.
 ~nowy ~orlean
-~w powietrzu moFna pAywaI, muzykD oddychaI. ~pocenie siB to czBCI kultury.
+~w powietrzu moFna pAywaG, muzykD oddychaG. ~pocenie siB to czBCG kultury.
 ~austin
 ~food trucki i nietoperze. ~jedne i drugie wychodzD wieczorem.
 ~marfa
-~galeria sztuki na Crodku pustyni. ~nocD CwiatAa, ktErych nikt nie umie wyjaCniI.
+~galeria sztuki na Crodku pustyni. ~nocD CwiatAa, ktErych nikt nie umie wyjaCniG.
 ~santa ~fe
 ~domy z gliny, turkusy i zadyszka na wysokoCci 2100 metrEw.
 ~dolina ~monumentEw
 ~olbrzymie stoAy ze skaA. Lwiat dotarA tu i zamilkA.
 ~wielki ~kanion
-~rzece przez szeCI milionEw lat siB nie spieszyAo. ~widaI.
+~rzece przez szeCG milionEw lat siB nie spieszyAo. ~widaG.
 ~joshua ~tree
 ~drzewa podnoszD rBce. ~nikt nie udziela im gAosu.
 ~los ~angeles
@@ -3829,7 +3704,7 @@ Nadnego filtra. ~jeziora naprawdB majD taki kolor.
 ~alaska, ~u~s~a
 ~latem sAoJce Cwieci o pEAnocy. NaAuj, Fe nie kupiAeC zasAon.
 ~denali
-6190 metrEw. ~zwykle chowa siB za chmurD. ~lubi siB droczyI.
+6190 metrEw. ~zwykle chowa siB za chmurD. ~lubi siB droczyG.
 ~anchorage
 ~zatoka, maAe samoloty, ostatnie duFe zakupy.
 ~homer
@@ -3844,7 +3719,7 @@ Muki z czerwonej skaAy. ~wiatr wyrzeKbiA je za darmo.
 ~kaktusy saguaro podnoszD rBce. Negnajcie, ~stany.
 ~mazatlQn
 ~meksyk
-~pacyfik, krewetki, dKwiBk tuby. ~po hiszpaJsku umiesz na razie GholaH.
+~pacyfik, krewetki, dKwiBk tuby. ~po hiszpaJsku umiesz na razie HholaI.
 ~guanajuato
 ~kolorowe domy spAywajD ze wzgErza. ~poAowa ulic biegnie pod ziemiD.
 ~miasto ~meksyk
@@ -3874,7 +3749,7 @@ NEAta katedra, wielkie jezioro, fotele bujane.
 ~medellín
 ~miasto wiecznej wiosny. ~kolejka linowa sAuFy tu za autobus.
 ~salento
-~z mgAy wyrastajD szeCIdziesiBciometrowe palmy.
+~z mgAy wyrastajD szeCGdziesiBciometrowe palmy.
 ~quito
 ~ekwador
 Lrodek Cwiata. ~jedna noga na pEAnocy, druga na poAudniu.
@@ -3917,7 +3792,7 @@ Lrodek Cwiata. ~jedna noga na pEAnocy, druga na poAudniu.
 ~masz kluczyki
 ~ognisko
 ~przy ognisku
-~gAodny i daje ci znaI.
+~gAodny i daje ci znaG.
 ~ja
 ~jeden guzik, mnEstwo haAasu. ~akumulator siB Aaduje.
 ~rozejrzB siB
@@ -3928,7 +3803,7 @@ Lrodek Cwiata. ~jedna noga na pEAnocy, druga na poAudniu.
 ~sprzBt
 ~jeszcze nie Cpij
 ~notes
-~jadB zatankowaI
+~jadB zatankowaG
 ~dalej
 ~energia
 ~w szafce masz {k} porcji w puszkach i {t} CwieFych.
@@ -3940,7 +3815,7 @@ Lrodek Cwiata. ~jedna noga na pEAnocy, druga na poAudniu.
 ~gra zwolniAa. ~wADczono tryb lekki.
 ~zaczyna siB lekko, dAugo trzyma
 ~szpital
-~alarm pogodowy. ~w nocy burza. ~lepiej nie nocowaI pod goAym niebem.
+~alarm pogodowy. ~w nocy burza. ~lepiej nie nocowaG pod goAym niebem.
 ~irrevocable. ~nie cofniesz tego.
 ~wstaAeC. ~na dworze czyste powietrze. ~ty teF czysty.
 ~obEz
@@ -3966,7 +3841,7 @@ l paliwa
 ~brakuje pieniBdzy? ~resztB dopiszD do dAugu.
 ~spokojny: wolniej, mniej paliwa i zmBczenia
 ~zapasy
-NEAty pasek podpowiada, co najpilniejsze. ~dotykaj CwiecDcych punktEw w kamperze. ~sprawy w mieCcie zaAatwisz w G~akcjachH. ~reszta jest w telefonie.
+NEAty pasek podpowiada, co najpilniejsze. ~dotykaj CwiecDcych punktEw w kamperze. ~sprawy w mieCcie zaAatwisz w H~akcjachI. ~reszta jest w telefonie.
 ~woda
 ~przed telewizorem gEra. ~przed gErD ty.
 ~czysta woda
@@ -3977,7 +3852,7 @@ MEFko
 MEFko ciB woAa. ~gAoCno i wyraKnie.
 ~czBCci
 ~jedzenie
-~wybEr miejsca to poAowa sukcesu. ~druga to zamknDI drzwi na klucz.
+~wybEr miejsca to poAowa sukcesu. ~druga to zamknDG drzwi na klucz.
 ~gAEd: dziC bBdzie ciBFko
 ~sklep dopiero w mieCcie.
 Madunek
@@ -3987,7 +3862,6 @@ obserwujDcych
 {ad}, {ulke}
 {ad}, {yer}, dzieJ {n}
 ~bak {depo} l, {yakit} l/100 km, {su} l wody, Aadunek {yuk} kg
-{kanal}, {frekans}
 ~dystans {km} km. ~w drodze: {gun}, {gece}.
 {km} km w trasie. {gun}, {gece}.
 {mola}, {yer}, dzieJ {gun}
@@ -4000,8 +3874,8 @@ obserwujDcych
 posiAki
 ~kontakty
 ~hiszpaJski
-G~nie dla mnieH.
-~umie juF GzostaJH, Gdo mnieH i GpilnujH.
+H~nie dla mnieI.
+~umie juF HzostaJI, Hdo mnieI i HpilnujI.
 ~i~r~r~e~v~o~c~a~b~l~e, notes z drogi. {ad}
 ~dzieJ {n}, {vakit}. {yer}
 ~dzieJ {n}, {yer}
@@ -4014,12 +3888,12 @@ G~nie dla mnieH.
 ~duFy zbiornik na Ccieki. ~potrzebny punkt zrzutu.
 ~albatros
 ~dom na koAach. ~spala jak caAy dom.
-~toaleta kompostujDca bez wody. ~oprEFnisz jD teF w terenie. ~do zapachu podobno moFna przywyknDI.
-NywnoCI i zapasy
+~toaleta kompostujDca bez wody. ~oprEFnisz jD teF w terenie. ~do zapachu podobno moFna przywyknDG.
+NywnoCG i zapasy
 ~sprzBt
 ~obEz i bezpieczeJstwo
 MEw ryby
-~zarzuI. ~jak weKmie, zatnij
+~zarzuG. ~jak weKmie, zatnij
 ~bierze!
 ~surfing
 ~deska pAatna, upadki gratis
@@ -4038,7 +3912,7 @@ MEw ryby
 ~gorDce KrEdAa
 ~prysznic prosto z gEry
 ~obserwuj zwierzBta
-~lornetka, cierpliwoCI, termos
+~lornetka, cierpliwoCG, termos
 ~patrz w gwiazdy
 ~tylko nocD
 ~poleF na piasku
@@ -4046,13 +3920,13 @@ MEw ryby
 ~siAownia
 ~ciBFkie sztangi, lekka gAowa
 ~kosz na boisku
-~trzech na trzech o piBI dolcEw
+~trzech na trzech o piBG dolcEw
 ~rzut na syrenB
 ~bilard na kasB
 ~stawiasz 20O$. ~wygrywasz albo milczysz
 ~czarna bila
 ~graj na ulicy
-~odwrEI kapelusz
+~odwrEG kapelusz
 ~biblioteka
 ~gniazdko, stEA, cisza
 ~walka w klatce
@@ -4079,7 +3953,7 @@ MEw ryby
 ~charyzma
 ~ulica
 ~maska
-~zgasAo CwiatAo. ~rano na stole dwie kawy i kartka. G~szerokiej drogiH.
+~zgasAo CwiatAo. ~rano na stole dwie kawy i kartka. H~szerokiej drogiI.
 ~drzwi siB zamknBAy. ~przez godzinB nie byAeC sam. ~potem znowu byAeC.
 {ad} na poziomie {n}.
 {ad} {n}
@@ -4100,7 +3974,7 @@ MEw ryby
 ~wpadAeC na pomysA Fycia. ~rano go nie zapamiBtasz.
 ~wszystko ucichAo. ~to wAaCnie jest niebezpieczne.
 ~rano przyszedA rachunek za wczoraj.
-~gAEd. ~rBce drFD, cierpliwoCI krEtka.
+~gAEd. ~rBce drFD, cierpliwoCG krEtka.
 ~organizm wystawiA rachunek
 ~poczekaj na noc
 ~otwarte wieczorem
@@ -4119,7 +3993,7 @@ MEw ryby
 ~trzy wywrotki. ~czwartej nie liczymy.
 ~dwadzieCcia metrEw pod wodD Cwiat jest bABkitny i uprzejmy.
 ~poza pluskiem wiosAa nie wydarzyAo siB nic.
-~na szczycie wiaAo. ~nie musiaAeC nikomu o tym mEwiI.
+~na szczycie wiaAo. ~nie musiaAeC nikomu o tym mEwiG.
 ~oderwaAeC nogi od ziemi. ~myCli zostaAy na dole. ~dobrze.
 ~koCci ci podziBkowaAy.
 ~zauwaFyAy ciB. ~miaAy ciB gdzieC.
@@ -4141,13 +4015,13 @@ MEw ryby
 ~stEA do gry
 ~oczko. ~kasyno ma lekkD przewagB
 ~propozycja przy stoliku
-~moFna przyjDI, moFna odmEwiI
+~moFna przyjDG, moFna odmEwiG
 ~amhane otwierajD wieczorem
 ~kilka dni pEKniej staAeC pod przychodniD. ~zaniedbanie ma nazwB. ~i cenB.
 ~bez zabezpieczenia
 ~nikt ciB nie znaA. ~dlatego nigdy tak dobrze nie taJczyAeC.
 ~kogoC poznaAeC w ~amhane. ~zgasAo CwiatAo. ~rano na stole dwie kawy.
-G~mieszkasz w kamperze?H ~to nie byAo pytanie. ~ale dobrze siB rozmawiaAo.
+H~mieszkasz w kamperze?I ~to nie byAo pytanie. ~ale dobrze siB rozmawiaAo.
 ~pAatna noc. ~dwoje dorosAych, jasne zasady. ~drzwi siB zamykajD.
 120O$, poprawia zdrowie
 ~w mieCcie
@@ -4156,11 +4030,11 @@ G~mieszkasz w kamperze?H ~to nie byAo pytanie. ~ale dobrze siB rozmawiaAo.
 ~nocD zamkniBte
 ~juF dziC byAeC
 ~teraz nie trzeba
-~przychodnia. G~daleko pan zajdzieH. ~lekarz nie spytaA dokDd.
+~przychodnia. H~daleko pan zajdzieI. ~lekarz nie spytaA dokDd.
 ~lekarz spojrzaA na wynik pomiaru ciCnienia, potem na mapB. ~pokrBciA gAowD.
 ~dwanaCcie krzeseA i termos. ~nikt nie oceniaA. ~przyszAa twoja kolej, odezwaAeC siB.
 ~facet obok miaA 40 dni na czysto. ~za twEj pierwszy teF bili brawo.
-G~wpadnij jutroH. ~jutro bBdziesz w innym mieCcie. ~tam teF pewnie siedzD w krBgu.
+H~wpadnij jutroI. ~jutro bBdziesz w innym mieCcie. ~tam teF pewnie siedzD w krBgu.
 ~oCrodek wsparcia. {sonuc}
 ~ukradnij jedzenie
 ~jedzenie gratis. ~sumienie nie
@@ -4178,25 +4052,25 @@ G~wpadnij jutroH. ~jutro bBdziesz w innym mieCcie. ~tam teF pewnie siedzD w krBg
 ~ukradAeC jedzenie na cztery posiAki.
 ~cztery posiAki, zero paragonEw. ~alarm przy drzwiach spaA.
 ~zAapali ciB w sklepie. 60O$ i twoje zdjBcie na Ccianie.
-G~proszB pana, panu w kurtce brzBczD puszkiH. ~zapAaciAeC 60O$.
+H~proszB pana, panu w kurtce brzBczD puszkiI. ~zapAaciAeC 60O$.
 ~w nocy zabraAeC 18 litrEw z cudzego baku.
 18 litrEw. ~nawet pies odwrEciA wzrok.
 ~wAaCciciel nie spaA. ~w nogi.
-~zapaliAo siB CwiatAo. ~goCI w kapciach prawie ciB dogoniA.
+~zapaliAo siB CwiatAo. ~goCG w kapciach prawie ciB dogoniA.
 ~wziDAeC paczkB. ~cel: {ad}. ~zapAata: {tutar}.
 ~lekka, nic nie grzechocze. ~pies obwDchaA i usiadA. ~nie wiesz, czy to dobrze.
 ~dostarczyAeC paczkB. {tutar}. ~nikt nie pytaA o nazwisko.
 ~kontrola
-~niebieskie CwiatAa. ~policjant kaFe zjechaI na bok. ~paczka leFy pod AEFkiem. ~teF byC tam teraz poleFaA.
+~niebieskie CwiatAa. ~policjant kaFe zjechaG na bok. ~paczka leFy pod AEFkiem. ~teF byC tam teraz poleFaA.
 ~niebieskie CwiatAa. ~twEj rysopis najwyraKniej poszedA w obieg.
 ~spokojnie, zagadaj
 ~uCmiech, rozmowa o pogodzie, Fyczenia szerokiej drogi. ~po trzech kilometrach zadrFaAy ci kolana.
 ~milczaAeC. ~twarz powiedziaAa wszystko. ~dwie noce w areszcie.
-~przyznaj siB i zapAaI
-G~znalazAeCH paczkB i jD oddaAeC. ~wysoka grzywna, drzwi otwarte.
+~przyznaj siB i zapAaG
+H~znalazAeCI paczkB i jD oddaAeC. ~wysoka grzywna, drzwi otwarte.
 ~dAugi kwit, krEtka rozmowa. ~masz spokEj.
 ~gaz do dechy
-~uciekAeC kamperem. ~nie ma co opowiadaI, i tak nikt nie uwierzy.
+~uciekAeC kamperem. ~nie ma co opowiadaG, i tak nikt nie uwierzy.
 ~kamperem siB nie ucieka. ~teraz juF wiesz.
 ~dwie noce w areszcie, 220O$ grzywny. ~kamper poczekaA na parkingu.
 ~szukali ciB
@@ -4210,21 +4084,21 @@ G~znalazAeCH paczkB i jD oddaAeC. ~wysoka grzywna, drzwi otwarte.
 ~nie masz dAugu
 ~spAaciAeC {tutar}.
 ~dAug spAacony. ~czujesz siB lFejszy i bez wagi.
-Gstary, oglDdam z biura i pAaczBH
-Ga jak z kiblem, tak serioH
-Gpozdro dla psa, nie dla ciebieH
-Gto filtr?H (nie)
-Gej podeClij pinezkBH
-GteF rzucam robotB (szEsty rok)H
-Gile to pali tak dokAadnieH
-Gmama wie?H
-Gale kadrH
-Gile za kampera, pisz na privH
-Gtylko nie wracajH
-Gnie marzniesz?H
+Hstary, oglDdam z biura i pAaczBI
+Ha jak z kiblem, tak serioI
+Hpozdro dla psa, nie dla ciebieI
+Hto filtr?I (nie)
+Hej podeClij pinezkBI
+HteF rzucam robotB (szEsty rok)I
+Hile to pali tak dokAadnieI
+Hmama wie?I
+Hale kadrI
+Hile za kampera, pisz na privI
+Htylko nie wracajI
+Hnie marzniesz?I
 {ad}. ~nie ma odwrotu.
 ~widok z biura. ~na dziC.
-~kawa, pies, horyzont. ~kolejnoCI ma znaczenie.
+~kawa, pies, horyzont. ~kolejnoCG ma znaczenie.
 ~aF skoJczy siB mapa.
 ~dziC nikomu nie odpisaAem. ~na to teF nie.
 +{n} obserwujDcy. {yorum}^+{n} obserwujDcych. {yorum}^+{n} obserwujDcych. {yorum}
@@ -4232,7 +4106,7 @@ Gnie marzniesz?H
 ~padA akumulator
 ~ruszyAeC pieszo przez most. ~w poAowie stanDAeC. ~wiatr nie pytaA ciB o zdanie.
 ~w metrze facet graA na trDbce. ~nikt nie patrzyA. ~wszyscy tupali do rytmu.
-~kupiAeC hot doga w budce. G~musztarda?H ~to nie byAo pytanie.
+~kupiAeC hot doga w budce. H~musztarda?I ~to nie byAo pytanie.
 ~ktoC na piDtym piBtrze klDA na sznur do prania. ~poczuAeC siB jak w domu.
 ~na grani do butEw nasypaAo ci siB FoABdzi. ~jeden zabraAeC na spacer aF do kampera.
 ~na punkcie widokowym wycelowaAeC lunetB w dolinB. ~caAy kadr zajBAo jedyne czerwone drzewo na drugim zboczu.
@@ -4241,7 +4115,7 @@ Gnie marzniesz?H
 ~nad gAowD przetoczyA ci siB po stalowym moCcie pociDg. ~ostatnie zdanie do telefonu mEwiAeC trzy razy.
 ~pomachaAeC do statku na rzece. ~zaAapaAeC siB na grupowe zdjBcie z wesela.
 ~im bliFej jeziora i dalej od szklanych wieF, tym wiBcej rowerowych dzwonkEw.
-~pod bAyszczDcD fasolD spotkaAeC samego siebie. ~z tej strony jesteC doCI niski.
+~pod bAyszczDcD fasolD spotkaAeC samego siebie. ~z tej strony jesteC doCG niski.
 ~przez prBty kAadki patrzyAeC, jak barka pAynie rzekD, aF znikAa ci z oczu.
 ~przy drugim kBsie pojDAeC, po co do tak ostrego kurczaka dajD biaAy chleb.
 ~u szewca ktoC stuknDA obcasem w deski. ~z zaplecza przyszAa odpowiedK w tym samym rytmie.
@@ -4256,31 +4130,31 @@ Gnie marzniesz?H
 ~minDAeC podwErko, na ktErym wBdzili miBso. ~do wieczora wDchaAeC czapkB, gdy tylko zgAodniaAeC.
 ~zajrzaAeC do starego hangaru. ~w niby pustym kDcie stoi pudAo. ~zmienia kolor wraz ze CwiatAem dnia.
 ~przez rEwninB jedzie towarowy. ~herbata ci wystygAa, zanim zobaczyAeC ostatni wagon.
-~na wystawie staAo jedno krzesAo. ~dobrze, Fe spytaAeC, czy moFesz usiDCI.
+~na wystawie staAo jedno krzesAo. ~dobrze, Fe spytaAeC, czy moFesz usiDCG.
 ~kBpka suchej trawy zaczepiAa siB o drut kolczasty. ~z kaFdym podmuchem przesuwa siB o kolec.
 ~na niebieskie drzwi padA cieJ sznura papryczek wiszDcego na patio.
 ~na belkach wystajDcych ze Cciany napuszyA siB caAy rzDdek wrEbli.
 ~na placu dym z pieczonych zielonych papryczek wpadA ci do nosa. ~kichnDAeC. ~dostaAeC brawa.
 ~malarz dodaA biaAD plamkB na tle fioletowych gEr. ~poznaAeC swojego kampera.
-~czerwony pyA wlazA nawet miBdzy wAEkna sznurowadeA. ~widaI dokAadnie, dokDd siBgaAy skarpetki.
+~czerwony pyA wlazA nawet miBdzy wAEkna sznurowadeA. ~widaG dokAadnie, dokDd siBgaAy skarpetki.
 ~miBdzy wzgErzami przy drodze pokazaA siB ksiBFyc. ~kawaAek dalej sterczy cieniutki kamienny palec.
-~na punkcie widokowym kruk odwracaA gAowB, ilekroI wciskaAeC spust migawki.
+~na punkcie widokowym kruk odwracaA gAowB, ilekroG wciskaAeC spust migawki.
 ~sAoJce zaszAo, dno doliny przybraAo kolor fioletu. ~na samej gErze wciDF pAonie wDski pas.
 ~za murkiem zobaczyAeC grzbiet ptaka. ~po chwili pod nim przeleciaA drugi.
 ~z tumanu kurzu na CcieFce, ktErD szAy muAy, dobiegA brzBk dzwonka.
 ~cieJ wspinaA siB po przeciwlegAym zboczu stopieJ po stopniu. ~czekaAeC na Aawce.
-~oparAeC AokieI o barierkB. ~zanim wypatrzyAeC na dnie cienkD zielonD kreskB, byAo poAudnie.
+~oparAeC AokieG o barierkB. ~zanim wypatrzyAeC na dnie cienkD zielonD kreskB, byAo poAudnie.
 ~miBdzy granitowymi gAazami zrobiAo siB chAodno. ~zegarek nadal pokazuje poAudnie.
-~suche liCcie juki otarAy siB o siebie. ~przestaAeC szukaI kluczy w kieszeni.
+~suche liCcie juki otarAy siB o siebie. ~przestaAeC szukaG kluczy w kieszeni.
 ~ze szczeliny wyskoczyAa jaszczurka. ~na zdjBciu szczelina wyszAa bardzo ostro.
 ~szedAeC po biaAych Cladach magnezji. ~urwaAy siB dwie piBdzi nad twojD gAowD.
 ~za kaFdym obrotem diabelskiego mAyna na molo z nieba zwisaAa para trampek.
 ~ktoC na rolkach jechaA promenadD tyAem. ~wyprzedziA ciB. ~ty jechaAeC przodem.
-~na planie filmowym miaAeC po prostu przejCI ulicD. ~za czwartym razem wyszAo naturalnie.
+~na planie filmowym miaAeC po prostu przejCG ulicD. ~za czwartym razem wyszAo naturalnie.
 ~miBdzy cieniami palm ktoC polerowaA maAD gwiazdB w chodniku.
 ~szum piany spod betonowego Auku niEsA siB aF na most.
 ~wydra owiniBta w wodorosty koAysaAa siB na plecach tuF przy brzegu.
-~gdy fala siB cofnBAa, kamyki w zatoce zabrzBczaAy jak garCI drobnych.
+~gdy fala siB cofnBAa, kamyki w zatoce zabrzBczaAy jak garCG drobnych.
 ~pod drzewami wygiBtymi przez wiatr ty teF wyszedAeC na zdjBciu trochB krzywo.
 ~uchatki na molo nie zmieCciAy siB na jednej desce. ~trzy obok byAy wolne.
 ~dwEch facetEw naparAo ramionami na obrotnicB tramwaju linowego. ~pasaFerowie zgodnie zrobili krok w bok.
@@ -4289,8 +4163,8 @@ Gnie marzniesz?H
 ~kamyki uwiBzione w korzeniach powalonego drzewa masz na wysokoCci oczu.
 ~w gABbokich bruzdach kory sekwoi zawisAo po kropli wody.
 ~wCrEd liCci szczawiku minDAeC FEAtego Climaka. ~pierwsze wyprzedzanie dzisiaj.
-~przysiadAeC na pniu, Feby daI karkowi odpoczDI. ~czubka tamtego drzewa nadal nie widzisz.
-~most siB podniEsA. ~jedna maAa AEdka kazaAa czekaI wszystkim rowerzystom na obu brzegach.
+~przysiadAeC na pniu, Feby daG karkowi odpoczDG. ~czubka tamtego drzewa nadal nie widzisz.
+~most siB podniEsA. ~jedna maAa AEdka kazaAa czekaG wszystkim rowerzystom na obu brzegach.
 ~usiadAeC przy stoliku miBdzy food truckami. ~znalazAeC jedynD dziurB w markizie.
 ~kobieta przycinajDca rEFe zaprowadziAa ciB do krzewu, ktErego zapach lubi najbardziej.
 ~w starym magazynie grzebaAeC w skrzynkach z winylami. ~podAoga teF trzeszczaAa przy kaFdym kroku.
@@ -4313,21 +4187,21 @@ Gnie marzniesz?H
 ~na stacji liczyAeC wagony towarowe. ~przy czterdziestym drugim skoJczyAa siB kawa. ~pociDg jechaA dalej.
 ~zanurzyAeC dAoJ w rzece ~athabasca. ~chwilB trwaAo, zanim znEw czuAeC kaFdy palec z osobna.
 ~jeleJ przeciDA CcieFkB. ~za nim na krzaku koAysaA siB kAaczek zimowej sierCci.
-~cieJ gEry padA najpierw na drugi chodnik. ~kiedy tamci zaczBli wkAadaI kurtki, wiedziaAeC, Fe teraz ty.
+~cieJ gEry padA najpierw na drugi chodnik. ~kiedy tamci zaczBli wkAadaG kurtki, wiedziaAeC, Fe teraz ty.
 ~kierowca tira zdrapaA muchy z szyby szczotkD na dAugim kiju. ~spod spodu wyAoniAy siB gEry.
-~pod silosem garCI pszenicy. ~nad niD wszystkie goABbie z okolicy.
+~pod silosem garCG pszenicy. ~nad niD wszystkie goABbie z okolicy.
 ~dwaj motocykliCci jadDcy na pEAnoc rozAoFyli na masce papierowD mapB. ~ty trzymaAeC poAudnie.
-~wulkanizator wsypaA garCI kamykEw do puszki. ~z dumD dodaA G~wszystko z jednego koAaH.
+~wulkanizator wsypaA garCG kamykEw do puszki. ~z dumD dodaA H~wszystko z jednego koAaI.
 ~miBdzy blaszanymi tablicami znalazAeC na odwrocie jednej z nich opis dojazdu do czyjegoC domu. ~oAEwkiem.
 ~para malowaAa nazwB rodzinnego miasta. ~na ostatniD literB zabrakAo miejsca. ~facet obrEciA pBdzel bokiem.
 ~nad jeziorem polowaAeC na komara. ~wAasne ucho dostaAo porzDdnie z liCcia.
-~w Fwirze znalazAeC zardzewiaAD CrubB. ~spojrzaAeC w gErB i odechciaAo ci siB szukaI, skDd wypadAa.
+~w Fwirze znalazAeC zardzewiaAD CrubB. ~spojrzaAeC w gErB i odechciaAo ci siB szukaG, skDd wypadAa.
 ~stanDAeC obok parowca wyciDgniBtego na brzeg. ~jedna Aopata czerwonego koAa byAa wyFsza od ciebie.
 ~na ~jukonie kajakarz poAoFyA wiosAo na kolanach. ~idDc brzegiem, i tak go nie dogoniAeC.
 ~wiatr znad rzeki przyniEsA aF na most zapach ciepAego chleba z piekarni. ~poszedAeC tym tropem.
 ~ktoC przy CcieFce rowerowej oglDdaA drugi brzeg przez lornetkB. ~wypatrywaA czerwonej czapki kolegi.
-~na drewnianym chodniku dogoniAa ciB para kozakEw. ~obejrzaAeC siB. ~wAaCciciel miaA moFe szeCI lat.
-~jubiler daA ci zwaFyI w dAoni maleJkD sztabkB. ~ta rBka jeszcze nigdy nie trzymaAa takiej kasy.
+~na drewnianym chodniku dogoniAa ciB para kozakEw. ~obejrzaAeC siB. ~wAaCciciel miaA moFe szeCG lat.
+~jubiler daA ci zwaFyG w dAoni maleJkD sztabkB. ~ta rBka jeszcze nigdy nie trzymaAa takiej kasy.
 ~mBtna i czysta woda pAynBAy obok siebie. ~szedAeC brzegiem, aF zniknBAa ci z oczu granica miBdzy nimi.
 ~gdy opadA kurz po ciBFarEwce, zobaczyAeC, Fe facet po drugiej stronie drogi nadal ci macha.
 ~nad rzekD ~chena bEbr ciDgnDA gaADK. ~pod mostem pierwsza przepAynBAa gaADK.
@@ -4336,21 +4210,21 @@ Gnie marzniesz?H
 ~na targu ledwo podniosAeC kapustB obiema rBkami. ~sprzedawca zrobiA ci zdjBcie i odebraA kapustB.
 ~biaAa kropka w lornetce odwrEciAa gAowB. ~dopiero wtedy dotarAo do ciebie, Fe pozostaAe siedem to teF owce.
 ~przyjrzaAeC siB z bliska rudemu dywanowi tundry. ~caAy las na piBdK wysoki.
-~strumieJ wCrEd kamykEw rozdzieliA siB niFej na odnogi. ~kaFdD byAo sAychaI z innej strony.
+~strumieJ wCrEd kamykEw rozdzieliA siB niFej na odnogi. ~kaFdD byAo sAychaG z innej strony.
 ~suseA stanDA sAupka i zagwizdaA. ~caAy autobus przykleiA siB do jednej szyby.
 ~na nadmorskiej CcieFce stanBli rowerzyCci. MoC przeFuA ostatni listek na gaADzce i dopiero wtedy ich przepuCciA.
 ~podczas odpAywu odsAoniAo siB lCniDce w sAoJcu bAoto. ~z Aawki wyglDdaAo jak srebro.
 ~wyszedAeC z wBdzarni Aososia i powDchaAeC kurtkB. ~masz juF pamiDtkB do domu.
 ~w strumieniu w samym centrum facet z krawatem przerzuconym przez ramiB zwijaA FyAkB.
 ~szedAeC wDskD mierzejD. ~z lewej pachniaAo glonami, z prawej smaFonD rybD. ~skrBciAeC w prawo.
-~na wadze zawisA wielki halibut. ~cofnDAeC siB o dwa kroki, Feby zmieCciI go w kadrze.
+~na wadze zawisA wielki halibut. ~cofnDAeC siB o dwa kroki, Feby zmieCciG go w kadrze.
 ~u wejCcia do portu wydra pAynDca na plecach poprawiAa sobie kamieJ na brzuchu.
 ~na falochronie dzieciak uAoFyA zielone szkieAka wygAadzone przez morze. ~od najmniejszego do najwiBkszego.
 ~minDAeC biaAe domki nad wodD. ~w kaFdym oknie inna gEra w ramce.
 ~w korzeniach drzew powalonych w korycie rzeki utkwiA AososioworEFowy spAawik.
 ~na nabrzeFu ucichAy silniki ciBFarEwek. ~z przeciwlegAego zbocza dobiegA szum wodospadu.
 ~rybak strzepnDA pAaszcz przeciwdeszczowy. ~do gEr staAeC tyAem. ~deszcz dostaAeC z boku.
-~spod drewnianego pomostu foka wystawiAa nos, Feby nabraI powietrza.
+~spod drewnianego pomostu foka wystawiAa nos, Feby nabraG powietrza.
 ~w ~fairhaven mur z czerwonej cegAy byA jeszcze ciepAy. ~oparAeC siB o niego w mokrej kurtce. ~postaAeC chwilB.
 ~na koJcu leCnej CcieFki spotkaAeC rowerzystB. ~spod bAota wyAoniAy siB dwa rzBdy biaAych zBbEw.
 ~w marinie sAuchaAeC, jak liny stukajD o maszty. ~tylko ta na niebieskiej AEdce gubiAa rytm.
@@ -4359,20 +4233,20 @@ Gnie marzniesz?H
 ~na ~kolorado wodowali ponton. ~w miarB pompowania rosAy teF Aaty.
 ~przed drzwiami stuknDAeC butem o but. ~na stopniu kampera powstaAa maAa pustynia.
 ~spadAy dwie krople deszczu. ~ostry zapach krzakEw z pobocza wypeAniA caAe podwErze.
-~przez parking przebiegA ptak z dAugim ogonem. ~nie daAbyC gAowy, Fe umie lataI.
+~przez parking przebiegA ptak z dAugim ogonem. ~nie daAbyC gAowy, Fe umie lataG.
 ~pszenna tortilla na blasze spuchAa jak poduszka. ~kucharz spuCciA z niej powietrze jednym palcem.
-~fioletowy sok z opuncji pobrudziA ci kciuk. ~na mapie widaI caAD dzisiejszD trasB.
+~fioletowy sok z opuncji pobrudziA ci kciuk. ~na mapie widaG caAD dzisiejszD trasB.
 ~na wybrzeFu skoczek rzuciA siB ze skaAy do morza. ~wypuCciAeC powietrze dopiero wtedy, gdy wypAynDA.
-~rybak rozAoFyA sieI na niebieskiej Aodzi. ~pelikan sprawdziA jD do ostatniego wBzAa.
+~rybak rozAoFyA sieG na niebieskiej Aodzi. ~pelikan sprawdziA jD do ostatniego wBzAa.
 ~z biaAej taksEwki bez dachu wyleciaA sAomkowy kapelusz. ~na plaFy przybyAo nagle trzech bramkarzy.
-~w drodze do latarni przystanDAeC podziwiaI widoki. ~piBI stopni wyFej znEw byAo tak piBknie.
+~w drodze do latarni przystanDAeC podziwiaG widoki. ~piBG stopni wyFej znEw byAo tak piBknie.
 ~na jednym balkonie ktoC rozwieszaA pranie. ~klamerkB podaAa mu kobieta z balkonu naprzeciwko.
 ~na wDskich schodach ustDpiAeC miejsca futeraAowi na gitarB. ~za nim szAy trzy takie same.
-~drzewa na placu przyciBto tak rEwno, Fe aF chciaAeC postawiI na nich szklankB herbaty.
+~drzewa na placu przyciBto tak rEwno, Fe aF chciaAeC postawiG na nich szklankB herbaty.
 ~pobiegAeC za pomaraJczD toczDcD siB po bruku. ~sprzedawca owocEw na dole zAapaA jD pierwszy.
 ~spomiBdzy ukwieconych AEdek na kanale uniosAa siB para z garnka. ~obiad przypAynDA na wiosAach.
 ~przy wEzku z kukurydzD wzbiAa siB chmura chili. ~kolejka kichaAa po kolei.
-~kataryniarz przestaA krBciI korbD. ~usAyszaAeC, jak setki butEw szurajD po bruku.
+~kataryniarz przestaA krBciG korbD. ~usAyszaAeC, jak setki butEw szurajD po bruku.
 ~w metrze zapomniaAeC nazwy swojej stacji. ~zobaczyAeC obrazek na Ccianie i pobiegAeC do drzwi.
 ~otworzyAy siB drzwi wytwErni czekolady. ~poszedAeC za zapachem kakao i cynamonu. ~minDAeC swojD ulicB.
 ~sprzedawca odwinDA dAugD wstDFkB z kABbka biaAego sera. ~tobie przypadAo trzymanie koJca.
@@ -4386,17 +4260,17 @@ Gnie marzniesz?H
 ~dwie przecznice dalej ktoC ciDgnDA po bruku walizkB na kEAkach. ~sAyszaAeC to stDd.
 ~facet suszDcy kawB na podwErku wyznaczyA grabiami rEwne linie. ~wrEbel dodaA wAasnD, na skos.
 ~przysiadAeC w kamiennych murach bez dachu. ~przez stare okno zwisaAy do Crodka fioletowe kwiaty.
-~szedAeC po plaFy bokiem, Feby uchwyciI zachEd sAoJca dokAadnie za wielkD skaAD w morzu.
-~odpAyw wprawiA w ruch tysiDce otoczakEw. ~ich stukot byAo sAychaI nawet w kamperze.
-~na blasze zaskwierczaA brzeg pupusy z serem. ~znEw nie udaAo ci siB poczekaI, aF ostygnie.
+~szedAeC po plaFy bokiem, Feby uchwyciG zachEd sAoJca dokAadnie za wielkD skaAD w morzu.
+~odpAyw wprawiA w ruch tysiDce otoczakEw. ~ich stukot byAo sAychaG nawet w kamperze.
+~na blasze zaskwierczaA brzeg pupusy z serem. ~znEw nie udaAo ci siB poczekaG, aF ostygnie.
 ~wstawaAeC z hamaka na plaFy i zaplDtaAeC nogB w sznurki. ~facet z hamaka naprzeciwko wystawiA ci ocenB.
 ~doroFkarz napoiA konia. ~przy fontannie obaj mlaskali z zadowoleniem.
-~na placu podali ci gotowany maniok z pikantnD surEwkD z kapusty. ~za talerz sAuFyA liCI bananowca.
+~na placu podali ci gotowany maniok z pikantnD surEwkD z kapusty. ~za talerz sAuFyA liCG bananowca.
 ~w poAowie ulicy otworzyAy siB drzwi. ~za nimi patio z basenem i zapach pomaraJczy.
 ~miBdzy wysepkami sternik wyADczyA silnik. ~zwisajDce nad wodD gaABzie muskaAy farbB na burcie.
-~zawoAali ciB z kawiarni, bo widaI szczyt ~arenal. ~zanim zapAaciAeC, znEw siB schowaA.
+~zawoAali ciB z kawiarni, bo widaG szczyt ~arenal. ~zanim zapAaciAeC, znEw siB schowaA.
 ~nad ciepAym strumieniem para, na karku zimny deszcz. ~zanurzyAeC siB trochB gABbiej.
-~okulary miaAeC mokre, zanim zobaczyAeC wodospad. ~w drodze powrotnej w poAowie przestaAeC liczyI stopnie.
+~okulary miaAeC mokre, zanim zobaczyAeC wodospad. ~w drodze powrotnej w poAowie przestaAeC liczyG stopnie.
 ~po ziemi maszerowaA kawaAek liCcia. ~schyliAeC siB. ~pod spodem maleJka mrEwka.
 ~na twoich oczach statek w kanale podniEsA siB o caAe piBtro. ~facet na pokAadzie wciDF szorowaA to samo miejsce.
 ~ktoC na targu rybnym skruszyA lEd. ~wszystkie pelikany naraz odwrEciAy gAowy.
@@ -4412,7 +4286,7 @@ Gnie marzniesz?H
 ~z drugiego zbocza widziaAeC, jak deszcz dociera do twojej dzielnicy. ~o praniu znEw nie pomyClaAeC.
 ~na placu do tyAu terenEwki zmieCciAy siB worki, rower i na koniec wAaCciciel roweru.
 ~na plantacji poAoFyli ci na dAoni dwa czerwone owoce kawowca. ~otworzyAeC jeden. ~bliKniaki.
-~malarz pomalowaA na niebiesko futrynB pomaraJczowych drzwi. MokieI pod kolor.
+~malarz pomalowaA na niebiesko futrynB pomaraJczowych drzwi. MokieG pod kolor.
 ~w drodze do doliny ~cocora bAoto nie puCciAo buta. ~jeden krok zrobiAeC w samej skarpetce.
 ~na dole sAoJce praFyAo. ~na gErze zapinaAeC kurtkB zBbami.
 ~na kamiennym placu pucybut strzeliA szmatkD. ~spojrzaA na twoje trampki i wzruszyA ramionami.
@@ -4423,45 +4297,45 @@ Gnie marzniesz?H
 ~zasnDAeC pod sAomianym daszkiem. ~obudziAeC siB z nogD opalonD w drobne paski.
 ~chAopak woskowaA deskB i liczyA fale. ~kiedy doliczyAeC do siedmiu, on juF byA w wodzie.
 ~buty trekkingowe z wypoFyczalni staAy rzBdem na sAoJcu. ~z wnBtrza kaFdego unosiAa siB smuFka pary.
-~na targu przekroili fioletowego ziemniaka. ~nie wiedzieI czemu, ucieszyAo ciB, Fe w Crodku teF jest fioletowy.
+~na targu przekroili fioletowego ziemniaka. ~nie wiedzieG czemu, ucieszyAo ciB, Fe w Crodku teF jest fioletowy.
 ~dwaj turyCci z plecakami rozAoFyli mapB na stole. ~jedna przeABcz zostaAa pod szklankD herbaty.
 ~spomiBdzy zbiornikEw na dachach wyjrzaA oCnieFony szczyt. ~ktoC wywiesiA pranie. ~szczyt zniknDA.
 ~przy urwisku na trawie wylDdowaA paralotniarz. ~spociA siB mniej niF ty.
-~spod drewnianego mostu w ~barranco dobiegA dKwiBk gitary. ~dwa takty, jedenaCcie podejCI.
+~spod drewnianego mostu w ~barranco dobiegA dKwiBk gitary. ~dwa takty, jedenaCcie podejCG.
 ~z ulicznego grilla buchnDA dym. ~trzy osoby po kolei zmieniAy kierunek. ~byAeC czwarty.
 ~na dnie napoju z fioletowej kukurydzy zostaA kawaAek jabAka. ~dAugo AowiAeC go sAomkD.
 ~na stokach ~san ~blas z warsztatu wyfrunBAy wiEry. ~na ramieniu zostaA ci maAy drewniany loczek.
 ~na targu dopiAeC sok. ~kobieta zza lady przelaAa ci do szklanki ostatni Ayk z dzbanka.
-~spomiBdzy dachEwek wyjrzaAa gAowa. ~dekarz prosiA, Feby mu podaI z doAu czerwone wiadro.
-~na plac spadA grad. ~schowaAeC siB pod arkadami. ~kaFdy zrobiA sDsiadowi miejsce na szerokoCI ramienia.
+~spomiBdzy dachEwek wyjrzaAa gAowa. ~dekarz prosiA, Feby mu podaG z doAu czerwone wiadro.
+~na plac spadA grad. ~schowaAeC siB pod arkadami. ~kaFdy zrobiA sDsiadowi miejsce na szerokoCG ramienia.
 ~z czerwonej gondoli zobaczyAeC na dachu chAopca, ktEry stanDA na bramce. ~gdzie poleciaAa piAka, nie widziaAeC.
-~kazali trzymaI pierEg pionowo. ~rosEA ze Crodka zdDFyA juF dotrzeI do trzeciego guzika koszuli.
+~kazali trzymaG pierEg pionowo. ~rosEA ze Crodka zdDFyA juF dotrzeG do trzeciego guzika koszuli.
 ~z drzwi busa ktoC na jednym wydechu wyliczyA przystanki. ~ty nadal sylabizowaAeC pierwszy.
-~sprzedawca podaA ci kABbek weAny. ~nie umiaAeC nazwaI koloru, wiBc wskazaAeC fioletowy dom naprzeciwko.
+~sprzedawca podaA ci kABbek weAny. ~nie umiaAeC nazwaG koloru, wiBc wskazaAeC fioletowy dom naprzeciwko.
 ~przy kaFdym kroku cicho pBkaAa biaAa skorupka pod butami. ~po powrocie wytrzepaAeC wycieraczkB.
 ~w kotle zardzewiaAej lokomotywy zahuczaA wiatr. ~przez chwilB myClaAeC, Fe pociDg ruszy.
-~pewna para wysAaAa ciB daleko, FebyC na zdjBciu wyszedA malutki. ~potem kazali ci jeszcze pomachaI.
-~przysiadAeC na skale miBdzy kaktusami. ~zdjDAeC okulary. ~na biaAej rEwninie nie daAo siB otworzyI oczu.
-~szedAeC w cieniu muru z suszonej gliny. ~gdy cieJ zrobiA siB wDski, zaczDAeC iCI bokiem.
-~rowerzysta naoliwiA AaJcuch. ~po powrocie w zBbatkach znEw miaA garCI drobnego piasku.
-~wracali z ~doliny ~ksiBFycowej z twarzami w pyle. ~gdy siB uCmiechali, zBby byAo widaI z daleka.
+~pewna para wysAaAa ciB daleko, FebyC na zdjBciu wyszedA malutki. ~potem kazali ci jeszcze pomachaG.
+~przysiadAeC na skale miBdzy kaktusami. ~zdjDAeC okulary. ~na biaAej rEwninie nie daAo siB otworzyG oczu.
+~szedAeC w cieniu muru z suszonej gliny. ~gdy cieJ zrobiA siB wDski, zaczDAeC iCG bokiem.
+~rowerzysta naoliwiA AaJcuch. ~po powrocie w zBbatkach znEw miaA garCG drobnego piasku.
+~wracali z ~doliny ~ksiBFycowej z twarzami w pyle. ~gdy siB uCmiechali, zBby byAo widaG z daleka.
 ~sklepikarz skropiA ziemiB wodD z wiadra. ~kurz na ulicy opadA. ~przez chwilB czuAeC deszcz.
 ~przed rEFowD katedrD dziewczyna jadAa lody w identycznym odcieniu. ~do zdjBcia przechyliAa roFek.
 ~z podwErka dobiegA dKwiBk bBbna. ~po chwili zagAuszyAy go obcasy stukajDce o kamieJ.
 ~gdy kolejka ruszyAa w gErB, rozpoznaAeC drzewa na placu. Mawki, z ktErej wstaAeC, szukaAeC na prEFno.
-~nie mogAeC rozwiDzaI sznurka na liCciu kukurydzy. ~sprzedawca pociDgnDA raz. ~gorDca para buchnBAa ci w twarz.
-~puCciAeC liCI kanaAem przy chodniku. LcigaliCcie siB przez dwie przecznice. ~wygraA liCI.
+~nie mogAeC rozwiDzaG sznurka na liCciu kukurydzy. ~sprzedawca pociDgnDA raz. ~gorDca para buchnBAa ci w twarz.
+~puCciAeC liCG kanaAem przy chodniku. LcigaliCcie siB przez dwie przecznice. ~wygraA liCG.
 ~jechaAeC rowerem w cieniu topoli. ~miBdzy kaFdD parD pni sAoJce raz dawaAo ci po oczach.
 ~w piwnicy z jednej beczki kapaAo. ~na samym Crodku podstawionego talerza fioletowa obrDczka.
-Nelazna brama parku rzucaAa na ziemiB tak misterny cieJ, Fe prEbowaAeC na niego nie nadepnDI.
+Nelazna brama parku rzucaAa na ziemiB tak misterny cieJ, Fe prEbowaAeC na niego nie nadepnDG.
 ~pod kamiennym Aukiem przeczekaAeC grad w towarzystwie czworga turystEw pachnDcych mokrD weAnD.
 ~narciarz schodziA po schodach w sztywnych butach. ~ostatnie trzy stopnie pokonaA bokiem, przytulony do porBczy.
-~spojrzaAeC z pomostu w wodB. ~otoczaki na dnie zdawaAy siB tak blisko, Fe tylko siBgnDI i schowaI do kieszeni.
+~spojrzaAeC z pomostu w wodB. ~otoczaki na dnie zdawaAy siB tak blisko, Fe tylko siBgnDG i schowaG do kieszeni.
 ~z droFdFEwki wypAynBAy kwaskowate maliny. ~zanim rozAoFyAeC serwetkB, mankiet zaAatwiA sprawB.
 ~na poczDtku szlaku zastukaAy kijki. ~za mostem szliCcie juF wszyscy w tym samym rytmie.
 ~w progu pensjonatu dwadzieCcia par ubAoconych butEw. ~swoje poznaAeC po supeAku na sznurEwce.
-~prEbowaAeC oddaI w notesie kolor wody z lodowca. ~niebieska kredka byAa za niebieska.
-~kondor pAynDA wzdAuF zbocza bez jednego ruchu skrzydeA. ~ty nawet na pAaskim musiaAeC przystanDI.
+~prEbowaAeC oddaG w notesie kolor wody z lodowca. ~niebieska kredka byAa za niebieska.
+~kondor pAynDA wzdAuF zbocza bez jednego ruchu skrzydeA. ~ty nawet na pAaskim musiaAeC przystanDG.
 ~na kaFdym palu starego pomostu siedziaA kormoran. ~ten na samym koJcu rozpostarA skrzydAa.
 ~po drugiej stronie fiordu padaA Cnieg. ~ty na Aawce nad wodD mruFyAeC oczy w sAoJcu.
 ~przy domu obitym blachD poluzowaAa siB rynna. ~z kaFdym podmuchem ze Crodka dobiegaA stuk mAotka.
@@ -4469,24 +4343,24 @@ Nelazna brama parku rzucaAa na ziemiB tak misterny cieJ, Fe prEbowaAeC na niego 
 ~na kanale ~beagle powoli zawrEciAa AEdK. ~nie wyjDAeC rDk z kieszeni, aF piana dotarAa do brzegu.
 ~czytaAeC nazwy odlegAych miast na tablicach w porcie. ~nie liczyAeC, ile kilometrEw zostaAo do domu.
 ~ze skrzynki rybaka wystawaAy dAugie czerwone nogi kraba. ~zastanowiAeC siB nad rozmiarem garnka.
-~na odwrocie pocztEwki napisaAeC tylko G~dojechaAemH. ~pierwszy raz zostaAo tyle miejsca na znaczek.
+~na odwrocie pocztEwki napisaAeC tylko H~dojechaAemI. ~pierwszy raz zostaAo tyle miejsca na znaczek.
 ~lustro
 ~dwa palce wody na soli. ~niebo pod nogami, ty poCrodku. ~gdzie tu jest gEra?
 ~zdejmij buty i rusz przed siebie
 ~po dziesiBciu krokach straciAeC orientacjB. ~po dwudziestu byAo ci juF wszystko jedno.
 ~patrz z kampera
-~sD miejsca, po ktErych szkoda deptaI. ~popatrzyAeC. ~wystarczyAo.
+~sD miejsca, po ktErych szkoda deptaG. ~popatrzyAeC. ~wystarczyAo.
 ~wielkie ucho
 ~przy drodze sAoJ jak dom. ~mrugasz, a z ucha schodzi mu powietrze. ~dmuchana reklama sklepu.
-~pomEF sprawdziI szwy
-~znalazAeC dziurB. ~wAaCciciel wcisnDA ci w garCI parB groszy na drogB.
+~pomEF sprawdziG szwy
+~znalazAeC dziurB. ~wAaCciciel wcisnDA ci w garCG parB groszy na drogB.
 ~przygniotAo ciB sAoniem. ~przez chwilB Cwiat byA pomaraJczowy.
 ~zjedz kanapkB w jego cieniu
 ~pod koniec przerwy obiadowej sAoJ usiadA ci na kolanach.
 ~dom pod Faglami
 ~boczny wiatr skAada lusterka. ~przed tobD wlecze siB ciBFarEwka. ~po prawej zaciszna zatoczka.
 ~zjedK do zatoczki i zdrzemnij siB
-~gdy siB obudziAeC, trawy pod pAotem znEw staAy na bacznoCI.
+~gdy siB obudziAeC, trawy pod pAotem znEw staAy na bacznoCG.
 ~zwolnij i trzymaj dystans
 ~resztB drogi przejechaAeC na niskim biegu. ~pilnowanie wskazEwki teF mBczy.
 ~odlicz od prawej
@@ -4508,7 +4382,7 @@ Nelazna brama parku rzucaAa na ziemiB tak misterny cieJ, Fe prEbowaAeC na niego 
 ~zAap koniec, zgarnij dniEwkB
 ~zobaczyli czwartego, to we trzech poszli na obiad.
 ~nalej herbaty z termosu
-~na drogB dostaAeC garCI leCnych owocEw. ~kubek zostaA u nich.
+~na drogB dostaAeC garCG leCnych owocEw. ~kubek zostaA u nich.
 ~pomaraJczowa wstDFka
 ~ze CcieFki wybiegajD na drogB kolejni zawodnicy. ~wolontariusz przy stoliku z wodD ma peAne rBce, wiBc macha Aokciem.
 ~ustaw kubki w rzBdzie
@@ -4527,13 +4401,13 @@ NEAty deszcz
 ~postaw kosz na dole
 ~sam siB napeAniA. ~facet ze Cmiechem odAoFyA dla ciebie dwie garCcie cytryn.
 ~kup lemoniadB z lodem
-~jak dobrze trzymaI w dAoniach zimnD, spoconD szklankB.
+~jak dobrze trzymaG w dAoniach zimnD, spoconD szklankB.
 ~fala upaAEw
 ~na asfalcie jakby wielkie jezioro. ~ile razy siB zbliFasz, tyle razy ono odsuwa siB kawaAek dalej.
 ~zjedK w cieJ, napij siB wody
 ~jeziora nie znalazAeC. ~oczy odpoczBAy.
 ~zamknij okno. ~niech siB grzeje asfalt.
-~w Crodku cisza. ~koszula nie chce siB rozstaI z fotelem.
+~w Crodku cisza. ~koszula nie chce siB rozstaG z fotelem.
 ~frBdzle
 ~roboty drogowe. ~zapatrzyAeC siB na frBdzle u lusterka w busie obok. ~kierowca wyciDgnDA drugD parB i pomachaA.
 ~kup parB
@@ -4544,12 +4418,12 @@ NEAty deszcz
 ~gaABzie zamknBAy siB nad drogD. ~liCcie jeden po drugim szorujD po dachu. ~dalej wisi jeszcze niFsza gaADK.
 ~staJ i poczekaj na drogowca
 ~przyszedA z sekatorem. ~dwa ciBcia i kamper miaA wAasnD bramB.
-~skrBI w przejezdnD bocznD drogB
-~nadrobiAeC kawaA drogi. ~ze wzgErza zrozumiaAeC, czemu jej nie byAo widaI.
+~skrBG w przejezdnD bocznD drogB
+~nadrobiAeC kawaA drogi. ~ze wzgErza zrozumiaAeC, czemu jej nie byAo widaG.
 ~pomaraJczowa boja
 ~dKwig na nabrzeFu przenosi AEdK nad drogD. MEdK jeszcze w powietrzu, a kapitan juF pokazuje ci linB przywiDzanD do pomostu.
 ~zostaJ i pomEF na nabrzeFu
-~zaczDAeC od trzymania koJca liny. ~pod wieczEr umiaAeC juF wiDzaI wBzAy.
+~zaczDAeC od trzymania koJca liny. ~pod wieczEr umiaAeC juF wiDzaG wBzAy.
 ~obejrzyj wodowanie z Aawki
 ~fala ciB nie nakryAa. ~do skarpet jednak siBgnBAa.
 ~biaAy rower
@@ -4558,7 +4432,7 @@ NEAty deszcz
 ~trzyma. ~na zjeKdzie nowy kumpel ciB wyprzedziA.
 ~znEw zeszAo powietrze. ~usiedliCcie razem i czekaliCcie na pomoc.
 ~wezwij pomoc
-Neby wyjaCniI, gdzie jesteC, musiaAeC zaczDI liczyI drzewa.
+Neby wyjaCniG, gdzie jesteC, musiaAeC zaczDG liczyG drzewa.
 ~ostatnia paczka
 ~w korku podjeFdFa kurier. ~za kaFdym razem, gdy spotykacie siB na czerwonym, wyciDga z torby innD paczkB.
 ~spytaj, ile jeszcze paczek
@@ -4578,16 +4452,16 @@ Neby wyjaCniI, gdzie jesteC, musiaAeC zaczDI liczyI drzewa.
 ~oddaj atlas sklepikarzowi
 ~powiesiA go w sklepie na Ccianie. ~dostaAeC w zamian torbB prowiantu.
 ~grawitacja
-~hamujesz, a z tyAu ciche brawa. ~zjeFdFasz sprawdziI. ~na pEAce trzy patelnie majD prEbB.
+~hamujesz, a z tyAu ciche brawa. ~zjeFdFasz sprawdziG. ~na pEAce trzy patelnie majD prEbB.
 ~przeAEF je rBcznikiem
 ~cisza po nastBpnym zakrBcie bardzo ci siB spodobaAa.
 ~kup gumB do mocowania bagaFu
 ~sprzedawali po trzy. ~pozostaAymi dwiema uciszyAeC wszystkie szafki.
 ~dwie strony
 ~pod szkoAD ekipa z gDbkami zbiera na wycieczkB. ~na widok kampera odwrEcili cennik na drugD stronB.
-~zleI mycie
+~zleG mycie
 ~spod brudu wyAoniA siB lakier. ~nawet tych, co myli, zdziwiA kolor.
-~chwyI za wDF
+~chwyG za wDF
 ~doADczyAeC do ekipy. ~w kolejce jeszcze trzy busy.
 ~jeden fotel
 ~czerwony fotel fryzjerski, przed nim sztaluga. ~wBdrowny karykaturzysta prosi, FebyC siB nie ruszaA. ~nos zmierzyA ci dwa razy.
@@ -4604,16 +4478,16 @@ Neby wyjaCniI, gdzie jesteC, musiaAeC zaczDI liczyI drzewa.
 ~dopiAeC herbatB bez rozlania kropli. ~na obwodnicy zostawiAeC za to trochB paliwa.
 ~drobne naprawy
 ~w zatoczce mechanik rozAoFyA przenoCny warsztat wielkoCci dAoni. ~oglDda cieknDce zawory.
-~daj mu sprawdziI zawEr
-~poAoFyA ci na dAoni uszczelkB. ~nim zaAoFyA nowD, zdDFyAeC doceniI kaFdD kroplB wody.
-~pomEF mu spakowaI narzBdzia
+~daj mu sprawdziG zawEr
+~poAoFyA ci na dAoni uszczelkB. ~nim zaAoFyA nowD, zdDFyAeC doceniG kaFdD kroplB wody.
+~pomEF mu spakowaG narzBdzia
 ~ostatniej nasadki szukaliCcie dwa razy. ~wpadAa ci do kieszeni.
 ~twEj numerek
 ~autobus stoi na CwiatAach przy budowie. ~w tylnej szybie pojawia siB dAoJ. ~jeden palec, potem dwa. ~chyba twoja kolej.
 ~pokaF trzy
 ~doszliCcie do czterech. ~przy piBciu wszyscy podnieCli obie rBce. ~zasady poznaAeC pEKniej.
 ~odchyl fotel i odpocznij
-~gdy zapaliAo siB zielone, pierwszy raz mogAeC opuCciI rBce.
+~gdy zapaliAo siB zielone, pierwszy raz mogAeC opuCciG rBce.
 ~pokaF AapB psa
 ~wygraliCcie jednogAoCnie. ~nagroda to caAy autobus buziakEw.
 ~kino pod chmurkD
@@ -4621,7 +4495,7 @@ Neby wyjaCniI, gdzie jesteC, musiaAeC zaczDI liczyI drzewa.
 ~rozwieC w oknie biaAe przeCcieradAo
 ~gAEwny bohater pAakaA ci prosto w poduszkB. ~caAy kemping zostaA do koJca.
 ~wybierz krEtki film i siDdK z przodu
-~przez dziesiBI minut po Ccianie jechaA pociDg. ~po drugim wagonie urwaA ci siB film.
+~przez dziesiBG minut po Ccianie jechaA pociDg. ~po drugim wagonie urwaA ci siB film.
 ~zrEb z psem teatr cieni
 ~w poAowie filmu ogromny nos obwDchaA ksiBFyc. ~brawa dla was obu.
 ~skrawek cienia
@@ -4629,36 +4503,36 @@ Neby wyjaCniI, gdzie jesteC, musiaAeC zaczDI liczyI drzewa.
 ~popraw naciDg linek
 ~caAy stEA w cieniu. ~ktoC podaA ci zimny kawaAek arbuza. ~sAoJce trafiAo akurat w twEj.
 ~bierz stoAek i ruszaj za cieniem
-~co dziesiBI minut pEA metra do przodu. ~dzisiejszym spalaniem moFesz siB chwaliI.
+~co dziesiBG minut pEA metra do przodu. ~dzisiejszym spalaniem moFesz siB chwaliG.
 ~zgubione wiosAo
-~poniFej obozu woda wyrzuciAa wiosAo z niebieskim wielorybem na rDczce. ~w zatoce koAysze siB z dziesiBI Aodzi.
+~poniFej obozu woda wyrzuciAa wiosAo z niebieskim wielorybem na rDczce. ~w zatoce koAysze siB z dziesiBG Aodzi.
 ~obejdK zatokB z wiosAem
 ~w jednej Aodzi na drugim wioCle byA ogon tego samego wieloryba. ~wAaCciciel podzieliA siB z tobD dniEwkD.
 ~dopiero ostatni facet poznaA wieloryba. MEdK odpAynBAa wczoraj. ~zostawiAeC mu wiosAo.
 ~postaw je na widoku przy wjeKdzie
 ~narysowaAeC teF, gdzie je znalazAeC. ~bez tej mewy by siB obeszAo.
 ~lepka sprawa
-~stEA na kempingu caAy w Fywicy. ~uniosAeC AokieI, a z nim dwie serwetki, drobne i jadAospis z zeszAego tygodnia.
+~stEA na kempingu caAy w Fywicy. ~uniosAeC AokieG, a z nim dwie serwetki, drobne i jadAospis z zeszAego tygodnia.
 ~oskrob stEA i poAEF nowy obrus
-~po pEAgodzinie wszyscy mogli juF postawiI talerze na stole. ~ktoC odAoFyA jeden dla ciebie.
+~po pEAgodzinie wszyscy mogli juF postawiG talerze na stole. ~ktoC odAoFyA jeden dla ciebie.
 ~zjedz u siebie na stopniu
-~przez drzewa sDczy siB CwiatAo. ~kiedy nauczyAeC siB tak dobrze balansowaI talerzem na kolanie?
+~przez drzewa sDczy siB CwiatAo. ~kiedy nauczyAeC siB tak dobrze balansowaG talerzem na kolanie?
 ~za pAotem
 ~w zagrodzie przy kempingu owce idD przez dwie bramki naraz. ~kobieta z notesikiem juF trzeci raz zgubiAa rachubB.
 ~licz przy jednej bramce
 ~u ciebie trzydzieCci jeden. ~liczyliCcie dwa razy, dalej tyle samo. ~kobieta wyjBAa twojD zapAatB spomiBdzy kartek.
 ~jedna kreska w notesie okazaAa siB KdKbAem sAomy. ~od nowa.
 ~ty zapisuj, ona niech liczy
-~wymawiaAa kaFdD liczbB powoli i wyraKnie. ~na ostatniej stronie umiaAeC liczyI po hiszpaJsku do stu.
+~wymawiaAa kaFdD liczbB powoli i wyraKnie. ~na ostatniej stronie umiaAeC liczyG po hiszpaJsku do stu.
 ~srebrna koronka
-~pajDk rozpiDA sieI miBdzy lusterkiem a krzesAem. ~na kaFdej nitce krople wody. ~a na krzeCle twEj klucz.
-~sprEbuj wyjDI klucz od spodu
+~pajDk rozpiDA sieG miBdzy lusterkiem a krzesAem. ~na kaFdej nitce krople wody. ~a na krzeCle twEj klucz.
+~sprEbuj wyjDG klucz od spodu
 ~zaczepiAeC kEAko jednym palcem. ~pajDk dalej robiA swoje. ~ty dalej sobie gratulowaAeC.
 ~klucz wpadA w trawB. ~doczoAgaAeC siB za nim aF pod kamper.
-~czekajDc, naszkicuj sieI w notesie
-~trzeba byAo zaczDI od Crodka. ~na drugiej stronie juF to wiedziaAeC.
+~czekajDc, naszkicuj sieG w notesie
+~trzeba byAo zaczDG od Crodka. ~na drugiej stronie juF to wiedziaAeC.
 ~z dostawD do domu
-~pod kemping podjechaA rowerzysta z trzema papierowymi torbami. ~adres dostawy to GbiaAy kamperH. ~stoi ich osiem w rzBdzie.
+~pod kemping podjechaA rowerzysta z trzema papierowymi torbami. ~adres dostawy to HbiaAy kamperI. ~stoi ich osiem w rzBdzie.
 ~pukaj do kolejnych drzwi
 ~trafiliCcie za szEstym razem. ~chAopak, ktEry zamawiaA, oddaA ci kanapkB odAoFonD na rano.
 ~siDdK na stopniu i potrzymaj torby
@@ -4667,13 +4541,13 @@ Neby wyjaCniI, gdzie jesteC, musiaAeC zaczDI liczyI drzewa.
 ~sDsiadka zrobiAa na drutach grube skarpety. ~spytaAa, jaki masz rozmiar. ~potem kto zmywa.
 ~weK na siebie zmywanie
 ~cztery litry wody na dwa garnki. ~na czubku kaFdej skarpety maAy jelonek.
-~zapAaI 14O$
+~zapAaG 14O$
 ~dostaAeC jeszcze wAEczkB do cerowania. ~wyciDgnDAeC nogi i podziwiaAeC nowe skarpety.
-~naucz siB cerowaI wAasne skarpety
+~naucz siB cerowaG wAasne skarpety
 ~zaszyAeC dziurB na piBcie. ~razem z wAasnym palcem. ~na tym skoJczyAa siB pierwsza lekcja.
 ~biaAy osad
 ~na wylocie kranu zebraAa siB sEl. ~przekrBcasz kurek, a cienka struFka zatacza Auk i trafia prosto do buta.
-~odkrBI sitko i je przepAucz
+~odkrBG sitko i je przepAucz
 ~poszAy dwa litry. ~kran wreszcie trafiA do wiadra pod spodem.
 ~poFycz od sDsiada maAD szczotkB
 ~przyszAa szczotka, a z niD wAaCciciel. ~przez godzinB oglDdaliCcie zdjBcia jego dzieci z rozdania dyplomEw.
@@ -4682,15 +4556,15 @@ Neby wyjaCniI, gdzie jesteC, musiaAeC zaczDI liczyI drzewa.
 ~dno filiFanki
 ~sDsiad zobaczyA fusy po porannej kawie, odwrEciA filiFankB i podaA ci jD do rBki. ~poCrodku krzywa plama. ~i trochB ciekawoCci.
 ~wrEF po hiszpaJsku
-~miaAa byI dAuga podrEF i krEtka miAoCI. ~zamieniAeC sAowa miejscami. ~przy stole wybuch radoCci.
+~miaAa byG dAuga podrEF i krEtka miAoCG. ~zamieniAeC sAowa miejscami. ~przy stole wybuch radoCci.
 ~dorysuj coC palcem
 ~dodaAeC ogon i wyszAa ryba. ~sDsiad zaprosiA ciB na obiad. ~zupa rybna.
 ~oddaj filiFankB i posAuchaj swojej wrEFby
-G~jakieC drzwi siB zamknDH. ~wstaAeC i zamknDAeC drzwi kampera. ~wrEciAeC posAuchaI reszty.
+H~jakieC drzwi siB zamknDI. ~wstaAeC i zamknDAeC drzwi kampera. ~wrEciAeC posAuchaG reszty.
 ~bez ogona
-~ojciec z cErkD czwarty raz prEbujD puCciI pomaraJczowy latawiec. ~jakimC cudem koniec sznurka trafiA do ciebie.
+~ojciec z cErkD czwarty raz prEbujD puCciG pomaraJczowy latawiec. ~jakimC cudem koniec sznurka trafiA do ciebie.
 ~wytnij ogon ze starej koszulki
-~latawiec poszybowaA. ~maAa spojrzaAa na ogon. G~a ta dziura do czego?H
+~latawiec poszybowaA. ~maAa spojrzaAa na ogon. H~a ta dziura do czego?I
 ~weK rozbieg
 ~za plecami usAyszaAeC pisk. ~spojrzaAeC w gErB. ~pomaraJczowa kropka dotykaAa chmur.
 ~zrobiliCcie kEAko. ~na ostatniej prostej wyprzedziAeC latawiec.
@@ -4701,12 +4575,12 @@ G~jakieC drzwi siB zamknDH. ~wstaAeC i zamknDAeC drzwi kampera. ~wrEciAeC posAuc
 ~krzyknij, jak woAali na ciebie w domu
 ~pierwszy gAos byA twEj. ~drugi jakby mamy. ~przy trzecim siB rozeCmiaAeC.
 ~zmierzcie, po jakim czasie wraca echo
-~on trzymaA stoper, ty dwanaCcie razy woAaAeC GziemniakH. ~z peAnD powagD zapisaA wyniki w notesie.
+~on trzymaA stoper, ty dwanaCcie razy woAaAeC HziemniakI. ~z peAnD powagD zapisaA wyniki w notesie.
 ~wyCcig na potoku
-~w poprzek potoku rozciDgnBli sznurek. ~to meta. ~kaFdy wybiera sobie liCI. ~do wygrania sAoik dFemu jeFynowego.
+~w poprzek potoku rozciDgnBli sznurek. ~to meta. ~kaFdy wybiera sobie liCG. ~do wygrania sAoik dFemu jeFynowego.
 ~zaufaj temu z podwiniBtym czubkiem
-~przy ostatnim kamieniu twEj liCI porwaA nurt. ~odkrBcaAeC juF sAoik, a oni wciDF wiwatowali.
-~twEj liCI zrobiA trzy kEAka w pierwszym wirze. ~po wyCcigu nadal tam byA.
+~przy ostatnim kamieniu twEj liCG porwaA nurt. ~odkrBcaAeC juF sAoik, a oni wciDF wiwatowali.
+~twEj liCG zrobiA trzy kEAka w pierwszym wirze. ~po wyCcigu nadal tam byA.
 ~przytrzymaj sznurek na mecie
 ~zwyciBzca byA oczywisty. ~o drugie miejsce spieraliCcie siB pEA godziny na stopniu kampera.
 ~dwa prawe
@@ -4715,31 +4589,31 @@ G~jakieC drzwi siB zamknDH. ~wstaAeC i zamknDAeC drzwi kampera. ~wrEciAeC posAuc
 ~facet skakaA w twojD stronB na jednej nodze. ~juF z daleka poznaAeC, co niesie. ~herbata na jego koszt.
 ~ustaw buty pod drzwiami i zdrzemnij siB
 ~po przebudzeniu oba byAy na miejscu. ~przy jednej sznurEwce karteczka z przeprosinami.
-~daj psu powDchaI but
+~daj psu powDchaG but
 ~trafiA prosto do namiotu. ~facet trzymaA twEj but w dwEch palcach. ~obaj przewietrzyliCcie buty.
 ~ostatni element
-~na stoliku latarnia morska z tysiDca puzzli. ~w niebie jedna dziura. ~czas skAadaI stolik i jechaI, ale nikt nie ma serca zaczDI.
-~poCwieI latarkD pod stEA
-~element utkwiA w zawiasie. ~tobie zostawili przyjemnoCI wAoFenia go na miejsce.
+~na stoliku latarnia morska z tysiDca puzzli. ~w niebie jedna dziura. ~czas skAadaG stolik i jechaG, ale nikt nie ma serca zaczDG.
+~poCwieG latarkD pod stEA
+~element utkwiA w zawiasie. ~tobie zostawili przyjemnoCG wAoFenia go na miejsce.
 ~guzik, dwie monety. ~w niebie dalej dziura.
 ~wytnij kawaAek niebieskiego kartonu
 ~nie trafiAeC z odcieniem. ~podpisaAeC siB na odwrocie. ~teraz kawaAek nieba naleFy do ciebie.
 ~znajomy gAos
 ~w telefonie znalazAeC dwie minuty nagrane przez przypadek. ~w domu nakrywajD do stoAu. ~otwiera siB szuflada, ktoC liczy AyFki.
 ~posAuchaj jeszcze raz od poczDtku
-~pod koniec w tle odezwaA siB twEj gAos. G~zaczynajcie beze mnie, zdDFBH.
+~pod koniec w tle odezwaA siB twEj gAos. H~zaczynajcie beze mnie, zdDFBI.
 ~nagraj dla bliskich odgAosy dnia
-~drzwi musiaAeC zamknDI dwa razy. ~nalaAeC jeszcze herbaty. ~na nagraniu brzmiaAo to tak, jakbyC juF miaA nakryte.
+~drzwi musiaAeC zamknDG dwa razy. ~nalaAeC jeszcze herbaty. ~na nagraniu brzmiaAo to tak, jakbyC juF miaA nakryte.
 ~dostaw talerz na sDsiednim stole
 ~ktoC podszedA. ~poAoFyA ci na talerzu ciepAy chleb, a potem wrEciA po wAasne krzesAo.
 ~fioletowa parasolka
 ~za rogiem omal nie pocaAowaAeC puzonu. ~kobieta za nim wcisnBAa ci w dAoJ fioletowD parasolkB z frBdzlami.
-~zakrBI parasolkD i doADcz do pochodu
+~zakrBG parasolkD i doADcz do pochodu
 ~przez trzy ulice wszyscy szli za tobD. ~czekali, aF skrBcisz w lewo.
 ~rozAEF parasolkB i usiDdK w cieniu
 ~kobieta przysiadAa obok. ~jej syn graA na bBbnie w ostatnim rzBdzie. ~przechodzDc, mrugnDA do was obojga.
 ~woda na herbatB
-~malarz przy drodze szkicuje pAaski szczyt skaAy. ~woAa ciB i pokazuje czajnik. G~ty dajesz wodB, ja herbatBH.
+~malarz przy drodze szkicuje pAaski szczyt skaAy. ~woAa ciB i pokazuje czajnik. H~ty dajesz wodB, ja herbatBI.
 ~daj dwa litry wody
 ~przy drugiej szklance cieJ skaAy siBgnDA wam do stEp. ~malarz to teF dorysowaA.
 ~potrzymaj osAonB, aF skoJczy
@@ -4747,29 +4621,29 @@ G~jakieC drzwi siB zamknDH. ~wstaAeC i zamknDAeC drzwi kampera. ~wrEciAeC posAuc
 ~kup maAD odbitkB za 12O$
 ~skaAy o zachodzie sAoJca. ~malarz wziDA pieniDdze i poszedA po wodB do kampera obok.
 ~z gErki
-~dopiero teraz zauwaFyAeC, Fe na zboczu krBcD film. ~kamper w Crodku kadru. ~reFyser machnDA rBkD. G~niech zostanie, tylko niech coC robiH.
+~dopiero teraz zauwaFyAeC, Fe na zboczu krBcD film. ~kamper w Crodku kadru. ~reFyser machnDA rBkD. H~niech zostanie, tylko niech coC robiI.
 ~rozsuJ zasAony na znak
 ~gwiazdor siB odwrEciA, ty puCciAeC oko. ~dniEwkB przynieCli ci w kopercie.
 ~za pierwszym razem zerwaAeC zasAonB z szyny. ~w drugim ujBciu zagraAo samo okno.
 ~przeparkuj i popatrz na plan
 ~znalazAeC miejsce ulicB wyFej. ~odpoczywaAeC, patrzDc, jak facet osiem razy schodzi z tej samej gErki.
 ~spytaj, czy zjesz z nimi Cniadanie
-~po zdjBciach podzielili siB kanapkami. ~scenograf pokazaA ci, gdzie ma leFeI brakujDcy plaster sera.
+~po zdjBciach podzielili siB kanapkami. ~scenograf pokazaA ci, gdzie ma leFeG brakujDcy plaster sera.
 ~spis liCci
 ~u stEp wielkiego drzewa ktoC bada skrawek ziemi wyznaczony sznurkiem. ~do liczenia paproci przydaAaby siB druga para oczu.
-~kucnij i zacznij liczyI
+~kucnij i zacznij liczyG
 ~osiemnaCcie. ~jemu teF wyszAo osiemnaCcie. ~z caAego tego lasu znasz juF Cwietnie jeden metr kwadratowy.
 ~siDdK na pniu i zapisuj, co mEwi
 ~przy kaFdej liczbie naszkicowaAeC ksztaAt liCcia. ~ostatni wyglDda jak widelec.
 ~sito
 ~na drewnianym chodniku ktoC stawia przed tobD miskB Fwiru. ~kto pierwszy znajdzie w nim pomalowany Feton, wygra termos z wystawy.
 ~wADcz stoper
-~znalazAeC Feton w dziesiBI sekund. ~zdobywca drugiego miejsca odkupiA od ciebie termos.
+~znalazAeC Feton w dziesiBG sekund. ~zdobywca drugiego miejsca odkupiA od ciebie termos.
 ~od pEA godziny oglDdasz bAyskotkB na dAoni. ~odprysk farby z miski.
 ~mierz czas
-~rekord pobiAa emerytowana dentystka. G~mam oko do drobiazgEwH.
+~rekord pobiAa emerytowana dentystka. H~mam oko do drobiazgEwI.
 ~cierpliwi
-~kobieta podaje ci lornetkB. G~ten orzeA zaraz zerwie siB z gaABziH. ~na termosie obok zapisaAa dzisiejszD datB.
+~kobieta podaje ci lornetkB. H~ten orzeA zaraz zerwie siB z gaABziI. ~na termosie obok zapisaAa dzisiejszD datB.
 ~weK lornetkB i czekaj
 ~wAaCnie zdrBtwiaAa ci rBka, gdy rozpostarA skrzydAa. ~widziaAeC nawet piErko, ktEre spadAo z gaABzi przy starcie.
 ~pokazaAa ci dno termosu. ~orAa zmorzyA sen szybciej niF was.
@@ -4784,38 +4658,38 @@ G~jakieC drzwi siB zamknDH. ~wstaAeC i zamknDAeC drzwi kampera. ~wrEciAeC posAuc
 ~puCciA szew
 ~pod dachem targowiska nici we wszystkich kolorach. ~krawiec bez podnoszenia wzroku pokazuje ci rozprutD kieszeJ kurtki.
 ~zamEw nowD kieszeJ za 14O$
-~spod podszewki wypadAo twoje zdjBcie. ~dawno przestaAeC go szukaI.
+~spod podszewki wypadAo twoje zdjBcie. ~dawno przestaAeC go szukaG.
 ~zapytaj, jak to siB szyje
-G~agujaH. ~podaA ci igAB. ~masz nowe sAEwko i nieco za ciasnD kieszeJ.
+H~agujaI. ~podaA ci igAB. ~masz nowe sAEwko i nieco za ciasnD kieszeJ.
 ~wyjmij rBce z kieszeni
 ~idziesz, machasz rBkami. ~dopiero teraz dotarAo do ciebie, jak dawno tak nie chodziAeC.
 ~we dwEch na desce
-~instruktor surfingu rysuje na piasku dwie stopy. G~zapamiBtaj, gdzie stojDH. ~patrzysz na te stopy. ~potem na swoje.
+~instruktor surfingu rysuje na piasku dwie stopy. H~zapamiBtaj, gdzie stojDI. ~patrzysz na te stopy. ~potem na swoje.
 ~weK lekcjB za 25O$
 ~ustaAeC dwie sekundy. ~na nagraniu faceta z plaFy aF cztery. ~niech Fyje zwolnione tempo.
-~pomEF zebraI deski
+~pomEF zebraG deski
 ~obrEciAeC trzy razy. ~gdy wrEciAeC, instruktor czekaA z paczkD kanapek.
 ~sprEbuj na piasku
 ~piBty idealnie w Cladach. ~na lDdzie masz talent.
 ~dwie taryfy
 ~na rejs miBdzy wysepkami szukajD ostatniego pasaFera. ~kto wiosAuje, pAynie za darmo. ~kto siedzi, pAaci 18O$.
-~chwyI za wiosAa
+~chwyG za wiosAa
 ~za trzecim razem, gdy mijaAeC tB samD palmB, zrozumiaAeC, Fe prawD rBkB masz trochB silniejszD.
 ~pAyJ za 18O$
-~z drzewa nad brzegiem spadA ci na ramiB liCI. ~przez caAy rejs ani drgnDAeC.
+~z drzewa nad brzegiem spadA ci na ramiB liCG. ~przez caAy rejs ani drgnDAeC.
 ~zostaJ na brzegu
 ~drobne fale za AodziD jedna po drugiej uderzaAy o pomost. ~zanurzyAeC stopy w wodzie.
 ~podwEjny wBzeA
-~wspinaczowi zaraz ucieknie autobus. ~nie moFe zawiDzaI butEw w rBkawicach. ~z kaFdD prEbD garnek na plecaku jest bliFej twojej gAowy.
+~wspinaczowi zaraz ucieknie autobus. ~nie moFe zawiDzaG butEw w rBkawicach. ~z kaFdD prEbD garnek na plecaku jest bliFej twojej gAowy.
 ~przyklBknij i zawiDF
 ~gdy autobus ruszaA, otworzyA okno i rzuciA ci paczkB suszonych owocEw. ~zAapaAeC w locie.
 ~potrzymaj plecak, niech sam zawiDFe
-~do podniesienia plecaka trzeba byAo jeszcze dwEch ludzi. ~caAej trEjce odechciaAo siB wchodziI na tB gErB.
+~do podniesienia plecaka trzeba byAo jeszcze dwEch ludzi. ~caAej trEjce odechciaAo siB wchodziG na tB gErB.
 ~na brzegu
 ~kobieta waAkujDca ciasto zrobiAa ci miejsce przy blacie. ~farsz to pestka. ~ci, co lepiD falbankB jednD rBkD, siedzD przy osobnym stole.
 ~sam zapeAnij caAD blachB
 ~sprzedaAy siB tuF po wyjBciu z pieca. ~szefowa wsunBAa ci zapAatB do kieszeni fartucha.
-~szeCI siB rozkleiAo w piecu. ~pozostaAe dwie sztuki zabraAeC na drogB.
+~szeCG siB rozkleiAo w piecu. ~pozostaAe dwie sztuki zabraAeC na drogB.
 ~obsAuguj stoliki
 ~powtarzajDc zamEwienia, nauczyAeC siB liczb. ~zwAaszcza dwunastki.
 ~weK na wynos za 12O$
@@ -4855,15 +4729,15 @@ G~agujaH. ~podaA ci igAB. ~masz nowe sAEwko i nieco za ciasnD kieszeJ.
 ~morze CwieciAo aF do Cwitu. ~dziC teF masz piasek w AEFku.
 ~przenieC poduszkB pod okno
 ~liczyAeC fale. ~od czwartej wzwyF rano juF tylko zgadywaAeC.
-~nagraj i wrzuI krEtki film
+~nagraj i wrzuG krEtki film
 ~z ciemnoCci wynurzyAa siB bABkitna fala. ~wszyscy puszczajD film od poczDtku.
-~na ekranie czerJ. ~za to twEj gAos jak dzwon. G~teraz, teraz, terazH.
+~na ekranie czerJ. ~za to twEj gAos jak dzwon. H~teraz, teraz, terazI.
 ~olbrzym na zasAonie
 Naba przyssaAa siB do szyby. ~lampa z zewnDtrz rzuca na zasAonB jej cieJ. ~wielki jak ty. ~a miBdzy wami mucha.
 ~poczekaj na wynik polowania
 ~na zasAonie mignDA jBzyk. ~koniec filmu. ~gwiazda jeszcze chwilB posiedziaAa.
 ~zasAoJ okno rBcznikiem
-~zapadA mrok. ~piBI minut szukania rBcznika odliczyAeC sobie od snu.
+~zapadA mrok. ~piBG minut szukania rBcznika odliczyAeC sobie od snu.
 ~po tej stronie szyby
 ~opierasz siB o poduszkB. ~wAosy dotykajD szyby. ~lEd. ~po wewnBtrznej stronie skroplona para pAynie struFkami do AEFka.
 ~wytrzyj szybB i odsuJ AEFko
@@ -4876,7 +4750,7 @@ Naba przyssaAa siB do szyby. ~lampa z zewnDtrz rzuca na zasAonB jej cieJ. ~wielk
 ~jeden bochenek odAoFyAeC na Cniadanie. ~z drugiego zostaA ostry okruszek skErki na poduszce.
 ~zaproponuj pomoc przy skrzynkach
 ~gdy ciBFarEwka byAa pusta, piekarz otrzepaA fartuch. ~dniEwkB wAoFyA do koperty przyprEszonej mDkD.
-~skrzynki byAy puste. ~ale herbatB z piekarzem wypiAeC. ~on zaczDA pracowaI, ty ziewaI.
+~skrzynki byAy puste. ~ale herbatB z piekarzem wypiAeC. ~on zaczDA pracowaG, ty ziewaG.
 ~zamknij okno
 ~ostatni gABboki wdech. LniAo ci siB, Fe piBtro niFej otworzyli piekarniB.
 ~nocny mecz
@@ -4892,15 +4766,15 @@ Naba przyssaAa siB do szyby. ~lampa z zewnDtrz rzuca na zasAonB jej cieJ. ~wielk
 ~kaFdemu z osobna powiedz dobranoc
 ~przy kaFdym poFegnaniu telefon braA ktoC inny. ~gdy siB rozADczyAeC, poduszka wciDF byAa ciepAa.
 ~przywoAaj psa przed kamerB
-~szeCI gAosEw zawoAaAo go po imieniu. ~szeCI razy przekrzywiA Aeb. ~teraz o wszystko pytali jego.
+~szeCG gAosEw zawoAaAo go po imieniu. ~szeCG razy przekrzywiA Aeb. ~teraz o wszystko pytali jego.
 ~nadgodziny
 ~obudziAa ciB pompa. ~pomacaAeC pod zlewem. ~coC siB poluzowaAo, miska powoli siB napeAnia.
-~zapal CwiatAo i dokrBI zADczkB
-~przestaAo cieknDI. ~gdy oprEFniaAeC miskB, ostatnia kropla spAynBAa ci w rBkawie aF do Aokcia.
+~zapal CwiatAo i dokrBG zADczkB
+~przestaAo cieknDG. ~gdy oprEFniaAeC miskB, ostatnia kropla spAynBAa ci w rBkawie aF do Aokcia.
 ~wyADcz pompB i odAEF to do rana
 ~rano zapomniaAeC o misce. ~skarpety weszAy do kuchni przed tobD.
-~kasjerka rozwiDzuje krzyFEwkB. G~piBI liter, w jednD stronB, bez powrotuH. ~patrzy na ciebie.
-G~biletH
+~kasjerka rozwiDzuje krzyFEwkB. H~piBG liter, w jednD stronB, bez powrotuI. ~patrzy na ciebie.
+H~biletI
 ~policzyAa, wpisaAa, podaAa ci czekoladB. ~krzyFEwka gotowa.
 ~licznik na dystrybutorze krBciA siB, a ona wciDF myClaAa.
 ~na dystrybutorze ptasie gniazdo. ~pracownik stacji pokazaA ci cenB na palcach. ~pisklBta CpiD.
@@ -4912,18 +4786,18 @@ G~biletH
 ~podjedK z drugiej strony i zatankuj 25 l
 ~trzy manewry, dwEch widzEw. ~w koJcu wDF siBgnDA.
 ~poczekaj w cieniu
-~kierowca siB obudziA. ~ty teF zdDFyAeC siB zdrzemnDI.
-~kucharz wyszedA z garnkiem zupy. G~niech ktoC obcy oceni, czy doCI soliH. ~wszystkie gAowy obrEciAy siB ku tobie.
+~kierowca siB obudziA. ~ty teF zdDFyAeC siB zdrzemnDG.
+~kucharz wyszedA z garnkiem zupy. H~niech ktoC obcy oceni, czy doCG soliI. ~wszystkie gAowy obrEciAy siB ku tobie.
 ~sprEbuj AyFki zupy
-G~trochB cytrynyH. ~kucharz odwrEciA siB do sDsiedniego stolika. G~a nie mEwiAem?H
+H~trochB cytrynyI. ~kucharz odwrEciA siB do sDsiedniego stolika. H~a nie mEwiAem?I
 ~poproC o zupB do termosu
 ~do pokrywki przywiDzali pEA cytryny. ~piBknie pachniaAo aF do pierwszego zakrBtu.
 ~dziecko pod oknem skAada statki z serwetek. ~poAowa floty okupuje twEj stolik.
 ~zAEF samolot i wyClij
-~uderzyA w keczup. ~dzieciak przyszedA zbadaI przyczyny katastrofy.
+~uderzyA w keczup. ~dzieciak przyszedA zbadaG przyczyny katastrofy.
 ~zjedz Cniadanie przy oknie
 NEAtko zostawiAeC na ostatni kBs. ~jednemu ze statkEw dorobiAeC maszt z wykaAaczki.
-~na drzwiach napis G~ostatni bochenekH. ~dopiero co z pieca. ~trzask skErki sAychaI aF przy kasie.
+~na drzwiach napis H~ostatni bochenekI. ~dopiero co z pieca. ~trzask skErki sAychaG aF przy kasie.
 ~kup caAy
 ~jednD piBtkB urwaAeC na parkingu. ~drugD zostawiAeC na jutro. Lrodek do negocjacji.
 ~podziel siB z kimC za tobD
@@ -4933,14 +4807,14 @@ NEAtko zostawiAeC na ostatni kBs. ~jednemu ze statkEw dorobiAeC maszt z wykaAacz
 ~dotknDAeC plecami trawy. ~tym samym rozwiDzaA siB problem bujania.
 ~opalaj siB z kotami
 ~jeden zeskoczyA i oparA siB grzbietem o twojD nogB. ~przez chwilB obaj byliCcie zajBci.
-~za ladD recepcji pudAo brelokEw. ~recepcjonista prEbuje rozchyliI metalowe kEAka, jedno po drugim.
-~pomEF mu przypiDI numerki
+~za ladD recepcji pudAo brelokEw. ~recepcjonista prEbuje rozchyliG metalowe kEAka, jedno po drugim.
+~pomEF mu przypiDG numerki
 ~pod szEstkD i dziewiDtkD postawiAeC kreski, Feby siB nie myliAy. ~recepcjonista zapAaciA z gEry.
 ~kup jeden na pamiDtkB
-~wybraAeC jedyny z napisem G~drogaH zamiast numeru pokoju. ~pasowaA do twojego klucza.
+~wybraAeC jedyny z napisem H~drogaI zamiast numeru pokoju. ~pasowaA do twojego klucza.
 ~w ogrodzie obrotowy fotel, w nim maAy chAopiec. ~za kaFdym razem, gdy tata zakrBci fotelem, maAy opisuje inne auto.
 ~poczekaj na kolej kampera
-G~dokrBcili kEAka do pudAaH. ~tata przeprosiA. ~ty teF tak go opisujesz.
+H~dokrBcili kEAka do pudAaI. ~tata przeprosiA. ~ty teF tak go opisujesz.
 ~naAaduj telefon w holu
 ~w fotelu przy gniazdku pBkAa sprBFyna. ~po dziesiBciu minutach ustawiAeC jD idealnie pod krBgosAup.
 ~koza wystawiAa Aeb przez pAot i Fuje kapelusz rolnika. ~rolnik negocjuje z jabAkiem w dAoni.
@@ -4950,23 +4824,23 @@ G~dokrBcili kEAka do pudAaH. ~tata przeprosiA. ~ty teF tak go opisujesz.
 ~rolnik kiwnDA gAowD. ~zanim zwinDAeC wDF, przepadA kolejny kapelusz.
 ~przyczepa peAna ziemniakEw. ~obok dwa kosze. ~jeden na maAe, drugi na duFe.
 ~sortuj wedAug wielkoCci
-~zapytaAeC, gdzie wAoFyI ostatni Credni ziemniak. ~rolnik wskazaA twojD kieszeJ.
+~zapytaAeC, gdzie wAoFyG ostatni Credni ziemniak. ~rolnik wskazaA twojD kieszeJ.
 ~kup siatkB maAych
 ~dostaAeC teF przepis na pieczone ziemniaki. ~najpierw poFycz piekarnik od sDsiada.
-~zaskrzypiaA zardzewiaAy zawias furtki. ~kaczki podeszAy do ciebie gBsiego. ~najwyraKniej powinieneC mieI wiadro z karmD.
+~zaskrzypiaA zardzewiaAy zawias furtki. ~kaczki podeszAy do ciebie gBsiego. ~najwyraKniej powinieneC mieG wiadro z karmD.
 ~znajdK wiadro i nakarm kaczki
 ~przy ostatniej garCci szyk siB rozsypaA. ~gospodarz wycofaA ofertB pracy.
 ~razem naoliwcie furtkB
-~furtka juF cicha. Neby zwoAaI kaczki, musieliCcie naCladowaI dawne skrzypienie.
+~furtka juF cicha. Neby zwoAaG kaczki, musieliCcie naCladowaG dawne skrzypienie.
 ~trzy sAoiki miodu, trzy maAe AyFeczki. ~sprzedawca szuka kogoC, kto opisze smak najciemniejszego.
 ~sprEbuj kropelkB
-G~jak na dziaAce, gdy byAem maAyH. ~sprzedawcy nie zmieCciAo siB to na etykiecie.
+H~jak na dziaAce, gdy byAem maAyI. ~sprzedawcy nie zmieCciAo siB to na etykiecie.
 ~kup maAy sAoik
 ~owinDA go gazetD i zaAoFyA gumkB. ~do kieszeni wsunDA ci jeszcze AyFeczkB na drogB.
 ~na straganie drewniane samochodziki. ~rzemieClnik szlifuje kEAko maleJkiego kampera.
 ~kup miniaturkB kampera
 ~zaparkowaAeC w schowku. ~pierwszy raz za jednym zamachem.
-~pomEF go wyprEbowaI na gErce
+~pomEF go wyprEbowaG na gErce
 ~trzy prEby, trzy razy CciDgaAo w lewo. ~on poprawiA kEAko, ty otrzepaAeC kolana.
 ~na sznurku suszone papryczki we wszystkich kolorach. ~na wietrze ocierajD siB o siebie i szeleszczD jak papier.
 ~kup sznur papryczek
@@ -4979,12 +4853,12 @@ G~jak na dziaAce, gdy byAem maAyH. ~sprzedawcy nie zmieCciAo siB to na etykiecie
 ~wszystkie cztery z jednego domu. ~wAaCciciel i tobie potrzymaA wDF.
 ~poAEF siB na Aawce
 ~okrDgAy cieJ wieFy przesunDA siB od twoich stEp aF pod brodB.
-~malujD wieFB. ~malarz podskakuje w twojD stronB, Feby pokazaI ci, jak unikaI niebieskich kropel.
-~pomEF pozbieraI szmaty
+~malujD wieFB. ~malarz podskakuje w twojD stronB, Feby pokazaG ci, jak unikaG niebieskich kropel.
+~pomEF pozbieraG szmaty
 ~kropla farby na rBkawie. ~do dniEwki dorzucili szmatkB z rozpuszczalnikiem.
 ~wybierz kolor w cieniu
 ~bABkit morza czy nieba? ~majster zmieszaA resztki farb i wybraA oba.
-~miBdzy stalowymi nogami wieFy rozAoFyA siB wBdrowny mechanik rowerowy. ~wCrEd zapasowych dBtek widaI wDF do pompowania.
+~miBdzy stalowymi nogami wieFy rozAoFyA siB wBdrowny mechanik rowerowy. ~wCrEd zapasowych dBtek widaG wDF do pompowania.
 ~poproC o sprawdzenie opon
 ~cztery kapturki na wentyle wreszcie majD ten sam kolor.
 ~siDdK obok na stoAku
@@ -5004,7 +4878,7 @@ G~jak na dziaAce, gdy byAem maAyH. ~sprzedawcy nie zmieCciAo siB to na etykiecie
 ~uAoFyAeC je obok siebie. ~przeszedA pierwszy but. ~koniec roboty.
 ~wytrzep wAasnD wycieraczkB
 ~gdybyC wiedziaA, ile ziemi wozisz w kamperze, nie kupowaAbyC pola.
-~przy drodze stoi samochEd techniczny. ~kierowca nie moFe rozwiDzaI lin, ktErymi przywiDzaA puste kanistry na wodB.
+~przy drodze stoi samochEd techniczny. ~kierowca nie moFe rozwiDzaG lin, ktErymi przywiDzaA puste kanistry na wodB.
 ~rozwiDF wBzeA
 ~kanistry na ziemi. ~kierowca dolaA ci czystej wody ze swojego zbiornika.
 ~potrzymaj linB, niech on rozwiDFe
@@ -5015,12 +4889,12 @@ G~jak na dziaAce, gdy byAem maAyH. ~sprzedawcy nie zmieCciAo siB to na etykiecie
 ~staJ w kolejce do stoAEwki
 ~dziC fasolka. ~wziDAeC do kampera jeszcze porcjB na jutro.
 ~wesele na dziedziJcu dobiegAo koJca. ~biaAe krzesAa lDdujD jedno na drugim. ~panna mAoda zdjBAa buty i zakasaAa rBkawy.
-~chwyI z drugiej strony
+~chwyG z drugiej strony
 ~z wujem pana mAodego sprzDtnBliCcie ostatni rzDd. ~dostaAeC dwa kawaAki tortu na drogB.
 ~zrEb zdjBcie grupowe
-~mAodzi stanBli z tyAu. G~dziC mamy juF najwiBcej zdjBI. ~niech teraz bBdzie widaI mamyH.
+~mAodzi stanBli z tyAu. H~dziC mamy juF najwiBcej zdjBG. ~niech teraz bBdzie widaG mamyI.
 ~czerwieJ witraFa pada na kamiennD posadzkB i siBga drzwi. ~z boku stoi maAa skarbonka na datki.
-~wrzuI datek
+~wrzuG datek
 ~obok skarbonki leFaAy zakAadki z kawaAkEw szkAa. ~niebieska trafiAa do twojego notesu.
 ~poczekaj, aF kolory minD
 ~but byA najpierw czerwony, potem fioletowy. ~cofnDAeC nogB, a pod spodem bABkit.
@@ -5028,25 +4902,25 @@ G~jak na dziaAce, gdy byAem maAyH. ~sprzedawcy nie zmieCciAo siB to na etykiecie
 ~weK miskB
 ~liczDc ziarenka, znalazAeC na dnie jeszcze jednego ziemniaka. MyFka zawrEciAa.
 ~weK chochlB
-~przy czwartej misce juF wiedziaAeC, ile czego nabraI. ~przy dwudziestej znaAeC wszystkich po imieniu.
-~pod latarniD ktoC sprzedaje starD mapB morskD. ~na widok zasuszonego kwiatka na mapie sprzedawca wyciDga rBkB. G~tego nieH.
+~przy czwartej misce juF wiedziaAeC, ile czego nabraG. ~przy dwudziestej znaAeC wszystkich po imieniu.
+~pod latarniD ktoC sprzedaje starD mapB morskD. ~na widok zasuszonego kwiatka na mapie sprzedawca wyciDga rBkB. H~tego nieI.
 ~kup mapB
 ~wodziAeC palcem po trasach Aodzi wracajDcych do domu. ~najbardziej lubiAeC zakrBty tuF przy brzegu.
 ~zapytaj o kwiatek
-G~za kaFdym razem, gdy tata wracaA z morza, mama dawaAa mu jedenH. ~mBFczyzna delikatnie zamknDA mapB.
+H~za kaFdym razem, gdy tata wracaA z morza, mama dawaAa mu jedenI. ~mBFczyzna delikatnie zamknDA mapB.
 ~przy barierce luneta. ~wrzucasz monetB i dal staje siB bliska. ~obok Aawka. ~ta za darmo.
-~wrzuI monetB do lunety
+~wrzuG monetB do lunety
 ~na rufie Aodzi ktoC lustrowaA brzeg przez lornetkB starszD od ciebie.
 ~zmruFyAeC oczy i horyzont staA siB jednD kreskD. ~po chwili zniknBAa i kreska.
 ~ekipa ustawiAa pod latarniD puszki czerwonej farby. ~przy CwieFo pomalowanych drzwiach nikt nie stoi.
 ~ostrzegaj przechodniEw
-~uratowaAeC cztery kurtki, spEdnicB i plecak. ~wAasny AokieI zauwaFyAeC na koJcu.
+~uratowaAeC cztery kurtki, spEdnicB i plecak. ~wAasny AokieG zauwaFyAeC na koJcu.
 ~zanieC puszki do magazynu
-~do dniEwki majster dorzuciA garCI papieru Cciernego. ~wypatrzyA rdzB na kamperze.
-~rybak prEbuje rozAupaI siekierkD wielkD bryAB lodu na pEA. ~na twoich oczach lEd pBka na trzy czBCci.
+~do dniEwki majster dorzuciA garCG papieru Cciernego. ~wypatrzyA rdzB na kamperze.
+~rybak prEbuje rozAupaG siekierkD wielkD bryAB lodu na pEA. ~na twoich oczach lEd pBka na trzy czBCci.
 ~kup maAy kawaAek
 ~napEj byA tak zimny, Fe pierwszy Ayk poczuAeC w czole.
-~pomEF nosiI skrzynki
+~pomEF nosiG skrzynki
 ~woda ze skrzynki nalaAa ci siB do butEw. ~gotEwka do rBki, chAodek w stopy.
 ~na drzwiach szopy wisi waga. ~dwaj bracia zaAoFyli siB, ile waFy ryba. ~kaFdy czeka, aF drugi zdejmie rBkB z wagi.
 ~zgadnij bez patrzenia
@@ -5054,7 +4928,7 @@ G~za kaFdym razem, gdy tata wracaA z morza, mama dawaAa mu jedenH. ~mBFczyzna de
 ~poproC o zupB dnia
 ~dostaAeC wielkD michB. ~gdyby zobaczyli tego ziemniaka, teF by go zwaFyli.
 ~jaskrawoczerwona AEdka czeka na imiB. ~rybak ma juF pBdzel. ~imienia wciDF brak.
-~zaproponuj G~kismetH
+~zaproponuj H~kismetI
 ~zapytaA, co to znaczy. ~wskazaAeC rybB, morze, potem puste wiadro. ~pokiwaA gAowD.
 ~odsAoJ stare imiB
 ~spod farby wyjrzaAo imiB. ~zdrapaAeC kolejnD warstwB. ~w kolejce czekaAa caAa rodzina.
@@ -5063,8 +4937,8 @@ G~za kaFdym razem, gdy tata wracaA z morza, mama dawaAa mu jedenH. ~mBFczyzna de
 ~dobraAeC je w pary wedAug koloru. ~ktoC miaA trzy prawe rBce.
 ~usiDdK na ciepAym kamieniu
 ~oparAeC siB o CcianB. ~wgABbienie miBdzy trzema balami pasowaAo w sam raz do twoich plecEw.
-~klamka czerwonych drzwi zostaAa ci w rBku. ~ktoC woAa z okna. G~w skrzyni po lewej jest CrubokrBt!H
-~przykrBI klamkB
+~klamka czerwonych drzwi zostaAa ci w rBku. ~ktoC woAa z okna. H~w skrzyni po lewej jest CrubokrBt!I
+~przykrBG klamkB
 ~gdy Cruba zAapaAa, w Crodku rozlegAy siB brawa. ~caAy stEA czekaA na ciebie.
 ~podaj CrubokrBt
 ~drzwi siB otworzyAy. ~majster wyszedA i od razu siadA na pniu naprzeciwko. ~ty obok.
@@ -5073,17 +4947,17 @@ G~za kaFdym razem, gdy tata wracaA z morza, mama dawaAa mu jedenH. ~mBFczyzna de
 ~na wszelki wypadek obwiDzaAeC wieczko szmatkD. ~nie ufasz mrEwkom. ~sobie na zakrBtach jeszcze mniej.
 ~umyj puste sAoiki
 ~resztka miodu z ostatniego sAoika rozpuCciAa siB w ciepAej wodzie. ~zapach zostaA na dAoniach.
-~z gEry zjeFdFa koszyk na linie. ~w Crodku pusta manierka, na zakrBtce jedno zdanie. G~masz litr wody?H
+~z gEry zjeFdFa koszyk na linie. ~w Crodku pusta manierka, na zakrBtce jedno zdanie. H~masz litr wody?I
 ~napeAnij manierkB
 ~koszyk zjechaA po raz drugi. ~w Crodku wielkie ciastko zawiniBte w serwetkB.
 ~wskaF KrEdeAko na dole
-~straFnik klepnDA siB w czoAo. Neby je dostrzec, wystarczyAo patrzeI trochB mniej w dal.
+~straFnik klepnDA siB w czoAo. Neby je dostrzec, wystarczyAo patrzeG trochB mniej w dal.
 ~pod wieFD koAyszD siB szyszki na sznurkach. ~straFnik mEwi, Fe tak sprawdza kierunek wiatru.
 ~popatrz chwilB
-~jedna szyszka krBciAa siB w przeciwnD stronB. ~pajDk rozpiDA miBdzy nimi sieI.
+~jedna szyszka krBciAa siB w przeciwnD stronB. ~pajDk rozpiDA miBdzy nimi sieG.
 ~rozplDcz sznurki
-~straFnik pokazaA ci, jak wiDzaI wBzAy. ~wrEciAeC do niego, Feby rozwiDzaA twEj pierwszy.
-~straFnik zszedA z wieFy na zmianB warty. ~naCladujDc Cpiew ptakEw, wskazuje drogB koledze, ktEry ma go zastDpiI.
+~straFnik pokazaA ci, jak wiDzaG wBzAy. ~wrEciAeC do niego, Feby rozwiDzaA twEj pierwszy.
+~straFnik zszedA z wieFy na zmianB warty. ~naCladujDc Cpiew ptakEw, wskazuje drogB koledze, ktEry ma go zastDpiG.
 ~powtErz ten dKwiBk
 ~z krzakEw dobiegA ten sam gAos. ~sprEbowaAeC jeszcze raz. ~kolega straFnika wstaA, CmiejDc siB.
 ~zaproC obu na kawB
@@ -5099,17 +4973,17 @@ G~za kaFdym razem, gdy tata wracaA z morza, mama dawaAa mu jedenH. ~mBFczyzna de
 ~drugi kwiecieJ
 ~w kalendarzyku kupionym na poczDtku drogi skoJczyAy siB miesiDce. ~na odwrocie okAadki zostaAo trochB miejsca. ~wpisaAeC dzisiejszD datB i kolor morza.
 ~poniedziaAek rano
-~zAoFyAeC list z banku na pEA. ~z tyAu zapisaAeC, jak trafiI do warsztatu w porcie. ~moFesz zaczDI w poniedziaAek o Esmej. ~pierwszy raz zachowaAeC adres na wypadek, gdybyC miaA wracaI.
+~zAoFyAeC list z banku na pEA. ~z tyAu zapisaAeC, jak trafiG do warsztatu w porcie. ~moFesz zaczDG w poniedziaAek o Esmej. ~pierwszy raz zachowaAeC adres na wypadek, gdybyC miaA wracaG.
 ~po transmisji
 ~w ostatnim kadrze tylko mokre deski pomostu. ~patrzD tysiDce ludzi. ~wyADczyAeC transmisjB i na ekranie zobaczyAeC wAasnD twarz. ~dawno nie widziaAeC siB z tak bliska.
-~tAoczna samotnoCI
-~pod latarniD zawibrowaA ci telefon. ~potem jeszcze raz. ~dziewiBI osEb z dziewiBciu rEFnych miejsc pytaAo o to samo. G~dojechaAeC?H
+~tAoczna samotnoCG
+~pod latarniD zawibrowaA ci telefon. ~potem jeszcze raz. ~dziewiBG osEb z dziewiBciu rEFnych miejsc pytaAo o to samo. H~dojechaAeC?I
 ~za paznokciami
-~mechanik w porcie posAuchaA silnika i spojrzaA na ciebie. G~kto to poskAadaA?H ~pokazaAeC mu rBce. ~czarne jeszcze nie zeszAo. ~rozlaA herbatB do dwEch szklanek.
+~mechanik w porcie posAuchaA silnika i spojrzaA na ciebie. H~kto to poskAadaA?I ~pokazaAeC mu rBce. ~czarne jeszcze nie zeszAo. ~rozlaA herbatB do dwEch szklanek.
 ~peAna karta
-~chciaAeC zrobiI zdjBcie latarni. G~karta pamiBci peAnaH. ~szukaAeC czegoC do usuniBcia. ~nawet tej pierwszej stacji nie daAeC rady. ~schowaAeC telefon. ~latarniB widziaAeC tylko ty.
+~chciaAeC zrobiG zdjBcie latarni. H~karta pamiBci peAnaI. ~szukaAeC czegoC do usuniBcia. ~nawet tej pierwszej stacji nie daAeC rady. ~schowaAeC telefon. ~latarniB widziaAeC tylko ty.
 ~pokEj z widokiem na morze
-~w witrynie biura nieruchomoCci znalazAeC pokEj z widokiem na morze. ~staI ciB. ~cofnDAeC kamper o dwa metry. ~teraz z twojego teF widaI.
+~w witrynie biura nieruchomoCci znalazAeC pokEj z widokiem na morze. ~staG ciB. ~cofnDAeC kamper o dwa metry. ~teraz z twojego teF widaG.
 ~ten sam chodnik
 ~gdy zdejmowaAeC smycz z haczyka, wasze spojrzenia siB spotkaAy. ~tym razem skrBciliCcie w lewo. ~jeCli jutro teF tBdy pEjdziecie, moFe piekarz na rogu zapamiBta oba imiona.
 ~o~s~t~a~t~n~i~a ~k~a~w~a@~n~a~s~tR~p~n~a ~z~a 180 ~k~m
@@ -5143,172 +5017,74 @@ L~w~i~eN~a ~h~e~r~b~a~t~a@~c~z~e~r~s~t~w~a ~d~r~o~g~a
 ~m~o~t~e~l
 ~w~o~l~n~e ~p~o~k~o~j~e
 ~a~r~b~u~z~y
-~bezsenny jazz
-G~tym, co nie CpiD, tym, co nie wracajD, i tym, co szukajD parkingu. ~szerokiej drogi.H
-G~sAuchacz pyta, gdzie jest dom. ~kto zna odpowiedK, niech nie dzwoni. ~niech zagra.H
-G~teraz coC dla tych, ktErzy dziC jedzD kolacjB sami.H
-G~mEwicie, Fe juF pEKno? ~zegar siB nie spEKnia. ~to wy.H
-G~na tej czBstotliwoCci nie ma reklam. ~reklamodawcEw teF nie.H
-G~ktoC siB przed chwilD nie rozADczyA. ~pozmywaliCmy sobie razem.H
-G~znEw dwie filiFanki naprzeciwko siebie. ~obie moje.H
-G~trochB CciszyAem. ~niektErzy z was przysnBli na kanapie.H
-G~pielBgniarce po nocnym dyFurze dotrzymamy towarzystwa aF do domu.H
-G~na taCmie skrzypi krzesAo. ~za kaFdym razem siB odwracam.H
-G~dobranoc temu jednemu mieszkaniu, w ktErym jeszcze siB Cwieci.H
-G~dziC nawet krEtka wskazEwka wybraAa dAuFszD drogB.H
-G~jeCli przyszAa wiadomoCI, na ktErD czekaliCcie, reszty posAuchacie jutro.H
-G~pozwElmy tej ostatniej nucie jeszcze chwilB pobrzmieI.H
-~yol 98
-~blues i kurz
-G~nie ma ruchu. ~bo tu nikogo nie ma.H
-G~czas na reklamB. Myse opony? ~my teF Aysi. ~rozumiemy.H
-G~pogoda piBkna, wy teF, benzyna droga.H
-G~wczoraj zadzwoniA jeleJ i siB rozADczyA. ~jedKcie ostroFnie.H
-G~nie przyjmujemy zamEwieJ na piosenki. ~od tego mamy miejscowego fryzjera.H
-G~szefie, dystrybutor po lewej. ~znEw podjechaAeC z prawej.H
-G~u nas Aatwo trafiI. ~miJ zapach oleju, skrBI przy zapachu gumy.H
-G~panie blacharzu, ta solEwka dla pana. ~bez akompaniamentu mAotka, proszB.H
-G~zostaAa nakrBtka? ~to zapasowa. ~tak samo skAadaliCmy studio.H
-G~dziC czytamy napisy z tyAu ciBFarEwek. ~na pierwszej bAoto.H
-G~przed snem pogEdK siB ze wskaKnikiem paliwa. ~rano to jego zobaczysz najpierw.H
-G~szefie, laweta juF jedzie. ~my tu pociDgniemy refren, ona tam ciebie.H
-G~wieCci z trasy. ~na prawym pasie leFD drzwi od lodEwki. ~nasze?H
-G~kto stroiA tB gitarB, niech jeszcze zerknie na naszego busa.H
-~radio ~paciencia
-~latynosko, bez poCpiechu
-G~tranquilo. ~despacio. ~llegas.H ~czyli spokojnie. ~dojedziesz.
-G~pozdrowienia dla kierowcEw ciBFarEwek. ~nie trDbcie, CpiB.H
-G~hoy no hay prisa.H ~dziC bez poCpiechu.
-G~ktEra godzina? ~pora obiadu.H
-G~autobus siB spEKnia? ~teF kiedyC na was czekaA. ~nie przyszliCcie.H
-G~hola, zrobiliCmy ci miejsce przy stole. ~stoAek niski, dasz radB.H
-G~jeszcze nie wstawaj. ~najlepsze jest na dnie talerza.H
-G~zmieCci siB plasterek mango miBdzy piosenkami? ~sprawdKmy.H
-G~nie wiem, ile dziC stopni w cieniu. ~ktoC juF zajDA cieJ.H
-G~zajDAem ci stolik w rogu. ~nie spiesz siB, juF tu siedzB.H
-G~jeszcze jeden obrEt? ~tym razem ty liczysz kroki.H
-G~kawa wystygAa? ~lEd na mEj koszt. ~przynieC szklankB.H
-G~gracias, kolego na czerwonym rowerze. ~znEw uratowaAeC radio.H
-G~pokrywka na garnku podskakuje. ~zaraz przejmie sekcjB rytmicznD.H
-~anadolu 45’lik
-~saz i fuzz
-G~do sAuchacza daleko od domu. ~dzwoniAa mama, pyta, czy coC jadAeC.H
-G~nim znaleKliCmy tB pAytB, zdarliCmy trzy miasta i jedno maAFeJstwo.H
-G~kto nalaA herbaty, niech wyADczy radio. ~kto nie wyADczy, pije drugD.H
-G~nadajemy zza oceanu. ~sygnaA dobry, nastrEj taki sobie.H
-G~w sazie pBkAa struna. ~zaAoFyliCmy nowD na Fywo. ~nie zauwaFyliCcie. ~brawo.H
-G~opuszczB igAB po cichutku, Feby nie obudziI sDsiada.H
-G~na szczBCcie w podrEFy wylaliCmy za nim wodB. ~kwiatkom teF siB dostaAo.H
-G~kto macha chustkD, ten prowadzi. ~my tu nadDFymy.H
-G~panie konduktorze, dziBki za pozdrowienia od czwErki z tyAu.H
-G~przyszedA list z daleka. ~w kopercie jedna pestka pigwy.H
-G~przy herbacie brakuje jednej AyFeczki. ~wybija rytm w studiu.H
-G~w puszce po serze ze wsi tym razem przyszedA singiel.H
-G~na proCbB weselnikEw jeszcze jedna strona pAyty, zanim dotrD mAodzi.H
-G~wciDF pamiBtam, kto podpisaA siB na etykiecie tej pAyty.H
-~neon 88
-~nocna jazda
-G~wADcz CwiatAa, otwErz okno. ~oto przyszAoCI prosto z 1986 roku.H
-G~nadajemy w okularach przeciwsAonecznych.H
-G~nie pBdKcie. ~utwEr juF pBdzi.H
-G~pEki Cwieci neon, jesteCmy tu.H
-G~studio fioletowe. ~zegar cyfrowy. ~ja siB trochB spEKniam.H
-G~wciDgnBAo taCmB. ~poproszB oAEwek i dwie minuty.H
-G~tryb nocny wADczony. ~chodniki rEFowe.H
-G~jeCli zgubisz mnie w tunelu, zAapiemy siB na tym samym takcie u wylotu.H
-G~czerwone. ~stEj. ~wchodzi perkusja.H
-G~woltomierz skacze. ~albo dobry bas, albo luKne gniazdko.H
-G~ostatni taniec oddaliCmy robotom. ~nie udaAo siB ich sparowaI.H
-G~w lusterku dwa reflektory. ~trzy sekundy pEKniej dwie kreski.H
-G~pierwszy jutrzejszy autobus odjechaA wczoraj.H
-G~na drugiej stronie kasety jest poranek na tej samej ulicy.H
-~zorza polarna
-~cicho, dAugo, zimno
-G~na zewnDtrz minus dziesiBI. ~w Crodku jak kto woli.H
-G~ten utwEr zaczDA siB jedenaCcie lat temu. ~damy znaI, jak siB skoJczy.H
-G~o tej porze sAuchajD nas renifery. ~nie za gAoCno.H
-G~pod lodem pAynie woda. ~za chwilB usAyszycie.H
-G~w ostatnim domu nad wodD zgasAo CwiatAo.H
-G~zostaniemy, aF kubek rozgrzeje ci dAonie.H
-G~jeszcze jeden pAatek Cniegu spadA na jezioro. ~ani Cladu.H
-G~dziC we dwEch czekaliCmy na wschEd sAoJca. ~ja i lis.H
-G~kompas znalazA pEAnoc. ~ja szukam rBkawiczki.H
-G~ta biel miBdzy sosnami zaraz okaFe siB drogD.H
-G~nagrywamy dalej. ~tam, gdzie przed chwilD nic nie byAo sAychaI, padaA Cnieg.H
-G~przymarzAa lina przy AEdce na brzegu. ~do wiosny nie odpAynie.H
-G~wiatr zmieniA kierunek. ~poznaAem po dymie z komina.H
-G~pomilczmy chwilB. ~czajnik teF juF zamilkA.H
-~radio wyADczone
-~dKwiBk drogi
-~cisza. ~czasem najlepszy utwEr.
-GczeCIH
-GdziBkujBH
-GproszBH
-GdzieJ dobryH
-GdobranocH
-Gdo widzeniaH
-GtakH
-GprzepraszamH
-Gile kosztuje?H
-GwodaH
-Grachunek, proszBH
-Ggdzie jest toaleta?H
-GbenzynaH
-GproszB do peAnaH
-Gw prawoH
-Gw lewoH
-GprostoH
-GszosaH
-GoponaH
-GwarsztatH
-Gnie dziaAaH
-Gczy moFe mi pan pomEc?H
-Gnie rozumiemH
-Gwolniej, proszBH
-Gczy mEwi pan po angielsku?H
-Gjestem z ~turcjiH
-Gmam na imiBTH
-GmiAo ciB poznaIH
-Gco sAychaI?H
-Gbardzo dobrzeH
-GjutroH
-GdzisiajH
-GwczorajH
-GpiesH
-GdomH
-GdrogaH
-GgranicaH
-GtargH
-GchlebH
-GserH
-GkurczakH
-GrybaH
-Gbez miBsaH
-GgorDcoH
-GzimnoH
-GdeszczH
-GwiatrH
-GCniegH
-GgEraH
-GplaFaH
-GpustyniaH
-GzagroFenieH
-GuwagaH
-GzamkniBteH
-GotwarteH
-Gczy mogB tu rozbiI obEz?H
-GCmieciH
-GakumulatorH
-GtanioH
-GdrogoH
-GprzyjacielH
-GcierpliwoCIH
-GpowoliH
-GpodrEFujBH
-Gbez poCpiechuH
-Gszerokiej drogiH
+HczeCGI
+HdziBkujBI
+HproszBI
+HdzieJ dobryI
+HdobranocI
+Hdo widzeniaI
+HtakI
+HprzepraszamI
+Hile kosztuje?I
+HwodaI
+Hrachunek, proszBI
+Hgdzie jest toaleta?I
+HbenzynaI
+HproszB do peAnaI
+Hw prawoI
+Hw lewoI
+HprostoI
+HszosaI
+HoponaI
+HwarsztatI
+Hnie dziaAaI
+Hczy moFe mi pan pomEc?I
+Hnie rozumiemI
+Hwolniej, proszBI
+Hczy mEwi pan po angielsku?I
+Hjestem z ~turcjiI
+Hmam na imiBTI
+HmiAo ciB poznaGI
+Hco sAychaG?I
+Hbardzo dobrzeI
+HjutroI
+HdzisiajI
+HwczorajI
+HpiesI
+HdomI
+HdrogaI
+HgranicaI
+HtargI
+HchlebI
+HserI
+HkurczakI
+HrybaI
+Hbez miBsaI
+HgorDcoI
+HzimnoI
+HdeszczI
+HwiatrI
+HCniegI
+HgEraI
+HplaFaI
+HpustyniaI
+HzagroFenieI
+HuwagaI
+HzamkniBteI
+HotwarteI
+Hczy mogB tu rozbiG obEz?I
+HCmieciI
+HakumulatorI
+HtanioI
+HdrogoI
+HprzyjacielI
+HcierpliwoCGI
+HpowoliI
+HpodrEFujBI
+Hbez poCpiechuI
+Hszerokiej drogiI
 ~pBkAa opona
-~krEtkie GpufH. ~kamper kAania siB uprzejmie w prawo.
+~krEtkie HpufI. ~kamper kAania siB uprzejmie w prawo.
 ~silnik siB przegrzaA
 ~para spod maski. ~to nie herbata.
 ~pompa wody zamilkAa
@@ -5326,7 +5102,7 @@ Lnieg
 ~cztery Aapy i ocean
 ~dotrzyj z psem na wybrzeFe ~kalifornii.
 ~wolne mechanika
-~dokrBI luKnD opaskB pod maskD albo napraw silnik wAasnymi czBCciami.
+~dokrBG luKnD opaskB pod maskD albo napraw silnik wAasnymi czBCciami.
 ~bank nie dzwoni
 ~zarEb w trasie i wytrzymaj 30 dni bez dAugEw. Nadnego debetu.
 ~druga strona pocztEwki
@@ -5335,7 +5111,7 @@ Lnieg
 ~spBdK osiem nocy u znajomych. ~oni stawiajD zupB.
 ~dwie strony morza
 ~jednego dnia zAap falB na desce. ~innego zanurkuj pod niD z butlD.
-~szeCIdziesiDt odsAon drogi
+~szeCGdziesiDt odsAon drogi
 ~zrEb zdjBcia podczas 60 rEFnych przejazdEw.
 ~z jeziora na patelniB
 ~zAEw rybB i jeszcze tego samego dnia ugotuj coC w kamperze.
@@ -5374,8 +5150,8 @@ awaria
 ~toaleta wybiAa. ~bez zestawu do sprzDtania ten wpis byAby dAuFszy.
 ~toaleta wybiAa. ~nigdy wiBcej o tym nie wspomnimy.
 ~zbiornik byA peAny
-~peAny zbiornik szarej wody. ~zlew zaczDA pyskowaI.
-~siBgnDAeC dna. ~dwa dni nie odsAaniaAeC okien. ~trzeciego ranka ktoC zapukaA w szybB. G~kawa?H
+~peAny zbiornik szarej wody. ~zlew zaczDA pyskowaG.
+~siBgnDAeC dna. ~dwa dni nie odsAaniaAeC okien. ~trzeciego ranka ktoC zapukaA w szybB. H~kawa?I
 ~nastrEj na dnie
 ~zasnDAeC na stojDco. ~ktoC ciB poAoFyA.
 ~brakAo energii
@@ -5389,7 +5165,7 @@ awaria
 ~pomachaj, poproC o pomoc
 ~po pEA dnia ktoC siB zatrzymaA. ~daA ci 12 litrEw, pieniBdzy nie chciaA.
 ~napraw. ~uFyj: {esya}
-~miaAeC czBCI. ~czterdzieCci minut, dwa zadrapania, bez lawety.
+~miaAeC czBCG. ~czterdzieCci minut, dwa zadrapania, bez lawety.
 ~laweta, mechanik, rachunek. ~klasyczne trio.
 ~zaklej taCmD
 ~taCma trzyma. ~taCma zawsze trzyma. ~aF przestanie.
@@ -5409,8 +5185,8 @@ awaria
 ~za darmo, ale Cpij czujnie
 ~w goCciach. ~gospodarz: {ad}
 ~znajoma twarz, gorDca zupa
-~spaAeC na kempingu. ~prysznic na dziesiBI minut przeciDgnDAeC do dwunastu.
-~spaAeC na parkingu. ~jeCli ciBFarEwki uznaI za koAysankB.
+~spaAeC na kempingu. ~prysznic na dziesiBG minut przeciDgnDAeC do dwunastu.
+~spaAeC na parkingu. ~jeCli ciBFarEwki uznaG za koAysankB.
 ~spaAeC na dziko. ~od ciszy dzwoniAo w uszach.
 ~spaAeC na ulicy. ~zamiast budzika Cmieciarka.
 ~spaAeC u znajomych. ~byAy dwie miski zupy.
@@ -5433,12 +5209,12 @@ awaria
 ~kasetB oprEFnisz tylko w mieCcie
 ~zawEr zaciBty. ~najpierw napraw
 LwiBty obowiDzek speAniony.
-~nikt o tym nie pisze na pocztEwkach, ale to teF jest wolnoCI.
-~rBkawice. ~wstrzymaj oddech. ~przekrBI. ~gotowe. ~bohater.
+~nikt o tym nie pisze na pocztEwkach, ale to teF jest wolnoCG.
+~rBkawice. ~wstrzymaj oddech. ~przekrBG. ~gotowe. ~bohater.
 ~warsztat
 ~brak warsztatu
 ~kamper ma siB dobrze
-~mechanik wytarA rBce. G~teraz graH. ~i gra.
+~mechanik wytarA rBce. H~teraz graI. ~i gra.
 ~zwiedzaj
 ~jedna pora dnia
 ~noc. ~poczekaj do rana
@@ -5483,12 +5259,12 @@ LwiBty obowiDzek speAniony.
 ~poziom {n}/10
 Lnisz juF po hiszpaJsku
 ~dziC juF siB uczyAeC
-G{soz}H to {anlam}. ~powtErzyAeC trzy razy.
+H{soz}I to {anlam}. ~powtErzyAeC trzy razy.
 ~pobaw siB z psem
 ~teF siB zmBczyA
-G~zostaJH
-G~do mnieH
-G~pilnujH
+H~zostaJI
+H~do mnieI
+H~pilnujI
 {ad} zna juF komendB {komut}.
 {ad} zna juF komendB {komut}!
 {ad} przyniEsA patyk. ~patyk ma juF rozmiar drzewa.
@@ -5514,7 +5290,7 @@ G~pilnujH
 ~wADcz internet satelitarny
 ~w trasie nie ma pracy
 ~tylko w mieCcie
-{is}. G~idK dziC do domuH. ~wszystko miaAeC wypisane na twarzy.
+{is}. H~idK dziC do domuI. ~wszystko miaAeC wypisane na twarzy.
 {is}. ~zarobiAeC {tutar}.
 ~w trasie nie ma sklepu
 ~szafka peAna
@@ -5527,10 +5303,10 @@ G~pilnujH
 ~wsiDdK na prom
 ~z ~haines do ~bellingham. ~trzy dni wCrEd fiordEw. ~kamper w Aadowni, ty na pokAadzie.
 ~zaAaduj kamper na statek
-~miBdzy ~panamD a ~kolumbiD nie ma drogi. ~dariPn. ~kamper do kontenera, ty z plecakiem. ~piBI dni.
-~pAynDAeC od wyspy do wyspy. ~piBI dni soli, hamakEw i kokosEw.
+~miBdzy ~panamD a ~kolumbiD nie ma drogi. ~dariPn. ~kamper do kontenera, ty z plecakiem. ~piBG dni.
+~pAynDAeC od wyspy do wyspy. ~piBG dni soli, hamakEw i kokosEw.
 ~czterdzieCci minut lotu. ~cztery dni na murach ~cartageny w oczekiwaniu na kamper.
-~piBI dni nosiAeC skrzynie w porcie. ~kamper dotarA, portfel peAny, krzyF wysiadA.
+~piBG dni nosiAeC skrzynie w porcie. ~kamper dotarA, portfel peAny, krzyF wysiadA.
 ~trzy dni lodowcEw, wielorybEw i spania w Cpiworze. ~nikt siB nie spieszyA.
 ~toaleta prawie peAna. ~oprEFnij jD teraz.
 ~toaleta prawie peAna. ~oprEFnij na pierwszym przystanku.
@@ -5561,7 +5337,7 @@ G~pilnujH
 ~kamper ma {n} kg nadwagi. ~poFera paliwo i czBCci.
 ~noc. ~wybierz miejsce na nocleg.
 ~ktoC w schronisku ma ciB na oku. (~miasto)
-{ad} czeka na zwiedzanie. ~warto znaleKI czas.
+{ad} czeka na zwiedzanie. ~warto znaleKG czas.
 ~dalej {ad}.
 ~to juF koniec drogi.
 ~n~i~e ~m~a ~p~o~w~r~o~t~u
@@ -5581,7 +5357,7 @@ G~pilnujH
 ~dzieJ {n}: {metin}
 ~biblioteka W ~notes z podrEFy
 ~dziaAy biblioteki
-~wrEI do telefonu
+~wrEG do telefonu
 ~zamknij
 ~zamknij (~esc)
 ~notes z podrEFy
@@ -5593,18 +5369,18 @@ G~pilnujH
 ~powiBksz
 ~k~a~d~r {no}
 ~p~r~z~y~s~t~a~n~e~k {no}
-~szukaj w dziale G{bolum}H
+~szukaj w dziale H{bolum}I
 ~szukaj przystanku lub kraju
 ~zamknij wyszukiwanie
 {n} pocztEwka.^{n} pocztEwki.^{n} pocztEwek.
 ~po drodze jeszcze {n}.^~po drodze jeszcze {n}.^~po drodze jeszcze {n}.
 ~masz komplet.
-{n} zdjBcie^{n} zdjBcia^{n} zdjBI
+{n} zdjBcie^{n} zdjBcia^{n} zdjBG
 {n} wynik^{n} wyniki^{n} wynikEw
 ~podglDd W ~pierwszy przystanek
 ~jeszcze zablokowane
 ~brak wynikEw.
-~brak zdjBI. ~w trasie naciCnij przycisk aparatu.
+~brak zdjBG. ~w trasie naciCnij przycisk aparatu.
 ~nowa podrEF
 ~poprzednia strona
 ~nastBpna strona
@@ -5612,11 +5388,11 @@ G~pilnujH
 ~co ci chodzi po gAowie?
 ~zapisz w notesie
 ~powEd: {neden}
-~wyrusz w drogB, Feby robiI tu notatki.
+~wyrusz w drogB, Feby robiG tu notatki.
 ~kopiuj caAy notes
 {n} wpis^{n} wpisy^{n} wpisEw
 ~poprzednia
-~wrEI
+~wrEG
 ~nastBpna
 ~zapisano w notesie
 ~dzieJ {n}
@@ -5624,16 +5400,15 @@ G~pilnujH
 ~english
 ~polski
 ~widok gry
-~wADcz radio
 ~zegarek: puls i zdrowie
 ~s~t~a~m~b~uM
 ~u~s~h~u~a~i~a
 ~bADd zapisu. ~skopiuj kod zapisu w ustawieniach.
 ~miejsce {n}
 ~puste
-~wyczyCI miejsce {n}
+~wyczyCG miejsce {n}
 ~usuJ
-~usunDI podrEF i zdjBcia z miejsca {n}?
+~usunDG podrEF i zdjBcia z miejsca {n}?
 ~nowa podrEF usunie zapis i zdjBcia z miejsca {n}. ~na pewno?
 ~anuluj
 ~tak, usuJ
@@ -5665,7 +5440,7 @@ G~pilnujH
 ~prDd i nauka
 ~zapasy
 ~jedzenie, czBCci zamienne, sprzBt
-~co robiI
+~co robiG
 ~praca
 ~zdrowie
 ~ciemne interesy
@@ -5673,12 +5448,10 @@ G~pilnujH
 ~neon brzBczy, bas dudni w piersi. ~nikt nie pyta o imiB.
 ~pobocze
 ~oCrodek wsparcia
-~uCmiech z drugiej strony stoAu. ~nie trzeba CciszaI gAosu, muzyka jest doCI gAoCna. ~twEj stan: {durum}.
+~uCmiech z drugiej strony stoAu. ~nie trzeba CciszaG gAosu, muzyka jest doCG gAoCna. ~twEj stan: {durum}.
 ~biaAy sufit
 ~minBAy trzy dni. ~ktoC ciB znalazA.
 ~jutro: {hava}.
-~w radiu mEwili, Fe jutro {hava}.
-~brak zasiBgu. ~chcesz znaI prognozB? ~wADcz radio albo kup internet satelitarny.
 {n} dzieJ^{n} dni^{n} dni
 ~masz
 ~sprzedaj
@@ -5693,7 +5466,7 @@ G~pilnujH
 ~na razie pusto. ~droga dAuga, ludzi sporo.
 ~posty
 {n} obserwujDcy^{n} obserwujDcych^{n} obserwujDcych
-~wrzuI post
+~wrzuG post
 ~zdjBcie, dwa zdania, pies
 ~bank
 ~wydatki {toplam}. ~zarobki z pracy {is}.
@@ -5702,11 +5475,11 @@ G~pilnujH
 ~poFycz {tutar}
 ~limit {tutar}
 ~wyczerpaAeC limit
-~spAaI {tutar}
+~spAaG {tutar}
 ~zmniejsz dAug
 ~nie masz dAugEw
 ~nie masz pieniBdzy
-~spAaI caAoCI
+~spAaG caAoCG
 ~poczuj ulgB
 {n} pocztEwka^{n} pocztEwki^{n} pocztEwek
 {n} znajomy^{n} znajomych^{n} znajomych
@@ -5714,23 +5487,12 @@ G~pilnujH
 ~cechy
 ~nawyki
 ~w kaFdym mieCcie jest darmowy oCrodek wsparcia.
-~nic nie zmieniaI to teF wybEr.
+~nic nie zmieniaG to teF wybEr.
 ~podrEF w liczbach
 {n} awaria^{n} awarie^{n} awarii
 {n} katastrofa w toalecie^{n} katastrofy w toalecie^{n} katastrof w toalecie
-~radio
 ~wyADczone
-~cisza
-~wADcz
-~nastBpny
-~ciszej
-~gAoCniej
-~stacje
-~wieCci
 ~ustawienia
-~radio wADczone
-~radio wyADczone
-~w grze sAychaI tylko radio
 ~przekleJstwa wADczone
 ~przekleJstwa wyADczone
 ~ludzie mEwiD jak w Fyciu
@@ -5740,7 +5502,7 @@ G~pilnujH
 ~bez cieni, mniej roClin, 30 kl./s
 ~wszystkie detale
 ~pokaF porady ponownie
-~szeCI krEtkich porad w trasie
+~szeCG krEtkich porad w trasie
 ~mroczna strona wADczona
 ~mroczna strona wyADczona
 ~amhane, narkotyki, hazard i lewe interesy
@@ -5756,7 +5518,7 @@ G~pilnujH
 ~tu wklej kod
 ~wczytaj kod
 ~menu gAEwne
-~zastDpiI zapis w tym miejscu zapisem z kodu?
+~zastDpiG zapis w tym miejscu zapisem z kodu?
 {ad}: {baslik}
 {ad}, za darmo
 {acik}. ~ryzyko {n}%
@@ -5792,7 +5554,7 @@ Madnie.
 ~caAa trasa
 ~jeszcze tu nie byAeC.
 ~miasto. ~praca, warsztat, przychodnia i punkt zrzutu CciekEw z toalety.
-~maAa miejscowoCI. ~jest paliwo i woda, brak punktu zrzutu.
+~maAa miejscowoCG. ~jest paliwo i woda, brak punktu zrzutu.
 ~zimD na przeABczy leFy Cnieg.
 ~moja pozycja
 ~toaleta peAna.
@@ -5806,7 +5568,7 @@ Madnie.
 {yol} ~bilet {ucret}.{borc}
 ModziD od wyspy do wyspy
 ~dopAata {para}. ~hamak, sEl, opowieCci
-~leI i poczekaj na kamper
+~leG i poczekaj na kamper
 ~dopAata {para}. ~odpoczniesz
 ~czekaj, pracujDc w porcie
 ~zarobisz {para}. ~krzyF wysiDdzie
@@ -5822,22 +5584,11 @@ ModziD od wyspy do wyspy
 ~zrEb zdjBcie
 ~kamera
 ~przyspiesz
-G~jutro burza. ~kto nocuje pod goAym niebem, niech do nas nie dzwoni. ~brak zasiBgu.H
-G~jutro Cnieg. ~kto ma AaJcuchy, zakAada. ~kto nie ma, modli siB.H
-G~jutro deszcz. ~zaAogom kamperEw z dziurawym dachem Fyczymy cierpliwoCci.H
-G~jutro pochmurno. ~koniec wymEwek.H
-G~jutro pogodnie. ~koniec wymEwek.H
-G~kierunek {ad}. ~droga wolna. ~o ile nam wiadomo, a wiemy niewiele.H
-G~do nocnych kierowcEw. ~nie kaFda para CwiecDcych oczu to jeleJ. ~i tak hamujcie.H
-G~bank szuka jednego z naszych sAuchaczy. ~on juF wie, o kogo chodzi.H
-G~donoszD, Fe w okolicy strasznie Cmierdzi. ~kampery, sprawdKcie zbiorniki.H
-G{ad}, pozdrawiamy teF ciebie na przednim fotelu. ~to ty nas naprawdB sAuchasz.H
-G~podobno znEw widziano ten kamper w okolicy. ~czeCI, gwiazdo.H
 ~kierunek {ad}
 ~zdjBcie w notesie
 ~przerwa: {ad}
 ~nic mi nie trzeba, jedKmy
-~rozprostowaAeC nogi przez piBI minut. ~zawsze coC.
+~rozprostowaAeC nogi przez piBG minut. ~zawsze coC.
 ~bizon
 ~kojot
 ~jeleJ
@@ -5863,7 +5614,7 @@ MoC
 ~zaliczyAeC dno. ~tutaj dotarAeC o wAasnych siAach.
 ~coC ci jeszcze ciDFy w walizce. ~kiedyC i to zostawisz.
 ~toaleta wylaAa {n} raz. ~nikt siB nie dowie.^~toaleta wylaAa {n} razy. ~nikt siB nie dowie.^~toaleta wylaAa {n} razy. ~nikt siB nie dowie.
-~toaleta ani razu nie wylaAa. ~o tym bBdD krDFyI legendy.
+~toaleta ani razu nie wylaAa. ~o tym bBdD krDFyG legendy.
 {n} pobyt w areszcie. ~zero wyrzutEw. ~moFe jeden.^{n} pobyty w areszcie. ~zero wyrzutEw. ~moFe jeden.^{n} pobytEw w areszcie. ~zero wyrzutEw. ~moFe jeden.
 ~nie zabrakAo ci pieniBdzy. ~ani ciekawoCci. ~to drugie waFniejsze.
 ~zostaAo ci {tutar}. ~za same pieniDdze tu nie dojedziesz.
@@ -5892,7 +5643,7 @@ MoC
 ~dzieJ 1, ~nowy ~jork
 ~jeden kamper, jeden pies, 61 przystankEw. ~bez powrotu.
 ~biblioteka
-~wrEI do ilustracji
+~wrEG do ilustracji
 ~droga na Fywo
 ~zniknDA obraz. ~uruchom ponownie
 ~kamper siB rozgrzewaT
@@ -5902,8 +5653,7 @@ MoC
 ~w ~akcjach wybierz ~kamper. ~dolej czystej wody i oprEFnij toaletB, zanim wyleje.
 ~w ~akcjach wybierz ~kamper. ~wieczorem zostaJ na noc. ~w dzieJ utnij sobie drzemkB.
 ~dotknij znaku przerwy. ~kamper sam siB zatrzyma. ~raz na przejazd.
-~zwierzB na drodze? ~od razu wciCnij G~hamujH. ~stDd nie siBgam do pedaAu.
-~w trasie przyciskiem radia zmieniasz stacjB. ~gAoCnoCI ustawisz w telefonie w zakAadce ~radio.
+~zwierzB na drodze? ~od razu wciCnij H~hamujI. ~stDd nie siBgam do pedaAu.
 ~zamknij poradB
 ~t~u ~k~oŃ~c~z~y ~s~iR / ~d~r~o~g~a
 ~autorzy
@@ -5914,12 +5664,12 @@ MoC
 ~klawisze
 ~spacja
 ~zmieJ kamerB
-~zmieJ stacjB
 ~przyspiesz
 ~w trasie przerwa, w obozie atlas
 ~esc
 ~zamknij panel
 ~o~k
-~jak graI
-~wrEI do gier
-~cel to dojechaI kamperem z ~nowego ~jorku do ~ushuaia. ~pilnuj paliwa, wody, toalety, snu i nastroju. ~pracuj po drodze, poznawaj ludzi, speAniaj 12 marzeJ z notesu.`);return Object.fromEntries(k.map((m,i)=>[m,v[i].includes("^")?v[i].split("^"):v[i]]))})();
+~jak graG
+~wrEG do gier
+~cel to dojechaG kamperem z ~nowego ~jorku do ~ushuaia. ~pilnuj paliwa, wody, toalety, snu i nastroju. ~pracuj po drodze, poznawaj ludzi, speAniaj 12 marzeJ z notesu.
+~brak zasiBgu. ~kup internet satelitarny, by znaG jutrzejszD pogodB.`);return Object.fromEntries(k.map((m,i)=>[m,v[i].includes("^")?v[i].split("^"):v[i]]))})();
