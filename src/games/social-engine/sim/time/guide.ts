@@ -8,7 +8,7 @@ import { ROOMS } from "../../world/work/shops.ts";
 import { GOALS, goalMet, nextGoal, type Goal } from "./goals.ts";
 import { moving, visible } from "../people/npc.ts";
 import { openingLead } from "./opening.ts";
-import { BUCKET, LANDLORD, atWork, dative, homeId, priceFor, tillOf, wantsRunner } from "../player.ts";
+import { BUCKET, atWork, evSahibi, dative, homeId, priceFor, tillOf, wantsRunner } from "../player.ts";
 import { groceryPrice } from "../street/selvili.ts";
 import { dueScene } from "../people/story.ts";
 import { workStop } from "../work/career.ts";
@@ -114,7 +114,7 @@ const friend = (w: World): Place | null => {
   return nearest(w, (n) => !!w.player.met[n.id] && (n.rel.player ?? 0) < 20 && w.player.met[n.id].small !== day, ["dice:gonul", "treat", "small"]) ?? nearest(w, (n) => !w.player.met[n.id]);
 };
 const stranger = (w: World): Place | null => nearest(w, (n) => !w.player.met[n.id]);
-const rent = (w: World): Place | null => (w.player.rent.owed && w.player.money >= Math.min(w.player.rent.owed, w.player.home.rent) ? nearest(w, (n) => n.id === LANDLORD, ["rent"]) : null);
+const rent = (w: World): Place | null => (w.player.rent.owed && w.player.money >= Math.min(w.player.rent.owed, w.player.home.rent) ? nearest(w, (n) => n.id === evSahibi(w), ["rent"]) : null);
 
 /** Where each goal is to be had. A goal that is only a matter of time, or of many small things, has no place. */
 const WHERE: Record<string, (w: World) => Place | null> = {

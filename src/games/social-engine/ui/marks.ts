@@ -1,7 +1,7 @@
 // Marks shared by the street, the corner map and the full map.
 import type { World } from "../core/types.ts";
 import { minuteOf } from "../core/time.ts";
-import { LANDLORD } from "../sim/player.ts";
+import { evSahibi } from "../sim/player.ts";
 import type { Lead } from "../sim/time/guide.ts";
 import type { Mark } from "./citymap.ts";
 import { iconCanvas } from "./icons.ts";
@@ -14,7 +14,7 @@ import { faceLook, portrait } from "../render/folk.ts";
 /** Neighbours the player is looking for, with the colour of their pennant. */
 export function marksOf(w: World): Record<string, string> {
   const out: Record<string, string> = {};
-  if (w.player.rent.owed) out[LANDLORD] = "#8fd6b8";
+  if (w.player.rent.owed) out[evSahibi(w)] = "#8fd6b8";
   if (w.player.errand) out[w.player.errand.to] = "#f0b445";
   return out;
 }

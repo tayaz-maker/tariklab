@@ -58,7 +58,7 @@ import { esc } from "./esc.ts";
 import { posta, postaPress } from "./street/fame.ts";
 import { raf } from "./street/quarter.ts";
 import { uzakta } from "./play/yol.ts";
-import { bagliSemtler, burasi, yerles } from "../sim/yer.ts";
+import { bagliSemtler, beklenen, burasi, yerles } from "../sim/yer.ts";
 import { seferVar, semtAdi, semtiGetir } from "../world/areas/index.ts";
 import { sozBas, sozCiz, sozTus } from "./people/soz.ts";
 import { book } from "./book.ts";
@@ -1685,8 +1685,9 @@ function load(slot: string): boolean {
 function begin(w: World, inherited = false, tried = false): void {
   // a life that was put away in another quarter waits until that quarter has come
   if (!yerles(w)) {
-    $("boot").textContent = `${semtAdi(burasi(w))} yolda…`;
-    semtiGetir(burasi(w)).then(
+    const need = beklenen(w);
+    $("boot").textContent = `${semtAdi(need[0])} yolda…`;
+    Promise.all(need.map(semtiGetir)).then(
       () => begin(w, inherited),
       () => ($("boot").textContent = "Bağlantı koptu. Sayfayı yenileyip yeniden dene."),
     );

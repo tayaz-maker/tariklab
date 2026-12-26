@@ -22,9 +22,18 @@ export const isHome = (id: string): boolean => HOMES.includes(id);
  * and who comes to it (and waits). */
 export const SHOP_ROOMS: Record<string, Room> = {};
 export const isShopRoom = (id: string): boolean => id in SHOP_ROOMS;
-/** The house a home of each size is in. */
-const TIERS: string[] = [];
-export const homeOfTier = (tier: number): string => TIERS[Math.max(0, tier)] ?? TIERS[3];
+/** The quarter the player's home is in, and the house a home of each size is in there. Like the map itself it is laid for the life that is being lived
+ * (sim/yer.ts), so that whoever asks for the home need not know where that is. */
+let ev = "daramcik";
+export const evYeri = (): string => ev;
+/** What the house of each size is called, from the cheapest up, in a quarter that has been fetched. */
+export const evlerOf = (id: string): string[] => known[id].homes.map((h) => known[id].buildings.find((b) => b.id === h)?.name ?? "");
+export function evKur(id: string): void {
+  if (ev === id) return;
+  ev = id;
+  if (now) lay(HERE.id); // what is near and what is far away is told apart again
+}
+export const homeOfTier = (tier: number): string => known[ev].homes[Math.max(0, tier)] ?? known[ev].homes[3];
 /** How comfortable a home of this tier is (sleep, peace at home, the gas bill): tier 4, the Selvili flat, sits with
  * the sea-view 2+1 although it was added last. */
 export const comfortOf = (tier: number): number => [0, 1, 2, 3, 2][tier] ?? 1;
@@ -93,7 +102,7 @@ function setApart(id: string): void {
   }
   Object.assign(elsewhere, out);
   // at home nothing is asked for that is not here, and the lists stay as plain as they were
-  if (id === FIRST) return;
+  if (id === FIRST && ev === FIRST) return;
   Object.setPrototypeOf(SPOTS, out.spots);
   Object.setPrototypeOf(SHOP_ROOMS, out.rooms);
 }
@@ -119,7 +128,7 @@ export function lay(id: string): void {
   list(BUILDINGS, q.buildings);
   list(VENUES, q.buildings.filter((b) => b.venue));
   list(PROPS, q.props);
-  list(HOMES, [...new Set([...known[FIRST].homes, ...q.homes])]);
+  list(HOMES, [...new Set([...known[FIRST].homes, ...q.homes, ...known[ev].homes])]);
   list(TRAM_XS, q.tram);
   list(SERVICES, q.services);
   list(BINS, q.bins);
@@ -188,6 +197,5 @@ export const isOpenAt = (id: string, tod: number): boolean => !!OPEN_HOURS[id] &
 
 know(FIRST, daramcik);
 /** Where one lives: the flats of every size and the blocks behind them are that quarter's, wherever one happens to be. */
-TIERS.push(...daramcik.homes);
 Object.assign(REAR, daramcik.rear);
 lay(FIRST);

@@ -3,7 +3,7 @@
 // Which quarter it is is decided by lay (sim/yer.ts asks for it); nothing here is kept in a saved life.
 export type { Building, Goz, Prop, Spot } from "./map.ts";
 export {
-  HERE, FIRST, lay, know, isKnown, addServices, isHere,
+  HERE, FIRST, lay, know, isKnown, addServices, isHere, evYeri, evKur, evlerOf,
   W, H, T, CANAL, TRAM_XS, GANGWAY,
   BUILDINGS, VENUES, HOMES, SHOP_ROOMS, REAR, PROPS, SPOTS, SERVICES, BINS, GOZLER,
   STROLL, ROUTES, CAT_NAPS, OPEN_HOURS,

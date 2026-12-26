@@ -25,7 +25,7 @@ import { burasi, semtiOf, yerles } from "./yer.ts";
 
 export const KAPI = new Set(["kapi"]);
 /** Asleep with the rest of their quarter: until somebody comes. */
-const UYKU = 1e12;
+export const UYKU = 1e12;
 /** The seat on a coach from one city to another, in the lira of 2017 (the game's own figure). */
 const OTOBUS = 65;
 /** How much longer it takes on foot, and what a minute of it takes out of one. */

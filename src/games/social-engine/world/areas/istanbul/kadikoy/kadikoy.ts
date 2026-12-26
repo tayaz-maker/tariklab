@@ -619,6 +619,7 @@ export const semt: Semt = {
     soz: "Yedi buçuk. Bir an herkes sustu; saat doğruydu. Sonra biri alkışladı, biri çay istedi, saat yine yanlış oldu.",
   },
   bilir: ["rıhtım", "iskele", "vapur", "martı", "deniz", "lodos", "Çarşı", "sahaf", "balık", "kayık", "karşı yaka", "karşıya", "tramvay", "sahil", "cami", "heykel"],
+  evSahibi: "kad.huriye",
   ibadet: { sunni: "İskele Camii", alevi: "Kadıköy Cemevi", hristiyan: "Aya Triada Kilisesi", yahudi: "Yeldeğirmeni Sinagogu" },
   soylenti: [
     "Saat günde iki kere doğruyu söyler; bizim belediye günde bir kere bile söylemiyor.",

@@ -48,7 +48,7 @@ import { gorduSoz } from "../body/govde.ts";
 import { MAMA_N, dogKnown, mamaPrice } from "./kopek.ts";
 import { tkmWhy } from "../play/kart.ts";
 import { semtSoz } from "../street/semt.ts";
-import { LANDLORD } from "../upkeep.ts";
+import { evSahibi } from "../upkeep.ts";
 import { atWork, KIND_OF, priceFor, canShovel, tillOf, FISH_PRICE } from "../work/errands.ts";
 
 const cap = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
@@ -71,7 +71,7 @@ export function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   ];
   const p = w.player;
   if (p.errand?.to === n.id) o.unshift({ id: "give", label: `${cap(p.errand.what)} teslim et` });
-  if (n.id === LANDLORD && p.rent.owed) o.unshift({ id: "rent", label: `Kirayı öde · ${tl(Math.min(p.rent.owed, p.home.rent || p.rent.owed))}` });
+  if (p.rent.owed && n.id === evSahibi(w)) o.unshift({ id: "rent", label: `Kirayı öde · ${tl(Math.min(p.rent.owed, p.home.rent || p.rent.owed))}` });
   const m = minuteOf(w);
   // whoever has a great deal against somebody sells them nothing
   if (atWork(n) && n.job?.sells && heart(n, m) > -9)
@@ -161,7 +161,7 @@ function remarkKey(w: World, n: Npc, m: number): [string, boolean] | null {
   // the rest is what Daramcık says about somebody of its own
   if (n.area) return p.stats.taninirlik >= 60 ? ["famous", false] : null;
   if (p.law.sabika > 0 && rel < 30) talk.push("record");
-  if (p.rent.owed && m - p.rent.since > 2 * DAY && n.id !== LANDLORD) talk.push("rentLate");
+  if (p.rent.owed && m - p.rent.since > 2 * DAY && n.id !== evSahibi(w)) talk.push("rentLate");
   if (within(m, p.done.tramFineAt, 3)) talk.push("fine");
   if (within(m, p.done.shovelAt, 1) && p.met[n.id]?.shovel !== dayOf(m)) talk.push("shovel");
   if (p.biz || p.shop) talk.push("biz");
@@ -238,7 +238,7 @@ export function talkStart(w: World, id: string, acrossRoom = false): boolean {
   // a till emptied in daylight is remembered for a season (sim/crime/caper.ts)
   const robbed = allHere() && (p.isler?.done[id] ?? -1e9) + GRUDGE > day;
   if (robbed) text = KASA.yasak;
-  if (id === LANDLORD && p.rent.owed && met.n > 0) text = soz(w, rnd(w), L.RENT_ASK, "RENT_ASK", n).replace("{owed}", tl(p.rent.owed));
+  if (p.rent.owed && met.n > 0 && id === evSahibi(w)) text = soz(w, rnd(w), L.RENT_ASK, "RENT_ASK", n).replace("{owed}", tl(p.rent.owed));
   firstLook(w);
   met.n++;
   met.day = day;

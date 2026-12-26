@@ -28,7 +28,7 @@ import { groupStudy } from "./work/school.ts";
 import { office } from "./work/service.ts";
 import { callOver, isRaining, moving, say, visible, visitHome } from "./people/npc.ts";
 import { VISIT_AT, atHome, welcome } from "./family/house.ts";
-import { LANDLORD, talkStart } from "./player.ts";
+import { LANDLORD, evSahibi, talkStart } from "./player.ts";
 import { ablative, atTime, dative, genitive } from "../core/suffix.ts";
 import { dueScene } from "./people/story.ts";
 import { record } from "./crime/crime.ts";
@@ -57,7 +57,7 @@ export const OFFICES: Record<string, { name: string; pic: string }> = {
   gsm: { name: "Daram Cell", pic: "telefon" }, banka: { name: "Daramcık Bankası", pic: "atm" }, is: { name: "İş Kapısı", pic: "is" }, galeri: { name: "Yokuş Oto Galeri", pic: "arac" },
   kiralik: { name: "Rasim · Kiralık Scooter", pic: "arac" }, karakol: { name: "Polis Merkezi", pic: "polis" }, trafik: { name: "Trafik Cezaları", pic: "polis" }, usta: { name: "Selami Usta · Kaporta", pic: "arac" }, garaj: { name: "Han Garajları", pic: "kilit" }, munir: { name: "Emanetçi Münir", pic: "saat" }, sabri: { name: "Faizci Sabri", pic: "para" }, sandik: { name: "Köprü altı", pic: "kilit" }, keten: { name: "Keten Necmi", pic: "tayfa" }, bulut: { name: "Bulut Ferdi", pic: "tayfa" }, kurs: { name: "Selvili Sürücü Kursu", pic: "arac" }, alici: { name: "0532 ··· 41 17", pic: "kisi" },
   gazete: { name: "Daramcık Postası", pic: "haber" }, dergi: { name: "Kenar Dergisi", pic: "defter" }, okul: { name: "Öğrenci İşleri", pic: "defter" }, not: { name: "Kendine not", pic: "defter" }, balkon: { name: "Balkon", pic: "cicek" }, saglik: { name: "Köşe Han", pic: "saglik" }, sube: { name: "Askerlik Şubesi", pic: "haber" },
-  gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" }, isyeri: { name: "İş yeri", pic: "is" },
+  gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" }, nakliye: { name: "Satılmış Usta (nakliye)", pic: "koltuk" }, isyeri: { name: "İş yeri", pic: "is" },
   toptan: { name: "Toptancı", pic: "haber" }, sgk: { name: "Sosyal Güvenlik", pic: "haber" }, saadet: { name: "Müşavir Saadet", pic: "defter" }, nevzat: { name: "Emlakçı Nevzat", pic: "hayat" }, kiraci: { name: "Kiracın", pic: "anahtar" }, memleket: { name: "Memleket", pic: "aile" },
   saat: { name: "Kolundaki saat", pic: "kolsaati" }, selim: { name: "Av. Selim Bey", pic: "defter" }, anne: { name: "Bir anne", pic: "aile" }, kosehan: { name: "Köşe Han Sağlık", pic: "saglik" }, elektrik: { name: "Daram Elektrik", pic: "enerji" }, suidare: { name: "Daram Su", pic: "yagmur" }, net: { name: "Daram Net", pic: "bulut" }, uyelik: { name: "Üyeliklerin", pic: "film" }, birikim: { name: "Bireysel Emeklilik", pic: "yildiz" },
   aile: { name: "Aile", pic: "aile" }, eczane: { name: "Derman Eczanesi", pic: "saglik" }, arac: { name: "Kareli Moped", pic: "arac" }, acente: { name: "Rüzgâr Turizm", pic: "bavul" }, papatya: { name: "Papatya · Çiçekçi", pic: "cicek" },
@@ -361,11 +361,11 @@ export function rentByPhone(w: World): string {
   p.rent.owed = r2(p.rent.owed - month);
   p.rent.since = minuteOf(w);
   p.done.rent = (p.done.rent ?? 0) + 1;
-  const n = who(w, LANDLORD);
+  const n = who(w, evSahibi(w));
   if (n) n.money += month;
-  like(w, LANDLORD, 3);
+  like(w, evSahibi(w), 3);
   train(w, "irade", 5);
-  text(w, LANDLORD, "Kira hesabıma geçmiş evladım. Eline sağlık. Bu bankacılık işini torunum kurdu, ben bakamıyorum", { read: false, kind: "hos" });
+  text(w, evSahibi(w), "Kira hesabıma geçmiş evladım. Eline sağlık. Bu bankacılık işini torunum kurdu, ben bakamıyorum", { read: false, kind: "hos" });
   return `Kira gönderildi: ${tl(month)}.`;
 }
 export function renewPlan(w: World): string {
@@ -845,8 +845,8 @@ export function phoneMinute(w: World, m: number): void {
   if (p.held === "cezaevi" || p.held === "tutuklu" || p.held === "nezaret" || p.held === "hastane" || p.held === "asker" || p.held === "memleket" || p.held === "uzak") return;
   // ---- dates in the calendar ----
   if (m === ph.plan) text(w, "gsm", `Paketiniz bitti. ${tl(PLAN.price)} ile 30 gün konuş, yaz, mahalleden kopma.`, { kind: "paket", opts: [{ id: "yenile", label: `Yenile · ${tl(PLAN.price)}` }], until: m + 20 * DAY });
-  if (tod === hm(18, 30) && p.home.rent && p.rent.due - m > DAY && p.rent.due - m <= DAY + 120) text(w, LANDLORD, `Evladım yarın kira günü, hatırlatayım dedim. ${tl(p.home.rent)}. Elden de olur EFT de olur`);
-  if (tod === hm(11) && p.rent.owed && m - p.rent.since > DAY && (day + 1) % 3 === 0) text(w, LANDLORD, `Kirayı bekliyorum evladım: ${tl(p.rent.owed)}.`, { kind: "kira", opts: [{ id: "ode", label: "EFT yap" }], until: m + 3 * DAY });
+  if (tod === hm(18, 30) && p.home.rent && p.rent.due - m > DAY && p.rent.due - m <= DAY + 120) text(w, evSahibi(w), `Evladım yarın kira günü, hatırlatayım dedim. ${tl(p.home.rent)}. Elden de olur EFT de olur`);
+  if (tod === hm(11) && p.rent.owed && m - p.rent.since > DAY && (day + 1) % 3 === 0) text(w, evSahibi(w), `Kirayı bekliyorum evladım: ${tl(p.rent.owed)}.`, { kind: "kira", opts: [{ id: "ode", label: "EFT yap" }], until: m + 3 * DAY });
   if (tod === hm(10, 5) && p.fin.loan && p.fin.loan.nextDue - m > DAY && p.fin.loan.nextDue - m <= 2 * DAY) text(w, "banka", `Kredi taksitiniz ${tl(p.fin.loan.instalment)}, vadesi ${dateText(p.fin.loan.nextDue)}. Hesabınızda ${tl(p.fin.bank)} görünüyor.`);
   debts(w, m);
   if (!planOn(w)) return;

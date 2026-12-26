@@ -1,6 +1,6 @@
 import { bodyLines } from "../body/clinic.ts";
 import { lineage } from "./heir.ts";
-import { REAR, buildingById, homeName, homeOfTier } from "../../world/district.ts";
+import { FIRST, REAR, buildingById, homeName, homeOfTier } from "../../world/district.ts";
 import { homeComfort, packUp } from "./house.ts";
 import type { Npc, World } from "../../core/types.ts";
 import { rint, rnd } from "../../core/rng.ts";
@@ -31,8 +31,9 @@ import { spend } from "../money/purse.ts";
 import { kopekOf } from "../people/kopek.ts";
 import { petOf } from "../people/pet.ts";
 import { allHere } from "../../core/late.ts";
-import { semtOf } from "../../world/areas/index.ts";
-import { burasi } from "../yer.ts";
+import { semtAdi, semtOf } from "../../world/areas/index.ts";
+import { burasi, disarida, evSemti } from "../yer.ts";
+import { ayniSemt, burada, kontrat, tasinmaGruplari } from "./tasinma.ts";
 import { sozAt } from "../people/ses.ts";
 import { disLines } from "../play/dis.ts";
 import { vefaLines } from "./vefa.ts";
@@ -96,8 +97,10 @@ const pay = (w: World, amount: number): boolean => spend(w.player, amount, "", "
 function estateAct(w: World, id: string): string {
   const p = w.player,
     m = minuteOf(w),
-    [verb, arg] = id.split(":");
+    [verb, arg, semt] = id.split(":");
   if (!emlakOpen(m)) return "Emlakçı kapalı.";
+  if (verb === "tasin" && (semt ?? FIRST) !== evSemti(w)) return kontrat(w, Number(arg), semt ?? FIRST);
+  if (verb === "tasin" && semt) return ayniSemt(w, Number(arg));
   if (verb === "tasin") {
     const r = RENTALS[Number(arg)];
     if (!r) return "Öyle bir ilan yok.";
@@ -147,6 +150,7 @@ function estateAct(w: World, id: string): string {
     if (own.work) return "Ustalar içeride; bitince taşınırsın.";
     own.ask = 0;
     own.offers = [];
+    if (evSemti(w) !== FIRST) return kontrat(w, SALES[arg].tier ?? 1, FIRST, arg);
     packUp(w);
     p.home = { kind: "mulk", tier: SALES[arg].tier ?? 1, rent: 0, prop: arg };
     bump(p, "moral", 6);
@@ -680,14 +684,21 @@ export function lifeView(w: World, svc: string): View {
   if (svc === "emlak") {
     const open = emlakOpen(m),
       idx = w.eco.emlak;
+    // a paper on a door elsewhere: the rooms of that quarter, and the way back to one's own
+    if (disarida(w)) return {
+      title: "Kapıdaki ilan", sub: `${semtAdi(burasi(w))} Emlak. Kâğıdın altına telefon yazmışlar; üç şeridi koparılmış.`, lines: cash, closed: open ? undefined : "Telefon açılmıyor · pazartesi–cumartesi 09:30–19:00",
+      groups: open ? [...burada(w), ...tasinmaGruplari(w).sort((a, b) => Number(b.title.startsWith(semtAdi(burasi(w)))) - Number(a.title.startsWith(semtAdi(burasi(w)))))] : [],
+    };
     const groups: Group[] = [
-      { title: "Kiralık", note: "Taşınırken bir kira depozito, bir kira komisyon ödenir. Ev büyüdükçe uykun, keyfin ve yuvan düzelir.", lines: RENTALS.map((r, i): [string, string] => [r.label + (p.home.kind === "kira" && p.home.tier === i ? " · oturduğun" : ""), `${tl(rentalNow(w, i))}/ay`]), actions: RENTALS.map((r, i) => ({ id: `tasin:${i}`, label: `${r.label} tut`, off: p.home.kind === "kira" && p.home.tier === i ? "buradasın" : undefined })) },
+      ...(evSemti(w) === FIRST ? [] : tasinmaGruplari(w, FIRST)),
+      ...(evSemti(w) !== FIRST ? [] : [{ title: "Kiralık", note: "Taşınırken bir kira depozito, bir kira komisyon ödenir. Ev büyüdükçe uykun, keyfin ve yuvan düzelir.", lines: RENTALS.map((r, i): [string, string] => [r.label + (p.home.kind === "kira" && p.home.tier === i ? " · oturduğun" : ""), `${tl(rentalNow(w, i))}/ay`]), actions: RENTALS.map((r, i) => ({ id: `tasin:${i}`, label: `${r.label} tut`, off: p.home.kind === "kira" && p.home.tier === i ? "buradasın" : undefined })) }]),
       {
         title: "Satılık", note: `Tapu harcı ve komisyon yüzde 4. Konut kredisi: dörtte bir peşin, ${MORTGAGE_MONTHS} ay, aylık ${pct(mortgageRate(w) * 100, 2)}; üç taksit gecikirse banka evi satar. Arka sıradaki apartmanların adı kendi kapısında yazar, girişi öndeki apartmandandır.`,
         lines: Object.keys(SALES).map((k): [string, string] => [`${SALES[k].label}${SALES[k].kind === "arsa" ? "" : ` · ${stateWord(p.props.find((x) => x.id === k) ? condOf(p.props.find((x) => x.id === k)!) : stateOf(w, k))}`}`, `${tl(askingPrice(w, k))} · kredili taksit ${tl(instalmentMortgage(askingPrice(w, k), mortgageRate(w)))}`]),
         actions: Object.keys(SALES).filter((k) => !p.props.some((x) => x.id === k)).flatMap((k) => [{ id: `al:${k}`, label: `${SALES[k].label} · peşin` }, ...(SALES[k].kind === "arsa" ? [] : [{ id: `kredi:${k}`, label: `${SALES[k].label} · krediyle`, off: p.fin.mortgage ? "kredin var" : undefined }])]),
       },
     ];
+    if (evSemti(w) === FIRST) groups.push(...tasinmaGruplari(w));
     if (p.props.length)
       groups.unshift({
         title: "Mülklerin", lines: p.props.map((x): [string, string] => [`${x.label}${x.let ? " · kirada" : p.home.prop === x.id ? " · oturuyorsun" : x.work ? " · tadilatta" : x.ask ? " · ilanda" : ""}`, `${tl(valueOf(w, x))} (alış ${tl(x.paid)})`]),
