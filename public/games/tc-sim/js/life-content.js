@@ -2554,9 +2554,9 @@ const EXTRA_CALLBACKS = [
   {
     id: "lc_tax_notice",
     tags: ["finance", "economy", "delayed"],
-    title: "e-Devlet bildirimi",
+    title: "e-Vatandaş bildirimi",
     text: "Ceza değil, uyarı. Uyarı, cezanın kibar hali. Rakam küçük, cümle büyük.",
-    enTitle: "An e-Devlet notice",
+    enTitle: "An e-Citizen notice",
     enText: "Not a fine, a warning. A warning is a polite fine. The number is small, the sentence is large.",
     choices: [
       choice("pay", "Bugün öde", "Pay today", "Nakit iner; sicil durur", { money: -420, reason: "Vergi uyarı", health: { stress: 2 } }, {}),

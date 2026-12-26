@@ -711,8 +711,9 @@ details.card[open]>summary{margin-bottom:8px}
 .tel-ik .ico{width:calc(32px*var(--k));height:calc(32px*var(--k))}
 .tel-uyg:active .tel-ik{transform:scale(.94)}
 @media(hover:hover){.tel-uyg:hover .tel-ik{transform:scale(1.05)}}
-.tel-ik[data-u="harita"]{--u:#2c6b66}.tel-ik[data-u="rehber"]{--u:#8a5a1c}.tel-ik[data-u="kasa"]{--u:#2e6b43}.tel-ik[data-u="pazar"]{--u:#9a3a2c}.tel-ik[data-u="arac"]{--u:#3a5687}.tel-ik[data-u="emlak"]{--u:#7a4a6d}.tel-ik[data-u="kumar"]{--u:#5b4a9a}
+.tel-ik[data-u="harita"]{--u:#2c6b66}.tel-ik[data-u="rehber"]{--u:#8a5a1c}.tel-ik[data-u="kasa"]{--u:#2e6b43}.tel-ik[data-u="pazar"]{--u:#9a3a2c}.tel-ik[data-u="arac"]{--u:#3a5687}.tel-ik[data-u="vatandas"]{--u:#4b5a72}.tel-ik[data-u="emlak"]{--u:#7a4a6d}.tel-ik[data-u="kumar"]{--u:#5b4a9a}
 .tel-ik .dot{position:absolute;right:-7px;top:-7px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--danger);color:#fff;font:700 var(--y1)/22px var(--font);text-shadow:none}
+.vatandas-soz{margin:0 2px 12px}.row.belge{justify-content:space-between}.row.belge>span:last-child{flex:0 1 auto;max-width:58%;text-align:right;overflow-wrap:anywhere}
 .tel-kisa{display:inline-flex;align-items:center;gap:9px}
 .tel-kisa .ico{color:var(--accent)}
 /* the same cards, one under the other */

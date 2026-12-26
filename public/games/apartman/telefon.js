@@ -76,6 +76,12 @@ export const vadeler = (s) => [0.25, 0.5].map((k) => Math.floor((s.finance.cash 
 export const vadeFaizi = (v) => Math.round(v * VADE_NET);
 export const elKaldi = (s) => EL_SINIR - (s.apt.tel.el.w === s.week ? s.apt.tel.el.n : 0);
 
+/** e-Vatandaş: how many weeks before the engineer or the municipality comes again. */
+export const MUAYENE_ARA = 12;
+export const ILACLAMA_ARA = 12;
+export const muayeneBekle = (s) => Math.max(0, MUAYENE_ARA - (s.week - (s.apt.etiket?.hafta ?? -99)));
+export const ilaclamaBekle = (s) => Math.max(0, ILACLAMA_ARA - (s.week - (s.apt.tel.ilaclama ?? -99)));
+
 /** Own money only ever moves through here. */
 function cuzdan(s, k, v, d = {}) {
   if (!v) return;
@@ -85,7 +91,7 @@ function cuzdan(s, k, v, d = {}) {
 }
 
 /**
- * One tap on the phone. `el` are the rules' own hands: { kasa, guvenEkle, hepsine, kisi, pay }.
+ * One tap on the phone. `el` are the rules' own hands: { kasa, guvenEkle, hepsine, kisi, pay, denetle, parcaEkle }.
  * The answer is left in `tel.son` for the screen.
  */
 export function telIs(s, is, el) {
@@ -174,6 +180,16 @@ export function telIs(s, is, el) {
     el.kasa(s, "bagis", v);
     el.hepsine(s, v >= 300 ? 2 : 1);
     de("bagis", { v });
+  } else if (fiil === "muayene") {
+    // The same inspection the season sends anyway, asked for: the label tells the truth, good or bad.
+    if (muayeneBekle(s)) return;
+    el.denetle(s);
+    de("etiket", { r: s.apt.etiket.renk });
+  } else if (fiil === "ilaclama") {
+    if (ilaclamaBekle(s)) return;
+    t.ilaclama = s.week;
+    el.parcaEkle(s, "temizlik", 4);
+    de("ilaclandi");
   } else if (fiil === "hatirlat") {
     const r = el.kisi(s, id);
     const borc = s.apt.borc[id] || 0;

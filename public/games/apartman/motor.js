@@ -1120,7 +1120,7 @@ function haftayiKapat(s) {
 }
 
 /** What the phone may do to the building. */
-const ELLER = { kasa, guvenEkle, hepsine, kisi, pay };
+const ELLER = { kasa, guvenEkle, hepsine, kisi, pay, denetle, parcaEkle };
 
 // ---- actions ------------------------------------------------------------------------------
 

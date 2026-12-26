@@ -21,7 +21,7 @@ import {
   getDaramcikView,
 } from "./engine.mjs";
 import { renderCounters, renderFeed } from "./daramcik-ui.mjs";
-import { renderPhoneBar, renderPhoneHome, renderRides, renderShop } from "./phone.mjs";
+import { renderCitizen, renderPhoneBar, renderPhoneHome, renderRides, renderShop } from "./phone.mjs";
 import { careMoves, pulseOf, renderWatch, watchAlert } from "./watch.mjs";
 import { faceOf, icon } from "./icons.mjs";
 import { advanceMove, openDecisions, suggestMoves } from "./suggest.mjs";
@@ -737,7 +737,17 @@ const renderInvest = () => `${pageHeader()}<section class="daramcik-group">${cou
 const renderGamble = () => `${pageHeader()}<section class="daramcik-group">${counters(["kumar", "ganyan"]) || nothingHere()}</section>`;
 const renderNight = () => `${pageHeader()}<section class="daramcik-group"><h3>Gece ve yeraltı · 18+</h3>${counters(["gece", "torbaci", "silah", "suc", "av"]) || nothingHere()}</section>${widerWorld("night")}`;
 const renderNeighborhood = () => `${pageHeader()}<section class="daramcik-group">${counters(["komsu", "rihtim", "saha", "hamam", "kedi", "ibadet"])}</section>${renderFeed(daramcikView(), esc)}`;
-const renderCivic = () => `${pageHeader()}${widerWorld("civic")}<section class="daramcik-group"><h3>Kurumlar ve hukuk</h3>${counters(["muhtar", "daire", "karakol", "avukat"])}</section>`;
+/** What the papers of e-Vatandaş are read from, in the player's language. */
+function paperFacts() {
+  const wide = state.expansion && expansionUi ? expansionView() : null, summary = currentHousehold(), job = state.job && lookup(JOBS, state.job.id), estate = wide?.economy?.properties;
+  return {
+    money, age: wide?.family.player.age, partner: wide?.family.household.partner, familyArrears: wide?.family.household.arrears, city: wide ? ({ istanbul: "İstanbul", ankara: "Ankara", izmir: "İzmir" })[wide.world.region] || "" : "İstanbul",
+    job: summary.job ? translateText(summary.job.name) : job ? translateText(job.levels?.[state.job.level] || title(job)) : "", education: translateText(title(lookup(EDUCATIONS, state.player.education))),
+    certificates: state.documents.filter((d) => d.id.startsWith("certificate-")).length, home: translateText(summary.homeName || estate?.find((p) => p.id === wide.economy.home)?.name || title(lookup(HOMES, state.housing.id)) || currentPlace()),
+    deeds: estate?.filter((p) => p.ownership === "household").length || 0, record: state.daramcik?.law?.sabika || 0,
+  };
+}
+const renderCivic = () => renderCitizen({ state, now: paperFacts(), actions, card: actionCard, header: pageHeader(), offices: `${widerWorld("civic")}<section class="daramcik-group"><h3>Kurumlar ve hukuk</h3>${counters(["muhtar", "daire", "karakol", "avukat"])}</section>` });
 const renderSearch = () => `${pageHeader()}${renderIntentPanel(state.expansion && expansionUi ? expansionView() : undefined)}`;
 // Resolver states are immutable. Reuse public views during menu/selection changes only.
 let viewState = null,

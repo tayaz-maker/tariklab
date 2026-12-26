@@ -28,6 +28,7 @@
 .tel-rozet { position: absolute; right: -6px; top: -6px; min-width: 22px; padding: 0 6px; border-radius: 11px; background: var(--kirmizi); color: #fff; font: 700 12.500px/22px var(--govde); text-align: center; box-shadow: 0 0 0 2px var(--gece); }
 .u-banks .tel-simge { --r: #1f6f58; } .u-market .tel-simge { --r: #b4642a; } .u-esya .tel-simge { --r: #7a4b8f; } .u-emlak .tel-simge { --r: #a5343a; }
 .u-kumar .tel-simge { --r: #15181c; } .u-kumar .ikon { color: var(--altin); } .u-city .tel-simge { --r: #2c6a94; } .u-home .tel-simge { --r: #9a7a2c; }
+.u-evatandas .tel-simge { --r: #3d5a80; }
 .u-inbox .tel-simge { --r: #2f8a4c; } .u-people .tel-simge { --r: #56646f; } .u-relationships .tel-simge { --r: #b23a63; } .u-calendar .tel-simge { --r: #c4453c; }
 .tel-alt { margin-top: 14px; padding: 12px 6px 10px; border-radius: 24px; background: rgb(255 236 208 / .09); }
 .tel-hizli { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
@@ -146,3 +147,18 @@
 }
 @media (min-width: 1000px) and (max-width: 1180px) { .game-body.telefonlu { grid-template-columns: 440px minmax(0, 1fr); gap: 0 26px; } }
 @media (prefers-reduced-motion: reduce) { .tel-simge { transition: none; } }
+
+/* e-Vatandaş: one line for each paper, the ones that hurt marked with words and colour */
+.belgeler { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.belge { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 54px; padding: 7px 12px; border: 1px solid var(--cizgi); border-radius: 14px; background: var(--cam-2); text-align: left; }
+.belge > .ikon { flex: none; width: 21px; height: 21px; color: var(--altin); }
+.belge > span { flex: 1; min-width: 0; line-height: 1.28; overflow-wrap: anywhere; } .belge b { font-weight: 640; } .belge small { display: block; font-size: 13px; opacity: .82; }
+.belge em { flex: none; max-width: 42%; font-style: normal; font-weight: 640; font-size: 14px; text-align: right; overflow-wrap: anywhere; }
+.belge.kotu { border-color: rgb(255 138 122 / .55); } .belge.kotu > .ikon, .belge.kotu em { color: #ffb0a5; }
+.t-tus .belge { border: 2px solid var(--murek); border-radius: 6px; background: none; } .t-tus :is(.belge > .ikon, .belge.kotu em) { color: inherit; }
+.t-ev .belge { border-color: #c7b48b; background: #fffaf0; } .t-ev :is(.belge > .ikon, .belge.kotu em) { color: #8f2f2b; }
+.evatandas .daramcik-shelf { gap: 0; } .evatandas .daramcik-card { margin: 0; padding: 0; } .evatandas .daramcik-card[open] { padding-bottom: 16px; }
+.evatandas .daramcik-card > summary { align-items: center; min-height: 52px; list-style: none; } .evatandas .daramcik-card > summary::-webkit-details-marker { display: none; }
+.evatandas .daramcik-card > summary::after { content: ""; flex: none; order: 2; width: 9px; height: 9px; margin: 0 5px 4px 2px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.evatandas .daramcik-card[open] > summary::after { margin-bottom: -4px; transform: rotate(-135deg); } .evatandas .daramcik-card > summary small { margin-left: auto; }
+.evatandas .daramcik-actions > .button { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

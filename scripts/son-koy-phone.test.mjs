@@ -78,3 +78,30 @@ test("requests come in their season and every one of them can still come", () =>
 test("no request shares its title with another", () => {
   for (const lang of [0, 1]) assert.equal(new Set(EVENTS.map((e) => e.title[lang])).size, EVENTS.length);
 });
+
+test("e-Vatandaş says what the save says, in three languages, and its applications are the desk's own", async () => {
+  let lang = "tr";
+  const old = globalThis.window;
+  globalThis.window = { tlabI18n: { getLang: () => lang, localize: (a, b) => (lang === "tr" ? a : b || a) } };
+  try {
+    const { phoneHtml, villagePapers } = await import("../public/games/son-kasaba/phone.js");
+    const s = createTown(), says = (i) => villagePapers(s)[i][2];
+    s.debt = 0;
+    s.buildings.forEach((b) => (b.open = true));
+    assert.deepEqual(villagePapers(s).map((p) => p[3]), [false, false, false, false, false]);
+    assert.match(phoneHtml(s, "citizen"), /Kayıtların temiz/);
+    s.vehicles = ["tanker"]; s.debt = 33000; s.buildings[0].open = false; s.npcs[0].present = false;
+    assert.match(says(3), /1 aracı/); assert.match(says(4), /330\.000 TL/); assert.match(says(2), /1 kapalı/); assert.match(says(1), /^1 kişi/);
+    const before = JSON.stringify(s);
+    for (lang of ["tr", "en", "pl"]) {
+      const page = phoneHtml(s, "citizen");
+      assert.match(page, { tr: /Bakman gereken 3 kayıt/, en: /3 entries need/, pl: /Wpisy wymagające uwagi: 3/ }[lang]);
+      assert.match(page, /data-command="civic:housing"/);
+      assert.doesNotMatch(page, /<input|<form|undefined|e-?devlet/i);
+    }
+    assert.equal(JSON.stringify(s), before, "reading changes nothing");
+  } finally {
+    if (old === undefined) delete globalThis.window;
+    else globalThis.window = old;
+  }
+});

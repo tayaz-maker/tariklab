@@ -103,7 +103,7 @@ def bina_kapat(pg):
         pg.wait_for_timeout(150)
 
 
-UYGULAMALAR = ('mesaj', 'rehber', 'harita', 'arac', 'banka', 'siparis', 'ilan', 'bahis', 'is', 'saglik', 'gorev', 'akis', 'gunluk', 'ses', 'ben', 'ayar')
+UYGULAMALAR = ('mesaj', 'rehber', 'harita', 'arac', 'banka', 'siparis', 'ilan', 'bahis', 'is', 'saglik', 'gorev', 'akis', 'gunluk', 'ses', 'ben', 'vatandas', 'ayar')
 
 
 def telefon(pg, app=None, bekle=250):
@@ -115,7 +115,7 @@ def telefon(pg, app=None, bekle=250):
         pg.click('#tel [data-ts=geri]')
         pg.wait_for_timeout(60)
     if app:
-        pg.click(f'#tel .tapp[data-ts={app}]')
+        pg.click('#tel .tana .tdisli' if app == 'ayar' else f'#tel .tapp[data-ts={app}]')  # ayarların yeri köşedeki dişlidir
         pg.wait_for_timeout(bekle)
 
 

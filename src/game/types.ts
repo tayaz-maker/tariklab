@@ -261,6 +261,8 @@ export interface Player {
   /** Who of them rang today, until the boss talks to them or the day ends. */
   baglantiArayan?: string | null;
   baglantiGun?: number;
+  /** The day of the last statement at the station (evatandas.ts). */
+  ifadeGun?: number;
 }
 
 export interface Neighborhood {

@@ -138,15 +138,15 @@
   const UYG = [['mesaj', 'Mesajlar', '#2f8f6a'], ['rehber', 'Rehber', '#3f5fc0'], ['harita', 'Harita', '#23405c'], ['arac', 'Araç', '#4a3a70'],
     ['banka', 'Banka', '#6b45d6'], ['siparis', 'Alışveriş', '#c2448e'], ['ilan', 'Elden Sat', '#c0702a'], ['bahis', 'Bahis', '#2a7a45'],
     ['is', 'İşler', '#3a2e5c'], ['saglik', 'Sağlık', '#c23a56'], ['gorev', 'Görevler', '#4f6fa8'], ['akis', 'Akış', '#54407a'],
-    ['gunluk', 'Günlük', '#8a5a2a'], ['ses', 'Ses', '#2a1458'], ['ben', 'Karakter', '#3d2f6b'], ['ayar', 'Ayarlar', '#4a4a5c']];
+    ['gunluk', 'Günlük', '#8a5a2a'], ['ses', 'Ses', '#2a1458'], ['ben', 'Karakter', '#3d2f6b'], ['vatandas', 'e-Vatandaş', '#2f5a86']];
   const UYG_AD = Object.fromEntries(UYG.map(([id, ad]) => [id, ad]));
-  UYG_AD.kisi = 'Rehber';
+  UYG_AD.kisi = 'Rehber'; UYG_AD.ayar = 'Ayarlar'; // ayarların yeri ana ekranın köşesindeki dişlidir
   let telApp = 'ana', telKisi = null, telSor = null;
   const kimAd = (id) => (S.kisiler[id] ? S.kisiler[id].ad : id);
   const eylemBul = (id) => A.EYLEMLER.find((e) => e.id === id);
   const eylemAcik = (id) => { const e = eylemBul(id); return S.faz === 'gun' && !!e && A.eylemler(S, e.yer).some((x) => x.id === id); };
   // telefondan yapılan işler: hangi uygulamada hangi eylem
-  const TEL_EYLEM = { banka: ['kaanode', 'kredi', 'kilitD', 'kilitA'], bahis: ['kupon', 'bakiye', 'engel'], is: ['kurye'], saglik: ['mhrs'], akis: ['sosyalm'] };
+  const TEL_EYLEM = { banka: ['kaanode', 'kredi', 'kilitD', 'kilitA'], bahis: ['kupon', 'bakiye', 'engel'], is: ['kurye'], saglik: ['mhrs'], vatandas: ['mhrs', 'engel'], akis: ['sosyalm'] };
   // binaların listesinden telefona taşınanlar (odadaki eşyaya dokununca yine çalışırlar)
   const TELEFONDA = { sat: 'ilan', yedam: 'rehber', aileara: 'rehber' };
   const telefonda = (id) => !!TELEFONDA[id] && !(id === 'aileara' && A.evdeAnne(S));
@@ -188,7 +188,7 @@
       const b = bekleyenMesaj(), hv = HAVA[S.hava] || HAVA.acik, gv = (S.gorevler || []).filter((g) => g.durum === 'aktif' && g.gun <= S.gun);
       const not = b ? ['mesaj', `${b} mesaj cevap bekliyor`, S.gelen.filter((m) => m.cevap == null).slice(-1)[0].ad] : S.randevu === S.gun ? ['harita', 'Aile hekimi randevun bugün', 'Destek Merkezi'] : gv.length ? ['gorev', A.GOREV[gv[0].id].ad, 'Bugün son gün'] : S.puan > 0 ? ['ben', `${S.puan} yetenek puanın var`, 'Karakter'] : S.sessizGun === S.gun ? ['mesaj', 'Telefon sessizde', 'Bugün kimse ulaşamıyor'] : null;
       const rozet = { mesaj: b || '', gorev: gv.length ? '!' : '', ben: S.puan || '', saglik: A.saglikVeri(S).uyari.some((u) => u.tur === 'kotu') ? '!' : '' };
-      return `<div class="tana"><div class="tsaat"><b>${saatStr()}</b><span>${A.GUNLER[A.dow(S)]} · ${hv[0]} ${hv[1]}</span></div>
+      return `<div class="tana"><button class="tdisli" data-ts="ayar" aria-label="Ayarlar"><img src="${TL2.simge('ayar')}" alt=""></button><div class="tsaat"><b>${saatStr()}</b><span>${A.GUNLER[A.dow(S)]} · ${hv[0]} ${hv[1]}</span></div>
         ${not ? `<button class="tbil" data-ts="${not[0]}"><b>${dil(not[1])}</b><small>${dil(not[2])}</small></button>` : ''}
         <div class="tgrid">${UYG.map(([id, ad, r]) => `<button class="tapp" data-ts="${id}"><i class="tik" style="--k:${r}"><img src="${id === 'ben' ? WD.portre('sen', null, r, r) || '' : TL2.simge(id)}" alt=""></i><span>${ad}</span>${rozet[id] ? `<em>${rozet[id]}</em>` : ''}</button>`).join('')}</div></div>`;
     },
@@ -280,6 +280,19 @@
     gunluk: () => '',
     ses: () => '<div class="tnot">Bu uygulamayı sen yüklemedin. Silinmiyor da.</div>',
     ben: () => { const K = A.karakter(S), C = A.cantaListe(S).reduce((a, c) => a + c.n, 0); return `<div class="tkar">${LV.portre('sen', null, 48)}<div><b>${esc(S.ad || 'Sen')}</b><small>${esc(K.gecmis || '')} · Seviye ${K.sev}</small></div></div>${S.puan ? `<div class="puan">✦ ${S.puan} yetenek puanın var.</div>` : ''}<div class="tuc"><button class="act" data-kar="nit"><div class="n">Nitelikler</div></button><button class="act" data-kar="yet"><div class="n">Yetenekler${S.puan ? ` ✦${S.puan}` : ''}</div></button><button class="act" data-kar="canta"><div class="n">Çanta${C ? ` (${C})` : ''}</div></button></div>`; },
+    // Uydurma bir hizmet: giriş, şifre, kimlik numarası sormaz. Belgeler oyuncunun gerçek durumundan okunur; işlemler başka uygulamalardaki eylemlerin aynısıdır
+    vatandas() {
+      const L = [['Çalışma dökümü', S.isVar ? 'Plaza, 7. kat' : S.isCikis ? 'Çıkış verilmiş' : 'Kayıtlı işin yok'],
+        ['Adres', 'Karamcık Apartmanı, 3. kat, kiracı'],
+        ['Borç ve icra', S.haciz ? 'Maaş haczi: her ödemede %25' : S.yapilandirma ? `Yapılandırıldı, ${S.yapilandirma} taksit kaldı` : 'Açık dosya yok', !!S.haciz],
+        ['Adli sicil', S.sabika ? `${S.sabika} kayıt` : 'Kaydın temiz', !!S.sabika],
+        ['Hukuk', S.dava ? 'Açık dava var' : S.ds ? (S.ds.tedavi ? 'Denetim sürüyor, tedavin işlenmiş' : 'Denetim sürüyor, tedavi başvurusu bekleniyor') : 'Dosya yok', !!(S.dava || (S.ds && !S.ds.tedavi))],
+        ['Hekim randevusu', S.randevu >= S.gun ? (S.randevu === S.gun ? 'Bugün, Destek Merkezi' : A.GUNLER[(S.randevu - 1) % 7]) : 'Yok'],
+        ['Bahis engeli', S.bahisEngel ? 'Açık' : 'Kapalı']], kotu = L.filter((x) => x[2]).length;
+      return `<div class="bkart ${kotu ? 'eksi' : ''}"><small>e-Vatandaş</small><b class="kucuk">${esc(S.ad || 'Sen')}</b><em class="${kotu ? '' : 'iyi'}">${kotu ? `Bakman gereken ${kotu} kayıt var.` : 'Kuyruk yok, sıra no yok. Kayıtların temiz.'}</em></div>
+        <h3>Belgelerin</h3>${L.map(([ad, d, k]) => `<div class="bsat"><span>${ad}</span><b class="${k ? 'kir' : ''}">${d}</b></div>`).join('')}
+        <h3>Başvurular</h3>${telEylemler('vatandas') || '<div class="tnot">Şu an yapabileceğin bir başvuru yok.</div>'}`;
+    },
     ayar: () => '',
   };
   function telBaslik() { return telApp === 'kisi' && telKisi ? (String(telKisi).startsWith('x:') ? telKisi.slice(2) : kimAd(telKisi)) : UYG_AD[telApp] || ''; }
