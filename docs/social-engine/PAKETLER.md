@@ -20,7 +20,7 @@ kaynağı en alttadır.
 | D8 | Sosyal medya, ün, sır, bağımlılığın sesi, seçim | [D8](#d8-çevre-ve-ün) |
 | D9 | Spor salonu, hobi, birlikte dışarı çıkma, turnuva | [D9](#d9-beden-ve-boş-zaman) |
 | D10 | "Daramcık tamam" kapısı | [D10](#d10-kusursuzluk) |
-| W1–W3 | Dünyanın iskeleti: ikinci mahalle, taşınma, uzaktan mülk | [W1–W3](#w1w3-dünyanın-iskeleti) |
+| W1–W3 | Dünyanın iskeleti (**W1 bitti**), ikinci mahalle, taşınma, uzaktan mülk; A1 Dosyacılar | [W1–W3](#w1w3-dünyanın-iskeleti) |
 | W4–W8 | İstanbul'un ilçeleri, Ankara, İzmir, diğer şehirler | [W4–W8](#w4w8-büyük-dünya) |
 
 ## 0. Her pakette aynı olan
@@ -1266,7 +1266,21 @@ WebKit’te 320 pikselde haritayı örten kovalamaca şeridi daraltıldı. “Du
 
 ## W1–W3 Dünyanın iskeleti
 
-**W1 Bölge altyapısı.** Oyuncu hiçbir fark görmez. `world/map.ts` tek harita olmaktan çıkar, `AreaDef` listesinin ilk satırı olur (tasarım yol
+### W1 nasıl yapıldı (26 Aralık 2026, Claude Opus 5.6)
+
+- **Semt veridir:** `world/areas/<şehir>/<ilçe>/<semt>.ts`, listesi `world/areas/index.ts`. Derleme her semti ayrı dosya yapar (örnek semt 12 KB), gidilince iner; açılış ağırlaşmaz (289 KB).
+- **Yol:** iskele (var olan sefer saatleri), durak, metro, otogar (şehirler arası 6 saat, ₺65 **[Öneri]**) ve kendi aracın. İlçeler arası süreler Boardworld'ün ağından; her aktarma bir bilet (₺2,30). Kovalanan, mesaide olan, elinden çocuk tutan, üstünde iş olan yola çıkamaz; neden söylenir.
+- **Daramcık uyurken:** kira, fatura, borç, dava, okul, telefon işler. Günlük düzen ve gün geçirme yalnız Daramcık'tadır; dükkâna müşteri gelmez. **[Öneri]**
+- **Kanıt:** 20 tohum × 30 günün 620 kaydı bayt bayt aynı; gündüz ve gece yirmi görüntü piksel piksel aynı; `tests/gecis.test.ts` (on sınama); `tests/semt-kurallari.ts` denetçisi; `scripts/social-engine/semt.mjs` semti telefonda ve masaüstünde gezer.
+- **Klasörler:** 250 dosya dokuz konuya ayrıldı; kaynağı okuyan sınamalar alt klasörleri de okur.
+
+### A1 Dosyacılar (Ankara · Çankaya) [Öneri] (ChatGPT Codex Astra 6.3 Ultra)
+
+[SEMT_REHBERI.md](SEMT_REHBERI.md)'ye göre tek dosya. Aşağıdaki tablodaki satırı temel alır: memurluk, dershane, avukatlık; akşam beşte boşalan cadde, kuru ayaz; sıra, evrak, tanıdık.
+24–30 komşu, 16–20 bina, 5–6 girilen mekân; sabah 08.30 ile akşam 17.30 arasında başka, sonra başka bir semt. İş ilanı, satılık ev, hikâye bu pakette yoktur (altyapısı W2 ve W3'te).
+**Kabul:** denetçi "Tamam" der; `gecis.test.ts` geçer; resimlerde boş, bozuk ya da Daramcık'a benzeyen yer yok; Claude oynar, cilalar, yayınlar.
+
+**W1 Bölge altyapısı (ilk plan).** Oyuncu hiçbir fark görmez. `world/map.ts` tek harita olmaktan çıkar, `AreaDef` listesinin ilk satırı olur (tasarım yol
 haritası 6. bölümde). Sıra:
 1. `SPOTS`, `BUILDINGS`, `SERVICES`, `PROPS`, `W`, `H` okuyan bütün dosyaları say; her biri `area(w)` üzerinden okusun.
 2. Kaydın içindeki yer kimlikleri `daramcik/…` olur; `bringForward` eskisini çevirir.

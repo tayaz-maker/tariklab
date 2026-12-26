@@ -16,7 +16,9 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 > **Şu an neredeyiz (26 Aralık 2026):** **D1–D10, E1 ve E2 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536, #539, #541, #542, #545, #546, #547, #548, #549, #550, #553, #555, #556, #557, #561): günlük düzen, zaman geçirme, ajanda; on işyeri,
 > maaş, terfi, emeklilik; on okul, askerlik; dükkân; mülk, kiracı, tadilat, evden iş; memleketteki aile, ev arkadaşı, eşin kendi hayatı, düğün; çocuk; yaşlanma, uzun hastalık, "Seneye geç"; ömrün
 > sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik; kovalamaca, kaporta, garaj, araç buluşması; hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat; cezaevinde yaşanan günler, kara para, rehinci, tefeci, köprü altı deposu; her yaşta ölüm ve onun haberi, kolda bir saat, on iki yer adı, bulaşıcı hastalıklar. polisin seni neyle tanıdığı, içeridekinin evi; unvan, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, sokağın taktığı ad; on üç alışkanlık, iç ses, perşembe, poliklinik; akış, sır, tanışma, gazete, yankı, taksi; kedi, köpek, kulüp, seçim, meclis, apartman, ev partisi, sokakta söz, kart; duygu hâli, istek ve korku, mutfak, tamirat, hobi; salon, dövme, sinema, kütüphane, dövüş gecesi; bilardo, pota, kupa, gece yarışı, deniz, lunapark, kar; gazete, çekçek, on dört yer, pasaport, sokakta olanlar; takvimin kendi günleri, kesintiler; kefil, senet, evde bakılan anne, koruyucu aile, vasiyet; on iki edebiyat komşusu, cönk, gece radyosu; ikinci raf, kiler, tahtalar, dizi seti, masa tenisi, karaoke, yolun cezaları. Sıradaki iş **D10 Daramcık tamam**
-> (PAKETLER.md, D10). **C1 incelemede.** Kayıt, para, düzen ve telefon hataları düzeltildi. Görünüm ve hız ölçümleri [C1 bölümünde](PAKETLER.md). Henüz yayımlanmadı. W1 için sahibinin kendi telefonunda oynayıp “Daramcık tamam” demesi bekleniyor.
+> (PAKETLER.md, D10). **C1 bitti** (ChatGPT Codex Astra, PR #562): kayıt, para, düzen ve telefon hataları, görünüm ve hız ([C1 bölümü](PAKETLER.md)).
+> **W1 bitti:** harita artık tek değil. Semt tek dosya veridir, gidilince iner; oraya vapurla, otobüsle, kendi aracınla gidilir, kayıt orada da alınır. Daramcık'ta hiçbir şey değişmedi: 620 kayıt bayt bayt, 20 noktadan görüntü piksel piksel aynı. Oyuncunun gidebileceği ikinci semt henüz listede yok; ilk gelen onu açar.
+> Telefona **e-Vatandaş** geldi. Kod konu klasörlerine ayrıldı ([DOSYALAR.md](DOSYALAR.md)). **Sırada:** Astra Ankara · Çankaya · **Dosyacılar**'ı yazar ([SEMT_REHBERI.md](SEMT_REHBERI.md)); Claude W2'yi (Kadıköy · **Saatçayırı**) ve W3'ü yapar.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
 |---|---|---|---|
@@ -51,11 +53,15 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | D9g | Eller ve oyunlar: ikinci raf, kiler, tahtalar, dizi seti, masa tenisi, karaoke, yolun mektupları | **Bitti, canlıda** | 11 var |
 | **E2** | Edebiyat komşuları: on iki kişi, aynı saate düşen iki şey, cönk, gece radyosu | **Bitti, canlıda** | 5 var |
 | D10 | "Daramcık tamam" kapısı: tekrar eden sözler, uzun ölçüm, üç tarayıcı, az parça | **Bitti, canlıda; sahibinin sözü bekleniyor** | |
-| **C1** | Cila ve hata avı. Kayıtlar, günlük düzen, telefon, çizim, yükleme ve W1 hazırlığı | **İncelemede** | [Ölçümler](PAKETLER.md) |
-| W1–W3 | İkinci mahalle, taşınma, uzaktan mülk | Kapı açılınca | 4 yok |
-| W4–W8 | İstanbul, Ankara, İzmir, Türkiye | Sonra | 2 yok |
+| **C1** | Cila ve hata avı. Kayıtlar, günlük düzen, telefon, çizim, yükleme ve W1 hazırlığı | **Bitti, canlıda** | [Ölçümler](PAKETLER.md) |
+| **EV** | e-Vatandaş: telefonda kayıtlar ve başvurular | **Bitti, canlıda** | 1 var |
+| **W1** | Bölge altyapısı: semt veri dosyası, semtten semte yol, 31 ilçenin tablosu, denetçi, konu klasörleri | **Bitti, canlıda** | |
+| W2 | Kadıköy · Saatçayırı; semtin kendi işi, evi, hikâyesi, tayfası | **Sırada (Claude)** | 1 yok |
+| W3 | Taşınma, uzaktan mülk, ilçeye göre fiyat | Sonra (Claude) | 3 yok |
+| **A1** | Ankara · Çankaya · Dosyacılar: harita, komşular, sözler | **Sırada (Astra)** | |
+| W4–W8 | Ankara'nın kalanı, İzmir, İstanbul'un ilçeleri, Türkiye | Sonra | 2 yok |
 
-**Sayıyla:** listedeki 195 mekaniğin 188'i çalışıyor, yarım kalan yok, 7'si yok. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** listedeki 196 mekaniğin 189'u çalışıyor, yarım kalan yok, 7'si yok. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -98,6 +104,10 @@ Ankara'da memur, İzmir'de kafe sahibi, Ümraniye'de atölyeci olursun. Dünya s
 - **[Karar]** **Sıra:** E1 → D7c'nin kalanı → D7d → D8a → D8b (iki yayın: D8b, D8c) → D9 → D10 → **C1** → W1. D10 kapısı kapanmadan W1 başlamaz.
 - **[Karar] Önce cila, sonra dünya** (sahibinin sözü, 25 Aralık 2026, 22:16): "oyunu diğer semtlere şehirlere yaymaya başlamadan önceki tüm işleri tamamla. diğer semtlere geçmeden önce fable ile cila atalım istiyorum ki bir sonraki zorlu işlerimiz için de kolaylık olur hem."
 - **[Karar] Cilayı ve hata avını Codex yapar** (26 Aralık 2026, 01:14): "cila ve bug fix'i chat gpt codex astra 6.3 ultra'ya yaptıralım." **[Öneri]** Codex tek bir PR açar; Claude eski kayıtları, dengeyi ve kuralları denetleyip yayına alır.
+- **[Karar] Dünyanın iş bölümü** (26 Aralık 2026, 13:46 ve 18:26): Ankara ya da İzmir ilçeleriyle birlikte Astra'ya verilebilir; Claude denetler, cilalar, yayınlar. "Artık hızlanalım biraz. Semt ve şehir genişletmelerine geçelim."
+  **[Öneri] Sıra:** W1 → aynı anda **A1** (Astra: Dosyacılar) ile **W2** (Claude: Saatçayırı) → W3 (Claude) → Ankara'nın kalan yedi ilçesi, sonra İzmir (Astra) → İstanbul'un ilçeleri ve hepsinin cilası (Claude). Önce tek semt, sonra kalanı: ilkinde öğrenilen diğerlerine yazılır.
+- **[Karar] e-Vatandaş** (26 Aralık 2026, 18:43): telefonda uydurma bir kamu uygulaması; gerçek hizmetin adı, logosu, görünüşü yok; giriş, şifre, kimlik numarası istemez. Haritalar bitene kadar oyuna giren son ek budur.
+- **[Karar] Dosyalar konuya göre durur** (26 Aralık 2026, 18:26): "bir ekleme çıkarma güncelleme geliştirme yapmak istediğimizde işlerimiz kolay olmalı." ([DOSYALAR.md](DOSYALAR.md))
 - **[Karar] Asıl mesele dünyadır** (25 Aralık 2026, 21:50): "asıl mevzu zaten burada başlayacak. tüm eksikleri kapattıktan sonra haritayı genişleteceğiz. oyun formatına uygun şekilde. oyunu diğer semtlere şehirlere yayacağız."
 - **[Karar]** (25 Aralık, sahibi) "Hataları düzeltiriz. Önemli olan eksik olmasın." Önce eksiksizlik: 12. bölümün her satırı ve sahibinin 24 Aralık listesi madde madde
   kapanır. Baştan sona uzun prova (otomatik oyuncu, on tekrar) GitHub'da koşar, burada kısa prova yapılır; hiçbir sınama atlanmaz, gevşetilmez.
@@ -133,7 +143,7 @@ D10 envanteri C1 ile karşılaştırıldı. "Eksik" sütununda yalnız başka se
 | Uğraş ve eğlence | `hobi.ts`, `zanaat.ts`, `gezi.ts`, `ring.ts`, `oyun.ts`, `su.ts`, `yol.ts`: yedi uğraş, beş kurs, sinema ve sahne, kütüphane, bilek ve ring, bilardo, pota, masa tenisi, kupalar, deniz, lunapark, on dört yere yolculuk; on sekiz el oyunu | Mini golf, yamaç paraşütü (W4) |
 | Takvim ve dünya | `season.ts`, `donem.ts`, `olay.ts`: mevsim, dolu, sarsıntı, iki kapalı yıl, elektrik kesintisi, sokakta kendiliğinden olan on sekiz olay | Yerel hava (W4) |
 | Zamanı ilerletme, ajanda | `routine.ts`, `pass.ts`, `years.ts`, `agenda.ts`, `diary.ts`: günlük düzen, geçirme ve durma, "Seneye geç", söz, erteleme, çakışma | |
-| Harita | `world/district.ts` üzerinden tek harita, üç mahalle, yirmi sekiz bina, elli dört kapı, on dokuz yer adı, tramvay ve vapur | Başka ilçe ve şehir (W1–W8) |
+| Harita | `world/district.ts` üzerinden okunur; `world/areas/` altında semtler, `world/turkiye.ts` içinde 31 ilçe. Daramcık: üç mahalle, yirmi sekiz bina, elli dört kapı, on dokuz yer adı, tramvay ve vapur | Başka ilçe ve şehir (W1–W8) |
 | Kayıt ve ölçüm | `save.ts`, `keep.ts` sürüm 9, 10 ve 11’i açar. İkinci sekme yeni kaydı korur. `stress.mjs` takılmayı, `replay.mjs` günlük kayıtları denetler | |
 
 ## 3. Hangi oyundan ne alınıyor
@@ -234,8 +244,9 @@ Kopyala yapıştır mahalle yapılmaz. Her yeni mahallede:
 - Polis, tayfa ve esnaf düzeni Daramcık'tan **farklı**.
 
 ### Teknik yapı [Öneri]
-C1’de oyun kodunun haritayı okuduğu tek yer `world/district.ts` oldu. `map.ts` hâlâ Daramcık’ı kuruyor.
-W1’de bu sınırın arkasına bölge seçimi gelecek. `World` içinde henüz “neredeyim” bilgisi yok.
+**W1 ile kuruldu.** Haritayı oyun yalnız `world/district.ts` üzerinden okur; arkasındaki `world/map.ts` bulunulan semti tutar (`lay`) ve gidilince aynı listeleri yeniden doldurur. Başka semtteki ev, yer ve tezgâh
+**eksik değil uzaktır**: adıyla sorulunca bulunur, kimsenin erişemeyeceği yerdedir. Aşağıdaki taslaktan ayrılan yerler: ızgara her semtte aynıdır (120 × 36); `place` ve `areas` yalnız Daramcık dışına çıkılınca yazılır, böylece eski kayıtlar bayt bayt aynı kalır;
+kimliklerin başına `alan/` değil semtin ön eki gelir (`dos.kestane`), çünkü Daramcık'ın kimlikleri eski kayıtlarda yazılıdır.
 
 ```ts
 type AreaDef = { id: string; city: string; district: string; name: string; w: number; h: number;
@@ -302,7 +313,7 @@ fiyatının kaynakları PAKETLER.md'nin sonundadır; yeni sayı **resmî kaynakt
 | İzmir | Buca | 0,60 | 0,59 | 0,82 |
 | İzmir | Balçova | 0,78 | 0,82 | 0,90 |
 
-Tabloda olmayan ilçeler açılırken aynı ölçekle belirlenir.
+Otuz bir ilçenin hepsi ve yol süreleri `world/turkiye.ts` içindedir. Tabloda olmayan on dört ilçenin katsayısı aynı ölçekle konmuştur **[Öneri]**, ölçüm değildir.
 
 ### Taşınınca ne olur [Öneri]
 
@@ -352,16 +363,19 @@ Cevap gelene kadar parantezdeki varsayılanla ilerle.
 
 ## 11. Yeni sohbetin ilk mesajı
 
-**C1 için kullanılan ilk mesaj (arşiv)**
+**A1 için ilk mesaj (Astra):**
 
 ```
-Depo: github.com/tayaz-maker/tariklab. Oyun: SOCIAL ENGINE (src/games/social-engine). İşin: C1, cila ve hata avı.
-Önce şunları oku: AGENTS.md; docs/social-engine/YOL_HARITASI.md 0, 1, 4 ve 8. bölümler; docs/social-engine/HANDOFF.md 0-5. bölümler; docs/social-engine/PAKETLER.md içindeki "C1 Cila ve hata avı".
-O bölümdeki listeyi sırayla yap: önce hata avı, sonra görünüm ve his, sonra akıcılık, en son kodun genişlemeye hazırlığı. Yeni mekanik ekleme. Görünümü değiştirme: piksel sanatı, düz üstten, neon. Resim, ses, font dosyası ekleme.
-Hiçbir sınamayı atlama, kapatma, gevşetme. Bulduğun her hataya onu yakalayan bir sınama yaz. Eski kayıtlar açılmaya devam etsin.
-Yalnız src/games/social-engine, scripts/social-engine, docs/social-engine ve derlemenin yazdığı public/games/social-engine dosyalarına dokun. Başka oyunlara, ana sayfaya, başkasının dalına ve PR'ına dokunma.
-Bütün işi kendi ortamında bitir ve dene; dala tek sefer gönder, tek PR aç, başlığı İngilizce olsun. Birleştirme: PR yeşil olunca bana haber ver.
-Bana sade ve kısa Türkçe yaz. Başlamadan en fazla 8 satır: ne yapacaksın, nasıl kanıtlayacaksın. Sonunda: ne buldun, ne düzelttin, neyi denemedin.
+Depo: github.com/tayaz-maker/tariklab. Oyun: SOCIAL ENGINE (src/games/social-engine). İşin: A1, Ankara · Çankaya · "Dosyacılar" semti.
+Önce oku: AGENTS.md; docs/social-engine/SEMT_REHBERI.md (hepsi); docs/social-engine/PAKETLER.md içinde "A1 Dosyacılar" ve "W4–W8" tablosu; docs/social-engine/HANDOFF.md 1. bölüm. Oyunu telefonda ve masaüstünde yarım saat oyna.
+Yapacağın: src/games/social-engine/world/areas/ankara/cankaya/dosyacilar.ts dosyası ve world/areas/index.ts içindeki listede bir satır. Örneği tests/fixtures/ornek-semt.ts; kopyala, içindeki her şeyi değiştir.
+Semt: memurluk, dershane, avukatlık; akşam beşte boşalan cadde, kuru ayaz; işler sırayla, evrakla, tanıdıkla yürür. Deniz yok. 24-30 komşu, 16-20 bina, 5-6 girilen mekân. Sabah 08.30-17.30 arası başka, sonrası başka bir semt olsun.
+Daramcık'a benzemesin: sokakların yönü, meydanın biçimi, renkler, dükkânlar, insanların konuşması farklı. Herkes ve semt adı kurgu, yetişkin; gerçek marka, kurum, kişi, parti, okul, kulüp adı yok. Yıl 2017. Resim, ses, font dosyası ekleme. Görünüm aynı: piksel, düz üstten, neon.
+Her komşunun üç cümlelik hikâyesi (bio) ve kendi gününe dair üç sözü (own) olsun; sahici, kısa, nükteli Türkçe.
+Başka koda dokunma. Biçime sığmayan bir fikrin olursa kodu değiştirme, PR'a yaz. İş ilanı, satılık ev ve hikâye yazma; onların altyapısı sonra geliyor.
+Denetim: tests/semt-kurallari.ts "Tamam" demeli; tests/gecis.test.ts geçmeli; semt.mjs ile çıkan resimlere tek tek bak (telefon, masaüstü, sabah, akşam, gece).
+Bütün işi kendi ortamında bitir ve dene; dala tek sefer gönder, tek PR aç, başlığı İngilizce olsun. Birleştirme: PR yeşil olunca bana haber ver. Claude denetleyip yayınlayacak.
+Bana sade ve kısa Türkçe yaz. Başlamadan en fazla 8 satır: semtin nasıl bir yer olacak, meydanı ne, kimler yaşıyor. Sonunda: ne yaptın, neyi denemedin.
 ```
 
 **Sonraki paketler için genel mesaj:**
@@ -376,7 +390,7 @@ Başlamadan bana en fazla 8 satır yaz: sırada ne var, ne yapacaksın, nasıl k
 
 ## 12. Mekanik envanteri
 
-C1 bu listeye mekanik eklemedi. Daramcık sınırları ve W1 sonrasına bırakılan işler aynı kaldı.
+EV bir satır ekledi (e-Vatandaş). C1 bu listeye mekanik eklemedi. Daramcık sınırları ve W1 sonrasına bırakılan işler aynı kaldı.
 
 "Bütün mekanikler" derken neyin kastedildiği burada tek tek yazar. Her satır bir pakete bağlıdır; **paket, kendi satırlarının
 hepsi "Var" olmadan bitmiş sayılmaz.** Durumlar 23 Aralık 2026'da kod taramasıyla çıkarıldı: "Yok", izi bulunamadı demektir.
@@ -533,6 +547,7 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | Yok | W2, W4 |
 | Avcılık, kamp, dağ, tekne ve su sporları (Daramcık'a uymaz, gerçek yeri gelince) | GTA 6 | Yok | W4 ve sonrası |
 | Mini golf ve golf, yamaç paraşütü, ganimetli dalış, drone yarışı, gösteri atlayışı | GTA 6 | Yok | W4 |
+| Telefonda kamu uygulaması: kayıtlar, borç ve sicil, başvuru | TC SIM, Boardworld | **Var** | EV |
 | Başka ilçeye ve şehre taşınma, uzaktan mülk | TC SIM, Boardworld | Yok | W3 |
 | Başka yıldan başlama (1980'ler, 1999) | TC SIM | Yok | Dünya tamamlanınca |
 
@@ -541,6 +556,8 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
+- **26 Aralık 2026, W1 ve e-Vatandaş.** Telefona e-Vatandaş geldi: sekiz kayıt, her biri kendi yerine götürür; beş başvuru var olan kurallarla işler. Harita tek olmaktan çıktı: semt tek dosya veridir, gidilince iner, denetçisi eksikleri Türkçe söyler. Kanıt: Daramcık'ın 620 kaydı ve 20 görüntüsü birebir aynı;
+  yalnız sınamalar için yazılmış bir semtte 45 türlü hayat üçer gün yaşadı, 2.089 düğmeye basıldı, hiçbiri çökmedi ya da oyuncuyu duvara koymadı. 250 dosya konu klasörlerine taşındı.
 - **26 Aralık 2026, C1 incelemesi.** Eski kayıtlar, iki sekme, borç, kapanışlar ve arka planda geçen süre için sınamalar eklendi. Defter, yardım, harita ve hareketler elden geçti. Açılış 26 betikten 4’e indi. Kod ayrılınca 620 kayıt ve 36 sabit görüntü değişmedi.
 
 - **26 Aralık 2026:** D10 bitti (PR #561): son kontrol. Yedi yüzden fazla yeni söz; yasak aylarında herkesin parasını eriten kural ve alışveriş yapamayan düzen düzeldi; üç yüzden fazla dosya yerine sekiz parça; uzun ölçüm ve üç tarayıcı turu temiz. Sırada Codex ile cila ve hata avı.

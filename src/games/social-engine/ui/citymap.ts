@@ -4,7 +4,7 @@ import type { World } from "../core/types.ts";
 import { CANAL, HERE, TRAM_XS, isHere, isHome, BUILDINGS, H, PROPS, SERVICES, T, W, homeOfTier, tileAt, venueAt, type Building, buildingById } from "../world/district.ts";
 import { hash } from "../core/rng.ts";
 import { styleOf } from "../render/buildings.ts";
-import { kapilarOf } from "../world/areas/index.ts";
+import { kapilarOf, seferVar } from "../world/areas/index.ts";
 import { burasi, disarida } from "../sim/yer.ts";
 import { TRAM_STOPS } from "../sim/street/tram.ts";
 import { iconUrl } from "./icons.ts";
@@ -301,7 +301,7 @@ export type Place = { id: string; name: string; icon: string; x: number; y: numb
 /** Where the player can ask to be walked to. */
 export function places(w: World): Place[] {
   if (disarida(w)) return [
-    ...kapilarOf(burasi(w)).map((k, i): Place => ({ id: `kapi-${i}`, name: k.ad, icon: "bin", x: k.x, y: k.y, act: true })),
+    ...kapilarOf(burasi(w)).filter((k) => seferVar(burasi(w), k.x, k.y)).map((k, i): Place => ({ id: `kapi-${i}`, name: k.ad, icon: "bin", x: k.x, y: k.y, act: true })),
     ...BUILDINGS.filter((b) => b.door && !isHome(b.id)).map((b): Place => ({ id: b.id, name: b.name, icon: "saat", x: b.door!.in[0] + 0.5, y: b.door!.in[1] + 0.5 })),
     ...SERVICES.filter((s) => isHere(s) && s.id !== "kapi").map((s, i): Place => ({ id: `s${i}-${s.id}`, name: s.label, icon: "git", x: s.x, y: s.y, act: true })),
   ];

@@ -3,6 +3,7 @@
 import { FIRST, addServices, isKnown, know } from "../district.ts";
 import { WOMEN } from "../people.ts";
 import { mapOf } from "../plan.ts";
+import { ilceOf } from "../turkiye.ts";
 import type { Kapi, Semt } from "./semt.ts";
 
 export type Kayit = { id: string; ad: string; ilce: string; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }> };
@@ -20,11 +21,18 @@ export const semtOf = (id: string): Semt | undefined => gelen[id];
 export const BIOLAR: Record<string, [string, string, string]> = {};
 export const OWNLAR: Record<string, string[]> = {};
 
-const ILK: Kapi[] = [{ tur: "iskele", ad: "Daramcık İskelesi", x: 25.5, y: 28.5 }, { tur: "durak", ad: "Kanal durağı", x: 42.5, y: 9.5 }];
+const ILK: Kapi[] = [{ tur: "iskele", ad: "Daramcık İskelesi", x: 25.5, y: 28.5 }, { tur: "durak", ad: "Kanal durağı", x: 42.5, y: 9.5 }, { tur: "otogar", ad: "Rüzgâr Turizm servisi", x: 118.6, y: 12.5 }];
 export const kapilarOf = (id: string): Kapi[] => (id === FIRST ? ILK : (gelen[id]?.kapilar ?? []));
 
-/** Whether there is anywhere else at all. */
-export const seferVar = (from: string): boolean => SEMTLER.some((s) => s.id !== from);
+/** Whether a way out leads anywhere: a coach goes to another city, a boat to where there is water, the rest within the city. */
+export const gider = (from: string, k: Kapi, to: Kayit): boolean =>
+  to.id !== from && (ilceOf(to.ilce)?.il !== ilceOf(kayitOf(from)?.ilce ?? "")?.il) === (k.tur === "otogar") &&
+  (k.tur !== "iskele" || (kapilarOf(to.id).length ? kapilarOf(to.id).some((q) => q.tur === "iskele") : !!ilceOf(to.ilce)?.kiyi));
+/** The same for the way out that stands at a place. */
+export const seferVar = (from: string, x: number, y: number): boolean => {
+  const k = kapilarOf(from).find((q) => q.x === x && q.y === y);
+  return !!k && SEMTLER.some((s) => gider(from, k, s));
+};
 const label = { iskele: "İskeleye in", durak: "Durakta bekle", metro: "Metroya in", otogar: "Otogara gir" };
 const gates = (l: Kapi[]) => l.map((k) => ({ id: "kapi", label: `${label[k.tur]} · ${k.ad}`, x: k.x, y: k.y }));
 let open = false;

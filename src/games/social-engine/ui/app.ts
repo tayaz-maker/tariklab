@@ -352,7 +352,7 @@ function tapWorld(w: World, tx: number, ty: number): void {
   const inside = venueAt(p.x, p.y),
     b = BUILDINGS.find((q) => tx >= q.x0 && tx < q.x1 && ty >= q.y0 - q.floors * 0.9 && ty < q.y1);
   if (!b || (inside && inside.id === b.id)) {
-    for (const s of SERVICES) if (s.id === "kapi" ? seferVar(burasi(w)) : (s.id !== "bulusma" && s.id !== "gorus") || (allHere() && (s.id === "gorus" ? gorusNow(w) : meetNow(minuteOf(w))))) offer(s.x, s.y);
+    for (const s of SERVICES) if (s.id === "kapi" ? seferVar(burasi(w), s.x, s.y) : (s.id !== "bulusma" && s.id !== "gorus") || (allHere() && (s.id === "gorus" ? gorusNow(w) : meetNow(minuteOf(w))))) offer(s.x, s.y);
     for (const id in SPOTS) if (/^(bench|teaOut|teaIn|aga|lok|home|bed|cook|fish)$/.test(SPOTS[id].t) && !w.spots[id]) offer(SPOTS[id].x, SPOTS[id].y);
   }
   if (spot) {

@@ -9,7 +9,7 @@ import { hash, hashStr } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { dative, locative } from "../core/suffix.ts";
 import { CAT_NAPS, FIRST, isKnown } from "../world/district.ts";
-import { SEMTLER, kapilarOf, kayitOf, semtAdi, semtOf, semtiGetir } from "../world/areas/index.ts";
+import { SEMTLER, gider, kapilarOf, kayitOf, semtAdi, semtOf, semtiGetir } from "../world/areas/index.ts";
 import type { Kapi } from "../world/areas/semt.ts";
 import { ELSEWHERE } from "../world/crime/turf.ts";
 import { ilOf, ilceOf, yolu } from "../world/turkiye.ts";
@@ -57,13 +57,10 @@ export function seferler(w: World, k: Kapi): Sefer[] {
     free = ageOf(w) >= 65,
     out: Sefer[] = [];
   for (const s of SEMTLER) {
-    if (s.id === burasi(w)) continue;
+    if (!gider(burasi(w), k, s)) continue;
     const y = yolu(from, s.ilce);
-    if (y.uzak !== (k.tur === "otogar")) continue;
-    // what is not fetched yet is taken at its word: a boat goes to where there is water
     const there = kapilarOf(s.id),
       kapi = Math.max(0, there.findIndex((q) => q.tur === k.tur));
-    if (k.tur === "iskele" && !(there.length ? there.some((q) => q.tur === "iskele") : ilceOf(s.ilce)?.kiyi)) continue;
     const at = kalkis(k.tur, w, m),
       fare = y.uzak ? OTOBUS : free ? 0 : r2(y.bilet * TRAM_FARE);
     out.push({ to: s.id, tur: k.tur, kapi, at, dk: y.dk, tl: fare, off: at < 0 ? "sefer bitti" : p.money < fare ? "paran yetmiyor" : undefined });

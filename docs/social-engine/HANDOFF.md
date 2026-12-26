@@ -5,7 +5,14 @@
 **Sıradaki iş ve oyunun yönü [YOL_HARITASI.md](YOL_HARITASI.md)'de, her işin ayrıntılı planı [PAKETLER.md](PAKETLER.md)'dedir; bu not kodun nasıl
 çalıştığını anlatır.**
 
-**C1 incelemede.** Oyuncunun kayıt sürümü, anahtarları ve Daramcık’ın kuralları için yeni bir biçim yok. Kayıt listesi her yuvayı bir kez okur.
+**W1 bitti: harita tek değil.** `World.place` hangi semtte olunduğunu söyler (yoksa Daramcık), `World.areas` uyuyan semtlerin kedisini, köpeğini, park etmiş aracını, `World.yolda` süren yolculuğu tutar; komşunun semti `Npc.area`'dır. Üçü de yalnız Daramcık dışına çıkılınca yazılır.
+- `sim/yer.ts: yerles` haritayı hayatın semtine getirir; `engine.ts: step` her adımda sorar, böylece sayfadaki iki hayat iki ayrı semtte olabilir.
+- `sim/gecis.ts: gec` semt değiştirir: geride kalanlar `hidden: "away"` olur (oyunun "karşıda" dediği hâl), gelinen semtin insanı kendi kapısında uyanır. Her yeni semtin insanı kendi zarını (`n.rg`) atar.
+- Başka semtteyken bir dakika `engine.ts: elsewhere` içindedir: oyuncuyla ilgili her şey sürer, Daramcık'ın sokağına bağlı olanlar bekler. Yeni bir `…Minute` yazan bu listeye de bakar. Hastane, karakol ya da mahkeme oyuncuyu Daramcık'ta bir kapıya bırakırsa semt de Daramcık olur.
+- Haritadan bir kez hesaplanıp saklanan her şey `HERE.n` değişince yeniden hesaplanmalıdır. Daramcık'a özel çizim ve kural `HERE.look` ya da `disarida(w)` ile ayrılır.
+- Yeni semt: [SEMT_REHBERI.md](SEMT_REHBERI.md). Dosyaların yeri: [DOSYALAR.md](DOSYALAR.md).
+
+**C1 bitti (PR #562).** Oyuncunun kayıt sürümü, anahtarları ve Daramcık’ın kuralları için yeni bir biçim yok. Kayıt listesi her yuvayı bir kez okur.
 `ui/keep.ts` otomatik kayıt ve hayatın kapanışında sekmenin açtığı kopyayı denetler. Dosyadan yüklemede ve yer kalmadığında son sağlam kopya korunur.
 Para işlemlerinde yalnız eldeki kullanılabilir tutar çekilir. Borçlu oyuncu ücretsiz yolu seçebilir. Düzen, sefer saatine, kapanan yere ve derse elle oynayanla aynı koşullarda bakar.
 Görünmeyen sayfa ilerlemez. Geri dönünce eski parmak hareketi sürmez. C1’in ölçümleri ve açık telefon denemesi [PAKETLER.md](PAKETLER.md) içinde.
@@ -472,7 +479,7 @@ her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 | Klasör | Ne var |
 |---|---|
 | `core/` | Zaman (`time.ts`), para (`money.ts`), yılların fiyatı (`prices.ts`), rastgelelik, tipler, mevsim takvimi (`season.ts`) |
-| `world/` | Harita (`map.ts`: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 49 kişi), işyerleri (`jobs.ts`), işte olanlar (`moments.ts`), okullar (`schools.ts`), kışla (`barracks.ts`) |
+| `world/` | Söz ve veri, konu klasörlerinde ([DOSYALAR.md](DOSYALAR.md)). Harita `district.ts` üzerinden okunur, semtler `areas/` altındadır (Daramcık: 120×36 karo; eski dilim, kanalın ötesinde Değirmenaltı, caminin ötesinde Selvili), mahalleli (`people.ts`, 49 kişi), işyerleri (`jobs.ts`), işte olanlar (`moments.ts`), okullar (`schools.ts`), kışla (`barracks.ts`) |
 | `sim/` | Kurallar. `engine.ts` adımı atar; `npc.ts` mahalleli, `player.ts` oyuncu, `services.ts` tezgâh yönlendirici, `tram.ts`, `crime.ts`, `finance.ts`, `life.ts`, `night.ts`, `vice.ts`, `winter.ts` (soba, kömür, doğalgaz, grip), `goals.ts` (hedef zinciri), `selvili.ts` (Salı pazarı, erzak ve evde yemek, hamam, muhtarlık, halı saha), `save.ts` (`SAVE_VERSION = 11`), `routine.ts`, `pass.ts`, `agenda.ts`, `diary.ts` (D1: düzen, zaman geçirme, ajanda, hikâye), `career.ts` (D2: kadrolu iş), `phone.ts`, `group.ts`, `wheels.ts`, `house.ts`, `wear.ts`, `crew.ts`, `gossip.ts`, `memory.ts`, `aims.ts`, `tales.ts`, `rpg.ts` (nitelikler, huylar, seviye, yetenek ağacı, çanta), `story.ts` (hikâye motoru ve ilk altı zincir, zar, perşembe toplantısı, sert dil), `fight.ts` (tur tur kavga, gece soygunu), `leisure.ts` (kıraathane) |
 | `render/` | Piksel üretimi ve sahne: `pix.ts`, `font.ts`, `folk.ts`, `things.ts`, `buildings.ts`, `ground.ts`, `renderer.ts`, `palette.ts` |
 | `ui/` | `app.ts` (döngü, kamera ve yakınlaştırma, paneller, fotoğraf modu), `audio.ts` (tarayıcıda üretilen ses), `share.ts`, `send.ts`, `gif.ts` (ömür kartı, paylaşma, GIF), `keep.ts` (kayıtların durduğu yer ve dosya), `time.ts` (Zaman sayfası, geçiş, ajanda), `work.ts` (görüşme, işteki an'lar, İş Kapısı'nın iki sayfası), `index.html`, `styles.css` |

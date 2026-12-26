@@ -20,7 +20,9 @@ export async function semtChecks(browser, base, out, id = "ornek") {
       await page.waitForFunction((q) => { const w = window.__se.world(); return (w.place ?? "daramcik") === q && !w.yolda && !w.player.held; }, to, { timeout: 60000 });
     };
   await se(() => window.__se.skipTo(9 * 60));
-  await se(() => { const w = window.__se.world(); Object.assign(w.player, { x: 42.5, y: 9.5, money: 500, hunger: 10, energy: 95 }); w.weather = { kind: "clear", from: 0, to: 0 }; });
+  // the stop for a quarter of this city, the coach for another one
+  const other = process.env.SE_UZAK;
+  await se((far) => { const w = window.__se.world(); Object.assign(w.player, far ? { x: 118.6, y: 12.5 } : { x: 42.5, y: 9.5 }, { money: 500, hunger: 10, energy: 95 }); w.weather = { kind: "clear", from: 0, to: 0 }; }, !!other);
   await page.waitForTimeout(400);
   await shot("durak");
   await page.keyboard.press("e");

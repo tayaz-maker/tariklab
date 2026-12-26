@@ -1,5 +1,5 @@
 import { burasi, disarida } from "../yer.ts";
-import { kapilarOf } from "../../world/areas/index.ts";
+import { kapilarOf, seferVar } from "../../world/areas/index.ts";
 import type { Npc, World } from "../../core/types.ts";
 import { clockText, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { BUILDINGS, SERVICES, SPOTS, buildingById, homeOfTier, homeSpots, isHere, isOpenAt, venueAt } from "../../world/district.ts";
@@ -180,7 +180,7 @@ export function leadOf(w: World, held = ""): Lead | null {
   const n = lead.npc ? w.npcs.find((q) => q.id === lead.npc) : undefined;
   if (n && visible(n)) return lead;
   // it is about something in Daramcık: the way there begins at the gate
-  const k = [...kapilarOf(burasi(w))].sort((a, b) => far(w, a.x, a.y) - far(w, b.x, b.y))[0];
+  const k = kapilarOf(burasi(w)).filter((q) => seferVar(burasi(w), q.x, q.y)).sort((a, b) => far(w, a.x, a.y) - far(w, b.x, b.y))[0];
   return { ...lead, chapter: `${lead.chapter} · Daramcık`, at: k && [k.x, k.y], npc: undefined, svc: k && "kapi" };
 }
 function leadAt(w: World, held: string): Lead | null {

@@ -3451,3 +3451,12 @@ and saves are untouched. What was found and repaired:
 - **Words:** the notices in TC SIM and ADDICTED that named the real service carry the made-up name now.
 - **Proof:** `scripts/tc-sim-evatandas.test.mjs`, `scripts/boardworld-evatandas.test.mjs`, `src/game/evatandas.test.ts`, new cases in `apartman-telefon`, `racon-telefon`, `son-koy-phone` and ADDICTED `v16`; the phone checks in a browser of Apartman (five sizes, three languages), Racon (122), Çete (133 pages) and ADDICTED; every page looked at on 390 x 632, 320 and sideways.
 - Native follow-up: no.
+
+## 2026-12-26 — SOCIAL ENGINE: e-Vatandaş on the telephone, and room for more than one quarter (package W1)
+
+- **e-Vatandaş:** the twenty-first application, under the same name and with the same papers as in the sister games. Eight papers read from the life as it stands (a clean record says so, and how many need looking at is said in one sentence), each of them leading to its own page or counter; five applications that go through the rules that were there. Nothing is saved, no figure was changed.
+- **W1:** the map is no longer the only one. A quarter is one file of data (`world/areas/<city>/<district>/<quarter>.ts`), fetched when somebody goes there; piers, stops and one's own car lead to it, and a life can be saved there. Until a second quarter is on the list the player sees no difference.
+- **Proof:** 620 saves of twenty lives are the same byte for byte, twenty views by day and by night the same pixel for pixel; forty-five kinds of life spent three days each in a quarter written for the tests, 2,089 buttons pressed.
+- **Files:** rules, words and pages lie in nine folders by subject (`docs/social-engine/DOSYALAR.md`); how to write a quarter is in `docs/social-engine/SEMT_REHBERI.md`. `world/people.ts`, `world/lines.ts`, `ui/app.ts` and `ui/audio.ts`, which other scripts read, stay where they were.
+- **Saves:** optional fields only (`place`, `yolda`, `areas`, a neighbour's `area`), written when somebody leaves Daramcık. The version stays 11.
+- Native follow-up: no.

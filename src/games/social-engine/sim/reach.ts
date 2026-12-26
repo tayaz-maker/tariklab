@@ -198,7 +198,7 @@ export function findTarget(w: World): Target | null {
   for (const s of SERVICES) {
     if ((s.id === "bulusma" || s.id === "luna" || s.id === "kar" || s.id === "deste") && !(allHere() && vardir(s.id, minuteOf(w)))) continue; // one night a month, two weeks of a summer, while it lies, before it is light
     if (s.id === "gorus" && !(allHere() && (gorusNow(w) || w.player.crew.cam))) continue; // of a Sunday, while one of one's own is inside
-    if (s.id === "kapi" && !(allHere() && seferVar(burasi(w)))) continue; // once there is somewhere to go
+    if (s.id === "kapi" && !(allHere() && seferVar(burasi(w), s.x, s.y))) continue; // once there is somewhere to go
     if (s.id === "deniz" && !(allHere() && inSeason(minuteOf(w)))) continue; // a quarter of the year
     const d = Math.sqrt((s.x - p.x) ** 2 + (s.y - p.y) ** 2);
     // standing right at a counter or a stop means that's what the player is there for: someone
