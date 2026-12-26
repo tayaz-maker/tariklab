@@ -8,7 +8,7 @@ import { RINGS, TOWNS, HOUSES } from "../../src/games/social-engine/world/kin.ts
 import { STAY } from "../../src/games/social-engine/world/stay.ts";
 import { BETWEEN, SECRETS, SHARED } from "../../src/games/social-engine/world/couple.ts";
 import { STEPS } from "../../src/games/social-engine/world/wedding.ts";
-import { SIZES, audit } from "./phone.mjs";
+import { SIZES, audit, turned } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";
 
@@ -34,7 +34,7 @@ export async function familyChecks(browser, base, out) {
   // ---- where one comes from is chosen, or left to chance ----
   {
     const ctx = await phone(),
-      page = await ctx.newPage(),
+      page = turned(await ctx.newPage()),
       se = (fn, arg) => page.evaluate(fn, arg);
     await page.goto(`${base}?qa=1`);
     await page.waitForFunction(() => window.__se);

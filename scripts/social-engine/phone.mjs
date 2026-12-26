@@ -6,6 +6,16 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 
 // the two in the middle are what Safari leaves of an SE and of an ordinary iPhone while its own bars are showing
+/** A page that is turned has first to be told, and then to draw itself: WebKit takes a tenth of a second over a large one, and until then what is measured is the
+ *  old picture in the new frame. From here on a new size is there when it is on the screen. */
+export const turned = (page) => {
+  const turn = page.setViewportSize.bind(page);
+  page.setViewportSize = async (size) => {
+    await turn(size);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(r))); // the turn is told before a picture is asked for, and the game asked first
+  };
+  return page;
+};
 export const SIZES = [[320, 568], [360, 740], [375, 553], [390, 664], [390, 844], [430, 932], [844, 390], [667, 375]];
 const COUNTERS = "canta sir huy kedi kopek kulup parti secim emek bina hal mutfak tamirat hobi hayat suc pasaj atm banka kuyumcu ganyan tekel av kumar torbaci silah gece emlak ticaret ibadet nikah daire sahaf avukat karakol eczane keten kahve hamam muhtar halisaha tramvay kiralik galeri benzin kaporta garaj bulusma masa kutu rehin tefeci sandik giyim mobilya terzi berber saatci deniz sokhane amhane cicekci cesme agac amivar sikkale kangele motor gorus zula".split(" ");
 
@@ -103,7 +113,7 @@ export const audit = async () => {
 
 export async function phoneChecks(browser, base, out) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }),
-    page = await ctx.newPage(),
+    page = turned(await ctx.newPage()),
     cdp = await ctx.newCDPSession(page).catch(() => null), // only Chromium has one
     errs = [];
   page.on("pageerror", (e) => errs.push(String(e.message)));

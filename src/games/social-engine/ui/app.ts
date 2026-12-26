@@ -1177,6 +1177,7 @@ function cardsEnd(now: number): typeof cards {
 }
 window.addEventListener("resize", () => {
   cards.at = -1e9;
+  $("way").hidden = true; // the arrow's place belongs to the screen that was; the next picture gives it a new one
   lastHud = 0; // the cards are drawn anew with the next picture, not in a tenth of a second
 });
 /** An arrow at the edge of the picture towards the next goal, while it is out of sight (ui/way.ts). */
