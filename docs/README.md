@@ -14,6 +14,7 @@ One row per game, one guide per row. The catalogue in `src/lib/games.ts` decides
 | FETRET 1402-1413 | `fetret` | `/oyna/fetret` | [fetret](fetret/README.md) | `public/games/fetret/` |
 | ADDICTED | `addicted` | `/oyna/addicted` | [addicted](addicted/README.md) | `src/games/addicted/`, built into `public/games/addicted/` |
 | Son 100 Gün | `son-100-gun` | `/oyna/son-100-gun` | [son-100-gun](son-100-gun/README.md) | `public/games/son-100-gun/` |
+| Irrevocable | `irrevocable` | `/oyna/irrevocable` | [irrevocable](irrevocable/README.md) | `src/games/irrevocable/`, built into `public/games/irrevocable/` |
 | TC SIM | `tc-sim` | `/oyna/tc-sim` | [tc-sim](tc-sim/README.md) | `public/games/tc-sim/` |
 | TC SIM: Boardworld | `tc-sim-boardworld` | `/oyna/tc-sim-boardworld` | [tc-sim-boardworld](tc-sim-boardworld/README.md) | `public/games/tc-sim-boardworld/` |
 | Apartman | `apartman` | `/oyna/apartman` | [apartman](apartman/README.md) | `public/games/apartman/` |
