@@ -56,13 +56,18 @@ Izgara her semtte **120 × 36** karodur. Küçük semt yazıyorsan kalanını bo
 - **`ground`**: `[x0, y0, x1, y1, tür]`; sonraki öncekinin üstüne yazılır. Türler: `COBBLE` sokak, `PLAZA` meydan, `GRASS` park, `ALLEY` aralık, `QUAY` rıhtım, `PIER` iskele, `BRIDGE` köprü.
 - **`buildings`**: en az 12. Kapı güneye bakar: `res` ev sahiplerinin kapısı (evin hemen altındaki hücre). Girilen yer (en az 4) `venue: true` ve
   `door: { out, in }` ister. Oda en az 6 × 6 olsun.
+- **`odalar`**: hazır odalar (`world/oda.ts`): `daire(ev, x0, y0)`, `bakkal`, `lokanta`, `cayOcagi`, `dukkan(ad, x0, y0, genişlik, "shelf" | "books" | "rack")`. Kuralların adıyla aradığı yerleri kendileri koyar. Kendi odanı elle de yazabilirsin.
 - **`props`, `benches`, `tables`, `spots`, `lamps`**: eşya, bank, masa, durulacak ve oturulacak yer, lamba. Yer adları **aynı kalır**, çünkü kural onları adıyla arar: `w.cay`, `w.bakkal`, `c.bakkal`,
   `w.lokanta`, `c.lokanta`, `w.garson0`–`4`, `feed` (kedi mamasının döküldüğü yer), masa türleri `teaIn`, `teaOut`, `lok`. `w.` çalışan, `c.` müşteri yeridir.
 - **`hours`**: `cay`, `bakkal`, `lokanta` ve girilen her binanın kendi kimliği; dakika olarak açılış ve kapanış.
-- **`homes`**: beş büyüklükte ev (küçükten büyüğe, aynı bina birden çok kez yazılabilir). Her evin `.bed .seat .cook .dolap .misafir` yerleri olur; örnekteki odayı kopyala.
+- **`homes`**: beş büyüklükte ev (küçükten büyüğe, aynı bina birden çok kez yazılabilir). Her evin `.bed .seat .cook .dolap .misafir` yerleri olur; `daire(…)` bunları koyar.
 - **`services`**: oyuncunun tezgâhları. Var olan kimlikler kullanılır, kendi kapısına konur: `atm`, `eczane`, `pasaj` (ikinci el), `berber`, `giyim`, `kahve`, `ibadet`, `benzin`, `salon`, `kutup`
   (kütüphane), `saglik`, `muhtar`, `hamam`, `terzi`, `nalbur`. Sayfanın içi Daramcık'taki ile aynıdır; `label` senin semtinin adıyla yazılır.
 - **`names`**: sokakların ve meydanların adı; ilk uyan geçerlidir, sonuncusu semtin adıdır. Büyük haritaya da bunlar yazılır.
+- **`look.resimler`**: semtin **başka yerde olmayan** yapısı ve eşyası. En az bir tane çiz (saat kulesi, anıt, tente, köprü ayağı…). Resim de veridir: `w`, `h`, `ox`, `oy` ve çizim komutları
+  (`r` kutu, `e` elips, `l` çizgi, `p` nokta, `blok` ışıklı kutu, `tugla`, `harf`, `levha`, `satir`); `gece` akşam yananlardır. Dış çizgi kendiliğinden gelir, çevrede bir piksel pay bırak. Adını `props` ya da `look.decor` içinde kullan;
+  üstünde yürünmeyecek hücreleri `solid` alanına yaz. Bir karo 20 × 15 pikseldir; `ox`, `oy` resmin sol üst köşesinin karonun köşesine göre yeridir.
+- **`look.levhalar`** sokak levhalarının iki satırı (`decor` içinde `levha`, `a` sırası), **`look.yazilar`** hazır çeşme, çiçekçi, büfe ve kulenin üstündeki söz.
 - **`look`**: her binanın rengi, çatısı, tabelası (tabela kısa olsun, sığmazsa denetçi söyler), oda zemini, zeminin renk tonları (`tones`; semtin havası en çok buradan gelir), süsler, güvercinlerin yeri, haritadaki kısa adlar.
 
 ## 4. Nasıl olmalı

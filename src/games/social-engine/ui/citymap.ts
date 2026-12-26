@@ -175,6 +175,9 @@ export function drawMini(cv: HTMLCanvasElement, w: World, marks: Mark[], now: nu
   const dpr = Math.min(2, window.devicePixelRatio || 1),
     cw = Math.round(cv.clientWidth * dpr),
     ch = Math.round(cv.clientHeight * dpr);
+  // what was on it in another quarter is not shown for a moment when it comes out again
+  if (cv.dataset.n !== `${HERE.n}`) cv.width = 1;
+  cv.dataset.n = `${HERE.n}`;
   if (!cw || !ch) return;
   if (cv.width !== cw || cv.height !== ch) {
     cv.width = cw;

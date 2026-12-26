@@ -14,6 +14,7 @@ import { findPath } from "../sim/path.ts";
 import { serviceView } from "../sim/services.ts";
 import { CH, CW, signSpot } from "../render/buildings.ts";
 import { TONES } from "../render/ground.ts";
+import { resim } from "../render/resim.ts";
 import { isThing } from "../render/things.ts";
 
 /** At least so many of each. */
@@ -72,7 +73,17 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
   }
   for (const k of Object.keys(q.look.houses)) no(q.buildings.some((b) => b.id === k), `look.houses: ${k} diye bir bina yok`);
   for (const k of Object.keys(q.look.tones ?? {})) no(TONES.has(k), `look.tones: "${k}" diye bir renk yok`);
-  for (const [k, x, y] of [...q.props, ...q.look.decor.map((d): [string, number, number] => [d.k, d.x, d.y])]) no(isThing(k) && x >= 0 && x < W && y >= 0 && y < H, `"${k}" (${x},${y}) çizilemiyor ya da haritanın dışında`);
+  for (const [k, x, y] of [...q.props, ...q.look.decor.map((d): [string, number, number] => [d.k, d.x, d.y])]) no((isThing(k) || !!q.look.resimler?.[k]) && x >= 0 && x < W && y >= 0 && y < H, `"${k}" (${x},${y}) çizilemiyor ya da haritanın dışında`);
+  for (const [k, r] of Object.entries(q.look.resimler ?? {})) {
+    no(r.w > 4 && r.h > 4 && r.w <= 200 && r.h <= 200, `resim "${k}": boyu 5 ile 200 piksel arasında olmalı`);
+    try {
+      const { g } = resim(r);
+      no([...g.d].some((c) => c), `resim "${k}": boş`);
+    } catch (err) {
+      out.push(`resim "${k}" çizilemiyor: ${(err as Error).message}`);
+    }
+    for (const c of [...r.ciz, ...(r.gece ?? [])]) if (c[0] === "r" || c[0] === "blok" || c[0] === "tugla") no(c[1] >= 1 && c[2] >= 1 && c[1] + c[3] <= r.w - 1 && c[2] + c[4] <= r.h - 1, `resim "${k}": [${c.slice(0, 5).join(", ")}] kenara taşıyor (çevresine bir piksel pay bırak)`);
+  }
   if (out.length) return out;
 
   // ---- on the ground: everything can be walked to from the first gate ----

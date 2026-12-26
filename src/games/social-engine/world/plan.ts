@@ -1,6 +1,7 @@
 // How a quarter is put together, whichever it is: the ground, the houses, what stands about, where one can be. Daramcık is written with it by
 // hand (world/areas/istanbul/kadikoy/daramcik.ts); any other is a table of data (Taslak) that mapOf turns into the same thing.
 // Every quarter lies on a grid of the same size, so that whoever counts cells need not ask where it is: a smaller one is built up around its edges.
+import type { Oda } from "./oda.ts";
 import type { Style } from "../render/buildings.ts";
 
 export const W = 120;
@@ -40,6 +41,22 @@ export type Room = { counter: [number, number]; behind: [number, number][]; befo
  *  2 all round) and how far. */
 export type Goz = { id: string; ad: string; x: number; y: number; yon: 0 | 1 | 2; r: number; kimin: string };
 
+/** One stroke of a picture, in whole pixels: a rectangle, an ellipse (centre and radii), a line, a dot, a block with its light and its shade, a row of
+ *  bricks over a rectangle, letters, a name on a plate (its middle), or rows of characters read through a key of colours. */
+export type Komut =
+  | ["r", x: number, y: number, w: number, h: number, renk: string]
+  | ["e", x: number, y: number, rx: number, ry: number, renk: string]
+  | ["l", x0: number, y0: number, x1: number, y1: number, renk: string]
+  | ["p", x: number, y: number, renk: string]
+  | ["blok", x: number, y: number, w: number, h: number, renk: string]
+  | ["tugla", x: number, y: number, w: number, h: number, renk: string]
+  | ["harf", x: number, y: number, yazi: string, renk: string]
+  | ["levha", x: number, y: number, yazi: string, zemin: string, renk: string]
+  | ["satir", x: number, y: number, satirlar: string[], renkler: Record<string, string>];
+/** Something that stands nowhere else, drawn stroke by stroke: how large it is, where its top left corner goes from the corner of its cell, the
+ *  shadow it throws (x, y, rx, ry from there), and what lights up at night. The dark line round it is drawn by itself. */
+export type Resim = { w: number; h: number; ox: number; oy: number; sh?: [number, number, number, number]; ciz: Komut[]; gece?: Komut[] };
+
 /** What a quarter looks like where it is not Daramcık, whose own look is written into render/: how each house is painted, what lies about, and
  *  the colours of its stones. */
 export type Look = {
@@ -49,6 +66,11 @@ export type Look = {
   /** Colours of the ground that differ from Daramcık's, by their name in render/ground.ts. */
   tones?: Record<string, string | string[]>;
   decor: { k: string; x: number; y: number; a?: number }[];
+  /** Its own monuments and whatever else is drawn for it alone; `decor` and `props` call them by these names. */
+  resimler?: Record<string, Resim>;
+  /** What is written on the street signs (two lines; `levha` with a = 0, 1, …) and on the plates of the spring, the florist, the kiosk. */
+  levhalar?: [string, string][];
+  yazilar?: Partial<Record<"cesme" | "cicekci" | "bufe" | "kule", string>>;
   boats?: [x: number, y: number, which: number][];
   /** Little flags across the street: from where, and how many cells of them. */
   flags?: [x: number, y: number, length: number][];
@@ -163,6 +185,8 @@ export type Taslak = {
   sea?: boolean;
   ground: [...Rect, keyof typeof T][];
   buildings: Building[];
+  /** Rooms that are ready (world/oda.ts), each put into a house. */
+  odalar?: Oda[];
   props: [kind: string, x: number, y: number, variant?: number][];
   benches?: [id: string, x: number, y: number, face: "x" | "y"][];
   /** id, what the seats are for, what kind of table, where, and along which axis one sits. */
@@ -185,6 +209,8 @@ export type Taslak = {
   gangway?: [number, number];
   /** What each stretch of ground is called; the first that fits, and the last is the name of the whole. */
   names: [...Rect, string][];
+  /** Cells that something large stands on, over and above its own. */
+  solid?: Rect[];
   /** Awnings and arcades; every interior is dry by itself. */
   shelter?: Rect[];
   look: Look;
@@ -196,11 +222,17 @@ export function mapOf(q: Taslak): AreaMap {
   if (q.sea) p.rect(0, 27, W, H, T.SEA);
   for (const [x0, y0, x1, y1, t] of q.ground) p.rect(x0, y0, x1, y1, T[t]);
   p.rooms();
+  for (const o of q.odalar ?? []) {
+    for (const v of o.props) p.prop(...v);
+    for (const v of o.tables ?? []) p.tableSet(...v);
+    for (const v of o.spots ?? []) p.spot(...v);
+  }
   for (const v of q.props) p.prop(...v);
   for (const v of q.benches ?? []) p.bench(...v);
   for (const v of q.tables ?? []) p.tableSet(...v);
   for (const v of q.spots) p.spot(...v);
   for (const v of q.lamps) p.lamp(...v);
+  for (const [x0, y0, x1, y1] of q.solid ?? []) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) p.blocked[cell(x, y)] = 1;
   return p.done({
     services: q.services, homes: q.homes, shopRooms: q.shopRooms ?? {}, rear: q.rear ?? {}, bins: q.bins, stroll: q.stroll, routes: q.routes ?? {}, naps: q.naps ?? [],
     hours: q.hours ?? {}, boxes: q.boxes ?? [], tram: q.tram ?? [], canal: q.canal ?? [NOWHERE, NOWHERE], gangway: q.gangway ?? [NOWHERE, NOWHERE], sea: !!q.sea,

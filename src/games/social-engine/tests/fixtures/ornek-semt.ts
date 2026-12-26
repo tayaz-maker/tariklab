@@ -2,6 +2,7 @@
 // everything in it (docs/social-engine/SEMT_REHBERI.md).
 import { hm } from "../../core/time.ts";
 import { ALL, P, SIX, hiddenJob, vendor } from "../../world/kisi.ts";
+import { bakkal, cayOcagi, daire, lokanta } from "../../world/oda.ts";
 import type { Semt } from "../../world/areas/semt.ts";
 
 /** Behind a door that is out of the quarter altogether: by bus in the morning, back in the evening. */
@@ -30,27 +31,15 @@ export const semt: Semt = {
       { id: "orn.sogut", name: "Söğüt Apartmanı", x0: 24, y0: 14, x1: 30, y1: 20, floors: 4, res: [27, 20] },
       { id: "orn.tamir", name: "Radyo Tamircisi", x0: 30, y0: 14, x1: 36, y1: 20, floors: 2, res: [33, 20] },
     ],
+    odalar: [daire("orn.kestane", 6, 3), daire("orn.ceviz", 37, 3), cayOcagi(12, 3), bakkal(18, 3), lokanta(30, 3)],
     props: [
-      // one's own flat, should one come to live here
-      ["bed", 6, 3], ["bed", 7, 3, 1], ["wardrobe", 11, 3], ["stove", 10, 3], ["sofa", 6, 6], ["sofa", 6, 7, 1], ["table", 10, 6], ["stool", 10, 7], ["rug", 8, 6],
-      ["bed", 37, 3], ["bed", 38, 3, 1], ["wardrobe", 42, 3], ["stove", 41, 3], ["sofa", 37, 6], ["sofa", 37, 7, 1], ["table", 41, 6], ["stool", 41, 7], ["rug", 39, 6],
-      ["samovar", 12, 3], ["counter", 13, 4], ["counter", 14, 4],
-      ["shelf", 18, 3, 0], ["shelf", 19, 3, 1], ["shelf", 20, 3, 2], ["shelf", 21, 3, 3], ["fridge", 23, 3], ["shelf", 18, 5, 4], ["shelf", 20, 6, 6], ["counter", 22, 6, 1], ["counter", 23, 6, 1],
-      ["kitchen", 30, 3, 0], ["kitchen", 31, 3, 1], ["fridge", 32, 3], ["counter", 30, 5, 2], ["counter", 31, 5, 2], ["counter", 32, 5, 2],
-      ["cesme", 60, 16], ["tree", 48, 15, 0], ["tree", 74, 17, 1], ["tree", 84, 15, 0], ["tree", 90, 18, 2], ["tree", 97, 15, 1], ["tree", 101, 18, 0], ["planter", 54, 14, 0], ["planter", 68, 14, 1], ["crate", 19, 9, 0], ["crate", 23, 9, 1],
+      ["saat", 60, 15], ["tree", 48, 15, 0], ["tree", 74, 17, 1], ["tree", 84, 15, 0], ["tree", 90, 18, 2], ["tree", 97, 15, 1], ["tree", 101, 18, 0], ["planter", 54, 14, 0], ["planter", 68, 14, 1], ["crate", 19, 9, 0], ["crate", 23, 9, 1],
     ],
     benches: [["b1", 52, 18, "y"], ["b2", 56, 18, "y"], ["b3", 64, 18, "y"], ["b4", 70, 18, "y"], ["b5", 87, 16, "y"], ["b6", 94, 16, "y"]],
     tables: [
-      ["ti1", "teaIn", "ttable", 15, 6, "x"], ["to1", "teaOut", "ttable", 47, 18, "x"], ["to2", "teaOut", "ttable", 57, 14, "x"], ["to3", "teaOut", "ttable", 64, 14, "x"],
-      ["lk1", "lok", "table", 35, 4, "x"], ["lk2", "lok", "table", 35, 6, "x"], ["lk3", "lok", "table", 31, 7, "x"],
+      ["to1", "teaOut", "ttable", 47, 18, "x"], ["to2", "teaOut", "ttable", 57, 14, "x"], ["to3", "teaOut", "ttable", 64, 14, "x"],
     ],
     spots: [
-      ["orn.kestane.seat", "home", 10.5, 7.5, 0, -1, true], ["orn.kestane.bed", "bed", 6.9, 3.55, 0, 1, true], ["orn.kestane.cook", "cook", 10.5, 4.5, 0, -1], ["orn.kestane.dolap", "dolap", 11.5, 4.5, 0, -1], ["orn.kestane.misafir", "misafir", 7.5, 6.5, 1, 0],
-      ["orn.ceviz.seat", "home", 41.5, 7.5, 0, -1, true], ["orn.ceviz.bed", "bed", 37.9, 3.55, 0, 1, true], ["orn.ceviz.cook", "cook", 41.5, 4.5, 0, -1], ["orn.ceviz.dolap", "dolap", 42.5, 4.5, 0, -1], ["orn.ceviz.misafir", "misafir", 38.5, 6.5, 1, 0],
-      ["w.cay", "work", 13.5, 3.5, 0, 1], ["w.cay2", "work", 14.5, 3.5, 0, 1],
-      ["w.bakkal", "work", 22.5, 5.5, 0, 1], ["w.bakkal2", "work", 23.5, 4.5, 0, 1], ["c.bakkal", "cust", 22.5, 7.5, 0, -1],
-      ["w.lokanta", "work", 31.5, 4.5, 0, 1], ["c.lokanta", "cust", 31.5, 6.5, 0, -1],
-      ["w.garson0", "work", 33.5, 5.5, 0, 1], ["w.garson1", "work", 33.5, 6.5, 0, 1], ["w.garson2", "work", 35.5, 5.3, 0, 1], ["w.garson3", "work", 32.5, 6.5, 0, 1], ["w.garson4", "work", 34.5, 7.5, 0, 1],
       ["w.simitci", "work", 66.5, 16.5, 0, 1],
       ["feed", "feed", 50.5, 16.5, 1, 0], ["meet0", "meet", 60.5, 18.5, 0, -1], ["meet1", "meet", 61.5, 18.5, 0, -1], ["meet2", "meet", 62.5, 18.5, 0, -1],
     ],
@@ -59,13 +48,14 @@ export const semt: Semt = {
       { id: "atm", label: "ATM'yi kullan", x: 48.5, y: 9.5 }, { id: "eczane", label: "Şifa Eczanesi'ne gir", x: 45.5, y: 9.5 },
     ],
     homes: ["orn.kestane", "orn.kestane", "orn.ceviz", "orn.ceviz", "orn.ceviz"],
+    solid: [[60, 15, 61, 16]],
     bins: [[17.5, 12.8], [43.4, 12.8], [77.6, 13.4], [40.4, 20.4]],
     stroll: [[8, 11], [20, 11], [36, 11], [50, 11], [66, 11], [80, 11], [96, 11], [112, 11], [50, 14], [62, 14], [72, 16], [13, 16], [107, 16], [16, 22], [32, 22], [48, 22], [66, 22], [84, 22], [104, 22], [86, 18], [95, 14]],
     routes: { sweep: [[8, 12], [24, 10], [42, 12], [58, 14], [74, 14], [50, 19]], devriye: [[50, 15], [30, 11], [10, 11], [13, 18], [30, 22], [60, 22], [90, 22], [107, 16], [90, 11], [70, 15]] },
     naps: [[49.6, 14.3], [20.4, 10.2], [86.4, 17.4], [70.2, 19.4]],
     hours: { cay: [420, 1410], bakkal: [450, 1380], lokanta: [630, 1350], "orn.cay": [420, 1410], "orn.bakkal": [450, 1380], "orn.lokanta": [630, 1350] },
     boxes: [{ id: "orn.banka", ad: "Dairenin önündeki bankamatiğin", x: 48.5, y: 9, yon: 0, r: 3.4, kimin: "" }],
-    names: [[44, 13, 80, 20, "Çeşme Meydanı"], [80, 13, 106, 20, "İğde Parkı"], [12, 13, 14, 20, "Postacı Aralığı"], [106, 13, 108, 20, "Kuyu Aralığı"], [0, 9, 120, 13, "Memur Caddesi"], [0, 20, 120, 24, "Arka Sokak"], [0, 0, 120, 36, "Örnek Mahalle"]],
+    names: [[44, 13, 80, 20, "Saat Meydanı"], [80, 13, 106, 20, "İğde Parkı"], [12, 13, 14, 20, "Postacı Aralığı"], [106, 13, 108, 20, "Kuyu Aralığı"], [0, 9, 120, 13, "Memur Caddesi"], [0, 20, 120, 24, "Arka Sokak"], [0, 0, 120, 36, "Örnek Mahalle"]],
     shelter: [[12, 8, 37, 10.2]],
     look: {
       houses: {
@@ -87,7 +77,16 @@ export const semt: Semt = {
       },
       floors: { "orn.kestane": ["#d89a5a", "#c4854a"], "orn.cay": ["#c8a47a", "#7a4a3a"], "orn.bakkal": ["#d8d8d0", "#a8a89a"], "orn.lokanta": ["#f0e0c0", "#c88a6a"], "orn.ceviz": ["#c8a070", "#b48a5c"] },
       tones: { walk: ["#d8d0c0", "#cec5b4", "#e4dccc"], walkJ: "#9a8f7c", plaza: ["#c8c0b8", "#beb5ac", "#d4ccc4", "#b4aba2"], plazaJ: "#8a8078" },
-      decor: [{ k: "notice", x: 58, y: 9.4 }, { k: "flowers", x: 62, y: 17, a: 1 }],
+      resimler: {
+        // a clock on a post: whoever writes a quarter draws at least one thing that stands nowhere else
+        saat: {
+          w: 26, h: 64, ox: -5, oy: -48, sh: [13, 14, 9, 3],
+          ciz: [["blok", 6, 54, 14, 7, "#8a8f9e"], ["r", 11, 20, 4, 35, "#3a4060"], ["r", 11, 20, 1, 35, "#6a7090"], ["e", 13, 12, 10, 10, "#3a4060"], ["e", 13, 12, 8, 8, "#f4ecd0"], ["l", 13, 12, 13, 6, "#1a1a2a"], ["l", 13, 12, 17, 14, "#1a1a2a"]],
+          gece: [["e", 13, 12, 8, 8, "#ffe9a0"], ["l", 13, 12, 13, 6, "#1a1a2a"], ["l", 13, 12, 17, 14, "#1a1a2a"]],
+        },
+      },
+      levhalar: [["MEMUR", "CADDESİ"], ["ARKA", "SOKAK"]],
+      decor: [{ k: "levha", x: 43, y: 9.35, a: 0 }, { k: "levha", x: 78.5, y: 20.35, a: 1 }, { k: "notice", x: 58, y: 9.4 }, { k: "flowers", x: 62, y: 17, a: 1 }],
       birds: [60, 16],
       short: { "orn.kestane": "Kestane", "orn.cay": "Çay", "orn.bakkal": "Bakkal", "orn.kitap": "Kitap", "orn.lokanta": "Lokanta", "orn.ceviz": "Ceviz", "orn.eczane": "Eczane", "orn.daire": "Kayıt", "orn.terzi": "Terzi", "orn.akasya": "Akasya", "orn.pasaj": "Pasaj", "orn.igde": "İğde", "orn.okul": "Halk Eğt.", "orn.sogut": "Söğüt", "orn.tamir": "Radyo" },
     },
@@ -116,8 +115,8 @@ export const semt: Semt = {
   kediler: [["orn.mudur", "Müdür", 0], ["orn.evrak", "Evrak", 1], ["orn.sayin", "Sayın", 2]],
   kapilar: [{ tur: "durak", ad: "Memur Caddesi durağı", x: 100.5, y: 9.5 }, { tur: "otogar", ad: "Örnek Otogarı", x: 112.5, y: 11.5 }],
   imza: {
-    yer: "Meydanda bir çeşme var; suyu bozkır gibi, serin ve lafı kısa.", ses: "saat başı dairenin zili", hava: "kuru, açık, akşamları ayaz", gun: "14 Ekim Çeşme Günü", gecim: "evrak takibi",
+    yer: "Meydanda bir saat var; daireden iki dakika ileri, kimse şikâyetçi değil.", ses: "saat başı dairenin zili", hava: "kuru, açık, akşamları ayaz", gun: "14 Ekim Saat Günü", gecim: "evrak takibi",
   },
   bio: { "orn.sabri": ["Bu ocağı babamdan aldım; dairenin çayı buradan gider.", "Memurun çayı açık olur, imzası koyu.", "Emekli olacaktım; Yusuf demi tutturana kadar buradayım."] },
-  own: { "orn.sabri": ["Saat onda kırk bardak çıkar; daire o zaman uyanır.", "Çeşmenin suyuyla demleyince çay kendini memur sanıyor."] },
+  own: { "orn.sabri": ["Saat onda kırk bardak çıkar; daire o zaman uyanır.", "Saat iki dakika ileri; çay da öyle, demini beklemeden soruyorlar."] },
 };

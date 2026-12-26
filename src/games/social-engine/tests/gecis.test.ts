@@ -76,13 +76,14 @@ test("one asks at the stop, pays, and gets off at the other end; and back again,
   assert.equal(w.player.held, "yolda");
   until(w, () => w.place === "ornek" && !w.player.held);
   assert.equal(HERE.id, "ornek");
-  assert.match(w.toast!.text, /çeşme/);
+  assert.match(w.toast!.text, /saat var/);
   assert.ok(Math.hypot(w.player.x - 100.5, w.player.y - 9.5) < 1.5);
   // whoever lives here is about; whoever lives there is there; and the scooter is where it was left
   assert.ok(w.npcs.filter((n) => n.area && !n.hidden).length > 3);
   assert.ok(w.npcs.every((n) => n.area || n.hidden === "away"));
   assert.ok(!isHere(w.player.cars[0]));
   assert.equal(w.cats[0].name, "Müdür");
+  assert.deepEqual(w.dogs, []);
   // Daramcık's houses, seats and counters are asked for by name all day long: far away, and never missing
   assert.equal(buildingById("marti").name, "Martı Apartmanı");
   assert.ok(!isHere(SPOTS["home.bed"]) && !Object.keys(SPOTS).includes("home.bed"));

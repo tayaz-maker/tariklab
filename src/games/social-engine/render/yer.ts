@@ -1,5 +1,6 @@
 // What stands at the places with a name of their own: the enamel plates at the corners, the florist's stall, the spring on the square, the pond
 // in the small park, the kiosk at the foot of the slope, the old tower in the water. Drawn like everything else in the street, pixel by pixel.
+import { HERE } from "../world/district.ts";
 import { hash } from "../core/rng.ts";
 import { block, c, planks } from "./kit.ts";
 import { wordWidth, write } from "./font.ts";
@@ -10,7 +11,9 @@ type Made = { g: Pix; ox: number; oy: number; sh?: [number, number, number, numb
 export const LEVHA: [string, string][] = [["SOKKUM", "SOKAK"], ["AMVERE", "ÇIKMAZI"], ["AMCIKLI", "YOKUŞU"], ["AMISULU", "PARKI"], ["KANGELE", "İSKELESİ"], ["AMAĞACI", "ÇAY BAHÇESİ"]];
 const BLUE = hex("#1d4fae"),
   GREEN = hex("#1f7a45");
-const plaque = (g: Pix, x: number, y: number, words: string, bg: string, fg: string): Pix => {
+/** The word on a plate: Daramcık's own, or what the quarter one is in calls it. */
+const yazi = (k: "cesme" | "cicekci" | "bufe" | "kule", own: string, any: string): string => (HERE.look ? (HERE.look.yazilar?.[k] ?? any) : own);
+export const plaque = (g: Pix, x: number, y: number, words: string, bg: string, fg: string): Pix => {
   const w = wordWidth(words) + 8;
   g.r(x - (w >> 1) - 1, y - 1, w + 2, 13, OUT).r(x - (w >> 1), y, w, 11, hex(bg)).r(x - (w >> 1), y, w, 1, lt(hex(bg), 2)).r(x - (w >> 1), y + 10, w, 1, dk(hex(bg), 1.4));
   return write(g, x - (w >> 1) + 4, y + 1, words, hex(fg));
@@ -19,7 +22,8 @@ const plaque = (g: Pix, x: number, y: number, words: string, bg: string, fg: str
 export const YER: Record<string, (a: number) => Made> = {
   /** A street's name on enamel, on two posts. */
   levha: (a) => {
-    const [up, down] = LEVHA[a % LEVHA.length],
+    const list = HERE.look?.levhalar ?? LEVHA,
+      [up, down] = list[a % list.length],
       w = Math.max(wordWidth(up), wordWidth(down)) + 8,
       g = new Pix(w + 2, 42),
       ink = a === 3 || a === 5 ? GREEN : BLUE;
@@ -48,7 +52,7 @@ export const YER: Record<string, (a: number) => Made> = {
       const k = i % 2 ? c.white : c.pink;
       g.r(1 + i * 4, 12, 4, 7, k).r(1 + i * 4, 12, 4, 1, lt(k, 2)).r(1 + i * 4, 18, 4, 2, dk(k)).r(2 + i * 4, 20, 2, 1, dk(k));
     }
-    plaque(g, 23, 1, "AMGÜLÜ", "#b8246a", "#fff2d0");
+    plaque(g, 23, 1, yazi("cicekci", "AMGÜLÜ", "ÇİÇEK"), "#b8246a", "#fff2d0");
     return { g: g.line(OUT), ox: -3, oy: -43, sh: [20, 13, 23, 5] };
   },
   /** A spring let into a slab of old stone, with its own name over the tap. */
@@ -63,7 +67,7 @@ export const YER: Record<string, (a: number) => Made> = {
     block(g, 9, 45, 35, 4, 8, lt(s, 0.6));
     g.r(12, 46, 29, 2, hex("#3b9be0")).r(20, 46, 8, 1, c.white).r(33, 47, 4, 1, c.white);
     g.r(1, 11, 51, 4, lt(s, 1.4)).r(1, 14, 51, 1, dk(s, 1.4));
-    plaque(g, 26, 1, "AMPINAR", "#1f6f8a", "#fff2d0");
+    plaque(g, 26, 1, yazi("cesme", "AMPINAR", "ÇEŞME"), "#1f6f8a", "#fff2d0");
     return { g: g.line(OUT), ox: -7, oy: -42, sh: [20, 13, 25, 5] };
   },
   /** A little water with a rim of stones, a lily and two ducks. */
@@ -98,7 +102,7 @@ export const YER: Record<string, (a: number) => Made> = {
         const k = i % 2 ? c.cream : c.blue;
         g.r(2 + i * 4, 25, 4, 6, k).r(2 + i * 4, 25, 4, 1, lt(k, 2)).r(2 + i * 4, 30, 4, 2, dk(k));
       }
-      plaque(g, 24, 1, "AMIVAR", "#b8202c", "#fff2d0");
+      plaque(g, 24, 1, yazi("bufe", "AMIVAR", "BÜFE"), "#b8202c", "#fff2d0");
       plaque(g, 24, 13, "TEKEL", "#b8202c", "#ffd23f");
       return g.line(OUT);
     };
@@ -136,7 +140,7 @@ export const YER: Record<string, (a: number) => Made> = {
       for (const [x, y] of [[20, 44], [37, 44], [29, 78]] as [number, number][]) g.r(x, y, 6, 9, OUT).r(x + 1, y + 1, 4, 7, on ? hex("#ffd86a") : hex("#35304f")).p(x + 1, y + 1, on ? c.white : hex("#5a5480"));
       // the door is on the side the stones come from
       g.r(X0 + 2, 84, 9, 16, OUT).r(X0 + 3, 86, 7, 14, c.woodD).r(X0 + 3, 86, 7, 1, c.wood).p(X0 + 8, 93, c.gold);
-      plaque(g, X0 + W / 2, 60, "SİKKALE", "#5a3a1c", "#ffe9a8");
+      plaque(g, X0 + W / 2, 60, yazi("kule", "SİKKALE", "KULE"), "#5a3a1c", "#ffe9a8");
       return g.line(OUT);
     };
     return { g: draw(false), lit: draw(true), ox: -8, oy: -98 };

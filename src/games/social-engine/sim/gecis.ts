@@ -193,7 +193,7 @@ export function gec(w: World, to: string, kapi = 0, car = -1): void {
   if (!Object.keys(keep).length) delete w.areas;
   if (!back && to !== FIRST) settle(w, to);
   w.cats = back?.cats ?? catsOf(w, to, m);
-  w.dogs = back?.dogs;
+  w.dogs = back?.dogs ?? (to === FIRST ? undefined : []); // the three of the street are Daramcık's
   if (!w.dogs) delete w.dogs;
   w.street = back?.street ?? [];
   w.kareli = back?.kareli;

@@ -1,6 +1,6 @@
 // Another quarter, looked at the way a player comes to it: by bus from Daramcık, at three hours of the day, on foot, on both maps and back again.
 //   SE_SEMT=ornek:uskudar:tests/fixtures/ornek-semt.ts SE_OUT_DIR=/tmp/ornek node scripts/social-engine/build.mjs
-//   SE_ROOT=/tmp/ornek node scripts/social-engine/semt.mjs [quarter=ornek] [out=/tmp/semt]
+//   SE_ROOT=/tmp/ornek node scripts/social-engine/semt.mjs [quarter=ornek] [out=/tmp/semt] [x,y x,y …: where to look]
 // The pictures are for looking at; what is measured is that one gets there and back, that nothing is thrown, that nobody stands in a wall and that
 // every counter and every page opens.
 import assert from "node:assert/strict";
@@ -8,7 +8,7 @@ import { mkdirSync } from "node:fs";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
 
-export async function semtChecks(browser, base, out, id = "ornek") {
+export async function semtChecks(browser, base, out, id = "ornek", look = [[12, 11], [48, 16], [59, 17], [79, 21], [30, 22]]) {
   const problems = [];
   let looked = 0;
   const ctx = await browser.newContext({ viewport: { width: 390, height: 632 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }),
@@ -31,17 +31,19 @@ export async function semtChecks(browser, base, out, id = "ornek") {
   await ride(id);
   await page.waitForTimeout(900);
   await shot("varis");
-  const spots = await se(() => window.__se.world().npcs.filter((n) => n.area && !n.hidden).map((n) => [n.x, n.y]));
-  assert.ok(spots.length >= 5, `only ${spots.length} people are about at that hour`);
+  // how many of them are about, at the best of the three hours
+  let most = 0;
   for (const [name, tod] of [["sabah", 600], ["aksamustu", 1080], ["gece", 1290]]) {
     await se((t) => window.__se.skipTo(t), tod);
-    for (const [k, [x, y]] of [[12, 11], [48, 16], [72, 16], [94, 17], [30, 22]].entries()) {
+    most = Math.max(most, await se(() => window.__se.world().npcs.filter((n) => n.area && !n.hidden).length));
+    for (const [k, [x, y]] of look.entries()) {
       await se(([a, b]) => { const p = window.__se.world().player; Object.assign(p, { x: a + 0.5, y: b + 0.5, hunger: 10, energy: 95, sleepUntil: 0, held: null, seat: null }); }, [x, y]);
       await page.waitForTimeout(500);
       await shot(`${name}-${k}`);
       looked++;
     }
   }
+  assert.ok(most >= 8, `never more than ${most} people about`);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.waitForTimeout(500);
   await shot("masaustu");
@@ -72,11 +74,11 @@ export async function semtChecks(browser, base, out, id = "ornek") {
 if (process.argv[1]?.endsWith("semt.mjs")) {
   const { chromium } = await import("playwright"),
     { serve } = await import("./serve.mjs"),
-    [id = "ornek", out = "/tmp/semt"] = process.argv.slice(2),
+    [id = "ornek", out = "/tmp/semt", ...at] = process.argv.slice(2),
     server = await serve(),
     browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
   mkdirSync(out, { recursive: true });
-  const said = await semtChecks(browser, `http://127.0.0.1:${server.address().port}/games/social-engine/index.html`, out, id).catch((err) => ({ err }));
+  const said = await semtChecks(browser, `http://127.0.0.1:${server.address().port}/games/social-engine/index.html`, out, id, at.length ? at.map((q) => q.split(",").map(Number)) : undefined).catch((err) => ({ err }));
   await browser.close();
   server.close();
   console.log(said.err ?? JSON.stringify(said, null, 1));
