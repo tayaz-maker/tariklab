@@ -240,8 +240,13 @@ export async function halChecks(browser, base, out) {
   // whoever would rather not, and whoever changes their mind
   await to(noon(52) + 7 * 60, HOME);
   await counter("mutfak");
+  // At 2× this is the default canvas width, but its default 150 pixels of height would stretch the stove.
+  const narrow = await page.addStyleTag({ content: ".el-ates .el-alan { width: 150px }" });
   await page.locator('#panel [data-svc="ocak:menemen"]').tap();
   await page.waitForSelector("#panel .el-ates");
+  await page.waitForSelector("#panel .el-ates .el-tus button");
+  assert.deepEqual(await page.locator("#panel .el-ates canvas").evaluate((c) => [c.width, c.height]), [300, 139]);
+  await narrow.evaluate((s) => s.remove());
   await page.locator('#panel [data-el="dur"]').tap();
   await page.waitForTimeout(150);
   assert.equal(await se(() => window.__se.world().player.done.cooked >= 3 && !window.__se.el()), true, "and the dice have cooked");

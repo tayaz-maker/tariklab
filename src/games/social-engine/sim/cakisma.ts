@@ -6,7 +6,7 @@ import type { Career, Edeb, Npc, World } from "../core/types.ts";
 import { DAY, dateOf, dayOf, dowOf, hm, minuteOf, nextMonthStart, todOf } from "../core/time.ts";
 import { hash } from "../core/rng.ts";
 import { evdeKal } from "../core/genelge.ts";
-import { BUILDINGS, isSheltered, venueAt } from "../world/map.ts";
+import { BUILDINGS, isSheltered, venueAt } from "../world/district.ts";
 import type { Tale } from "../world/nizam.ts";
 import { CAKISMA, KORKTU, SONRADAN, type Cakis } from "../world/cakisma.ts";
 import { PASAPORT } from "../world/yol.ts";

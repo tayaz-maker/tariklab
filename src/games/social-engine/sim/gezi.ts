@@ -7,6 +7,7 @@ import { DAY, DAY_NAMES, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { sozAt } from "./ses.ts";
 import { priced, tl } from "../core/money.ts";
+import { able } from "./purse.ts";
 import { dative } from "../core/suffix.ts";
 import {
   ARMAGAN, CIKIS, DAVET, FILMLER, GORDUN, GRUPLAR, KENAR, KOMIKLER, KUTUPHANE, OYUNLAR, PERDE, RAF, SALON_YERI, SOFRA, TUR, VERINCE, ZEVK, type Film, type TurId, type Zevk,
@@ -557,7 +558,7 @@ export const geriGidecek = (w: World): string => w.player.gezi?.kitap.find((q) =
 /** The next evening on the poster this purse can bear without noticing: its number there, or none. */
 export function kendiGecesi(w: World): number {
   const p = w.player,
-    all = p.money + p.fin.bank;
+    all = able(p);
   return p.gezi?.plan ? 0 : 1 + gelecek(w, 9).slice(0, 8).findIndex((o) => !p.gezi?.gordu[o.id] && FIYAT[o.k] * 4 <= all && !clash(w, o.m));
 }
 /** What stands on the table this week: six of them, those one has not read first. */
@@ -720,7 +721,7 @@ export function programSheet(w: World): Sheet {
       const o = secilen(w, n);
       return o ? [[n, o] as const] : [];
     }),
-    all = p.money + p.fin.bank;
+    all = able(p);
   return {
     title: "Köşk'ün programı", sub: "Meydan Köşkü'nün camında bir afiş, altında bir başka afiş. Telefonda da var.",
     lines: [["Gördüğün", Object.keys(g.gordu).length ? `${Object.keys(g.gordu).length}` : "yok"], ...(q ? [["Sözün", `${olayAd(q)}, ${dateText(q.m, false)} ${clockText(q.m)}${q.who ? `, ${who(w, q.who)?.title}` : ""}`] as [string, string]] : [])],

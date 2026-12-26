@@ -17,7 +17,7 @@ import { atHome } from "./house.ts";
 import { open, planOn, text } from "./phone.ts";
 import { remember } from "./memory.ts";
 import { rumour } from "./gossip.ts";
-import { BUILDINGS } from "../world/map.ts";
+import { BUILDINGS } from "../world/district.ts";
 import { GOODS, OWN_WHY, RANKS, SHADY } from "../world/goods.ts";
 
 export { emptyElden } from "./bare.ts";

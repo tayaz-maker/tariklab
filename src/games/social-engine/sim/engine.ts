@@ -94,32 +94,32 @@ export function step(w: World): void {
   w.tick++;
   furnish(w);
   if (allHere()) fitShop(w);
-  layStreet(w);
-  const still = stillAt(minuteOf(w));
-  if (!still) playerTick(w);
-  if (w.chase && !still) chaseTick(w);
-  if (w.taksi && !still) damaTick(w);
-  if (w.olay?.st === "kac" && !still) disTick(w);
-  if (w.player.nizam?.yan && !still) besideTick(w);
-  const afoot = still ? [] : walkers(w);
-  if (afoot.length) {
-    const rain = w.weather.kind === "rain" && isRaining(w, minuteOf(w)),
-      winter = isWinter(minuteOf(w));
-    for (const n of afoot) npcTick(w, n, rain, winter);
+  const m = minuteOf(w);
+  layStreet(w, m);
+  if (!stillAt(m)) {
+    playerTick(w);
+    if (w.chase) chaseTick(w);
+    if (w.taksi) damaTick(w);
+    if (w.olay?.st === "kac") disTick(w);
+    if (w.player.nizam?.yan) besideTick(w);
+    const afoot = walkers(w);
+    if (afoot.length) {
+      const rain = isRaining(w, m), winter = isWinter(m);
+      for (const n of afoot) npcTick(w, n, rain, winter);
+    }
+    for (const c of w.cats) catTick(c);
+    if (w.dogs && allHere()) dogTick(w);
   }
-  if (!still) for (const c of w.cats) catTick(c);
-  if (w.dogs && !still && allHere()) dogTick(w);
   if (w.player.house.folk?.length) folkTick(w);
   if (w.player.house.sokak || w.player.house.yan) kidTick(w);
-  if (w.tick % TPM === 0) minute(w);
+  if (w.tick % TPM === 0) minute(w, m);
 }
 /** What happens once a minute. It stands on its own because a tick is small and always the same, and this is neither: kept
  * together, the browser's compiler threw away its work on both every time something new happened in the street. */
 /** What the street has talked about, down to the last forty things: many write into it, and in a year that is told in a minute nobody forgets. */
 const forget = (w: World): void => void w.feed.splice(0, w.feed.length - 40);
-function minute(w: World): void {
-  const m = minuteOf(w),
-    tod = todOf(m);
+function minute(w: World, m: number): void {
+  const tod = todOf(m);
   if (tod === 0) {
     if (w.feed.length > 40) forget(w);
     rollWeather(w, m);
@@ -140,7 +140,7 @@ function minute(w: World): void {
     w.rng = keep;
   }
   chatMinute(w, m);
-  w.cats.forEach((c, i) => catMinute(w, c, i, m));
+  for (let i = 0; i < w.cats.length; i++) catMinute(w, w.cats[i], i, m);
   if (!allHere()) return wheelsMinute(w, m); // the street behind the title is nobody's life yet
   pricesMinute(w, m);
   const seen = haber(w, m);

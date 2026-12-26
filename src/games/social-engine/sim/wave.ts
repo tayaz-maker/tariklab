@@ -5,7 +5,7 @@ import type { Npc, World } from "../core/types.ts";
 import { dayOf, minuteOf, todOf } from "../core/time.ts";
 import { rnd2 } from "../core/rng.ts";
 import { HAREKETLER, SOKAKTA } from "../world/wave.ts";
-import { roomAt } from "../world/map.ts";
+import { roomAt } from "../world/district.ts";
 import { ferryAt } from "./ferry.ts";
 import { mahOf } from "./quarter.ts";
 import { train } from "./rpg.ts";

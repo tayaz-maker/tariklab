@@ -8,7 +8,7 @@ import { r2, tl } from "../core/money.ts";
 import { dative } from "../core/suffix.ts";
 import { ADRES, AGIZ, SOZ } from "../world/semt.ts";
 import { ITEMS } from "../world/people.ts";
-import { areaName, isSheltered } from "../world/map.ts";
+import { areaName, isSheltered } from "../world/district.ts";
 import type { Action, View } from "./finance.ts";
 import { ageOf } from "./career.ts";
 import { fromPurse } from "./estate.ts";

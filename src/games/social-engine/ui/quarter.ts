@@ -33,15 +33,23 @@ const lookOf = (w: World, id: string): Look | null => {
 };
 /** A wall, a floor, the line between them. */
 export const chamber = (g: Pix, wall: string, floor: string, y = 44): void => {
-  g.r(0, 0, W, y, hex(wall)).r(0, y - 3, W, 3, dk(hex(wall))).r(0, y, W, H - y, hex(floor)).r(0, y, W, 1, dk(hex(floor), 2));
-  for (let k = 0; k < 9; k++) g.r((k * 41) % W, y + 5 + ((k * 7) % 18), 14, 1, dk(hex(floor)));
+  const plaster = hex(wall), boards = hex(floor);
+  g.r(0, 0, W, y, plaster).r(0, y - 4, W, 1, lt(plaster, 0.45)).r(0, y - 3, W, 3, dk(plaster));
+  g.r(0, y, W, H - y, boards).r(0, y, W, 1, dk(boards, 2)).r(0, y + 1, W, 2, dk(boards, 0.55));
+  for (let row = y + 6; row < H; row += 6) {
+    g.r(0, row, W, 1, dk(boards, 0.45));
+    for (let x = (row * 11) % 43; x < W; x += 43) g.r(x, row - 5, 1, 5, dk(boards, 0.45)).r(x + 2, row - 4, 8, 1, lt(boards, 0.22));
+  }
 };
 export const lampOf = (g: Pix, x: number, y: number): void => {
   g.r(x, y, 1, 14, hex("#8a7a5a")).r(x - 4, y - 5, 9, 6, hex("#ffd98a")).r(x - 4, y - 5, 9, 1, hex("#fff2d0")).r(x - 2, y + 14, 5, 1, hex("#5a4a3a"));
   for (let j = -16; j < 17; j++) for (let i = -16; i < 17; i++) if (i * i + j * j < 240 && (i + j) % 2 === 0 && x + i >= 0 && x + i < W && y + j >= 0 && y + j < H) g.p(x + i, y + j, blend(g.at(x + i, y + j), hex("#ffe6a0"), 0.28));
 };
 export const nightWindow = (g: Pix, x: number, y: number, night: boolean): void => {
+  g.over(x + 2, y + 2, 34, 24, (c) => dk(c, 0.8));
   g.r(x, y, 34, 24, hex("#fff2d0")).r(x + 2, y + 2, 14, 20, hex(night ? "#1c1650" : "#9adcff")).r(x + 18, y + 2, 14, 20, hex(night ? "#241a5e" : "#b8e8ff"));
+  g.r(x - 1, y + 23, 36, 1, hex("#d8b89a")).r(x + 2, y + 2, 14, 1, hex(night ? "#120c32" : "#7cc8f2")).r(x + 18, y + 2, 14, 1, hex(night ? "#1c1650" : "#9adcff"));
+  if (!night) for (const a of [x + 4, x + 20]) g.l(a, y + 10, a + 5, y + 5, hex("#dff8ff")).l(a + 3, y + 10, a + 6, y + 7, hex("#dff8ff"));
   for (let k = 0; k < 7; k++) g.r(x + 3 + ((k * 5) % 28), y + 12 + ((k * 3) % 9), 2, 2, hex(night ? (k % 2 ? "#ffd23f" : "#ff8fc0") : "#e0a080"));
   if (night) g.e(x + 26, y + 6, 2, 2, hex("#fff2d0"));
 };

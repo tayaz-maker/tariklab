@@ -8,7 +8,7 @@ import { r2, tl } from "../core/money.ts";
 import { genitive } from "../core/suffix.ts";
 import { LISTS, PLAN, STEPS, type Choice, type PlanKey, type Step } from "../world/wedding.ts";
 import { KIN_NAMES } from "../world/kin.ts";
-import { buildingById, homeOfTier } from "../world/map.ts";
+import { buildingById, homeOfTier } from "../world/district.ts";
 import { bump } from "./stats.ts";
 import { watch } from "./routine.ts";
 import { fromPurse } from "./estate.ts";

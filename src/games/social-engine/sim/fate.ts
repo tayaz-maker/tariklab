@@ -11,6 +11,7 @@ import type { Npc, Omur, World } from "../core/types.ts";
 import { DAY, dateOf, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
+import { able } from "./purse.ts";
 import { ERKEN, HASTA, OLUM, PAY, SATIR, SON_AKSAM, TABLO, TEDAVI, type Cause, type Isaret, type Yol } from "../world/fate.ts";
 import type { View, WayOut } from "./career.ts";
 import { ageOf } from "./career.ts";
@@ -384,7 +385,7 @@ export function canView(w: World): View | null {
     ways: WayOut[] = q.ways.map(([label, , v, fx], i) => {
       const cost = Number(/(?:^| )p-(\d+)/.exec(fx ?? "")?.[1] ?? 0) * 1,
         own = /(?:^| )s(?: |$)/.test(fx ?? "") ? Math.ceil((p.golge?.sabri?.left ?? 0) / 2) : cost;
-      return { id: String(i), label: `${label}${own ? ` · ${tl(own)}` : ""}`, ...(ani && o.ayar !== "yasli" ? { sans: sansOf(w, k, v, left) } : {}), ...(own > p.money + p.fin.bank ? { off: "yetmiyor" } : {}) };
+      return { id: String(i), label: `${label}${own ? ` · ${tl(own)}` : ""}`, ...(ani && o.ayar !== "yasli" ? { sans: sansOf(w, k, v, left) } : {}), ...(own > able(p) ? { off: "yetmiyor" } : {}) };
     });
   return {
     k: "can", title: k === "yas" ? "Son akşam" : ani ? (k === "kanser" ? "Zarf" : "Can pazarı") : adim === "isaret" ? BASLIK[d.g] : "Köşe Han", who: { name: p.name, look: p.look },
@@ -417,7 +418,7 @@ function etki(w: World, o: Omur, k: Cause, fx: string): string {
       const r = Object.values(w.rivals).sort((a, b) => b.kin - a.kin)[0];
       if (r) Object.assign(r, { kin: Math.max(0, r.kin - 30), sulh: Math.max(r.sulh, m + 12 * DAY) });
     } else if (x === "s" && p.golge?.sabri) {
-      const pay = Math.min(p.money + p.fin.bank, Math.ceil(p.golge.sabri.left / 2));
+      const pay = Math.min(able(p), Math.ceil(p.golge.sabri.left / 2));
       fromPurse(w, pay, "borç");
       p.golge.sabri.left = r2(p.golge.sabri.left - pay);
       p.golge.sabri.miss = 0;

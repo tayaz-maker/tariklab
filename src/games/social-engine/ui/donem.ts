@@ -7,7 +7,7 @@ import { faceLook } from "../render/folk.ts";
 import { Pix, blend, dk, hex } from "../render/pix.ts";
 import { sight } from "../render/wheels.ts";
 import { matchLookOf } from "../sim/yuzsuz.ts";
-import { roomAt } from "../world/map.ts";
+import { roomAt } from "../world/district.ts";
 import { BIT } from "../sim/wear.ts";
 import { film } from "./nizam.ts";
 import { chamber, lampOf } from "./quarter.ts";

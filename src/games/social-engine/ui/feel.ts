@@ -1,10 +1,11 @@
+import { MOTION } from "../render/motion.ts";
 // How the game feels: whatever happens to the player is seen and heard at the same moment, in one place. Every frame
 // the life is compared with how it was a moment ago; a difference that matters (a coin, a door, a level, the end) gets
 // its small picture (render/fx.ts), its sound (ui/audio.ts) and, for the few big ones, a line across the screen.
 import type { World } from "../core/types.ts";
 import { dateOf, minuteOf } from "../core/time.ts";
 import { seasonShown } from "../core/season.ts";
-import { homeOfTier, isSheltered, T, tileAt, venueAt } from "../world/map.ts";
+import { homeOfTier, isSheltered, T, tileAt, venueAt } from "../world/district.ts";
 import { KINDS, rideOf } from "../sim/wheels.ts";
 import { word } from "../render/font.ts";
 import { Pix, OUT, hex, lt } from "../render/pix.ts";
@@ -30,6 +31,9 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
   const less = matchMedia("(prefers-reduced-motion: reduce)"),
     still = (): boolean => less.matches;
 
+  for (const k of ["press", "settle", "notice"] as const)
+    document.documentElement.style.setProperty(`--${k}-ms`, `${MOTION[k]}ms`);
+
   function ground(w: World, x: number, y: number): Ground {
     const t = tileAt(Math.floor(x), Math.floor(y)),
       m = minuteOf(w),
@@ -46,7 +50,8 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
   function banner(text: string, sub = "", ink = "#ffc93f"): void {
     const fits = (w: number): number => Math.max(1, Math.min(6, Math.floor((innerWidth * 0.86) / (w + 4)))),
       whole = word(text, hex(ink), OUT),
-      parts = text.includes(" ") && fits(whole.w) < 4 ? text.split(" ").map((q) => word(q, hex(ink), OUT)) : [whole], // on a narrow screen the words stand on each other
+      // Keep a small screen's notice in a single row between the cards and the controls.
+      parts = !document.body.hasAttribute("data-touch") && text.includes(" ") && fits(whole.w) < 4 ? text.split(" ").map((q) => word(q, hex(ink), OUT)) : [whole],
       g = new Pix(Math.max(...parts.map((l) => l.w)) + 2, parts.reduce((h, l) => h + l.h + 1, 2));
     let top = 0;
     for (const l of parts) {
@@ -62,10 +67,11 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
     const cv = g.canvas();
     o.banner.innerHTML = "";
     const pic = document.createElement("canvas");
+    pic.setAttribute("aria-label", text);
     pic.width = cv.width;
     pic.height = cv.height;
     pic.getContext("2d")!.drawImage(cv, 0, 0);
-    const k = fits(g.w - 4);
+    const k = fits(g.w);
     pic.style.width = `${cv.width * k}px`;
     pic.style.height = `${cv.height * k}px`;
     o.banner.append(pic);
@@ -79,12 +85,13 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
     void o.banner.offsetWidth;
     o.banner.classList.add("in");
     clearTimeout(bannerOff);
-    bannerOff = window.setTimeout(() => (o.banner.hidden = true), 2600);
+    bannerOff = window.setTimeout(() => (o.banner.hidden = true), MOTION.notice);
   }
 
   function watch(w: World, now: number): void {
     const p = w.player,
       venue = venueAt(p.x, p.y)?.id ?? null;
+    o.still(still());
     if (was?.w !== w) {
       // a life just begun or just loaded: nothing has happened yet
       was = { w, money: p.money, level: p.rpg.level, venue, over: !!w.over, toast: w.toast?.tick ?? -1, on: p.on, crash: p.phone.f.crash ?? 0, a: 0 };
@@ -94,10 +101,9 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
       lidAt = now - 1e6;
       return;
     }
-    o.still(still());
 
     // ---- feet ----
-    if (p.moving && p.on === null && !p.sleepUntil && now - stepAt > (p.run ? 240 : 360)) {
+    if (p.moving && p.on === null && !p.sleepUntil && now - stepAt > (p.run ? MOTION.run : MOTION.walk)) {
       stepAt = now;
       foot ^= 1;
       const g = ground(w, p.x, p.y);
@@ -121,7 +127,7 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
       trackAt = now;
       was.a = c.a;
       if (c.v > 0.4) o.fx.wheel(c.x, c.y, Math.cos(c.a), Math.sin(c.a), c.v, g, slide, KINDS[c.k].two ? 0 : 0.3);
-      if (slide && g !== "grass" && g !== "snow" && now - screechAt > 420) {
+      if (slide && g !== "grass" && g !== "snow" && now - screechAt > MOTION.skid) {
         screechAt = now;
         o.audio.ui.skid(g === "wet");
       }
@@ -137,6 +143,7 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
     // ---- doors ----
     if (venue !== was.venue) {
       const id = venue ?? was.venue!;
+      o.fx.door(p.x, p.y, !!venue);
       o.audio.ui.door(id === homeOfTier(p.home.tier), !venue);
       was.venue = venue;
     }
@@ -151,19 +158,21 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
     }
 
     // ---- a level ----
-    if (p.rpg.level > was.level) {
+    const gained = p.rpg.level > was.level;
+    if (gained) {
       o.fx.level(p.x, p.y);
       o.audio.ui.level();
-      banner(`SEVİYE ${p.rpg.level}`, "Bir yetenek puanın var");
     }
     was.level = p.rpg.level;
 
     // ---- a chapter behind you, and the knock at the door ----
-    if (w.toast && w.toast.tick !== was.toast) {
+    const fresh = w.toast && w.toast.tick !== was.toast;
+    const done = fresh ? /^«(.+?)» tamam/.exec(w.toast!.text) : null;
+    if (gained && !done) banner(`SEVİYE ${p.rpg.level}`, "Bir yetenek puanın var");
+    if (w.toast && fresh) {
       was.toast = w.toast.tick;
-      const done = /^«(.+?)» tamam/.exec(w.toast.text);
       if (done) {
-        banner(done[1].toLocaleUpperCase("tr"), "Bölüm tamam", "#7dffb0");
+        banner(done[1].toLocaleUpperCase("tr"), gained ? `Sv ${p.rpg.level} · Bir yetenek puanın var` : "Bölüm tamam", "#7dffb0");
         o.audio.ui.chapter();
       } else if (/^Tak tak/.test(w.toast.text)) o.audio.ui.knock();
       else o.audio.ui.note();
@@ -187,6 +196,7 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
 
   return {
     watch,
+    still,
     banner,
     /** How long ago the life ended, in milliseconds (0 while it goes on): the last page waits for the picture to close. */
     ended: (now: number): number => (overAt ? now - overAt : 0),
@@ -194,13 +204,15 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
     iris(w: World, now: number): number {
       if (still()) return 1;
       const ease = (k: number) => 1 - (1 - Math.max(0, Math.min(1, k))) ** 3,
-        open = ease((now - openAt) / 900);
-      if (overAt) return Math.min(open, 1 - 0.74 * ease((now - overAt) / 2600));
-      const lid = ease((now - lidAt) / (asleep ? 1200 : 700));
+        open = ease((now - openAt) / MOTION.open);
+      if (overAt) return Math.min(open, 1 - 0.74 * ease((now - overAt) / MOTION.farewell));
+      const lid = ease((now - lidAt) / (asleep ? MOTION.sleep : MOTION.wake));
       return Math.min(open, asleep ? 1 - 0.42 * lid : 0.58 + 0.42 * lid);
     },
     /** Leaving a life for the title. */
     leave(): void {
+      clearTimeout(bannerOff);
+      o.banner.hidden = true;
       was = null;
       overAt = 0;
       document.body.classList.remove("dying");

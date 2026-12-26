@@ -9,7 +9,7 @@ import { r2, tl } from "../core/money.ts";
 import { levelIn, monthNo, unit } from "../core/prices.ts";
 import { hash, rint2, rnd2 } from "../core/rng.ts";
 import { DAMA, KARELI, SOFORLER, TARIFE, YOLLUK, type Yolluk } from "../world/dama.ts";
-import { VENUES, homeOfTier, isOpen, roomAt } from "../world/map.ts";
+import { VENUES, homeOfTier, isOpen, roomAt } from "../world/district.ts";
 import { withChild } from "./child.ts";
 import { rumour } from "./gossip.ts";
 import { driveTo } from "./autopilot.ts";
@@ -369,7 +369,7 @@ export function damaAct(w: World, id: string, ok: boolean): string {
     else if (word === "eksi") yildiz(w, 2);
     else if (word === "indir") out = true;
     else if (word === "banka") {
-      const sum = Math.min(p.fin.bank, t.ucret);
+      const sum = Math.min(Math.max(0, p.fin.bank), t.ucret);
       p.fin.bank = r2(p.fin.bank - sum);
       p.money = r2(p.money + sum);
     } else if (word === "gordu") {

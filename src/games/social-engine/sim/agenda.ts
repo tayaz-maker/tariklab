@@ -15,10 +15,10 @@ import { LANDLORD } from "./player.ts";
 import { heatingSeason, usesStove } from "./winter.ts";
 import { marketOpen } from "./selvili.ts";
 import { turfDef } from "../world/turf.ts";
-import { SPOTS, homeOfTier } from "../world/map.ts";
+import { SPOTS, homeOfTier } from "../world/district.ts";
 import { PLAN, text, voice } from "./phone.ts";
 import { atWorkAt, engaged } from "./career.ts";
-import { nextClass, schoolAt } from "./school.ts";
+import { ekranda, nextClass, schoolAt } from "./school.ts";
 import { keepsShopAt, monthBill, shopName } from "./shop.ts";
 import { kindOf } from "../world/shops.ts";
 import { schoolOf } from "../world/schools.ts";
@@ -281,9 +281,10 @@ export function agenda(w: World, days = 31): Entry[] {
   const a = p.school.at;
   if (a) {
     const s = schoolOf(a.id),
-      next = nextClass(w);
-    if (next) add("ders", next, "defter", "Ders", `${s.name}${s.ferry ? ", iskelede" : ", Sahaf Pasajı üst kat"}`);
-    if (!a.frozen) add("sinav", a.exam, "defter", a.again ? "Bütünleme" : "Sınav", `${s.name}${s.ferry ? ", iskelede" : ", Sahaf Pasajı üst kat"}`, { heavy: true });
+      next = nextClass(w),
+      place = (at: number): string => `${s.name}, ${ekranda(at) ? "evde ekranda" : s.ferry ? "iskelede" : "Sahaf Pasajı üst kat"}`;
+    if (next) add("ders", next, "defter", "Ders", place(next));
+    if (!a.frozen) add("sinav", a.exam, "defter", a.again ? "Bütünleme" : "Sınav", place(a.exam), { heavy: true });
     else add("harc", m, "para", "Harç bekliyor", `${tl(s.month)} · kaydın donuk`, { heavy: true });
   }
   if (p.service.st === "cagri") add("yoklama", p.service.due, "haber", "Yoklama için son gün", "Telefon › Okul", { heavy: true });

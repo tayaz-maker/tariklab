@@ -7,7 +7,7 @@ import { checkLabel, roll, type Check } from "./story.ts";
 import { findPath } from "./path.ts";
 import { release, stir, visible, till } from "./npc.ts";
 import { talkStart } from "./player.ts";
-import { SPOTS, isOpen, roomAt } from "../world/map.ts";
+import { SPOTS, isOpen, roomAt } from "../world/district.ts";
 
 // The first morning. A new life does not begin with a page to read: the landlady is at the door before the player has
 // found their feet, and what she says leads to the tea house, to an offer that is not quite clean, and to the first of

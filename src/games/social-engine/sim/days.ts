@@ -15,14 +15,14 @@ import { ageOf as kidAge, kidLook, kidsOf, nameOfKid } from "./child.ts";
 import { fromPurse } from "./estate.ts";
 import { loanLeft, mortgageLeft, netWorth } from "./finance.ts";
 import { text } from "./phone.ts";
-import { owedOnCard } from "./purse.ts";
+import { able, owedOnCard } from "./purse.ts";
 import { watch } from "./routine.ts";
 import { chanceOf } from "./story.ts";
 import { bump } from "./stats.ts";
 import { hold } from "./vice.ts";
 import { callOver, isRaining } from "./npc.ts";
 import { outAt } from "../world/fairs.ts";
-import { SPOTS } from "../world/map.ts";
+import { SPOTS } from "../world/district.ts";
 
 const clamp = (v: number, a = 0, b = 100): number => Math.max(a, Math.min(b, v));
 const by = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
@@ -243,7 +243,7 @@ export function dayView(w: World): View | null {
   if (at.id === "hesap") return { k: "takvim", title: `${dateOf(m).y} bitiyor`, who: faceOf(w, "hesap", "", undefined, m), text: account(w, m), ways: [{ id: "0", label: "Defteri kapat" }] };
   const d = (DAYS[at.id] ?? []).find((q) => q.id === vid);
   if (!d) return null;
-  const have = p.money + p.fin.bank,
+  const have = able(p),
     ways: WayOut[] = d.ways.map(([label, check, , fx], i) => {
       const cost = costOf(fx);
       return { id: String(i), label: `${fill(w, at.id, who, label)}${cost ? ` · ${tl(cost)}` : ""}`, ...(check ? { check, chance: chanceOf(p, { attr: check[0], diff: check[1] }) } : {}), ...(cost >= 300 || cost > have * 0.12 ? { far: true as const } : {}), ...(cost > have ? { off: 1 } : {}) } as WayOut;

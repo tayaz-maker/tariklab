@@ -27,9 +27,11 @@ export const kulacRessam: Ressam = {
       const wide = 9 + Math.floor(hash(i, 3) * 12),
         top = 26 - Math.floor(hash(i, 5) * 9);
       g.r(x, top, wide, 34 - top, blend(hex("#7a6ab8"), hex("#c8a8d8"), 0.35 + hash(i, 7) * 0.3));
+      for (let q = x + 3; q < x + wide - 1; q += 5) g.r(q, top + 3, 2, 3, hex("#b8b4de")).r(q, top + 9, 2, 3, hex("#b8b4de"));
       x += wide;
     }
     g.r(58, 12, 8, 22, hex("#d9c9a4")).r(57, 10, 10, 3, hex("#a8845a")).r(61, 15, 2, 4, hex("#4a3a6a")).r(60, 6, 4, 4, hex("#c85a4a"));
+    g.r(59, 13, 1, 21, hex("#fff2d0")).r(64, 13, 2, 21, hex("#b09884")).r(58, 22, 8, 3, hex("#c85a4a")).r(61, 7, 2, 2, hex("#fff2a0"));
     g.r(0, 34, 168, 50, hex("#1f7ac0"));
   },
   ciz: (c, s: Kulac, still) => {
@@ -232,6 +234,11 @@ export const vapurRessam: Ressam = {
     for (const [x, d] of [[0, 1], [158, -1]] as const) {
       g.r(x, 0, 10, 108, hex("#2a1f63"));
       g.r(d > 0 ? 10 : 157, 0, 1, 108, hex("#6a5ac0"));
+      // A few short reflections under the lit windows.
+      for (let y = 6; y < 106; y += 19) {
+        const edge = d > 0 ? 12 : 148;
+        g.r(edge, y, 8, 1, hex("#594073")).r(edge + 2, y + 2, 4, 1, hex("#905678"));
+      }
       for (let y = 2; y < 106; y += 5) for (let k = 0; k < 2; k++) if (hash(x + k, y) < 0.55) g.r(x + 2 + k * 4, y, 2, 2, hex(hash(y, x + k) < 0.5 ? "#ffd98a" : "#ff9a7a"));
     }
   },

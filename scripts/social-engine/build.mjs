@@ -3,6 +3,7 @@
 //   node scripts/social-engine/build.mjs          write the build
 //   node scripts/social-engine/build.mjs --check  fail if the committed build is stale
 //   SE_OUT_DIR=/tmp/preview node …/build.mjs      build somewhere else (previews)
+import { rolldown } from "rolldown";
 import { build, transform } from "esbuild";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
@@ -38,7 +39,7 @@ for (const file of sources) digest.update(relative(root, file)).update(await rea
 const LATE = ["ui/pages.ts", "sim/shop.ts", "sim/crew.ts", "sim/career.ts", "sim/child.ts", "sim/life.ts", "sim/family.ts", "sim/estate.ts", "sim/aims.ts", "sim/service.ts", "sim/night.ts", "sim/school.ts", "sim/gamble.ts", "sim/orders.ts", "sim/household.ts", "sim/trade.ts", "sim/crime.ts", "sim/agenda.ts", "sim/pass.ts", "sim/routine.ts", "world/lines.ts", "sim/story.ts", "sim/wedding.ts", "world/moments.ts", "world/counter.ts", "world/barracks.ts", "world/tenancy.ts", "world/kin.ts", "world/stay.ts", "world/couple.ts", "world/wedding.ts", "world/kids.ts", "world/clinic.ts", "sim/clinic.ts", "world/comers.ts", "sim/comers.ts", "world/heir.ts", "sim/heir.ts", "ui/heir.ts", "world/dues.ts", "sim/dues.ts", "sim/prices.ts", "world/bills.ts", "sim/bills.ts", "sim/card.ts", "sim/nest.ts", "ui/bank.ts", "world/days.ts", "sim/days.ts", "render/feast.ts", "world/chase.ts", "sim/chase.ts", "world/garage.ts", "sim/garage.ts", "world/capers.ts", "sim/caper.ts", "world/witness.ts", "sim/witness.ts", "ui/caper.ts", "world/jail.ts", "sim/jail.ts", "world/shade.ts", "sim/shade.ts", "world/fate.ts", "sim/fate.ts", "sim/sea.ts", "sim/saat.ts", "world/bulas.ts", "sim/bulas.ts", "world/semt.ts", "sim/semt.ts", "world/tani.ts", "sim/tani.ts", "sim/gorus.ts", "world/nizam.ts", "sim/nizam.ts", "world/ad.ts", "sim/ad.ts", "ui/nizam.ts", "world/habits.ts", "world/voice.ts", "world/mend.ts", "sim/habit.ts", "world/sabah.ts", "sim/sabah.ts", "sim/yuzles.ts", "ui/habit.ts", "world/fame.ts", "world/secret.ts", "world/match.ts", "world/paper.ts", "world/echo.ts", "sim/told.ts", "sim/fame.ts", "sim/secret.ts", "sim/match.ts", "sim/paper.ts", "sim/echo.ts", "ui/fame.ts", "world/dama.ts", "sim/dama.ts", "world/pet.ts", "world/club.ts", "world/vote.ts", "world/shelf.ts", "world/party.ts", "world/wave.ts", "world/sokak.ts", "world/kopek.ts", "world/kart.ts", "sim/kart.ts", "world/bina.ts", "sim/bina.ts", "world/meclis.ts", "sim/meclis.ts", "render/yapi.ts", "sim/kopek.ts", "sim/sokak.ts", "ui/soz.ts", "sim/quarter.ts", "sim/pet.ts", "sim/club.ts", "sim/vote.ts", "sim/shelf.ts", "sim/party.ts", "sim/wave.ts", "ui/quarter.ts", "world/duygu.ts", "sim/duygu.ts", "world/heves.ts", "sim/heves.ts", "world/mutfak.ts", "world/tamirat.ts", "sim/ev.ts", "world/hobi.ts", "sim/hobi.ts", "sim/hal.ts", "world/govde.ts", "world/gezi.ts", "world/ring.ts", "sim/govde.ts", "sim/gezi.ts", "sim/ring.ts", "sim/pist.ts", "sim/aksam.ts", "sim/dis.ts", "sim/oyun.ts", "sim/su.ts", "sim/yuzsuz.ts", "sim/el3.ts", "sim/el4.ts", "world/oyun.ts", "world/su.ts", "ui/el3.ts", "ui/el4.ts", "ui/dis.ts", "render/dis.ts", "world/olay.ts", "world/ufak.ts", "world/yol.ts", "sim/olay.ts", "sim/ufak.ts", "sim/yol.ts", "sim/el5.ts", "render/olay.ts", "ui/yol.ts", "ui/el5.ts", "sim/donem.ts", "world/donem.ts", "ui/donem.ts", "sim/vefa.ts", "world/vefa.ts", "ui/vefa.ts", "world/zanaat.ts", "world/tahta.ts", "sim/zanaat.ts", "sim/el6.ts", "ui/el6.ts", "ui/zanaat.ts", "world/trafik.ts", "sim/trafik.ts", "sim/edebiyat.ts", "world/cakisma.ts", "sim/cakisma.ts", "world/conk.ts", "sim/conk.ts", "world/edebiyat.ts", "world/edebgorev.ts", "ui/edebiyat.ts", "ui/cakisma.ts", "world/ses.ts"].map((f) => join(src, f));
 /** They travel together, a dozen or so in a parcel: a file for each of them was three hundred fetches, and words that lie side by side pack
  *  better. Whoever is next in the list goes into the parcel that is lightest so far, the heaviest first, so that they arrive at about the same time. */
-const PARCELS = 8,
+const PARCELS = 6,
   parcelOf = new Map(),
   packed = Array.from({ length: PARCELS }, () => ({ weight: 0, files: [] }));
 for (const [file, weight] of (await Promise.all(LATE.map(async (f) => [f, (await readFile(f)).length]))).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) {
@@ -90,18 +91,57 @@ const bundle = await build({
   plugins: [later],
   logLevel: "silent",
 });
-const parcels = Object.fromEntries(bundle.outputFiles.map((f) => [basename(f.path), Buffer.from(f.contents)])),
+// Esbuild emits a different file for every combination of readers. Keep the first screen's
+// large independent chunks and combine the tiny shared pieces on their own side of the wait.
+const chunks = Object.fromEntries(bundle.outputFiles.map((f) => [basename(f.path), f.text]));
+const outputs = Object.fromEntries(Object.entries(bundle.metafile.outputs).map(([k, v]) => [basename(k), v]));
+// A later layer may read an earlier one, never the reverse. In particular the late import
+// stubs and their live bindings must be initialised before any of the pages use them.
+const depth = new Map();
+function layer(name) {
+  if (depth.has(name)) return depth.get(name);
+  const deps = outputs[name].imports.filter((i) => i.kind === "import-statement");
+  const n = deps.length ? 1 + Math.max(...deps.map((i) => layer(basename(i.path)))) : 0;
+  depth.set(name, n);
+  return n;
+}
+layer("app.js");
+const graph = await rolldown({
+  input: "app.js",
+  preserveEntrySignatures: false,
+  plugins: [{
+    name: "parcels",
+    resolveId: (id) => basename(id),
+    load: (id) => chunks[id],
+  }],
+});
+const { output } = await graph.generate({
+  format: "esm",
+  minify: !process.env.SE_DEBUG,
+  entryFileNames: "app.js",
+  chunkFileNames: (chunk) => chunk.name.replace(/-[A-Z0-9]{8}$/, "") + "-[hash].js",
+  codeSplitting: { groups: [{
+    debugName: "shared pieces",
+    name(id) {
+      if (!id.startsWith("chunk-")) return null;
+      const n = depth.get(id);
+      return n === undefined ? "shared" : n === 0 ? "world" : n <= 2 ? "street" : "picture";
+    },
+    includeDependenciesRecursively: false,
+  }] },
+});
+await graph.close();
+const parcels = Object.fromEntries(output.map((f) => [f.fileName, Buffer.from(f.code)])),
   js = parcels["app.js"];
 delete parcels["app.js"];
+const first = new Set(["app.js"]);
+for (const name of first) for (const file of output.find((f) => f.fileName === name).imports) first.add(file);
+first.delete("app.js");
 const cssSource = await readFile(join(src, "ui/styles.css"), "utf8");
 const css = process.env.SE_DEBUG ? Buffer.from(cssSource) : Buffer.from((await transform(cssSource, { loader: "css", minify: true, charset: "utf8" })).code);
 const jsName = `app-${sha(js).slice(0, 12)}.js`;
 const cssName = `styles-${sha(css).slice(0, 12)}.css`;
 // What the script asks for by itself comes with it: both are fetched before the first screen, side by side.
-const outputs = Object.fromEntries(Object.entries(bundle.metafile.outputs).map(([k, v]) => [basename(k), v])),
-  first = new Set(["app.js"]);
-for (const name of first) for (const i of outputs[name].imports) if (i.kind === "import-statement") first.add(basename(i.path));
-first.delete("app.js");
 const html = Buffer.from(
   (await readFile(join(src, "ui/index.html"), "utf8"))
     .replace("./styles.css", `./${cssName}`)

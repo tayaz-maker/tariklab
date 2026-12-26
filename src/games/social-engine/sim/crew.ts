@@ -22,7 +22,7 @@ import { heart, remember } from "./memory.ts";
 import { sar } from "./ad.ts";
 import { rumour } from "./gossip.ts";
 import type { View } from "./finance.ts";
-import { SPOTS, isOpen, venueAt } from "../world/map.ts";
+import { SPOTS, isOpen, venueAt } from "../world/district.ts";
 import { RIVALS, TURFS, colourOf, rivalDef, turfAt, turfDef } from "../world/turf.ts";
 import type { Look } from "../core/types.ts";
 

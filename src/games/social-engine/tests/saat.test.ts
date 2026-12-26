@@ -59,6 +59,25 @@ const walk = (w: World, cells: number, run = false) => (i: number): void => {
   w.player.x = 60 + (i % 2) * cells;
 };
 
+test("the doctor's words come first; a thirsty patient still gets the reminder four minutes later", () => {
+  const w = life(75, 1, hm(10), "bant"),
+    p = w.player,
+    s = saatOf(w);
+  Object.assign(p, { x: 8.5, y: 10.1 });
+  p.care!.ills = [{ k: "seker", st: 0.6, known: false, pill: false, since: 0, seen: 0 }];
+  s.su = 0;
+  const said = clinicAct(w, "muayene");
+  assert.match(said, /ayda ₺32 ilaç/);
+  const due = DAY + hm(10, 40);
+  assert.equal(p.sleepUntil, due);
+  while (minuteOf(w) < due + 4) {
+    step(w);
+    if (minuteOf(w) >= due && minuteOf(w) < due + 4) assert.equal(w.toast?.text, said);
+  }
+  assert.match(w.toast?.text ?? "", /Dilin damağına/);
+  assert.equal(s.f.susuz, 1);
+});
+
 test("everybody begins with the plain one; in a life from before there was one it turns up in a drawer, and nothing else changes", () => {
   const w = createWorld(3, "Ada");
   for (let i = 0; i < 40 * TPM; i++) step(w);

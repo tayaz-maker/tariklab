@@ -25,6 +25,7 @@ import { fameYear } from "./fame.ts";
 import { quarterYear } from "./quarter.ts";
 import { vefaYear } from "./vefa.ts";
 import { bump } from "./stats.ts";
+import { able, spend } from "./purse.ts";
 
 /** So many days are told, after the month that is lived. */
 export const TOLD = 335;
@@ -127,14 +128,14 @@ export function paperStep(w: World, y: Paper, pass: Pass): void {
   if (tod === hm(21)) {
     for (const [k, v] of y.day) {
       const by = r2(v * (0.8 + hash(w.seed, day, 6101 + OWN.indexOf(k)) * 0.4));
-      if (by > 0) p.money = r2(p.money + by);
-      else {
-        const pay = Math.min(-by, r2(p.money + p.fin.bank)),
-          pocket = Math.min(p.money, pay);
-        p.money = r2(p.money - pocket);
-        p.fin.bank = r2(p.fin.bank - (pay - pocket));
+      if (by > 0) {
+        p.money = r2(p.money + by);
+        watch.purse?.(k, by);
+      } else {
+        // No borrowing on the player's behalf. Record only what actually left the purse.
+        const paid = spend(p, Math.min(-by, able(p)), "", "cash");
+        if (paid) watch.purse?.(k, -paid);
       }
-      watch.purse?.(k, by);
     }
     // nobody carries a year about in their pocket
     if (p.money > 600 && !p.fin.icra) {

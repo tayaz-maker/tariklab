@@ -10,7 +10,7 @@ import { DAY, dateText, dayOf, dowOf, hm, minuteOf, todOf, clockText } from "../
 import { num, r2, tl } from "../core/money.ts";
 import type { Action, Group, View } from "./finance.ts";
 import { bump, unwind } from "./stats.ts";
-import { venueAt } from "../world/map.ts";
+import { venueAt } from "../world/district.ts";
 import { capacity, drop, hasPerk, loadText, payRate, room, train, weightOf } from "./rpg.ts";
 import { DRUGS, STUFF, armed, bodyLine, bustRoll, buyStuff, consume, CURE, cure, has, hold } from "./vice.ts";
 import { barred, habitLines } from "./habit.ts";

@@ -9,7 +9,7 @@ import { hash, rnd2 } from "../core/rng.ts";
 import { postOf } from "../world/jobs.ts";
 import { schoolOf } from "../world/schools.ts";
 import { DEFINE, HARITA, KIYI, ROZETLER, TAKIMLAR, type Takim } from "../world/shelf.ts";
-import { areaName, roomAt } from "../world/map.ts";
+import { areaName, roomAt } from "../world/district.ts";
 import { unQuiet } from "./fame.ts";
 import { say } from "./npc.ts";
 import { fromPurse } from "./estate.ts";

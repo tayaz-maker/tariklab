@@ -32,6 +32,7 @@ export const ilmekRessam: Ressam = {
     for (let y = 0; y < 84; y += 4) for (let x = (y / 4) % 2 ? 6 : 0; x < 168; x += 12) g.r(x, y, 2, 1, dk(wall, 0.5));
     for (let i = 0; i < 26; i++) g.e(146, 14, 62 - i * 2.1, 40 - i * 1.4, blend(wall, hex("#ffcf7a"), i * 0.013));
     g.r(139, 2, 15, 12, hex("#120a24")).r(140, 3, 13, 10, hex("#ffe09a")).r(140, 3, 13, 2, hex("#fff6d8")).r(145, 14, 3, 14, hex("#120a24"));
+    g.r(150, 5, 3, 8, hex("#edb672")).r(151, 14, 1, 6, hex("#d49c52")).r(150, 20, 3, 2, hex("#ffce78"));
     g.r(0, 34, 20, 50, hex("#120a24")).r(0, 35, 19, 49, cloth).r(0, 35, 19, 3, lt(cloth, 0.8)).r(148, 34, 20, 50, hex("#120a24")).r(149, 35, 19, 49, cloth).r(149, 35, 19, 3, lt(cloth, 0.8));
     for (let i = 0; i < 9; i++) g.r(3 + (i % 3) * 5, 44 + Math.floor(i / 3) * 12, 2, 2, dk(cloth, 0.8)).r(152 + (i % 3) * 5, 44 + Math.floor(i / 3) * 12, 2, 2, dk(cloth, 0.8));
     g.r(20, 58, 128, 26, hex("#2a2050"));
@@ -187,6 +188,7 @@ export const kareRessam: Ressam = {
     for (let i = 0; i < 90; i++) g.r(Math.floor(hash(i, 11) * 168), 24 + Math.floor(hash(i, 13) * 40), 2, 1, i % 3 ? dk(road, 0.4) : lt(road, 0.4));
     for (const y of [38, 50]) g.r(0, y, 168, 1, hex("#8f86c8")).r(0, y + 1, 168, 1, dk(road, 0.8));
     for (const [x, ink] of [[28, "#ff4fa3"], [132, "#4fe3e0"]] as [number, string][]) for (let i = 0; i < 10; i++) g.e(x, 26, 34 - i * 3, 22 - i * 2, blend(road, hex(ink), 0.02 + i * 0.012));
+    for (const x of [28, 132]) g.r(x - 4, 20, 9, 2, hex("#120a24")).r(x - 3, 20, 7, 1, hex(x === 28 ? "#ff9abe" : "#9df4f0"));
     for (let y = 68; y < 88; y += 5) for (let x = (y % 2) * 6 - 6; x < 168; x += 12) g.r(x, y, 11, 4, hash(x + 20, y, 5) < 0.3 ? lt(walk, 0.4) : walk).r(x, y + 4, 12, 1, dk(walk, 0.9));
   },
   ciz: (c, s: Kare, still) => {
@@ -276,6 +278,7 @@ export const raketRessam: Ressam = {
     g.r(x0 - 3, y0 - 3, x1 - x0 + 6, y1 - y0 + 6, hex("#130b1b")).r(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4, hex("#e8f4ec")).r(x0, y0, x1 - x0, y1 - y0, top);
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (hash(x, y, 9) < 0.07) g.p(x, y, hash(x, y, 11) < 0.5 ? dk(top, 0.35) : lt(top, 0.35));
     g.r(x0, (y0 + y1) / 2, x1 - x0, 1, hex("#bfe8d8"));
+    g.r(x0, y0, x1 - x0, 1, lt(top, 0.5)).r(x0, y1 - 1, x1 - x0, 1, dk(top, 0.8));
     // somebody has cut two letters into it, with a key
     g.r(118, 62, 1, 5, dk(top, 1.2)).r(119, 62, 2, 1, dk(top, 1.2)).r(119, 64, 2, 1, dk(top, 1.2)).r(123, 62, 1, 5, dk(top, 1.2)).r(126, 62, 1, 5, dk(top, 1.2)).r(124, 63, 2, 1, dk(top, 1.2));
     // the net, and its shadow

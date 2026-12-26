@@ -9,7 +9,7 @@ import { DAY, clockText, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { tl } from "../core/money.ts";
 import { evdeKal } from "../core/genelge.ts";
-import { GANGWAY, isSheltered, roomAt } from "../world/map.ts";
+import { GANGWAY, isSheltered, roomAt } from "../world/district.ts";
 import { EDEBIYAT, PEOPLE } from "../world/people.ts";
 import { OWN } from "../world/lines.ts";
 import { BOZUK, IKILI, KARTLAR, NAILE, type Ani, type Kart } from "../world/edebiyat.ts";
@@ -102,12 +102,20 @@ const BITINCE: Record<string, number> = { rasit: 1, celil: 0, pertan: 1 };
 /** A table whose keys are two of them ("a|b"), taken apart once: this is looked through every minute. The number is what a shared place is kept under. */
 type Ikili = [key: string, a: string, b: string, i: number];
 const ikiser = (t: Record<string, unknown>): Ikili[] => Object.keys(t).map((k, i) => [k, ...(k.split("|") as [string, string]), 101 + i]);
-let bulusur: Ikili[] | undefined, konusur: Ikili[] | undefined;
+let bulusur: Map<string, Ikili[]> | undefined, konusur: Ikili[] | undefined;
+/** Only the appointments somebody can attend, in the same order and with the original numbers. */
+function meetings(): Map<string, Ikili[]> {
+  const byId = new Map<string, Ikili[]>();
+  for (const entry of ikiser(BULUS)) for (const id of [entry[1], entry[2]]) {
+    if (!byId.has(id)) byId.set(id, []);
+    byId.get(id)!.push(entry);
+  }
+  return byId;
+}
 /** Where somebody of the twelve is to be at a minute of the day, if anywhere: which place it is (their own first, then those shared with somebody), until when. */
 export function yeri(w: World, id: string, dow: number, tod: number): { i: number; x: number; y: number; from: number; to: number; ne: string } | null {
-  bulusur ??= ikiser(BULUS);
-  for (const [key, a, b, i] of bulusur) {
-    if (a !== id && b !== id) continue;
+  bulusur ??= meetings();
+  for (const [key, a, b, i] of bulusur.get(id) ?? []) {
     const q = BULUS[key];
     if (!(q[0] & (1 << dow)) || tod >= q[1] + q[2] || tod < q[1] - 50 || !who(w, a) || !who(w, b)) continue;
     return { i, x: q[3] + (b === id ? 0.95 : 0), y: q[4], from: q[1], to: q[1] + q[2], ne: "biriyle konuşuyor" };
@@ -148,18 +156,20 @@ export const ikiliLines = (ch: Chat): string[] => IKILI[`${ch.a}|${ch.b}`]?.[ch.
 function ikililer(w: World, e: Edeb, m: number): void {
   const d = dayOf(m);
   konusur ??= ikiser(IKILI);
+  // Build the cast once per round, never retaining anyone across moves or a reload.
+  const here = new Map<string, Npc>();
+  for (const n of w.npcs) if (visible(n) && !moving(n) && kart(n)) here.set(n.id, n);
+  if (here.size < 2) return;
   for (const [key, x, y] of konusur) {
-    const a = who(w, x);
-    if (!kart(a) || !visible(a!) || moving(a!)) continue;
-    const b = who(w, y);
-    if (!kart(b) || !visible(b!) || moving(b!) || e.f[`iki:${key}`] === d) continue;
-    if ((a!.x - b!.x) ** 2 + (a!.y - b!.y) ** 2 > 4.4 || roomAt(Math.floor(a!.x), Math.floor(a!.y)) !== roomAt(Math.floor(b!.x), Math.floor(b!.y))) continue;
-    if (w.chats.some((c) => [a!.id, b!.id].includes(c.a) || [a!.id, b!.id].includes(c.b)) || w.convo?.npc === a!.id || w.convo?.npc === b!.id) continue;
+    const a = here.get(x), b = here.get(y);
+    if (!a || !b || e.f[`iki:${key}`] === d) continue;
+    if ((a.x - b.x) ** 2 + (a.y - b.y) ** 2 > 4.4 || roomAt(Math.floor(a.x), Math.floor(a.y)) !== roomAt(Math.floor(b.x), Math.floor(b.y))) continue;
+    if (w.chats.some((c) => a.id === c.a || b.id === c.a || a.id === c.b || b.id === c.b) || w.convo?.npc === a.id || w.convo?.npc === b.id) continue;
     const l = IKILI[key],
       n = (e.f[`ikn:${key}`] = (e.f[`ikn:${key}`] ?? -1) + 1);
     e.f[`iki:${key}`] = d;
-    w.chats.push({ a: a!.id, b: b!.id, start: m, until: m + Math.ceil(l[n % l.length].length * SATIR) + 1, seed: Math.floor(hash(w.seed, m, 6107) * 1e6), topic: 0, iki: n % l.length });
-    for (const [p, q] of [[a!, b!], [b!, a!]]) {
+    w.chats.push({ a: a.id, b: b.id, start: m, until: m + Math.ceil(l[n % l.length].length * SATIR) + 1, seed: Math.floor(hash(w.seed, m, 6107) * 1e6), topic: 0, iki: n % l.length });
+    for (const [p, q] of [[a, b], [b, a]]) {
       const far = Math.hypot(q.x - p.x, q.y - p.y) || 1;
       p.fx = (q.x - p.x) / far;
       p.fy = (q.y - p.y) / far;

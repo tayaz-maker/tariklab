@@ -250,6 +250,7 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
     while (dowOf(ders * DAY) !== 1) ders++;
     know(["riza", "hatice", "ozan"], 40);
     p.money = 1800;
+    p.house.rev++;
     p.house.items.push({ id: 950, k: "saz", x: 8, y: 5 }, { id: 951, k: "radyo", x: 9, y: 5 });
     p.duygu = { l: [["korku", "saldirdilar", 50, m + 900]], s: {}, k: "korku", m, g: 50, z: {}, o: 1, f: { laf: d, isgun: 0 } };
     p.heves = {
@@ -397,6 +398,7 @@ export function setUp(seed: number): { w: World; kind: (typeof KINDS)[number] } 
     p.money = 800;
     p.rent = { ...p.rent, due: now + 30 * DAY, owed: 0, since: 0 };
     p.phone.plan = now + 90 * DAY;
+    p.house.rev++;
     p.house.items.push(...["daktilo", "orgu", "foto", "durbun"].map((k, i) => ({ id: 700 + i, k, x: 8 + i, y: 4 })));
     const z = (p.zanaat = { yaz: [1, 4], oyku: [0, 1, 2, 3].map((i) => ({ ad: `Öykü ${i + 1}`, ton: "t" as const, c: [6, 7, 8, 6, 7], q: 0.5, m: 0 })), sis: { id: "kazak", n: 3, q: 0.5 }, orulen: [{ id: "corap", q: 0.6 }], kare: {}, kus: { marti: 1 }, kavanoz: [{ id: "recel", n: 3, m: now }], mat: 4, set: null, sira: [], f: {} } as NonNullable<World["player"]["zanaat"]>);
     if (turn === 0) {

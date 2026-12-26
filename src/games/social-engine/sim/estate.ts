@@ -8,7 +8,7 @@ import { hash, hashStr, pick2, rint2, rnd2 } from "../core/rng.ts";
 import { genitive } from "../core/suffix.ts";
 import { DEEDS, DOOR_OF, FAULTS, WALL_INK, FLOOR_INK, WORKS } from "../world/lease.ts";
 import { LEASE, TENANTS, type Lease, type TenantKind } from "../world/tenancy.ts";
-import { homeOfTier } from "../world/map.ts";
+import { homeOfTier } from "../world/district.ts";
 import { isWinter } from "../core/season.ts";
 import { isRaining } from "./npc.ts";
 import { bump } from "./stats.ts";

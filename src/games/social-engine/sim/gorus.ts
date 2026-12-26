@@ -8,7 +8,7 @@ import { DAY, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { q25, r2, tl } from "../core/money.ts";
 import { genitive } from "../core/suffix.ts";
-import { buildingById } from "../world/map.ts";
+import { buildingById } from "../world/district.ts";
 import { CAM, EVE, HANE } from "../world/tani.ts";
 import { record } from "./crime.ts";
 import type { Action, View } from "./finance.ts";

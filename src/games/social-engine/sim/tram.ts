@@ -3,6 +3,7 @@ import { DAY, START_MIN, TPM, dateText, dayOf, hm, minuteOf, todOf } from "../co
 import { r2, tl } from "../core/money.ts";
 import { rnd } from "../core/rng.ts";
 import { bump } from "./stats.ts";
+import { ageOf } from "./career.ts";
 import type { View } from "./finance.ts";
 
 // The tram on Çarşı Sokağı and Değirmen Caddesi. It is the quick way from one end of the district to the
@@ -115,27 +116,28 @@ export function tramView(w: World): View {
     m = minuteOf(w),
     here = tramStopAt(p.x),
     pass = hasPass(w, m),
-    late = !tramRuns(m) || TRAM_STOPS.every((_, i) => i === here || !nextRide(m, here, i)),
-    off = late ? "sefer yok" : !pass && p.money < TRAM_FARE ? "paran yetmiyor" : undefined,
+    free = ageOf(w) >= 65,
     car = tramCar(m),
-    wait = TRAM_STOPS.map((_, i) => (i === here ? null : nextRide(m, here, i)));
+    wait = TRAM_STOPS.map((_, i) => (i === here || !tramRuns(m) ? null : nextRide(m, here, i))),
+    late = !wait.some(Boolean),
+    off = !free && !pass && p.money < TRAM_FARE ? "paran yetmiyor" : undefined;
   const soonest = Math.min(...wait.map((r) => (r ? r.m0 - m : 1e9)));
   return {
     title: `Tramvay · ${TRAM_STOPS[here].name} durağı`,
-    sub: `Çarşı Sokağı'ndan Selvili'ye gidip gelir; tek vagon, ${TRAM_LAP} dakikada bir tur. İlk sefer 06:00, son sefer gece yarısı. 65 yaş üstü ücretsiz.`,
+    sub: `Çarşı Sokağı'ndan Selvili'ye gidip gelir; tek vagon, ${TRAM_LAP} dakikada bir tur. İlk sefer 06:00, son sefer gece yarısı. 65 yaş ve üstü ücretsiz.`,
     lines: [
       ["Cebindeki", tl(p.money)],
-      ["Bilet", tl(TRAM_FARE)],
+      ["Bilet", free ? "ücretsiz" : tl(TRAM_FARE)],
       ["Abonman", pass ? `geçerli · ${dateText(p.tramPass!, false)}` : "yok"],
       ["Vagon", late ? "sefer bitti" : car.stop === here ? "durakta, kalkmak üzere" : soonest < 1e9 ? `${soonest} dakikaya burada` : "yolda"],
     ],
     groups: [
-      { title: pass ? "Nereye? · abonmanla" : "Nereye?", actions: TRAM_STOPS.map((s, i) => ({ id: `git${i}`, label: `${s.name}${wait[i] ? ` · ${wait[i]!.m1 - m} dk` : ""}`, off })).filter((_, i) => i !== here) },
-      ...(pass
+      { title: pass ? "Nereye? · abonmanla" : "Nereye?", actions: TRAM_STOPS.map((s, i) => ({ id: `git${i}`, label: `${s.name}${wait[i] ? ` · ${wait[i]!.m1 - m} dk` : ""}`, off: wait[i] ? off : "sefer yok" })).filter((_, i) => i !== here) },
+      ...(pass || free
         ? []
         : [
             { title: "Abonman", note: `Otuz gün boyunca bu hatta istediğin kadar binersin. Günde iki kez binen ayın yarısında parasını çıkarır.`, actions: [{ id: "abonman", label: `30 günlük abonman · ${tl(TRAM_PASS)}`, off: p.money < TRAM_PASS ? "paran yetmiyor" : undefined }] },
-            { title: "Kaçak", note: `Bilet basmadan arka kapıdan binersin. Kontrolör çıkarsa ${tl(TRAM_FARE)} değil ${tl(TRAM_FINE)} ödersin, ilk durakta da indirilirsin.`, actions: TRAM_STOPS.map((s, i) => ({ id: `kacak${i}`, label: `${s.name} · biletsiz`, off: late ? "sefer yok" : undefined })).filter((_, i) => i !== here) },
+            { title: "Kaçak", note: `Bilet basmadan arka kapıdan binersin. Kontrolör çıkarsa ${tl(TRAM_FARE)} değil ${tl(TRAM_FINE)} ödersin, ilk durakta da indirilirsin.`, actions: TRAM_STOPS.map((s, i) => ({ id: `kacak${i}`, label: `${s.name} · biletsiz`, off: wait[i] ? undefined : "sefer yok" })).filter((_, i) => i !== here) },
           ]),
     ],
     closed: tramRuns(m) ? undefined : "Gece yarısından sabah altıya kadar tramvay çalışmaz.",
@@ -145,24 +147,29 @@ export function tramView(w: World): View {
 export function tramAct(w: World, action: string): string {
   const p = w.player,
     m = minuteOf(w),
-    here = tramStopAt(p.x);
+    here = tramStopAt(p.x),
+    free = ageOf(w) >= 65;
   if (action === "abonman") {
+    if (free) return "65 yaş ve üstü ücretsiz. Abonmana ihtiyacın yok.";
     if (hasPass(w, m)) return "Abonmanın zaten geçerli.";
     if (p.money < TRAM_PASS) return `Abonman ${tl(TRAM_PASS)}; paran yetmiyor.`;
     p.money = r2(p.money - TRAM_PASS);
     p.tramPass = (dayOf(m) + 30) * DAY;
     return `Abonman kartın dolduruldu; ${dateText(p.tramPass, false)} gününe kadar geçerli.`;
   }
-  const sneak = action.startsWith("kacak"),
-    to = Number(action.replace(sneak ? "kacak" : "git", ""));
-  if (!(sneak || action.startsWith("git")) || !Number.isInteger(to) || !TRAM_STOPS[to]) return "Öyle bir durak yok.";
+  const back = action.startsWith("kacak"),
+    to = Number(action.replace(back ? "kacak" : "git", ""));
+  if (!(back || action.startsWith("git")) || !Number.isInteger(to) || !TRAM_STOPS[to]) return "Öyle bir durak yok.";
   if (to === here) return "Zaten bu duraktasın.";
   if (!tramRuns(m)) return "Bu saatte tramvay çalışmıyor.";
   const ride = nextRide(m, here, to);
   if (!ride) return "Son sefer kaçtı; tramvay bu gece artık o yöne gitmez.";
-  const pass = hasPass(w, m);
-  if (!sneak && !pass && p.money < TRAM_FARE) return "Bilet parası çıkışmıyor.";
-  if (!sneak && !pass) p.money = r2(p.money - TRAM_FARE);
+  const pass = hasPass(w, m),
+    sneak = back && !pass && !free;
+  if (!sneak && !pass && !free) {
+    if (p.money < TRAM_FARE) return "Bilet parası çıkışmıyor.";
+    p.money = r2(p.money - TRAM_FARE);
+  }
   // wait at the stop for the car, then ride it: the clock does the rest
   p.mx = p.my = 0;
   p.held = "tramvay";
@@ -170,7 +177,7 @@ export function tramAct(w: World, action: string): string {
   p.sleepUntil = ride.m1;
   p.done.tram = 1;
   p.done.bindi = (p.done.bindi ?? 0) + 1;
-  const how = sneak ? "Arka kapıya yanaştın, bilet basmayacaksın." : pass ? "Abonmanını okuttun." : "Bileti bastın.";
+  const how = free ? "65 yaş ve üstü ücretsiz." : sneak ? "Arka kapıya yanaştın, bilet basmayacaksın." : pass ? "Abonmanını okuttun." : "Bileti bastın.";
   return ride.m0 > m ? `${how} Vagon ${ride.m0 - m} dakikaya burada. Sonraki durak: ${TRAM_STOPS[to].name}.` : `${how} Bindin. Sonraki durak: ${TRAM_STOPS[to].name}.`;
 }
 
@@ -181,8 +188,8 @@ export function tramMinute(w: World, m: number): void {
   if (!r || p.held !== "tramvay" || !r.sneak || m !== r.m0 + 1) return;
   if (rnd(w) >= INSPECT) return;
   const fine = TRAM_FINE,
-    cash = Math.min(p.money, fine),
-    bank = Math.min(p.fin.bank, fine - cash);
+    cash = Math.min(Math.max(0, p.money), fine),
+    bank = Math.min(Math.max(0, p.fin.bank), fine - cash);
   p.money = r2(p.money - cash);
   p.fin.bank = r2(p.fin.bank - bank);
   bump(p, "itibar", -1.5);

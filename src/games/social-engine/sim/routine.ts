@@ -7,10 +7,10 @@
 // living by the routine does not change what the street rolls for itself.
 import type { Chore, Convo, Npc, Player, Routine, World } from "../core/types.ts";
 import { DAY, TPM, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
-import { ekmekSaati, evdeKal, kapaliMi } from "../core/genelge.ts";
+import { ekmekSaati, evdeKal } from "../core/genelge.ts";
 import { hash } from "../core/rng.ts";
 import { r2 } from "../core/money.ts";
-import { SERVICES, SPOTS, STROLL, W, buildingById, homeOfTier, homeSpots, isOpen, roomAt } from "../world/map.ts";
+import { SERVICES, SPOTS, STROLL, W, buildingById, homeOfTier, homeSpots, isOpen, roomAt } from "../world/district.ts";
 import { ITEMS } from "../world/people.ts";
 import { findPath, wayTo } from "./path.ts";
 import { BUCKET, LANDLORD, findTarget, interact, priceFor, talkChoose, talkEnd, talkStart, wantsRunner } from "./player.ts";
@@ -42,6 +42,7 @@ import { hasTrait } from "./rpg.ts";
 import { doTonight, tonight } from "./child.ts";
 import { errandThere, overdue } from "./clinic.ts";
 import { fasting } from "./days.ts";
+import { kapida } from "./donem.ts";
 
 export { emptyRoutine } from "./bare.ts";
 
@@ -365,7 +366,7 @@ function seeTo(w: World, r: Routine, m: number): Chore | null {
     giveUp(r, "hekim", m + 90);
   }
   if (p.closet.kir >= 40 && p.energy > 35 && !working(r, m) && again(r, "yika", m)) return chore("yika", m, 80);
-  if (geriGidecek(w) && kutupAcik(m) && !working(r, m) && again(r, "kutup", m)) return chore("kutup", m, 100);
+  if (geriGidecek(w) && libraryOpen(w, m) && !working(r, m) && again(r, "kutup", m)) return chore("kutup", m, 100);
   if (r.food === "ev" && (p.inv.erzak ?? 0) <= 1 && (p.inv.erzak ?? 0) + GROCERY_MEALS <= GROCERY_MAX && p.money >= 45 && tod >= hm(8) && tod < hm(22) && !working(r, m) && again(r, "erzak", m) && grocer(w)) return chore("erzak", m, 60);
   return null;
 }
@@ -422,15 +423,23 @@ function work(w: World, r: Routine, m: number): Chore | null {
   }
   return null;
 }
+/** A standing rule and a wish for the day must find the same doors open. */
+const libraryOpen = (w: World, m: number): boolean => kutupAcik(m) && !kapida(w, "kutup", m);
+const canDrill = (w: World, m: number): boolean => {
+  const tod = todOf(m), p = w.player;
+  return tod >= DRILL.from && tod < DRILL.to - DRILL.minutes && p.done.idmanDay !== dayOf(m) && p.energy >= DRILL.minEnergy && !(isWinter(m) && isRaining(w, m)) && !kapida(w, "halisaha", m);
+};
+const canPlay = (w: World, m: number): boolean => pitchOpen(w, m) && w.player.energy >= PITCH.minEnergy && w.player.money >= PITCH.price + 10 && !kapida(w, "halisaha", m);
+const gymPass = (p: Player, m: number): boolean => !!p.govde && (p.govde.uye > m || p.govde.f.gunluk === dayOf(m));
+const gymOpen = (w: World, m: number): boolean => salonAcik(m) && !kapida(w, "salon", m) && (w.player.govde?.f.kov ?? 0) <= m;
 function train(w: World, r: Routine, m: number): Chore | null {
   const p = w.player,
-    tod = todOf(m),
     k = r.sport.k;
   if (freeUntil(w) - m < 110) return null;
-  if (k === "idman" && tod >= DRILL.from && tod < DRILL.to - 40 && p.energy >= DRILL.minEnergy && !(isWinter(m) && isRaining(w, m))) return chore("idman", m, 90);
-  if (k === "mac" && pitchOpen(w, m) && p.energy >= PITCH.minEnergy && p.money >= PITCH.price + 10) return chore("mac", m, 90);
+  if (k === "idman" && canDrill(w, m)) return chore("idman", m, 90);
+  if (k === "mac" && canPlay(w, m)) return chore("mac", m, 90);
   if (k === "kosu" && p.energy >= 30 && !isRaining(w, m)) return chore("kosu", m, 70);
-  if (k === "salon" && salonAcik(m) && !idmanWhy(w) && p.money + p.fin.bank >= 20) return chore("salon", m, 100);
+  if (k === "salon" && gymOpen(w, m) && !idmanWhy(w) && (gymPass(p, m) || p.money + p.fin.bank >= 20)) return chore("salon", m, 100);
   if (k === "halter" && p.energy >= 25) return p.house.items.some((i) => i.k === "halter") ? chore("esya", m, 90, { n: p.house.items.find((i) => i.k === "halter")!.id }) : p.energy >= 30 && !isRaining(w, m) ? chore("kosu", m, 70) : null;
   return null;
 }
@@ -467,7 +476,7 @@ function leisure(w: World, r: Routine, m: number): Chore {
       return n ? chore("dost", m, 45, { who: n.id }) : null;
     },
     idle = freeUntil(w) - m,
-    tea = (): Chore | null => (idle > 95 && tod >= KAHVE.open && tod < KAHVE.close - 60 && !kapaliMi(m) && !evdeKal(m + 130) && p.money >= 8 && !daily(r, "kahve", day) && again(r, "kahve", m) ? chore("kahve", m, 120) : null),
+    tea = (): Chore | null => (idle > 95 && tod >= KAHVE.open && tod < KAHVE.close - 60 && !kapida(w, "kahve", m) && !evdeKal(m + 130) && p.money >= 8 && !daily(r, "kahve", day) && again(r, "kahve", m) ? chore("kahve", m, 120) : null),
     shore = (): Chore | null => (!isRaining(w, m) && !isWinter(m) && !late && again(r, "bank", m) ? chore("bank", m, 60, { n: 25 + (turn % 25) }) : null),
     thing = (): Chore | null => {
       const list = p.house.items.filter((i) => FURN[i.k].use && i.k !== "halter" && !daily(r, `yok:${i.id}`, day) && (own(i.k) ? (i.k === "saksi" || again(r, "el", m)) && !elWhy(w, i.k) : FURN[i.k].use![1] > 0 && (i.k === "masa" || !(i.k in CRAFT_TOOLS)) && p.house.used[i.k] !== day && !(i.k === "camasir" && p.closet.kir < 35)));
@@ -497,17 +506,17 @@ function leisure(w: World, r: Routine, m: number): Chore {
       else if (q.id === "bank") c = Math.abs(tod - sunset(day)) < 35 ? shore() : null;
       else if (q.id === "yagmur") c = isRaining(w, m) && !isWinter(m) && !late && again(r, "gez", m) ? chore("gez", m, 50) : null;
       else if (q.id === "tavla") c = tea();
-      else if (q.id === "saha") c = pitchOpen(w, m) && idle > 100 && p.energy >= PITCH.minEnergy && p.money >= PITCH.price + 10 ? chore("mac", m, 90) : null;
-      else if (q.id === "idman") c = tod >= DRILL.from && tod < DRILL.to - 40 && idle > 100 && p.energy >= DRILL.minEnergy && !(isWinter(m) && isRaining(w, m)) ? chore("idman", m, 90) : null;
+      else if (q.id === "saha") c = idle > 100 && canPlay(w, m) ? chore("mac", m, 90) : null;
+      else if (q.id === "idman") c = idle > 100 && canDrill(w, m) ? chore("idman", m, 90) : null;
       else if (q.id === "sayfa" || q.id === "hobi" || q.id === "dans") c = thing();
-      else if (q.id === "odunc") c = kutupAcik(m) && idle > 60 && again(r, "kutup", m) ? chore("kutup", m, 100, { n: 1 }) : null;
-      else if (q.id === "gece" && again(r, "gece", m)) {
+      else if (q.id === "odunc") c = libraryOpen(w, m) && idle > 60 && again(r, "kutup", m) ? chore("kutup", m, 100, { n: 1 }) : null;
+      else if (q.id === "gece" && again(r, "gece", m) && !kapida(w, "program", m)) {
         // a ticket for one, over the telephone: the evening itself comes round in the diary
         const i = kendiGecesi(w);
         if (i) w.toast = { text: door(w, "", "serviceAct", "program", `bilet:${i}`, 0), tick: w.tick };
         giveUp(r, "gece", m + DAY);
       }
-      else if (q.id in OYUNA && !late && idle > 70 && disBos(OYUNA[q.id][0], m) && again(r, "oyuna", m)) c = chore("oyuna", m, 100, { who: q.id });
+      else if (q.id in OYUNA && !late && idle > 70 && disBos(OYUNA[q.id][0], m) && !kapida(w, OYUNA[q.id][0], m) && again(r, "oyuna", m)) c = chore("oyuna", m, 100, { who: q.id });
       if (c) return c;
     }
     return null;
@@ -800,10 +809,9 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     if (p.held) return true;
     const at = go(w, c, s.x, s.y);
     if (at === 0) return false;
-    if (at === 1) {
-      const g = p.govde;
-      if (!g || (g.uye <= m && g.f.gunluk !== dayOf(m))) door(w, "spor", "serviceAct", "salon", p.money + p.fin.bank > 160 ? "uye" : "gunluk", 0);
-      door(w, "spor", "serviceAct", "salon", "calis", 0);
+    if (at === 1 && gymOpen(w, m)) {
+      if (!gymPass(p, m)) door(w, "spor", "serviceAct", "salon", p.money + p.fin.bank > 160 ? "uye" : "gunluk", 0);
+      if (gymPass(p, m)) door(w, "spor", "serviceAct", "salon", "calis", 0);
       if (p.held) r.f.spor = dayOf(m);
     }
     giveUp(r, "spor", m + 60);
@@ -816,7 +824,7 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
     if (p.held) return true;
     const at = go(w, c, s.x, s.y);
     if (at === 0) return false;
-    if (at === 1) {
+    if (at === 1 && libraryOpen(w, m)) {
       for (let i = 0; i < 2 && geriGidecek(w); i++) door(w, "ceza", "serviceAct", "kutup", `geri:${geriGidecek(w)}`, 0);
       if (!p.gezi?.f.kart) door(w, "", "serviceAct", "kutup", "kart", 0);
       if ((c.n || hasTrait(p, "okumus")) && (p.gezi?.kitap.length ?? 0) < 1) door(w, "", "serviceAct", "kutup", `al:${raftaki(w)[0][0]}`, 0);

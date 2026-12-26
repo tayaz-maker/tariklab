@@ -6,12 +6,13 @@ import type { Npc, Player, Shop, World } from "../core/types.ts";
 import { DAY, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, pick2, rint2, rnd2 } from "../core/rng.ts";
 import { even, r2, tl } from "../core/money.ts";
+import { able } from "./purse.ts";
 import { level } from "../core/prices.ts";
 import { wageLevel } from "./prices.ts";
 import { genitive, locative } from "../core/suffix.ts";
 import { isWinter } from "../core/season.ts";
 import { musteriPayi } from "../core/genelge.ts";
-import { SHOP_ROOMS, SPOTS, W, buildingById, fixedAt, isGround, isShopRoom, roomAt, setFurniture, setSpots, venueAt, type Spot } from "../world/map.ts";
+import { SHOP_ROOMS, SPOTS, W, buildingById, fixedAt, isGround, isShopRoom, roomAt, setFurniture, setSpots, venueAt, type Spot } from "../world/district.ts";
 import { FIX, HANDS, NEEDS, ROOMS, SHOPS, STEPS, kindOf, roomOf, type Trade, type Ware } from "../world/shops.ts";
 import { COUNTER, type Counter } from "../world/counter.ts";
 import { turfAt } from "../world/turf.ts";
@@ -224,7 +225,7 @@ export function order(w: World, goods: Record<string, number>): string {
   if (!Object.keys(list).length) return "Eksik bir şey yok; raflar da öyle diyor.";
   const all = billOf(w, s, list),
     owed = s.coming.reduce((v, c) => v + c.sum, 0),
-    can = Math.max(s.till + p.fin.bank + p.money - owed, s.onTab ? tabLimit(s) - s.tab - owed : 0),
+    can = Math.max(s.till + able(p) - owed, s.onTab ? tabLimit(s) - s.tab - owed : 0),
     less = all > can;
   if (less) list = Object.fromEntries(Object.entries(list).map(([id, n]): [string, number] => [id, Math.floor((n * Math.max(0, can) * 0.94) / all)]).filter(([, n]) => n > 0));
   if (!Object.keys(list).length) return "Mal alacak para yok: ne kasada ne sende.";
@@ -238,9 +239,9 @@ export function order(w: World, goods: Record<string, number>): string {
 export function fromShop(w: World, sum: number, told = true): boolean {
   const p = w.player,
     s = p.shop!;
-  if (s.till + p.fin.bank + p.money < sum) return false;
+  if (s.till + able(p) < sum) return false;
   const a = Math.min(s.till, sum),
-    b = Math.min(p.fin.bank, sum - a);
+    b = Math.min(Math.max(0, p.fin.bank), sum - a);
   s.till = r2(s.till - a);
   p.fin.bank = r2(p.fin.bank - b);
   p.money = r2(p.money - (sum - a - b));

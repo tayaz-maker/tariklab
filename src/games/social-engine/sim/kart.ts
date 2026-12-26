@@ -7,7 +7,7 @@ import { r2, tl } from "../core/money.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { ACILIS, ARA, CEVAP, DOLU, EL, ISLER_K, KARSILIK, KURYE, ODUL, PAKET, SON, TAMAM, TUR, YUZ } from "../world/kart.ts";
 import { TAKIMLAR } from "../world/shelf.ts";
-import { SPOTS } from "../world/map.ts";
+import { SPOTS } from "../world/district.ts";
 import type { View } from "./career.ts";
 import { fromPurse } from "./estate.ts";
 import { text } from "./phone.ts";

@@ -14,7 +14,7 @@ import { postOf, type Post } from "../world/jobs.ts";
 import { schoolOf, type School } from "../world/schools.ts";
 import { oddsOf } from "./work.ts";
 import { WAKES, doing, setAlarm } from "../sim/routine.ts";
-import { SERVICES } from "../world/map.ts";
+import { SERVICES } from "../world/district.ts";
 import { icon } from "./icons.ts";
 import { esc } from "./esc.ts";
 
@@ -241,10 +241,12 @@ export function passPage(w: World, run: Run): string {
     r = w.player.routine;
   if (run.end) {
     const story = tell(w, run.pass),
-      more = run.pass.to > m + 60;
+      more = run.pass.to > m + 60,
+      blocked = !more && run.how === "yil" ? yearWhy(w) : "";
     return `<div class="sheet card gecis bitti"><p class="eyebrow">${esc(dateText(m))} · ${esc(DAY_NAMES[dowOf(m)])} ${clockText(m)}</p><h2>${esc(cap(span(run.pass.from, m)))} sonra</h2>
       ${story.map((s, i) => `<p style="--i:${i}">${esc(s)}</p>`).join("")}
-      <div class="menu">${btn("devral", "Buradan ben sürdüreyim", "primary")}${more ? btn("surdur", "Geçmeye devam") : btn("tekrar", `${{ yarin: "Bir gün", hafta: "Bir hafta", ay: "Bir ay", yil: "Bir yıl" }[run.how]} daha`)}${btn("canli", "Karakterim yaşasın")}</div></div>`;
+      ${blocked ? `<p class="shut">${esc(blocked)}</p>` : ""}
+      <div class="menu">${btn("devral", "Buradan ben sürdüreyim", "primary")}${more ? btn("surdur", "Geçmeye devam") : btn("tekrar", `${{ yarin: "Bir gün", hafta: "Bir hafta", ay: "Bir ay", yil: "Bir yıl" }[run.how]} daha`, "", blocked ? "disabled" : "")}${btn("canli", "Karakterim yaşasın")}</div></div>`;
   }
   if (run.stops) {
     const [s, ...rest] = run.stops,
@@ -298,14 +300,15 @@ export function passStep(w: World, run: Run): void {
   sun.style.transform = `translate(${(along * 100).toFixed(1)}cqw, ${Math.round((along - 0.5) ** 2 * 90)}px)`;
 }
 
-export type RunAsk = "sur" | "son" | "devral" | "canli" | "tekrar" | { go: Go } | null;
+export type RunAsk = "sur" | "son" | "devral" | "canli" | { to: number } | { go: Go } | null;
 /** A button on the page of a pass. */
 export function runPress(w: World, run: Run, code: string): RunAsk {
   const [verb, a = "", b = ""] = code.split(":"),
     r = w.player.routine;
   if (verb === "dur") return "son";
   if (verb === "surdur") return "sur";
-  if (verb === "devral" || verb === "canli" || verb === "tekrar") return verb;
+  if (verb === "devral" || verb === "canli") return verb;
+  if (verb === "tekrar") return run.how === "yil" && yearWhy(w) ? null : { to: passTo(w, run.how, true) };
   if (verb === "yerine") return run.stops?.[0].go ? { go: run.stops[0].go } : null;
   if (verb === "is") run.said = momentAct(w, a);
   if (verb === "cevap") run.said = answer(w, Number(a), b) || "Yazdın.";

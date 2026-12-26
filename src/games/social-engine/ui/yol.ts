@@ -538,8 +538,12 @@ export function arkasi(g: Pix, y: number, i: number, gece: boolean): void {
       const wide = 34 + Math.floor(hash(k, 3) * 16),
         wall = c(["#c86a7a", "#5a8ab0", "#d8a86a", "#7a6ab0", "#5aa08a"][(k + Math.floor(y * 7)) % 5]);
       g.r(x, 0, wide, 38, wall).r(x + wide - 1, 0, 1, 38, dk(wall, 1.4)).r(x + 3, 14, wide - 7, 3, c("#fff2d0"));
-      for (let q = x + 4; q < x + wide - 9; q += 11) g.r(q, 2, 6, 8, hex(gece && hash(q, k) < 0.6 ? "#ffd98a" : "#4a5a8a"));
-      g.r(x + 4, 19, wide - 16, 17, hex(gece ? "#ffe0a0" : "#a8d8f0")).r(x + wide - 11, 18, 7, 20, c("#5a3428"));
+      for (let q = x + 4; q < x + wide - 9; q += 11) {
+        g.r(q, 2, 6, 8, hex(gece && hash(q, k) < 0.6 ? "#ffd98a" : "#4a5a8a")).r(q - 1, 10, 8, 1, lt(wall, 0.7)).r(q, 11, 7, 1, dk(wall, 0.7));
+      }
+      const glass = hex(gece ? "#ffe0a0" : "#a8d8f0");
+      g.r(x + 4, 19, wide - 16, 17, glass).r(x + 4, 19, wide - 16, 2, dk(glass, 0.46)).r(x + wide - 11, 18, 7, 20, c("#5a3428"));
+      g.l(x + 7, 29, x + 13, 23, lt(glass, 2)).l(x + 11, 28, x + 14, 25, lt(glass, 2)).p(x + wide - 10, 29, hex("#ffd23f"));
       x += wide;
     }
     g.r(0, 38, W, 7, c("#a89cb8")).r(0, 38, W, 1, c("#d8cce8"));

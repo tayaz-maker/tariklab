@@ -13,7 +13,7 @@ import { askedRent, askLandlady, begin, CHOCOLATE, condOf, costNow, costOf, done
 import { stateWord } from "../sim/life.ts";
 import { CLEANING, callCleaner, cleanUp, dirtOf, dirtWord, orderFood } from "../sim/orders.ts";
 import { atHome, homeComfort } from "../sim/house.ts";
-import { buildingById } from "../world/map.ts";
+import { buildingById } from "../world/district.ts";
 
 type Act = (id: string, label: string, off?: string, cls?: string) => string;
 type Rows = (list: [string, string][]) => string;

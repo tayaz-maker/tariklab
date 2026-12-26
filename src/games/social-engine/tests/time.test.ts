@@ -7,7 +7,7 @@ import { hash } from "../core/rng.ts";
 import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
 import { findPath } from "../sim/path.ts";
-import { H, W, canCross, isGround, solid } from "../world/map.ts";
+import { H, W, canCross, isGround, setFurniture, solid } from "../world/map.ts";
 import { doorOfName, emptyRoutine, handOver, setAlarm, watch } from "../sim/routine.ts";
 import { beginPass, endPass, passMinute, passTo, passWhy, resumePass, type Pass, type Stop } from "../sim/pass.ts";
 import { tell } from "../sim/diary.ts";
@@ -95,6 +95,26 @@ test("the way found is a way, and no way is shorter", () => {
     if (least_ === Infinity) assert.equal(way.length, 0);
     else assert.ok(x === bx && y === by && Math.abs(long - least_) < 1e-3, `${ax},${ay} → ${bx},${by}: ${long} where ${least_} will do`);
   }
+});
+
+test("a moved chair blocks the corner but can still be reached, and the shorter way returns when it is gone", () => {
+  assert.ok(W * H <= 8192, "the heap and each step reserve thirteen bits for the cell");
+  const diagonal = [23.5, 13.5],
+    around = [22.5, 13.5, 23.5, 13.5];
+  assert.deepEqual(findPath(22, 12, 23, 13), diagonal);
+  try {
+    setFurniture([12 * W + 23], "path-test");
+    // A car asks before anyone on foot has had a chance to update the paths.
+    assert.deepEqual(findPath(22, 12, 23, 13, () => false), around);
+    assert.deepEqual(findPath(22, 12, 23, 13), around);
+    assert.deepEqual(findPath(22, 12, 23, 12), [23.5, 12.5]);
+    assert.deepEqual(findPath(22, 12, 24, 12), [22.5, 11.5, 23.5, 11.5, 24.5, 11.5, 24.5, 12.5], "the north route wins the tie");
+  } finally {
+    setFurniture([], "path-test");
+  }
+  assert.deepEqual(findPath(22, 12, 23, 13), diagonal);
+  assert.deepEqual(findPath(22, 12, 23, 13, (x, y) => x === 23 && y === 12), around);
+  assert.deepEqual(findPath(22, 12, 23, 13), diagonal);
 });
 
 test("a week lived by the routine can be lived again by hand, press for press, and comes out the same", () => {

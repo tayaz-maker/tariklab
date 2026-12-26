@@ -6,8 +6,9 @@ import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { DOLU, ekmekSaati, evdeKal, genelge, gunNo, kapaliMi, maasPayi, maskeli, musteriPayi, yasak } from "../core/genelge.ts";
+import { agenda } from "../sim/agenda.ts";
 import { powerOn, waterOn } from "../sim/bills.ts";
-import { momentAct, momentView, ownToAnswer, quietWay } from "../sim/career.ts";
+import { momentAct, momentView, nextCall, ownToAnswer, quietWay } from "../sim/career.ts";
 import { createWorld } from "../sim/create.ts";
 import { asiOlur, bugun, cantaTam, daskTl, donemMinute, donemOf, evdemi, gelir, karanlik, nedeni, salginRiski } from "../sim/donem.ts";
 import { sorDis } from "../sim/dis.ts";
@@ -18,11 +19,14 @@ import { geziOf } from "../sim/gezi.ts";
 import { huyOf } from "../sim/habit.ts";
 import { sokOf } from "../sim/olay.ts";
 import { ring } from "../sim/phone.ts";
-import { handOver } from "../sim/routine.ts";
+import { hevesOf } from "../sim/heves.ts";
+import { handOver, routineTick } from "../sim/routine.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
+import { enrol, schoolCall, schoolMinute } from "../sim/school.ts";
+import { schoolPage } from "../ui/school.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { FAULTS } from "../world/lease.ts";
-import { roomAt } from "../world/map.ts";
+import { SERVICES, roomAt } from "../world/map.ts";
 import type { Way } from "../world/nizam.ts";
 import { ASI_SIRA, CANTA, EVDE, GENELGE, GUNLER, GUNUN } from "../world/donem.ts";
 
@@ -482,4 +486,156 @@ test("a year that is told has had its days as well; a life from before all this 
     return l.join();
   });
   assert.equal(twice[0], twice[1]);
+});
+
+for (const [k, door, hour, want] of [
+  ["salon", "salon", 11, ""],
+  ["mac", "halisaha", 18, ""],
+  ["idman", "halisaha", 11, ""],
+  ["mac", "halisaha", 18, "saha"],
+  ["idman", "halisaha", 11, "idman"],
+  ["kutup", "kutup", 11, "odunc"],
+  ["kutup", "kutup", 11, "return"],
+  ["oyuna", "jeton", 15, "masa"],
+  ["oyuna", "jeton", 15, "tenis"],
+] as const) {
+  test(`a routine keeps clear of a closed door even outside curfew: ${k} (${want || "training"})`, () => {
+    for (const [iso, open] of [["2020-07-21", true], ["2020-04-21", false]] as const) {
+      const m = at(iso, hm(hour)), w = life(m, 9, EV), r = w.player.routine;
+      assert.ok(!evdeKal(m));
+      assert.equal(!serviceView(w, door).closed, open);
+      r.work.k = "yok";
+      r.pays = want === "return";
+      r.free = want ? "heves" : "ev";
+      r.sport = { k: k === "oyuna" || k === "kutup" || want ? "yok" : k, days: 127 };
+      if (want === "return") geziOf(w).kitap.push({ id: "martilar", by: dayOf(m), n: 0 });
+      else if (want) hevesOf(w).l.push({ id: want, son: dayOf(m) + 1, b: 0, n: 1 });
+      handOver(w, true);
+      routineTick(w);
+      assert.equal(r.at?.k === k, open, `${iso}: ${r.at?.k}`);
+    }
+  });
+}
+
+test("a gym pass already paid for works in the routine with an empty purse", () => {
+  const m = at("2020-07-21", hm(11));
+  for (const id of ["uye", "gunluk"]) {
+    const w = life(m, 9, EV), p = w.player, r = p.routine;
+    serviceAct(w, "salon", id, 0);
+    p.money = 0;
+    p.fin.bank = -340;
+    r.work.k = "yok";
+    r.pays = false;
+    r.sport = { k: "salon", days: 127 };
+    handOver(w, true);
+    routineTick(w);
+    assert.equal(r.at?.k, "salon");
+  }
+});
+
+test("a ban from the gym counts for the routine as well", () => {
+  const m = at("2020-07-21", hm(11)), w = life(m, 9, EV), p = w.player, r = p.routine;
+  serviceAct(w, "salon", "uye", 0);
+  p.govde!.f.kov = m + DAY;
+  assert.equal(serviceView(w, "salon").groups[0].actions.length, 0);
+  r.work.k = "yok";
+  r.pays = false;
+  r.sport = { k: "salon", days: 127 };
+  handOver(w, true);
+  routineTick(w);
+  assert.notEqual(r.at?.k, "salon");
+});
+
+test("a wish for an evening out waits for the box office to open again", () => {
+  for (const [iso, open] of [["2020-07-21", true], ["2020-04-21", false]] as const) {
+    const m = at(iso, hm(11)), w = life(m, 9, EV), r = w.player.routine;
+    r.work.k = "yok";
+    r.free = "heves";
+    r.pays = false;
+    hevesOf(w).l.push({ id: "gece", son: dayOf(m) + 1, b: 0, n: 1 });
+    handOver(w, true);
+    routineTick(w);
+    assert.equal(!!r.f["x:gece"], open);
+    assert.equal(!!w.player.gezi?.plan, open);
+  }
+});
+
+test("the routine cannot train for free if the fee stopped being affordable on the way", () => {
+  const m = at("2020-07-21", hm(11)), w = life(m, 9, EV), p = w.player, r = p.routine;
+  r.work.k = "yok";
+  r.pays = false;
+  r.sport = { k: "salon", days: 127 };
+  handOver(w, true);
+  routineTick(w);
+  assert.equal(r.at?.k, "salon");
+  const { x, y } = SERVICES.find((s) => s.id === "salon")!;
+  Object.assign(p, { x, y, money: 0 });
+  p.fin.bank = 0;
+  routineTick(w);
+  assert.ok(!p.done.salon);
+  assert.equal(p.held, null);
+});
+
+test("the library stops taking returns when it shuts while the character is on the way", () => {
+  const m = at("2020-07-21", hm(18, 59)), w = life(m, 9, EV), p = w.player, r = p.routine;
+  r.work.k = "yok";
+  r.free = "ev";
+  r.pays = true;
+  geziOf(w).f.kart = 1;
+  geziOf(w).kitap.push({ id: "martilar", by: dayOf(m), n: 0 });
+  handOver(w, true);
+  routineTick(w);
+  assert.equal(r.at?.k, "kutup");
+  const { x, y } = SERVICES.find((s) => s.id === "kutup")!;
+  Object.assign(p, { x, y });
+  go(w, m + 10);
+  assert.ok(serviceView(w, "kutup").closed);
+  routineTick(w);
+  assert.equal(p.gezi?.kitap.length, 1);
+});
+
+test("a workout done by hand already counts for the routine", () => {
+  const m = at("2020-07-21", hm(11)), w = life(m, 9, EV), p = w.player, r = p.routine;
+  serviceAct(w, "halisaha", "idman", 0);
+  assert.equal(p.done.idmanDay, dayOf(m));
+  go(w, p.sleepUntil);
+  Object.assign(p, EV, { held: null, sleepUntil: 0 });
+  r.work.k = "yok";
+  r.pays = false;
+  r.sport = { k: "idman", days: 127 };
+  handOver(w, true);
+  routineTick(w);
+  assert.notEqual(r.at?.k, "idman");
+});
+
+for (const k of ["ders", "sinav"] as const) {
+  test(`the routine, the agenda and the school page agree on where to sit for a ${k}`, () => {
+    for (const [iso, remote] of [["2020-07-21", false], ["2020-04-21", true]] as const) {
+      const m = at(iso, hm(19)), w = life(m - DAY, 9, EV), p = w.player;
+      assert.match(enrol(w, "saglik"), /kaydın yapıldı/);
+      if (k === "sinav") p.school.at!.exam = m;
+      go(w, m - 10);
+      const call = schoolCall(w)!;
+      assert.equal(call.k, k);
+      assert.equal(call.name.includes("ekranda"), remote);
+      assert.deepEqual(nextCall(w), { m, x: call.x, y: call.y });
+      assert.equal(agenda(w).find((e) => e.id === k)!.note.includes("ekranda"), remote);
+      const page = schoolPage(w, () => "", (id) => id, (r) => r.flat().join(" "));
+      assert.ok(page.includes(`yol:${call.x}:${call.y}`));
+      assert.equal(page.includes("ekranda"), remote);
+      Object.assign(p, { x: call.x, y: call.y });
+      handOver(w, true);
+      routineTick(w);
+      assert.equal(k === "ders" ? p.held : p.career.at?.k, k);
+    }
+  });
+}
+
+test("a remote course directs the student home on enrolment and in the exam reminder", () => {
+  const m = at("2020-04-21", hm(19)), w = life(m - 6 * DAY, 9, EV);
+  assert.match(enrol(w, "saglik"), /ekranda/);
+  w.player.school.at!.exam = m;
+  go(w, at("2020-04-18", hm(9)));
+  schoolMinute(w, minuteOf(w));
+  assert.ok(w.player.phone.msgs.some((q) => q.from === "okul" && q.text.includes("ekranda")));
 });

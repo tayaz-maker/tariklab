@@ -1,9 +1,14 @@
-# SOCIAL ENGINE — devir notu (1 Aralık 2026; güncelleme 23 Aralık 2026)
+# SOCIAL ENGINE — devir notu (1 Aralık 2026; güncelleme 26 Aralık 2026)
 
-## 0. Büyük yükseltme: nerede kaldık (23 Aralık 2026)
+## 0. Büyük yükseltme: nerede kaldık (26 Aralık 2026)
 
 **Sıradaki iş ve oyunun yönü [YOL_HARITASI.md](YOL_HARITASI.md)'de, her işin ayrıntılı planı [PAKETLER.md](PAKETLER.md)'dedir; bu not kodun nasıl
 çalıştığını anlatır.**
+
+**C1 incelemede.** Oyuncunun kayıt sürümü, anahtarları ve Daramcık’ın kuralları için yeni bir biçim yok. Kayıt listesi her yuvayı bir kez okur.
+`ui/keep.ts` otomatik kayıt ve hayatın kapanışında sekmenin açtığı kopyayı denetler. Dosyadan yüklemede ve yer kalmadığında son sağlam kopya korunur.
+Para işlemlerinde yalnız eldeki kullanılabilir tutar çekilir. Borçlu oyuncu ücretsiz yolu seçebilir. Düzen, sefer saatine, kapanan yere ve derse elle oynayanla aynı koşullarda bakar.
+Görünmeyen sayfa ilerlemez. Geri dönünce eski parmak hareketi sürmez. C1’in ölçümleri ve açık telefon denemesi [PAKETLER.md](PAKETLER.md) içinde.
 
 Sahibi oyunu "iyi prototip"ten tamamlanmış oyuna taşıyan sekiz aşamalı bir iş verdi. Her aşama ayrı
 PR'dır ve canlıya çıkar. Sıra: **A** telefon temeli, **B** görüntü (gerçek piksel üretimi), **C** ilk 10
@@ -454,6 +459,14 @@ her şey depoda doğrulanabilir; doğrulanamayanlar ayrıca yazıldı.
 
 ## 2. Kod haritası
 
+**C1’den sonra nereden başlanır**
+
+- `world/district.ts` Daramcık haritasındaki güncel değerleri aktarır. Eşya ve yer listelerini kopyalama. `district-boundary.test.ts` oyunda doğrudan `map.ts` okuyan başka dosya kalmadığını denetler.
+- `sim/player.ts` eski çağrıları korur. Yürüme `movement.ts`, günlük bakım `upkeep.ts`, gündelik işler `errands.ts`, konuşma `talk.ts`, yanıt `reply.ts`, erişim ve etkileşim `reach.ts` içindedir.
+- `sim/dis.ts` sokaktaki her soru için `questions` tablosuna bakar. Sonradan inen bir parçadaki değeri tablo kurulurken okuma. Değeri onu kullanan işlev içinde al.
+- `render/renderer.ts` çizim sırasını yönetir. Kare ve kamera `frame.ts`, insanlar `actors.ts`, dış cepheler `facades.ts`, odalar `interiors.ts`, sokak `outdoors.ts`, araçlar `traffic.ts`, yazılar `lettering.ts`, şekiller `sprites.ts`, hava `weather.ts`, hareket süreleri `motion.ts` içinde.
+- `ui/app.ts` döngü ve panelleri bağlar. Defter `book.ts`, tezgâh `counter.ts`, konuşma `talk.ts`, işaretler `marks.ts`, eylem düğmesi `prompt.ts`, zar `odds.ts`, fotoğraf `photo.ts`, yardım `help.ts` içinde.
+
 `src/games/social-engine/`
 
 | Klasör | Ne var |
@@ -473,14 +486,17 @@ tramCar`); görünüm vagonu oraya çizer, böylece binen de inen de vagonun yan
 ## 3. Çalışma döngüsü
 
 ```
-cd src/games/social-engine && npx tsc --noEmit -p tsconfig.json     # tip denetimi
+npx tsc --noEmit -p src/games/social-engine/tsconfig.json           # tip denetimi
 npx eslint src/games/social-engine scripts/social-engine            # lint
-node --test scripts/social-engine-core.test.mjs scripts/silence.test.mjs
+node --test scripts/social-engine-core.test.mjs scripts/silence.test.mjs scripts/social-engine/serve.test.mjs
+node --experimental-strip-types --test --test-concurrency=2 src/games/social-engine/tests/*.test.ts
+node --experimental-strip-types src/games/social-engine/tests/watcher.ts 200 14 1
+node --experimental-strip-types scripts/social-engine/stress.mjs 1 7200
 node scripts/social-engine/build.mjs && node scripts/social-engine/build.mjs --check
 node scripts/social-engine/serve.mjs &                              # 127.0.0.1:8098
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome node scripts/social-engine/bot.mjs
 git diff --check origin/main...HEAD                                 # CI "changes" işi bunu ister
-node scripts/social-engine/balance.mjs all 200 180                  # yedi yol ve "yalnız zaman" × 200 hayat × 180 gün (saatler sürer, sürdürülebilir)
+node scripts/social-engine/balance.mjs all 200 180                  # on bir yol × 200 hayat × 180 gün (saatler sürer, sürdürülebilir)
                                                                     # GitHub'da on makineyle yarım saat: Actions → SOCIAL ENGINE balance → Run workflow (elle)
 node scripts/social-engine/tour.mjs webkit,firefox                  # baştan sona geçiş, öteki iki tarayıcıda
 scripts/social-engine/ship.sh <pr>                                  # birleştir, bekle, canlı sayfayı karşılaştır, doğrula
@@ -488,7 +504,11 @@ scripts/social-engine/ship.sh <pr>                                  # birleştir
 
 Bilinmesi gerekenler:
 
-- **Derleme çıktısı commit edilir.** Kaynak değişince `build.mjs` çalıştırılır; `public/games/social-engine/` altındaki dosyalar da commit'e girer. `--check` bunu denetler.
+- **Kod ayırırken** önce `node --experimental-strip-types scripts/social-engine/replay.mjs write /tmp/se-ilk` ile yeni bir dizine yaz. Sonra aynı komutta `write` yerine `check` kullan. Tohum 1–20 için on bir yolu dönüşümlü oynar. Her 24 saatin sonunda ve hayat ölçümü kapanınca kaydın bütün baytlarını karşılaştırır. İlk farkta dosyayı ve yeri söyler.
+- **Denge ölçümünde** makine doluysa `SE_BALANCE_JOBS=2` ile aynı anda en çok iki hayat oynat. Hayat sayısı ve süre sınırı aynı kalır. Aynı çıktı dosyasıyla devam edince tamamlanan tohumlar korunur.
+- **Takılma avında** süre işlemci saniyesidir. Tek hayatı yeniden görmek için son tohumu da yaz. Örneğin `stress.mjs 47 7200 47` yalnız 47’yi çalıştırır.
+- **Tarayıcıda** `tour.mjs` kendi boş bağlantı noktasını alır. `bot.mjs` için önce `serve.mjs` çalışsın. İkisi de `SE_URL` alır. `interruptions` sayfanın uyumasını, dokunuşu, haritayı, dört ayrı zorunlu kalışta ekranları ve yön değişimini dener.
+- **Derleme çıktısı commit edilir.** Kaynak değişince `build.mjs` çalıştırılır. esbuild ilk ekranla geç inen parçaları ayırır. Kilit dosyasında Vite ile gelen Rolldown küçük ortak dosyaları bağımlılık sırasına göre toplar. Ardından `public/games/social-engine/` altındaki dosyalar da commit'e girer. `--check` bunu denetler.
 - **Belgelerin sonunda boş satır kalmamalı**; `git diff --check` yoksa CI'yi düşürür.
 - **Yayın sırası:** PR → zorunlu kontroller → squash merge → Cloudflare'in kendi derlemesi (merge commit'indeki "Workers
   Builds: tariklab" kontrolü). Siteyi canlıya çıkaran budur: main'in `ci`, TC ve Boardworld koşularını en çok 15 dakika bekler

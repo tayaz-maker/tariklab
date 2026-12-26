@@ -6,7 +6,7 @@ import type { Career, Gig, Npc, Stop, World } from "../core/types.ts";
 import { DAY, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
-import { BINS, BUILDINGS } from "../world/map.ts";
+import { BINS, BUILDINGS } from "../world/district.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { Sahne } from "../world/oyun.ts";
 import { CEKCEK, COPTE, DESTE, KAPIDA, KILO, type Tur } from "../world/ufak.ts";

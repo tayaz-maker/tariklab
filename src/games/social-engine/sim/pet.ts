@@ -7,7 +7,7 @@ import { tl } from "../core/money.ts";
 import { hash, hashStr, rint2, rnd2 } from "../core/rng.ts";
 import { DONDU, GELDI, HALLER, KAPI, MAMA, NAZLI, OYUN, VEDA, VEDA_SONRA } from "../world/pet.ts";
 import type { Tale } from "../world/nizam.ts";
-import { SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
+import { SPOTS, homeOfTier, homeSpots } from "../world/district.ts";
 import type { Face } from "./career.ts";
 import type { View as Sheet } from "./finance.ts";
 import { unQuiet } from "./fame.ts";

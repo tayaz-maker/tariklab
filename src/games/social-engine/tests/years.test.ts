@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
-import { DAY, TPM, dateOf, dateOfDay, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, START_MIN, TPM, dateOf, dateOfDay, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { createWorld } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { beginPass, endPass, passMinute, passTo, passed, resumePass, yearWhy, type Pass, type Stop } from "../sim/pass.ts";
@@ -16,6 +16,7 @@ import { enrol } from "../sim/school.ts";
 import { tell } from "../sim/diary.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { TOLD } from "../sim/years.ts";
+import { passPage, runPress, type Run } from "../ui/time.ts";
 import { POSTS } from "../world/jobs.ts";
 
 const CALM = ["selam", "mesaj", "para", "saglik", "is", "aile", "takvim"];
@@ -257,4 +258,50 @@ test("forty years of it: a family grows up, a body grows old, nothing breaks and
   assert.ok(dowOf(minuteOf(w)) >= 0 && dayOf(minuteOf(w)) > 39 * (30 + TOLD));
   const size = encodeSave(w).length;
   assert.ok(size < 420000, `${size} letters to write down`);
+});
+
+/** Catch the five-minute step when a narrated day pays its bills. */
+function evening(money: number, bank: number) {
+  const w = life(3, bank),
+    p = w.player;
+  w.tick = (40 * DAY + hm(20, 55) - START_MIN) * TPM;
+  p.rent.due = minuteOf(w) + DAY;
+  p.money = money;
+  const pass = beginPass(w, passTo(w, "yil"), true);
+  w.paper = minuteOf(w) - 10 * DAY;
+  Object.assign(pass.paper!, { on: true, from: w.paper, day: [["yemek", -42]] });
+  passMinute(w, pass);
+  endPass(w);
+  assert.equal(todOf(minuteOf(w)), hm(21));
+  return { money: p.money, bank: p.fin.bank, purse: pass.purse };
+}
+
+test("a meal in a narrated year cannot turn an overdraft into money in the pocket", () => {
+  for (const cash of [0, 30]) assert.deepEqual(evening(cash, -400), { money: cash, bank: -400, purse: {} });
+});
+
+test("an old debt in the pocket is not paid out of the account on top of the meal", () => {
+  assert.deepEqual(evening(-100, 200), { money: -100, bank: 156.7, purse: { yemek: -43.3 } });
+});
+
+test("a narrated day records only the amount actually paid and never invents matching income", () => {
+  assert.deepEqual(evening(2, 3), { money: 0, bank: 0, purse: { yemek: -5 } });
+  assert.deepEqual(evening(7, 300), { money: 0, bank: 263.7, purse: { yemek: -43.3 } });
+});
+
+test("another year on the last card takes a year and obeys the same restrictions as the clock", () => {
+  const w = life(3);
+  w.tick = (365 * DAY + w.player.routine.wake - START_MIN) * TPM;
+  const m = minuteOf(w),
+    run: Run = { pass: beginPass(w, m, true), how: "yil", end: "bitti", stops: null, said: "", since: 0 };
+  endPass(w);
+  assert.match(passPage(w, run), /Bir yıl daha/);
+  assert.deepEqual(runPress(w, run, "tekrar"), { to: m + 365 * DAY });
+  w.tick += 143 * TPM;
+  for (const [how, days] of [["yarin", 1], ["hafta", 7], ["ay", 30], ["yil", 365]] as const) {
+    assert.deepEqual(runPress(w, { ...run, how }, "tekrar"), { to: minuteOf(w) + days * DAY });
+  }
+  w.player.law.heat = 60;
+  assert.match(passPage(w, run), /dosyalar/);
+  assert.equal(runPress(w, run, "tekrar"), null);
 });

@@ -4,7 +4,7 @@
 // hand out of the door and across the park, in front of whom nothing goes on; two houses after a divorce; and somebody grown up.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { makeKid } from "../../src/games/social-engine/sim/child.ts";
+import { kidsIn, makeKid } from "../../src/games/social-engine/sim/child.ts";
 import { BIRTHDAY, COMING, DOES, KID_MOMENTS, REPORT, VELI } from "../../src/games/social-engine/world/kids.ts";
 import { SIZES, audit } from "./phone.mjs";
 import { life } from "./road.mjs";
@@ -181,8 +181,22 @@ export async function kidChecks(browser, base, out) {
     home = [bed[0] + 1.5, bed[1] + 2],
     day = Math.floor((await minute()) / 1440);
   await until((day + 1) * 1440 + 19 * 60, home);
+  // At 19:00 a teenager can still be at the swings until 19:20 or 20:20. Account for all six
+  // on the actual evening first. Then see them all come indoors in the rain, at the same hour.
+  const evening = await se(() => structuredClone(window.__se.world())),
+    ids = AGES.map((_, i) => `cocuk${i}`),
+    inside = (house) => (house.folk ?? []).filter((q) => /^cocuk/.test(q.id) && !q.out).map((q) => q.id).sort(),
+    room = inside(evening.player.house),
+    street = (evening.player.house.sokak ?? []).filter((q) => !q.out).map((q) => q.id);
+  assert.deepEqual(room, kidsIn(evening).sort(), "every child due home is in the room");
+  assert.deepEqual([...room, ...street].sort(), ids, "all six are present exactly once");
+  await se(() => {
+    const w = window.__se.world(), m = window.__se.minute();
+    w.weather = { kind: "rain", from: m, to: m + 60 };
+  });
   await page.waitForFunction(() => (window.__se.world().player.house.folk ?? []).filter((q) => /^cocuk/.test(q.id)).length === 6, null, { timeout: 20000 });
   await page.waitForTimeout(900);
+  assert.deepEqual(inside((await me()).house), ids, "all six by name under one roof");
   await page.screenshot({ path: join(out, "kids-aksam.png") });
   await until((day + 2) * 1440 + 90, home);
   await page.waitForTimeout(900);

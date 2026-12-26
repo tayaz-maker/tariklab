@@ -1,0 +1,167 @@
+import type { World } from "../core/types.ts";
+import { hash, hashStr } from "../core/rng.ts";
+import { dayOf, hm, minuteOf } from "../core/time.ts";
+import { BUILDINGS, CANAL, W, type Building, isOpenAt, isHome, homeOfTier, isShopRoom } from "../world/district.ts";
+import { CH, CW, DOORS, type Front, type House, STYLES, frontOfShop, mat, paintHouse, plate, beyond } from "./buildings.ts";
+import { DEEDS, DOOR_OF } from "../world/lease.ts";
+import { isOpenNow, shopName } from "../sim/shop.ts";
+import type { Scene } from "./frame.ts";
+import { pic, pool } from "./sprites.ts";
+
+/** What stands behind each door, by its deed. */
+const FORSALE: Record<string, string[]> = Object.fromEntries(Object.keys(DEEDS).map((d) => [d, Object.keys(DOOR_OF).filter((k) => DOOR_OF[k] === d)]));
+
+const SHOP_HOURS: Record<string, [number, number]> = {
+  balik: [hm(8), hm(18, 30)], sahaf: [hm(10), hm(19)], fener: [hm(9, 30), hm(18, 30)], eczane: [hm(9), hm(19)], poyraz: [hm(10), hm(20)],
+  kahve: [hm(7, 30), hm(23, 59)], berber: [hm(9), hm(19, 30)], nalbur: [hm(8, 30), hm(19)], karakol: [0, hm(23, 59)], pavyon: [hm(20, 30), hm(23, 59)],
+  ruzgar: [hm(10), hm(21)], tepe: [hm(10), hm(20)],
+};
+
+// The city beyond the slice: rows to the north, columns to the west and the east.
+export const BACKDROP: Building[] = [];
+for (const gy of [-18, -11, -4]) for (let gx = -26; gx + 6 <= W + 18; gx += 7) if (gx + 6 <= CANAL[0] || gx >= CANAL[1]) BACKDROP.push({ id: `bn${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 6, floors: 3 });
+for (const gx of [-26, -19, -12, -5]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `bw${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
+for (const gx of [W + 1, W + 8, W + 15]) for (const gy of [4, 11, 18]) BACKDROP.push({ id: `be${gx}_${gy}`, name: "", x0: gx, y0: gy, x1: gx + 6, y1: gy + 5, floors: 3 });
+BACKDROP.sort((a, b) => a.y1 - b.y1);
+
+/** The cache belongs to one renderer. Snow on the roofs invalidates it. */
+export function createFacades() {
+  const houses = new Map<string, House>();
+  /** What is behind the window of a room that can be let. */
+  const frontNow = (w: World, id: string): Front => {
+    const s = w.player.shop;
+    return !s || s.at !== id ? { st: "bos" } : { st: minuteOf(w) < s.ready ? "usta" : isOpenNow(w) ? "acik" : "kapali", kind: s.kind, name: s.name ? shopName(s) : "" };
+  };
+  const dressed: Record<string, string> = {}; // how each of them was painted last
+  function houseOf(b: Building, stranger: boolean, snow: number, w?: World): House {
+    if (w && isShopRoom(b.id)) {
+      const f = frontNow(w, b.id),
+        key = `${b.id}|${f.st}|${f.kind}|${f.name}`;
+      if (dressed[b.id] !== key || !houses.has(b.id)) {
+        // open and shut are kept side by side: twice a day is no reason to paint a house
+        const was = houses.get(b.id);
+        if (was && dressed[b.id]) houses.set(dressed[b.id], was);
+        dressed[b.id] = key;
+        const kept = houses.get(key) ?? paintHouse(b, frontOfShop(b.id, f), snow);
+        houses.set(b.id, kept);
+        return kept;
+      }
+    }
+    let h = houses.get(b.id);
+    if (!h) houses.set(b.id, (h = paintHouse(b, stranger ? beyond(b, hashStr(b.id)) : STYLES[b.id], snow)));
+    return h;
+  }
+
+  function queue(scene: Scene): void {
+    const { w, t, now, m, dark, kesik, pv, season, cut, ix, iy, X, Y, c, put, seen, wet, mirrors, nodes, bright, glows, late } = scene;
+    const home: Record<string, number> = {};
+    if (dark > 0.08) for (const n of w.npcs) if (n.hidden && n.hidden !== "away" && n.hidden !== "tramvay" && n.act.type !== "sleep") home[n.hidden] = (home[n.hidden] ?? 0) + 1;
+    const evening = now >= hm(18) || now < hm(0, 30) ? 0.4 : now < hm(2) ? 0.14 : 0.05;
+    const lamps = (b: Building, h: House, stranger: boolean): void => {
+      if (dark <= 0.1) return;
+      const hx = h.x - ix,
+        hy = h.y - iy,
+        hours = SHOP_HOURS[b.id],
+        open = kesik ? false : isShopRoom(b.id) ? w.player.shop?.at === b.id && isOpenNow(w) : b.venue ? b.id !== "marti" && isOpenAt(b.id, now) : !!hours && now >= hours[0] && now < hours[1],
+        k = Math.min(1, dark * 1.6),
+        res = h.windows.filter((q) => !q.shop),
+        lit = kesik ? (hash(hashStr(b.id) + dayOf(m), 77) < 0.45 ? 1 : 0) : stranger ? Math.round(res.length * evening) : Math.min(res.length, (isHome(b.id) && pv === b ? 0 : (home[b.id] ?? 0) * 2) + Math.round(res.length * evening * 0.7)),
+        order = res.map((q, i) => [hash(hashStr(b.id) + dayOf(m), i), q] as const).sort((p, q) => p[0] - q[0]);
+      c.globalAlpha = k;
+      const pane = (q: { x: number; y: number; w: number; h: number }, col: string, r: number): void => {
+        c.fillStyle = col;
+        c.fillRect(hx + q.x, hy + q.y, q.w, q.h);
+        c.fillStyle = "#fff6dc";
+        c.fillRect(hx + q.x + 1, hy + q.y + 1, 2, q.h - 3);
+        c.fillStyle = "rgba(90,40,30,0.55)";
+        if (q.w < 12) c.fillRect(hx + q.x + (q.w >> 1), hy + q.y, 1, q.h);
+        bright.push([hx + q.x, hy + q.y, q.w, q.h]);
+        glows.push([hx + q.x + q.w / 2, hy + q.y + q.h / 2, r, col, k * 0.55]);
+      };
+      for (let i = 0; i < lit && i < order.length; i++) pane(order[i][1], kesik ? "#c8803a" : i % 3 ? "#ffc86a" : "#ffe08a", kesik ? 9 : 16);
+      // a lit shop window: the goods show, in warm light
+      if (open) for (const q of h.windows) if (q.shop) {
+        c.globalAlpha = 0.3 * k;
+        c.fillStyle = "#ffd27a";
+        c.fillRect(hx + q.x, hy + q.y, q.w, q.h);
+        c.globalAlpha = k;
+        bright.push([hx + q.x - 1, hy + q.y - 1, q.w + 2, q.h + 2]);
+        for (let u = 12; u < q.w; u += 34) glows.push([hx + q.x + u, hy + q.y + q.h + 4, 34, "#ffb45a", k * 0.8]);
+      }
+      const burns = isShopRoom(b.id) ? (open || (w.player.shop?.at === b.id && w.player.shop.up.tabela) ? 1 : 0.12) : open || b.venue || !hours || b.id === "eczane" ? 1 : 0.22;
+      if (h.neon && !kesik) {
+        c.globalAlpha = Math.min(1, dark * 2) * burns;
+        c.drawImage(h.neon, hx, hy);
+        if (h.sign && burns === 1) {
+          const q = h.sign;
+          bright.push([hx + q.x, hy + q.y, q.w, q.h]);
+          glows.push([hx + q.x + q.w / 2, hy + q.y + q.h / 2 + 6, Math.max(44, q.w * 0.95), q.ink, Math.min(1, dark * 1.4)]);
+          late.push(() => {
+            // the tube's own haze
+            c.globalCompositeOperation = "lighter";
+            c.globalAlpha = 0.28 * dark;
+            const p = pool(q.w * 0.8, q.ink);
+            c.drawImage(p, Math.round(hx + q.x + q.w / 2 - p.width / 2), Math.round(hy + q.y + q.h / 2 - p.height / 2));
+            c.globalCompositeOperation = "source-over";
+            c.globalAlpha = 1;
+          });
+        }
+      }
+      c.globalAlpha = 1;
+    };
+    for (const b of BACKDROP) {
+      if (!seen(X(b.x0) - 14, Y(b.y0) - 20, (b.x1 - b.x0) * CW + 28, (b.y1 - b.y0) * CH + 34)) continue;
+      const h = houseOf(b, true, season[3]);
+      nodes.push({ d: b.y1 * CH, draw: () => {
+        c.drawImage(h.cv, h.x - ix, h.y - iy);
+        lamps(b, h, true);
+      } });
+    }
+    for (const b of BUILDINGS) {
+      if (!seen(X(b.x0) - 14, Y(b.y0) - 20, (b.x1 - b.x0) * CW + 28, (b.y1 - b.y0) * CH + 34)) continue;
+      const h = houseOf(b, false, season[3], w),
+        a = b.venue ? cut[b.id] : 0;
+      if (wet > 0 && dark > 0.12 && h.neon && h.sign && a < 0.5 && !kesik) {
+        const hours = SHOP_HOURS[b.id];
+        if (isShopRoom(b.id) ? w.player.shop?.at === b.id && isOpenNow(w) : b.venue || !hours || b.id === "eczane" || (now >= hours[0] && now < hours[1])) mirrors.push([h.x - ix + h.sign.x + h.sign.w / 2, Y(b.y1) + 5, h.sign.w * 0.9, 62, h.sign.ink, wet * Math.min(1, dark * 1.8)]);
+      }
+      nodes.push({ d: b.y1 * CH, draw: () => {
+        if (a >= 0.99) return;
+        c.globalAlpha = 1 - a;
+        c.drawImage(h.cv, h.x - ix, h.y - iy);
+        c.globalAlpha = 1;
+        if (a < 0.1) lamps(b, h, false);
+        if (h.smoke && isOpenAt(b.id, now)) {
+          for (let i = 0; i < 4; i++) {
+            const u = (((t / 3600 + i / 4) % 1) + 1) % 1,
+              r = 2 + Math.floor(u * 5);
+            c.globalAlpha = 0.5 * (1 - u) * (1 - a);
+            c.fillStyle = dark > 0.5 ? "#8f86b8" : "#ffffff";
+            c.fillRect(h.x - ix + h.smoke[0] - r + Math.round(u * 16 + Math.sin(u * 8 + i) * 3), h.y - iy + h.smoke[1] - Math.round(u * 34) - r, r * 2, r * 2 - 1);
+          }
+          c.globalAlpha = 1;
+        }
+      } });
+      // the mat at every door one can go in by
+      const d = DOORS[b.id];
+      if (d && (!isHome(b.id) || homeOfTier(w.player.home.tier) === b.id)) {
+        const side = !!STYLES[b.id].side,
+          own = isHome(b.id),
+          mine = isShopRoom(b.id) && w.player.shop?.at !== b.id,
+          cv = pic(own ? "matHome" : mine ? "matBos" : "mat", () => mat(own ? "EVİN" : mine ? "BOŞ" : "GİRİŞ"));
+        nodes.push({ d: 0, draw: () => put(cv, side ? X(d[0]) + 7 : X(d[0] + 0.5) - (cv.width >> 1), side ? Y(d[1]) + 1 : Y(b.y1) + 2) });
+      }
+    }
+    // the agent's papers beside the doors behind which something is for sale, or is the player's and to let
+    for (const id in DEEDS) {
+      const q = DEEDS[id],
+        word = w.player.props.some((x) => x.ask && DOOR_OF[x.id] === id) ? "KİRALIK" : FORSALE[id].some((k) => !w.player.props.some((x) => x.id === k)) ? "SATILIK" : "";
+      if (!word || !seen(X(q.x) - 30, Y(q.y) - 40, 60, 40)) continue;
+      const cv = pic(`kagit${word}`, () => plate(word, word === "SATILIK" ? "#c22a2a" : "#ffc93f", word === "SATILIK" ? "#fff2d0" : "#3a1f14")),
+        side = !!STYLES[id].side;
+      nodes.push({ d: q.y * CH, draw: () => put(cv, X(q.x) - (cv.width >> 1) + (side ? 14 : 0), Y(q.y) - (side ? 12 : 27)) });
+    }
+  }
+
+  return { queue, clear: () => houses.clear() };
+}

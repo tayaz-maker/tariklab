@@ -18,7 +18,7 @@ import type { View, WayOut } from "./career.ts";
 import { able, spend } from "./purse.ts";
 import { isHoliday } from "../core/season.ts";
 import { evdeKal, kapaliMi } from "../core/genelge.ts";
-import { SPOTS, homeOfTier, homeSpots } from "../world/map.ts";
+import { SPOTS, homeOfTier, homeSpots } from "../world/district.ts";
 
 export { schoolingOf } from "./bare.ts";
 export const holds = (w: World, doc: string): boolean => w.player.school.docs.includes(doc);
@@ -62,9 +62,10 @@ export function enrol(w: World, id: string): string {
   const pals = s.days ? w.npcs.filter((n) => n.age <= 42 && (n.rel.player ?? 0) < 25 && !hasNumber(w, n.id)).sort((a, b) => hash(w.seed, hashStr(a.id), dayOf(m)) - hash(w.seed, hashStr(b.id), dayOf(m))).slice(0, 2).map((n) => n.id) : [],
     term = Math.min(s.terms - 1, q.left[id === "uni2" ? "uni" : id] ?? 0);
   q.at = { id, term, since: m, steps: 0, exam: examDay(s, m), again: 0, paid: month(m), frozen: 0, day: dayOf(m), read: -1, marks: [], burs: false, pals };
+  const next = nextClass(w);
   p.done.kayit = (p.done.kayit ?? 0) + 1;
   bump(p, "moral", 3);
-  return `${s.name}: kaydın yapıldı, ${tl(s.fee)}. ${term ? `Kaldığın yerden, ${term + 1}. dönemden. ` : ""}${s.days ? `İlk ders ${whenWord(w, nextClass(w))}${s.ferry ? ", vapurla" : ", Sahaf Pasajı'nın üst katı"}.` : s.trade ? "Ders tezgâhta; her mesai sayılır." : `Kitapları aldın; sınav ${dateText(q.at.exam, false)}.`}`;
+  return `${s.name}: kaydın yapıldı, ${tl(s.fee)}. ${term ? `Kaldığın yerden, ${term + 1}. dönemden. ` : ""}${s.days ? `İlk ders ${whenWord(w, next)}${ekranda(next) ? ", evde ekranda" : s.ferry ? ", vapurla" : ", Sahaf Pasajı'nın üst katı"}.` : s.trade ? "Ders tezgâhta; her mesai sayılır." : `Kitapları aldın; sınav ${dateText(q.at.exam, false)}.`}`;
 }
 /** Out of a purse or, if that will not do, out of the bank. */
 const pay = (w: World, sum: number): boolean => spend(w.player, sum, "okul", "cash") !== null;
@@ -100,21 +101,22 @@ export function nextClass(w: World): number {
   return 0;
 }
 /** While the doors are shut (core/genelge.ts) a lesson is at one's own table. */
-const ekranda = (m: number): boolean => kapaliMi(m) || evdeKal(m);
+export const ekranda = (m: number): boolean => kapaliMi(m) || evdeKal(m);
+/** The destination is decided for the hour of the lesson, even if the trip starts earlier. */
+export function schoolDoor(w: World, s: School, m: number): { x: number; y: number; name: string } {
+  if (!ekranda(m)) return { x: s.x, y: s.y, name: s.name };
+  const { x, y } = SPOTS[homeSpots(homeOfTier(w.player.home.tier)).seat];
+  return { x, y, name: `${s.name}, ekranda` };
+}
 /** What the school wants at a minute: a lesson, or the examination. Within `ahead` minutes. */
 export function schoolCall(w: World, ahead = 40): { m: number; x: number; y: number; k: "ders" | "sinav"; name: string; label: string } | null {
   const a = w.player.school.at,
     m = minuteOf(w);
   if (!a || a.frozen) return null;
-  const s = schoolOf(a.id),
-    at = (t: number): { x: number; y: number; name: string } => {
-      if (!ekranda(t)) return { x: s.x, y: s.y, name: s.name };
-      const { x, y } = SPOTS[homeSpots(homeOfTier(w.player.home.tier)).seat];
-      return { x, y, name: `${s.name}, ekranda` };
-    };
-  if (m >= a.exam - Math.max(ahead, 60) && m < a.exam + 30) return { ...at(a.exam), m: a.exam, k: "sinav", label: ekranda(a.exam) ? "Ekranı aç, sınava gir" : s.ferry ? "Vapura bin, sınava git" : "Sınava gir" };
+  const s = schoolOf(a.id);
+  if (m >= a.exam - Math.max(ahead, 60) && m < a.exam + 30) return { ...schoolDoor(w, s, a.exam), m: a.exam, k: "sinav", label: ekranda(a.exam) ? "Ekranı aç, sınava gir" : s.ferry ? "Vapura bin, sınava git" : "Sınava gir" };
   const next = nextClass(w);
-  if (next && m >= next - ahead && m < next + 30) return { ...at(next), m: next, k: "ders", label: ekranda(next) ? "Ekranı aç, derse gir" : s.ferry ? "Vapura bin, derse git" : "Derse gir" };
+  if (next && m >= next - ahead && m < next + 30) return { ...schoolDoor(w, s, next), m: next, k: "ders", label: ekranda(next) ? "Ekranı aç, derse gir" : s.ferry ? "Vapura bin, derse git" : "Derse gir" };
   return null;
 }
 /** Whether a lesson or an examination is on at a time to come. */
@@ -383,7 +385,7 @@ export function schoolMinute(w: World, m: number): void {
           return;
         }
       }
-      if (!a.frozen && day === dayOf(a.exam) - 3 && planOn(w)) text(w, "okul", `${s.name}: Sınavın ${whenWord(w, a.exam)}${s.ferry ? ", karşı yakada" : ", Sahaf Pasajı üst kat"}. ${how(w)}`, { kind: "okulhaber" });
+      if (!a.frozen && day === dayOf(a.exam) - 3 && planOn(w)) text(w, "okul", `${s.name}: Sınavın ${whenWord(w, a.exam)}${ekranda(a.exam) ? ", evde ekranda" : s.ferry ? ", karşı yakada" : ", Sahaf Pasajı üst kat"}. ${how(w)}`, { kind: "okulhaber" });
       // whoever sits nearby lends their notes, if they think well of the player
       if (!a.frozen && a.pals.length && a.steps < s.per && hash(w.seed, day, 83) < 0.05) {
         const pal = a.pals.find((id) => (w.npcs.find((n) => n.id === id)?.rel.player ?? 0) >= 14 && hasNumber(w, id));

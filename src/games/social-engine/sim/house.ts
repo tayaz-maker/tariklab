@@ -9,7 +9,7 @@ import type { ConvoOpt, House, Npc, Placed, Player, World } from "../core/types.
 import { DAY, clockText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { pick2, rint2, rnd2 } from "../core/rng.ts";
-import { W, blockAt, buildingById, comfortOf, fixedAt, homeOfTier, homeSpots, isGround, roomAt, setFurniture, SPOTS, venueAt } from "../world/map.ts";
+import { W, blockAt, buildingById, comfortOf, fixedAt, homeOfTier, homeSpots, isGround, roomAt, setFurniture, SPOTS, venueAt } from "../world/district.ts";
 import { accusative } from "../core/suffix.ts";
 import { bump, unwind } from "./stats.ts";
 import { hold } from "./vice.ts";
@@ -194,15 +194,21 @@ export function put(w: World, from: string | number, x: number, y: number): bool
   furnish(w);
   return true;
 }
-/** Back into its box. */
-export function takeUp(w: World, id: number): string | null {
+/** Anything carried out of the flat must leave the same space as packing it up. */
+export function takeOut(w: World, id: number): Placed | null {
   const h = w.player.house,
     i = h.items.find((q) => q.id === id);
   if (!i) return null;
   h.items = h.items.filter((q) => q !== i);
-  h.box.push(i.k);
   h.rev++;
   furnish(w);
+  return i;
+}
+/** Back into its box. */
+export function takeUp(w: World, id: number): string | null {
+  const i = takeOut(w, id);
+  if (!i) return null;
+  w.player.house.box.push(i.k);
   return i.k;
 }
 /** The whole flat into boxes: on the day of a move. */

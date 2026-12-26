@@ -1,7 +1,8 @@
 // Daramcık from above: the little window in the corner and the big map that opens from it. The ground is painted once
 // for each size; people, marks and the player go on top.
 import type { World } from "../core/types.ts";
-import { BUILDINGS, H, PROPS, SERVICES, T, W, homeOfTier, tileAt, venueAt, type Building } from "../world/map.ts";
+import { BUILDINGS, H, PROPS, SERVICES, T, W, homeOfTier, tileAt, venueAt, type Building } from "../world/district.ts";
+import { hash } from "../core/rng.ts";
 import { STYLES } from "../render/buildings.ts";
 import { TRAM_STOPS } from "../sim/tram.ts";
 import { iconUrl } from "./icons.ts";
@@ -14,7 +15,7 @@ import { minuteOf } from "../core/time.ts";
 
 /** `goal`: the next thing to do, marked with an arrow rather than a ring. */
 export type Mark = { x: number; y: number; col: string; goal?: boolean; /** A small picture in a frame instead of a ring: a friend's face, one's own scooter. */ pic?: HTMLCanvasElement };
-const COL = { sea: "#2380d8", deep: "#4aa4ea", yard: "#5f9a5a", cobble: "#e0c79a", road: "#6a5f94", alley: "#8f80b4", plaza: "#e6b880", quay: "#a4b8e4", pier: "#c4864a", grass: "#5cc052", bridge: "#d8c6a0", tea: "#d8704a", rail: "#e8e4fa" };
+const COL = { sea: "#18539c", deep: "#122c6a", yard: "#21344b", cobble: "#bf8765", road: "#352950", alley: "#5a4b83", plaza: "#ebad6c", quay: "#7e91c1", pier: "#c4864a", grass: "#329968", bridge: "#d8c6a0", tea: "#c55445", rail: "#d8d5ef" };
 const MARGIN = 6;
 const TOP = 1; // the hills behind the street hold nothing to walk to
 
@@ -25,31 +26,80 @@ function paint(k: number): HTMLCanvasElement {
   const c = cv.getContext("2d")!;
   const box = (x0: number, y0: number, x1: number, y1: number, col: string) => {
     c.fillStyle = col;
-    c.fillRect(Math.round((x0 + MARGIN) * k), Math.round((y0 + TOP) * k), Math.round((x1 - x0) * k), Math.round((y1 - y0) * k));
+    c.fillRect(Math.round((x0 + MARGIN) * k), Math.round((y0 + TOP) * k), Math.round((x1 + MARGIN) * k) - Math.round((x0 + MARGIN) * k), Math.round((y1 + TOP) * k) - Math.round((y0 + TOP) * k));
   };
+  // The same shore at both scales. All the masonry, reflections and roof tiles are baked into the map.
+  const wide = k >= 12;
   box(-MARGIN, -MARGIN, W + MARGIN, H + MARGIN, COL.sea);
-  for (let y = 28; y < H + MARGIN; y += 3) for (let x = -MARGIN; x < W + MARGIN; x += 7) box(x + ((y * 5) % 7), y, x + ((y * 5) % 7) + 2, y + 0.4, COL.deep);
+  box(-MARGIN, 33, W + MARGIN, H + MARGIN, "#143e83");
+  box(-MARGIN, 37, W + MARGIN, H + MARGIN, COL.deep);
+  for (let y = 27; y < H + MARGIN; y++) for (let x = -MARGIN; x < W + MARGIN; x += 3) {
+    const n = Math.floor(hash(x + 100, y) * 10000), a = x + (n % 25) / 10;
+    if (n % 3) box(a, y + 0.4, a + 0.3 + (n % 13) / 10, y + 0.6, y < 30 && n % 2 ? "#7de7e4" : y < 34 ? "#3184c9" : "#215499");
+    if (wide && !(n % 5)) box(a + 0.3, y + 0.75, a + 1, y + 0.9, "#529fce");
+  }
   box(-MARGIN, -MARGIN, 45, 27, COL.yard);
   box(48, -MARGIN, W + MARGIN, 27, COL.yard);
+  box(-MARGIN, 27, W + MARGIN, 27.6, "#111e46");
+  box(-MARGIN, 27.6, W + MARGIN, 27.8, "#55d1dc");
   const cols: Record<number, string> = { [T.COBBLE]: COL.cobble, [T.ALLEY]: COL.alley, [T.PLAZA]: COL.plaza, [T.QUAY]: COL.quay, [T.PIER]: COL.pier, [T.GRASS]: COL.grass, [T.BRIDGE]: COL.bridge };
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       const t = tileAt(x, y);
       if (cols[t]) box(x, y, x + 1, y + 1, x >= 9 && x < 16 && y >= 13 && y < 23 && t === T.PLAZA ? COL.tea : cols[t]);
+      if (!wide || !cols[t]) continue;
+      if (t === T.PIER) {
+        box(x, y, x + 1, y + 0.14, "#794856");
+        box(x, y + 0.16, x + 1, y + 0.28, "#f9ca79");
+      } else if (t === T.GRASS) {
+        if (hash(x, y) < 0.33) box(x, y, x + 0.3, y + 0.3, "#71d379");
+      } else {
+        const v = (y % 2) * 0.5;
+        box(x, y, x + 1, y + 0.09, "#26173a25");
+        box(x + v, y, x + v + 0.09, y + 1, "#26173a1c");
+      }
     }
+  // A gold ring around the statue and the sleepers on the tram line.
+  if (wide) for (let y = -42; y <= 42; y++) {
+    const a = Math.round(Math.sqrt(42 * 42 - y * y) / 2) / 5, b = 18 + y / 10;
+    for (const x of [25 - a, 25 + a]) box(x - 0.14, b, x + 0.14, b + 0.23, "#fce199");
+  }
   box(8, 10, 45, 12, COL.road);
   box(51, 10, W, 12, COL.road);
-  box(8, 10.85, W, 11.15, COL.rail);
+  if (wide) {
+    for (let x = 8; x < W; x++) box(x, 10.35, x + 0.25, 11.65, "#725385");
+    for (const y of [10.52, 11.28]) box(8, y, W, y + 0.18, COL.rail);
+  } else box(8, 10.85, W, 11.15, COL.rail);
   for (const b of BUILDINGS) {
     const st = STYLES[b.id];
+    if (wide) box(b.x0 + 0.4, b.y0 + 0.3, b.x1 + 0.4, b.y1 + 0.45, "#19112d69");
     box(b.x0, b.y0, b.x1, b.y1, "#130b1b");
     box(b.x0 + 0.25, b.y0 + 0.25, b.x1 - 0.25, b.y1 - 0.25, st.top);
     box(b.x0 + 0.25, b.y1 - 1.4, b.x1 - 0.25, b.y1 - 0.25, st.wall);
+    if (!wide) continue;
+    box(b.x0 + 0.25, b.y0 + 0.25, b.x1 - 0.25, b.y0 + 0.45, "#fff5bf96");
+    for (let y = b.y0 + 0.9; y < b.y1 - 1.6; y += st.roof === "tile" ? 0.55 : 1.2)
+      box(b.x0 + 0.25, y, b.x1 - 0.25, y + 0.13, "#220f3642");
+    box(b.x0 + 0.25, b.y1 - 1.55, b.x1 - 0.25, b.y1 - 1.28, st.trim);
+    for (let x = b.x0 + 0.6; x + 0.65 < b.x1 - 0.25; x += 1.2) {
+      box(x, b.y1 - 1.14, x + 0.65, b.y1 - 0.42, "#2e194a");
+      box(x, b.y1 - 1.07, x + 0.5, b.y1 - 0.62, "#ffe288");
+    }
+    if (b.door) {
+      const x = b.door.in[0];
+      box(x, b.y1 - 1.3, x + 1, b.y1, "#190d2e");
+      box(x, b.y1 - 1.45, x + 1, b.y1 - 1.25, "#7affe3");
+    }
   }
   for (const p of PROPS) {
     if (p.k === "tree") {
-      box(Math.floor(p.x) - 0.25, Math.floor(p.y) - 0.25, Math.floor(p.x) + 1.25, Math.floor(p.y) + 1.25, "#2d6b3c");
-      box(Math.floor(p.x), Math.floor(p.y) - 0.1, Math.floor(p.x) + 0.8, Math.floor(p.y) + 0.7, "#6fc46a");
+      const x = Math.floor(p.x), y = Math.floor(p.y);
+      box(x + 0.15, y + 0.6, x + 1.5, y + 1.45, "#28143f48");
+      box(x - 0.25, y, x + 1.25, y + 1, "#102638");
+      box(x, y - 0.25, x + 1, y + 1.25, "#102638");
+      box(x, y, x + 1, y + 1, "#198460");
+      box(x, y, x + 0.75, y + 0.65, "#80da62");
+      if (wide) box(x + 0.15, y, x + 0.5, y + 0.3, "#cbef79");
     } else if (p.k === "statue") box(Math.floor(p.x), Math.floor(p.y), Math.floor(p.x) + 1, Math.floor(p.y) + 1, "#d8d2e8");
   }
   return cv;
@@ -142,7 +192,7 @@ function wash(c: CanvasRenderingContext2D, w: World, at: (x: number, y: number) 
     const [x0, y0, x1, y1] = AREA[t.id],
       [ax, ay] = at(x0, y0),
       [bx, by] = at(x1, y1);
-    c.globalAlpha = (0.1 + s.grip / 420) * deep;
+    c.globalAlpha = (0.07 + s.grip / 680) * deep;
     c.fillStyle = col;
     c.fillRect(ax, ay, bx - ax, by - ay);
     c.globalAlpha = 0.95;
@@ -165,9 +215,9 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
     b = base(k * dpr),
     c = cv.getContext("2d")!;
   cv.width = b.width;
-  cv.height = b.height;
+  cv.height = Math.ceil((H + TOP + 1) * k * dpr);
   cv.style.width = `${b.width / dpr}px`;
-  cv.style.height = `${b.height / dpr}px`;
+  cv.style.height = `${cv.height / dpr}px`;
   c.imageSmoothingEnabled = false;
   c.drawImage(b, 0, 0);
   const at = (x: number, y: number): [number, number] => [(x + MARGIN) * k * dpr, (y + TOP) * k * dpr];
@@ -175,31 +225,53 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
   c.textAlign = "center";
   c.textBaseline = "middle";
   const own = homeOfTier(w.player.home.tier);
+  // Leave room for the player, the goal and the vehicles before setting type. At a crowded counter
+  // move the label a few pixels, never the pin: that position is also the target of a tap.
+  const occupied: { x: number; y: number; rx: number; ry: number }[] = [];
+  function reserve(x: number, y: number, r: number): void {
+    const [a, b] = at(x, y);
+    occupied.push({ x: a, y: b, rx: r * dpr, ry: r * dpr });
+  }
+  reserve(w.player.x, w.player.y, k);
+  for (const m of marks) reserve(m.x, m.y - (m.goal ? 0.7 : 0), m.pic ? 7 * Math.round(k * dpr / 5) / dpr + k * 0.4 : k * 1.25);
+  function label(x: number, y: number, width: number, height: number): [number, number] {
+    const [a, b] = at(x, y), rx = width / 2 + dpr, ry = height / 2 + dpr;
+    for (let i = 0; i <= 6; i++) for (const sign of [1, -1]) {
+      const v = Math.round(b + sign * i * 8 * dpr);
+      if (v < ry || v + ry > cv.height || occupied.some((q) => Math.abs(a - q.x) < rx + q.rx && Math.abs(v - q.y) < ry + q.ry)) continue;
+      occupied.push({ x: a, y: v, rx, ry });
+      return [a, v];
+    }
+    return [a, b];
+  }
   const tag = (x: number, y: number, text: string, bg: string, fg: string, size = 11) => {
     c.font = `800 ${size * dpr}px system-ui, sans-serif`;
-    const [X, Y] = at(x, y),
-      tw = c.measureText(text).width + 8 * dpr;
+    const tw = Math.ceil(c.measureText(text).width / 2 + 4 * dpr) * 2,
+      [X, Y] = label(x, y, tw, size * 1.44 * dpr);
     c.fillStyle = "#130b1b";
     c.fillRect(X - tw / 2 - dpr, Y - (size * 0.72 + 1) * dpr, tw + 2 * dpr, (size * 1.44 + 2) * dpr);
     c.fillStyle = bg;
     c.fillRect(X - tw / 2, Y - size * 0.72 * dpr, tw, size * 1.44 * dpr);
+    c.fillStyle = "#ffffff47";
+    c.fillRect(X - tw / 2, Y - size * 0.72 * dpr, tw, dpr);
     c.fillStyle = fg;
     c.fillText(text, X, Y + 0.5 * dpr);
   };
   BUILDINGS.forEach((bl: Building, i) => tag((bl.x0 + bl.x1) / 2, bl.y0 + (bl.y1 - bl.y0) * (i % 2 ? 0.62 : 0.3), bl.id === own ? `Evin` : SHORT[bl.id], bl.id === own ? "#ffc93f" : "#2b1d52", bl.id === own ? "#2a1604" : "#f6efff"));
   for (const [x, y, t] of [[25, 21.5, "İskele Meydanı"], [12.3, 18.2, "Çay Bahçesi"], [65.5, 17, "Park"], [96, 21.2, "Pazaryeri"], [112, 18, "Halı Saha"], [25, 31.5, "İskele"], [30, 11.9, "Çarşı Sokağı"], [70, 11.9, "Değirmen Caddesi"], [100, 11.9, "Pazar Caddesi"], [60, 25.6, "Rıhtım"],
-    [43.6, 6, "Sokkum|Sokak"], [49.6, 6, "Amvere|Çıkmazı"], [118.6, 17.6, "Amcıklı|Yokuşu"], [53.3, 21.6, "Amısulu|Parkı"], [111, 23.4, "Amağacı"], [99, 34, "Kangele"], [117.4, 31, "Sikkale"], [41, 15.4, "Amgülü"], [11, 24.6, "Ampınar"], [118.4, 22.4, "Amıvar"]] as [number, number, string][]) t.split("|").forEach((line, i, l) => {
-    // the later names are the smaller ones, and stand in two lines where the lane is narrow
-    const size = l.length > 1 || /^(Am|Kan|Sik)/.test(line) ? 10 : 11;
+    [43.6, 6, "Sokkum|Sokak"], [49.6, 6, "Amvere|Çıkmazı"], [118.6, 17.6, "Amcıklı|Yokuşu"], [53.3, 21.6, "Amısulu|Parkı"], [111, 23.4, "Amağacı"], [99, 34, "Kangele"], [117.4, 31, "Sikkale"], [41, 15.4, "Amgülü"], [11, 24.6, "Ampınar"], [118.4, 22.4, "Amıvar"]] as [number, number, string][]) {
+    const lines = t.split("|"), size = lines.length > 1 || /^(Am|Kan|Sik)/.test(t) ? 10 : 11;
     c.font = `800 ${size * dpr}px system-ui, sans-serif`;
-    const [X, Y0] = at(x, y),
-      Y = Y0 + (i - (l.length - 1) / 2) * 11 * dpr;
-    c.lineWidth = 3 * dpr;
-    c.strokeStyle = "rgba(19,11,27,0.85)";
-    c.strokeText(line, X, Y);
+    const [X, Y] = label(x, y, Math.max(...lines.map((s) => c.measureText(s).width)), lines.length * 11 * dpr);
+    c.lineWidth = 3.5 * dpr;
+    c.strokeStyle = "#1e0d38";
     c.fillStyle = size === 10 ? "#ffe9a8" : "#ffffff";
-    c.fillText(line, X, Y);
-  });
+    lines.forEach((line, i) => {
+      const top = Y + (i - (lines.length - 1) / 2) * 11 * dpr;
+      c.strokeText(line, X, top);
+      c.fillText(line, X, top);
+    });
+  }
   for (const t of TURFS) {
     const s = w.turf[t.id];
     tag(t.corner[0], t.corner[1] + 1.5, `${t.name}: ${s.who === "sen" ? "senin" : s.who ? rivalDef(s.who).name : "sahipsiz"}${s.who ? ` %${Math.round(s.grip)}` : ""}`, s.who ? colourOf(s.who) : "#cfc4ec", s.who === "keten" ? "#ffffff" : "#1a0f2c", 11);

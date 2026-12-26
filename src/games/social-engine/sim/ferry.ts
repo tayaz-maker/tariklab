@@ -1,7 +1,7 @@
 import type { World } from "../core/types.ts";
 import { DAY, clockText, dayOf, todOf } from "../core/time.ts";
 import { rint } from "../core/rng.ts";
-import { GANGWAY } from "../world/map.ts";
+import { GANGWAY } from "../world/district.ts";
 import { moving, say, till } from "./npc.ts";
 
 // The ferry is the neighbourhood's pulse. Its position is a pure function of the clock;

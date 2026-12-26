@@ -15,7 +15,7 @@ import { crewFightOver } from "./crew.ts";
 import { rnd2, rint2 } from "../core/rng.ts";
 import { rumour } from "./gossip.ts";
 import { soil } from "./wear.ts";
-import { T, tileAt, venueAt } from "../world/map.ts";
+import { T, tileAt, venueAt } from "../world/district.ts";
 import { allHere } from "../core/late.ts";
 import { calinir } from "./saat.ts";
 import { kavgaLaf, tarzYaz, vazgecti, zirh } from "./ad.ts";

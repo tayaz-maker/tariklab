@@ -7,7 +7,7 @@ import type { Career, Npc, Olayda, Sok, World } from "../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { rint2, rnd2 } from "../core/rng.ts";
 import { tl } from "../core/money.ts";
-import { roomAt } from "../world/map.ts";
+import { roomAt } from "../world/district.ts";
 import type { Tale } from "../world/nizam.ts";
 import { GECTIN, KACAN, KART, KURS, OLAYLAR, TEK_NUMARA, type Olay } from "../world/olay.ts";
 import { duy } from "./duygu.ts";

@@ -13,7 +13,7 @@ import { crewAnswer } from "./crew.ts";
 import { DAY, TPM, clockText, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { hash, pick2, rint2, rnd2 } from "../core/rng.ts";
-import { BUILDINGS, SPOTS, areaName, buildingById, homeOfTier } from "../world/map.ts";
+import { BUILDINGS, SPOTS, areaName, buildingById, homeOfTier } from "../world/district.ts";
 import { PEOPLE } from "../world/people.ts";
 import { isWinter } from "../core/season.ts";
 import { evdeKal, kapaliMi } from "../core/genelge.ts";
@@ -32,7 +32,7 @@ import { dueScene } from "./story.ts";
 import { record } from "./crime.ts";
 import { exam, nameOf, rideOf } from "./wheels.ts";
 import { askWhen, nameTime, promise, slots, stoodUp, whenWord, wordBroken, wordKept, wordOf } from "./agenda.ts";
-import { spend } from "./purse.ts";
+import { able, spend } from "./purse.ts";
 import { owedFor, payBill } from "./bills.ts";
 import { payCard, takeCard } from "./card.ts";
 import { stopBes } from "./nest.ts";
@@ -268,7 +268,7 @@ export function answer(w: World, id: number, optId: string): string {
       train(w, "zihin", 4);
       return "Sayfa kart numaranı sordu, adresi \"daramck-banka.ru\". Kapattın. Ucuz atlattın.";
     }
-    const lost = Math.min(150, Math.round((p.money + p.fin.bank) * 0.08));
+    const lost = Math.min(150, Math.round(able(p) * 0.08));
     payAny(p, lost);
     bump(p, "moral", -4);
     text(w, "banka", `Hesabınızdan ${tl(lost)} çekilmiştir: "ODUL MERKEZI LTD". İşlem size ait değilse geçmiş olsun.`);

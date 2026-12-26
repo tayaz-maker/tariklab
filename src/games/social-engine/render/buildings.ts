@@ -2,10 +2,10 @@
 // its windows, one big sign and one plain door. Every house has a colour of its own, so a street is known at a glance.
 import { hash, hashStr } from "../core/rng.ts";
 import { FLOOR_INK, WALL_INK } from "../world/lease.ts";
-import { BUILDINGS, REAR, SERVICES, isShopRoom, type Building } from "../world/map.ts";
+import { BUILDINGS, REAR, SERVICES, isShopRoom, type Building } from "../world/district.ts";
 import { SHOPS } from "../world/shops.ts";
 import { LINE, wordWidth, write } from "./font.ts";
-import { CLEAR, OUT, Pix, blend, dk, hex, lt, type Ink } from "./pix.ts";
+import { CLEAR, OUT, Pix, blend, css, dk, hex, lt, rgb, type Ink } from "./pix.ts";
 
 /** A cell of the map in picture pixels. */
 export const CW = 20,
@@ -328,12 +328,14 @@ export function paintHouse(b: Building, st: Style, snow = 0): House {
     if (legs) g.r(X + 5, Y + h, 2, legs, OUT).r(X + w - 7, Y + h, 2, legs, OUT);
     g.r(X - 1, Y - 1, w + 2, h + 2, OUT).r(X, Y, w, h, G2).r(X, Y, w, 1, lt(G2, 2)).r(X, Y + h - 1, w, 1, dk(G2, 1.4)).r(X + 1, Y + 1, w - 2, 1, lt(G2, 0.6));
     write(g, X + 5, Y + 2, text, F);
-    // by night the letters and a tube round the board burn on their own
-    const glow = blend(F, hex("#ffffff"), 0.35);
-    n.r(X, Y, w, 1, F).r(X, Y + h - 1, w, 1, F).r(X, Y, 1, h, F).r(X + w - 1, Y, 1, h, F);
+    // The white letters stay white, but the tube and the light it casts pick up the shop's colour.
+    const glow = blend(F, 0xffffff, 0.35),
+      tube = F === 0xffffff ? rgb((G2 >> 16) * 2 + 25, ((G2 >> 8) & 255) * 2 + 54, (G2 & 255) * 2 + 49) : F;
+    n.r(X, Y, w, 1, tube).r(X, Y + h - 1, w, 1, tube).r(X, Y, 1, h, tube).r(X + w - 1, Y, 1, h, tube);
+    n.r(X + 2, Y, 4, 1, glow).r(X + w - 6, Y + h - 1, 4, 1, glow);
     n.r(X + 1, Y + 1, w - 2, h - 2, dk(G2, 0.5));
     write(n, X + 5, Y + 2, text, glow);
-    sign = { x: X, y: Y, w, h, ink: fg };
+    sign = { x: X, y: Y, w, h, ink: css(tube) };
   };
   const row = (Y: number, k: number): void => {
     const many = Math.max(2, Math.round(W / 24)),
@@ -400,9 +402,17 @@ export function paintHouse(b: Building, st: Style, snow = 0): House {
   g.r(x0, base - 2, W, 2, dk(wall, 1.8));
   if (snow > 0.35) {
     // snow lies on the roof and along every ledge, thicker towards the top
-    const white = hex("#f4fbff");
-    for (let y = y0; y < ft - 3; y++) for (let x = x0; x < x0 + W; x++) if (hash(x >> 1, y >> 1, seed) < snow * (0.98 - 0.35 * ((y - y0) / (ft - y0)))) g.p(x, y, (x + y) % 7 ? white : hex("#d8e6fa"));
+    const white = hex("#f4fbff"), shade = hex("#d8e6fa");
+    for (let y = y0; y < ft - 3; y++) for (let x = x0; x < x0 + W; x++) {
+      const drift = hash(x >> 3, y >> 2, seed) * 0.6 + hash(x >> 1, y >> 1, seed) * 0.4,
+        cover = snow * (0.98 - 0.35 * ((y - y0) / (ft - y0)));
+      if (drift < cover) g.p(x, y, drift < cover - 0.13 ? white : shade);
+    }
     g.r(x0 - 1, ft - 2, W + 2, 2, white);
+    for (let x = x0 + 2; x < x0 + W - 2; x += 3) {
+      const ice = snow * hash(x, ft, seed);
+      if (ice > 0.56) g.r(x, ft, 2, 1, shade).r(x, ft, 1, Math.floor(ice * 4), white);
+    }
     if (st.awning && !st.side) g.r(x0 + 3, base - 19, W - 6, 2, white);
   }
   g.line(OUT);

@@ -7,7 +7,7 @@ import { DAY, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } f
 import { hash, hashStr } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { seasonOf, sunset } from "../core/season.ts";
-import { SERVICES, areaName } from "../world/map.ts";
+import { SERVICES, areaName } from "../world/district.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { Sahne } from "../world/oyun.ts";
 import {

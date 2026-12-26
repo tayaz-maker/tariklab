@@ -10,7 +10,7 @@ import { hash, hashStr } from "../core/rng.ts";
 import { levelIn, monthNo } from "../core/prices.ts";
 import { r2, tl } from "../core/money.ts";
 import { isWinter } from "../core/season.ts";
-import { roomAt } from "../world/map.ts";
+import { roomAt } from "../world/district.ts";
 import { postOf } from "../world/jobs.ts";
 import type { Tale } from "../world/nizam.ts";
 import { KUPA, type Sahne } from "../world/oyun.ts";

@@ -50,6 +50,7 @@ export const agirlik: Ressam = {
     for (let i = 0; i < 26; i++) g.r(84 - 14 - i, 8 + i * 2, 28 + i * 2, 2, blend(wall, hex("#ffe6a0"), 0.2 * (1 - i / 26)));
     g.r(79, 5, 10, 4, hex("#120a24")).r(80, 6, 8, 3, hex("#fff2c0"));
     // a poster of somebody who won something in oil and leather, a long time ago
+    g.over(27, 22, 19, 26, (ink) => dk(ink, 0.9));
     g.r(25, 20, 19, 26, hex("#120a24")).r(26, 21, 17, 24, hex("#d8b88a")).e(34.5, 28, 3, 3.4, hex("#7a4630")).r(30, 32, 10, 8, hex("#7a4630")).r(31, 38, 8, 6, hex("#3a1a24")).r(26, 42, 17, 3, hex("#c8506a"));
     // a rack with whatever is not in use
     g.r(120, 48, 34, 2, hex("#8a92b0")).r(120, 62, 34, 2, hex("#8a92b0")).r(121, 44, 2, 32, hex("#5a6284")).r(151, 44, 2, 32, hex("#5a6284"));
@@ -165,7 +166,7 @@ export const pistRessam: Ressam = {
   },
   arka: (g) => {
     g.r(0, 0, 168, 94, hex("#120c30"));
-    for (let y = 0; y < 94; y += 12) for (let x = 0; x < 168; x += 12) g.r(x, y, 11, 11, (x / 12 + y / 12) % 2 ? hex("#1c1446") : hex("#22195a"));
+    for (let y = 0; y < 94; y += 12) for (let x = 0; x < 168; x += 12) g.r(x, y, 11, 11, (x / 12 + y / 12) % 2 ? hex("#1c1446") : hex("#22195a")).r(x, y, 6, 1, hex("#302966"));
     // where the lamps fall
     for (const [x, c] of [[10, "#ff2e88"], [84, "#7a5cff"], [158, "#2fd6e6"]] as const)
       for (let y = 0; y < 94; y++) {
@@ -239,6 +240,7 @@ export const bilekRessam: Ressam = {
     for (let x = 6; x < 168; x += 14) g.r(x, 36, 1, 30, hex("#42263a"));
     // a stove with its pipe, a frame, a clock that is five minutes slow
     g.r(80, 0, 5, 14, hex("#120a24")).r(81, 0, 3, 14, hex("#5a6284")).r(73, 14, 19, 18, hex("#120a24")).r(74, 15, 17, 16, hex("#3a3e60")).r(77, 21, 11, 7, hex("#120a24")).r(78, 22, 9, 5, hex("#ff8a3a")).r(80, 23, 4, 3, hex("#ffe08a"));
+    g.over(52, 8, 14, 17, (ink) => dk(ink, 0.9)).e(112, 15, 7, 7, dk(wall, 0.9));
     g.r(50, 6, 14, 17, hex("#c98a5a")).r(52, 8, 10, 13, hex("#e8d8b8")).r(54, 14, 6, 3, hex("#8a5232"));
     g.e(110, 13, 7, 7, hex("#c98a5a")).e(110, 13, 5.4, 5.4, hex("#fff2d0")).r(110, 9, 1, 5, hex("#120a24")).r(110, 13, 4, 1, hex("#120a24"));
   },
@@ -326,6 +328,7 @@ export const poligonRessam: Ressam = {
     // lamps
     for (const [y, wide] of [[3, 30], [11, 20], [16, 13]] as const) g.r(84 - wide, y, wide * 2, 2, hex("#fff2c0")).r(84 - wide, y + 2, wide * 2, 1, hex("#8a7ac0"));
     // the paper, on its wire
+    g.over(123, 11, 2, 74, (ink) => dk(ink, 1.4)).over(48, 83, 75, 2, (ink) => dk(ink, 1.4));
     g.r(48, 7, 1, 3, hex("#c0c8dc")).r(119, 7, 1, 3, hex("#c0c8dc")).r(46, 9, 77, 74, hex("#120a24")).r(47, 10, 75, 72, hex("#f4ead0")).r(47, 80, 75, 2, hex("#c8b890"));
     for (let i = 10; i >= 1; i--) g.e(KX + 0.5, KY + 0.5, i * 3 + 0.6, i * 3 + 0.6, i % 2 ? hex(i <= 5 ? "#fff2d0" : "#2a1f63") : hex(i <= 4 ? "#ff4fa3" : "#4a3a92"));
     g.e(KX + 0.5, KY + 0.5, 3.4, 3.4, hex("#ffd23f"));

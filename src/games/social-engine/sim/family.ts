@@ -6,6 +6,7 @@ import { allHere } from "../core/late.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, pick2, rint2, rnd2 } from "../core/rng.ts";
 import { priced, r2, tl } from "../core/money.ts";
+import { able } from "./purse.ts";
 import { feastFrom } from "../core/season.ts";
 import { HOUSES, KIN_NAMES, RINGS, SIBLING_JOBS, TOWNS, houseOf, townOf, type KinWho, type Ring } from "../world/kin.ts";
 import { AUNT, BACK, CALLED, LENT, STAY, type Stay } from "../world/stay.ts";
@@ -216,7 +217,7 @@ const wayOut = (w: World, q: Way, i: number, say: (t: string) => string): WayOut
     note = [cost && !q[0].includes("₺") ? tl(cost) : "", days && f ? `${days} gün, yol ${tl(tripFare(f))}` : ""].filter(Boolean).join(" · ");
   return { id: String(i), label: say(q[0]) + (note ? ` · ${note}` : ""), ...(cost > SMALL || /(?:^| )[zy]\d/.test(fx) ? { far: true } : {}), ...(q[1] ? { check: q[1], chance: chanceOf(w.player, { attr: q[1][0], diff: q[1][1] }) } : {}) };
 };
-const rich = (w: World): number => r2(w.player.money + w.player.fin.bank);
+const rich = (w: World): number => able(w.player);
 export function familyView(w: World): View | null {
   const p = w.player,
     f = p.family,

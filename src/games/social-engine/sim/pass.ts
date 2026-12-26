@@ -14,7 +14,7 @@ import { heatingSeason, usesStove } from "./winter.ts";
 import { whenWord } from "./agenda.ts";
 import { momentView, ownToAnswer } from "./career.ts";
 import { turfDef } from "../world/turf.ts";
-import { areaName } from "../world/map.ts";
+import { areaName } from "../world/district.ts";
 import { step } from "./engine.ts";
 import { ATTRS, learnt } from "./rpg.ts";
 import { TOLD, carried, ofTheYear, paperFor, paperStep, sift, yearWhy, type Paper } from "./years.ts";
@@ -267,11 +267,11 @@ export type Pass = {
   paper?: Paper;
 };
 export const PASSES = { yarin: "Yarına", hafta: "Haftaya", ay: "Aya", yil: "Seneye" } as const;
-/** Until when: the next morning the alarm rings, that morning a week on, that morning a month on. */
-export function passTo(w: World, how: keyof typeof PASSES): number {
+/** Start from the next alarm, or keep the current hour when repeating a pass (e.g. after discharge). */
+export function passTo(w: World, how: keyof typeof PASSES, repeat = false): number {
   const m = minuteOf(w),
     wake = w.player.routine.wake,
-    next = (todOf(m) < wake - 30 ? dayOf(m) : dayOf(m) + 1) * DAY + wake;
+    next = repeat ? m + DAY : (todOf(m) < wake - 30 ? dayOf(m) : dayOf(m) + 1) * DAY + wake;
   return next + (how === "hafta" ? 6 : how === "ay" ? 29 : how === "yil" ? 29 + TOLD : 0) * DAY;
 }
 /** Why a year cannot go by at once just now, though a month could; "" if it can. */

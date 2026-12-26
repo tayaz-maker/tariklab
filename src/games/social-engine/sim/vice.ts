@@ -2,7 +2,7 @@ import type { Body, Law, Player, World } from "../core/types.ts";
 import { rnd, rnd2 } from "../core/rng.ts";
 import { DAY, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
-import { venueAt } from "../world/map.ts";
+import { venueAt } from "../world/district.ts";
 import { WEARY_DAYS, bump } from "./stats.ts";
 import { crave, hook, payRate, room } from "./rpg.ts";
 import { drugPrice } from "./winter.ts";

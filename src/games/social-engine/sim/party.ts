@@ -8,7 +8,7 @@ import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { kapaliMi } from "../core/genelge.ts";
 import { ANLAR, ERTESI, JURI, MUZIK, SOFRA, SONUC, TEMA } from "../world/party.ts";
 import type { Tale } from "../world/nizam.ts";
-import { buildingById, homeOfTier, homeSpots, isOpen, roomAt, SPOTS } from "../world/map.ts";
+import { buildingById, homeOfTier, homeSpots, isOpen, roomAt, SPOTS } from "../world/district.ts";
 import { clash } from "./agenda.ts";
 import type { Face } from "./career.ts";
 import { fromPurse } from "./estate.ts";

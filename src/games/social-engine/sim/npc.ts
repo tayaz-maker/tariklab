@@ -4,7 +4,7 @@ import type { Act, Job, Npc, World } from "../core/types.ts";
 import { hash, hashStr, rnd, rint, pick } from "../core/rng.ts";
 import { sozAt } from "./ses.ts";
 import { DAY, TPM, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
-import { SPOTS, STROLL, ROUTES, buildingById, isOpenAt, roomAt, isSheltered } from "../world/map.ts";
+import { SPOTS, STROLL, ROUTES, buildingById, isOpenAt, roomAt, isSheltered } from "../world/district.ts";
 import { findPath } from "./path.ts";
 import { nextFerry } from "./ferry.ts";
 import { marketOpen } from "./selvili.ts";
@@ -626,9 +626,10 @@ export function npcTick(w: World, n: Npc, rain: boolean, winter = false): void {
 }
 
 export function npcMinute(w: World, n: Npc, m: number): void {
+  if (n.hidden === "away") return;
   const asleep = n.act.type === "sleep";
-  if (n.hidden !== "away") n.hunger = Math.min(100, n.hunger + (asleep ? 0.022 : 0.075));
-  if (n.hidden === "away" || moving(n)) return;
+  n.hunger = Math.min(100, n.hunger + (asleep ? 0.022 : 0.075));
+  if (moving(n)) return;
   if (w.convo && w.convo.npc === n.id) return;
   if (n.tram && (n.act.type === "waitTram" || n.act.type === "ride")) return tramStep(w, n, m);
   // feeling the flu coming on out of doors: whatever it was can wait, home
@@ -640,7 +641,7 @@ export function npcMinute(w: World, n: Npc, m: number): void {
     if (goTo(w, n, 107.5 + rnd(w) * 9, 15.2 + rnd(w) * 5.6, till("play", until))) return;
   }
   // caught out by the rain: nobody sits it out on a bench, on the terrace or over a fishing line
-  if (m < n.act.until - 2 && RAINED_OFF.has(n.act.type) && n.hidden === null && isRaining(w, m) && !isSheltered(n.x, n.y)) n.act.until = m + 2;
+  if (n.hidden === null && isRaining(w, m) && m < n.act.until - 2 && RAINED_OFF.has(n.act.type) && !isSheltered(n.x, n.y)) n.act.until = m + 2;
   if (asleep && n.hunger >= 66) n.hunger = 24; // a midnight snack from the fridge
   if (n.act.type === "fish" && rnd(w) < 0.006) {
     const what = pick(w, ["bir istavrit", "iki istavrit", "bir çinekop", "koca bir lüfer", "bir izmarit"]);
@@ -694,7 +695,7 @@ export function chatMinute(w: World, m: number): void {
     w.chats.splice(i, 1);
   }
   const free: Npc[] = [];
-  for (const n of w.npcs) if (n.chatCd <= m && !moving(n) && CHATTY.has(n.act.type) && visible(n) && w.convo?.npc !== n.id && !inChat(w, n.id)) free.push(n);
+  for (const n of w.npcs) if (visible(n) && n.chatCd <= m && !moving(n) && CHATTY.has(n.act.type) && w.convo?.npc !== n.id && !inChat(w, n.id)) free.push(n);
   if (free.length < 2) return;
   const taken = new Set<string>();
   for (let i = 0; i < free.length; i++) {
@@ -702,10 +703,9 @@ export function chatMinute(w: World, m: number): void {
     if (taken.has(a.id)) continue;
     for (let k = i + 1; k < free.length; k++) {
       const b = free[k];
-      if (taken.has(b.id)) continue;
       const dx = a.x - b.x,
         dy = a.y - b.y;
-      if (dx * dx + dy * dy > 3.3 || roomAt(Math.floor(a.x), Math.floor(a.y)) !== roomAt(Math.floor(b.x), Math.floor(b.y))) continue;
+      if (dx * dx + dy * dy > 3.3 || taken.has(b.id) || roomAt(Math.floor(a.x), Math.floor(a.y)) !== roomAt(Math.floor(b.x), Math.floor(b.y))) continue;
       if ((newer(a, b) ? hash(w.seed ^ hashStr(a.id + b.id), m, 5) : rnd(w)) > 0.2 * (a.social + b.social)) continue;
       w.chats.push({ a: a.id, b: b.id, start: m, until: m + between(w, a, b, m, 6, 5, 14), seed: between(w, a, b, m, 7, 0, 999999), topic: between(w, a, b, m, 8, 0, 9) });
       taken.add(a.id).add(b.id);

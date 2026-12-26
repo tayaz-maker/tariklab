@@ -14,7 +14,7 @@ import { DRUGS, STUFF, armed, has, hold } from "./vice.ts";
 import { say, visible } from "./npc.ts";
 import { belgePay } from "./meclis.ts";
 import { panik } from "./sokak.ts";
-import { VENUES, isOpenAt, venueAt, isHome, homeOfTier, isShopRoom } from "../world/map.ts";
+import { VENUES, isOpenAt, venueAt, isHome, homeOfTier, isShopRoom } from "../world/district.ts";
 import type { View } from "./finance.ts";
 import { mettle, startFight } from "./fight.ts";
 import { brawn, coolRate, foundRate, noticeRate, proofRate, sleight } from "./rpg.ts";

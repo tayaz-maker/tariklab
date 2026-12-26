@@ -41,6 +41,7 @@ export const masajRessam: Ressam = {
     }
     for (let i = 0; i < 20; i++) g.r(0, i * 2, 168, 2, blend(stone, hex("#6a8cff"), 0.2 * (1 - i / 20)));
     // a coat somebody has folded, a bag, a cap that rolled away
+    g.over(6, 75, 20, 2, (ink) => dk(ink, 1)).over(28, 76, 96, 2, (ink) => dk(ink, 1));
     g.r(4, 62, 20, 13, hex("#130b1b")).r(5, 63, 18, 11, hex("#8a4a5e")).r(5, 63, 18, 2, hex("#b0687c")).r(13, 65, 1, 9, hex("#5e2c40"));
     g.r(112, 68, 13, 9, hex("#130b1b")).r(113, 69, 11, 7, hex("#c89a4a")).r(116, 66, 5, 3, hex("#130b1b")).r(117, 67, 3, 2, hex("#4a4478"));
     // whoever lies there: a shirt that has been opened, shoulders, an arm on the ground at either side

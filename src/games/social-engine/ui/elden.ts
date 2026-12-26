@@ -8,7 +8,7 @@ import { checkLabel } from "../sim/story.ts";
 import { sender } from "../sim/phone.ts";
 import { CLOTH, SCRAP, askFor, clothWhy, condWord, doorOf, eldenLead, goSee, kept, lookThrough, mend, mendCheck, mendCost, mendWhy, putUp, rankOf, roomFor, scrap, spreadCloth, starsOfDealer, worth } from "../sim/trade.ts";
 import { GOODS } from "../world/goods.ts";
-import { areaName } from "../world/map.ts";
+import { areaName } from "../world/district.ts";
 import { good } from "../render/goods.ts";
 import { esc } from "./esc.ts";
 

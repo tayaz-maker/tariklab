@@ -14,7 +14,7 @@ import { masajRessam } from "./el5.ts";
 import { ilmekRessam, kareRessam, raketRessam } from "./el6.ts";
 import { esc } from "./esc.ts";
 import { TEN, label, r, type Is, type Ressam } from "./ressam.ts";
-import { stamp } from "./scene.ts";
+import { backdrop, stamp } from "./scene.ts";
 
 type Ctx = CanvasRenderingContext2D;
 let now: { id: OyunId; s: object; g: Giris; on: boolean; oto: boolean; quit: () => void; begin: () => void } | null = null;
@@ -59,11 +59,14 @@ const ocak: Ressam = {
     // the shelf over it, with whatever one always forgets
     g.r(8, 14, 46, 2, hex("#8a5a3a")).r(8, 16, 46, 1, hex("#5a3a2a"));
     for (const [x, c, h] of [[11, "#e05a6a", 8], [20, "#ffd23f", 6], [28, "#8df0a0", 9], [37, "#f4ead0", 7], [45, "#ff9f43", 8]] as const) g.r(x, 14 - h, 6, h, hex(c)).r(x, 14 - h, 6, 1, hex("#3a2a4a")).r(x + 1, 15 - h, 1, h - 2, lt(hex(c), 1.4));
+    // the shelf casts a short shadow on the tiles
+    g.over(10, 17, 46, 2, (ink) => dk(ink, 0.9));
     // the stove
     g.r(44, 60, 78, 18, hex("#2a2440")).r(44, 60, 78, 1, hex("#6a6490")).r(44, 77, 78, 1, hex("#120e24"));
     for (const x of [52, 64, 100, 112]) g.e(x, 70, 3.4, 3.4, hex("#120e24")).e(x - 0.4, 69.6, 2.4, 2.4, hex("#c8c0e0"));
     g.e(82, 70, 4.6, 4.6, hex("#120e24")).e(81.6, 69.6, 3.4, 3.4, hex("#ff5c7a"));
     g.r(62, 56, 42, 2, hex("#120e24")).r(66, 58, 2, 2, hex("#120e24")).r(98, 58, 2, 2, hex("#120e24"));
+    for (const x of [52, 64, 82, 100, 112]) g.r(x - 1, 68, 1, 2, hex("#ffffff"));
     // the glass
     g.r(OLCEK.x - 3, OLCEK.y - 3, OLCEK.w + 6, OLCEK.h + 6, hex("#120a34")).r(OLCEK.x - 2, OLCEK.y - 2, OLCEK.w + 4, OLCEK.h + 4, hex("#fff2d0")).r(OLCEK.x - 1, OLCEK.y - 1, OLCEK.w + 2, OLCEK.h + 2, hex("#120a34"));
     for (let i = 0; i < OLCEK.h; i++) g.r(OLCEK.x, OLCEK.y + i, OLCEK.w, 1, blend(hex("#7a2440"), hex("#24346a"), i / OLCEK.h));
@@ -88,6 +91,8 @@ const ocak: Ressam = {
     r(c, 58 + shake, 30, 50, 22, "#c0c8dc");
     r(c, 58 + shake, 30, 3, 22, "#eef2fc");
     r(c, 102 + shake, 30, 6, 22, "#8a92b0");
+    r(c, 64 + shake, 31, 2, 19, "#e8ecf8");
+    r(c, 67 + shake, 31, 1, 10, "#dce4f6");
     r(c, 61 + shake, 52, 44, 1, "#6a7298");
     r(c, 54 + shake, 35, 4, 4, "#3a2a4a");
     r(c, 108 + shake, 35, 4, 4, "#3a2a4a");
@@ -156,7 +161,7 @@ const teller: Ressam = {
     for (let y = 0; y < 78; y++) g.r(0, y, 168, 1, blend(hex("#8a5236"), hex("#5a2f24"), Math.abs(y - 39) / 42));
     for (let i = 0; i < 44; i++) g.r(Math.floor(hash(i, 5) * 160), Math.floor(hash(i, 7) * 78), 6 + Math.floor(hash(i, 9) * 20), 1, dk(wood, 0.3 + hash(i, 11) * 0.5));
     // the neck, with its frets of gut, and the mother-of-pearl between them
-    for (const x of [58, 84, 108, 130, 150]) g.r(x, 6, 2, 66, hex("#d8b88a")).r(x + 2, 6, 1, 66, hex("#3a1a14"));
+    for (const x of [58, 84, 108, 130, 150]) g.r(x, 6, 2, 66, hex("#d8b88a")).r(x + 2, 6, 1, 66, hex("#3a1a14")).r(x, 8, 1, 7, hex("#fff2d0"));
     for (const x of [71, 96, 119]) g.e(x + 0.5, 29.5, 2, 2, hex("#f4ead0")).e(x + 0.5, 49.5, 2, 2, hex("#f4ead0"));
     // where they are struck
     g.r(TEL.x - 9, 4, 18, 70, hex("#3a1a24")).r(TEL.x - 9, 4, 18, 1, hex("#c98a5a")).r(TEL.x - 9, 73, 18, 1, hex("#c98a5a"));
@@ -221,7 +226,10 @@ const kutu: Ressam = {
     g.r(0, 0, 168, 112, hex("#4a5270")).r(3, 3, 162, 106, hex("#1c1a38")).r(0, 0, 168, 1, hex("#8a94b8")).r(0, 111, 168, 1, hex("#2a2e48"));
     for (let i = 0; i < 70; i++) g.r(4 + Math.floor(hash(i, 3) * 158), 4 + Math.floor(hash(i, 5) * 102), 1 + Math.floor(hash(i, 7) * 3), 1, hex("#262450"));
     for (const [x, y] of [[1, 1], [164, 1], [1, 108], [164, 108]]) g.r(x, y, 3, 3, hex("#c0c8dc")).p(x + 1, y + 1, hex("#2a2e48"));
-    g.r(5, 6, 13, 100, hex("#3a3e60")).r(150, 6, 13, 100, hex("#3a3e60"));
+    for (const x of [5, 150]) {
+      g.r(x, 6, 13, 100, hex("#3a3e60")).r(x, 6, 1, 100, hex("#5a5e80")).r(x + 12, 6, 1, 100, hex("#242144"));
+      for (const y of [8, 102]) g.r(x + 3, y, 7, 1, hex("#1c1a38"));
+    }
   },
   ciz: (c, s: Kablo) => {
     const right = s.oldu > 0;
@@ -289,7 +297,7 @@ export function elOyna(w: World, o: Is, done: (score: number | null) => void): v
     back = new Pix(t.en, t.boy);
   hand.kur?.(w, o);
   hand.arka(back);
-  const wall = back.canvas(),
+  const wall = backdrop(back),
     lc = ((low.width = t.en), (low.height = t.boy), low.getContext("2d")!),
     c = cv.getContext("2d")!;
   kalabalik = !o.dinleyen ? [] : yakindakiler(w).slice(0, 7).map((n) => {
@@ -302,13 +310,16 @@ export function elOyna(w: World, o: Is, done: (score: number | null) => void): v
   let shown = -1,
     last = 0,
     ended = 0,
+    fittedWidth = -1,
     k = 1;
   const live = { id: o.oyun, s, g, on: false, oto: false, quit: (): void => stop(null), begin: (): void => begin() };
   const fit = (): void => {
       const width = cv.parentElement!.clientWidth,
-        dpr = Math.min(3, window.devicePixelRatio || 1);
-      k = (width * dpr) / t.en;
-      if (cv.width !== Math.round(t.en * k)) {
+        scale = (width * Math.min(3, window.devicePixelRatio || 1)) / t.en;
+      // The initial 300×150 canvas may already have the desired width.
+      if (width !== fittedWidth || k !== scale) {
+        fittedWidth = width;
+        k = scale;
         cv.width = Math.round(t.en * k);
         cv.height = Math.round(t.boy * k);
         cv.style.height = `${(t.boy * width) / t.en}px`;

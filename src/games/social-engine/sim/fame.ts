@@ -13,7 +13,7 @@ import { accusative } from "../core/suffix.ts";
 import { BAKAN, CANLI, GOREN, KARELER, LINC, REKLAM, REKLAM_YOL, STEPS, YORUM, type Kare } from "../world/fame.ts";
 import type { Tale, Way } from "../world/nizam.ts";
 import { postOf } from "../world/jobs.ts";
-import { VENUES, areaName, homeOfTier } from "../world/map.ts";
+import { VENUES, areaName, homeOfTier } from "../world/district.ts";
 import type { Face, View, WayOut } from "./career.ts";
 import { damaAct, damaView } from "./dama.ts";
 import { echoAct, echoMinute, echoView } from "./echo.ts";

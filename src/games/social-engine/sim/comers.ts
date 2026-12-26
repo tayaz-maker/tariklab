@@ -7,6 +7,7 @@ import type { Look, Npc, World } from "../core/types.ts";
 import { DAY, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
+import { able } from "./purse.ts";
 import { ablative, accusative, dative, genitive, locative } from "../core/suffix.ts";
 import { WOMEN } from "../world/people.ts";
 import { BOND, COMING, FAREWELL, FIRST, KEEPSAKE, LAST, LEAVING, NEWS, WED, WHY, WIDOW, WIDOWED, type Said } from "../world/comers.ts";
@@ -308,7 +309,7 @@ export function comersView(w: World): View | null {
     gone = (x.k === "cenaze" || x.k === "veda" || x.k === "es" || x.k === "eserken") && now,
     ways: WayOut[] = x.q.ways.map(([label, check, , fx], i) => {
       const cost = Number(/(?:^| )p-(\d+)/.exec(fx)?.[1] ?? 0);
-      return { id: String(i), label: `${fill(w, { a: x.a, b: x.b || undefined }, label)}${cost ? ` · ${tl(cost)}` : ""}`, ...(check ? { check, chance: chanceOf(p, { attr: check[0], diff: check[1] }) } : {}), ...(cost > p.money + p.fin.bank ? { off: "Yetmiyor" } : {}) };
+      return { id: String(i), label: `${fill(w, { a: x.a, b: x.b || undefined }, label)}${cost ? ` · ${tl(cost)}` : ""}`, ...(check ? { check, chance: chanceOf(p, { attr: check[0], diff: check[1] }) } : {}), ...(cost > able(p) ? { off: "Yetmiyor" } : {}) };
     });
   return {
     k: "aile", title: TITLE[x.k], who: gone ? { name: n.title, look: now.look } : { name: x.k === "yeni" ? n.name.split(" ")[0] : n.title, look: n.look },

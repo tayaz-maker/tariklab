@@ -24,7 +24,9 @@ export const emptyFin = (): Fin => ({ bank: 0, deposit: null, usd: 0, eur: 0, al
 export type Action = { id: string; label: string; amount?: string; not?: string; off?: string };
 /** `soz`: words that are somebody else's, in the language they were written in. */
 export type Group = { title: string; note?: string; /** What is drawn beside it (ui/zanaat.ts). */ pic?: string; soz?: { t: string; dil: string; eser: string }; lines?: [string, string][]; actions: Action[] };
-export type View = { title: string; sub: string; lines: [string, string][]; groups: Group[]; closed?: string };
+/** Long lists keep their entries separate, including any punctuation in a name. */
+export type Row = [string, string, { pic: string; items: string[] }?];
+export type View = { title: string; sub: string; lines: Row[]; groups: Group[]; closed?: string };
 
 const FX_SPREAD = 0.004,
   GOLD_SPREAD = 0.008,
@@ -126,7 +128,7 @@ export function financeMinute(w: World, m: number): void {
       w.toast = { text: `Kredi taksiti ödenemedi (${loan.missed}. gecikme). Hesabında ${tl(loan.instalment)} yoktu.`, tick: w.tick };
       if (loan.missed >= 3) {
         // the bank calls the whole loan in and hands it to its lawyers
-        f.icra = { debt: r2(loanLeft(f) * 1.15), since: m, stage: 1 };
+        f.icra = { debt: r2((f.icra?.debt ?? 0) + loanLeft(f) * 1.15), since: f.icra?.since ?? m, stage: f.icra?.stage ?? 1 };
         f.loan = null;
         f.sicil = 0;
         bump(p, "itibar", -10);
@@ -170,10 +172,10 @@ export function financeMinute(w: World, m: number): void {
   const ic = f.icra;
   if (ic && todOf(m) === hm(9)) {
     // every morning the enforcement office sweeps whatever sits in the bank
-    const swept = Math.min(ic.debt, r2(f.bank + (f.deposit?.amount ?? 0)));
+    const swept = Math.min(ic.debt, r2(Math.max(0, f.bank) + (f.deposit?.amount ?? 0)));
     if (swept > 0) {
       let left = swept;
-      const fromBank = Math.min(f.bank, left);
+      const fromBank = Math.min(Math.max(0, f.bank), left);
       f.bank = r2(f.bank - fromBank);
       left = r2(left - fromBank);
       if (left > 0 && f.deposit) {
@@ -307,7 +309,7 @@ export function financeAct(w: World, svc: string, id: string, amount: number): s
     if (id === "taksit") {
       if (!f.loan) return "Kredin yok.";
       if (p.money + f.bank < f.loan.instalment) return `Taksit ${tl(f.loan.instalment)}; o kadar paran yok.`;
-      const fromBank = Math.min(f.bank, f.loan.instalment);
+      const fromBank = Math.min(Math.max(0, f.bank), f.loan.instalment);
       f.bank = r2(f.bank - fromBank);
       p.money = r2(p.money - (f.loan.instalment - fromBank));
       f.loan.nextDue += 30 * DAY;

@@ -5,7 +5,7 @@ import type { Career, ConvoOpt, Hobiler, Npc, Player, World } from "../core/type
 import { DAY, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { priced, r2, tl } from "../core/money.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
-import { areaName } from "../world/map.ts";
+import { areaName } from "../world/district.ts";
 import { BITKILER, HOBILER, KURSLAR, MIKROFON, RAF1, RESIM_AD, SAKSI, SARKI, SOKAKTA, VERDI, type Bitki, type HobiId, type Kurs } from "../world/hobi.ts";
 import type { Tale } from "../world/nizam.ts";
 import type { View as Sheet } from "./finance.ts";

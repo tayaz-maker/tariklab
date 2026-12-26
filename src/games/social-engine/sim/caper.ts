@@ -9,7 +9,7 @@ import { r2, tl } from "../core/money.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { genitive } from "../core/suffix.ts";
 import { BOX, CROWD, DECK, DOOR, ENDS, EXTRA, GREED, KASA, KIT, NATURE, OWN_BEAT, STYLES, TARGETS, WAYOUT, type Beat, type Fact, type Nature, type Style, type Turn } from "../world/capers.ts";
-import { venueAt } from "../world/map.ts";
+import { venueAt } from "../world/district.ts";
 import type { View as Moment, WayOut } from "./career.ts";
 import { pursue } from "./chase.ts";
 import { fit, handOf } from "./crew.ts";

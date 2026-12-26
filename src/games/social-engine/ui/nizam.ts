@@ -11,7 +11,7 @@ import { rivalLook } from "../sim/crew.ts";
 import { stranger } from "../sim/nizam.ts";
 import { GELEN } from "../world/nizam.ts";
 import { RIVALS } from "../world/turf.ts";
-import { PH as H, PW as W, keep, stamp } from "./scene.ts";
+import { PH as H, PW as W, backdrop, keep, stamp } from "./scene.ts";
 
 const FRAMES = 4;
 type Paint = (g: Pix, c: CanvasRenderingContext2D, i: number, hop: (j: number) => number, put: () => void) => void;
@@ -27,7 +27,7 @@ export const film = (key: string, draw: Paint): string => keep(key, () => {
     c.rect(0, 0, W, H);
     c.clip();
     const g = new Pix(W, H);
-    draw(g, c, i, (j) => ((i + j) % 2 ? 1 : 0), () => c.drawImage(g.canvas(), 0, 0));
+    draw(g, c, i, (j) => ((i + j) % 2 ? 1 : 0), () => c.drawImage(backdrop(g), 0, 0));
     c.restore();
   }
   return cv;

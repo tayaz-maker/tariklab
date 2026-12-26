@@ -22,6 +22,22 @@ export const keep = (key: string, make: () => HTMLCanvasElement): string => {
   }
   return u;
 };
+/** The street's cream light and violet shadows on the rim of a small game or scene.
+ * Finish only the painted scenery, once, before the people, moving parts and lettering go on it. */
+export function backdrop(g: Pix): HTMLCanvasElement {
+  const { w, h } = g,
+    light = (c: Ink): Ink => lt(c, 0.28),
+    shade = (c: Ink): Ink => dk(c, 0.48);
+  // A highlight on the upper lip and little steps into shadow at the foot.
+  g.over(0, 0, w, 1, (c) => lt(c, 0.8)).over(0, 1, 1, h - 1, light);
+  g.over(1, h - 1, w - 1, 1, (c) => dk(c, 1.5)).over(w - 1, 1, 1, h - 2, shade);
+  for (let i = 0; i < 4; i++) {
+    const run = (4 - i) ** 2 * 2;
+    g.over(1, 1 + i * 2, run, 2, light);
+    g.over(w - 1 - run, h - 3 - i * 2, run, 2, shade);
+  }
+  return g.canvas();
+}
 const dither = (g: Pix, y0: number, y1: number, list: Ink[]): void => {
   for (let y = y0; y < y1; y++) {
     const v = ((y - y0) / (y1 - y0)) * (list.length - 0.01),
@@ -169,7 +185,18 @@ function house(g: Pix, kind: string, x: number, t: Hour): void {
     g.r(23, 44, 8, 16, c("#6a4632")).r(158, 43, 8, 17, c("#3a4a5a"));
   }
 }
-export const stamp = (c: CanvasRenderingContext2D, look: Look, x: number, feet: number, o: { dir?: Dir; pose?: Pose; step?: number; flip?: boolean } = {}): void => void c.drawImage(person(look, { dir: o.dir ?? 0, pose: o.pose ?? "idle", step: o.step ?? 0 }, o.flip), Math.round(x - FW / 2), feet - FH + 4);
+export const stamp = (c: CanvasRenderingContext2D, look: Look, x: number, feet: number, o: { dir?: Dir; pose?: Pose; step?: number; flip?: boolean } = {}): void => {
+  // A little weight under the shoes of those on the ground in a scene.
+  if (c.canvas.height === PH && feet >= 50 && feet < PH) {
+    const left = Math.round(x) - 7,
+      ink = c.fillStyle;
+    c.fillStyle = "#1c103448";
+    c.fillRect(left, feet, 18, 1);
+    c.fillRect(left + 2, feet + 1, 14, 1);
+    c.fillStyle = ink;
+  }
+  c.drawImage(person(look, { dir: o.dir ?? 0, pose: o.pose ?? "idle", step: o.step ?? 0 }, o.flip), Math.round(x - FW / 2), feet - FH + 4);
+};
 
 /** The house at home, at this hour, with everybody who is left in front of it. */
 export function homePic(w: World): string {
@@ -190,7 +217,7 @@ export function homePic(w: World): string {
     const soil = night(hex(f.town === "duisburg" ? "#6a6c78" : ["konya", "sivas", "diyarbakir", "antep"].includes(f.town) ? "#b8945e" : "#7a9a4a"), t);
     g.r(0, GROUND, W, H - GROUND, soil).r(0, GROUND, W, 1, dk(soil, 0.7));
     for (let i = 0; i < 60; i++) g.p((i * 31) % W, GROUND + 2 + ((i * 7) % 8), i % 2 ? dk(soil, 0.5) : lt(soil, 0.5));
-    const cv = g.canvas(),
+    const cv = backdrop(g),
       c = cv.getContext("2d")!;
     const at = f.ev === "dagilmis" ? { anne: 48, baba: 128, kardes: 88 } : { anne: 104, baba: 126, kardes: 150 };
     for (const k of there) stamp(c, k.look, at[k.id], 66, k.id === "kardes" ? { pose: "phone" } : {});
@@ -229,7 +256,7 @@ export function feastPic(w: World, what: string): string {
       if (k === "dugun") stage(g, hall, i);
       else if (k === "kina") candles(g, i);
       else room(g, k === "nisan" || k === "tanisma", i);
-      c.drawImage(g.canvas(), 0, 0);
+      c.drawImage(backdrop(g), 0, 0);
       const hop = (j: number): number => ((i + j) % 2 ? 1 : 0);
       if (k === "dugun") {
         // the player on the left, whoever they marry on the right; one of the two in white

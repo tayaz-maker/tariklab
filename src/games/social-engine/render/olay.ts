@@ -3,7 +3,7 @@
 // is pulled from bin to bin (sim/ufak.ts). It comes after the first screen (core/late.ts).
 import type { Look, World } from "../core/types.ts";
 import { minuteOf } from "../core/time.ts";
-import { isOpen } from "../world/map.ts";
+import { isOpen } from "../world/district.ts";
 import { olayDef } from "../sim/olay.ts";
 import { matchLookOf } from "../sim/yuzsuz.ts";
 import { DESTE_YER, desteVar, yuk } from "../sim/ufak.ts";

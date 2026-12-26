@@ -4,7 +4,7 @@
 import type { ConvoOpt, Npc, World } from "../core/types.ts";
 import { dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr } from "../core/rng.ts";
-import { SERVICES } from "../world/map.ts";
+import { SERVICES } from "../world/district.ts";
 import { CONK, CONK_SOZ, DINLER, type Dize } from "../world/conk.ts";
 import type { Tale } from "../world/nizam.ts";
 import { nextCall } from "./career.ts";

@@ -30,6 +30,8 @@ export function govdeOf(w: World): Govde {
     p.govde = emptyGovde();
     p.govde.k0 = omurOf(w).kilo;
   }
+  // A saved style may no longer be on the barber's board. Keep the underlying look.
+  if (p.govde.sakal && !SAKAL[p.govde.sakal[0]]) p.govde.sakal = null;
   return p.govde;
 }
 
@@ -356,7 +358,7 @@ export const boyunPay = (p: Player): number => (p.govde?.dovme.some((d) => d.yer
 // ---- every five minutes -----------------------------------------------------------------------------------------------------------------------------------------
 export function govdeMinute(w: World, m: number, ask: Ask): void {
   const p = w.player,
-    g = p.govde,
+    g = p.govde && govdeOf(w),
     tod = todOf(m),
     day = dayOf(m);
   if (!g) {

@@ -13,26 +13,31 @@ export function cardRoom(p: Player, what: string): number {
   const c = p.fin.card;
   return !c || c.shut || c.how === "dur" || !TAKEN.has(what) ? 0 : Math.max(0, r2(c.limit - owedOnCard(p)));
 }
-/** Everything there is to pay with. */
-export const able = (p: Player, what = ""): number => r2(p.money + p.fin.bank + cardRoom(p, what));
+/** An overdraft can exhaust one's own funds, but is neither a negative payment nor a charge to a card. */
+export const able = (p: Player, what = ""): number => r2(Math.max(0, p.money + p.fin.bank) + cardRoom(p, what));
 /** What is bought in instalments when it goes on the card, and over how many months. */
 const SLOW = new Set(["eşya", "tadilat", "düğün", "diş", "araç"]),
   MONTHS = 6;
 /** Pay for something. Says no when there is not enough. Returns how much of it left the purse and the account. */
 export function spend(p: Player, of: number, what = "", first: "bank" | "cash" = "bank"): number | null {
   const sum = r2(of);
-  if (able(p, what) < sum) return null;
+  if (!Number.isFinite(sum) || sum < 0 || able(p, what) < sum) return null;
+  if (!sum) return 0;
   const c = p.fin.card,
     all = c?.how === "hep" && cardRoom(p, what) >= sum,
-    own = all ? 0 : Math.min(sum, r2(p.money + p.fin.bank)),
-    a = first === "bank" ? Math.min(p.fin.bank, own) : Math.min(p.money, own),
+    own = all ? 0 : Math.min(sum, able(p)),
+    a = Math.min(own, Math.max(0, first === "bank" ? p.fin.bank : p.money)),
     b = r2(own - a),
     rest = r2(sum - own);
   p.fin.bank = r2(p.fin.bank - (first === "bank" ? a : b));
   p.money = r2(p.money - (first === "bank" ? b : a));
   if (rest > 0) {
-    if (SLOW.has(what) && rest >= 240) c!.taksit.push({ what, sum: r2(rest / MONTHS), left: MONTHS });
-    else c!.open = r2(c!.open + rest);
+    if (SLOW.has(what) && rest >= 240) {
+      // Put indivisible kuruş on the next statement so the six parts together cost exactly what the receipt says.
+      const part = Math.floor(Math.round(rest * 100) / MONTHS) / 100;
+      c!.taksit.push({ what, sum: part, left: MONTHS });
+      c!.open = r2(c!.open + rest - part * MONTHS);
+    } else c!.open = r2(c!.open + rest);
   }
   return r2(own);
 }

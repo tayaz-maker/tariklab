@@ -83,6 +83,10 @@ export async function momentChecks(browser, base, out) {
     await page.waitForSelector('#talk-opts [data-opt="pick:nuri1:sozlesme"]');
     await hit('#talk-opts [data-opt="pick:nuri1:sozlesme"]');
     await page.waitForSelector("#die:not([hidden])", { state: "attached" });
+    if (calm) {
+      assert.equal(await page.locator("#talk-cast").isVisible(), true, "a stationary die already has its verdict");
+      assert.equal(await page.locator("#talk-text i").textContent(), "", "no hidden letters after a stationary die");
+    }
     if (!calm) assert.equal(await se(page, () => document.querySelector("#talk-text span").textContent), "", `${name}: the words wait for the die`);
     await watch(500);
     await page.waitForSelector("#die.landed", { state: "attached", timeout: 4000 });
@@ -141,6 +145,16 @@ export async function momentChecks(browser, base, out) {
     await watch(350);
     await page.waitForSelector("#panel .book");
     await hit('#panel [data-a="close"]');
+
+    // A last goal can pay a level at the same instant. The award must be readable alongside the chapter.
+    await se(page, () => {
+      const w = window.__se.world();
+      w.player.rpg.level++;
+      w.player.rpg.points++;
+      w.toast = { text: "«Mahalleli» tamam", tick: w.tick };
+    });
+    await page.waitForSelector('#banner canvas[aria-label="MAHALLELİ"]');
+    assert.match(await page.textContent("#banner"), /yetenek puanın/);
 
     // ---- the end: the picture closes, and only then the last page opens ----
     await se(page, () => (window.__se.world().over = "Deneme hayatı bitti."));

@@ -10,7 +10,7 @@ import { hash, hashStr, rint2, rnd2 } from "../core/rng.ts";
 import { dative, genitive } from "../core/suffix.ts";
 import { ADAM, GELEN, HUSUMET, INIS, LAKAP, LAKAP_SAID, MASA, ORGUT, RANKS, RICA, ROLES, TEMIZ, TEMIZ_SAID, TOREN, YAN, type Tale, type Way } from "../world/nizam.ts";
 import { ADSOZ, ARACI, CUMA, SOKAK_ADI } from "../world/ad.ts";
-import { SERVICES, roomAt, venueAt } from "../world/map.ts";
+import { SERVICES, roomAt, venueAt } from "../world/district.ts";
 import { adSec, adZamani, cumaBozuldu, cumaSozu, kapiAra } from "./ad.ts";
 import { RIVALS, TURFS, rivalDef, turfAt } from "../world/turf.ts";
 import type { View, WayOut } from "./career.ts";

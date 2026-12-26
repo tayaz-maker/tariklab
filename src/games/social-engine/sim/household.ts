@@ -8,7 +8,7 @@ import { hash, hashStr, rint2, rnd2 } from "../core/rng.ts";
 import { priced, r2, tl } from "../core/money.ts";
 import { BETWEEN, MATES, SECRETS, SHARED, type Between, type Mate, type MateMoment } from "../world/couple.ts";
 import { HERE } from "../world/stay.ts";
-import { SPOTS, buildingById, homeOfTier, homeSpots, isGround, isOpen, roomAt, venueAt } from "../world/map.ts";
+import { SPOTS, buildingById, homeOfTier, homeSpots, isGround, isOpen, roomAt, venueAt } from "../world/district.ts";
 import { findPath } from "./path.ts";
 import { bump } from "./stats.ts";
 import { watch } from "./routine.ts";
@@ -420,7 +420,7 @@ function backToWork(w: World): [number, Care | undefined][] {
   return p.love.kids.flatMap((k, i): [number, Care | undefined][] => {
     if (k.care !== "es" || k.kimde || !minor(k, m)) return [];
     const age = ageOf(k, m),
-      c = age < 1 ? undefined : (["nine", age < 6 ? "kres" : "etut", age >= 9 ? "anahtar" : "bakici"] as Care[]).find((q) => !careWhy(w, k, q, m) && CARE[q].cost < left);
+      c = age < 1 ? undefined : (["nine", age < 6 ? "kres" : "etut", age >= 9 ? "anahtar" : "bakici"] as Care[]).find((q) => !careWhy(w, k, q, m) && (!CARE[q].cost || CARE[q].cost < left));
     left -= c ? CARE[c].cost : 0;
     return [[i, c]];
   });

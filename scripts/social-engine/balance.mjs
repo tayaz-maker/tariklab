@@ -5,6 +5,7 @@
 //
 // Under sixty days the table goes by the week and shows what was gained since the first morning: `balance.mjs all 60 35`
 // shows where quick money and slow money part.
+// SE_BALANCE_JOBS limits simultaneous lives on a busy computer. The same seeds, time limits and checks still apply.
 // Lives already in the output file are not played again, so a long run can be stopped and taken up where it was left.
 // SE_PART=2/10 plays only the third tenth and draws nothing: ten machines share the lives, their files are put one after
 // another, and the same command without SE_PART finds nothing left to play and draws the table.
@@ -50,7 +51,9 @@ async function hand() {
     });
   }
 }
-await Promise.all(Array.from({ length: Math.max(1, Math.min(availableParallelism(), todo.length || 1)) }, hand));
+const jobs = Number(process.env.SE_BALANCE_JOBS ?? availableParallelism());
+if (!Number.isSafeInteger(jobs) || jobs < 1) throw new RangeError("SE_BALANCE_JOBS must be a positive integer");
+await Promise.all(Array.from({ length: Math.min(jobs, availableParallelism(), todo.length || 1) }, hand));
 if (parts > 1) process.exit(0);
 
 const quantile = (v, q) => {

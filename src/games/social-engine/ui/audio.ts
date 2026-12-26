@@ -8,7 +8,7 @@ import { hm, minuteOf, todOf } from "../core/time.ts";
 import { ferryAt } from "../sim/ferry.ts";
 import { tramCar, tramRuns } from "../sim/tram.ts";
 import { rideOf } from "../sim/wheels.ts";
-import { CANAL, venueAt } from "../world/map.ts";
+import { CANAL, venueAt } from "../world/district.ts";
 
 const STORE = "tariklab.social-engine.sound";
 const MUSIC = "tariklab.social-engine.music";

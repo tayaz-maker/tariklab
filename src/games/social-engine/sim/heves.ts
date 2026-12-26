@@ -4,7 +4,7 @@
 import type { Career, Heves, Npc, Player, World } from "../core/types.ts";
 import { DAY, dateOf, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { priced, tl } from "../core/money.ts";
-import { venueAt } from "../world/map.ts";
+import { venueAt } from "../world/district.ts";
 import { isWinter } from "../core/season.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { AMACLAR, BIRAKIR, HUYLAR, ISTEKLER, KORKULAR, OLDU, type Amac, type Istek, type Korku } from "../world/heves.ts";

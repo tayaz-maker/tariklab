@@ -10,7 +10,7 @@ import type { Tale } from "../world/nizam.ts";
 import {
   BEKCI, BESLE, CEP, DONUS, EVDE_KALDI, HALLER_K, HAV, KAPIDA, KAPI_K, KMAMA, KNAZLI, KOPEKLER, KUPE, KVEDA, KVEDA_SONRA, OZANDA, PENCERE, SEV, SOBA, TASMA, YANINDA,
 } from "../world/kopek.ts";
-import { SPOTS, homeOfTier, homeSpots, isOpen, roomAt } from "../world/map.ts";
+import { SPOTS, homeOfTier, homeSpots, isOpen, roomAt } from "../world/district.ts";
 import type { Face } from "./career.ts";
 import type { View as Sheet } from "./finance.ts";
 import { fromPurse } from "./estate.ts";
@@ -128,11 +128,16 @@ export function dogMinute(w: World, m: number): void {
     if (c.act === "yan") {
       if (mine) {
         if (atHome(w)) {
-          if (far < 3 || k.yuru >= 1) {
-            if (k.yuru >= YURU) w.toast = { text: said(one(w, DONUS), c.name).replaceAll("{dk}", String(k.yuru)), tick: w.tick };
-            yerles(w, c, m);
-          }
-        } else if (far > 9 || away(w)) {
+          // Taking the lead and coming home both happen indoors. Allow time to reach the door,
+          // even if some of today's walk was done earlier.
+          if (m < c.until) continue;
+          if (k.yuru >= YURU) w.toast = { text: said(one(w, DONUS), c.name).replaceAll("{dk}", String(k.yuru)), tick: w.tick };
+          delete k.bek;
+          yerles(w, c, m);
+          continue;
+        }
+        c.until = 0; // once outside, the next visit home ends this outing
+        if (far > 9 || away(w)) {
           k.bek ??= m;
           if (m - k.bek > YAN || away(w)) {
             delete k.bek;
@@ -223,7 +228,7 @@ export function dogTouch(w: World, id: string): string {
   p.done.kopek = (p.done.kopek ?? 0) + 1;
   if (k?.id === id) {
     if (k.yuru < YURU) {
-      Object.assign(c, { act: "yan", iz: [], path: [], pi: 0 });
+      Object.assign(c, { act: "yan", iz: [], path: [], pi: 0, until: m + YAN });
       return said(one(w, TASMA), c.name);
     }
     if (k.had.oksa !== d) {

@@ -8,7 +8,7 @@ import { r2, tl } from "../core/money.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import type { Tale } from "../world/nizam.ts";
 import { AIDAT, ARASI, HAFTA, ISLER, KAHVE, KAVANOZ, KOMSU, NOT, SIRA } from "../world/bina.ts";
-import { homeOfTier } from "../world/map.ts";
+import { homeOfTier } from "../world/district.ts";
 import type { Face } from "./career.ts";
 import { fromPurse } from "./estate.ts";
 import { unQuiet } from "./fame.ts";

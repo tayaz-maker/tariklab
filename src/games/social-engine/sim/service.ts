@@ -6,6 +6,7 @@ import type { Service, World } from "../core/types.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf, clockText } from "../core/time.ts";
 import { hash, hashStr, pick2, rnd2 } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
+import { able } from "./purse.ts";
 import { levelIn, monthNo } from "../core/prices.ts";
 import { atTime } from "../core/suffix.ts";
 import { BARRACKS, BUNKS, IN_MONTHS, PAID, PRICE } from "../world/barracks.ts";
@@ -207,7 +208,7 @@ export function serviceAct(w: World, id: string, ok: boolean): string {
       a.f.kontrol = dayOf(minuteOf(w));
       return "Tezgâhların arasından geçtin, bir kahveye girdin, arka kapıdan çıktın. Çayın parasını bırakmayı unuttun.";
     }
-    spend(w, Math.min(FINE, p.money + p.fin.bank));
+    spend(w, Math.min(FINE, able(p)));
     rumour(w, "is", "sen", `${p.name} asker kaçağıymış; kimlik kontrolünde almışlar, iskeleden bindirmişler.`, -4);
     return `${id === "kac" ? "Sokak çıkmazdı. " : ""}Ceza yazıldı, ifade alındı, aynı gün iki memurla iskeleye indin. ${depart(w, "birak")}`;
   }

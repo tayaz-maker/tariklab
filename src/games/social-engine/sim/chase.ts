@@ -6,10 +6,11 @@
 import { sor } from "./fate.ts";
 import type { Chase, Unit, Wheels, World } from "../core/types.ts";
 import { DAY, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { r2, tl } from "../core/money.ts";
+import { tl } from "../core/money.ts";
+import { able } from "./purse.ts";
 import { rnd2 } from "../core/rng.ts";
 import { sunset } from "../core/season.ts";
-import { H, T, W, furnished, isOpen, roomAt, tileAt, venueAt } from "../world/map.ts";
+import { H, T, W, furnished, isOpen, roomAt, tileAt, venueAt } from "../world/district.ts";
 import { AFTER, CAUGHT, GONE, LOOK, WHY } from "../world/chase.ts";
 import { kalabalik } from "./ad.ts";
 import { CRIMES, arrest, record } from "./crime.ts";
@@ -439,7 +440,7 @@ export function giveUp(w: World, how: "teslim" | "masal" | "dur"): string {
   }
   // nothing worse against them than the running itself
   const fine = Math.round(CRIMES.kacma.fine * (how === "dur" ? 0.35 : lied ? 0.5 : 1)),
-    paid = Math.min(fine, r2(p.money + p.fin.bank));
+    paid = Math.min(fine, able(p));
   if (paid > 0) fromPurse(w, paid, "ceza");
   bump(p, "itibar", how === "dur" ? -1 : -3);
   if (how === "teslim") {
@@ -496,7 +497,7 @@ export function chaseMinute(w: World, m: number): void {
   if (!q || m < q.m || p.held === "cezaevi" || p.held === "tutuklu") return;
   delete p.law.plaka;
   const car = p.cars.find((x) => x.id === q.id),
-    fine = Math.min(CRIMES.kacma.fine, r2(p.money + p.fin.bank));
+    fine = Math.min(CRIMES.kacma.fine, able(p));
   if (q.how === "rent") {
     if (car) p.cars = p.cars.filter((x) => x !== car);
     p.phone.f.rasim = m + 45 * DAY;

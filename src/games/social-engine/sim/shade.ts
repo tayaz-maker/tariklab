@@ -6,7 +6,7 @@ import type { Player, Shade, World } from "../core/types.ts";
 import { DAY, clockText, dateText, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../core/time.ts";
 import { q25, r2, tl } from "../core/money.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
-import { FURN } from "./house.ts";
+import { FURN, takeOut } from "./house.ts";
 import { CRATES, PAWN, SHARK, STORE, TAX, TIN, WASH } from "../world/shade.ts";
 import { wages } from "./crew.ts";
 import { record } from "./crime.ts";
@@ -124,8 +124,7 @@ function pawnAct(w: World, id: string): string {
     const n = Number(k.split(":")[1]);
     if (k === "altin") p.fin.altin = r2(p.fin.altin - 5);
     else if (k === "ceyrek") p.family!.gold--;
-    const item = p.house.items.find((i) => k.startsWith("esya:") && i.id === n);
-    if (item) p.house.items = p.house.items.filter((i) => i !== item);
+    const item = k.startsWith("esya:") ? takeOut(w, n) : null;
     const car = p.cars.find((c) => k.startsWith("arac:") && c.id === n);
     if (car) Object.assign(car, { towed: true, rehin: true, v: 0 });
     g.rehin.push({ id: 1 + Math.max(0, ...g.rehin.map((x) => x.id)), k, name: q.name, sum: q.sum, since: dayOf(m), until: m + 30 * DAY, ...(item ? { item } : {}) });
@@ -232,7 +231,7 @@ function missed(w: World): void {
     p.cars = p.cars.filter((c) => c !== car);
     what = nameOf(car);
   } else if (item) {
-    p.house.items = p.house.items.filter((i) => i !== item);
+    takeOut(w, item.id);
     what = FURN[item.k].name.toLocaleLowerCase("tr");
   }
   bump(p, "itibar", -10);

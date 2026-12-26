@@ -2,7 +2,7 @@
 // throws dice. A life is looked at every five minutes, what has changed since the last look says what has happened, and world/duygu.ts says what that
 // feels like. So nothing has to tell this file anything; what nobody could see from outside (a meal that came out well) says so itself, with `duy`.
 // What it does: a throw of the dice, learning, sleep, the wheel, the voice of a habit, and one more thing to say to somebody.
-import type { ConvoOpt, Duygu, Npc, Player, World } from "../core/types.ts";
+import type { Attr, ConvoOpt, Duygu, Npc, Player, World } from "../core/types.ts";
 import { DAY, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { feastOn, isWinter, sunset } from "../core/season.ts";
@@ -97,7 +97,8 @@ function tart(w: World, m: number): void {
   d.g = Math.round(l.find(([x]) => x === k)?.[1] ?? 0);
   const def = HALLER[k as Hal],
     how = Math.min(1, d.g / 45);
-  d.z = def ? Object.fromEntries(Object.entries(def.zar).map(([a, v]) => [a, Math.round(v! * how * 100) / 100])) : {};
+  d.z = {};
+  if (def) for (const a of Object.keys(def.zar) as Attr[]) d.z[a] = Math.round(def.zar[a]! * how * 100) / 100;
   d.o = Math.round((def ? 1 + (def.ogren - 1) * how : 1) * (ozu(w.player, "merakli") ? 1.12 : 1) * 100) / 100;
 }
 export const halOf = (p: Player): Hal | "" => (p.duygu?.k ?? "") as Hal | "";
@@ -147,6 +148,13 @@ function surer(w: World, m: number): string[] {
   if (day >= 40 && sumOf(p, "zevk") < 3 && (d.f.evde ?? 0) > m - 60) out.push("bosduvar");
   return out;
 }
+const CHANGES = [
+  ["saha", "saha"], ["parti", "parti"], ["balik", "balik"], ["deniz", "denize"], ["kedi", "kedi"],
+  ["maas", "maas"], ["dans", "dans"], ["kart", "karti"], ["terfi", "terfi"], ["diploma", "diploma"],
+  ["derman", "derman"], ["onar", "onardin"], ["kar", "dolukepenk"], ["rozet", "temizgun"], ["dua", "duada"],
+  ["hamam", "hamamda"], ["agac", "agaci"], ["ceza", "ceza"], ["kesik", "kesinti"], ["sabika", "yakalandin"],
+  ["unuttu", "unuttun"], ["dustu", "dustun"], ["soyuldu", "saldirdilar"], ["kovala", "kovaladi"], ["belirti", "belirti"],
+] as const;
 /** Every five minutes: what has happened, what still is, and which of them it comes to. */
 export function duyguMinute(w: World, m: number): void {
   if (m % 5) return;
@@ -169,19 +177,19 @@ export function duyguMinute(w: World, m: number): void {
   }
   const up = (k: string, by = 1): boolean => was[k] !== undefined && now[k] >= was[k] + by,
     down = (k: string, by = 1): boolean => was[k] !== undefined && now[k] <= was[k] - by,
-    love = w.npcs.find((n) => n.id === p.love.who)?.title ?? "O";
+    love = (): string => w.npcs.find((n) => n.id === p.love.who)?.title ?? "O";
   if (w.convo) d.f.laf = day;
   // ---- what has happened
   if (up("okey")) duy(w, "kahvede");
   if (up("kumar", 5) || (up("tavla") && up("moral", 1.5)) || up("tkm")) duy(w, up("tkm") ? "oyun" : "kazandin");
   else if (down("kumar", 5) || (up("tavla") && down("moral", 0.5))) duy(w, "kaybettin");
-  for (const [k, why] of [["saha", "saha"], ["parti", "parti"], ["balik", "balik"], ["deniz", "denize"], ["kedi", "kedi"], ["maas", "maas"], ["dans", "dans"], ["kart", "karti"], ["terfi", "terfi"], ["diploma", "diploma"], ["derman", "derman"], ["onar", "onardin"], ["kar", "dolukepenk"], ["rozet", "temizgun"], ["dua", "duada"], ["hamam", "hamamda"], ["agac", "agaci"], ["ceza", "ceza"], ["kesik", "kesinti"], ["sabika", "yakalandin"], ["unuttu", "unuttun"], ["dustu", "dustun"], ["soyuldu", "saldirdilar"], ["kovala", "kovaladi"], ["belirti", "belirti"]] as const) if (up(k)) duy(w, why);
+  for (const [k, why] of CHANGES) if (up(k)) duy(w, why);
   if (up("misafir") && !up("parti")) duy(w, "misafir");
   if (up("tadilat")) duy(w, "eserin", "ev, boyasıyla");
   if (up("yendi")) duy(w, "yendin");
   if (up("kavga")) duy(w, "kavgaettin");
-  if (up("bulusma")) duy(w, p.love.stage >= 2 ? "bulusma" : "yakinlik", love);
-  if (up("evre")) duy(w, now.evre >= 4 ? "dugun" : "bulusma", love);
+  if (up("bulusma")) duy(w, p.love.stage >= 2 ? "bulusma" : "yakinlik", love());
+  if (up("evre")) duy(w, now.evre >= 4 ? "dugun" : "bulusma", love());
   if (up("eski")) duy(w, "ayrildin");
   if (up("kovdu") && p.career.past.at(-1)?.why === "kovuldu") duy(w, "kovuldun");
   if (up("ust", 5)) duy(w, "gurultu");

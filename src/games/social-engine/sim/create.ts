@@ -2,7 +2,7 @@ import type { Attr, Bio, Look, Npc, Player, Stats, World } from "../core/types.t
 import { emptyCareer, emptyCrew, emptyElden, emptyFree, emptyLove, emptyRoutine, emptyService, rivalsAtStart, schoolingOf, turfAtStart } from "./bare.ts";
 import { rnd, rint } from "../core/rng.ts";
 import { DAY, START_MIN, TPM, hm, nextMonthStart } from "../core/time.ts";
-import { CAT_NAPS } from "../world/map.ts";
+import { CAT_NAPS } from "../world/district.ts";
 import { EDEBIYAT, PEOPLE, CATS, ORIGINS } from "../world/people.ts";
 import { DEFAULT_STATS } from "./stats.ts";
 import { createMarket } from "./market.ts";

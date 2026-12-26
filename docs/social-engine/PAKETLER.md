@@ -1226,6 +1226,42 @@ Sahibinin sözü: "diğer semtlere geçmeden önce fable ile cila atalım istiyo
 
 **Bitti sayılır:** aynı ölçümler bugünkünden kötü değil, çoğu daha iyi; bütün sınamalar geçiyor; bulunan her hatanın sınaması var; sabit noktalardan önce ve sonra görüntüler yan yana konmuş; eski kayıtlar açılıyor. **[Öneri]** PR'ı Claude (Opus 5.6) denetler ve yayına alır; sonra sahibi telefonunda oynar.
 
+### C1 uygulaması ve yerel ölçüm (26 Aralık 2026)
+
+**İncelemede.** Dayanak D10 (`2134b84`). Aynı kayıt biçimi, tek harita ve aynı mekanikler korunuyor. Çizimler kodda. Yeni resim, font veya ses dosyası yok.
+
+1. **Hata avı.** Kayıt listesi bozuk ya da eksik olduğunda asıl hayata bakılıyor. Eski sekmenin otomatik kaydı ve kapanış işlemi yeni hayatın üstüne yazamıyor. Yer dolduğunda yarım yedek başarılı sayılmıyor. Eski mobilya, sakal ve saat kayıtları ile sürüm 9–11’den devam sınanıyor.
+   Borç ücretsiz seçenekleri kapatmıyor. Eksi bakiye karttan fazladan çekilmiyor. Taksitler kuruşuna kadar tutuyor ve yeni takip eskisini silmiyor.
+   Düzen kapalı yere gitmiyor. Dersler, spor salonu, son tramvay ve ücretsiz biniş elle oynanan kuralla aynı. Yıl atlaması, muayenenin bittiği dakika ve arka planda duran saat denetleniyor.
+   Çocukla salıncağa gelince yakından geçen biri “Salla” düğmesini almıyor. İki parmakla yakınlaştırma ve yürüme, uygulama odağı kaybedince bitiyor. Tarayıcı turu kendi bağlantı noktasını açıyor.
+2. **Görünüm ve his.** Defterde çocuklar ve mülkler ayrı listelerde. Yardımın 77 konusu oyun çizimleriyle gruplandı. Haritada adlarla işaretler birbirinin üstünü örtmüyor.
+   Kapıdan vedaya hareket süreleri `motion.ts` içinde. Hareket azaltılınca metin kalıyor. On sekiz el oyunu, sahneler, mevsimler, kar, yağmur ve gece ışıkları aynı piksel ızgarasını kullanıyor.
+   390 × 632, 390 × 844 ve 1280 × 720’de aynı on iki konum D10 ve C1 ile karşılaştırıldı.
+3. **Akıcılık.** İlk ekranda gerekmeyen betikler ayrı iniyor. Kart listesi bir yuvayı tekrar tekrar açmıyor. Yol arama eski sırayı koruyor. Sokak, eşya ve hava çizimi her karede değişmeyen hesapları yeniden yapmıyor.
+4. **Genişleme.** `district.ts` haritanın tek girişi. `dis.ts` soru yönlendirmesini tek tabloda tutuyor. Oyuncu, çizim ve arayüz dosyaları görevlerine ayrıldı. Ayrımdan önceki ve sonraki 36 sabit görüntü bire bir aynı.
+   `replay.mjs` ile 1–20 tohumlarında her günün sonunda ve ölçüm kapanınca alınan **620 kayıt** bayt bayt eşleşti. Ortak SHA-256 değeri `87b9a1b5c600448de57ab9e86dbef6b02f9f9f3d6fd3a9fcbaba15f23e608327`. Bu karşılaştırma hata düzeltmelerinden sonra başlıyor.
+
+| Ölçüm | Önce | C1 |
+|---|---:|---:|
+| İlk ekran / toplam JS dosyası | 26 / 75 | 4 / 12 |
+| İlk ekran / toplam JS, gzip bayt | 304.257 / 1.585.817 | 285.128 / 1.563.615 |
+| Yeni hayat düğmesi hazır | 1,45 sn | 1,21 sn |
+| Sayfa açılışından oynanabilir hayata | 3,32 sn | 3,31 sn |
+| Çizim, kare başına ortanca süre | 1,37 ms | 1,23 ms |
+| Çizim, 95. yüzdelik | 3,28 ms | 2,97 ms |
+| 52.003 yol aramasının işlemci süresi | 631,8 ms | 502,5 ms |
+| Dört kayıt için gövde okuma / büyük JSON çözme | 32 / 40 | 4 / 8 |
+
+Açılışta Apple M2 üzerinde Chromium, 390 × 632, piksel oranı 2, dört kat yavaş işlemci, 1 MiB/sn indirme, 80 ms gecikme, temiz önbellek ve tohum 4377 kullanıldı. Üç dönüşümlü denemenin ortancası alındı. Oynanabilir hâle gelmedeki küçük fark ölçüm oynaklığı içinde.
+Çizimde üç boy ve dört sahnede üçer kez 240 kare ölçüldü. Tabloda her sahnenin üç denemedeki ortancasının on iki sahne üzerinden ortalaması var. Çizim süresi tarayıcının betiği çalıştırdığı süre. Yol aramada eşya düzeni 15 kez değişti, 958.649 yol noktası aynı kaldı.
+
+**Uzun denemeler.** [Denge ölçümünde](BALANCE.md) 11 yolda sekizer hayat 180 gün yaşadı. Ayrıca 32 ayrı tohum beş yılı tamamladı.
+Sahibinin 26 Aralık kararıyla C1 için 88 hayat yeterli bulundu. D10’un 200 tohumluk tabloları tarihçede kaldı.
+WebKit’te 320 pikselde haritayı örten kovalamaca şeridi daraltıldı. “Dur” düğmesi, taksi etiketi ve muayene, tarayıcının saatiyle sınanıyor.
+“Gezdir”e basınca köpek kapıya varamadan yatıyordu. Artık evden çıkmaya fırsat veriyor. Akşam altı çocuğun her biri evde ya da sokakta aranıyor ve yağmurda altısı da eve dönüyor.
+
+**Telefonda açık kalanlar.** Gerçek iPhone’da kare süresi, Safari çubukları ve çentik, telefonu çevirip uygulamadan dönme, paylaşım menüsü ve sesin geri gelmesi. Sahibinin “Daramcık tamam” kararı bekleniyor.
+
 ---
 
 ## W1–W3 Dünyanın iskeleti

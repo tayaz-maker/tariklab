@@ -17,8 +17,9 @@ export async function yearChecks(browser, base, out) {
   const report = {},
     problems = [];
   let looked = 0;
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }),
-    { page, errs, se } = await life(ctx, base, true),
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  await ctx.clock.install();
+  const { page, errs, se } = await life(ctx, base, true),
     look = async (label, picture = "", sizes = SIZES) => {
       await page.waitForTimeout(sizes === SMALL ? 40 : 240);
       for (const [width, height] of sizes) {
@@ -108,13 +109,28 @@ export async function yearChecks(browser, base, out) {
       await page.waitForTimeout(120);
     },
     /** Sat there for as long as it takes, and out again with what was said. */
-    outAgain = async (says) => {
-      assert.equal((await me()).held, "hekim", "it takes its time");
+    outAgain = async (id, says) => {
+      // The counter has stopped the game. Take control of the browser clock here: forty minutes at 90×
+      // can otherwise finish between two reads, and the cleared deadline would send us past midnight.
+      await page.clock.pauseAt(await se(() => Date.now() + 60000));
+      const start = await minute();
+      await ask(id);
+      await page.clock.runFor(160);
+      const { held, sleepUntil: due } = await me();
+      assert.equal(held, "hekim", "it takes its time");
+      assert.equal(due, start + 40);
       await page.waitForFunction(() => /Köşe Han/.test(document.querySelector("#hud").textContent + document.querySelector("#need").textContent + document.body.textContent));
-      await se(() => window.__se.skipTo((window.__se.world().player.sleepUntil + 1) % 1440));
+      await se((m) => window.__se.skipTo((m - 1) % 1440), due);
+      assert.equal((await me()).held, "hekim");
+      // The last frame is slow enough to run twelve minutes. Only one belongs to the visit.
+      await page.clock.fastForward(250);
+      assert.equal(await minute(), due, "fast time ends on leaving the doctor");
+      await se((m) => window.__se.skipTo((m + 1) % 1440), due);
       await page.waitForFunction(() => !window.__se.world().player.held, null, { timeout: 20000 });
+      assert.equal(await minute(), start + 41);
       const said = await se(() => window.__se.world().toast?.text ?? "");
       assert.match(said, says);
+      await page.clock.resume();
       await shut();
     };
   await door();
@@ -122,12 +138,10 @@ export async function yearChecks(browser, base, out) {
   await page.evaluate(() => (document.querySelector("#panel .sheet").scrollTop = 1e6));
   await look("Köşe Han, the upper floors", "han-ust");
   await page.evaluate(() => (document.querySelector("#panel .sheet").scrollTop = 0));
-  await ask("muayene");
-  await outAgain(/ayda ₺32 ilaç/); // sugar has a name now
+  await outAgain("muayene", /ayda ₺32 ilaç/); // sugar has a name now
   assert.equal((await me()).care.ills.find((q) => q.k === "seker").known, true);
   await door();
-  await ask("kontrol:tansiyon");
-  await outAgain(/\S/);
+  await outAgain("kontrol:tansiyon", /\S/);
   await door();
   await ask("ilac:bel");
   assert.equal((await me()).care.ills.find((q) => q.k === "bel").pill, true);

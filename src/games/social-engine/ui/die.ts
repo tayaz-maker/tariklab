@@ -1,3 +1,4 @@
+import { MOTION } from "../render/motion.ts";
 // The die that decides. It tumbles in over the conversation, knocks on the table and comes to rest with a six up if the
 // roll held and a one if it did not. Each frame is a real cube, turned and drawn pixel by pixel: for every pixel a ray
 // is sent into it and asks which face it meets, and whether there is a pip there.
@@ -81,9 +82,9 @@ export function dieAt(up: number, togo: number): Pix {
   return cube(mul(turn(0.62, 0, 0), mul(turn(0, 0, left * 9.4), mul(turn(left * -7.8, 0, 0), turn(0, 0.62 + left * 3.1, 0)))), up);
 }
 
-export const ROLL_MS = 640;
+
 /** Roll it in `box` (an empty element over the conversation). */
-export function rollDie(box: HTMLElement, ok: boolean): void {
+export function rollDie(box: HTMLElement, ok: boolean, verdict: () => void): void {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches,
     up = ok ? 6 : 1,
     all = rollOf(up),
@@ -110,20 +111,21 @@ export function rollDie(box: HTMLElement, ok: boolean): void {
     show(TUMBLE);
     cv.style.transform = "";
     box.classList.add("landed");
+    verdict();
+    box.dataset.t = String(window.setTimeout(() => (box.hidden = true), MOTION.verdict));
   };
   window.clearTimeout(Number(box.dataset.t));
-  box.dataset.t = String(window.setTimeout(() => (box.hidden = true), still ? 1500 : 2300));
   if (still) return land();
   const t0 = performance.now(),
     step = (now: number): void => {
-      if (cv.parentElement !== box) return; // another roll has taken the table
-      const k = Math.max(0, now - t0) / ROLL_MS; // a frame may carry a time a hair older than the press that began the roll
-      if (k >= 1) return land();
+      if (box.hidden || cv.parentElement !== box) return; // another roll has taken the table
+      const k = Math.max(0, now - t0) / MOTION.die; // a frame may carry a time a hair older than the press that began the roll
+      if (k >= 1 || matchMedia("(prefers-reduced-motion: reduce)").matches) return land();
       show(Math.min(TUMBLE, Math.floor(k * TUMBLE)));
       // in from the left, three knocks on the table, each lower than the last
       const hop = [[0, 0.27, 74], [0.27, 0.49, 40], [0.49, 0.66, 20], [0.66, 0.79, 9], [0.79, 1, 3]].find(([a, b]) => k >= a && k < b)!,
         u = (k - hop[0]) / (hop[1] - hop[0]);
-      cv.style.transform = `translate(${Math.round((1 - (1 - (1 - k) ** 2)) * -190)}px, ${Math.round(-4 * u * (1 - u) * hop[2])}px)`;
+      cv.style.transform = `translate(${Math.round((1 - k) ** 2 * -190)}px, ${Math.round(-4 * u * (1 - u) * hop[2])}px)`;
       requestAnimationFrame(step);
     };
   requestAnimationFrame(step);

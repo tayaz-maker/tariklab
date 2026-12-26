@@ -4,7 +4,7 @@ import type { World } from "../core/types.ts";
 import { FURN, SECOND_HAND, boxesWaiting, canPut, put, sellThing, sumOf, takeUp, tasteWord, unpackAll } from "../sim/house.ts";
 import { atShop, canFit, layOut, lookOf, putFix, sellFix, shopName, takeFix } from "../sim/shop.ts";
 import { FIX } from "../world/shops.ts";
-import { BUILDINGS, homeOfTier, venueAt } from "../world/map.ts";
+import { BUILDINGS, homeOfTier, venueAt } from "../world/district.ts";
 import type { Frame } from "../render/renderer.ts";
 import { icon } from "./icons.ts";
 import { fixPic, thingPic } from "./wares.ts";

@@ -10,7 +10,7 @@ import { FLOAT,
   priceOf, pulls, quickness, raise, sellable, sendOff, setDay, setOpen, setPot, setPrice, setTab, setTrust, shelfRoom, shopName, shopWorth, tabLimit, takeOn, till, wareOf, wholesale,
 } from "../sim/shop.ts";
 import { FIX, ROOMS, SHOPS, STEPS, kindOf, roomOf, type Ware } from "../world/shops.ts";
-import { buildingById } from "../world/map.ts";
+import { buildingById } from "../world/district.ts";
 import { whenWord } from "../sim/agenda.ts";
 import { icon } from "./icons.ts";
 import { fixPic } from "./wares.ts";

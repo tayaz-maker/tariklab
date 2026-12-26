@@ -5,11 +5,14 @@ import { DAY, TPM, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
 import { agenda } from "../sim/agenda.ts";
 import { createWorld } from "../sim/create.ts";
 import { arrest } from "../sim/crime.ts";
-import { FURN } from "../sim/house.ts";
+import { FURN, unpackAll } from "../sim/house.ts";
+import { step } from "../sim/engine.ts";
+import { decodeSave, encodeSave } from "../sim/save.ts";
+import { blockAt } from "../world/map.ts";
 import { answer } from "../sim/phone.ts";
 import { findTarget } from "../sim/player.ts";
 import { serviceView } from "../sim/services.ts";
-import { CHANGE, CUT, LANDING, LOANS, MONTHLY, ORDER, POCKET, RENT, SHELVES, STORE_AT, bulk, holdsOf, hush, intoTin, landing, load, loadNow, marketOf, pledges, redeem, seized, shadeAct, shadeDates, shadeMinute, shadeOf, shadeView, takings } from "../sim/shade.ts";
+import { CHANGE, CUT, LANDING, LOANS, MONTHLY, ORDER, POCKET, RENT, SHELVES, STORE_AT, bulk, holdsOf, hush, intoTin, landing, load, loadNow, marketOf, pledges, redeem, seized, shadeAct, shadeDates, shadeMinute, shadeOf, shadeView, sharkAnswer, takings } from "../sim/shade.ts";
 import { faults, makeWheels, mount, reclaim, worthOf } from "../sim/wheels.ts";
 import { CRATES, PAWN, SHARK, STORE, TAX, TIN, WASH } from "../world/shade.ts";
 
@@ -339,4 +342,24 @@ test("the pages say what they mean, and what is said is whole", () => {
     assert.doesNotMatch(t.replace(/\{(ne|tl|hepsi|n)\}/g, "X"), /[{}]|undefined| {2}/, t);
   }
   assert.equal(new Set(all).size, all.length);
+});
+
+for (const way of ["pledged", "repossessed"]) test(`a ${way} piece of furniture frees the floor before and after a reload`, () => {
+  const w = life(at(42, hm(12))),
+    h = w.player.house;
+  h.box.push("bilgisayar");
+  assert.equal(unpackAll(w), 1);
+  const { id, x, y } = h.items[0];
+  assert.equal(blockAt(x, y), 1);
+  if (way === "pledged") shadeAct(w, "rehin", `ver:esya:${id}`);
+  else {
+    shadeOf(w).sabri = { left: 1800, miss: 2, asked: 0 };
+    sharkAnswer(w, "yok");
+  }
+  step(w);
+  assert.equal(h.items.length, 0);
+  assert.equal(h.box.length, 0);
+  assert.equal(blockAt(x, y), 0);
+  step(decodeSave(encodeSave(w)));
+  assert.equal(blockAt(x, y), 0);
 });

@@ -6,12 +6,13 @@ import type { Home, Npc, World } from "../core/types.ts";
 import { DAY, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { num, r2, tl } from "../core/money.ts";
+import { able } from "./purse.ts";
 import { level } from "../core/prices.ts";
 import { dative } from "../core/suffix.ts";
 import { COURT_SAID, FALLING, NEED_IT, RENT_SAID, RENT_TALK } from "../world/dues.ts";
 import type { View, WayOut } from "./career.ts";
 import { fromPurse } from "./estate.ts";
-import { homeName } from "../world/map.ts";
+import { homeName } from "../world/district.ts";
 import { rentalNow } from "./life.ts";
 import { text } from "./phone.ts";
 import { rentCap } from "./prices.ts";
@@ -120,7 +121,7 @@ export function duesView(w: World): View | null {
   if (at.id === "kur")
     return {
       k: "para", title: "Dolar yazı", who, text: FALLING.text[hashStr(n.id) % FALLING.text.length].replaceAll("{a}", n.title),
-      ways: FALLING.ways.map(([label, check, , fx], i): WayOut => ({ id: String(i), label: `${label}${cost(fx) ? ` · ${tl(cost(fx))}` : ""}`, ...(check ? { check, chance: chanceOf(p, { attr: check[0], diff: check[1] }) } : {}), ...(cost(fx) > 50 ? { far: true } : {}), ...(cost(fx) > p.money + p.fin.bank ? { off: "Yetmiyor" } : {}) })).filter((q) => !("off" in q)),
+      ways: FALLING.ways.map(([label, check, , fx], i): WayOut => ({ id: String(i), label: `${label}${cost(fx) ? ` · ${tl(cost(fx))}` : ""}`, ...(check ? { check, chance: chanceOf(p, { attr: check[0], diff: check[1] }) } : {}), ...(cost(fx) > 50 ? { far: true } : {}), ...(cost(fx) > able(p) ? { off: "Yetmiyor" } : {}) })).filter((q) => !("off" in q)),
     };
   if (at.id === "ihtiyac") {
     const t = rentTalk(w);

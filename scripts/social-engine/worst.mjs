@@ -4,7 +4,7 @@
 // are changed through the world itself, never through the page: what breaks here can break for a player.
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { SIZES, audit } from "./phone.mjs";
+import { SIZES, audit, unfoldGuide } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { createWorld } from "../../src/games/social-engine/sim/create.ts";
 import { step } from "../../src/games/social-engine/sim/engine.ts";
@@ -438,12 +438,28 @@ export async function worstChecks(browser, base, out, only = Object.keys(LIVES),
     for (const tab of TABS) {
       await again();
       await se((t) => window.__se.open("journal", t), tab);
+      if (name === "dolu" && tab === "life") {
+        const { lists, expected, aligned } = await se(() => {
+          const p = window.__se.world().player,
+            rows = [...document.querySelectorAll("#panel .rows ul")];
+          return {
+            lists: rows.map((u) => [...u.children].map((e) => e.textContent)),
+            expected: [p.love.kids.map((k) => k.name), p.props.map((x) => x.label)],
+            aligned: rows.every((u) => [...u.children].every((e) => e.offsetHeight > 0 && getComputedStyle(e).textAlign === "left")),
+          };
+        });
+        assert.deepEqual(lists, expected, "one entry for every child and deed");
+        assert.ok(aligned, "long lists start on the left");
+      }
       await look(`notebook: ${tab}`, `book-${tab}`);
     }
     for (const c of ["pause", "help", "saves", "map", "over", "miras", ...COUNTERS.map((c) => `svc:${c}`)]) {
       await again();
       if (c === "miras" && !(await se(() => window.__se.world().player.love.kids.length))) continue; // nobody to sit at that table
-      if (await se((n) => window.__se.open(n), c)) await look(c, c.replace(":", "-"));
+      if (await se((n) => window.__se.open(n), c)) {
+        if (c === "help") await se(unfoldGuide);
+        await look(c, c.replace(":", "-"));
+      }
     }
     // the page of time, a day that is let go by, and whatever stops it first
     for (const leaf of ["gec", "duzen", "ajanda"]) {

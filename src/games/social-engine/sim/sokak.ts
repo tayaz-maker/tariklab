@@ -7,7 +7,7 @@ import { TPM, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { accusative } from "../core/suffix.ts";
 import { GOSTER, KACIS, SATAS, SELAM, SOKAK_HABER, YATISTIR } from "../world/sokak.ts";
-import { areaName, isOpen, roomAt } from "../world/map.ts";
+import { areaName, isOpen, roomAt } from "../world/district.ts";
 import { tarzYaz } from "./ad.ts";
 import { pursue } from "./chase.ts";
 import { chanceOf } from "./story.ts";

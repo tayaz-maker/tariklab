@@ -10,7 +10,7 @@ import { hash, hashStr, rnd2 } from "../core/rng.ts";
 import { dative } from "../core/suffix.ts";
 import { AD_ARAMA, AD_SELAM, ARA, ARACI, SOKAK_ADI, TARZ, UST, YELEK_LAF, type Tarz } from "../world/ad.ts";
 import { RIVALS, rivalDef } from "../world/turf.ts";
-import { homeOfTier, venueAt } from "../world/map.ts";
+import { homeOfTier, venueAt } from "../world/district.ts";
 import type { Action, Group, View } from "./finance.ts";
 import { rumour } from "./gossip.ts";
 import { visible } from "./npc.ts";

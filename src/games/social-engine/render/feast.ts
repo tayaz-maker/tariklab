@@ -3,7 +3,7 @@
 // is in world/fairs.ts. It comes after the first screen (core/late.ts): no such day begins there.
 import { hash } from "../core/rng.ts";
 import { FAIR, MID, TREE, type Out } from "../world/fairs.ts";
-import { GOZLER, SPOTS } from "../world/map.ts";
+import { GOZLER, SPOTS } from "../world/district.ts";
 import { c, planks } from "./kit.ts";
 import { OUT, Pix, dk, hex, lt, type Ink } from "./pix.ts";
 import { thing, type Thing } from "./things.ts";

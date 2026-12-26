@@ -68,7 +68,7 @@ function kefilGunu(w: World, m: number): void {
     return sirala(w, "gec", 6);
   }
   // twice, and the bank takes it from whoever has signed
-  const sum = r2(Math.min(p.fin.bank, k.ay * 2.2));
+  const sum = r2(Math.min(Math.max(0, p.fin.bank), k.ay * 2.2));
   p.fin.bank = r2(p.fin.bank - sum);
   p.fin.sicil = clamp(p.fin.sicil - (sum < k.ay * 2 ? 18 : 6), 0, 100);
   text(w, "banka", KEFIL.cekti, { kind: "fatura" });

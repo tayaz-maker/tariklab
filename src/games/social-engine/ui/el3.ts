@@ -52,7 +52,7 @@ export const bilardoRessam: Ressam = {
       g.p(x, y, blend(lt(cloth, 0.55), dk(cloth, 0.7), Math.min(1, Math.round(d * 7) / 7) + (k < 0.12 ? 0.12 : k > 0.93 ? -0.1 : 0)));
     }
     g.p(46, 47, hex("#d8fff0")).p(45, 47, hex("#8ad8c0")).p(47, 47, hex("#8ad8c0")).p(46, 46, hex("#8ad8c0")).p(46, 48, hex("#8ad8c0"));
-    for (const [x, y] of CEPLER) g.e(x, y, 6.6, 6.6, hex("#c98a3a")).e(x, y, 5.6, 5.6, hex("#0a0616")).e(x, y + 1, 3.4, 3, hex("#1a1230"));
+    for (const [x, y] of CEPLER) g.e(x, y, 6.6, 6.6, hex("#c98a3a")).e(x, y, 5.6, 5.6, hex("#0a0616")).e(x, y + 1, 3.4, 3, hex("#1a1230")).r(x - 2, Math.floor(y) - 6, 3, 1, hex("#ffe4a0"));
   },
   ciz: (c, s: Bilardo) => {
     const [w] = s.top;
@@ -134,6 +134,8 @@ export const potaRessam: Ressam = {
     g.r(0, 70, 168, 22, hex("#6a5a86")).r(0, 70, 168, 1, hex("#9a8ab8"));
     for (let i = 0; i < 90; i++) g.p(Math.floor(hash(i, 11) * 168), 72 + Math.floor(hash(i, 13) * 20), hex(i % 3 ? "#5e4e7a" : "#7a6a98"));
     g.r(26, 81, 128, 1, hex("#fff2d0")).r(98, 74, 1, 14, hex("#d8c8f0"));
+    // The post's shadow stretches across the court in the late light.
+    g.over(138, 85, 24, 2, (ink) => dk(ink, 1));
     // the pole and the board, seen from the side
     g.r(156, 12, 4, 72, hex("#120a24")).r(157, 12, 2, 72, hex("#c0c8dc")).r(148, 20, 9, 3, hex("#120a24")).r(148, 21, 9, 1, hex("#c0c8dc")).r(154, 82, 8, 4, hex("#120a24")).r(155, 83, 6, 2, hex("#8a92b0"));
     g.r(POTA.tahta - 1, 11, 4, 28, hex("#120a24")).r(POTA.tahta, 12, 2, 26, hex("#fff2d0")).r(POTA.tahta, 24, 2, 8, hex("#ff5c7a"));
@@ -217,18 +219,16 @@ export const yarisRessam: Ressam = {
     yolda = { ben: [c?.k ?? "araba", c?.col ?? 1, (c?.mod ?? []).filter((q) => ["jant", "cam", "ses", "yay"].includes(q)).map((q) => q[0]).join("")], o: ["araba", ((c?.col ?? 1) + 2 + (w.seed % 3)) % 6] };
   },
   arka: (g) => {
-    // everything here moves, except the night
-    g.r(0, 0, 168, 114, hex("#120a34"));
+    // The road catches the same light as the other games. Only the seams, markings and lamps travel.
+    g.r(0, 0, 168, 13, hex("#4a3a7a")).r(0, 13, 168, 1, hex("#8a7ac0")).r(0, 14, 168, 77, hex("#2c2450"));
+    g.r(0, 14, 168, 2, hex("#221943")).r(0, 91, 168, 1, hex("#c98a5a")).r(0, 92, 168, 3, hex("#7a5a6a")).r(0, 95, 168, 19, hex("#120a34"));
   },
   ciz: (c, s: Yaris, still) => {
     const x0 = s.x,
       at = (x: number): number => YARIS.araba + (x - x0),
       q = yolda!;
     // a pavement with lamps, the road, a wall, the sea
-    r(c, 0, 0, 168, 13, "#4a3a7a");
     for (let i = -1; i < 12; i++) r(c, i * 16 - (x0 % 16), 0, 1, 13, "#3a2c66");
-    r(c, 0, 13, 168, 1, "#8a7ac0");
-    r(c, 0, 14, 168, 77, "#2c2450");
     for (let i = 0; i < 30; i++) {
       const x = (((hash(i, 3) * 220 - x0) % 220) + 220) % 220;
       r(c, x - 20, 16 + hash(i, 5) * 72, 5 + hash(i, 7) * 9, 1, "#342b5e");
@@ -237,8 +237,6 @@ export const yarisRessam: Ressam = {
     r(c, 0, 34, 168, 1, "#ffd23f");
     r(c, 0, 36, 168, 1, "#ffd23f");
     for (const y of [54, 72]) for (let i = -1; i < 9; i++) r(c, i * 24 - (x0 % 24), y, 12, 1, "#d8c8f0");
-    r(c, 0, 91, 168, 1, "#c98a5a");
-    r(c, 0, 92, 168, 3, "#7a5a6a");
     // the lamps: a pool of light under each
     for (let i = -1; i < 3; i++) {
       const x = i * 92 - (x0 % 92) + 30;

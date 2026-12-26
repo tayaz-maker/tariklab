@@ -7,7 +7,7 @@ import { SALES } from "./life.ts";
 import { giveAims } from "./aims.ts";
 import type { World } from "../core/types.ts";
 import { hashStr } from "../core/rng.ts";
-import { dateOf, minuteOf } from "../core/time.ts";
+import { START_MIN, TPM, dateOf, minuteOf } from "../core/time.ts";
 import { SAVE_VERSION, makeNpc } from "./create.ts";
 import { EDEBIYAT, PEOPLE } from "../world/people.ts";
 import { fitPhone } from "./phone.ts";
@@ -23,14 +23,31 @@ export function encodeSave(w: World): string {
   return JSON.stringify({ game: "social-engine", v: SAVE_VERSION, sum: hashStr(body), body });
 }
 
-export function decodeSave(text: string): World {
-  let outer: { game?: string; v?: number; sum?: number; body?: string };
+type Envelope = { game: string; v: number; sum: number; body: string };
+function envelope(text: string): Envelope {
+  let outer: Envelope;
   try {
     outer = JSON.parse(text);
   } catch {
     throw new Error("Kayıt okunamadı.");
   }
-  if ((outer.game !== "social-engine" && outer.game !== "social-engine-next") || typeof outer.body !== "string") throw new Error("Bu kayıt bu oyuna ait değil.");
+  if (!outer || (outer.game !== "social-engine" && outer.game !== "social-engine-next") || typeof outer.body !== "string") throw new Error("Bu kayıt bu oyuna ait değil.");
+  return outer;
+}
+function bodyOf(outer: Envelope): World {
+  if (hashStr(outer.body) !== outer.sum) throw new Error("Kayıt bozulmuş.");
+  let w: World;
+  try {
+    w = JSON.parse(outer.body);
+  } catch {
+    throw new Error("Kayıt bozulmuş.");
+  }
+  if (!Number.isFinite(w?.tick) || !Number.isFinite(w.seed) || typeof w.player?.name !== "string" || !Array.isArray(w.npcs)) throw new Error("Kayıt eksik.");
+  return w;
+}
+
+export function decodeSave(text: string): World {
+  const outer = envelope(text);
   // Versions 1 and 2 were priced in 2026 lira on an undated calendar; the game now runs on
   // the 2017 calendar and its prices, and a life cannot be carried across that change.
   if (outer.v === 1 || outer.v === 2) throw new Error("Bu kayıt Türkiye 2017 güncellemesinden öncesine ait. Yeni bir hayat başlat.");
@@ -38,8 +55,7 @@ export function decodeSave(text: string): World {
   // limit). The owner chose a clean start: older lives are not carried over.
   if (typeof outer.v === "number" && outer.v < 9) throw new Error(OLD_SAVE);
   if (!OPENS.includes(outer.v ?? 0)) throw new Error("Kayıt başka bir sürüme ait.");
-  if (hashStr(outer.body) !== outer.sum) throw new Error("Kayıt bozulmuş.");
-  const w = JSON.parse(outer.body) as World;
+  const w = bodyOf(outer);
   if (outer.v === 9) {
     // version 10 brought the stories: six people move into Daramcık and every life starts with none told
     w.player.story = {};
@@ -99,24 +115,29 @@ export const OLD_SAVE = "Bu kayıt karakter güncellemesinden önceki bir hayata
 /** What a slot holds: a life that opens, one from before a change it cannot cross, one from a later game than this,
  * one that was damaged on the way to the disk, or nothing. */
 export type SlotState = "acilir" | "eski" | "yeni" | "bozuk" | "bos";
-export function slotState(store: Storage, slot: string): SlotState {
-  const text = store.getItem(KEY + slot);
-  if (!text) return "bos";
+type Preview = { name: string; minute: number; seed: number; gen: number; over: boolean };
+function inspect(text: string | null): { state: SlotState; life?: Preview } {
+  if (!text) return { state: "bos" };
+  let state: SlotState = "bozuk";
   try {
-    const q = JSON.parse(text) as { v?: unknown; sum?: unknown; body?: unknown };
-    if (typeof q.v === "number" && q.v < OPENS[0]) return "eski";
-    if (typeof q.v === "number" && q.v > SAVE_VERSION) return "yeni";
-    return OPENS.includes(q.v as number) && typeof q.body === "string" && hashStr(q.body) === q.sum ? "acilir" : "bozuk";
+    const q = envelope(text);
+    if (typeof q.v === "number" && q.v < OPENS[0]) state = "eski";
+    if (typeof q.v === "number" && q.v > SAVE_VERSION) state = "yeni";
+    const life = preview(bodyOf(q));
+    return { state: OPENS.includes(q.v) ? "acilir" : state, life };
   } catch {
-    return "bozuk";
+    return { state };
   }
+}
+export function slotState(store: Storage, slot: string): SlotState {
+  return inspect(store.getItem(KEY + slot)).state;
 }
 /** Whether a stored slot holds a life this version can open. */
 export const slotOk = (store: Storage, slot: string): boolean => slotState(store, slot) === "acilir";
 
 export type SaveMeta = { slot: string; name: string; minute: number; savedAt: number };
 /** Where lives are put. `setItem` says no by returning false; what cannot be put there can be held while the page is open. */
-export type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): boolean | void; removeItem(k: string): void; hold?(k: string, v: string): void };
+export type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): boolean | void; removeItem(k: string): void; hold?(k: string, v: string): void; isHeld?(k: string): boolean };
 
 const KEY = "tariklab.social-engine.";
 export const SLOTS = ["auto", "1", "2", "3"];
@@ -130,25 +151,27 @@ export function writeSlot(store: Storage, slot: string, w: World, minute: number
   else store.hold(KEY + slot + ".meta", meta);
   return kept;
 }
+/** A copy that would vanish on closing the tab cannot protect the automatic save. */
+export function backedUp(store: Storage): boolean {
+  const text = store.getItem(KEY + "auto");
+  return !!text && SLOTS.slice(1).some((s) => !store.isHeld?.(KEY + s) && store.getItem(KEY + s) === text);
+}
 /** Before a new life starts writing over the last one: that one moves to the first empty slot, if there is one. Returns
- * the slot, "" when there was nothing to move, or null when every slot is taken. */
+ * the slot, "" when there was nothing to move, or null when the old life cannot be safely copied. */
 export function setAside(store: Storage): string | null {
-  if (slotState(store, "auto") !== "acilir") return "";
-  const text = store.getItem(KEY + "auto")!,
-    free = SLOTS.slice(1).find((s) => slotState(store, s) === "bos");
-  if (SLOTS.slice(1).some((s) => store.getItem(KEY + s) === text)) return "";
-  if (!free) {
-    try {
-      return decodeSave(text).over ? "" : null; // a life that is over makes way for the next
-    } catch {
-      return "";
-    }
-  }
+  const text = store.getItem(KEY + "auto"),
+    { state, life } = inspect(text);
+  if (state !== "acilir") return state === "bos" || state === "eski" ? "" : null;
+  if (!life || !text) return null;
+  const free = SLOTS.slice(1).find((s) => !store.getItem(KEY + s));
+  if (backedUp(store)) return "";
+  if (!free) return life.over ? "" : null; // a life that is over makes way for the next
   if (store.setItem(KEY + free, text) === false) {
     store.removeItem(KEY + free);
     return null;
   }
-  const meta = listSlots(store).find((q) => q.slot === "auto")!;
+  if (store.getItem(KEY + free) !== text || store.isHeld?.(KEY + free)) return null;
+  const meta = metaOf(store, "auto", life);
   store.setItem(KEY + free + ".meta", JSON.stringify({ ...meta, slot: free }));
   return free;
 }
@@ -174,42 +197,56 @@ export function readSlot(store: Storage, slot: string): World | null {
   return text ? decodeSave(text) : null;
 }
 
-/** Lives saved while the rebuild was still under its working name move to the game's own keys. */
-function adopt(store: Storage): void {
-  for (const slot of SLOTS) {
-    try {
-      const old = "tariklab.social-engine-next." + slot;
-      const text = store.getItem(old),
-        meta = store.getItem(old + ".meta");
-      if (text && meta && !store.getItem(KEY + slot)) {
-        store.setItem(KEY + slot, text);
-        store.setItem(KEY + slot + ".meta", meta);
-      }
-      if (text) store.removeItem(old);
-      if (meta) store.removeItem(old + ".meta");
-    } catch {
-      /* nothing to adopt */
-    }
+/** The title is already visible before the modules that upgrade a life have arrived. Read just the original record. */
+export function previewSlot(store: Storage, slot: string): Preview {
+  return preview(bodyOf(envelope(store.getItem(KEY + slot)!)));
+}
+function preview(w: World): Preview {
+  // minuteOf also sets the prices for the current life. Browsing a different year must leave them alone.
+  return { name: w.player.name, minute: START_MIN + Math.floor(w.tick / TPM), seed: w.seed, gen: w.nesil?.length ?? 0, over: !!w.over };
+}
+
+/** Copy working-name saves without deleting the original, even if the browser refuses the copy. */
+function savedText(store: Storage, slot: string): string | null {
+  const current = store.getItem(KEY + slot);
+  if (current) return current;
+  try {
+    const old = "tariklab.social-engine-next." + slot,
+      text = store.getItem(old);
+    if (!text) return null;
+    const meta = store.getItem(old + ".meta"),
+      kept = store.setItem(KEY + slot, text) !== false;
+    if (meta && kept) store.setItem(KEY + slot + ".meta", meta);
+    else if (meta) store.hold?.(KEY + slot + ".meta", meta);
+  } catch {
+    /* the life may have been written even if the index was refused */
   }
+  return store.getItem(KEY + slot);
 }
 
 /** The line a slot has in the list. When the line itself is missing or damaged it is read from the life. */
-function metaOf(store: Storage, slot: string): SaveMeta | null {
-  if (!store.getItem(KEY + slot)) return null;
+function metaOf(store: Storage, slot: string, life?: Preview): SaveMeta {
+  let index: SaveMeta | null = null;
   try {
     const q = JSON.parse(store.getItem(KEY + slot + ".meta") ?? "null") as Partial<SaveMeta> | null;
-    if (q && typeof q === "object" && typeof q.name === "string" && Number.isFinite(q.minute)) return { slot, name: q.name, minute: q.minute!, savedAt: Number.isFinite(q.savedAt) ? q.savedAt! : 0 };
+    if (q && typeof q === "object" && typeof q.name === "string" && Number.isFinite(q.minute)) index = { slot, name: q.name, minute: q.minute!, savedAt: Number.isFinite(q.savedAt) ? q.savedAt! : 0 };
   } catch {
     /* damaged: ask the life itself */
   }
-  try {
-    const w = readSlot(store, slot)!;
-    return { slot, name: w.player.name, minute: minuteOf(w), savedAt: 0 };
-  } catch {
-    return { slot, name: "", minute: 0, savedAt: 0 };
-  }
+  if (!life) return index ?? { slot, name: "", minute: 0, savedAt: 0 };
+  // A full store may have accepted the new life but not its longer index.
+  const { name, minute } = life;
+  return index?.name === name && index.minute === minute ? index : { slot, name, minute, savedAt: 0 };
+}
+
+/** One pass over the shelf. The name, state and closing date must all describe the same bytes.
+ * Nothing is kept between passes: another tab may have changed a slot in the meantime. */
+export function inspectSlots(store: Storage): { meta: SaveMeta; state: SlotState; life?: Preview }[] {
+  return SLOTS.flatMap((slot) => {
+    const { state, life } = inspect(savedText(store, slot));
+    return state === "bos" ? [] : [{ meta: metaOf(store, slot, life), state, life }];
+  });
 }
 export function listSlots(store: Storage): SaveMeta[] {
-  adopt(store);
-  return SLOTS.flatMap((slot) => metaOf(store, slot) ?? []);
+  return inspectSlots(store).map((q) => q.meta);
 }

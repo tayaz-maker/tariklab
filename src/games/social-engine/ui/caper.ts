@@ -6,7 +6,7 @@ import { Pix, blend, dk, hex, lt, type Ink } from "../render/pix.ts";
 import { faceLook } from "../render/folk.ts";
 import { dayOf, minuteOf, todOf } from "../core/time.ts";
 import { isWinter } from "../core/season.ts";
-import { PH as H, PW as W, keep, stamp } from "./scene.ts";
+import { PH as H, PW as W, backdrop, keep, stamp } from "./scene.ts";
 
 const FRAMES = 4;
 /** Everything there is seen in the light there is: night, evening or day. */
@@ -142,8 +142,8 @@ export function caperPic(w: World): string {
         }
       }
       if (q.noise >= 60 && q.k !== "kasa") for (let y = 0; y < H; y++) for (let x = i % 2 ? 0 : W - 26; x < (i % 2 ? 26 : W); x++) if ((x + y) % 2) g.p(x, y, blend(g.at(x, y), hex(i % 2 ? "#ff3a4a" : "#3a7aff"), 0.4)); // somebody has rung somebody
+      c.drawImage(backdrop(g), 0, 0);
       if (keeper) {
-        c.drawImage(g.canvas(), 0, 0);
         stamp(c, faceLook(keeper.id, keeper.look), 122, 60 - hop(0), { dir: 0, pose: "hurt" });
         const top = new Pix(W, H);
         counter(top, q.bag > 0);
@@ -152,7 +152,6 @@ export function caperPic(w: World): string {
         stamp(c, me, 72, 67, { dir: 2, pose: "punch", step: 1 });
         bag(c, 58, 68, q.bag);
       } else {
-        c.drawImage(g.canvas(), 0, 0);
         if (q.style === "sert") for (const [j, x] of [126, 141].entries()) stamp(c, faceLook(w.npcs[j + 5].id, w.npcs[j + 5].look), x, 64 - hop(j), { dir: 0, pose: "hurt" });
         hands.forEach((l, j) => stamp(c, l, 32 - j * 16, 66 - hop(j), { dir: 2, pose: "walk", step: (i + j * 2) % 4 }));
         stamp(c, me, 54, 67, { dir: 2, pose: q.style === "kilik" ? "carry" : "walk", step: i });
@@ -180,7 +179,7 @@ export function tablePic(w: World): string {
     if (!q) {
       plate(88, 35, 17);
       g.r(66, 26, 2, 18, hex("#c8d0e4")).r(108, 26, 2, 18, hex("#c8d0e4")).e(130, 20, 4, 3, hex("#ffffff")).p(130, 20, hex("#2a1c3c"));
-      return g.canvas();
+      return backdrop(g);
     }
     // the salt is the building; bread, the street in front of it
     g.r(80, 20, 16, 20, hex("#c8d0e4")).r(80, 20, 16, 1, hex("#ffffff")).r(82, 22, 12, 12, hex("#ffffff")).r(82, 16, 12, 5, hex("#9aa4c0"));
@@ -208,7 +207,7 @@ export function tablePic(w: World): string {
     if (q.kit.includes("telsiz")) g.r(30, 43, 5, 11, hex("#2a1c3c")).r(31, 38, 1, 5, hex("#2a1c3c")).r(31, 45, 3, 3, hex("#7dffb0"));
     if (q.kit.includes("minibus")) g.r(100, 57, 20, 8, hex("#fff6ea")).r(102, 58, 5, 3, hex("#1c1244")).r(109, 58, 5, 3, hex("#1c1244")).e(104, 65, 2, 2, hex("#231c34")).e(116, 65, 2, 2, hex("#231c34"));
     if (q.style) g.l(88, 42, 88, 47, hex("#ffc93f")).l(88, 42, q.style === "sessiz" ? 72 : q.style === "kilik" ? 88 : 104, 40, hex("#ffc93f"));
-    return g.canvas();
+    return backdrop(g);
   });
 }
 
@@ -243,7 +242,7 @@ export function wardPic(w: World): string {
         g.r(0, 0, W, H, hex("#b8bcc8")).r(0, 46, W, H - 46, hex("#8a8f9e")).r(0, 45, W, 2, hex("#5a6078"));
         g.r(86, 0, 4, H, hex("#6a7494")).r(82, 6, 12, 38, hex("#cfe6f2")).r(82, 6, 12, 1, hex("#ffffff")).l(84, 40, 92, 12, hex("#ffffff"));
         for (const x of [30, 146]) g.r(x - 5, 8, 10, 12, hex("#e2e6f0")).r(x - 3, 10, 6, 1, hex("#8a8f9e")).r(x - 3, 13, 5, 1, hex("#8a8f9e"));
-        c.drawImage(g.canvas(), 0, 0);
+        c.drawImage(backdrop(g), 0, 0);
         stamp(c, p.look, 66, 66, { dir: 2, pose: "phone", step: hop(0) });
         stamp(c, faceLook(n.id, n.look), 112, 66, { dir: 2, pose: "phone", step: hop(1), flip: true });
         c.fillStyle = "#e8b890";
@@ -279,7 +278,7 @@ export function wardPic(w: World): string {
       g.r(82, 54, 14, 9, hex("#3a3444")).r(83, 57, 12, 3, hex(i % 2 ? "#ff8a3a" : "#ffb04a")).r(84, 48, 10, 6, hex("#c8d0e4")).r(94, 50, 3, 1, hex("#c8d0e4")).r(87, 46, 4, 2, hex("#8a92a8"));
       for (let k = 0; k < 3; k++) g.p(89 + ((i + k) % 2), 43 - k * 3, hex("#ffffff"));
       if (dark) dim(g, "aksam");
-      c.drawImage(g.canvas(), 0, 0);
+      c.drawImage(backdrop(g), 0, 0);
       stamp(c, { skin: 1, hair: 6, style: 1, top: 9, bottom: 1, build: 0, extra: 2 }, 108, 67, { dir: 0, pose: "tea", step: hop(1) });
       stamp(c, p.look, 72, 67, { dir: 2, pose: what === "gun" ? "idle" : "tea", step: hop(0) });
       c.restore();

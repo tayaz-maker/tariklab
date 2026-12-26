@@ -2,7 +2,7 @@
 export { mountCreator } from "./creator.ts";
 export { closet, closetPage, closetPress } from "./closet.ts";
 export { cityAt, cityX, drawCity, drawMini, placeIcon, places } from "./citymap.ts";
-export { ROLL_MS, rollDie } from "./die.ts";
+export { rollDie } from "./die.ts";
 export { goodPic } from "./elden.ts";
 export { kol, kolBakildi, kolDugme, kolPage, kolPress } from "./saat.ts";
 export { face, phonePage, phonePress, tel } from "./phone.ts";
@@ -14,3 +14,4 @@ export { yuzDurum, yuzles, yuzlesKey, yuzlesiyor } from "./yuzles.ts";
 export { elDurum, elKendi, elKey, elOyna, elOynuyor } from "./el.ts";
 export { duvar, gorulen, halBas } from "./hal.ts";
 export { ringPic } from "./aksam.ts";
+export { helpPage } from "./help.ts";

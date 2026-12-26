@@ -5,7 +5,7 @@ import { clockText } from "../core/time.ts";
 import { tl } from "../core/money.ts";
 import { DOCS, LEVELS, SCHOOLS, schoolOf, type School } from "../world/schools.ts";
 import { postOf } from "../world/jobs.ts";
-import { BURS, cannot, enrol, how, leaveSchool, nextClass, readAtHome } from "../sim/school.ts";
+import { BURS, cannot, ekranda, enrol, how, leaveSchool, nextClass, readAtHome, schoolDoor } from "../sim/school.ts";
 import { choices, office, serviceWord } from "../sim/service.ts";
 import { whenWord } from "../sim/agenda.ts";
 import { sender } from "../sim/phone.ts";
@@ -38,17 +38,19 @@ export function schoolPage(w: World, head: (title: string, sub: string) => strin
   if (a) {
     const s = schoolOf(a.id),
       next = nextClass(w),
+      remote = ekranda(next || a.exam),
+      door = schoolDoor(w, s, next || a.exam),
       share = Math.min(100, Math.round((a.steps / s.per) * 100));
     mine = `<div class="ph-job on"><b>${esc(s.name)}${s.terms > 1 ? ` · ${a.term + 1}. dönem / ${s.terms}` : ""}</b><small>${esc(how(w))}</small>
       <span class="note-bar" role="img" aria-label="Sınava hazırlık yüzde ${share}"><i style="width:${share}%"></i></span><small>Sınava hazırlık %${share}${a.marks.length ? ` · notların ${a.marks.slice(-4).join(", ")}` : ""}</small></div>
       ${rows([
         ...(a.frozen ? [["Kayıt", `donuk · ${tl(s.month)} harç bekliyor`] as [string, string]] : [["Sıradaki ders", next ? whenWord(w, next) : s.trade ? "her mesai" : s.days ? "dersler bitti" : "kitap evde"] as [string, string]]),
         [a.again ? "Bütünleme" : "Sınav", cap(whenWord(w, a.exam))],
-        ["Yer", s.ferry ? "iskeleden vapurla" : "Sahaf Pasajı, üst kat"],
+        ["Yer", remote ? "evde ekranda" : s.ferry ? "iskeleden vapurla" : "Sahaf Pasajı, üst kat"],
         ["Harç", a.burs ? `burslusun · ayda ${tl(BURS)}` : s.month ? `ayın onunda ${tl(s.month)}` : "yok"],
         ...(a.pals.length ? [["Yan sıradakiler", a.pals.map((id) => sender(w, id)).join(", ")] as [string, string]] : []),
       ])}
-      ${s.trade ? "" : act("oku", "Evde ders çalış · bir buçuk saat")}<div class="ph-two">${act(`yol:${s.x}:${s.y}`, "Okula git")}${act(asking === "sil" ? "okulsil:evet" : "okulsil:sor", asking === "sil" ? "Eminim, sil" : "Kaydımı sil", "", asking === "sil" ? "hang" : "")}</div>`;
+      ${s.trade ? "" : act("oku", "Evde ders çalış · bir buçuk saat")}<div class="ph-two">${act(`yol:${door.x}:${door.y}`, remote ? "Eve git" : "Okula git")}${act(asking === "sil" ? "okulsil:evet" : "okulsil:sor", asking === "sil" ? "Eminim, sil" : "Kaydımı sil", "", asking === "sil" ? "hang" : "")}</div>`;
   }
   return `${head("Okul", LEVELS[q.level])}<div class="ph-body">
     ${word && word !== "yapıldı" ? `<div class="ph-job ${ask.length ? "on" : ""}"><b>Askerlik</b><small>${esc(cap(word))}</small>${ask.map(([id, label, off]) => act(`sube:${id}`, label, off, id === "sevk" ? "" : "go")).join("")}</div>` : ""}

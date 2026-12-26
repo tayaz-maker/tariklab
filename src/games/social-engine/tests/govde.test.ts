@@ -303,3 +303,16 @@ test("an empty body is an empty body, and an old life has none until it goes dow
   assert.equal(JSON.stringify(emptyGovde()).includes("undefined"), false);
   assert.ok(RUTBE.every(([n], i) => !i || n > RUTBE[i - 1][0]) && Object.keys(YER).length === 4);
 });
+
+test("an unknown saved beard leaves the chair and the next morning usable", () => {
+  const w = life();
+  w.player.bio.sex = "e";
+  const g = govdeOf(w);
+  g.sakal = [SAKAL.length, 0]; // the overfull life in worst.mjs
+  const chair = serviceView(w, "berber");
+  assert.equal(chair.groups.flatMap((q) => q.actions).filter((q) => q.id.startsWith("sakal:")).length, SAKAL.length);
+  g.sakal = [SAKAL.length, 0];
+  go(w, at(51, hm(5, 35)));
+  govdeMinute(w, minuteOf(w), ask(w));
+  assert.ok(!g.sakal || SAKAL[g.sakal[0]]);
+});

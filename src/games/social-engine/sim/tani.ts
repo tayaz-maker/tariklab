@@ -10,7 +10,7 @@ import { DAY, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, rnd2 } from "../core/rng.ts";
 import { q25, tl } from "../core/money.ts";
 import { isWinter } from "../core/season.ts";
-import { GOZLER, venueAt, type Goz } from "../world/map.ts";
+import { GOZLER, venueAt, type Goz } from "../world/district.ts";
 import { ARANAN, AYIK, KAYIT, KOR, MASKE, SORU, TUR, type Tur } from "../world/tani.ts";
 import { adArama } from "./ad.ts";
 import { CRIMES, record } from "./crime.ts";

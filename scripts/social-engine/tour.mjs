@@ -3,11 +3,10 @@
 //   node scripts/social-engine/tour.mjs [webkit,firefox,chromium] [slow,phone,firstDay,moments,road,flat,crew,elden,career,school,shop,estate,family,kids,years,heir,dues,bills,days,chase,caper,ward,nizam,habit,fame,quarter,sokak,kopek,meclis,bina,kart,hal,time,share,saves,worst]
 // It serves the committed build itself, or uses SE_URL. A line for every check; the exit code is 1 if one of them failed.
 import * as playwright from "playwright";
-import { spawn } from "node:child_process";
+import { serve } from "./serve.mjs";
 import { mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { stripVTControlCharacters } from "node:util";
 import { careerChecks } from "./career.mjs";
 import { schoolChecks } from "./school.mjs";
@@ -54,13 +53,13 @@ import { saveChecks } from "./saves.mjs";
 import { shareChecks } from "./share.mjs";
 import { slowChecks } from "./slow.mjs";
 import { timeChecks } from "./time.mjs";
+import { interruptionChecks } from "./interruptions.mjs";
 import { worstMust } from "./worst.mjs";
 
-const CHECKS = { slow: slowChecks, phone: phoneChecks, firstDay: eyesOnly, moments: momentChecks, road: roadChecks, flat: flatChecks, crew: crewChecks, elden: eldenChecks, career: careerChecks, school: schoolChecks, shop: shopChecks, estate: estateChecks, family: familyChecks, kids: kidChecks, years: yearChecks, heir: heirChecks, dues: duesChecks, bills: billChecks, days: dayChecks, chase: chaseChecks, caper: caperChecks, ward: wardChecks, fate: fateChecks, tani: taniChecks, nizam: nizamChecks, habit: habitChecks, fame: fameChecks, dama: damaChecks, quarter: quarterChecks, sokak: sokakChecks, kopek: kopekChecks, meclis: meclisChecks, bina: binaChecks, kart: kartChecks, hal: halChecks, aksam: aksamChecks, dis: disChecks, yol: yolChecks, donem: donemChecks, vefa: vefaChecks, zanaat: zanaatChecks, edeb: edebChecks, cakis: cakisChecks, time: timeChecks, share: shareChecks, saves: saveChecks, worst: worstMust },
+const CHECKS = { slow: slowChecks, phone: phoneChecks, firstDay: eyesOnly, moments: momentChecks, road: roadChecks, flat: flatChecks, crew: crewChecks, elden: eldenChecks, career: careerChecks, school: schoolChecks, shop: shopChecks, estate: estateChecks, family: familyChecks, kids: kidChecks, years: yearChecks, heir: heirChecks, dues: duesChecks, bills: billChecks, days: dayChecks, chase: chaseChecks, caper: caperChecks, ward: wardChecks, fate: fateChecks, tani: taniChecks, nizam: nizamChecks, habit: habitChecks, fame: fameChecks, dama: damaChecks, quarter: quarterChecks, sokak: sokakChecks, kopek: kopekChecks, meclis: meclisChecks, bina: binaChecks, kart: kartChecks, hal: halChecks, aksam: aksamChecks, dis: disChecks, yol: yolChecks, donem: donemChecks, vefa: vefaChecks, zanaat: zanaatChecks, edeb: edebChecks, cakis: cakisChecks, time: timeChecks, share: shareChecks, saves: saveChecks, interruptions: interruptionChecks, worst: worstMust },
   [engines = "webkit,firefox,chromium", names = Object.keys(CHECKS).join()] = process.argv.slice(2),
-  PORT = "8096",
-  server = process.env.SE_URL ? null : spawn(process.execPath, [fileURLToPath(new URL("serve.mjs", import.meta.url))], { env: { ...process.env, SE_PORT: PORT }, stdio: "ignore" }),
-  base = process.env.SE_URL || `http://127.0.0.1:${PORT}/games/social-engine/index.html`;
+  server = process.env.SE_URL ? null : await serve(),
+  base = process.env.SE_URL || `http://127.0.0.1:${server.address().port}/games/social-engine/index.html`;
 for (let i = 0; i < 40 && !(await fetch(base).then((r) => r.ok, () => false)); i++) await new Promise((ok) => setTimeout(ok, 250));
 
 let failed = 0;
@@ -91,5 +90,5 @@ for (const engine of engines.split(",")) {
   }
   await browser.close();
 }
-server?.kill();
+server?.close();
 process.exit(failed ? 1 : 0);

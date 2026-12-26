@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
 import { DAY, START_MIN, TPM, hm, minuteOf } from "../core/time.ts";
-import { r2 } from "../core/money.ts";
+import { r2, tl } from "../core/money.ts";
 import { createWorld } from "../sim/create.ts";
 import { step, stepMany } from "../sim/engine.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { ridesFree } from "../sim/npc.ts";
 import { findTarget } from "../sim/player.ts";
 import { SERVICES } from "../world/map.ts";
-import { TRAM_FARE, TRAM_FINE, TRAM_LAP, TRAM_PASS, TRAM_STOPS, hasPass, nextRide, rideX, tramCar, tramMinutes, tramWait } from "../sim/tram.ts";
+import { TRAM_FARE, TRAM_FINE, TRAM_LAP, TRAM_PASS, TRAM_STOPS, hasPass, nextRide, rideX, tramCar, tramMinute, tramMinutes, tramWait } from "../sim/tram.ts";
 
 const setClock = (w: World, day: number, tod: number): void => {
   w.tick = (day * DAY + tod - START_MIN) * TPM;
@@ -185,4 +185,56 @@ test("at a tram stop the stop's prompt wins over a neighbour walking past", () =
   assert.equal(findTarget(w)?.id, "tramvay", "standing on the stop");
   w.player.x = stop.x + 1.0;
   assert.equal(findTarget(w)?.kind, "npc", "a step away, the passer-by can still be hailed");
+});
+
+test("the same free fare at 65 applies on the player's ticket, including a child carrying on the game", () => {
+  for (const age of [64, 65, 71]) {
+    const w = createWorld(9), p = w.player;
+    setClock(w, 6, hm(11));
+    [p.x, p.y] = tramWait(0);
+    if (age === 71) p.bio.born = minuteOf(w) - age * 365 * DAY;
+    else p.bio.age = age;
+    p.money = 0;
+    const actions = serviceView(w, "tramvay").groups.flatMap((g) => g.actions);
+    assert.equal(!!actions.find((a) => a.id === "git6")!.off, age < 65);
+    assert.equal(actions.some((a) => a.id === "abonman" || a.id.startsWith("kacak")), age < 65);
+    if (age >= 65) {
+      p.money = TRAM_PASS;
+      serviceAct(w, "tramvay", "abonman", 0);
+      assert.equal(p.money, TRAM_PASS);
+      assert.ok(!hasPass(w, minuteOf(w)));
+    }
+    serviceAct(w, "tramvay", "git6", 0);
+    assert.equal(!!p.ride, age >= 65);
+    assert.equal(p.money, age >= 65 ? TRAM_PASS : 0);
+  }
+});
+
+test("only destinations the last car can still reach are offered", () => {
+  const w = createWorld(9), p = w.player;
+  setClock(w, 6, hm(23));
+  [p.x, p.y] = tramWait(0);
+  p.money = 20;
+  const actions = serviceView(w, "tramvay").groups.flatMap((g) => g.actions);
+  for (const way of ["git", "kacak"]) {
+    assert.ok(!actions.find((a) => a.id === way + "5")!.off);
+    assert.equal(actions.find((a) => a.id === way + "6")!.off, "sefer yok");
+    assert.match(serviceAct(w, "tramvay", way + "6", 0), /Son sefer/);
+    assert.ok(!p.ride);
+    assert.equal(p.money, 20);
+  }
+});
+
+test("the inspector collects only the change in one's pocket when the bank is in the red", () => {
+  const w = createWorld(9), p = w.player;
+  setClock(w, 6, hm(11));
+  [p.x, p.y] = tramWait(0);
+  p.money = 2;
+  p.fin.bank = -340;
+  serviceAct(w, "tramvay", "kacak6", 0);
+  w.rng = 7;
+  tramMinute(w, p.ride!.m0 + 1);
+  assert.equal(p.done.tramFine, 1);
+  assert.deepEqual([p.money, p.fin.bank], [0, -340]);
+  assert.ok(w.toast?.text.includes(tl(2)));
 });

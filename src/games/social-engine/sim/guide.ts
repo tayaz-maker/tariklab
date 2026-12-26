@@ -1,6 +1,6 @@
 import type { Npc, World } from "../core/types.ts";
 import { clockText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
-import { BUILDINGS, SERVICES, SPOTS, buildingById, homeOfTier, homeSpots, isOpenAt, venueAt } from "../world/map.ts";
+import { BUILDINGS, SERVICES, SPOTS, buildingById, homeOfTier, homeSpots, isOpenAt, venueAt } from "../world/district.ts";
 import { ITEMS } from "../world/people.ts";
 import { ROOMS } from "../world/shops.ts";
 import { GOALS, goalMet, nextGoal, type Goal } from "./goals.ts";

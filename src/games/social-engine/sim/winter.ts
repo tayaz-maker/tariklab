@@ -6,7 +6,7 @@ import { isWinter } from "../core/season.ts";
 import { bump } from "./stats.ts";
 import { insured } from "./career.ts";
 import { say } from "./npc.ts";
-import { comfortOf } from "../world/map.ts";
+import { comfortOf } from "../world/district.ts";
 import type { Group } from "./finance.ts";
 
 // Winter in the district: the stove and the coal it eats, the gas bill for the better flats, a cold flat
@@ -141,7 +141,7 @@ export function winterMinute(w: World, m: number): void {
     if (!stove) {
       // the bill comes with a standing order on the bank account; the pocket covers what the bank cannot
       const bill = gasBill(p);
-      const fromBank = Math.min(p.fin.bank, bill),
+      const fromBank = Math.min(Math.max(0, p.fin.bank), bill),
         rest = r2(bill - fromBank);
       if (rest <= p.money) {
         p.fin.bank = r2(p.fin.bank - fromBank);

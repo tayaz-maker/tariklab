@@ -21,7 +21,7 @@ import { kept, roomFor } from "./trade.ts";
 import { STUFF, withdrawal } from "./vice.ts";
 import { text } from "./phone.ts";
 import { visits } from "./clinic.ts";
-import { venueAt } from "../world/map.ts";
+import { venueAt } from "../world/district.ts";
 
 const clamp = (v: number, lo = 0, hi = 100): number => Math.max(lo, Math.min(hi, v));
 export type Kol = "bant" | "kosu" | "usta";

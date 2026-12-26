@@ -1,7 +1,7 @@
 import type { Cat, World } from "../core/types.ts";
 import { rnd, rint, pick } from "../core/rng.ts";
 import { TPM } from "../core/time.ts";
-import { CAT_NAPS, SPOTS, isOpen, isSheltered } from "../world/map.ts";
+import { CAT_NAPS, SPOTS, isOpen, isSheltered } from "../world/district.ts";
 import { findPath } from "./path.ts";
 import { isRaining } from "./npc.ts";
 import { homeCat } from "./pet.ts";

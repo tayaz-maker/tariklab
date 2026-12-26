@@ -1,7 +1,7 @@
 // What people walk on: the pavement and the tram street, the square's warm stone, the tea garden's brick, the quay, the
 // planks of the pier, grass, and the sea. It is painted cell by cell in whole pixels, a block of the map at a time.
 import { hash } from "../core/rng.ts";
-import { CANAL, H, PROPS, T, TRAM_XS, W, inMap, tileAt } from "../world/map.ts";
+import { CANAL, H, PROPS, T, TRAM_XS, W, inMap, tileAt } from "../world/district.ts";
 import { CH, CW } from "./buildings.ts";
 import { CLEAR, Pix, blend, dk, hex, lt, type Ink } from "./pix.ts";
 import { word } from "./font.ts";
@@ -235,10 +235,13 @@ export function paintBlock(gx: number, gy: number, s: readonly number[]): HTMLCa
             py = oy + v * CH + j;
           let k = dry(px, py, cx, cy, t, s);
           if (snow > 0.05 && t !== T.FLOOR) {
-            // snow settles in patches first and then lies over everything but the rails
-            const lies = hash(px >> 3, py >> 2, 22) * 0.55 + hash(px >> 1, py >> 1, 23) * 0.45;
-            if (lies < snow * (road ? 0.5 : 0.93)) k = hash(px >> 1, py, 24) > 0.88 ? K.snowD : K.snow;
-            else if (road) k = blend(k, K.snowD, snow * 0.25);
+            // The tram clears the rails and a little of the paving shows through in the busy square.
+            const y = py - 10 * CH,
+              track = road && (y === 8 || y === 9 || y === 21 || y === 22),
+              rose = t === T.PLAZA && K.rose.includes(k),
+              lies = hash(px >> 3, py >> 2, 22) * 0.55 + hash(px >> 1, py >> 1, 23) * 0.45;
+            if (!track && lies < snow * (road || rose ? 0.5 : 0.93)) k = hash(px >> 1, py, 24) > 0.88 ? K.snowD : K.snow;
+            else if (road || rose) k = blend(k, K.snowD, snow * (rose ? 0.42 : 0.25));
           }
           g.p(u * CW + i, v * CH + j, k);
         }
@@ -257,7 +260,10 @@ export function paintBlock(gx: number, gy: number, s: readonly number[]): HTMLCa
           r = 8 + hash(i, p, 31) * 26,
           x = Math.round(X + Math.cos(a) * r),
           y = Math.round(Y + Math.sin(a) * r * 0.62);
-        if (g.at(x, y) >= 0) g.p(x, y, hex(litter[i % 3])).p(x + 1, y, hex(litter[i % 3]));
+        if (g.at(x, y) < 0) continue;
+        const ink = hex(litter[i % 3]);
+        g.r(x, y, 2, 1, ink);
+        if (i % 4 === 0) g.r(x + 1, y - 1, 2, 1, lt(ink, 0.8)).p(x - 1, y + 1, dk(ink, 0.8));
       }
     }
   // a ring of earth where each tree stands

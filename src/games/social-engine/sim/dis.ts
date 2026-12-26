@@ -41,48 +41,136 @@ export const sorDis = (w: World, id: string, what: string, own = false): void =>
 const ask = (w: World) => (id: string, what: string, own = false): void => sorDis(w, id, what, own);
 
 // ---- the page of it (sim/career.ts) -------------------------------------------------------------------------------------------------------------------------------------
-const parca = (at: At): "olay" | "ufak" | "yol" | "donem" | "vefa" | "zan" | "edeb" | "cakis" | "" => {
-  const [k] = at.id.split(":");
-  return k === "olay" || k === "dost" ? "olay" : k === "kapida" || k === "copte" ? "ufak" : k === "yol" ? "yol" : k === "donem" ? "donem" : k === "vefa" ? "vefa" : k === "zan" ? "zan" : k === "edeb" ? "edeb" : k === "cakis" ? "cakis" : "";
+// One entry per kind of question. The imported functions belong to late parcels: look them up
+// only when the player opens a question, never while constructing this table.
+type Question = {
+  story: (w: World, at: At) => Tale | undefined;
+  title: (w: World, at: At) => string;
+  answer: (w: World, at: At, way: number, ok: boolean) => string;
+  named?: (w: World, at: At) => Npc | undefined;
+  face?: (w: World, at: At) => View["who"] | null | undefined;
+  odds?: (w: World, at: At, way: number) => number | undefined;
+  words?: (w: World) => View["soz"];
+  hand?: {
+    label: (w: World, at: At) => string | undefined;
+    won: (w: World, result: number | undefined, ok: boolean) => boolean;
+  };
 };
-export const disTale = (w: World, at: At): Tale | undefined => {
-  const q = parca(at);
-  return q === "olay" ? olayTale(w, at) : q === "ufak" ? ufakTale(at) : q === "yol" ? yolTale(w, at) : q === "donem" ? donemTale(w, at) : q === "vefa" ? vefaTale(w, at) : q === "zan" ? zanTale(w, at) : q === "edeb" ? edebTale(w, at) : q === "cakis" ? cakisTale(w, at) : at.id === "kup" ? kupaTale(w) : (lafTale(at) ?? suTale(w, at));
+const second = (at: At): string => at.id.split(":")[1];
+const portrait = (n: ReturnType<typeof vefaKim>) => n && { name: "title" in n ? n.title : kinName(n), look: n.look };
+
+const street: Question = {
+  story: (w, at) => olayTale(w, at),
+  title: (_, at) => olayBaslik(at),
+  answer: (...args) => olayAct(...args),
+  face: (w, at) => olayYuz(w, at, second(at)),
 };
-const head = (w: World, at: At): string => {
-  const [k] = at.id.split(":"),
-    q = parca(at);
-  if (q) return q === "olay" ? olayBaslik(at) : q === "ufak" ? ufakBaslik(at) : q === "donem" ? donemBaslik(at) : q === "vefa" ? vefaBaslik(w, at) : q === "zan" ? zanBaslik(w, at) : q === "edeb" ? edebBaslik(at) : q === "cakis" ? cakisBaslik(at) : yolBaslik(w, at);
-  return k === "kup" ? KUPA[w.player.dis!.tur!.id].ad : k === "laf" ? (at.what === "pota" ? "Potanın altı" : "Jeton") : k === "dalis" ? DALIS.ad : k === "yuzuk" ? "Bir yüzük" : k === "firtina" ? "Açık deniz" : k === "carpan" ? LUNA.ad : KAR.ad;
+const errands: Question = {
+  story: (_, at) => ufakTale(at),
+  title: (_, at) => ufakBaslik(at),
+  answer: (...args) => ufakAct(...args),
+  named: (w, at) => who(w, at.id.split(":")[2]),
 };
+const outing = (title: Question["title"]): Question => ({
+  story: (w, at) => suTale(w, at),
+  title,
+  answer: (w, at, i, ok) => suAct(w, at, i, ok, ask(w)),
+  named: (w, at) => who(w, second(at)),
+});
+const questions = new Map<string, Question>([
+  ["olay", {
+    ...street,
+    odds: (w, at, i) => olaySans(w, second(at), i),
+    hand: {
+      label: (_, at) => second(at) === "kalp" ? '"Sen, 112!" de, kendi ellerinle bas' : undefined,
+      won: (w, result, ok) => result === undefined ? ok && rnd2(w) < 0.4 : rnd2(w) < kalpEl(w, result),
+    },
+  }],
+  ["dost", street],
+  ["kapida", errands],
+  ["copte", errands],
+  ["yol", {
+    story: (w, at) => yolTale(w, at),
+    title: (w, at) => yolBaslik(w, at),
+    answer: (...args) => yolAct(...args),
+    named: (w) => who(w, w.player.yol?.at?.kim.find((x) => !x.startsWith("cocuk:")) ?? ""),
+  }],
+  ["donem", {
+    story: (w, at) => donemTale(w, at),
+    title: (_, at) => donemBaslik(at),
+    answer: (...args) => donemAct(...args),
+  }],
+  ["vefa", {
+    story: (w, at) => vefaTale(w, at),
+    title: (w, at) => vefaBaslik(w, at),
+    answer: (...args) => vefaAct(...args),
+    face: (w, at) => portrait(vefaKim(w, at)),
+  }],
+  ["zan", {
+    story: (w, at) => zanTale(w, at),
+    title: (w, at) => zanBaslik(w, at),
+    answer: (...args) => zanAct(...args),
+    face: (w, at) => portrait(zanKim(w, at)),
+  }],
+  ["edeb", {
+    story: (w, at) => edebTale(w, at),
+    title: (_, at) => edebBaslik(at),
+    answer: (...args) => edebAct(...args),
+    face: (w, at) => portrait(edebKim(w, at)),
+  }],
+  ["cakis", {
+    story: (w, at) => cakisTale(w, at),
+    title: (_, at) => cakisBaslik(at),
+    answer: (...args) => cakisAct(...args),
+    face: (w, at) => portrait(cakisKim(w, at)) ?? (cakisYuzsuz(at) ? faceless(at.id) : undefined),
+    words: (w) => conkSoz(w),
+  }],
+  ["kup", {
+    story: (w, at) => at.id === "kup" ? kupaTale(w) : undefined,
+    title: (w) => KUPA[w.player.dis!.tur!.id].ad,
+    answer: (w, _, i, ok) => kupaAct(w, i, ok),
+    face: (w) => {
+      const cup = w.player.dis?.tur;
+      return portrait(w.npcs.find((q) => q.title === cup?.el[cup.n]));
+    },
+    odds: (w, _, i) => kupaSans(w, i),
+    hand: {
+      label: (w) => w.player.dis?.tur?.id === "bilardo" ? "Istakayı al, kendin oyna" : undefined,
+      won: (w, result, ok) => result === undefined ? ok && kupaSans(w, 0) > 0.5 : result >= YETER[Math.min(5, 1 + (w.player.dis?.tur?.n ?? 0))],
+    },
+  }],
+  ["laf", {
+    story: (_, at) => lafTale(at),
+    title: (_, at) => at.what === "pota" ? "Potanın altı" : "Jeton",
+    answer: (...args) => lafAct(...args),
+    face: (_, at) => faceless(at.id),
+  }],
+  ["dalis", {
+    ...outing(() => DALIS.ad),
+    named: undefined,
+    odds: (w, at, i) => suSans(w, "dalis", Number(second(at)), i),
+  }],
+  ["yuzuk", outing(() => "Bir yüzük")],
+  ["firtina", outing(() => "Açık deniz")],
+  ["carpan", outing(() => LUNA.ad)],
+  ["top", outing(() => KAR.ad)],
+]);
+const question = (at: At) => questions.get(at.id.split(":", 1)[0]);
+export const disTale = (w: World, at: At): Tale | undefined => question(at)?.story(w, at);
+
 export function disView(w: World): View | null {
-  const p = w.player,
-    at = p.career.at!,
-    [k, a, b] = at.id.split(":"),
-    q0 = parca(at),
-    t = disTale(w, at);
-  if (!t) return null;
-  const n = q0 === "ufak" ? who(w, b) : q0 === "yol" ? who(w, p.yol?.at?.kim.find((x) => !x.startsWith("cocuk:")) ?? "") : q0 ? undefined : a && k !== "laf" && k !== "dalis" ? who(w, a) : undefined,
+  const p = w.player, at = p.career.at!, part = question(at), t = part?.story(w, at);
+  if (!part || !t) return null;
+  const n = part.named?.(w, at),
     say = (x: string): string => priced(x.replaceAll("{n}", n?.title ?? "Biri")),
-    o = k === "kup" ? w.npcs.find((q) => q.title === p.dis?.tur?.el[p.dis.tur.n]) : undefined,
     ways: WayOut[] = waysOf(p, t.ways, say).map((q) => {
-      const c = !q.check ? undefined : k === "olay" ? olaySans(w, a, Number(q.id)) : q0 ? undefined : k === "kup" ? kupaSans(w, Number(q.id)) : suSans(w, k, Number(a), Number(q.id));
-      return c === undefined ? q : { ...q, chance: c };
-    });
-  // a cup at the green table can be played for with one's own hand
-  if (k === "kup" && p.dis?.tur?.id === "bilardo") ways.unshift({ id: "e", label: "Istakayı al, kendin oyna", far: true });
-  // and so can a heart that has stopped
-  if (k === "olay" && a === "kalp") ways.unshift({ id: "e", label: "\"Sen, 112!\" de, kendi ellerinle bas", far: true });
-  if (q0 === "olay") return { k: "dis", title: head(w, at), who: olayYuz(w, at, a), text: say(t.text), ways };
-  if (q0 === "vefa" || q0 === "zan" || q0 === "edeb" || q0 === "cakis") {
-    const z = q0 === "zan" ? zanKim(w, at) : q0 === "edeb" ? edebKim(w, at) : q0 === "cakis" ? cakisKim(w, at) : vefaKim(w, at);
-    if (q0 === "cakis") {
-      const kim = z ? { name: (z as Npc).title, look: z.look } : cakisYuzsuz(at) ? faceless(at.id) : undefined;
-      return { k: "dis", title: head(w, at), who: kim ?? { name: p.name, look: p.look }, text: say(t.text), ways, soz: conkSoz(w) };
-    }
-    return { k: "dis", title: head(w, at), who: z ? { name: "title" in z ? z.title : kinName(z), look: z.look } : { name: p.name, look: p.look }, text: say(t.text), ways };
-  }
-  return { k: "dis", title: head(w, at), who: n ? { name: n.title, look: n.look } : o ? { name: o.title, look: o.look } : k === "laf" ? faceless(at.id) ?? { name: p.name, look: p.look } : { name: p.name, look: p.look }, text: say(t.text), ways };
+      const chance = q.check ? part.odds?.(w, at, Number(q.id)) : undefined;
+      return chance === undefined ? q : { ...q, chance };
+    }),
+    hand = part.hand?.label(w, at);
+  if (hand) ways.unshift({ id: "e", label: hand, far: true });
+  const face = part.face?.(w, at) ?? portrait(n) ?? { name: p.name, look: p.look };
+  return { k: "dis", title: part.title(w, at), who: face, text: say(t.text), ways, ...(part.words && { soz: part.words(w) }) };
 }
 /** Whoever it is about, or whoever has come to the door because of it. */
 function olayYuz(w: World, at: At, a: string): View["who"] {
@@ -95,31 +183,12 @@ function olayYuz(w: World, at: At, a: string): View["who"] {
 }
 export const disOwn = (at: At): boolean => at.score === 1;
 export function disAct(w: World, id: string, ok: boolean): string {
-  const p = w.player,
-    at = p.career.at!,
-    [k] = at.id.split(":");
-  if (k === "kup" && id === "e") {
-    const d = disOf(w),
-      el = d.f.el,
-      n = d.tur?.n ?? 0;
-    delete d.f.el;
-    p.career.at = null;
-    p.done.dis = (p.done.dis ?? 0) + 1;
-    return kupaAct(w, 0, el === undefined ? ok && kupaSans(w, 0) > 0.5 : el >= YETER[Math.min(5, 1 + n)]);
-  }
-  if (k === "olay" && id === "e") {
-    const d = disOf(w),
-      el = d.f.el;
-    delete d.f.el;
-    p.career.at = null;
-    p.done.dis = (p.done.dis ?? 0) + 1;
-    return olayAct(w, at, 0, el === undefined ? ok && rnd2(w) < 0.4 : rnd2(w) < kalpEl(w, el));
-  }
-  p.career.at = null; // what comes of it may ask again
+  const p = w.player, at = p.career.at!, part = question(at)!;
+  const hand = id === "e" && part.hand ? disOf(w) : null, result = hand?.f.el;
+  if (hand) delete hand.f.el;
+  p.career.at = null; // the answer may bring another question
   p.done.dis = (p.done.dis ?? 0) + 1;
-  const q0 = parca(at);
-  if (q0) return q0 === "olay" ? olayAct(w, at, Number(id), ok) : q0 === "ufak" ? ufakAct(w, at, Number(id), ok) : q0 === "donem" ? donemAct(w, at, Number(id), ok) : q0 === "vefa" ? vefaAct(w, at, Number(id), ok) : q0 === "zan" ? zanAct(w, at, Number(id), ok) : q0 === "cakis" ? cakisAct(w, at, Number(id), ok) : q0 === "edeb" ? edebAct(w, at, Number(id), ok) : yolAct(w, at, Number(id), ok);
-  return k === "kup" ? kupaAct(w, Number(id), ok) : k === "laf" ? lafAct(w, at, Number(id), ok) : suAct(w, at, Number(id), ok, ask(w));
+  return hand ? part.answer(w, at, 0, part.hand!.won(w, result, ok)) : part.answer(w, at, Number(id), ok);
 }
 
 // ---- once a minute --------------------------------------------------------------------------------------------------------------------------------------------------------------

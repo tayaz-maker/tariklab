@@ -14,7 +14,7 @@ import {
   BIRTHDAY, CARE, CLUBS, COMING, COURT, DOES, KID_MOMENTS, LEAVE, MINDERS, NAMED, NAMES, NAMING, REPORT, SAYS, SCHOOLING, VELI, type Care, type Club, type KidMoment, type Schooling,
 } from "../world/kids.ts";
 import type { Way } from "../world/moments.ts";
-import { buildingById, homeOfTier, isOpen, roomAt } from "../world/map.ts";
+import { buildingById, homeOfTier, isOpen, roomAt } from "../world/district.ts";
 import { findPath } from "./path.ts";
 import { bump } from "./stats.ts";
 import { watch } from "./routine.ts";
@@ -228,6 +228,7 @@ export function setSchool(w: World, i: number, s: Schooling): string {
   if (!fromPurse(w, q.cost, "çocuk")) return `Ayda ${tl(q.cost)}; ilk ayı peşin.`;
   const was = k.school;
   k.school = s;
+  k.f.schoolPaid = monthNo(minuteOf(w));
   if (was) {
     k.nese = clamp(k.nese - 8);
     k.yuk[1] = clamp(k.yuk[1] + 14);
@@ -247,6 +248,7 @@ export function setClub(w: World, i: number, id: string): string {
   if (ageOf(k, minuteOf(w)) < q.from) return `${q.from} yaşından sonra.`;
   if (!fromPurse(w, q.cost, "çocuk")) return `Ayda ${tl(q.cost)}.`;
   k.club = id;
+  k.f.clubPaid = monthNo(minuteOf(w));
   return `${q.name}. ${q.not}`;
 }
 
@@ -307,7 +309,8 @@ export function bill(k: Kid, m: number): [string, number][] {
 }
 /** The first of the month: what cannot be paid for stops. */
 function kidsMonth(w: World, m: number): void {
-  const p = w.player;
+  const p = w.player,
+    prepaid = { care: "odendi", school: "schoolPaid", club: "clubPaid" };
   for (const k of kidsOf(w)) {
     if (k.kimde === "onda") continue; // that goes by the court's own paper (sim/life.ts)
     if (k.kimde === "sende" && minor(k, m)) {
@@ -322,7 +325,7 @@ function kidsMonth(w: World, m: number): void {
       bump(p, "moral", -3);
     }
     for (const [what, cost] of [["care", CARE[k.care as Care]?.cost ?? 0], ["school", k.school && term(m) && minor(k, m) ? SCHOOLING[k.school as Schooling].cost : 0], ["club", CLUBS.find((q) => q.id === k.club)?.cost ?? 0]] as const) {
-      if (!cost || !minor(k, m) || (what === "care" && k.f.odendi === monthNo(m)) || fromPurse(w, cost, "çocuk")) continue;
+      if (!cost || !minor(k, m) || k.f[prepaid[what]] === monthNo(m) || fromPurse(w, cost, "çocuk")) continue;
       if (what === "care") {
         const was = CARE[k.care as Care].name;
         k.care = "";

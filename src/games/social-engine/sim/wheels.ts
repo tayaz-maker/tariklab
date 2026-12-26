@@ -9,7 +9,7 @@ import type { Npc, Player, Wheels, World } from "../core/types.ts";
 import { DAY, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { r2, tl } from "../core/money.ts";
 import { rint2, rnd2 } from "../core/rng.ts";
-import { T, W, H, isOpen, roomAt, tileAt, areaName } from "../world/map.ts";
+import { T, W, H, isOpen, roomAt, tileAt, areaName } from "../world/district.ts";
 import { isWinter } from "../core/season.ts";
 import { bump } from "./stats.ts";
 import { train } from "./rpg.ts";

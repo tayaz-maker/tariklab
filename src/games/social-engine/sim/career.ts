@@ -13,7 +13,7 @@ import { level } from "../core/prices.ts";
 import { ablative, atTime, dative } from "../core/suffix.ts";
 import { type Post, type Rung, POSTS, postOf } from "../world/jobs.ts";
 import { ANYWHERE, MOMENTS, type Moment } from "../world/moments.ts";
-import { classDo, examAct, examView, nextClass, schoolAt, schoolCall } from "./school.ts";
+import { classDo, examAct, examView, nextClass, schoolAt, schoolCall, schoolDoor } from "./school.ts";
 import { serviceAct, serviceCall, serviceDo, serviceView } from "./service.ts";
 import { schoolOf } from "../world/schools.ts";
 import { ATTR_LABELS, train } from "./rpg.ts";
@@ -216,8 +216,9 @@ export function nextCall(w: World): { m: number; x: number; y: number } | null {
   if (c.seek) put(c.seek.m, postOf(c.seek.post));
   if (c.job) put(nextShift(w), postOf(c.job.post));
   if (a && !a.frozen) {
-    put(a.exam, schoolOf(a.id));
-    put(nextClass(w), schoolOf(a.id));
+    const school = schoolOf(a.id), next = nextClass(w);
+    put(a.exam, schoolDoor(w, school, a.exam));
+    if (next) put(next, schoolDoor(w, school, next));
   }
   if (p.service.st === "sevk") put(p.service.due, { x: 25.5, y: 28.5 });
   const shop = nextOpening(w),

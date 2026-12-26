@@ -16,7 +16,7 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 > **Şu an neredeyiz (26 Aralık 2026):** **D1–D10, E1 ve E2 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536, #539, #541, #542, #545, #546, #547, #548, #549, #550, #553, #555, #556, #557, #561): günlük düzen, zaman geçirme, ajanda; on işyeri,
 > maaş, terfi, emeklilik; on okul, askerlik; dükkân; mülk, kiracı, tadilat, evden iş; memleketteki aile, ev arkadaşı, eşin kendi hayatı, düğün; çocuk; yaşlanma, uzun hastalık, "Seneye geç"; ömrün
 > sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik; kovalamaca, kaporta, garaj, araç buluşması; hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat; cezaevinde yaşanan günler, kara para, rehinci, tefeci, köprü altı deposu; her yaşta ölüm ve onun haberi, kolda bir saat, on iki yer adı, bulaşıcı hastalıklar. polisin seni neyle tanıdığı, içeridekinin evi; unvan, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, sokağın taktığı ad; on üç alışkanlık, iç ses, perşembe, poliklinik; akış, sır, tanışma, gazete, yankı, taksi; kedi, köpek, kulüp, seçim, meclis, apartman, ev partisi, sokakta söz, kart; duygu hâli, istek ve korku, mutfak, tamirat, hobi; salon, dövme, sinema, kütüphane, dövüş gecesi; bilardo, pota, kupa, gece yarışı, deniz, lunapark, kar; gazete, çekçek, on dört yer, pasaport, sokakta olanlar; takvimin kendi günleri, kesintiler; kefil, senet, evde bakılan anne, koruyucu aile, vasiyet; on iki edebiyat komşusu, cönk, gece radyosu; ikinci raf, kiler, tahtalar, dizi seti, masa tenisi, karaoke, yolun cezaları. Sıradaki iş **D10 Daramcık tamam**
-> (PAKETLER.md, D10; sıra sahibinindir). **D10'un bizim yapabileceğimiz her maddesi kapandı.** Sırada **C1 Cila ve hata avı** var: sahibinin sözüyle (26 Aralık 2026, 01:14) **ChatGPT Codex Astra 6.3 Ultra** yapar (PAKETLER.md, C1; mesajı 11. bölümde). O bitince sahibi telefonunda oynar, "Daramcık tamam" der ve W1 başlar. Başlamadan önce `git branch -r | grep social-engine` ile açık dal var mı bak.
+> (PAKETLER.md, D10). **C1 incelemede.** Kayıt, para, düzen ve telefon hataları düzeltildi. Görünüm ve hız ölçümleri [C1 bölümünde](PAKETLER.md). Henüz yayımlanmadı. W1 için sahibinin kendi telefonunda oynayıp “Daramcık tamam” demesi bekleniyor.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
 |---|---|---|---|
@@ -51,7 +51,7 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | D9g | Eller ve oyunlar: ikinci raf, kiler, tahtalar, dizi seti, masa tenisi, karaoke, yolun mektupları | **Bitti, canlıda** | 11 var |
 | **E2** | Edebiyat komşuları: on iki kişi, aynı saate düşen iki şey, cönk, gece radyosu | **Bitti, canlıda** | 5 var |
 | D10 | "Daramcık tamam" kapısı: tekrar eden sözler, uzun ölçüm, üç tarayıcı, az parça | **Bitti, canlıda; sahibinin sözü bekleniyor** | |
-| **C1** | **Cila ve hata avı (ChatGPT Codex Astra 6.3 Ultra):** görünüm, his, akıcılık, hatalar, kodu genişlemeye hazırlamak | **Sırada** | |
+| **C1** | Cila ve hata avı. Kayıtlar, günlük düzen, telefon, çizim, yükleme ve W1 hazırlığı | **İncelemede** | [Ölçümler](PAKETLER.md) |
 | W1–W3 | İkinci mahalle, taşınma, uzaktan mülk | Kapı açılınca | 4 yok |
 | W4–W8 | İstanbul, Ankara, İzmir, Türkiye | Sonra | 2 yok |
 
@@ -108,7 +108,7 @@ Ankara'da memur, İzmir'de kafe sahibi, Ümraniye'de atölyeci olursun. Dünya s
 
 ## 2. Bugün oyunda ne var
 
-Koda bakılarak yeniden yazıldı (D10). "Eksik" sütununda yalnız başka semt ve şehirlerin işi kalır; satır satır döküm 12. bölümdedir.
+D10 envanteri C1 ile karşılaştırıldı. "Eksik" sütununda yalnız başka semt ve şehirlerin işi kalır; satır satır döküm 12. bölümdedir.
 
 | Alan | Nerede, ne var | Eksik |
 |---|---|---|
@@ -133,8 +133,8 @@ Koda bakılarak yeniden yazıldı (D10). "Eksik" sütununda yalnız başka semt 
 | Uğraş ve eğlence | `hobi.ts`, `zanaat.ts`, `gezi.ts`, `ring.ts`, `oyun.ts`, `su.ts`, `yol.ts`: yedi uğraş, beş kurs, sinema ve sahne, kütüphane, bilek ve ring, bilardo, pota, masa tenisi, kupalar, deniz, lunapark, on dört yere yolculuk; on sekiz el oyunu | Mini golf, yamaç paraşütü (W4) |
 | Takvim ve dünya | `season.ts`, `donem.ts`, `olay.ts`: mevsim, dolu, sarsıntı, iki kapalı yıl, elektrik kesintisi, sokakta kendiliğinden olan on sekiz olay | Yerel hava (W4) |
 | Zamanı ilerletme, ajanda | `routine.ts`, `pass.ts`, `years.ts`, `agenda.ts`, `diary.ts`: günlük düzen, geçirme ve durma, "Seneye geç", söz, erteleme, çakışma | |
-| Harita | Tek harita, üç mahalle, yirmi sekiz bina, elli dört kapı, on dokuz yer adı, tramvay ve vapur | Başka ilçe ve şehir (W1–W8) |
-| Kayıt ve ölçüm | `save.ts`, `keep.ts`: sürüm 9, 10 ve 11 açılır, dosyaya alınır; `lives.ts`, BALANCE.md | |
+| Harita | `world/district.ts` üzerinden tek harita, üç mahalle, yirmi sekiz bina, elli dört kapı, on dokuz yer adı, tramvay ve vapur | Başka ilçe ve şehir (W1–W8) |
+| Kayıt ve ölçüm | `save.ts`, `keep.ts` sürüm 9, 10 ve 11’i açar. İkinci sekme yeni kaydı korur. `stress.mjs` takılmayı, `replay.mjs` günlük kayıtları denetler | |
 
 ## 3. Hangi oyundan ne alınıyor
 
@@ -234,8 +234,8 @@ Kopyala yapıştır mahalle yapılmaz. Her yeni mahallede:
 - Polis, tayfa ve esnaf düzeni Daramcık'tan **farklı**.
 
 ### Teknik yapı [Öneri]
-Bugünkü engel: `world/map.ts` tek ve sabit bir harita (`W`, `H`, `BUILDINGS`, `SPOTS`, `PROPS`) ve onlarca dosya onu
-doğrudan okuyor. `World` içinde "neredeyim" bilgisi yok. W1 bunu çözer:
+C1’de oyun kodunun haritayı okuduğu tek yer `world/district.ts` oldu. `map.ts` hâlâ Daramcık’ı kuruyor.
+W1’de bu sınırın arkasına bölge seçimi gelecek. `World` içinde henüz “neredeyim” bilgisi yok.
 
 ```ts
 type AreaDef = { id: string; city: string; district: string; name: string; w: number; h: number;
@@ -352,7 +352,7 @@ Cevap gelene kadar parantezdeki varsayılanla ilerle.
 
 ## 11. Yeni sohbetin ilk mesajı
 
-**Sıradaki iş (C1) için, ChatGPT Codex Astra 6.3 Ultra'ya:**
+**C1 için kullanılan ilk mesaj (arşiv)**
 
 ```
 Depo: github.com/tayaz-maker/tariklab. Oyun: SOCIAL ENGINE (src/games/social-engine). İşin: C1, cila ve hata avı.
@@ -375,6 +375,8 @@ Başlamadan bana en fazla 8 satır yaz: sırada ne var, ne yapacaksın, nasıl k
 ```
 
 ## 12. Mekanik envanteri
+
+C1 bu listeye mekanik eklemedi. Daramcık sınırları ve W1 sonrasına bırakılan işler aynı kaldı.
 
 "Bütün mekanikler" derken neyin kastedildiği burada tek tek yazar. Her satır bir pakete bağlıdır; **paket, kendi satırlarının
 hepsi "Var" olmadan bitmiş sayılmaz.** Durumlar 23 Aralık 2026'da kod taramasıyla çıkarıldı: "Yok", izi bulunamadı demektir.
@@ -538,6 +540,8 @@ Eski ilhamlar da geçerlidir: Sleeping Dogs'un sokak havası ve Bully'nin sosyal
 sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e girer.
 
 ## 13. Günlük
+
+- **26 Aralık 2026, C1 incelemesi.** Eski kayıtlar, iki sekme, borç, kapanışlar ve arka planda geçen süre için sınamalar eklendi. Defter, yardım, harita ve hareketler elden geçti. Açılış 26 betikten 4’e indi. Kod ayrılınca 620 kayıt ve 36 sabit görüntü değişmedi.
 
 - **26 Aralık 2026:** D10 bitti (PR #561): son kontrol. Yedi yüzden fazla yeni söz; yasak aylarında herkesin parasını eriten kural ve alışveriş yapamayan düzen düzeldi; üç yüzden fazla dosya yerine sekiz parça; uzun ölçüm ve üç tarayıcı turu temiz. Sırada Codex ile cila ve hata avı.
 - **25 Aralık 2026:** D9g bitti (PR #557): eller ve oyunlar. Bir daktilo, iki şiş, on iki kare, on iki kuş, on iki tahta; avluda beton bir masa, perşembe bir mikrofon, postada bir fotoğraf.

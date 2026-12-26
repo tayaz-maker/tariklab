@@ -1,6 +1,6 @@
 import { bodyLines } from "./clinic.ts";
 import { lineage } from "./heir.ts";
-import { REAR, buildingById, homeName, homeOfTier } from "../world/map.ts";
+import { REAR, buildingById, homeName, homeOfTier } from "../world/district.ts";
 import { homeComfort, packUp } from "./house.ts";
 import type { Npc, World } from "../core/types.ts";
 import { rint, rnd } from "../core/rng.ts";
@@ -10,7 +10,7 @@ import { level } from "../core/prices.ts";
 import { moneyLines, rentLevel, walls } from "./prices.ts";
 import { contractLines } from "./dues.ts";
 import { dative, genitive, locative } from "../core/suffix.ts";
-import type { Group, View } from "./finance.ts";
+import type { Group, Row, View } from "./finance.ts";
 import { YIELD, condOf, offer, stateOf, tenantKind, valueOf, worthOf } from "./estate.ts";
 import { halAdi } from "./duygu.ts";
 import { DEEDS, DOOR_OF } from "../world/lease.ts";
@@ -647,18 +647,21 @@ export function lifeView(w: World, svc: string): View {
     l = p.love,
     cash: [string, string][] = [["Cebindeki", tl(p.money)], ["Bankadaki", tl(p.fin.bank)]];
   if (svc === "hayat") {
-    const spouse = l.who ? w.npcs.find((x) => x.id === l.who)!.title : "";
+    const spouse = l.who ? w.npcs.find((x) => x.id === l.who)!.title : "",
+      list = (label: string, pic: string, items: string[]): Row => items.length ? [label, items.join(", "), { pic, items }] : [label, "yok"],
+      deeds = new Map<string, number>();
+    for (const { label } of p.props) deeds.set(label, (deeds.get(label) ?? 0) + 1);
     return {
       title: "Hayat", sub: "Uzun işler: inanç, nikâh, ev, iş.",
       lines: [
         ["Ev", p.home.kind === "mulk" ? "kendi evin" : `kirada · ${tl(p.home.rent)}/ay`],
         ...contractLines(w, m),
         ["Gönül", ["kimse yok", `${spouse} ile flört`, `${spouse} ile birlikte`, `${spouse} ile nişanlı`, `${spouse} ile evli · huzur ${Math.round(l.huzur)}/100`][l.stage]],
-        ...(l.kids.length ? [["Çocuklar", l.kids.map((k) => k.name).join(", ")] as [string, string]] : []),
+        ...(l.kids.length ? [list("Çocuklar", "aile", l.kids.map((k) => k.name))] : []),
         ...(l.expecting ? [["Bebek", `${dateText(l.expecting)} dolaylarında`] as [string, string]] : []),
         ...(l.divorce ? [["Boşanma davası", `${l.divorce.contested ? "çekişmeli" : "anlaşmalı"} · ${dateText(l.divorce.until)}`] as [string, string]] : []),
         ...(l.nafaka ? [["Aylık nafaka", tl(l.nafaka)] as [string, string]] : []),
-        ["Mülk", [...new Set(p.props.map((x) => x.label))].map((label) => [label, p.props.filter((x) => x.label === label).length] as const).map(([label, n]) => (n > 1 ? `${label} (${n} tane)` : label)).join(", ") || "yok"],
+        list("Mülk", "anahtar", [...deeds].map(([label, n]) => n > 1 ? `${label} (${n} tane)` : label)),
         ["İş", [p.career.job ? `${rungOf(p.career).title}, ${postOf(p.career.job.post).name}` : "", p.shop ? shopName(p.shop) : "", p.biz ? TRADES[p.biz.kind].label : "", p.career.pension ? "emekli" : ""].filter(Boolean).join(" · ") || "yok"],
         ...(p.career.first ? [["Sigorta günü", `${count(p.career.days)}${p.career.days < PENSION.days ? ` / ${count(PENSION.days)}` : ""}`] as [string, string]] : []),
       ],

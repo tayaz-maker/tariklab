@@ -217,7 +217,7 @@ export function bodyView(w: World): View | null {
   if (!x) return null;
   const ways: WayOut[] = x.ways.map(([label, check, , fx], i) => {
     const cost = Number(/(?:^| )p-(\d+)/.exec(fx)?.[1] ?? 0);
-    return { id: String(i), label: `${label}${cost >= 30 ? ` · ${tl(cost)}` : ""}`, ...(check ? { check, chance: chanceOf(p, { attr: check[0], diff: check[1] }) } : {}), ...(cost > p.money + p.fin.bank ? { off: "Yetmiyor" } : {}) };
+    return { id: String(i), label: `${label}${cost >= 30 ? ` · ${tl(cost)}` : ""}`, ...(check ? { check, chance: chanceOf(p, { attr: check[0], diff: check[1] }) } : {}), ...(cost > able(p) ? { off: "Yetmiyor" } : {}) };
   });
   // whoever has nothing in their pocket still has a way out of it
   return { k: "aile", title: TITLES[list], who: list === "terapi" ? LISTENER : list === "koltuk" ? DENTIST : { name: p.name, look: p.look }, text: x.text, ways: ways.filter((q) => !("off" in q)) };

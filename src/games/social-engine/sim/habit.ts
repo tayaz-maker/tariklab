@@ -14,7 +14,7 @@ import { BASAMAK, HUYLAR, IZLER, IZ_YOL, KENDI, TEKLIF } from "../world/habits.t
 import { ACAN, GECE, HALA, OYALA, SES } from "../world/voice.ts";
 import { BORC, GUNLER, HALKA, HALKA_YOL, KAYMA, KOMSU, POLI, SABAH, SORAN, SUPHE, TABURCU, TAHLIL, YATIS, YENI, YIL } from "../world/mend.ts";
 import type { Tale, Way } from "../world/nizam.ts";
-import { SERVICES } from "../world/map.ts";
+import { SERVICES } from "../world/district.ts";
 import { BEKLEYEN, YUZLES, NIYET_HATIRLAT } from "../world/sabah.ts";
 import type { View, WayOut } from "./career.ts";
 import { companion } from "./pet.ts";
