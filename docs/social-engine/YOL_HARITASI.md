@@ -59,12 +59,13 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **EV** | e-Vatandaş: telefonda kayıtlar ve başvurular | **Bitti, canlıda** | 1 var |
 | **W1** | Bölge altyapısı: semt veri dosyası, semtten semte yol, 31 ilçenin tablosu, denetçi, konu klasörleri | **Bitti, canlıda** | |
 | **W2** | Kadıköy: gerçek düzeni ve yapılarıyla; kendi işi, hikâyesi, günü, tramvayı, yürüyerek gitmek | **Bitti, canlıda** | |
-| W3 | Taşınma, semtin kiralık evi, uzaktan mülk, ilçeye göre fiyat; semtin tayfası ve karakolu | **Sırada (Claude)** | 3 yok |
+| **W3a** | Taşınma: gidilen yerde kiralık ev, taşınma günü, orada günlük düzen, ilçeye göre kira | **Bitti, canlıda** | 1 var |
+| W3b–c | Uzaktan mülk ve müdür; ilçeye göre aranma ve ün, semtin tayfası ve karakolu | **Sırada (Claude)** | 2 yok |
 | **A1** | Ankara · Çankaya (Kızılay): harita, yapılar, komşular, sözler, işler, hikâyeler | **Sırada (Astra)** | |
 | **A2–A5** | Ankara'nın kalan yedisi; İzmir'in sekizi; İstanbul'un on dördü ([YERLER.md](YERLER.md)) | A1 onaylanınca (Astra) | |
 | W4–W8 | İlçelerin kendi düzeni ve ekonomisi, yolda yaşananlar, spor ve su, yeni şehirler | Sonra (Claude) | 2 yok |
 
-**Sayıyla:** listedeki 196 mekaniğin 189'u çalışıyor, yarım kalan yok, 7'si yok. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** listedeki 197 mekaniğin 190'ı çalışıyor, yarım kalan yok, 7'si yok. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -561,13 +562,14 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Karaoke perşembesi | Sims | **Var** | D9g |
 | Radar, postayla gelen ceza, muayene; günlük kiralık araba | Türkiye, TC SIM | **Var** | D9g |
 | Altmış beş aylığı | Türkiye | **Var** | D9g |
-| Bölgeye göre ayrı aranma ve ün | GTA 6, Boardworld | Yok | W3 |
+| Bölgeye göre ayrı aranma ve ün | GTA 6, Boardworld | Yok | W3c |
 | Taksi, dolmuş, vapurla karşıya geçme | GTA 6, Türkiye | Kısmen: otobüs, metro, yürüyüş ve kendi aracın var; semtler arası taksi, dolmuş ve vapur yok | W4 |
 | Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | Yok | W2, W4 |
 | Avcılık, kamp, dağ, tekne ve su sporları (Daramcık'a uymaz, gerçek yeri gelince) | GTA 6 | Yok | W4 ve sonrası |
 | Mini golf ve golf, yamaç paraşütü, ganimetli dalış, drone yarışı, gösteri atlayışı | GTA 6 | Yok | W4 |
 | Telefonda kamu uygulaması: kayıtlar, borç ve sicil, başvuru | TC SIM, Boardworld | **Var** | EV |
-| Başka ilçeye ve şehre taşınma, uzaktan mülk | TC SIM, Boardworld | Yok | W3 |
+| Başka ilçeye ve şehre taşınma | TC SIM, Boardworld | **Var** (W3a: `tasinma.ts`) | |
+| Uzaktan mülk, müdür | TC SIM, Boardworld | Yok | W3b |
 | Başka yıldan başlama (1980'ler, 1999) | TC SIM | Yok | Dünya tamamlanınca |
 
 Eski ilhamlar da geçerlidir: Sleeping Dogs'un sokak havası ve Bully'nin sosyal grupları. Karşılığı bugün tayfa, dedikodu ve hafıza
@@ -581,6 +583,7 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
   yalnız sınamalar için yazılmış bir semtte 45 türlü hayat üçer gün yaşadı, 2.089 düğmeye basıldı, hiçbiri çökmedi ya da oyuncuyu duvara koymadı. 250 dosya konu klasörlerine taşındı.
 - **26 Aralık 2026, C1 incelemesi.** Eski kayıtlar, iki sekme, borç, kapanışlar ve arka planda geçen süre için sınamalar eklendi. Defter, yardım, harita ve hareketler elden geçti. Açılış 26 betikten 4’e indi. Kod ayrılınca 620 kayıt ve 36 sabit görüntü değişmedi.
 
+- **26 Aralık 2026, W3a.** Taşınılıyor. Nevzat'tan ya da kapıdaki kâğıttan ev tutulur, ertesi sabah Satılmış Usta'nın kamyoneti gelir, biri kapıda tabakla bekler, yeni kapıda biri merdivenden bakar. Orada uyunur, işe duraktan gidilir, kira Huriye Hanım'a. 37 türlü hayat on sekizer gün Kadıköy'de yaşadı.
 - **26 Aralık 2026:** Kadıköy'ün son turu ve Astra'nın hazırlığı. Sahibi: "iyi olmuş kadıköy fena değil. daha iyileştir … asıl harita ve görsel yükü astraya verelim." Bütün odalara girildi, bütün sokaklara sabah, akşam, gece, karda bakıldı; dört hata bulundu, sınamasıyla düzeldi.
   Yeni yer artık iki komutla yazılır (`semt-yeni`, `semt-bak`); otuz ilçenin listesi YERLER.md'de, Astra'ya verilecek mesaj 11. bölümde.
 - **26 Aralık 2026:** D10 bitti (PR #561): son kontrol. Yedi yüzden fazla yeni söz; yasak aylarında herkesin parasını eriten kural ve alışveriş yapamayan düzen düzeldi; üç yüzden fazla dosya yerine sekiz parça; uzun ölçüm ve üç tarayıcı turu temiz. Sırada Codex ile cila ve hata avı.

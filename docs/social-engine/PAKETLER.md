@@ -1325,14 +1325,17 @@ Kanıt: 20 tohumun 30 günü kuruşu kuruşuna aynı; 12 sabit noktadan görünt
 kopar: yol haritası 7. bölüm. Uzaktaki mülk telefondan yönetilir; müdür ve kiracı insan gibi davranır. Aranma, ün ve itibar **ilçeye göre** ayrı tutulur,
 dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
 
-**W3 nasıl yapılacak** (26 Aralık 2026 gecesi koda bakılarak yazıldı, **[Öneri]**). Üç ayrı yayın; her birinden önce Daramcık'taki yirmi hayatın 620 kaydı bayt bayt aynı kalmalı.
+**W3 nasıl yapılıyor** (**[Öneri]**). Üç ayrı yayın; her birinden önce Daramcık'taki yirmi hayatın 620 kaydı bayt bayt aynı kalmalı.
 
-1. **W3a Taşınmak.** Evin yeri tek kapıdan okunuyor: `world/map.ts: homeOfTier(tier)`, 60 kadar yer onu çağırıyor. Bu yüzden okuyanlar değişmez; `homeOfTier` evin bulunduğu yerin ev listesine bakar.
-   - Kayıt: `home.semt?` (yoksa Daramcık). `sim/yer.ts: yerles` haritayla birlikte evin yerini de kurar; `bagliSemtler` evin yerini "gerekli" sayar, dosyası gelmeden hayat açılmaz.
-   - `disarida` bugün iki şey demek: "Daramcık'ta değil" ve "evinden uzakta". İkiye ayrılır; `sim/engine.ts: elsewhere` içindeki kişisel kurallar zaten her yerde işliyor. Daramcık'ta duran sokak kuralları (Selvili, dükkân, tramvay boyu, tayfa) orada kalır.
-   - Kira: `RENTALS` × ilçenin `kira` katsayısı (`world/turkiye.ts`) × yılın düzeyi. Emlakçı sayfasında gidilmiş yerler yan yana: kira, yaşam, işine kaç dakika, oradaki ilanlar. Ev beş büyüklükte, `Taslak.homes` sırasıyla; Astra'nın yazdığı yerlerde ayrıca bir şey yazmak gerekmez.
-   - Taşınma günü yaşanır: nakliyeci, koliler, kapıda vedalaşanlar, yeni kapının ilk komşusu. Ne gelir, ne kalır, ne kopar: yol haritası 7. bölümdeki tablo. Eş ve çocuk razı olur ya da olmaz; okul nakli.
-   - Günlük düzen ve gün geçirme evin olduğu yerde çalışır; bugün yalnız Daramcık'ta.
+1. **W3a Taşınmak: bitti** (26 Aralık 2026). Kod: `sim/family/tasinma.ts`, sözler `world/family/tasinma.ts`, resimler `ui/family/tasinma.ts`.
+   - **Nereden:** Emlakçı Nevzat gidilmiş her yerin kiralıklarını gösterir: fiyat, işine kaç dakika, kamyonet. Başka yerde en ucuz evin kapısındaki kâğıt aynı işi görür; oradan Daramcık'a dönülür ya da aynı yerde başka eve geçilir.
+   - **Kira:** Daramcık'taki beş boyun kirası × ilçenin `kira` katsayısı (`world/turkiye.ts`) × yerin kendi `kat`ı (Kadıköy'ün ortası 1,2 **[Öneri]**) × yılın düzeyi. Kamyonet: aynı ilçe ₺300, şehir içi ₺450, başka şehir ₺1.800 **[Öneri]**.
+   - **Gün:** imzadan sonraki sabah dokuzda kamyonet kapıda. Üç an: taşıma, kapıda vedalaşan, yeni kapıdaki komşu. Evde olmayanın eşyası onsuz taşınır, bir kutu düşer. "Haftaya gelirim" diyen iki haftada gitmezse bilinir.
+   - **Ne gelir:** eşya, para, borç, dosya, telefon, eş ve çocuk (araları 35'in altındaysa eş gelmez, taşınma olmaz; eşin işi yerinde kalır, duraktan gidip gelir). **Ne kalır:** dükkân, okul, tayfa, mülk, dostlar. Başka şehre taşınan işinden ayrılmış olur.
+   - **Orada yaşamak:** kira oranın ev sahibine (Kadıköy'de Huriye Hanım, `Semt.evSahibi`), elden ya da telefondan; üç kira gecikirse oranın bodrumuna inilir. Günlük düzen ve gün geçirme evin olduğu yerde çalışır. Kendi evi Daramcık'ta olan geri taşınabilir.
+   - **Teknik:** `home.semt?`, `tasin?`; ikisi de yoksa her şey eskisi gibi. `world/map.ts: homeOfTier` evin yerini bilir (`evKur`), altmış okuyan değişmedi. `sim/yer.ts: evdenUzak` ile `disarida` ayrıldı.
+   - **Kanıt:** 20 hayatın 620 kaydı bayt bayt aynı; `tests/tasinma.test.ts` (dokuz sınama); 37 türlü hayat taşındı, on sekizer gün Kadıköy'de yaşadı, çökme yok, zamanın yüzde altmış ikisi kendi evinde; `scripts/social-engine/tasinma.mjs` günü telefonda baştan sona yürür.
+   - Yolda bulunan: mahalle kartının "iki ucunu gör" satırı, duvar resminin balığı ve pazar fotoğrafı başka semtte de sayılıyordu; düzeldi.
 2. **W3b Uzaktan mülk.** Her yerin ev büyüklüklerinden satılık daire (`SALES` yer yer üretilir, fiyat `satis` katsayısıyla). Kiracı telefonda bugünkü gibi. Yeni olan müdür: yüzde sekiz alır, arızaya bakar, bazen bakmaz. Şile'deki arsa yerini bulur.
 3. **W3c İlçenin düzeni.** Aranma, ün, itibar ilçeye göre (`gec` zaten `turf[ELSEWHERE]` tutuyor); sicil her yerde aynı. Yerin kendi köşesi ve devriyesi. Şube açmak.
 

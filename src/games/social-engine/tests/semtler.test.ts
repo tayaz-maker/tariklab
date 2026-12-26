@@ -118,7 +118,7 @@ for (const { id, ad, getir } of SEMTLER) {
     Object.assign(p, { held: null, sleepUntil: 0, money: 900 });
     p.career.at = null;
     const text = encodeSave(w);
-    for (const v of new Set(semt.plan.services.map((q) => q.id))) for (const a of (serviceView(w, v).groups ?? []).flatMap((g) => g.actions)) {
+    for (const v of new Set([...semt.plan.services.map((q) => q.id), "emlak"])) for (const a of (serviceView(w, v).groups ?? []).flatMap((g) => g.actions)) {
       if (a.off || a.id.startsWith("go:")) continue;
       const c = decodeSave(text);
       serviceAct(c, v, a.id, a.amount ? 100 : 0);

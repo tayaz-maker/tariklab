@@ -53,6 +53,7 @@ iki cadde haritanın bir ucundan öbürüne, boş toprak en çok yüzde sekiz. K
 | `gunu` | Semtin yılda bir günü: `ad`, `ay`, `gun` (1–28), `from`–`to` (en az 45 dakika), yeri (`x`, `y`, `r`), düğmesi (`etiket`), sabah söylenen (`anlat`), orada olana söylenen (`soz`), `moral`. Boşta olan komşular kendiliğinden toplanır |
 | `soylenti` | En az on söz: "Mahallede neler oluyor?" diyene, yeni bir şey yokken |
 | `bilir` | Daramcık'ın sözlerinden burada da doğru olanlar (`sim/people/yerel.ts: YER`): denizi olan yer `"vapur"`, `"martı"` yazar; komşular o sözleri burada da söyler |
+| `evSahibi` | Kiralık evlerin sahibi olan komşunun kimliği; kira ona ödenir. Yazılmazsa en yaşlısıdır |
 | `ibadet` | İnanca göre yer adı (`sunni`, `alevi`, `hristiyan`, `yahudi`); kapısına `ibadet` hizmeti konur |
 | `sohbet` | İki komşunun kaldırımda konuştuğu: en az altı konu, her birinde en az dört kısa söz (en çok 44 harf) |
 
@@ -90,7 +91,7 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
 - **`props`, `benches`, `tables`, `spots`, `lamps`**: eşya, bank, masa, durulacak ve oturulacak yer, lamba. Yer adları **aynı kalır**, çünkü kural onları adıyla arar: `w.cay`, `w.bakkal`, `c.bakkal`,
   `w.lokanta`, `c.lokanta`, `w.garson0`–`4`, `feed` (kedi mamasının döküldüğü yer), masa türleri `teaIn`, `teaOut`, `lok`. `w.` çalışan, `c.` müşteri yeridir.
 - **`hours`**: `cay`, `bakkal`, `lokanta` ve girilen her binanın kendi kimliği; gece yarısından sayılan **dakika** olarak açılış ve kapanış (`[420, 1410]`: 07.00–23.30).
-- **`homes`**: beş büyüklükte ev (küçükten büyüğe, aynı bina birden çok kez yazılabilir). Her evin `.bed .seat .cook .dolap .misafir` yerleri olur; `daire(…)` bunları koyar.
+- **`homes`**: beş büyüklükte ev, sırasıyla bodrum, 1+1, 2+1, 3+1, arka sokakta 2+1 (aynı bina birden çok kez yazılabilir). Oyuncu bunlara **taşınabilir**; kira ilçenin katsayısından kendiliğinden gelir, ilk evin kapısına ilan kâğıdı kendiliğinden asılır. Her evin `.bed .seat .cook .dolap .misafir` yerleri olur; `daire(…)` bunları koyar.
 - **`services`**: oyuncunun tezgâhları. Var olan kimlikler kullanılır, kendi kapısına konur: `atm`, `eczane`, `pasaj` (ikinci el), `berber`, `giyim`, `kahve`, `ibadet`, `benzin`, `salon`, `kutup`
   (kütüphane), `saglik`, `muhtar`, `hamam`, `terzi`, `nalbur`. Sayfanın içi Daramcık'taki ile aynıdır; `label` senin semtinin adıyla yazılır.
 - **`names`**: sokakların ve meydanların adı; ilk uyan geçerlidir, sonuncusu semtin adıdır. Büyük haritaya da bunlar yazılır.
@@ -139,11 +140,11 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
 
 | Çalışıyor (W1) | Sonraki paketlerde |
 |---|---|
-| Yürümek, girmek, oturmak, konuşmak, tanışmak, telefon numarası, alışveriş, garson, çay, yemek, kedi | Semtin kiralık ve satılık evleri (W3) |
-| Semtin kendi işleri, hikâyeleri, yılda bir günü, söylentisi (W2) | Semtin tayfası, köşeleri, karakol düzeni (W3) |
-| Semtin kendi gündüzü ve gecesi, yağmur, kar, ışıklar, köşe haritası, büyük harita | Oraya taşınmak, orada dükkân (W3) |
+| Yürümek, girmek, oturmak, konuşmak, tanışmak, telefon numarası, alışveriş, garson, çay, yemek, kedi | Semtin satılık evleri (W3b) |
+| Semtin kendi işleri, hikâyeleri, yılda bir günü, söylentisi (W2) | Semtin tayfası, köşeleri, karakol düzeni (W3c) |
+| Semtin kendi gündüzü ve gecesi, yağmur, kar, ışıklar, köşe haritası, büyük harita; oraya taşınmak, orada kirada oturmak (W3a) | Orada dükkân (W3c) |
 | Kendi tramvayı, büyük yapıları, gece ışıkları (W2) | |
 | Vapur, otobüs, metro, şehirler arası otobüs (6 saat), yürüyerek (aynı ilçe), kendi aracınla gidiş dönüş; kayıt orada da alınır | Yolda yaşananlar (W4) |
 | Daramcık'taki kira, borç, dava, telefon işlemeye devam eder | |
 
-Bu yüzden şimdilik kiralık ve satılık ev **yazma**; fikrini PR'a not et. Altyapısı gelince aynı dosyaya eklenir, haritaya dokunulmaz.
+Kiralık evler `homes`tan kendiliğinden gelir. Satılık ev **yazma**; fikrini PR'a not et. Altyapısı gelince aynı dosyaya eklenir, haritaya dokunulmaz.

@@ -3496,3 +3496,11 @@ and saves are untouched. What was found and repaired:
 - **Silence:** `scripts/silence.test.mjs` is back to one exception, SOCIAL ENGINE; Irrevocable is held to the rule like every other game.
 - **Saves:** unchanged. The old preference `irv.radyo` is simply not read any more.
 - Native follow-up: no.
+
+## 2026-12-26 — SOCIAL ENGINE: moving house (package W3a)
+
+- **What:** rooms can be rented in every quarter one has been to, at that district's price. The lorry comes the next morning at nine: carry, take leave, meet whoever looks down the stairs of the new house. One sleeps, eats, pays rent and lets days go by there as in Daramcık; the shop, the school and the friends stay where they are, a post is reached from the stop, and a move to another city ends it.
+- **How:** `sim/family/tasinma.ts`; `homeOfTier` reads the home from the quarter it is in, so that nobody who asks for it had to change.
+- **Saves:** optional fields only (`home.semt`, `tasin`, a neighbour's `isi`). A life that has not moved is the same byte for byte: 620 saves of twenty lives. The version stays 11.
+- **Proof:** `tests/tasinma.test.ts`, `scripts/social-engine/tasinma.mjs` in the page checks; thirty-seven kinds of life lived eighteen days each in Kadıköy.
+- Native follow-up: no.

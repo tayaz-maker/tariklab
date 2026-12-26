@@ -49,6 +49,8 @@ function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: st
   no((s.soylenti ?? []).length >= GERCEK.soylenti, `soylenti: en az ${GERCEK.soylenti}`);
   no((s.sohbet ?? []).length >= GERCEK.sohbet, `sohbet: en az ${GERCEK.sohbet}`);
   no((q.park?.arabalar ?? []).length >= 3 && (q.park?.motorlar ?? []).length >= 2, "park: dışarıdan gelenlerin bırakacağı en az üç araba, iki motor yeri (Taslak.park)");
+  no(q.homes.length === 5, "homes: gerçek yerde beş boy ev olur (bodrum, 1+1, 2+1, 3+1, arka sokakta 2+1); oyuncu bunlara taşınır");
+  no(s.evSahibi, "evSahibi: kirayı kim alacak");
   no(s.gunu, "gunu: yılda bir günü yok");
   for (const n of s.kisiler) no(s.own[n.id] && s.bio[n.id], `${n.id}: ${s.own[n.id] ? "bio" : "own"} yok; gerçek yerde herkesin sözü ve hikâyesi olur`);
   const left = /Sabri Kocataş|Nermin Bulut|Refik Soylu|Kestane Apartmanı|Durak Çay Ocağı|Kayıt Dairesi|Saat Meydanı|İğde Parkı|Memur Caddesi/;
@@ -101,6 +103,7 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
   no((q.benches ?? []).length >= EN_AZ.bank, `en az ${EN_AZ.bank} bank`);
   no(q.lamps.length >= EN_AZ.lamba, `en az ${EN_AZ.lamba} lamba`);
   no(q.homes.length >= EN_AZ.ev, `homes en az ${EN_AZ.ev} büyüklükte ev saymalı`);
+  if (s.evSahibi) no(s.kisiler.some((n) => n.id === s.evSahibi), `evSahibi: ${s.evSahibi} diye bir komşu yok`);
   no(Object.values(s.imza).every((t) => t.trim().length > 3), "imzanın bir satırı boş");
   if (q.hat) no(q.hat.duraklar.length >= 3 && q.hat.duraklar.every(([x], i, l) => x > 2 && x < W - 2 && (!i || x - l[i - 1][0] >= 8)) && q.hat.soz.length > 10, "hat: tramvayın en az üç durağı, aralarında en az sekiz karo ve bir cümlesi olmalı");
   no(q.names.length > 1, "names: her sokağın ve meydanın bir adı olmalı");
