@@ -23,7 +23,7 @@ UYGULAMALAR = ('mesaj','rehber','evakit','hesap','isler','gun','kupon','haber','
 # Tuşlar ve düğmeler Python tarafında Playwright ile kullanılır.
 GOZLEM = r"""() => {
   const kareler=[],maliyet=[];
-  let once,adres;
+  let once,adres,gezi=null; // İkinci gün işten sonra Rakkas'a gidilir, çay içilir, dönülür.
   // Bir rAF içinde sıfır, bir veya birkaç adım ve tek çizim olabilir.
   // GPU bekleme aralığını değil, JS'deki adım + çizim süresini tut.
   const asilAdim=adim,asilCiz=ciz;
@@ -88,6 +88,8 @@ GOZLEM = r"""() => {
     if(Panel.kim===KIM.nuri&&!G.yedi) s=bul('y')||bul('v');
     if(Panel.kim===KIM.amir) s=bul('kir')||bul('mesai')||bul('yevmiye')||bul('y');
     if(Panel.kim===KIM.elif) s=bul('u')||bul('yat')||bul('y');
+    if(Panel.kim?.ad==='Dakkabüs şoförü') s=Panel.sc.find(s=>/^[do]/.test(s.id)&&uygun(s));
+    if(Panel.kim?.ad==='Çay ocağı'&&!gezi.cay) {s=bul('cay');if(s) gezi.cay=true;}
     s=s||bul('x')||Panel.sc.find(uygun);
     if(!s) throw Error('Seçenek kalmadı '+Panel.metin);
     return {bas:'Digit'+(1+Panel.sc.indexOf(s)),secim:s.id||'devam'};
@@ -109,13 +111,17 @@ GOZLEM = r"""() => {
     adres=null;
     if(G.gun>=3) return {menu:'yeni'};
     if(G.yedi&&G.gun!==yuklendi) return {menu:'kayit'};
-    const k=!G.yedi?KAPI.bakkal:!G.calisti?KAPI.depo:KAPI.ev;
+    if(gezi?.g!==G) gezi={g:G,cay:false};
+    const git=G.semt||G.gun===2&&G.yedi&&G.calisti&&!gezi.cay&&G.dk<1200;
+    const k=git?(!G.semt?Semt.durakAkrep:!gezi.cay?Semt.yer('rakkas','ocak'):Semt.yer('rakkas','durak')):
+      !G.yedi?KAPI.bakkal:!G.calisti?KAPI.depo:KAPI.ev;
+    if(gezi.cay&&!G.semt&&!gezi.say) {gezi.say=true;window.k6gezi=(window.k6gezi||0)+1;}
     if(yakin?.x===k.x&&yakin.y===k.y) return {bas:'KeyE'};
     return yuru(k);
   }
   function oku(gun){
     if(elle||SADE||Kurtar.durdu||document.hidden) throw Error('Canlı oyun döngüsü yok');
-    return {...karar(gun),gun:G?.gun,paket:G?.ist.paket,
+    return {...karar(gun),gun:G?.gun,paket:G?.ist.paket,gezi:window.k6gezi||0,semtte:G?.semt||null,
       is:G?.is?.vardiya||G?.is?.tur,dk:Math.floor(G?.dk||0)};
   }
   window.k6={oku,olc};
@@ -189,7 +195,7 @@ async def oyna(pg,cdp,sure):
     await pg.evaluate(GOZLEM)
     yaz(sure_sn=sure,baslangic=await bellek(cdp),tarayici=pg.context.browser.version,
         ekran=pg.viewport_size)
-    say=dict(hayat=0,yukleme=0,secim=0,mesai=0,paket=0,uyku=0,telefon=0)
+    say=dict(hayat=0,yukleme=0,secim=0,mesai=0,paket=0,uyku=0,telefon=0,semt=0)
     ornekler=[]
     basili=set()
     gun=paket=0
@@ -204,13 +210,14 @@ async def oyna(pg,cdp,sure):
         if d.get('paket') is not None:
             say['paket']+=max(0,d['paket']-paket)
             paket=d['paket']
+        say['semt']=d.get('gezi',0)
         simdi=time.monotonic()
         if simdi>=siradaki:
             ornekler.append(await olcum(pg,cdp,baslangic,d,say))
             if siradaki==sinir:
                 break
             siradaki=min(sinir,siradaki+60)
-        imza=(say['hayat'],say['yukleme'],d.get('gun'),d.get('is'),paket)
+        imza=(say['hayat'],say['yukleme'],d.get('gun'),d.get('is'),paket,d.get('semtte'))
         if imza!=son_imza:
             ilerleme=simdi
             son_imza=imza

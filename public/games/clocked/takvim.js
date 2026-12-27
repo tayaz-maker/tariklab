@@ -39,6 +39,13 @@ const Takvim=(()=>{
   function ekNotu() {
     return primVar()?' · puan primi +'+a.prim+' dk':'';
   }
+  // Depo dışındaki günlük iş: Kurul zammı oraya da işler, kurye puanı işlemez.
+  function zamOde(ks) {
+    if(G.gun<a.zamGunu) return;
+    defter().zam+=zam;
+    al(zam);
+    ks.push('Kurul zammı +'+fmt(zam));
+  }
   function bordro(c,s,ks) {
     const d=defter();
     if(c==='ek' && primVar() && s.bitti && d.primGun!==G.gun) {
@@ -218,6 +225,6 @@ const Takvim=(()=>{
   Dakka.bagla('mesaj',bayramlas);
   Dakka.bagla('isler',isler);
   Dakka.bagla('haber',haber);
-  return {sabah,ilan,aksam,bayram,yevmiyeCarpani,baristi,ekNotu,bordro,falMenu,fal,fis,soz};
+  return {zamOde,sabah,ilan,aksam,bayram,yevmiyeCarpani,baristi,ekNotu,bordro,falMenu,fal,fis,soz};
 })();
 if(!SADE) Mahalle.ekle(Takvim);

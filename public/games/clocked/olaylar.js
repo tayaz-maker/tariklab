@@ -227,7 +227,7 @@ function acikOlay(id) {
   const a = G?.ajanda;
   return !SADE && !G?.ebediye && a && a.buyuk === id && !a.bitti[id];
 }
-const kesildi = () => !SADE && G?.ajanda?.buyuk === 'kesinti' && G.ajanda.bitti.kesinti !== 'yak';
+const kesildi = () => !SADE && !G?.semt && G?.ajanda?.buyuk === 'kesinti' && G.ajanda.bitti.kesinti !== 'yak';
 // İşini kolaylaştıran karanlık, önce kendi kolunu da riske atmanı gerektirir.
 const karanliktaCep = () => kesildi() && G.ajanda.bitti.kesinti === 'karanlik';
 const selVar = () => !SADE && G?.ajanda?.buyuk === 'sel';

@@ -1,7 +1,7 @@
 'use strict';
 // Fiyat değişince gişenin ilanı, paneldeki bedel ve kol hareketi aynı hesaba bakar.
 function kopruUcreti() {
-  return SADE ? DENGE.BRIDGE : DENGE.BRIDGE * G.fiyat ** P1.kopruEnflasyon;
+  return SADE ? DENGE.BRIDGE : DENGE.BRIDGE * G.fiyat ** P1.kopruEnflasyon * (G.gelisim?.taraf.kapi === 'idare' ? ONERI_GELISIM.harc : 1);
 }
 function recepSiniri() {
   if (G.kapisma >= EK.DUEL_PER_DAY) return 'Recep bileğini buza koydu';

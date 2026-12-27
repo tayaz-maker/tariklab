@@ -51,7 +51,7 @@ const Kayit = (() => {
     }
     const sokak=['ev','hatice','mektup','bakkal','saatci','kahve','depo','muhtar','depo9','gece','kopru'];
     if(k.yol!==null) denetle(yazi(k.yol) && !k.kule &&
-      (k.ebediye?Object.hasOwn(EB_YER,k.yol):sokak.includes(k.yol)));
+      (k.semt?/^[a-z_]{2,24}$/.test(k.yol):k.ebediye?Object.hasOwn(EB_YER,k.yol):[...sokak,'durak'].includes(k.yol)));
     for(const yer of Object.values(k.atlas)) denetle(nesne(yer) && (yer.not==null||yazi(yer.not)));
     for(const m of Object.values(k.mesajlar.posta)) {
       denetle(nesne(m) && gun(m.gun) && sayi(m.dk) && sayi(m.son) &&
@@ -107,7 +107,7 @@ const Kayit = (() => {
   // önce okur, bu yüzden adlar burada ayrıca yazılı. test/ilham.py ikisini karşılaştırır.
   const EK_AD={liste:'deniz alacak kedi gece mum islik'.split(' '),
     kat:'legen canak sigara hayalet ruj sayac kova pano kacak kedi mendil yabanci'.split(' '),
-    manset:'kilit kasa olum cep comert imece bilek kirik tura dik kapi kira sapka liste merdiven zam hafta sakin hava'.split(' '), ilan:14};
+    manset:'kilit kasa olum cep comert imece bilek kirik tura dik kapi kira sapka liste merdiven zam hafta sakin hava'.split(' '), ilan:14, semt:'rakkas zemberek kumsaati yelkovan'.split(' ')};
   function ekAlanlar(k) {
     const sinir=(v,n)=>tam(v) && v>=0 && v<=n;
     if(k.liste!=null) denetle(nesne(k.liste) && liste(k.liste.sec,id=>EK_AD.liste.includes(id)) && k.liste.sec.length<=3 &&
@@ -120,6 +120,29 @@ const Kayit = (() => {
     if(k.kol!=null) denetle(nesne(k.kol));
     if(k.kart!=null) denetle(yazi(k.kart));
     if(k.donus!=null) denetle(sinir(k.donus,9));
+    if(k.gelisim!=null) {
+      const g=k.gelisim, ev=['soba','kilit','radyo','yatak'], taraf=['oda','sendika','idare'];
+      denetle(nesne(g));
+      tamamla(g,{xp:{kol:0,el:0,dil:0,ayak:0},ev:{},taraf:{uye:null,gun:0,eski:[],kapi:null},rehin:null,son:{paket:0,cal:0},hediye:[],yol:{gun:0,n:0},soba:0});
+      denetle(Object.values(g.xp).every(v=>sinir(v,999)) && Object.entries(g.ev).every(([ad,v])=>ev.includes(ad) && gun(v)) &&
+        (g.taraf.uye==null||taraf.includes(g.taraf.uye)) && (g.taraf.kapi==null||taraf.includes(g.taraf.kapi)) && liste(g.taraf.eski,t=>taraf.includes(t)) &&
+        sinir(g.taraf.gun,P1.gun) && liste(g.hediye,yazi) && sayi(g.son.paket) && sayi(g.son.cal) && sinir(g.yol.n,99) && sinir(g.soba,9) &&
+        (g.rehin==null || nesne(g.rehin) && ev.includes(g.rehin.id) && sayi(g.rehin.m) && g.rehin.m>0 && gun(g.rehin.gun)));
+    }
+    if(k.semt!=null) denetle(EK_AD.semt.includes(k.semt) && !k.ebediye && !k.kule);
+    if(k.semtler!=null) {
+      const s=k.semtler, tutar=(v,uygun)=>nesne(v) && Object.values(v).every(uygun);
+      denetle(nesne(s));
+      tamamla(s,{guven:{},adim:{},konusma:{},iz:[],olay:[],esya:[],gorulen:[],tanitim:[],gunluk:{},tezgah:{kez:0,puan:0}});
+      denetle(tutar(s.guven,v=>tam(v) && v>=-3 && v<=8) && tutar(s.adim,v=>sinir(v,40)) && tutar(s.konusma,gun) && tutar(s.gunluk,gun) &&
+        ['iz','olay','esya','gorulen','tanitim'].every(ad=>liste(s[ad],yazi)) && sinir(s.tezgah.kez,99) && sinir(s.tezgah.puan,100) && (s.kutu==null||gun(s.kutu)));
+      for(const ad of ['hat','hal','katip']) if(s[ad]!=null) {
+        const is=s[ad];
+        denetle(nesne(is) && sinir(is.kez,P1.gun) && sinir(is.puan,100) &&
+          (is.acik==null || gun(is.acik) && is.acik<=k.gun));
+      }
+      if(s.bugun!=null) denetle(nesne(s.bugun) && gun(s.bugun.gun) && EK_AD.semt.includes(s.bugun.semt) && (s.bugun.id==null||yazi(s.bugun.id)) && sayi(s.bugun.x) && sayi(s.bugun.y));
+    }
   }
   function eskiAlanlar(k) {
     tamamla(k,{tanisma:{},hikaye:{},ogrenilen:{},izler:{},sokak:[],komsular:[],
@@ -220,8 +243,12 @@ const Kayit = (() => {
   }
   function kopya() {
     // Sokakta süren bir yardım çağrısı veya tahsilat, yüklenince kaybolmasın.
-    const sokak=halk.filter(k=>k.durum==='muhtac'||k.durum==='vadeci')
-      .map(({sh,...k})=>k);
+    const sokak=(G.semt?Semt.halk():halk).filter(k=>k.durum==='muhtac'||k.durum==='vadeci')
+      .map(({sh,...k})=>{
+        // Resume the waiting time at the save instant, without aging the live objects twice.
+        if(G.semt && k.durum==='muhtac' && Semt.akrepte) k.saat-=(G.yasanan-Semt.akrepte.an)/60;
+        return k;
+      });
     return {...G,sokak,surum:ONERI_KAYIT.surum,konum:{...oy},mesgul:false,durum:null,
       depoIcinde:false, risk:undefined,bilet:undefined, gost:G.t};
   }

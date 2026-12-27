@@ -3575,4 +3575,52 @@ and saves are untouched. What was found and repaired:
 - Rail follows the network of December 2026 from the first day, with suburban trains (Marmaray, Başkentray, İZBAN). The calendar and the prices still begin in 2017. A suburban train has a journey scene of its own, and Izmir's streets have the long new tram.
 - Night drawing: a landmark's windows light up in the shape of their glass, and only what shines stays bright. Street signs carry a small lamp. The same drawings by day.
 - Saves keep version 11 and the existing keys. A table in a pavyon, its unpaid bill and visit counters are optional. No new permissions, media files or dependencies.
+
+## 2026-12-27 — CLOCKED: a map on the screen, keys that say what they do, a calmer clock
+
+- **Why:** the owner played the release: what is what and which key does what was not clear, there was no map, and the game ran too fast.
+- **What:** a small map of the street that is always there and opens the Atlas; a strip of keys that lights up the one to press and names the act; on a phone the button itself says "Bakkala gir". A new key, K, opens the watch, and so does a touch on the arm. A tour of six steps in the first life, with the clock standing still.
+- **Pace:** 0.82 minutes a second instead of one, a third of that while a choice is read; "Akış hızı" in Ayarlar, "Hızlı" is the old one. Notes stay five to eleven seconds.
+- **Balance and saves:** untouched. One month of each of the 29 bots is identical to the recorded one, 60 of 60 weeks of the first edition too. New optional key `clocked-tanit`, new optional fields in `clocked-ayarlar`.
+- **Next:** `docs/clocked/GENISLEME.md` holds the plan for four new quarters; `scripts/clocked/icerik-denetle.mjs` checks their content.
+- Native follow-up: no.
+
+## 2026-12-27 — CLOCKED: the first new quarter, on the shared branch only
+
+- **Why:** the owner wants the game to grow into five quarters, and nothing goes live until all of it is ready. Everything collects on `clocked/genisleme`.
+- **What:** a bus stop on the second day, and Rakkas Çarşısı behind it: a covered bazaar with six shops, three people with a story of five steps, fourteen street scenes and a new day job at the cloth counter. Map, Atlas, saves, deaths and the guide know the quarter.
+- **How:** `semt.js` puts the home street aside and back again; `icerik.js` is packed from `scripts/clocked/icerik/*.json`. Without a trip none of it runs, so recorded months stay the same.
+- **Balance:** an average day at the counter pays what an average day at the depot pays (31.7 against 31.5 hours). A whole month in the bazaar is not measured yet.
+- **Next:** Astra Codex writes the other three quarters and draws the pictures; see `docs/clocked/GENISLEME.md`.
+- Native follow-up: no.
+
+## 2026-12-27 — CLOCKED quarter stories and artwork (A1)
+
+- Added three districts of dialogue, daily jobs, messages and street encounters to the content pack on `clocked/genisleme`. Street access follows in A2.
+- Four arrival views, twelve interiors and twenty-four portrait frames are stored with their prompts. The game copies come from `icerik-yap.mjs`. The register tracks them as A080–A119.
+- The full content check and the browser asset, silence and registry checks passed. Native apps need no changes.
+
+## 2026-12-27 — CLOCKED playable districts (A2)
+
+- Zemberek, Kum Saati and Yelkovan add eighteen doors, three ten-hour jobs and new stops on `clocked/genisleme`. The four districts now use the arrival art, interiors and both portrait expressions.
+- All jobs share one daily shift. A saved unfinished shift costs the day. The new ledgers are optional and validated. Storage keys and the original balance tables stay unchanged.
+- Chromium covered travel, all 232 choices, services, shifts, saved games and phone layouts. The plain edition matched 60 recorded weeks. The 29 seed-one months matched commit `0460461`. The requested `ay_son.jsonl` reference was absent.
+- Branch only. No release or native changes.
+
+## 2026-12-27 — CLOCKED F1: skills, ranks, a bag, home goods and three sides, measured by commuting bots
+
+- **Why:** the plan's next package after the four quarters. Branch `clocked/genisleme` only; nothing is released.
+- **What:** four skills that grow by use (Kol, El, Dil, Ayak), ranks after 4, 9 and 15 days in one job, a bag of six, four home goods bought in the quarters and installed at home, pawning, gifts, evidence, and three sides of which only one can be joined, each with one door in the last week.
+- **Where:** `gelisim.js`, loaded after the quarters. It uses no dice and only reads the locked tables, so a player who never leaves the home street has the same month: the 29 recorded months and the 60 weeks of the first edition are identical.
+- **Balance:** `test/semt-ay.py`, twelve seeds a bot. The four jobs pay 2.8 to 5.3 percent more than the depot before 9 to 11 hours of fares. Three prices changed after the first run (infirmary 2 to 3 hours, insurance 1.5 to 2.5, Kol 15 to 8 percent a step) because evening work with a daily rest was 9 percent ahead; it is 5 to 6 now.
+- **Not measured:** home goods and the three sides over a month, Firefox and WebKit for the new checks, a real phone. `docs/clocked/GENISLEME.md` section 8 lists them for the next package.
+- Native follow-up: no.
+
+## 2026-12-27 — CLOCKED O1: the expansion comes together and goes live
+
+- **Why:** the owner asked to finish the expansion and release it in one go ("yayınla bitir").
+- **What:** a phone page for skills, bag, home and sides ("Hüner"), four side endings for the thirtieth night, and an exit button that stays in sight in long menus. Everything collected on `clocked/genisleme` (map and calmer clock, four quarters, five jobs, skills) ships with it.
+- **Checked:** Chromium, Firefox and WebKit for the quarters and the skills; phone sizes from 320 px; the 29 recorded months and the 60 weeks of the first edition are identical; months with home goods and sides measured by bots.
+- **Saves:** same keys, old saves open; every new field is optional and validated.
+- **Not tried:** a real phone.
 - Native follow-up: no.

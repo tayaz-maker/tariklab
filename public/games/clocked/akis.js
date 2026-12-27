@@ -22,7 +22,7 @@ const Panel = {
     }
     $('pMetin').textContent = ''; const l = $('pSec'); l.textContent = ''; l.classList.remove('hazir');
     if (!SADE) Rehber.karsilas(kim,sc);
-    sc.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; const a = document.createElement('span'); a.textContent = s.t; const m = document.createElement('small'); b.append(a, m); if (s.kapali) { b.disabled = true; m.textContent = s.kapali; } s.m = m; s.b = b; b.onclick = () => { this.sec(i); }; b[SADE ? 'onmouseenter' : 'onmousemove'] = b.onfocus = () => { if (!s.kapali) { this.i = i; this.isaret(); } }; l.append(b); });
+    sc.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; if (!SADE && s.id === 'x' && sc.length > 5) b.className = 'cikis'; const a = document.createElement('span'); a.textContent = s.t; const m = document.createElement('small'); b.append(a, m); if (s.kapali) { b.disabled = true; m.textContent = s.kapali; } s.m = m; s.b = b; b.onclick = () => { this.sec(i); }; b[SADE ? 'onmouseenter' : 'onmousemove'] = b.onfocus = () => { if (!s.kapali) { this.i = i; this.isaret(); } }; l.append(b); });
     this.isaret(); $('panel').hidden = false; return new Promise(r => { this.coz = r; });
   },
   isaret() { this.sc.forEach((s, i) => s.b.classList.toggle('sec', i === this.i)); },
@@ -266,6 +266,7 @@ async function ev() {
   if (!SADE && Mahir.acik()) await Mahir.yuzles();
   if (G.bitti) return;
   if (!SADE && G.evsiz) return kapiOnu();
+  if (!SADE) Gelisim.eve();
   await sahneyeGir('ic_ev'); let ruh, s = !G.tanisma.elif ? 'Erken kalktın. Bakkala uğra, sonra depoya git. Saat 9\'u geçerse maaştan keserler.' : elifSozu(); G.tanisma.elif = 1;
   for (; ;) {
     const son = sonGece(), kalanS = ((son ? 1440 : 1800) - G.dk) / 60, az = G.t < kalanS;
@@ -293,7 +294,7 @@ async function vadeci() {
     const tk = Math.min(DENGE.INSTALL, G.baba), c = await sor('vadeci', s, [{ t: 'Taksiti öde', id: 'o', h: tk }, { t: '"Haftaya veririm."', id: 'h' }, { t: 'Bilek kapış (12 saat, bahsi o seçti)', id: 'k', bahis:12, alt: 'yenersen bu hafta bir şey alamaz', kapali: G.t <= 12.5 ? 'o kadar ömrün yok' : 0 }, { t: '"Al, ne varsa."', id: 'z', sec: !SADE && G.t - tk < sabahCizgisi(), alt: 'en çok 12 saat alır, kalan borç ×1,25' }], ruh);
     if (c === 'h') { ruh = 'ofkeli'; s = G.t >= 168 ? 'Haftan varmış. O zaman şimdi ver.' : `Haftaya mı? Kolunda ${fmt(G.t)} var. Senin haftan yok.`; continue; }
     if (c === 'o') { ver(tk, 'Baba borcu'); G.baba -= tk; await de2('vadeci', 'Güzel. Haftaya görüşürüz. Haftaya kalırsan.', 'Git artık'); }
-    if (c === 'z') { const takip = SADE ? '' : takipEt(); const a = clamp(G.t - vadeciBirakir(), 0, SADE?DENGE.COLLECT_FORCE:Math.min(G.baba,DENGE.COLLECT_FORCE)); if (a > .05) ver(a, 'Baba borcu'); G.baba = (G.baba - a) * (1 + DENGE.MISS_INTEREST); await de2('vadeci', takip + (a > .05 ? `${fmt(a)} aldım. Gerisini almıyorum. Ölü müşteri taksit ödemez. Kalan borç ${fmt(G.baba)}.` : `Almaya değmez. Ölü müşteri taksit ödemez. Kalan borç ${fmt(G.baba)}.`), 'Kolunu ovuştur'); }
+    if (c === 'z') { const takip = SADE ? '' : takipEt(); const a = clamp(G.t - vadeciBirakir(), 0, SADE?DENGE.COLLECT_FORCE:Math.min(G.baba,Gelisim.tahsil())); if (a > .05) ver(a, 'Baba borcu'); G.baba = (G.baba - a) * (1 + DENGE.MISS_INTEREST); await de2('vadeci', takip + (a > .05 ? `${fmt(a)} aldım. Gerisini almıyorum. Ölü müşteri taksit ödemez. Kalan borç ${fmt(G.baba)}.` : `Almaya değmez. Ölü müşteri taksit ödemez. Kalan borç ${fmt(G.baba)}.`), 'Kolunu ovuştur'); }
     if (c === 'k') { const n = await Duel.oyna('vadeci', 12, .95); if (n < 0) G.baba = Math.max(0, G.baba + n); G.baba *= 1 + DENGE.MISS_INTEREST; if (!SADE) {G.taksit=true; kaydet();} await de2('vadeci', n > 0 ? `...Bilek varmış. Kadir Bey duymasın. Borç yine de büyür: ${fmt(G.baba)}.` : `Zayıf. ${fmt(-n)} borçtan düştü, faiz bindi. Kalan ${fmt(G.baba)}.`, 'Nefes al'); }
     G.taksit = true; Panel.kapat(); return;
   }
@@ -309,11 +310,11 @@ async function gece() {
   if (pazarGunu()) return final(); const once = G.t; await odemeler('ev'); Panel.kapat();
   /* tahsilat çizginin altına düşürdüyse oyuncu uyumadan önce çare arayabilsin */
   if (G.t < once - .05 && G.t < sabahCizgisi()) { const c = await sor('elif', `Gittiler. Kolunda ${fmt(G.t)} kaldı, sabah çizgisi ${fmt(sabahCizgisi())}. Bu hâlde yatarsan yarın mesaiye yetmez.`, [{ t: 'Kalk, bir çare bul', id: 'kalk' }, ...(!SADE && Kardes.verir() ? [Kardes.secenek()] : []), { t: 'Yine de yat', id: 'yat' }]); if (c === 'odunc') await de2('elif', Kardes.iste()); Panel.kapat(); if (c === 'kalk') return false; }
-  const uyku = (1800 - G.dk) / 60; gunSonu(true); G.durum = 'uyku'; G.hiz = Math.max(1, (1800 - G.dk) / 5); while (G.dk < 1800) await bekle(.05); G.hiz = 1; G.durum = null; if (uyku < 5) G.yorgunYarin = true; await yeniGun();
+  const uyku = (1800 - G.dk) / 60; gunSonu(true); G.durum = 'uyku'; G.hiz = Math.max(1, (1800 - G.dk) / 5); while (G.dk < 1800) await bekle(.05); G.hiz = 1; G.durum = null; if (uyku < 5 && !(!SADE && Gelisim.evde('yatak'))) G.yorgunYarin = true; await yeniGun();
 }
 async function uykusuzSabah() { if (!SADE && G.gun >= P1.gun) return ayKapat(); if (pazarGunu()) return final(); if (!sahne) await odemeler('sokak'); Panel.kapat(); G.yorgunYarin = true; gunSonu(true); await bekle(1.6); await yeniGun(); }
 async function nezaret() {
-  Panel.kapat(); await sahneyeGir('nezaret'); if (cumaGunu() && !G.taksit && G.baba > 0) { const a = clamp(G.t - vadeciBirakir(), 0, SADE?DENGE.COLLECT_FORCE:Math.min(G.baba,DENGE.COLLECT_FORCE)); if (a > .05) ver(a, 'Baba borcu'); G.baba = (G.baba - a) * 1.25; G.taksit = true; bildir('Vadeci nezarete de geldi. Ziyaretçi sayıldı.', 'kotu'); }
+  Panel.kapat(); await sahneyeGir('nezaret'); if (!SADE && G.semt) Semt.birak({x:940,y:150}); if (cumaGunu() && !G.taksit && G.baba > 0) { const a = clamp(G.t - vadeciBirakir(), 0, SADE?DENGE.COLLECT_FORCE:Math.min(G.baba,DENGE.COLLECT_FORCE)); if (a > .05) ver(a, 'Baba borcu'); G.baba = (G.baba - a) * 1.25; G.taksit = true; bildir('Vadeci nezarete de geldi. Ziyaretçi sayıldı.', 'kotu'); }
   if (!SADE && G.gun >= P1.gun) return ayKapat();
   if (pazarGunu()) return final(true);
   await de2('zabita', '"Öğlene kadar misafirimizsin. Saatin içeride de akıyor, o bizden değil."', 'Otur'); Panel.kapat(); G.durum = 'nezaret'; const hedefD = Math.max(1800, G.dk); G.hiz = Math.max(60, (hedefD - G.dk) / 3); while (G.dk < 1800) await bekle(.05); G.yorgunYarin = false; await yeniGun(true); if (!SADE) return nezarettenCik(); G.durum = 'nezaret'; G.hiz = (720 - G.dk) / 2.6; while (G.dk < 720) await bekle(.05); G.hiz = 1; G.durum = null; oy.x = 940; oy.y = 150; await sahnedenCik(); bildir('Öğlen oldu, serbestsin. Bugün yalnızca yevmiye çıkar.', 'kotu');
@@ -332,12 +333,14 @@ async function kartBekle() {
 }
 async function yeniGun(hapis) {
   if (!SADE && G.ajanda?.sahte) sahteSaat.aksam();
+  if (!SADE && G.semt) Semt.birak({x:KAPI.ev.x,y:KAPI.ev.y+6});
   G.gun++; G.dk = Math.max(360, G.dk - 1440); G.ac = G.yedi ? 0 : G.ac + 1; G.fiyat *= 1 + DENGE.INF_P; G.ziplaBugun = !!G.zipla; if (G.zipla) G.fiyat *= 1 + DENGE.INF_JUMP; G.zipla = 0; G.yorgun = !!G.yorgunYarin; G.yorgunYarin = false; G.aranma = Math.max(0, G.aranma - DENGE.HEAT_DECAY);
   Object.assign(G, { yedi: false, calisti: false, ek: false, cep: 0, vurgun: false, kapisma: 0, sandik: false, bagis: false, icecek: false, yardimSaat: rnd(1100, 1220), yardimBitti: false, gunBas: G.t, gunKaz: 0, gunGid: 0 }); halk = halk.filter(k => k.durum === 'yuru' || k.sp === 'hatice'); halk.forEach(k => { k.soyuldu = false; }); while (halk.length < 17) halk.push(new Kisi());
   if (!SADE) {
     G.hiz=1; G.sabahHapis=!!hapis;
     perdeSabahi(); if(hapis) Arka.hapis(); gunuAc(); Mahalle.sabah(); Dakka.guncelle();
-    $('gunOlay').textContent = [ajandaMetni(),sokakNotu(),Mahalle.ilan()].filter(Boolean).join('\n');
+    Gelisim.sabah();
+    $('gunOlay').textContent = [ajandaMetni(),sokakNotu(),Mahalle.ilan(),Gelisim.ilan()].filter(Boolean).join('\n');
     if (ONERI_ELIF.izGunleri.includes(G.gun)) { perde(false); await hatira(); }
   }
   if (!SADE && !hapis) Object.assign(oy,{x:KAPI.ev.x,y:KAPI.ev.y+5,yon:0});
@@ -378,6 +381,7 @@ function noktaKur() {
   });
   noktalar.push({ x: KAPI.ev.x + 34, y: KAPI.ev.y + 4, ad: 'Hatice Teyze', fn: async () => { if (donusVar()) return anahtar(); if (pazarGunu() && !G.kiraTamam && G.dk > 900) return kira(false); await de2('hatice', pazarGunu() && G.kiraTamam ? 'Kiran tamam evladım. Haftaya yine pazar, ne yapalım.' : sozSec(HATICE_LAF), 'Peki teyze'); Panel.kapat(); }, var: () => G.dk > 420 && G.dk < 1290 });
   for (let i = 0; i < 1; i++) noktalar.push({ get kisi() { return halk.find(k => k.durum === 'muhtac') || { x: -999, y: -999 }; }, get ad() { return (this.kisi.ad || '') + ' yardım istiyor'; }, fn: () => yardim(halk.find(k => k.durum === 'muhtac')), var: () => halk.some(k => k.durum === 'muhtac') });
+  if (!SADE) Semt.akrepNokta();
 }
 
 /* ---------- sıfır: imece ya da ölüm ---------- */
@@ -386,6 +390,7 @@ function sifir() {
   G.t = 0; G.gost = 0; ol();
 }
 function olumNedeni() {
+  if (!SADE && Semt.yolda) return ['Yolda, iki durak arasında saati doldu', 'Son durak orasıymış.']; if (!SADE && Meslek.acik) return [Meslek.simdi.olum + ' yığıldı', 'Yevmiyesi yarım, işi tamam.'];
   const o = G.sonOdeme, y = o && G.yasanan - o.dk < 720; if (Duel.acik) return ['Bilek kapışmasında bileği bırakamadı', 'Bileği güçlüydü. Saati değil.'];
   if (G.durum === 'nezaret') return ['Nezarette saati doldu', 'Cezasını çekti. Fazlasıyla.']; if (G.is) return [G.is.tur === 'mesai' ? 'Mesaide, elinde paketle yığıldı' : 'Yevmiyenin ortasında yığıldı', 'Paket sağlam. Kurye iade.'];
   const n = { Kira: 'Kirayı ödedikten sonra sabaha çıkamadı', Kumar: 'Kumar masasından borçlu bile kalkamadı', 'Baba borcu': 'Babasının borcunu ödedi, kendi ömrü yetmedi', Tefeci: 'Krediyi kapattı, saati de kapandı', Ceza: 'Cezayı peşin ödedi', Yardım: 'Son saatini başkasına verdi', Yemek: 'Tok öldü', 'Bilek kapışması': 'Kaybettiği bileğin ardından fazla dayanamadı' };
@@ -416,7 +421,7 @@ async function dekont(son) {
   const hn = son && haftaNotu(); if (son) s.push(['Kolunda kalan', fmt(G.t), 'iyi'], ['Kaçan ödeme ve kredi', hn.yuk > .05 ? fmt(hn.yuk) : 'yok', hn.yuk > .05 ? 'kotu' : 'iyi'], ['Net durum', fmt(hn.net), hn.net >= hn.esik ? 'iyi' : 'kotu'], ['Elif\'in saati', '24 sa, akmaya başladı']); else s.push(['Kapanış', `${G.gun}. gün, ${saatYaz(G.dk)}`], ['n', G.neden[0]]);
   s.push(['-'], ['Kazanılan', fmt(i.kaz), 'iyi'], ['Harcanan', fmt(top)], ['Yaşarken akan', fmt(y / 60)]); if (b[0]) s.push(['En büyük gider', `${b[0][0]}, ${fmt(b[0][1])}`]); if (i.paket) s.push(['Taşınan paket', String(i.paket)]); if (i.calinan) s.push(['Çalınan', fmt(i.calinan), 'kotu']); if (i.kumarEl) s.push(['Kumar', `${i.kumarEl} el, ${i.kumarNet >= 0 ? '+' : ''}${fmt(i.kumarNet)}`]); if (i.faiz) s.push(['Tefeciye faiz', fmt(i.faiz), 'kotu']); if (i.kazK + i.kayK) s.push(['Bilek kapışması', `${i.kazK} galibiyet, ${i.kayK} mağlubiyet`]);
   s.push(['Başkasına verilen', fmt(i.verilen), i.verilen ? 'iyi' : ''], ['İtibar', String(G.itibar)]); if (i.imece) s.push(['İmeceden gelen', fmt(i.imece), 'iyi']); if (G.kiraKacan) s.push(['Ödenmeyen kira', G.kiraKacan + ' hafta', 'kotu']); s.push(['-'], [son ? 'Kalan borç' : 'Elif\'e kalan', kalan > .05 ? fmt(kalan) + ' borç' : 'borç yok, bir tencere', kalan > .05 ? 'kotu' : 'iyi'], ['Mahalle unvanı', unvan(son)], ['-']); if (son) s.push(['v' + hn.harf, { A: 'HAFTA NOTU: TEMİZ', B: hn.imeceyle ? 'HAFTA NOTU: MAHALLELİ' : 'HAFTA NOTU: KAÇAK', C: 'HAFTA NOTU: İPTE' }[hn.harf]], ['k', { A: 'Ödemeler tamam, pazartesi mesaisine de yetişirsin.', B: hn.imeceyle ? `Kolun pazartesiye yetmiyor ama mahalle yetişir: imece ${fmt(hn.imece)}.` + (hn.kime.length ? ` Kapıda ${hn.kime.join(', ')} bekliyor.` : '') : `Pazartesiyi çıkarırsın ama kapıda ${hn.kime.join(', ')} bekliyor.`, C: `Pazartesi mesaisi bitmeden saatin biter: ${fmt(hn.esik - G.t)} eksik.` }[hn.harf]]); s.push(['m', son ? { A: '"Bir hafta yaşadı. Zam bekliyor."', B: hn.imeceyle ? '"Bir hafta yaşadı. Mahalle sağ olsun."' : '"Bir hafta yaşadı. Kapıyı açmıyor."', C: '"Bir hafta yaşadı. Sekizinci günü soran olmadı."' }[hn.harf] : `"${G.neden[1]}"`]);
-  if (!SADE) {fisSonu(s, son); Mektup.fis(s); Mesajlar.fis(s); Mahalle.fis(s);}
+  if (!SADE) {fisSonu(s, son); Mektup.fis(s); Mesajlar.fis(s); Mahalle.fis(s); Gelisim.fis(s);}
   if(!SADE && G.yavasKullandi) s.push(['k','Yavaş çubuk kullanıldı.']);
   const k = $('kagit'); k.textContent = ''; k.scrollTop=0; $('son').hidden = false; $('sonAlt').hidden = true; $('sonSiradaki').hidden = !SADE || !son; $('son').scrollTop = 0; await bekle(.4);
   for (const r of s) { if (benim !== dekontNo) return; const e = document.createElement('div'); if (r[0] === '-') e.className = 'cizgi'; else if (r[0][0] === 'v') { e.className = 's-v ' + r[0]; e.textContent = r[1]; } else if ('hkmn'.includes(r[0]) && r[0].length === 1) { e.className = 's-' + r[0]; e.textContent = r[1]; } else { const a = document.createElement('span'), d = document.createElement('b'); a.textContent = r[0]; d.textContent = r[1]; if (r[2]) d.className = r[2]; e.className = 'satir'; e.append(a, d); } k.append(e); k.scrollTop=k.scrollHeight; Ses.yazici(); $('son').scrollTop = 1e5; await bekle(.24); } $('sonAlt').hidden = false; k.scrollTop=k.scrollHeight; $('son').scrollTop = 1e5; (!$('kuleye').hidden ? $('kuleye') : $('haftaya').hidden ? $('yeni') : $('haftaya')).focus({ preventScroll: true });
@@ -425,6 +430,7 @@ async function dekont(son) {
 /* ---------- arayüz ---------- */
 function hedef() {
   if (!SADE && G?.kule) return {s:''};
+  if (!SADE && G?.semt) return Semt.hedef();
   if (!SADE && G?.ebediye) return Ebediye.hedef();
   if (!G) return { s: '' }; const m = halk.find(k => k.durum === 'muhtac');
   if (G.is) return { s: `Paket ${G.is.bitti}/${G.is.n} · Mesai bitimine ${Math.ceil(G.is.son)} sn` + (SADE ? '' : Vardiya.hedef(G.is)) }; if (m) return { s: `${m.ad} batıyor: 2 saat verir misin?` };
@@ -434,7 +440,7 @@ function hedef() {
   if (!SADE && kopruPayi()>kopruUcreti() && !G.ebediye) return {s:(Daire.uygun()?'Mühlet Köprüsü açık':'Önce e-Vakit’ten sıra al')+' · '+fmt(kopruUcreti()),yer:KAPI.kopru};
   if (!SADE) { const hedef = olayHedef(); if (hedef) return hedef; }
   if (G.evsiz) return {s:'Gece için kapı önünde Elif’le buluş.',yer:KAPI.ev};
-  if (G.t < sabahCizgisi()) return { s: 'Sabah çizgisinin altındasın. Ek iş, kredi ya da başka bir yol bul.' }; return { s: 'Akşam senin. Hazır olunca eve gidip yat.', yer: KAPI.ev };
+  if (G.t < sabahCizgisi()) return { s: 'Sabah çizgisinin altındasın. Ek iş, kredi ya da başka bir yol bul.' }; if (!SADE) { const semt = Semt.akrepHedef(); if (semt) return semt; } return { s: 'Akşam senin. Hazır olunca eve gidip yat.', yer: KAPI.ev };
 }
 const yazi = (i, s) => { const e = $(i); if (e.textContent !== s) e.textContent = s; };
 function arayuz() {
@@ -445,9 +451,9 @@ function arayuz() {
   const dar = document.body.classList.contains('dar');
   yazi('bTaksit', G.taksit ? (dar ? 'Taksit tamam' : 'Cuma taksiti: tamam') : `${cumaGunu() ? 'BU AKŞAM' : 'Cuma'}${dar ? '' : ' taksit'}: ${fmt(Math.min(DENGE.INSTALL, G.baba))}`); $('bTaksit').className = G.taksit ? 'iyi' : cumaGunu() ? 'kotu' : ''; yazi('bKira', G.kiraTamam ? (dar ? 'Kira tamam' : 'Pazar kirası: tamam') : `${pazarGunu() ? 'BU AKŞAM' : 'Pazar'}${dar ? '' : ' kira'}: ${fmt(enf(DENGE.RENT))}`); $('bKira').className = G.kiraTamam ? 'iyi' : pazarGunu() ? 'kotu' : '';
   const bs = G.borclar.slice().sort((a, b) => a.gun - b.gun)[0]; yazi('bKredi', bs ? `Kredi: ${fmt(bs.m)}, ${bs.gun > haftaNo()*7 ? 'haftaya' : GUNLER[haftaGunu(bs.gun) - 1].toLocaleLowerCase('tr')}` : ''); yazi('bDurum', [G.itibar ? 'İtibar ' + G.itibar : '', G.aranma > .3 ? 'Aranma ' + Math.min(5, Math.ceil(G.aranma)) + '/5' : '', G.yorgun ? 'Yorgun' : '', !G.yedi && G.ac ? 'Aç' : ''].filter(Boolean).join(' · '));
-  if (!SADE) {ayBilgisi(); Rehber.goster(); Dakka.dugme();}
-  const p = $('istem'), s = serbest() && !G.is && (yakin || kurban); p.hidden = !s; if (s) { const t = [yakin ? (SADE?'E':Ayar.etiket('e'))+'  ' + yakin.ad : '', kurban ? (SADE?'Q':Ayar.etiket('q'))+'  Cebini yokla' : ''].filter(Boolean).join('     '); if (p.textContent !== t) p.textContent = t; } $('bQ').hidden = !kurban;
-  $('balonlar').hidden = !!(Duel.acik || icGorunum());
+  if (!SADE) {ayBilgisi(); Rehber.goster(); Dakka.dugme(); Ekran.guncelle(); Tanit.dene();}
+  const p = $('istem'), s = serbest() && !G.is && (yakin || kurban); p.hidden = !s; if (s) { const t = [yakin ? (SADE?'E':Ayar.etiket('e'))+'  ' + (SADE ? yakin.ad : Ekran.ad(yakin)) : '', kurban ? (SADE?'Q':Ayar.etiket('q'))+'  Cebini yokla' : ''].filter(Boolean).join('     '); if (p.textContent !== t) p.textContent = t; } $('bQ').hidden = !kurban;
+  $('balonlar').hidden = !!(Duel.acik || icGorunum() || !SADE && Meslek.acik);
   const k = S / dpr; for (const b of balon) { const x = (b.kim.x - Math.round(cam.x)) * k, y = (b.kim.y - 32 - Math.round(cam.y)) * k; b.e.style.transform = SADE ? `translate(${x}px,${y}px) translate(-50%,-100%)` :
       `translate(clamp(6px, ${x}px - 50%, 100vw - 100% - 6px), max(var(--sozUst, 4px), ${y}px - 100%))`; b.e.style.opacity = x < 20 || x > VW * k - 20 || y < 40 ? 0 : 1; }
 }
@@ -458,10 +464,10 @@ function kaydet() { if (!SADE) return Kayit.al(); try { const { borclar, ist } =
 function kayitSil() { if (!SADE) return Kayit.sil(); try { localStorage.removeItem(KEY); } catch (e) { } } function kayitOku() { if (!SADE) return Kayit.oku(); try { const k = JSON.parse(localStorage.getItem(KEY)); return k && k.gun <= (SADE ? 7 : P1.gun) && k.t > 0 && !k.neden && (!SADE || !k.dokum && !k.ebediye) ? k : null; } catch (e) { return null; } }
 function duraklat(zorla) { if (mod !== 'oyun' || !G || G.bitti) return; durak = zorla === true ? true : !durak; $('durak').hidden = !durak; if (durak) $('surdur').focus(); Ses.yagmur(durak ? 0 : 1); }
 function sesDugme() { Ses.sus(Ses.acik); if (!SADE) { Miks.hatirla(); if (Ses.acik && G) Ses.basla(); } for (const b of document.querySelectorAll('.sesB')) b.textContent = Ses.acik ? 'Ses: açık' : 'Ses: kapalı'; }
-function sifirla() { if (!SADE) {document.body.classList.remove('kulede'); $('panel').classList.remove('belge');} zamanlar = []; parca = []; sahne = null; durak = false; Panel.kapat(); Olum.acik = false; Duel.acik = false; Cubuk.acik = false; perde(false); iris.r = 0; iris.h = 1; dekontNo++; $('balonlar').hidden = false; $('bildirim').textContent = ''; for (const i of ['baslik', 'son', 'durak', 'para']) $(i).hidden = true; }
+function sifirla() { if (!SADE) {if (typeof Semt !== 'undefined') Semt.sifirla(); document.body.classList.remove('kulede'); $('panel').classList.remove('belge');} zamanlar = []; parca = []; sahne = null; durak = false; Panel.kapat(); Olum.acik = false; Duel.acik = false; Cubuk.acik = false; perde(false); iris.r = 0; iris.h = 1; dekontNo++; $('balonlar').hidden = false; $('bildirim').textContent = ''; for (const i of ['baslik', 'son', 'durak', 'para']) $(i).hidden = true; }
 async function oyunuAc(k) {
   if (!SADE && !Kayit.izin()) return;
-  Ses.basla(); Ses.yagmur(1); sifirla(); G = k || yeniOyun(($('isim').value || '').trim().slice(0, 18) || 'İsimsiz Kurye'); dunyaKur(); noktaKur(); halkKur(); halk.push(new Kisi({ sp: 'hatice', ad: 'Hatice Teyze', x: KAPI.ev.x + 34, y: KAPI.ev.y + 1, durum: 'dur', saat: 99, sus: 999 })); Object.assign(oy, { x: KAPI.ev.x, y: KAPI.ev.y + 6, yon: 0, nefes: 100, sersem: 0 }); kamera(1); mod = 'oyun'; G.mesgul = true; const g = G;
+  Ses.basla(); Ses.yagmur(1); sifirla(); const semt = k?.semt; if (semt) k.semt = null; G = k || yeniOyun(($('isim').value || '').trim().slice(0, 18) || 'İsimsiz Kurye'); dunyaKur(); noktaKur(); halkKur(); halk.push(new Kisi({ sp: 'hatice', ad: 'Hatice Teyze', x: KAPI.ev.x + 34, y: KAPI.ev.y + 1, durum: 'dur', saat: 99, sus: 999 })); Object.assign(oy, { x: KAPI.ev.x, y: KAPI.ev.y + 6, yon: 0, nefes: 100, sersem: 0 }); kamera(1); mod = 'oyun'; G.mesgul = true; const g = G;
   if (!SADE) {
     perdeHazirla(); Rehber.hazirla();
     if (G.bilet) {Kayit.yukle(k); delete G.bilet; G.mesgul=false; return dekont(true);}
@@ -469,11 +475,12 @@ async function oyunuAc(k) {
     if (G.ebediye) { Ebediye.kur(); Edebi.sabah(); Kayit.yukle(k); G.mesgul=false; return; }
     if (G.dokum) { Kayit.yukle(k); G.mesgul = false; return dekont(true); }
     gunuAc(); elifSabah(); if(!k) Mahalle.sabah(); else Edebi.sabah(); Kayit.yukle(k);
+    if (semt && Semt.var(semt)) Semt.gir(semt, k.konum); Meslek.yuklendi();
     if (G.risk) return Kayit.borcluDon();
     if (G.sabahHapis) { sahne='nezaret'; G.akar=true; await nezarettenCik(); G.mesgul=false; return; }
     if (k && G.gun > 1) bildir(ajandaMetni());
   }
-  if (!k) { sahne = 'ic_ev'; await bekle(.5); await de2('elif', `Uyan ${G.ad}. Babamın cenazesi bitti, ama borcu dimdik ayakta. Doksan altı saat.`); await de2('elif', 'Kolunda yirmi dört saat var. Mesai on saat yer, otuz bir verir. Hesabı yaptım: ölmüyoruz ama buna yaşamak da denmez.'); await de2('elif', 'Cumaya Kadir\'in taksiti, pazara kira. Pazar gecesi de ben 18 oluyorum, benim de saatim açılıyor. O güne kadar ölme, ayıp olur.', 'Söz veremem'); G.tanisma.elif = 1; await sahnedenCik(); if (!SADE) Miras.selam(); if (SADE) bildir('Yürü: WASD ya da oklar. Koş: Shift. Konuş: E'); bildir(!SADE && document.body.classList.contains('dokunmatik') ? 'Konuşurken de işler. II ile durdur.' : 'Saat konuşurken de akar. Yalnızca Esc durdurur.'); }
+  if (!k) { sahne = 'ic_ev'; await bekle(.5); await de2('elif', `Uyan ${G.ad}. Babamın cenazesi bitti, ama borcu dimdik ayakta. Doksan altı saat.`); await de2('elif', 'Kolunda yirmi dört saat var. Mesai on saat yer, otuz bir verir. Hesabı yaptım: ölmüyoruz ama buna yaşamak da denmez.'); await de2('elif', 'Cumaya Kadir\'in taksiti, pazara kira. Pazar gecesi de ben 18 oluyorum, benim de saatim açılıyor. O güne kadar ölme, ayıp olur.', 'Söz veremem'); G.tanisma.elif = 1; await sahnedenCik(); if (!SADE) Miras.selam(); if (SADE) bildir('Yürü: WASD ya da oklar. Koş: Shift. Konuş: E'); bildir(!SADE && document.body.classList.contains('dokunmatik') ? 'Okurken saat ağırlaşır ama durmaz. II durdurur.' : SADE ? 'Saat konuşurken de akar. Yalnızca Esc durdurur.' : 'Okurken saat ağırlaşır ama durmaz. Yalnızca Esc durdurur.'); }
   else bildir(`Hoş geldin ${G.ad}. ${G.gun}. gündesin.`); g.akar = true; g.mesgul = false; if (!k) kaydet();
 }
 function baslikAc() { sifirla(); G = null; mod = 'baslik'; $('baslik').hidden = false; const k = kayitOku(); $('devam').hidden = !k; if (!SADE) Kayit.baslik(k); if (k) $('devam').textContent = `Devam et: ${k.ad}, ${k.ebediye ? "Ebediye " + k.ebediye.gun : k.gun}. gün`; }
