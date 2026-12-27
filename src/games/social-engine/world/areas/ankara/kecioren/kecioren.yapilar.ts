@@ -1,6 +1,6 @@
 // Keçiören. Black and yellow cabins above the ridge, blue lights on the towers after dusk.
 import type { Komut, Resim } from "../../../plan.ts";
-import { bayrak, dolmus, her, pencereler, ton } from "../../ortak.yapilar.ts";
+import { bayrak, dolmus, her, minare, pencereler, ton } from "../../ortak.yapilar.ts";
 
 const ink = "#1d2139", steel = "#67798c", white = "#fff8e3", mint = "#80f6f7", blue = "#538eff", amber = "#ffcc62", gold = "#ffbd21", wood = "#764134";
 
@@ -255,6 +255,46 @@ export const YAPILAR: Record<string, Resim> = {
     ],
     gece: [["e", 55, 23, 15, 1, white], ["r", 54, 8, 2, 16, mint]],
     parlak: [[53, 8, 4, 16], [40, 22, 30, 3]], projektor: [[30, 47, 26, blue], [79, 47, 26, "#73ecff"]],
+  },
+  // Kalaba. The white gallery and window frames stand out against the pink Ankara stone.
+  toygar: {
+    w: 86, h: 96, ox: 0, oy: -96, sh: [43, 91, 41, 4],
+    ciz: [
+      ...minare(75, 77, 75, 1, "#bc8678", steel),
+      ["r", 66, 52, 18, 2, white], ["r", 66, 57, 18, 2, "#f8e4c5"],
+      ...her([67, 71, 75, 79, 83], (x) => [["r", x, 54, 1, 3, white]]),
+      ["tas", 67, 66, 16, 14, "#b57b6b"], ["r", 73, 43, 3, 9, "#5f4248"],
+      ["r", 36, 13, 1, 10, gold], ["e", 36, 19, 2, 2, amber],
+      ["kubbe", 36, 41, 28, 19, "#8198a5"], ["blok", 7, 41, 58, 4, "#ede1ce"],
+      ["tas", 6, 45, 60, 34, "#c08e7c"],
+      ...her([19, 36, 53], (x) => [
+        ["kemer", x - 4, 47, 8, 10, white], ["r", x - 3, 52, 6, 1, mint],
+        ["r", x - 2, 49, 1, 7, "#327cb3"], ["r", x + 1, 49, 1, 7, "#327cb3"],
+        ["p", x, 52, amber], ["r", x - 6, 58, 12, 1, "#fbebcd"],
+      ]),
+      ["blok", 4, 60, 64, 3, steel], ["r", 5, 63, 62, 2, "#ead5bf"],
+      ["r", 8, 65, 56, 14, "#845554"], ["r", 27, 65, 18, 14, "#234389"],
+      ...her([29, 42], (x) => [
+        ...her([66, 70, 74], (y) => [["satir", x - 1, y, [".t.", "twt", ".t."], { t: mint, w: white }]]),
+      ]),
+      ["r", 31, 67, 10, 12, ink], ["blok", 32, 68, 4, 11, wood], ["blok", 37, 68, 3, 11, wood],
+      ["p", 34, 74, amber], ["p", 37, 74, amber],
+      ...her([12, 50], (x) => [["cam", x, 67, 10, 9, "#efd6b4"], ["korkuluk", x - 3, 71, 16, "#f2dcc1"]]),
+      ...her([7, 22, 45, 60], (x) => [["sutun", x, 65, 14, "#e8d9bf"]]),
+      ["blok", 4, 79, 78, 3, "#e1b2a0"],
+      // Uneven rock ledges flank the broad flight of steps.
+      ["r", 5, 82, 76, 8, "#71525a"], ["r", 2, 86, 21, 7, "#86615e"], ["r", 56, 87, 28, 6, "#8d665c"],
+      ...her([6, 18, 54, 69], (x) => [
+        ["l", x, 87, x + 4, 82, "#e5ab8e"], ["l", x + 4, 82, x + 10, 83, "#d09177"],
+        ["l", x + 10, 83, x + 5, 91, "#583d4e"], ["r", x + 1, 89, 5, 2, "#a77970"],
+      ]),
+      ...her([0, 2, 4, 6, 8, 10, 12], (d) => [
+        ["r", 27 - d, 81 + d, 18 + 2 * d, 2, "#925e5d"], ["r", 27 - d, 81 + d, 18 + 2 * d, 1, "#e5b5a0"],
+      ]),
+    ],
+    gece: [["r", 66, 57, 18, 1, amber], ["r", 31, 66, 10, 1, amber], ["r", 36, 68, 1, 11, "#ffb461"]],
+    parlak: [[66, 57, 18, 1], [31, 66, 10, 1], [36, 68, 1, 11]],
+    projektor: [[75, 53, 14, amber], [36, 74, 18, "#ffb067"], [36, 32, 22, "#78bed6"]],
   },
   minibus: dolmus("#3f8fd0"),
 };
