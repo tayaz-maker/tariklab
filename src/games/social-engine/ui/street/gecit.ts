@@ -50,6 +50,7 @@ function simdi(w: World): { key: string; son: number } | null {
   if (p.held === "tramvay") return p.ride && rideX(w) !== null ? { key: `tram|${p.ride.m0}`, son: p.ride.m1 } : null;
   return null;
 }
+const BANLIYO = new Set(["Marmaray", "Başkentray", "İZBAN"]);
 /** Everything its picture needs that does not change on the way. */
 function kur(w: World, key: string): Yol {
   const p = w.player, y = w.yolda, m = minuteOf(w), nerden = y?.nerden ?? burasi(w), il = ilOf(kayitOf(nerden)?.ilce ?? "kadikoy")?.id ?? "istanbul",
@@ -78,10 +79,12 @@ function kur(w: World, key: string): Yol {
   // on the way to a place one hears what is said of it there
   const orali = semtOf(y.to)?.yolda;
   if (orali?.length && ["otobus", "dolmus", "metro", "tramvay", "vapur"].includes(tur)) q.soz = orali[Math.floor(hash(w.seed, m, 82) * orali.length)];
-  if (y.ray) Object.assign(q, { hat: { ad: y.ray.hat, renk: y.ray.renk, duraklar: seyrek(y.ray.d) }, nereden: y.ray.d[0], nereye: y.ray.d.at(-1), renk: y.ray.renk });
+  // the suburban lines run under the open sky, past the town
+  const ustte = !!y.ray && BANLIYO.has(y.ray.hat);
+  if (y.ray) Object.assign(q, { ...(ustte ? { banliyo: true } : {}), hat: { ad: y.ray.hat, renk: y.ray.renk, duraklar: seyrek(y.ray.d) }, nereden: y.ray.d[0], nereye: y.ray.d.at(-1), renk: y.ray.renk });
   // those that have something to choose on the way keep their own pace; the others take as long as their picture does
-  return { key, tur, m0: y.bus ? y.bus.kalkis : m0, t0: y.bus || y.misafir ? KAPIDA : 0, q,
-    T: y.bus ? sureler(w, y.bus.kalkis, y.at) / (VARIS - KAPIDA) : y.misafir ? Math.max(5, (y.at - m0) / 2 / (VARIS - KAPIDA)) : SURE[tur],
+  return { key, tur: ustte ? "tramvay" : tur, m0: y.bus ? y.bus.kalkis : m0, t0: y.bus || y.misafir ? KAPIDA : 0, q,
+    T: y.bus ? sureler(w, y.bus.kalkis, y.at) / (VARIS - KAPIDA) : y.misafir ? Math.max(5, (y.at - m0) / 2 / (VARIS - KAPIDA)) : SURE[ustte ? "tramvay" : tur],
     canli: tur === "misafir" ? () => ({ agiz: "o" }) : tur === "taksi" ? (v) => ({ sayac: v.yolda?.tl }) : undefined };
 }
 const STIL = `#gecit{position:absolute;inset:0;padding-top:var(--sat);overflow:hidden;background:#0d0820;animation:gecit-gel .28s steps(5)}

@@ -170,7 +170,7 @@ export function mekanView(w: World, id: string): View {
 }
 
 // ---- what a kind of place does by itself -------------------------------------------------------------------------------------------------------------------
-const TL = { bira: 14, duble: 26, hamam: 35, kaplica: 40, kurek: 15, pedal: 8, balon: 5, kasa: 60, file: 20 };
+const TL = { bira: 14, duble: 26, hamam: 35, kaplica: 40, kurek: 15, pedal: 8, balon: 5, kasa: 25, file: 20 };
 const aksamPazari = (m: number): boolean => todOf(m) >= hm(17, 30);
 const fileTl = (w: World, q: Mekan): number => (q.tur === "hal" ? 14 : aksamPazari(minuteOf(w)) ? 11 : TL.file);
 /** The worst off of one's own cars that stand in this quarter. */
