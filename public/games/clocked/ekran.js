@@ -11,7 +11,7 @@ const Ekran = (() => {
     depo:['D','#5ad7ff','Kargo deposu'], muhtar:['M','#ff9d7a','Muhtar'], kopru:['Ü','#7ef0ff','Mühlet Köprüsü'], depo9:['9','#ff6a6a','Depo 9'],
     gece:['G','#ff5e9b','Gece kapısı'], mektup:['P','#e9d8a6','Posta kutusu'],
     banka:['B','#ffc25a','Vakit Bankası'], kafe:['K','#ff7ac0','Kafe Sonsuz'], muzayede:['Z','#c6a4ff','Müzayede'], teras:['Ç','#7ef0ff','Çatı'],
-    matbaa:['İ','#6dff7a','İnce Baskı'], ruhsat:['S','#ff9d7a','Sicil Dairesi'], turnike:['N','#e9d8a6','Kule nöbeti']
+    matbaa:['İ','#6dff7a','İnce Baskı'], ruhsat:['S','#ff9d7a','Sicil Dairesi'], turnike:['N','#e9d8a6','Kule nöbeti'], durak:['O','#ff8a9a','Dakkabüs durağı']
   };
   const eylem = {
     'Bakkal Nuri':'Bakkala gir', 'Saatçi Kadir':'Saatçiye gir', 'Kahvehane':'Kahveye gir', 'Kargo deposu':'Depoya gir',
@@ -59,25 +59,26 @@ const Ekran = (() => {
     return y ? [[y, '#ffb000']] : [];
   }
   function yerAdi(k) {
-    const yerler = G.ebediye ? EB_YER : KAPI;
     if (k.durum) return k.ad;
+    if (G.semt) { const l = Semt.isaret(G.semt), id = Object.keys(l).find(i => { const y = Semt.yer(G.semt, i); return y.x === k.x && y.y === k.y; }); return id ? l[id][2] : k.ad || 'Kalabalık'; }
+    const yerler = G.ebediye ? EB_YER : KAPI;
     const id = Object.keys(isaret).find(i => yerler[i] && yerler[i].x === k.x && yerler[i].y === k.y);
     return id ? isaret[id][2] : k.ad || '';
   }
   function ciz() {
-    const eb = !!G.ebediye, isim = eb ? 'eb' : 'ak';
+    const eb = !!G.ebediye, isim = eb ? 'eb' : G.semt || 'ak';
     if (isim !== zeminAdi) { zeminAdi = isim; zeminCiz(eb); }
     c.drawImage(zemin, 0, 0);
     const yan = azHareket || T % .9 < .58, p = (x, y, w, h, r) => { c.fillStyle = r; c.fillRect(x, y, w, h); };
-    const yerler = eb ? EB_YER : KAPI;
+    const semt = G.semt, yerler = eb ? EB_YER : semt ? {...Semt.dunyasi(semt).yer, durak:Semt.yer(semt, 'durak')} : Semt.durakVar() ? {...KAPI, durak:Semt.durakAkrep} : KAPI, isaretler = semt ? Semt.isaret(semt) : isaret;
     const h = hedefler(), hedefMi = k => h.find(n => n[0].x === k.x && n[0].y === k.y);
-    for (const [id, [harf, renk]] of Object.entries(isaret)) {
+    for (const [id, [harf, renk]] of Object.entries(isaretler)) {
       const k = yerler[id];
       if (!k || id === 'gece' && G.gun < ONERI_ARKA.acilis || id === 'mektup') continue;
       const x = clamp(kx(k.x), 8, a.gen - 9), y = eb ? k.y < 180 ? 1 : 44 : k.y < 200 ? 1 : 29, hd = hedefMi(k);
       p(x - 8, y - 1, 17, 17, hd && yan ? hd[1] : '#0a0718'); p(x - 7, y, 15, 15, hd && yan ? '#fff8da' : renk); ptext(c, harf, x + 1 - (ptextW(harf, 2) >> 1), y + 3, '#140d2c', 2);
     }
-    for (const [k, renk] of h) if (yan && !Object.keys(isaret).some(i => yerler[i] === k && i !== 'mektup')) { const x = clamp(kx(k.x), 6, a.gen - 7), y = k.y < 200 ? 9 : 37; p(x - 5, y - 5, 11, 11, '#0a0718'); p(x - 4, y - 4, 9, 9, renk); }
+    for (const [k, renk] of h) if (yan && !Object.keys(isaretler).some(i => yerler[i] === k && i !== 'mektup')) { const x = clamp(kx(k.x), 6, a.gen - 7), y = k.y < 200 ? 9 : 37; p(x - 5, y - 5, 11, 11, '#0a0718'); p(x - 4, y - 4, 9, 9, renk); }
     for (const k of halk) if (k.durum === 'muhtac' || k.sp === 'vadeci') { const x = kx(k.x), y = ky(k.y); p(x - 3, y - 3, 7, 7, '#0a0718'); p(x - 2, y - 2, 5, 5, k.sp === 'vadeci' ? '#ff2e88' : '#ff5a5a'); }
     const x = clamp(kx(oy.x), 5, a.gen - 6), y = clamp(ky(oy.y), 5, a.yuk - 6);
     p(x - 5, y - 5, 11, 11, '#0a0718'); p(x - 4, y - 4, 9, 9, '#ffffff'); p(x - 2, y - 2, 5, 5, '#1fae0c');
@@ -91,6 +92,7 @@ const Ekran = (() => {
     const ad2 = tusAdi, yon = ['u', 'l', 'd', 'r'].map(ad2).join('');
     if (Duel.acik) return [[ad2('e'), 'Kare ortaya gelince bas', 1]];
     if (Cubuk.acik) return [[ad2('e'), 'Çizgi yeşildeyken bas', 1]];
+    if (Meslek.acik) return [[ad2('e'), Meslek.simdi.ipucu, 1]];
     if (sahne && !Panel.acik) return [];
     const s = [[yon, 'Yürü'], [ad2('kos'), Ayar.deger.kos ? 'Yavaşla' : 'Koş', G.is ? 1 : 0]];
     if (G.is) return [...s, ['ESC', 'Durdur', 0, 'dur']];
@@ -110,10 +112,11 @@ const Ekran = (() => {
     if (e.textContent !== s) e.textContent = s;
   }
   function guncelle() {
-    const dok = document.body.classList.contains('dokunmatik'), serbestce = !durak && !G.kule && !Duel.acik && !Cubuk.acik && !Panel.acik && (sahne === null || G.is);
-    const hAcik = serbestce && Ayar.deger.harita;
+    const dok = document.body.classList.contains('dokunmatik'), serbestce = !durak && !G.kule && !Duel.acik && !Cubuk.acik && !Meslek.acik && !Panel.acik && (sahne === null || !!G.is);
+    const hAcik = serbestce && !!Ayar.deger.harita;
     if (kutu.hidden === hAcik) kutu.hidden = !hAcik;
     document.body.classList.toggle('miniAcik', hAcik);
+    document.body.classList.toggle('tezgahta', Meslek.acik || sahne === 'yol');
     if (hAcik && (T - sonCizim > .1 || T < sonCizim)) { sonCizim = T; ciz(); }
     const sAcik = !dok && !durak && !Panel.acik && Ayar.deger.serit;
     const liste = sAcik ? tuslar() : [], imza = JSON.stringify(liste);
@@ -133,7 +136,7 @@ const Ekran = (() => {
     if ($('kolAc').hidden === kAcik) $('kolAc').hidden = !kAcik;
     yazi2($('kolAc').firstElementChild, !dok && Dakka.kolTusu() ? 'K · Ömrün' : 'Ömrün');
     // Dokunmatikte E düğmesi ne yapacağını kendisi söyler.
-    const s = dok && serbest() && !G.is && yakin ? ad(yakin) : 'E';
+    const s = dok && Meslek.acik ? Meslek.simdi.dugme : dok && serbest() && !G.is && yakin ? ad(yakin) : 'E';
     if ($('bE').textContent !== s) { $('bE').textContent = s; $('bE').classList.toggle('sozlu', s !== 'E'); }
     // E genişleyince telefon düğmesi yana çekilir.
     if (dok && T !== sonOlcum) { sonOlcum = T; const w = $('bE').offsetWidth, ek = w ? Math.max(0, w - (innerWidth <= 600 && kurban ? 58 : 74)) : 0; if (ek !== sonEk) { sonEk = ek; document.body.style.setProperty('--eEk', ek + 'px'); } }

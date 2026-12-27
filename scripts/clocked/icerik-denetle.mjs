@@ -47,7 +47,7 @@ export function check(data, { whole = false, pictures = null } = {}) {
   for (const k of data.kisiler || []) {
     const at = `kisiler.${k.id}`; id(at, k.id); text(`${at}.ad`, k.ad, 26); text(`${at}.is`, k.is, 90);
     if (!Number.isInteger(k.yas) || k.yas < 18) say(at, "everybody here is an adult");
-    if (whole && k.adimlar?.length < 5) say(at, `${k.adimlar?.length || 0} steps, five needed`);
+    if (whole && !(k.adimlar?.length >= 5)) say(at, `${k.adimlar?.length || 0} steps, five needed`);
     let day = 0, trails = new Set();
     for (const a of k.adimlar || []) {
       const step = `${at}.${a.id}`;

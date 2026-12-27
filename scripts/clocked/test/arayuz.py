@@ -35,6 +35,18 @@ DURUM = [
  ('durak', "await gec();duraklat(true)"),
  ('dekont', "await gec();G.ad='Abdülmüttalip Kahraman';G.itibar=5;G.ist.verilen=14;G.ist.calinan=44;G.ist.kumarEl=6;G.ist.kumarNet=-16;G.ist.faiz=16;G.ist.kazK=2;G.ist.kayK=1;G.ist.paket=40;G.ist.imece=15;G.kiraKacan=1;G.imece=1;ver(14,'Kira');G.t=.004;await ilerle(24)"),
 ]
+CARSI = "await gec();G.gun=4;G.dk=%d;G.t=60;G.yedi=true;void Semt.durum();Semt.gir('rakkas');for(const k of halk)k.sus=999;await ilerle(.4);"
+DURUM += [
+ ('semt-durak', "await gec();G.gun=4;G.dk=700;G.t=60;isYap(noktalar.find(n=>n.id==='durak').fn);await ilerle(.4);Panel.n=1e6;Panel.ciz()"),
+ ('semt-yol', "await gec();G.gun=4;G.dk=700;G.t=60;void isYap(()=>Semt.git('rakkas','otobus'));await ilerle(3)"),
+ ('semt-sokak', CARSI % 1150 + "Object.assign(oy,{x:480,y:132});kamera(1);bildir('Rakkas Çarşısı · Burada saat sallanır. Fiyat da öyle.');G.itibar=3;G.aranma=2.2;await ilerle(.5)"),
+ ('semt-hikaye', CARSI % 700 + "isYap(noktalar.find(n=>n.id==='emanetci').fn);await ilerle(.4);Panel.n=1e6;Panel.ciz()"),
+ ('semt-lokanta', CARSI % 1000 + "Semt.durum().konusma.cemile=4;G.yedi=false;G.calisti=true;isYap(noktalar.find(n=>n.id==='lokanta').fn);await ilerle(.4);Panel.n=1e6;Panel.ciz()"),
+ ('semt-tezgah', CARSI % 500 + "Semt.durum().tezgah.kez=1;void isYap(()=>Tezgah.mesai());await ilerle(1.2);tus.e=true;await ilerle(.6)"),
+ ('semt-atlas', CARSI % 700 + "Semt.durum().adim={sidika:1,riza:1};Dakka.ac('atlas')"),
+]
+
+
 async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(); rapor = {}

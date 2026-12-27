@@ -485,4 +485,20 @@ Tarık yayındaki oyunu oynadı: neyin ne olduğu ve hangi tuşun ne yaptığı 
 - **Kalıcı test:** `test/ekran.py`. `test/arayuz.py` artık haritayı ve şeridi de ölçüyor: 117 ekran, 0 bulgu.
 - Bilinen etki: gerçek oyuncunun okuma ve yürüme payı azaldığı için oyun robot ölçümünden bir parça bağışlayıcı.
 
+## 23. Semtler: motor ve Rakkas Çarşısı (27 Aralık 2026)
+
+Genişlemenin ilk oynanan parçası. Yayında değil; `clocked/genisleme` dalında birikiyor.
+
+- **Yol** (`semt.js`): ikinci gün kahvehanenin sağında Dakkabüs durağı açılır. Bilet on dakika, yol 12 dakika; yaya 40 dakika ve bedava. Son sefer 23.00.
+- **Dünya değişimi:** içeri girince Akrep'in insanları, kapıları ve ışıkları kenara konur, dönünce aynen gelir. `G.semt` yokken hiçbir semt kuralı işlemez.
+  Yardım isteyen komşu beklemez: sen yokken saati işler, biterse ölür. Cuma, pazar, taksit ve ev Akrep'te kalır.
+- **Rakkas Çarşısı** (`semt-dunya.js`, `icerik/rakkas.json`): altı dükkân, beşer adımlık hikâyesi olan üç kişi, on dört sokak olayı, 58 seçenek.
+  Adımlar önceki seçimi hatırlar. Kişi günde bir kez anlatır, sokakta günde bir olay olur, kayıttan açınca aynı olay durur.
+- **Tezgâh** (`tezgah.js`): depo yerine geçen günlük iş. Basılı tut, fiyat yükselsin; yüzü kızarınca bırak. Kısa dokunuşla da oynanır.
+  Ölçüm, aç ve yorgun değilken, 12'şer gün: orta 31,7 saat (depo 31,5), usta 34,5, sakar 29,9, sınırı hep aşan 27,3.
+- **Öteki işler:** Lokanta (yemek, akşam bulaşığı), Sahaf (yarının sütunu, Cönk yaprağı), Tartı Memuru (aranma siler, borcunla tartar), Emanetçi, Çay ocağı.
+- **Görsel:** oda ve portre resimleri gelene kadar sokak ve piksel yüz görünür. `icerik-yap.mjs` yalnız var olan resmi oyuna yazar.
+- **Test:** `test/semt.py`. `test/arayuz.py` yedi semt ekranını da ölçer: 180 ekran, 0 bulgu. 29 robotun birer ayı eski kayıtla bire bir aynı, `?sade=1` 60/60.
+- **Ölçülmedi:** bütün ayı çarşıda geçiren robot yok. Saat sınıfları (`ONERI_SEMT.saat`) yer tutucudur, F1'de ölçülecek.
+
 Genişleme planı: [GENISLEME.md](GENISLEME.md).

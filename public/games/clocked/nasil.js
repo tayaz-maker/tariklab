@@ -13,6 +13,10 @@
       'Sabah bakkaldan erzak al. Aç çalışan ' + yuzde(DENGE.HUNGER_PEN) + ' eksik kazanır, yorgun olan ' + yuzde(DENGE.TIRED_PEN) + ' daha.',
       'Depoda tam mesai yap. Saat 09.00’dan sonra gelenin tabanı kırpılır.',
       'Akşam gücün varsa ek işe git, sonra eve dönüp uyu. Uyurken de saat işler.']],
+    ['Öteki semtler', [
+      ONERI_SEMT.ilk + '. gün kahvehanenin sağında Dakkabüs durağı açılır. Bilet yaklaşık ' + Math.round(ONERI_SEMT.bilet * 60) + ' dakika, yaya yol bedava ama uzun. Son sefer ' + saatYaz(ONERI_SEMT.sefer[1]) + '.',
+      'Rakkas Çarşısı’nda depo yerine Kumaşçı Rıza’nın tezgâhında çalışabilirsin. Tuşu basılı tut, fiyat yükselir; müşterinin yüzü kızarınca bırak.',
+      'Taksit, kira ve ev Akrep Sokağı’nda. Gece bitmeden dön.']],
     ['Kapına gelenler', [
       'Cuma babandan kalan borcun taksiti: ' + s(DENGE.INSTALL) + '. Pazar evin kirası.',
       'Taksitten kaçarsan Vadeci gelir. İkinci kaçışta maaşından keser.',

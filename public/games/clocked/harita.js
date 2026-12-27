@@ -198,20 +198,37 @@ const Harita=(()=>{
     return [x,20,x,43];
   }
 
+  // Semtlerin haritası sokağın kendi küçültülmüş resmidir.
+  const olcek=d=>[gen/d.map.w,yuk/(d.map.h-22)];
+  function semtCiz({p},c,bolge){
+    const d=Semt.dunyasi(bolge),g=c.getContext('2d');
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(d.cv,0,0,d.map.w,d.map.h-22,0,0,gen,yuk);
+    const [kx,ky]=olcek(d);
+    p(0,0,gen,yuk,'rgba(10,6,24,.25)');
+    for(const i of d.isiklar)p(i.x*kx-1,i.y*ky-1,2,2,i.col);
+    for(const t of d.tabelalar)p(t.x*kx,t.y*ky,Math.max(3,t.w*kx),2,t.col);
+  }
+  function semtIsaret(bolge,yer){
+    const d=Semt.dunyasi(bolge),[kx,ky]=olcek(d),x=clamp(yer.x*kx,10,gen-10),v=yer.y*ky;
+    return [x,yer.y>250?v+15:yer.y>180?v+13:Math.max(10,v-19),x,v];
+  }
+
   function ciz(api,bolge,yerler,secili,sec){
     const alan=document.createElement('div');
     alan.className='atlasHarita';
     alan.dataset.bolge=bolge;
     alan.setAttribute('role','group');
-    alan.setAttribute('aria-label',baslik[bolge]+' haritası');
+    alan.setAttribute('aria-label',(baslik[bolge]||Semt.ad(bolge))+' haritası');
     const c=document.createElement('canvas');
     c.width=gen;c.height=yuk;
     c.setAttribute('aria-hidden','true');
     alan.append(c);
     const firca=boyalar(c);
-    ({akrep,kopru,ebediye,kule})[bolge](firca);
+    const semt=Semt.var(bolge);
+    if(semt) semtCiz(firca,c,bolge); else ({akrep,kopru,ebediye,kule})[bolge](firca);
     yerler.forEach((yer,i)=>{
-      const [x,y,u,v]=isaret(bolge,yer);
+      const [x,y,u,v]=semt?semtIsaret(bolge,yer):isaret(bolge,yer);
       const b=document.createElement('button');
       b.type='button';
       b.dataset.nokta=yer.id;

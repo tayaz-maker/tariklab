@@ -68,7 +68,7 @@ async def main():
             assert await f.evaluate("!Ses.ac"), 'Ses oyuna başlamadan açıldı'
             await f.locator('#nasilAna').click()
             r = await f.evaluate("({b:[...document.querySelectorAll('#nasil h3')].map(x=>x.textContent),m:$('nasilSayfa').textContent,t:$('nasilSayfa').scrollWidth-$('nasilSayfa').clientWidth,s:[fmt(DENGE.INSTALL),fmt(DENGE.LOAN_BACK),fmt(DENGE.BRIDGE),fmt(ONERI_KARDES.odunc),P1.gun+' gün',ONERI_DAIRE.ilk+'. gün']})")
-            assert len(r['b']) == 8 and r['t'] <= 0 and all(x in r['m'] for x in r['s']) and not re.search('undefined|NaN|null', r['m']), r
+            assert len(r['b']) == 9 and r['t'] <= 0 and all(x in r['m'] for x in r['s']) and not re.search('undefined|NaN|null', r['m']), r
             await pg.keyboard.press('Escape')
             assert not await f.evaluate("$('nasil').open")
             await pg.reload()

@@ -184,6 +184,9 @@ const Dakka=(()=>{
       const h=Ebediye.hedef();
       yazi('Günlük vazifeniz',h.s);
       git('atlas','Atlas’ta bul');
+    } else if(G.semt) {
+      yazi(Semt.ad(G.semt),'Depo Akrep Sokağı’nda. '+SEMT_YER[G.semt].is.rehber);
+      git('atlas','Atlas’ta bul');
     } else {
       yazi(!G.calisti&&Takvim.bayram()?'Bayram · tam mesai yok':G.calisti?'Akşam listesi':'Kurye listesi',G.calisti?'Ek iş 16.00’dan sonra. İki saat sürer, sabahı da yorar.':
         Takvim.bayram()?'Yevmiye 4 saat. Akşam ek iş açık.':'Tam mesai 10 saat. 09.00’dan sonra geç kalırsın. Yevmiye 4 saat.');
@@ -193,7 +196,7 @@ const Dakka=(()=>{
   }
   function ciz() {
     p.dataset.sayfa=sayfa;
-    p.dataset.sehir=G.kule?'kule':G.ebediye?'ebediye':'akrep';
+    p.dataset.sehir=G.kule?'kule':G.ebediye?'ebediye':'akrep'; // Semtler Akrep’in renklerini kullanır.
     $('defterAd').textContent=adlar[sayfa]||({gece:'Gece kapısı',edebiyat:'Komşular'})[sayfa];
     uyar('');
     goster();

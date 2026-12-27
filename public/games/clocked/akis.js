@@ -313,7 +313,7 @@ async function gece() {
 }
 async function uykusuzSabah() { if (!SADE && G.gun >= P1.gun) return ayKapat(); if (pazarGunu()) return final(); if (!sahne) await odemeler('sokak'); Panel.kapat(); G.yorgunYarin = true; gunSonu(true); await bekle(1.6); await yeniGun(); }
 async function nezaret() {
-  Panel.kapat(); await sahneyeGir('nezaret'); if (cumaGunu() && !G.taksit && G.baba > 0) { const a = clamp(G.t - vadeciBirakir(), 0, SADE?DENGE.COLLECT_FORCE:Math.min(G.baba,DENGE.COLLECT_FORCE)); if (a > .05) ver(a, 'Baba borcu'); G.baba = (G.baba - a) * 1.25; G.taksit = true; bildir('Vadeci nezarete de geldi. Ziyaretçi sayıldı.', 'kotu'); }
+  Panel.kapat(); await sahneyeGir('nezaret'); if (!SADE && G.semt) Semt.birak({x:940,y:150}); if (cumaGunu() && !G.taksit && G.baba > 0) { const a = clamp(G.t - vadeciBirakir(), 0, SADE?DENGE.COLLECT_FORCE:Math.min(G.baba,DENGE.COLLECT_FORCE)); if (a > .05) ver(a, 'Baba borcu'); G.baba = (G.baba - a) * 1.25; G.taksit = true; bildir('Vadeci nezarete de geldi. Ziyaretçi sayıldı.', 'kotu'); }
   if (!SADE && G.gun >= P1.gun) return ayKapat();
   if (pazarGunu()) return final(true);
   await de2('zabita', '"Öğlene kadar misafirimizsin. Saatin içeride de akıyor, o bizden değil."', 'Otur'); Panel.kapat(); G.durum = 'nezaret'; const hedefD = Math.max(1800, G.dk); G.hiz = Math.max(60, (hedefD - G.dk) / 3); while (G.dk < 1800) await bekle(.05); G.yorgunYarin = false; await yeniGun(true); if (!SADE) return nezarettenCik(); G.durum = 'nezaret'; G.hiz = (720 - G.dk) / 2.6; while (G.dk < 720) await bekle(.05); G.hiz = 1; G.durum = null; oy.x = 940; oy.y = 150; await sahnedenCik(); bildir('Öğlen oldu, serbestsin. Bugün yalnızca yevmiye çıkar.', 'kotu');
@@ -332,6 +332,7 @@ async function kartBekle() {
 }
 async function yeniGun(hapis) {
   if (!SADE && G.ajanda?.sahte) sahteSaat.aksam();
+  if (!SADE && G.semt) Semt.birak({x:KAPI.ev.x,y:KAPI.ev.y+6});
   G.gun++; G.dk = Math.max(360, G.dk - 1440); G.ac = G.yedi ? 0 : G.ac + 1; G.fiyat *= 1 + DENGE.INF_P; G.ziplaBugun = !!G.zipla; if (G.zipla) G.fiyat *= 1 + DENGE.INF_JUMP; G.zipla = 0; G.yorgun = !!G.yorgunYarin; G.yorgunYarin = false; G.aranma = Math.max(0, G.aranma - DENGE.HEAT_DECAY);
   Object.assign(G, { yedi: false, calisti: false, ek: false, cep: 0, vurgun: false, kapisma: 0, sandik: false, bagis: false, icecek: false, yardimSaat: rnd(1100, 1220), yardimBitti: false, gunBas: G.t, gunKaz: 0, gunGid: 0 }); halk = halk.filter(k => k.durum === 'yuru' || k.sp === 'hatice'); halk.forEach(k => { k.soyuldu = false; }); while (halk.length < 17) halk.push(new Kisi());
   if (!SADE) {
@@ -378,6 +379,7 @@ function noktaKur() {
   });
   noktalar.push({ x: KAPI.ev.x + 34, y: KAPI.ev.y + 4, ad: 'Hatice Teyze', fn: async () => { if (donusVar()) return anahtar(); if (pazarGunu() && !G.kiraTamam && G.dk > 900) return kira(false); await de2('hatice', pazarGunu() && G.kiraTamam ? 'Kiran tamam evladım. Haftaya yine pazar, ne yapalım.' : sozSec(HATICE_LAF), 'Peki teyze'); Panel.kapat(); }, var: () => G.dk > 420 && G.dk < 1290 });
   for (let i = 0; i < 1; i++) noktalar.push({ get kisi() { return halk.find(k => k.durum === 'muhtac') || { x: -999, y: -999 }; }, get ad() { return (this.kisi.ad || '') + ' yardım istiyor'; }, fn: () => yardim(halk.find(k => k.durum === 'muhtac')), var: () => halk.some(k => k.durum === 'muhtac') });
+  if (!SADE) Semt.akrepNokta();
 }
 
 /* ---------- sıfır: imece ya da ölüm ---------- */
@@ -386,6 +388,7 @@ function sifir() {
   G.t = 0; G.gost = 0; ol();
 }
 function olumNedeni() {
+  if (!SADE && Semt.yolda) return ['Yolda, iki durak arasında saati doldu', 'Son durak orasıymış.']; if (!SADE && Meslek.acik) return [Meslek.simdi.olum + ' yığıldı', 'Yevmiyesi yarım, işi tamam.'];
   const o = G.sonOdeme, y = o && G.yasanan - o.dk < 720; if (Duel.acik) return ['Bilek kapışmasında bileği bırakamadı', 'Bileği güçlüydü. Saati değil.'];
   if (G.durum === 'nezaret') return ['Nezarette saati doldu', 'Cezasını çekti. Fazlasıyla.']; if (G.is) return [G.is.tur === 'mesai' ? 'Mesaide, elinde paketle yığıldı' : 'Yevmiyenin ortasında yığıldı', 'Paket sağlam. Kurye iade.'];
   const n = { Kira: 'Kirayı ödedikten sonra sabaha çıkamadı', Kumar: 'Kumar masasından borçlu bile kalkamadı', 'Baba borcu': 'Babasının borcunu ödedi, kendi ömrü yetmedi', Tefeci: 'Krediyi kapattı, saati de kapandı', Ceza: 'Cezayı peşin ödedi', Yardım: 'Son saatini başkasına verdi', Yemek: 'Tok öldü', 'Bilek kapışması': 'Kaybettiği bileğin ardından fazla dayanamadı' };
@@ -425,6 +428,7 @@ async function dekont(son) {
 /* ---------- arayüz ---------- */
 function hedef() {
   if (!SADE && G?.kule) return {s:''};
+  if (!SADE && G?.semt) return Semt.hedef();
   if (!SADE && G?.ebediye) return Ebediye.hedef();
   if (!G) return { s: '' }; const m = halk.find(k => k.durum === 'muhtac');
   if (G.is) return { s: `Paket ${G.is.bitti}/${G.is.n} · Mesai bitimine ${Math.ceil(G.is.son)} sn` + (SADE ? '' : Vardiya.hedef(G.is)) }; if (m) return { s: `${m.ad} batıyor: 2 saat verir misin?` };
@@ -434,7 +438,7 @@ function hedef() {
   if (!SADE && kopruPayi()>kopruUcreti() && !G.ebediye) return {s:(Daire.uygun()?'Mühlet Köprüsü açık':'Önce e-Vakit’ten sıra al')+' · '+fmt(kopruUcreti()),yer:KAPI.kopru};
   if (!SADE) { const hedef = olayHedef(); if (hedef) return hedef; }
   if (G.evsiz) return {s:'Gece için kapı önünde Elif’le buluş.',yer:KAPI.ev};
-  if (G.t < sabahCizgisi()) return { s: 'Sabah çizgisinin altındasın. Ek iş, kredi ya da başka bir yol bul.' }; return { s: 'Akşam senin. Hazır olunca eve gidip yat.', yer: KAPI.ev };
+  if (G.t < sabahCizgisi()) return { s: 'Sabah çizgisinin altındasın. Ek iş, kredi ya da başka bir yol bul.' }; if (!SADE) { const semt = Semt.akrepHedef(); if (semt) return semt; } return { s: 'Akşam senin. Hazır olunca eve gidip yat.', yer: KAPI.ev };
 }
 const yazi = (i, s) => { const e = $(i); if (e.textContent !== s) e.textContent = s; };
 function arayuz() {
@@ -447,7 +451,7 @@ function arayuz() {
   const bs = G.borclar.slice().sort((a, b) => a.gun - b.gun)[0]; yazi('bKredi', bs ? `Kredi: ${fmt(bs.m)}, ${bs.gun > haftaNo()*7 ? 'haftaya' : GUNLER[haftaGunu(bs.gun) - 1].toLocaleLowerCase('tr')}` : ''); yazi('bDurum', [G.itibar ? 'İtibar ' + G.itibar : '', G.aranma > .3 ? 'Aranma ' + Math.min(5, Math.ceil(G.aranma)) + '/5' : '', G.yorgun ? 'Yorgun' : '', !G.yedi && G.ac ? 'Aç' : ''].filter(Boolean).join(' · '));
   if (!SADE) {ayBilgisi(); Rehber.goster(); Dakka.dugme(); Ekran.guncelle(); Tanit.dene();}
   const p = $('istem'), s = serbest() && !G.is && (yakin || kurban); p.hidden = !s; if (s) { const t = [yakin ? (SADE?'E':Ayar.etiket('e'))+'  ' + (SADE ? yakin.ad : Ekran.ad(yakin)) : '', kurban ? (SADE?'Q':Ayar.etiket('q'))+'  Cebini yokla' : ''].filter(Boolean).join('     '); if (p.textContent !== t) p.textContent = t; } $('bQ').hidden = !kurban;
-  $('balonlar').hidden = !!(Duel.acik || icGorunum());
+  $('balonlar').hidden = !!(Duel.acik || icGorunum() || !SADE && Meslek.acik);
   const k = S / dpr; for (const b of balon) { const x = (b.kim.x - Math.round(cam.x)) * k, y = (b.kim.y - 32 - Math.round(cam.y)) * k; b.e.style.transform = SADE ? `translate(${x}px,${y}px) translate(-50%,-100%)` :
       `translate(clamp(6px, ${x}px - 50%, 100vw - 100% - 6px), max(var(--sozUst, 4px), ${y}px - 100%))`; b.e.style.opacity = x < 20 || x > VW * k - 20 || y < 40 ? 0 : 1; }
 }
@@ -458,10 +462,10 @@ function kaydet() { if (!SADE) return Kayit.al(); try { const { borclar, ist } =
 function kayitSil() { if (!SADE) return Kayit.sil(); try { localStorage.removeItem(KEY); } catch (e) { } } function kayitOku() { if (!SADE) return Kayit.oku(); try { const k = JSON.parse(localStorage.getItem(KEY)); return k && k.gun <= (SADE ? 7 : P1.gun) && k.t > 0 && !k.neden && (!SADE || !k.dokum && !k.ebediye) ? k : null; } catch (e) { return null; } }
 function duraklat(zorla) { if (mod !== 'oyun' || !G || G.bitti) return; durak = zorla === true ? true : !durak; $('durak').hidden = !durak; if (durak) $('surdur').focus(); Ses.yagmur(durak ? 0 : 1); }
 function sesDugme() { Ses.sus(Ses.acik); if (!SADE) { Miks.hatirla(); if (Ses.acik && G) Ses.basla(); } for (const b of document.querySelectorAll('.sesB')) b.textContent = Ses.acik ? 'Ses: açık' : 'Ses: kapalı'; }
-function sifirla() { if (!SADE) {document.body.classList.remove('kulede'); $('panel').classList.remove('belge');} zamanlar = []; parca = []; sahne = null; durak = false; Panel.kapat(); Olum.acik = false; Duel.acik = false; Cubuk.acik = false; perde(false); iris.r = 0; iris.h = 1; dekontNo++; $('balonlar').hidden = false; $('bildirim').textContent = ''; for (const i of ['baslik', 'son', 'durak', 'para']) $(i).hidden = true; }
+function sifirla() { if (!SADE) {if (typeof Semt !== 'undefined') Semt.sifirla(); document.body.classList.remove('kulede'); $('panel').classList.remove('belge');} zamanlar = []; parca = []; sahne = null; durak = false; Panel.kapat(); Olum.acik = false; Duel.acik = false; Cubuk.acik = false; perde(false); iris.r = 0; iris.h = 1; dekontNo++; $('balonlar').hidden = false; $('bildirim').textContent = ''; for (const i of ['baslik', 'son', 'durak', 'para']) $(i).hidden = true; }
 async function oyunuAc(k) {
   if (!SADE && !Kayit.izin()) return;
-  Ses.basla(); Ses.yagmur(1); sifirla(); G = k || yeniOyun(($('isim').value || '').trim().slice(0, 18) || 'İsimsiz Kurye'); dunyaKur(); noktaKur(); halkKur(); halk.push(new Kisi({ sp: 'hatice', ad: 'Hatice Teyze', x: KAPI.ev.x + 34, y: KAPI.ev.y + 1, durum: 'dur', saat: 99, sus: 999 })); Object.assign(oy, { x: KAPI.ev.x, y: KAPI.ev.y + 6, yon: 0, nefes: 100, sersem: 0 }); kamera(1); mod = 'oyun'; G.mesgul = true; const g = G;
+  Ses.basla(); Ses.yagmur(1); sifirla(); const semt = k?.semt; if (semt) k.semt = null; G = k || yeniOyun(($('isim').value || '').trim().slice(0, 18) || 'İsimsiz Kurye'); dunyaKur(); noktaKur(); halkKur(); halk.push(new Kisi({ sp: 'hatice', ad: 'Hatice Teyze', x: KAPI.ev.x + 34, y: KAPI.ev.y + 1, durum: 'dur', saat: 99, sus: 999 })); Object.assign(oy, { x: KAPI.ev.x, y: KAPI.ev.y + 6, yon: 0, nefes: 100, sersem: 0 }); kamera(1); mod = 'oyun'; G.mesgul = true; const g = G;
   if (!SADE) {
     perdeHazirla(); Rehber.hazirla();
     if (G.bilet) {Kayit.yukle(k); delete G.bilet; G.mesgul=false; return dekont(true);}
@@ -469,6 +473,7 @@ async function oyunuAc(k) {
     if (G.ebediye) { Ebediye.kur(); Edebi.sabah(); Kayit.yukle(k); G.mesgul=false; return; }
     if (G.dokum) { Kayit.yukle(k); G.mesgul = false; return dekont(true); }
     gunuAc(); elifSabah(); if(!k) Mahalle.sabah(); else Edebi.sabah(); Kayit.yukle(k);
+    if (semt && Semt.var(semt)) Semt.gir(semt, k.konum); Meslek.yuklendi();
     if (G.risk) return Kayit.borcluDon();
     if (G.sabahHapis) { sahne='nezaret'; G.akar=true; await nezarettenCik(); G.mesgul=false; return; }
     if (k && G.gun > 1) bildir(ajandaMetni());

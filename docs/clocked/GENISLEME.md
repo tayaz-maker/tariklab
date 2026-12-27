@@ -25,12 +25,12 @@ Akrep Sokağı ortada kalır. Öteki semtlerin adı da saatten gelir; hepsi kurg
 
 | Semt | Havası | Kapılar | Orada ne yapılır |
 | --- | --- | --- | --- |
-| **Rakkas Çarşısı** | Kapalı çarşı, sarı ampuller, pazarlık sesi | Emanetçi, Lokanta, Kumaşçı, Sahaf, Tartı Memuru, Çay ocağı | Tezgâh mesleği: sabah al, akşam sat. Eşya rehin bırak, ikinci el al |
+| **Rakkas Çarşısı** | Kapalı çarşı, sarı ampuller, pazarlık sesi | Emanetçi, Lokanta, Kumaşçı, Sahaf, Tartı Memuru, Çay ocağı | Tezgâh mesleği: pazarlıkta doğru anda bırak. Kaydını temizlet, yarının sütununu oku, bulaşık yıka |
 | **Zemberek Sanayi** | Sac atölyeler, kıvılcım, yeşil flüoresan | Montaj hattı, Tamirhane, Hurdalık, Lokal, Revir, Bekçi kulübesi | Hat mesleği: ritimle parça geçir. Bisiklet topla, sendikaya yazıl |
 | **Kum Saati Sahili** | Sis, martı, eski iskele | Balık hali, Kayıkhane, Çay bahçesi, Fener, Buzhane, Vapur gişesi | Hal mesleği: gün doğmadan yük taşı, olta at. Dinlenmenin en ucuz yeri |
 | **Yelkovan Meydanı** | Merkez, dev ekran, resmî kapılar | Vakit İdaresi, Hastane, Gazete, Arzuhalci, Karakol, Gece kulübü (18+) | Kâtip mesleği: dilekçe yaz, evrak yetiştir. İtiraz, sigorta, ihbar |
 
-**Yol.** Her semtin girişinde Dakkabüs durağı var. Yayan 40 dakika, Dakkabüs 12 dakika ama bileti var, kendi bisikletin olursa 18 dakika.
+**Yol.** Her semtin girişinde Dakkabüs durağı var. Dakkabüs komşu semte 12, uzağa 24 dakika sürer ve bileti var; yaya 40 ve 80 dakika. Bisiklet Sanayi'yle gelir.
 Süreler `ONERI_SEMT` içinde durur. Semt değiştirmek saat işletir, sokak kapanıp açılırken kayıt alınır.
 Küçük harita bulunduğun semti, Atlas beşini birden gösterir.
 
@@ -46,18 +46,18 @@ Küçük harita bulunduğun semti, Atlas beşini birden gösterir.
 
 ## 4. Kim ne yapıyor
 
-| Paket | İş | Model | Bekler |
+| Paket | İş | Model | Durum |
 | --- | --- | --- | --- |
 | G0 | Ekran haritası, tuş şeridi, tur, sakin akış | Opus 5.6 | bitti |
-| **A1** | Dört semtin içeriği: kişiler, olaylar, sözler ve görseller (aşağıda 6. bölüm) | **Astra Codex** | G0 |
-| **G1** | Semt motoru, Dakkabüs, Atlas, kayıt göçü; ilk oynanır semt Rakkas Çarşısı ve tezgâh mesleği | **Opus 5.6** | G0 |
-| A2 | Sanayi, Sahil ve Meydan'ın G1'deki örneğe göre kurulması, üç mesleğin oyunu | Astra Codex | A1, G1 |
-| F1 | Beceri, eşya, ev ve üç tarafın kuralları; bütün ekonominin robotlarla yeniden ölçülmesi | Fable 5.2 | A2 |
-| O1 | Birleştirme, telefon ekranları, üç tarayıcı, kayıt sınaması | Opus 5.6 | F1 |
-| F2 | Son cila: konuşmalar, yan sonlar, ilk saatin akışı | Fable 5.2 | O1 |
+| G1 | Semt motoru, Dakkabüs, Atlas, kayıt; oynanan ilk semt Rakkas Çarşısı ve tezgâh mesleği | Opus 5.6 | bitti |
+| **A1** | Öteki üç semtin içeriği, dört semtin görselleri (6. bölüm) | **Astra Codex** | sırada |
+| **A2** | Sanayi, Sahil ve Meydan'ın sokağı, dükkân işleri ve üç mesleğin oyunu (7. bölüm) | **Astra Codex** | A1'in ardından |
+| F1 | Beceri, eşya, ev ve üç tarafın kuralları; bütün ekonominin robotlarla yeniden ölçülmesi | Fable 5.2 | A2'yi bekler |
+| O1 | Birleştirme, telefon ekranları, üç tarayıcı, kayıt sınaması | Opus 5.6 | F1'i bekler |
+| F2 | Son cila: konuşmalar, yan sonlar, ilk saatin akışı | Fable 5.2 | O1'i bekler |
 
-A1 ile G1 aynı anda yürür: A1 yalnız yeni dosya ekler, oyunun koduna dokunmaz. Her paket oynanabilir ve yayımlanabilir biter.
-Yayına yalnız Tarık'ın sözüyle çıkılır; paketler mümkünse ikişer ikişer birleşip tek yayın olur (Cloudflare dakikası).
+**Hepsi tek dalda birikir: `clocked/genisleme`.** Tarık'ın sözü (27 Aralık): "Her şey yayına hazır olana dek yayınlamayacağız."
+Ara paket yayımlanmaz, `main` dalına hiçbir şey birleşmez, birleştirme isteği açılmaz. Her paket yine de oynanabilir biter.
 
 ## 5. Bozulmayacaklar
 
@@ -71,7 +71,8 @@ Yayına yalnız Tarık'ın sözüyle çıkılır; paketler mümkünse ikişer ik
 
 ## 6. A1: içerik paketi (Astra Codex)
 
-**Yer.** `scripts/clocked/icerik/<semt>.json`: `rakkas`, `zemberek`, `kumsaati`, `yelkovan`. Biçim ve sınırlar `ornek.json` ile
+**Yer.** `scripts/clocked/icerik/<semt>.json`: `zemberek`, `kumsaati`, `yelkovan`. `rakkas.json` bitmiş örnektir: uzunluk, ton ve
+seçeneklerin dengesi oradaki gibi olur, cümleleri kullanılmaz. Biçim ve sınırlar
 `node scripts/clocked/icerik-denetle.mjs` içindedir. Denetçi geçmeyen dosya bitmiş sayılmaz. Oyuna G1 bağlar.
 
 **Her semt için en az:**
@@ -80,7 +81,7 @@ Yayına yalnız Tarık'ın sözüyle çıkılır; paketler mümkünse ikişer ik
 - 3 kişi, her biri 5 adımlık bir hikâye. Adım bir öncekini hatırlar, en az bir adımda "hayır" demek de iyi bir yol açar
 - 14 sokak olayı, her biri en az iki seçenekli; hiçbir seçenek ötekinden her bakımdan üstün değil
 - 24 kalabalık sözü, sert ve temiz iki hâliyle
-- 6 telefon mesajı, mesleğin sekiz sözü (iyi gün, kötü gün, terfi, kovulma)
+- 6 telefon mesajı, mesleğin on sözü (üç iyi gün, üç kötü gün, iki terfi, iki kovulma)
 
 **Sayı yazma.** Saat miktarları sınıfla yazılır: `cokaz`, `az`, `orta`, `cok`, başında `+` ya da `-`. Gerçek sayıyı ekonomi robotlarla
 ölçülünce Fable koyar.
@@ -90,7 +91,7 @@ Bir kutuda en çok 170 harf, düğmede en çok 34. Kalıp cümle yok: aynı espr
 
 **Görseller.** Kendi üreticinle, yalnız yazılı tarif ve oyunun kendi görselleri örnek alınarak:
 
-- Her semt: 1 varış görünümü (16:9), 3 iç mekân (16:9), 3 kişinin portresi ve birer ikinci yüzü (kare). Toplam 40
+- Dört semtin her biri (Rakkas dâhil): 1 varış görünümü (16:9), 3 iç mekân (16:9), 3 kişinin portresi ve birer ikinci yüzü (kare). Toplam 40
 - Ölçü ve ad: iç mekân `ic_<yer>.webp` 640×360, varış `semt_<semt>.webp` 640×360, portre `p_<kişi>.webp` 256×256. Dosya en çok 90 KB, portre 40 KB
 - Palet: lacivert, mor, pembe neon, camgöbeği, sıcak amber, asit yeşili. Koyu mürekkep çizgi, iri piksel, yağmurlu gece
 - Yazı, sayı, logo, filigran, gerçek yüz ve bilinen karakter yok. İç mekânlarda insan yok
@@ -98,11 +99,31 @@ Bir kutuda en çok 170 harf, düğmede en çok 34. Kalıp cümle yok: aynı espr
 
 **Bitti demek:** denetçi temiz, 40 görsel yerinde, tarifler yazılı, `RAPOR.md` içinde neyin eksik ya da kuşkulu olduğu açıkça söylenmiş.
 
-## 7. G1: semt motoru (Opus 5.6)
+## 7. Semt motoru ve A2
 
-- `semt.js`: bir semt tanımından (`cepheler`, `bloklar`, `gecitler`, `noktalar`, `halk`, `isiklar`) dünyayı kurar. `KAPI`, `noktalar` ve
-  yürüme sınırı o semte geçer. Akrep Sokağı bugünkü kodla çizilmeye devam eder ki eski ölçümler tutsun.
-- İçerik JSON'dan tek dosyaya basılır (`icerik.js`), sayfa dışarı istek atmaz. Semt resmi semte gidince iner.
-- Kayıt: `G.semt` isteğe bağlı alan, yoksa `akrep`. Göç gerekmez.
-- Ölçü: semte giriş en çok 400 ms, kare hızı bugünküyle aynı, toplam ağırlık en çok 14 MB, ilk açılış bugünkünü geçmez.
-- Robotlar her semtin mesleğiyle ayrı ay oynar. Hiçbir meslek ötekinin yüzde 25'inden iyi ya da kötü olmaz.
+**Kurulu olan (G1).** Bir semt iki parçadır: `icerik/<semt>.json` (söz) ve `semt-dunya.js` içindeki `SEMT_YER.<semt>` (sokak: genişlik,
+bloklar, geçitler, renkler, dükkân sıraları, lambalar, harita harfleri, olay yerleri). `semt.js` ikisini okur; yol, kapılar, hikâye adımları,
+sokak olayları, küçük harita, Atlas, kayıt ve ölüm kendiliğinden çalışır. `G.semt` yoksa hiçbir semt kuralı işlemez.
+
+- `node icerik-yap.mjs` JSON'ları `oyun/icerik.js` dosyasına basar. Var olan görselleri kendisi bulur; olmayan görsel istenmez, yerine kod çizer.
+- Semt Dakkabüs listesine iki parçası da tamam olunca ve açılış günü gelince (`ONERI_SEMT.acilis`) girer.
+- Bir yerin işleri `semt.js` içindeki `hizmet.<yer>` nesnesidir: `sc()` seçenekleri, `yap(id)` sonucu verir. Olmayan yalnız konuşur.
+- Mesleğin örneği `tezgah.js`: kendi `ONERI_` sayıları, `adim(dt)`, `ciz(c)`, `bas()`, `mesai()`; ücreti depodaki formülle öder.
+
+- Dosya düzeni: her yeni semt iki dosya getirir. `<semt>-dunya.js` (`SEMT_YER`, `SEMT_SPR`, `SEMT_SUS` listelerine ekler, `semt-dunya.js` ile `semt.js`
+  arasında yüklenir) ve `<semt>.js` (`Object.assign(Semt.hizmet, {...})` ile `Meslek.ekle(...)`, `tezgah.js`'ten sonra yüklenir). Var olan dosyalara
+  yalnız `index.html` satırları eklenir; motorda eksik bulunan şey `RAPOR.md`'ye yazılıp en küçük değişiklikle açılır.
+- Hattaki yer (`yol`): Rakkas 1, Zemberek -1, Kum Saati 2, Yelkovan -2. Açılış günleri `ONERI_SEMT.acilis` içinde hazır.
+
+**A2'nin işi.** Üç semtin sokağı ve süslemesi, on sekiz yerin `hizmet`i, üç meslek:
+
+| Meslek | Oyun | Neye bakar |
+| --- | --- | --- |
+| Hat (Zemberek) | Bant ritmi: parça çizgiye gelince bas, kusurluyu geçirme | dikkat |
+| Hal (Kum Saati) | Sandık istifi: ağır ve hafif kasayı ölçülü bas, küfe devrilmesin | denge |
+| Kâtip (Yelkovan) | Dilekçe: doğru mührü doğru kâğıda, sıra dolmadan | hız ve okuma |
+
+- Günde on saat, `G.calisti` ortaktır: bir günde tek meslek. Ortalama oyuncu 31,5 saat kazanır (depo ve tezgâh böyle), usta en çok yüzde 25 fazla.
+- Tek tuşla, dokunuşla ve basılı tutamayan biri için de oynanır. Yarıda sayfayı yenileyen o günün işini kaybeder.
+- Her meslek `test/semt.py` içindeki tezgâh ölçümünün eşini alır: usta, orta, sakar, açgözlü.
+- Ölçü: semte giriş en çok 400 ms, toplam ağırlık en çok 14 MB, ilk açılış bugünkünü geçmez.

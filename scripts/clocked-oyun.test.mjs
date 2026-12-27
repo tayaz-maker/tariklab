@@ -1,5 +1,6 @@
 /** CLOCKED: everything its page asks for is there and from this site, the age is asked first, there is a way back, a guide and both licences. */
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import test from "node:test";
 import { Script } from "node:vm";
@@ -79,4 +80,14 @@ test("the content of the coming quarters keeps its format, and the checker sees 
   spoilt.kisiler[0].yas = 17; spoilt.olaylar[0].secenekler[1].etki = spoilt.olaylar[0].secenekler[0].etki; spoilt.yerler[0].acik = [900, 300];
   assert.equal(check(spoilt).length, 3);
   assert.ok(check(sample, { whole: true }).length > 5, "a short file is not a finished quarter");
+});
+
+test("the game carries the packed content of the quarters, and asks only for pictures it has", () => {
+  execFileSync(process.execPath, ["scripts/clocked/icerik-yap.mjs", "--bak"]);
+  const quarter = JSON.parse(read("scripts/clocked/icerik/rakkas.json"));
+  assert.deepEqual(check(quarter, { whole: true }), []);
+  const page = read(GAME + "index.html"), order = ["icerik.js", "semt-dunya.js", "semt.js", "tezgah.js", "ekran.js"].map((f) => page.indexOf(`src="${f}"`));
+  assert.ok(order.every((at, i) => at > (order[i - 1] ?? 0)), "load order");
+  const pictures = JSON.parse(read(GAME + "icerik.js").match(/ICERIK_RESIM = (\[.*\]);/)[1]);
+  for (const name of pictures) assert.ok(existsSync(`${GAME}assets/${name}.webp`), name);
 });

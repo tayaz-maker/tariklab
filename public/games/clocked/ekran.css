@@ -101,3 +101,6 @@ body[data-boy].alcak.dokunmatik:not(.miniAcik) #hud #bildirim {right:190px;botto
 /* Telefon düğmesi kolun üstünde dursun: ikisi de sokağın alt kenarına bağlı. */
 .alcak:not(.uzun):not(.solEl) #telefonAc {bottom:auto;top:calc(var(--alt) - 43 * var(--k) - 62px)}
 @media(max-width:1000px) {#pTus {display:none}}
+
+/* Tezgâh ve yolculuk ekranın ortasını kullanır; eski bildirimler üstüne binmesin. */
+.tezgahta #bildirim p:not(.kotu) {visibility:hidden}

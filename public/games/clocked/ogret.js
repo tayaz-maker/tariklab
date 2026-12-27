@@ -117,10 +117,13 @@ const Rehber = (() => {
     else if(G.ebediye && Panel.kim===KIM.zabita) neden='Kimlik kontrolünde saatin bitti';
     else if(G.ebediye && !G.akar) neden='Nöbet değişmeden saatin bitti';
     else if(G.ebediye) neden='Ebediye’de saatin bitti';
+    else if(Semt.yolda) neden='Yolda, iki durak arasında saatin bitti';
+    else if(Meslek.acik) neden=Meslek.simdi.olum+' saatin bitti';
     else if(G.sonOdeme && G.sonOdeme.dk===G.yasanan) neden=G.sonOdeme.tur+' son dakikanı da aldı';
     else if(Panel.acik || sahne) neden='Karar verirken saatin bitti';
     if(G.dakikaBitti) neden='Dakikan bitti';
     if(G.tutanak) neden='Tutanak süresi kolundaki ömrü aştı';
+    if(Semt.yolda) {G.sonCikis='kalan ömrünü yol süresiyle karşılaştırabilirdin';G.cikisGun=G.gun;}
     if(G.kule) G.sonCikis='belgeleri daha erken kapatabilirdin';
     else if(!G.sonCikis || G.cikisGun!==G.gun) {
       G.sonCikis=G.ebediye?'çatıya daha erken varabilirdin':G.calisti?'gündüz işinden sonra ek işe yazılabilirdin':'gündüz depodan yevmiye alabilirdin';

@@ -3,18 +3,20 @@
 const ONERI_ATLAS={gorus:80, hiz:64, pay:5, kaldirim:12};
 const Atlas=(()=>{
   if(SADE) return;
-  const a=ONERI_ATLAS, bolgeler={akrep:'Akrep Sokağı',kopru:'Mühlet Köprüsü',ebediye:'Ebediye',kule:'Kule'};
+  const a=ONERI_ATLAS, ilkBolgeler={akrep:'Akrep Sokağı',kopru:'Mühlet Köprüsü',ebediye:'Ebediye',kule:'Kule'};
+  // Açılan semtler Akrep’in hemen ardından gelir.
+  const bolgeler=()=>{const {akrep,...o}=ilkBolgeler; return {akrep,...Object.fromEntries(Semt.liste().map(id=>[id,Semt.ad(id)])),...o};};
   const sokak=['ev','hatice','mektup','bakkal','saatci','kahve','depo','muhtar','depo9','gece'];
   const katlar=['Giriş','Arşiv','Tarife Kurulu','Kadran'];
-  const konum=id=>id==='hatice'?{x:KAPI.ev.x+34,y:KAPI.ev.y+4}:KAPI[id]||EB_YER[id];
-  const sehir=()=>G.kule?'kule':G.ebediye?'ebediye':'akrep';
+  const konum=id=>G.semt?Semt.yer(G.semt,id):id==='durak'?Semt.durakAkrep:id==='hatice'?{x:KAPI.ev.x+34,y:KAPI.ev.y+4}:KAPI[id]||EB_YER[id];
+  const sehir=()=>G.kule?'kule':G.ebediye?'ebediye':G.semt||'akrep';
   const yakinMi=k=>k && Math.hypot(k.x-oy.x,k.y-oy.y)<=a.gorus;
   function bul(id) {
     G.atlas??={};
     return G.atlas[id]??={};
   }
   function gor() {
-    if(!G || !KAPI.ev) return;
+    if(!G || !KAPI.ev || G.semt) return;
     if(G.kule) {
       for(let i=0;i<=G.kule.kat;i++) bul('kat'+i).not=['Giriş kayda geçti.',G.kule.belgeler.length+' belge okudun.','Cetveli gördün.','Karar masasına geldin.'][i];
       return;
@@ -24,6 +26,7 @@ const Atlas=(()=>{
   function ziyareteBasla(fn) {
     const k=noktalar.find(n=>n.fn===fn);
     G.yol=null;
+    if(G.semt) return;
     const id=k && (G.ebediye?Object.keys(EB_YER):[...sokak,'kopru']).find(i=>{
       const z=konum(i);
       return z && k.x===z.x && k.y===z.y;
@@ -49,6 +52,7 @@ const Atlas=(()=>{
       kahve:['Kahvehane','Kahveci ve Recep','Kapışma, yazı tura','Çay '+fmt(4/60*G.fiyat)],
       muhtar:['Muhtarlık','Şükrü','Yardım, bilgi','İpucu '+fmt(EK.TIP)],
       depo:['Kargo deposu','Amir',!G.ebediye && Takvim.bayram()?'Bayram · yalnız yevmiye':'09.00’dan sonra kesinti','Yevmiye +'+fmt(DENGE.GIG_PAY),'06.00–00.00',m<1440],
+      durak:['Dakkabüs durağı','Şoför','Öteki semtlere git','Bilet '+fmt(enf(ONERI_SEMT.bilet))+' · yaya bedava','06.00–23.00',m>=ONERI_SEMT.sefer[0]&&m<ONERI_SEMT.sefer[1]],
       gece:['Gece kapısı · 18+', 'Salon görevlisi','Gece vardiyası','Masa 1 sa + 15 dk','22.00–05.00',Gece.acik()],
       depo9:['Depo 9','Bekçi','Arka kapıyı yokla','Yakalanırsan '+fmt(DENGE.HEIST_FINE),'22.00–06.00',m>=1320&&!G.vurgun&&G.gun-(G.vurgunGun??-9)>EK.HEIST_COOLDOWN],
       kopru:['Gişe','Gişe memuru',Daire.uygun()?'Ebediye’ye geç':'Önce e-Vakit’ten randevu al',fmt(kopruUcreti()),'24 saat · sıra 07.14',Daire.uygun()],
@@ -64,8 +68,9 @@ const Atlas=(()=>{
     const [ad,kim,is,bedel,saat='24 saat',acik=true]=kat?
       [katlar[i],['Görevli','Nöbetçi yok','Kurul','Sen'][i],['Anahtarı al','Üç dosyayı oku','Cetveli incele','Karar ver'][i],
         i===0&&G.ebediye?.yol==='sahte'?ONERI_KULE.kontrol+' dk':'Ücretsiz','İçeriden',G.kule?.kat===i]:bilgi[id];
-    const biliniyor=!!G.atlas?.[id], burada=kat?G.kule?.kat===i:!!G.ebediye===!!EB_YER[id]&&!G.kule&&yakinMi(konum(id));
-    return {id,ad,kim,is,bedel,saat,acik,biliniyor,burada,...kat?{x:0,y:i}:konum(id)};
+    const biliniyor=!!G.atlas?.[id], k=kat?{x:0,y:i}:id==='durak'?Semt.durakAkrep:id==='hatice'?{x:KAPI.ev.x+34,y:KAPI.ev.y+4}:KAPI[id]||EB_YER[id],
+      burada=kat?G.kule?.kat===i:!!G.ebediye===!!EB_YER[id]&&!G.kule&&!G.semt&&yakinMi(k);
+    return {id,ad,kim,is,bedel,saat,acik,biliniyor:biliniyor||id==='durak',burada,...k};
   }
   function rota(k) {
     const p=[];
@@ -86,14 +91,14 @@ const Atlas=(()=>{
     if(vx||vy||G.is||G.kule) {G.yol=null;return [vx,vy];}
     if(!G.yol) return [vx,vy];
     const k=konum(G.yol);
-    if(!k||!!G.ebediye!==!!EB_YER[G.yol]) {G.yol=null;return [0,0];}
+    if(!k||!G.semt&&!!G.ebediye!==!!EB_YER[G.yol]) {G.yol=null;return [0,0];}
     if(hedef!==G.yol || !iz) {hedef=G.yol; iz=rota(k);}
     while(iz.length) {
       const dx=iz[0][0]-oy.x,dy=iz[0][1]-oy.y;
       if(Math.hypot(dx,dy)>a.pay) return [dx,dy];
       iz.shift();
     }
-    bul(G.yol);
+    if(!G.semt) bul(G.yol);
     G.yol=null; iz=null;
     bildir('Geldin. '+Ayar.etiket('e')+' ile bak.');
     return [0,0];
@@ -104,15 +109,15 @@ const Atlas=(()=>{
     function ciz(id) {
       secili=id;
       api.temizle();
-      const liste=(bolge==='akrep'?sokak.filter(id=>id!=='gece'||G.gun>=ONERI_ARKA.acilis):bolge==='kopru'?['kopru']:bolge==='ebediye'?Object.keys(EB_YER):katlar.map((_,i)=>'kat'+i)).map(yer);
+      const semt=Semt.var(bolge), liste=semt?Semt.atlasListe(bolge):(bolge==='akrep'?[...sokak.filter(id=>id!=='gece'||G.gun>=ONERI_ARKA.acilis),...Semt.durakVar()?['durak']:[]]:bolge==='kopru'?['kopru']:bolge==='ebediye'?Object.keys(EB_YER):katlar.map((_,i)=>'kat'+i)).map(yer);
       const uygun=sehir()===(bolge==='kopru'?'akrep':bolge);
-      for(const [b,ad] of Object.entries(bolgeler)) api.git('bolge_'+b,ad,()=>{bolge=b;ciz();}).setAttribute('aria-pressed',String(b===bolge));
+      for(const [b,ad] of Object.entries(bolgeler())) api.git('bolge_'+b,ad,()=>{bolge=b;ciz();}).setAttribute('aria-pressed',String(b===bolge));
       Harita.ciz(api,bolge,liste,secili,ciz);
       const k=liste.find(q=>q.id===id);
       if(k) {
         if(k.biliniyor) {
-          api.yazi(k.ad+' · '+(k.acik?'Açık':'Kapalı'),k.saat+' · '+(k.acik?k.kim:'Kimse yok')+' · '+k.is+' · '+k.bedel);
-          api.yazi('Son uğrayış',G.atlas[k.id].not||'Önünden geçtin.');
+          api.yazi(k.ad+' · '+(k.acik?'Açık':'Kapalı'),k.saat+' · '+(k.acik?k.kim:'Kimse yok')+' · '+k.is+(k.bedel?' · '+k.bedel:''));
+          if(!semt && k.id!=='durak') api.yazi('Son uğrayış',G.atlas[k.id].not||'Önünden geçtin.');
         } else api.yazi('Keşfedilmedi','Yaklaşınca tabela okunur.');
         if(uygun && bolge!=='kule') {
           let x=oy.x,y=oy.y,d=0;
@@ -123,8 +128,11 @@ const Atlas=(()=>{
             bildir('Yürüyorsun. Yön verirsen rota kesilir.');
           }));
         } else if(uygun) api.yazi('Kat kilidi','Belgeleri sırayla aç. Merdiven tek yönlü.');
+        else if(!G.ebediye && !G.kule && bolge!=='kopru' && (semt||bolge==='akrep')) api.yazi('Yol','Dakkabüs durağından gidilir.');
         else api.yazi('Yol kapalı','Bölge değiştirmek için geçiş gerekir.');
       }
+      if(semt) for(const [ad,s] of Semt.kisiler(bolge)) api.yazi(ad,s);
+      if(semt && !id && !Semt.kisiler(bolge).length) api.yazi(Semt.ad(bolge),ICERIK[bolge].tanitim);
       api.git('ag','Kişi ağı',()=>{api.temizle();api.git('harita','Haritaya dön',()=>ciz(secili));Baglar.ekran(api);});
       liste.forEach((q,i)=>api.git('yer_'+q.id,(i+1)+'. '+(q.biliniyor?q.ad+(q.acik?'':' · Kapalı'):'?'),()=>ciz(q.id)));
       $('telIcerik').scrollTop=0;

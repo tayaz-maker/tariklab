@@ -30,6 +30,11 @@
 | Second and third act | `ebediye.js`, `kule.js`, `katlar.js` |
 | Phone, atlas, notebook, circle, inheritance | `telefon*.js`, `atlas.js`, `conk.js`, `gun.js`, `miras*.js` |
 | On the screen: small map, key strip, guided tour, pace | `ekran.js`, `tanit.js`, `tempo.js`, `ekran.css` |
+| Other quarters: travel, streets, stories, the counter | `semt.js`, `semt-dunya.js`, `tezgah.js`, `icerik.js` (made from `scripts/clocked/icerik`) |
+| On the screen: small map, key strip, guided tour, pace | `ekran.js`, `tanit.js`, `tempo.js`, `ekran.css` |
+| Other quarters: travel, streets, stories, the counter | `semt.js`, `semt-dunya.js`, `tezgah.js`, `icerik.js` (made from `scripts/clocked/icerik`) |
+| On the screen: small map, key strip, guided tour, pace | `ekran.js`, `tanit.js`, `tempo.js`, `ekran.css` |
+| Other quarters: travel, streets, stories, the counter | `semt.js`, `semt-dunya.js`, `tezgah.js`, `icerik.js` (made from `scripts/clocked/icerik`) |
 | Site: age gate, way back, guide | `yas.js`, `nasil.js`, `kapi.css` |
 | Pictures | `assets/`, WebP on the pixel grid of the game |
 

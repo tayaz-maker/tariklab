@@ -3576,3 +3576,12 @@ and saves are untouched. What was found and repaired:
 - **Balance and saves:** untouched. One month of each of the 29 bots is identical to the recorded one, 60 of 60 weeks of the first edition too. New optional key `clocked-tanit`, new optional fields in `clocked-ayarlar`.
 - **Next:** `docs/clocked/GENISLEME.md` holds the plan for four new quarters; `scripts/clocked/icerik-denetle.mjs` checks their content.
 - Native follow-up: no.
+
+## 2026-12-27 — CLOCKED: the first new quarter, on the shared branch only
+
+- **Why:** the owner wants the game to grow into five quarters, and nothing goes live until all of it is ready. Everything collects on `clocked/genisleme`.
+- **What:** a bus stop on the second day, and Rakkas Çarşısı behind it: a covered bazaar with six shops, three people with a story of five steps, fourteen street scenes and a new day job at the cloth counter. Map, Atlas, saves, deaths and the guide know the quarter.
+- **How:** `semt.js` puts the home street aside and back again; `icerik.js` is packed from `scripts/clocked/icerik/*.json`. Without a trip none of it runs, so recorded months stay the same.
+- **Balance:** an average day at the counter pays what an average day at the depot pays (31.7 against 31.5 hours). A whole month in the bazaar is not measured yet.
+- **Next:** Astra Codex writes the other three quarters and draws the pictures; see `docs/clocked/GENISLEME.md`.
+- Native follow-up: no.
