@@ -99,7 +99,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "byg.tunel", tur: "manzara", ad: "Galip Dede’nin başı", x: 112.5, y: 26.5, yer: "galata", saat: [hm(7), hm(24)],
+    id: "byg.tunel", tur: "manzara", ad: "Galip Dede’nin başı", x: 115.5, y: 10.5, yer: "galata", saat: [hm(7), hm(24)],
     karsila: ["Yokuş iki apartmanın arasından bir şerit gökyüzüne açılıyor.", "Kuleye kadar kaç çatı olduğunu sayarken tramvay arkanda yön değiştiriyor."],
     isler: [
       { id: "bos", ad: "Dükkânlar açılmadan bak", dk: 15, saat: [hm(7), hm(10)], etki: "m4",

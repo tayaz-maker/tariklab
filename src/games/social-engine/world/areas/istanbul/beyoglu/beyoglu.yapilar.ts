@@ -290,20 +290,35 @@ export const YAPILAR: Record<string, Resim> = {
       ...her([16, 20, 29, 34, 39], x => [["e", x, 18 + x % 3, 1.4, 1.2, ALTIN], ["p", x, 17 + x % 3, ISIK]]),
     ],
   },
+  // the tower as it stands over the roofs at the end of the street
   galata: {
-    w: 180, h: 107, ox: -90, oy: -107,
+    w: 104, h: 112, ox: -52, oy: -112,
     ciz: [
-      ["govde", 70, 35, 40, 68, "#baa089"], ["kulah", 90, 8, 35, 23, "#75849a", 0.03], ["r", 90, 1, 1, 8, ALTIN],
-      ["r", 67, 35, 46, 2, BEYAZ], ...pencereler(71, 109, 7, [39], 4, 11, TAS, "kemer"),
-      ["korkuluk", 66, 46, 48, "#71585a"], ["r", 68, 54, 44, 2, BEYAZ], ...pencereler(75, 105, 3, [61, 73], 4, 6, "#a09388", "kemer"),
-      ...her(sira(0, 8, 1), i => {
-        const x = 3 + i * 22, y = [77, 69, 81, 86, 79, 72, 82, 68][i];
-        return [["blok", x, y, 21, 104 - y, ["#c6a296", "#b29077", "#cea584", "#b0a595"][i % 4]],
-          ["cati", x - 1, y - 8, 23, 9, i % 2 ? "#a9543d" : "#614b53", 6, "kiremit"],
-          ["blok", x + 4, y - 12, 4, 8, "#7e5749"], ...pencereler(x + 3, x + 18, 3, [y + 5], 3, 7, TAS)];
+      ["govde", 30, 35, 40, 74, "#baa089"], ["kulah", 50, 8, 35, 23, "#75849a", 0.03], ["r", 50, 1, 1, 8, ALTIN],
+      ["r", 27, 35, 46, 2, BEYAZ], ...pencereler(31, 69, 7, [39], 4, 11, TAS, "kemer"),
+      ["korkuluk", 26, 46, 48, "#71585a"], ["r", 28, 54, 44, 2, BEYAZ], ...pencereler(35, 65, 3, [61, 73], 4, 6, "#a09388", "kemer"),
+      ...her(sira(0, 5, 1), i => {
+        const x = 2 + i * 20, y = [79, 88, 93, 86, 77][i];
+        return [["blok", x, y, 19, 109 - y, ["#c6a296", "#b29077", "#cea584", "#b0a595"][i % 4]],
+          ["cati", x - 1, y - 8, 21, 9, i % 2 ? "#a9543d" : "#614b53", 6, "kiremit"], ...pencereler(x + 3, x + 16, 2, [y + 4], 3, 7, TAS)];
       }),
     ],
-    gece: [["r", 68, 54, 44, 1, ISIK], ["r", 68, 35, 44, 1, "#ff865c"]], isiyan: true, projektor: [[90, 49, 28, "#ffbe6f"]],
+    gece: [["r", 28, 54, 44, 1, ISIK], ["r", 28, 35, 44, 1, "#ff865c"]], isiyan: true, projektor: [[50, 49, 28, "#ffbe6f"]],
+  },
+  // what the instrument makers of the slope put out in the morning
+  sazci: {
+    w: 78, h: 54, ox: 0, oy: -54, sh: [39, 50, 36, 3],
+    ciz: [
+      ["blok", 3, 6, 4, 45, "#6b4636"], ["blok", 71, 6, 4, 45, "#6b4636"], ["blok", 1, 3, 76, 5, "#8a5a40"], ["r", 7, 22, 64, 2, "#5b3b30"],
+      ...her([0, 1, 2], (i) => {
+        const x = 16 + i * 15, renk = ["#b5642f", "#7d2f2b", "#d39a4c"][i];
+        return [["r", x - 1, 9, 3, 16, "#3c2a2c"], ["e", x, 27, 5, 4, renk], ["e", x, 34, 7, 6, renk], ["e", x, 32, 2, 2, "#2b1f28"], ["r", x, 12, 1, 25, "#e7d9b8"]];
+      }),
+      ["e", 61, 32, 7, 8, "#c7803f"], ["r", 60, 9, 3, 17, "#4a3230"], ["r", 61, 12, 1, 25, "#e7d9b8"],
+      ["blok", 10, 42, 17, 10, "#a23a3c"], ["r", 10, 42, 17, 2, "#f0e4cd"], ["r", 10, 50, 17, 2, "#f0e4cd"], ["l", 11, 44, 18, 49, "#f0e4cd"], ["l", 18, 49, 26, 44, "#f0e4cd"],
+      ["blok", 48, 44, 22, 8, "#5a3a34"], ["r", 50, 46, 18, 1, "#c9a05c"],
+    ],
+    gece: [["r", 5, 8, 68, 1, ISIK]], isiyan: true, projektor: [[39, 24, 34, "#ffc778"]],
   },
   afis: {
     w: 106, h: 60, ox: 0, oy: -60,
