@@ -62,6 +62,8 @@ function kalkis(tur: Kapi["tur"], w: World, m: number): number {
   if (tod < hm(6)) return -1;
   return m + 2 + Math.floor(hash(w.seed ^ 0x6a7, Math.floor(m / 10)) * (tur === "metro" ? 5 : 11));
 }
+/** The last one has left: and when the first one of the morning does. */
+const bitti = (tur: Kapi["tur"]): string => `sefer bitti, ilki ${clockText(tur === "iskele" ? nextFerry(0) + DOCK - 1 : hm(6))}`;
 type Sefer = { to: string; tur: Kapi["tur"] | "araba" | "dolmus" | "tramvay"; kapi: number; at: number; dk: number; tl: number; off?: string; ray?: RayYolu };
 /** The transport year is independent of the calendar of a life. A suburban train currently uses the metro scene. */
 function trenle(w: World, m: number, to: string): Sefer | null {
@@ -72,7 +74,7 @@ function trenle(w: World, m: number, to: string): Sefer | null {
   const there = kapilarOf(to), g = there.findIndex((q) => q.tur === "metro"), at = kalkis("metro", w, m),
     tl = ageOf(w) >= 65 ? 0 : r2(TRAM_FARE * (1 + 0.5 * (y.bin - 1)));
   return { to, tur: y.hatlar.every((h) => h.tur === "tramvay") ? "tramvay" : "metro", kapi: Math.max(0, g < 0 ? there.findIndex((q) => q.tur === "durak") : g), at, tl, ray: y,
-    dk: Math.round(y.dk), off: at < 0 ? "sefer bitti" : w.player.money < tl ? "paran yetmiyor" : undefined };
+    dk: Math.round(y.dk), off: at < 0 ? bitti("metro") : w.player.money < tl ? "paran yetmiyor" : undefined };
 }
 
 function rayAdi(y: RayYolu): string {
@@ -129,7 +131,7 @@ export function seferler(w: World, k: Kapi): Sefer[] {
     const at = kalkis(k.tur, w, m),
       yaya = k.tur === "yaya",
       fare = yaya ? 0 : y.uzak ? OTOBUS : free ? 0 : r2(y.bilet * TRAM_FARE);
-    out.push({ to: s.id, tur: k.tur, kapi, at, dk: yaya ? Math.round(y.dk * YAYA) : y.dk, tl: fare, off: yaya && p.energy < 15 ? "bu yorgunlukla yürünmez" : at < 0 ? "sefer bitti" : p.money < fare ? "paran yetmiyor" : undefined });
+    out.push({ to: s.id, tur: k.tur, kapi, at, dk: yaya ? Math.round(y.dk * YAYA) : y.dk, tl: fare, off: yaya && p.energy < 15 ? "bu yorgunlukla yürünmez" : at < 0 ? bitti(k.tur) : p.money < fare ? "paran yetmiyor" : undefined });
     if (k.tur === "durak" && !y.uzak) {
       const fiyat = r2(y.bilet * 3.5), dk = Math.max(10, Math.round(y.dk * 0.9));
       // A batch of passengers gathers at the stop. The last seat, never a timetable, starts the trip.
@@ -187,7 +189,7 @@ export function kapiView(w: World, yer = ""): View {
     groups: [...(cok ? [{ title: "Nereye?", actions: yerler.map((id) => {
       const q = all.filter((s) => s.to === id), dk = q.map((s) => s.dk), en = Math.min(...q.map((s) => s.tl));
       // one way of going there is no choice: it is taken at once
-      if (q.length === 1) return { id: `git:${id}:${q[0].tur}`, label: `${semtAdi(id)}${q[0].ray ? ` · ${q[0].ray.hatlar.map((h) => h.ad).join(", ")}` : ""} · ${q[0].dk} dk · ${en ? tl(en) : "ücretsiz"} · ${clockText(q[0].at)}`, off: why || q[0].off };
+      if (q.length === 1) return { id: `git:${id}:${q[0].tur}`, label: `${semtAdi(id)}${q[0].ray ? ` · ${q[0].ray.hatlar.map((h) => h.ad).join(", ")}` : ""} · ${q[0].dk} dk · ${en ? tl(en) : "ücretsiz"}${q[0].at < 0 ? "" : ` · ${clockText(q[0].at)}`}`, off: why || q[0].off };
       return { id: `go:kapi:${id}`, label: `${semtAdi(id)} · ${Math.min(...dk)}–${Math.max(...dk)} dk · ${en ? `en az ${tl(en)}` : "ücretsiz de var"}`, off: why || undefined };
     }) }] : iller.map((ad) => ({
       title: ad,

@@ -123,6 +123,19 @@ test("the trains sleep at night, and are not free of charge", async () => {
   poor.player.money = 1;
   assert.match(String(buttons(poor).find((a) => a.id === "git:kadikoy:metro")!.off), /paran yetmiyor/);
 });
+test("a service that has stopped says when it starts again, and no board has an hour on it that no clock has", async () => {
+  await semtiGetir("kadikoy");
+  for (const tur of ["iskele", "metro", "durak"] as const)
+    for (let h = 0; h < 24; h++) {
+      const w = life(5, 5 * DAY + hm(h) + 41), k = kapilarOf("kadikoy").find((q) => q.tur === tur)!;
+      w.place = "kadikoy";
+      Object.assign(w.player, { x: k.x, y: k.y });
+      for (const a of buttons(w)) {
+        assert.doesNotMatch(a.label + (a.off ?? ""), /-\d|NaN/, `${tur} ${h}: ${a.label}`);
+        if (a.off?.includes("sefer bitti")) assert.match(a.off, /ilki 0[5-9]:\d\d$/);
+      }
+    }
+});
 test("transport uses the 2026 network from the first day, including before the old opening date", async (t) => {
   await semtiGetir("kadikoy");
   const was = { ...kayitOf(FIRST)! }, other = { ...kayitOf("kadikoy")! };
