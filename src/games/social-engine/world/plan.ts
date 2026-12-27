@@ -139,8 +139,8 @@ export type AreaMap = {
 /** left, length, y of the middle, radius of the turn. */
 export type Serit = [sol: number, boy: number, y: number, donus: number];
 export type Park = { arabalar: [x: number, y: number, a: number, driveY?: number][]; motorlar: [x: number, y: number, a: number][] };
-/** A tram line along the first street: its stops from west to east, and a sentence about it. */
-export type Hat = { duraklar: [x: number, ad: string][]; soz: string };
+/** A tram line along the first street: its stops from west to east, and a sentence about it; `yeni`: the long new car runs on it, not the old red one. */
+export type Hat = { duraklar: [x: number, ad: string][]; soz: string; yeni?: true };
 /** Off every map. */
 export const NOWHERE = -999;
 

@@ -247,7 +247,7 @@ export const semt: Semt = {
         { k: "sundurma", x: 37.9, y: 25 }, { k: "bayrak", x: 23.8, y: 9.5 }, { k: "bayrak", x: 32.6, y: 9.6 },
         { k: "bayrak", x: 38.1, y: 20.4 }, { k: "dolmus", x: 4.3, y: 23.84 }, { k: "levha", x: 5.5, y: 12.85, a: 0 },
         { k: "levha", x: 15.6, y: 19.8, a: 1 }, { k: "levha", x: 27.8, y: 12.8, a: 2 }, { k: "levha", x: 42, y: 20.15, a: 3 },
-        { k: "levha", x: 56.4, y: 23.6, a: 4 }, { k: "levha", x: 59.4, y: 12.6, a: 5 }, { k: "levha", x: 74.3, y: 19.9, a: 6 },
+        { k: "levha", x: 56.4, y: 23.6, a: 4 }, { k: "levha", x: 59.4, y: 12.6, a: 5 }, { k: "levha", x: 74.6, y: 20.4, a: 6 },
         { k: "levha", x: 89.8, y: 13.85, a: 7 }, { k: "levha", x: 106, y: 20.3, a: 8 }, { k: "levha", x: 109.6, y: 24.4, a: 9 },
         { k: "flowers", x: 14, y: 16, a: 0 }, { k: "flowers", x: 21, y: 14, a: 1 }, { k: "flowers", x: 22, y: 17, a: 2 },
         { k: "flowers", x: 41, y: 16, a: 0 }, { k: "flowers", x: 46, y: 16, a: 1 }, { k: "flowers", x: 85, y: 14, a: 2 },

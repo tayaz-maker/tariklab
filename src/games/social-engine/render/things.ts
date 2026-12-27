@@ -654,10 +654,29 @@ export function treeFor(a: number, season: readonly number[]): Thing {
 }
 
 // ---- the tram -----------------------------------------------------------------------------------
-export function tram(lit: boolean): Thing {
-  const key = `tram${lit}`;
+/** The long new one of three cars: a dark band of glass from end to end, two pairs of doors, the floor close to the road. */
+function yeniTram(lit: boolean): Pix {
+  const g = new Pix(124, 50), w = hex("#eef2fa"), a = hex("#18a5b8"), cam = lit ? hex("#ffe08a") : hex("#3a6ea8"), kapi = hex("#cfd8ea");
+  g.r(52, 0, 20, 1, c.iron).r(58, 1, 1, 3, c.iron).r(64, 1, 1, 3, c.iron).r(10, 5, 104, 4, dk(w, 1.4)).r(24, 3, 22, 3, dk(w, 2)).r(80, 3, 22, 3, dk(w, 2));
+  g.r(4, 8, 116, 33, w).r(1, 14, 122, 25, w).r(2, 11, 120, 4, w).r(6, 8, 112, 1, c.white).r(1, 33, 122, 5, a).r(1, 33, 122, 1, lt(a, 1.6)).r(3, 40, 118, 4, hex("#2a2e44"));
+  g.r(3, 14, 118, 14, hex("#1c2340"));
+  for (const [x, n] of [[14, 10], [25, 10], [51, 10], [62, 10], [89, 10], [100, 10]]) g.r(x, 15, n, 12, cam).r(x, 15, 3, 12, lit ? c.white : c.glass);
+  for (const x of [37, 75]) g.r(x, 12, 11, 28, kapi).r(x + 5, 12, 1, 28, c.iron).r(x + 1, 14, 3, 18, cam).r(x + 7, 14, 3, 18, cam);
+  // the bellows between the cars, and the driver's glass at both ends
+  for (const x of [48, 74]) g.r(x, 9, 2, 33, hex("#4a4f68"));
+  for (const x of [2, 113]) g.r(x, 14, 9, 13, lit ? hex("#8fb0d8") : c.glass).r(x, 14, 9, 1, c.white);
+  g.r(1, 30, 2, 3, hex("#fff6c0")).r(121, 30, 2, 3, hex("#fff6c0")).r(16, 43, 14, 2, c.dark).r(94, 43, 14, 2, c.dark);
+  return g;
+}
+export function tram(lit: boolean, yeni = false): Thing {
+  const key = `tram${lit}${yeni}`;
   let t = kept.get(key);
   if (t) return t;
+  if (yeni) {
+    const g = yeniTram(lit).line(OUT);
+    kept.set(key, (t = { g, cv: g.canvas(), ox: -62, oy: -45, sh: [2, 1, 60, 4] }));
+    return t;
+  }
   const g = new Pix(76, 50),
     r = hex("#d8342c");
   g.r(8, 40, 14, 6, c.dark).r(54, 40, 14, 6, c.dark);

@@ -163,7 +163,7 @@ export const semt: Semt = {
     ],
     park: { arabalar: [[8, 23.1, 0], [18, 23.2, 0], [76, 23.2, 0], [97, 23.2, 0], [111, 23.1, 0]], motorlar: [[22, 12.4, 0], [65, 12.1, 0], [102, 23.1, 0]] },
     trafik: [[34, 8, 11, 1], [94, 12, 11, 1]],
-    hat: { duraklar: [[9.5, "Çarşı"], [26.5, "Bostanlı İskele"], [53.5, "Yunuslar"], [65.5, "Nikâh Sarayı"], [83.5, "Karşıyaka İskele"], [109.5, "Alaybey"]], soz: "Bostanlı’dan iskeleleri, Yunuslar’ı ve Nikâh Sarayı’nı geçip Alaybey’e varır" },
+    hat: { duraklar: [[12, "Çarşı"], [24.5, "Bostanlı İskele"], [53.5, "Yunuslar"], [65, "Nikâh Sarayı"], [83.5, "Karşıyaka İskele"], [110.5, "Alaybey"]], yeni: true, soz: "Bostanlı’dan iskeleleri, Yunuslar’ı ve Nikâh Sarayı’nı geçip Alaybey’e varır" },
     look: {
       houses: {
         "ksk.gumus": { wall: "#e3dcb9", trim: "#fff3da", roof: "tile", top: "#4b7295", sign: ["GÜMÜŞ", "#28255e", "#fff8b1"], balcony: true, shutter: "#4b7295" },

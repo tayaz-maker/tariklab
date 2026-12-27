@@ -211,14 +211,16 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
   }
   if (TRAM_XS.length && !f.posed) {
     const tx = tramCar(START_MIN + (w.tick + f.alpha) / TPM).x,
-      th = tram(dark > 0.3),
+      yeni = !!HERE.hat?.yeni,
+      th = tram(dark > 0.3, yeni),
       sx = Math.round(tx * CW) + th.ox - ix,
       sy = Y(11.5) + th.oy;
     if (seen(sx, sy, th.cv.width, th.cv.height)) {
       nodes.push({ d: 11.5 * CH, draw: () => c.drawImage(th.cv, sx, sy) });
       if (dark > 0.3) {
-        bright.push([sx + 13, sy + 11, 50, 11]);
-        glows.push([sx + 38, sy + 26, 52, "#ffd27a", dark]);
+        if (yeni) bright.push([sx + 13, sy + 15, 98, 12]);
+        else bright.push([sx + 13, sy + 11, 50, 11]);
+        glows.push(...(yeni ? [30, 94] : [38]).map((x): (typeof glows)[number] => [sx + x, sy + 26, 52, "#ffd27a", dark]));
       }
     }
   }

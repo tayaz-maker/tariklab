@@ -184,7 +184,7 @@ export const semt: Semt = {
     ],
     park: { arabalar: [[8, 23.1, 0], [18, 23.2, 0], [76, 23.2, 0], [97, 23.2, 0], [111, 23.1, 0]], motorlar: [[24, 12.5, 0], [82, 12.5, 0.2], [68, 23.4, 0]] },
     trafik: [[32, 11, 11, 1], [88, 15, 11, 1]],
-    hat: { duraklar: [[9.5, "Karataş"], [34.5, "Konak İskele"], [55.5, "Gazi Bulvarı"], [76.5, "Kültürpark–Atatürk Lisesi"], [92.5, "Hocazade Camii"], [103.5, "Atatürk Spor Salonu"], [115.5, "Alsancak Gar"]], soz: "Karataş’tan Konak İskele’ye, Gazi Bulvarı’ndan Alsancak Gar’a gider" },
+    hat: { duraklar: [[8, "Karataş"], [34.5, "Konak İskele"], [55.5, "Gazi Bulvarı"], [76.5, "Kültürpark–Atatürk Lisesi"], [86, "Hocazade Camii"], [97.5, "Atatürk Spor Salonu"], [113.5, "Alsancak Gar"]], yeni: true, soz: "Karataş’tan Konak İskele’ye, Gazi Bulvarı’ndan Alsancak Gar’a gider" },
     look: {
       houses: {
         "kon.asansor": { wall: "#f2aab1", trim: "#fff3da", roof: "tile", top: "#993b65", anit: "asansor" },

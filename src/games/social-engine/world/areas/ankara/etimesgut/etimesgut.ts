@@ -291,7 +291,7 @@ export const semt: Semt = {
       decor: [
         { k: "merdiven", x: 28.1, y: 14 }, { k: "sundurma", x: 41.9, y: 25 }, { k: "bavul", x: 54.2, y: 25 },
         { k: "carsi", x: 99.8, y: 16 }, { k: "salon", x: 87.9, y: 21 }, { k: "tente", x: 21.1, y: 25 },
-        { k: "semsiye", x: 47.15, y: 15 }, { k: "ucurtma", x: 29.1, y: 25 }, { k: "levha", x: 6, y: 12.95, a: 0 },
+        { k: "semsiye", x: 47.15, y: 15 }, { k: "ucurtma", x: 29.1, y: 25 }, { k: "levha", x: 7.6, y: 12.95, a: 0 },
         { k: "levha", x: 26.9, y: 12.4, a: 1 }, { k: "levha", x: 44.4, y: 12.7, a: 2 }, { k: "levha", x: 61.3, y: 13, a: 3 },
         { k: "levha", x: 89.7, y: 13.2, a: 4 }, { k: "levha", x: 110.4, y: 13.4, a: 5 }, { k: "levha", x: 12.8, y: 24.7, a: 6 },
         { k: "levha", x: 46.5, y: 20.4, a: 7 }, { k: "levha", x: 71.4, y: 22.1, a: 8 }, { k: "levha", x: 82, y: 20.3, a: 9 },

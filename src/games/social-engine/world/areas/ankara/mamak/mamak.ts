@@ -301,7 +301,7 @@ export const semt: Semt = {
         { k: "fileler", x: 64.9, y: 25 }, { k: "tente", x: 53.9, y: 25 }, { k: "sundurma", x: 39.2, y: 25 }, { k: "camasir", x: 103.15, y: 15 }, { k: "camasir", x: 77.15, y: 15 },
         { k: "soba", x: 85.2, y: 25 }, { k: "sac", x: 44.1, y: 14 }, { k: "levha", x: 6.4, y: 12.8, a: 0 },
         { k: "levha", x: 20, y: 12.9, a: 1 }, { k: "levha", x: 22.4, y: 20.6, a: 2 }, { k: "levha", x: 42, y: 13.25, a: 3 },
-        { k: "levha", x: 68, y: 13.3, a: 4 }, { k: "levha", x: 93.4, y: 14.8, a: 5 }, { k: "levha", x: 114, y: 13.9, a: 6 },
+        { k: "levha", x: 68, y: 13.3, a: 4 }, { k: "levha", x: 98.8, y: 12.9, a: 5 }, { k: "levha", x: 114, y: 13.9, a: 6 },
         { k: "levha", x: 17.8, y: 20.4, a: 7 }, { k: "levha", x: 74, y: 24.8, a: 8 }, { k: "levha", x: 97, y: 25.1, a: 9 },
         { k: "flowers", x: 2, y: 24, a: 0 }, { k: "flowers", x: 8, y: 25, a: 1 }, { k: "flowers", x: 22, y: 24, a: 2 },
         { k: "flowers", x: 24, y: 17, a: 0 }, { k: "flowers", x: 28, y: 15, a: 1 }, { k: "flowers", x: 29, y: 18, a: 2 },
