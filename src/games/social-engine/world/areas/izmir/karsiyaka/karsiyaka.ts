@@ -645,7 +645,7 @@ export const semt: Semt = {
           yollar: [
             { id: "depoda", soz: "Sabah Çizgi’de çalış, akşam komşuna çalarsın.", olur: "Leman Hanım elinde bir toz beziyle geldi. “Önce şu depoyu açın da ikinize de yer olsun.”", etki: { bag: 13, enerji: -6, itibar: 3 }, son: "oda" },
             { id: "ev", soz: "İstersen gelecek haftanın saatlerini de beraber çıkaralım.", olur: "“Artık bende de anahtarı var. Bak bu ikinci kâğıt, onun kedisi ne zaman acıkır onu yazdım.”", etki: { bag: 12, moral: 6 }, son: "zaman" },
-            { id: "herkes", varsa: "tik", soz: "Komşulara da öğretin, üç tık ne demek.", olur: "İlk öğrenen apartman yöneticisi oldu. “Gel şu aidat konuşmasını aradan çıkaralım, sonrası sana kalsın.”", etki: { bag: 15, ogret: ["karizma", 4] }, son: "sahne" },
+            { id: "herkes", varsa: "tik", soz: "Komşulara da öğretin, üç tık ne demek.", olur: "İlk öğrenen apartmanın yöneticisi oldu. “Gel şu aidat konuşmasını aradan çıkaralım, sonrası sana kalsın.”", etki: { bag: 15, ogret: ["karizma", 4] }, son: "sahne" },
           ] },
       ],
     },

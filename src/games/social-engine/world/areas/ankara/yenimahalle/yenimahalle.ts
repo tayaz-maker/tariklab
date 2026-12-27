@@ -539,7 +539,7 @@ export const semt: Semt = {
       rungs: [{ title: "Kırtasiye elemanı", pay: 1440, weeks: 0 }, { title: "Tezgâhtar", pay: 1780, weeks: 16, need: ["karizma", 4] }, { title: "Mağaza sorumlusu", pay: 2440, weeks: 48, need: ["zihin", 5] }],
       card: "Kırtasiyeye eleman. Sabah ilk iş kaldırım panosunu çıkarmak. Son iş silgilerin tadına bakan kediyi çıkarmak.",
       anlar: [
-        an("karbon", "Bir apartman yöneticisi elinde üç yaprakla geldi. Üsttekinde karar var, alttakiler boş. İmzası ilk yaprağın arkasında ters çıkmış.",
+        an("karbon", "Bir bina yöneticisi elinde üç yaprakla geldi. Üsttekinde karar var, alttakiler boş. İmzası ilk yaprağın arkasında ters çıkmış.",
           ["Karbonu düz çevirip örnek yaz", null, "Kararın üç kopyası oldu. Adam çok beğendi. “Kararı değiştirirsek siliniyor mu?”", "n3 i1"],
           ["Tek yazışta üçünü de çıkar", ["irade", 4], "Kalemi öyle bastırdın ki tezgâhta da “oy çokluğuyla” yazıyor.", "n6 e-3 m2", "En alttaki kâğıda bir tek imzanın kuyruğu düştü.", "n-2 e-4"]),
         an("deneme", "Kalem deneme kâğıdının üstünde üç imza, bir çiçek, bir de boydan boya “Pişmanım” yazıyor. Renan sayfayı çevirmeye kıyamadı.",

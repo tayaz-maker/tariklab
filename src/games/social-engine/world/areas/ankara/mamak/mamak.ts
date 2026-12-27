@@ -384,7 +384,7 @@ export const semt: Semt = {
   kisiler: [
     P("mam.sinan", "Sinan Dinçbaş", "Sinan Usta", 47, "mam.aralik", [3, 0, 5, 8, 1, 2, 33], hm(5, 35), hm(22), 0.8, "tea watch home meet", hiddenJob("inşaat ustası", [81, 9], "mam.insaat", hm(7), hm(16), SIX)),
     P("mam.melike", "Melike Altındiş", "Melike", 28, "mam.aralik", [2, 1, 8, 11, 0, 0, 52], hm(5, 45), hm(23, 30), 0.6, "stroll shop meet cats", hiddenJob("inşaat teknikeri", [81, 9], "mam.insaat", hm(7), hm(16), SIX)),
-    P("mam.binnaz", "Binnaz Güneyli", "Binnaz Hanım", 65, "mam.aralik", [1, 6, 2, 7, 5, 1, 580], hm(5, 45), hm(22), 0.8, "shop home tea bench", hiddenJob("apartman yöneticisi", [65, 9], "mam.aralik", hm(7), hm(16), SIX)),
+    P("mam.binnaz", "Binnaz Güneyli", "Binnaz Hanım", 65, "mam.aralik", [1, 6, 2, 7, 5, 1, 580], hm(5, 45), hm(22), 0.8, "shop home tea bench", hiddenJob("bina yöneticisi", [65, 9], "mam.aralik", hm(7), hm(16), SIX)),
     P("mam.akif", "Akif Karagöl", "Akif", 45, "mam.aralik", [2, 0, 0, 5, 1, 2, 33], hm(5, 45), hm(22, 15), 0.8, "tea home bench cats", hiddenJob("apartman görevlisi", [65, 9], "mam.aralik", hm(7), hm(16), SIX)),
     P("mam.nedim", "Nedim Karacaer", "Nedim Usta", 50, "mam.elektrik", [2, 5, 0, 1, 2, 1, 5], hm(6, 30), hm(22, 45), 0.7, "stroll bench tea home", hiddenJob("elektrikçi", [59, 9], "mam.elektrik", hm(8), hm(18), SIX)),
     P("mam.ihsan", "İhsan Başer", "İhsan", 26, "mam.elektrik", [3, 0, 2, 4, 0, 0, 2], hm(7), hm(0, 15), 0.7, "meet watch stroll tea", vendor("elektrik kalfası", "w.elektrik", hm(8), hm(18), SIX)),

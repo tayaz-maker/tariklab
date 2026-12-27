@@ -18,7 +18,7 @@ Hangi yerler yazılacak, adları, kimlikleri, ön ekleri ve tanınacak yapılar�
    Hepsini aç, gerçek fotoğrafla yan yana koy, beğenmediğini düzelt, yeniden bak. **Resme bakılmadan yer bitmiş sayılmaz.** Tarayıcıda gezmek: `node scripts/social-engine/build.mjs`, sonra `node scripts/social-engine/serve.mjs`.
    Başka şehre Daramcık'ta Yokuş Han'ın önündeki **Rüzgâr Turizm servisinden** gidilir.
    Çalışma dalın main'den başka bir daldan başladıysa denetçiye söyle: `SE_TABAN=origin/<dal> node … semt-bak.mjs <kimlik>`.
-5. `node scripts/social-engine/build.mjs`, sonra `node --test --experimental-strip-types --no-warnings src/games/social-engine/tests/{gecis,semtler,sim}.test.ts`. PR aç.
+5. `node scripts/social-engine/build.mjs`, sonra `node --test --experimental-strip-types --no-warnings src/games/social-engine/tests/{gecis,semtler,mekan,akis,sim}.test.ts` ve `node --test scripts/ip-register.test.mjs` (bu sonuncusu, başka ürünlerin adı metne karışmış mı diye bakar; “apartman yöneticisi” sözü de o listede: “bina yöneticisi” ya da “apartmanın yöneticisi” yaz). PR aç.
 
 `semt-bak` üç satırda "tamam" demeli: **1. DENETİM** (tablolar tam mı), **2. BİÇİM** (yalnız kendi dosyaların mı), **3. HAYAT** (işlerin her anı, hikâyelerin her yolu, iki gün sohbet, her tezgâh).
 
