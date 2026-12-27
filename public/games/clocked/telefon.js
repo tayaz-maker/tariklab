@@ -17,7 +17,7 @@ const Dakka=(()=>{
   $('hud').insertAdjacentHTML('beforeend','<button type="button" id="telefonAc" hidden aria-label="Dakkafon">P</button>');
   const icerik=$('telIcerik'), sonuc=$('telSonuc');
   const adlar={ana:'Dakkafon',mesaj:'Mesajlar',rehber:'Rehber',evakit:'e-Vakit',hesap:'Hesap',
-    isler:'İşler',gun:'Saat Günü',kupon:'Kupon',haber:'Haberler',atlas:'Atlas',conk:'Cönk',liste:'Liste',kol:'Kol',defter:'Defter'};
+    isler:'İşler',gun:'Saat Günü',kupon:'Kupon',haber:'Haberler',atlas:'Atlas',conk:'Cönk',liste:'Liste',kol:'Kol',huner:'Hüner',defter:'Defter'};
   const kulede=['defter','hesap','atlas','conk','liste','kol']; // Kulede hat yok, kolundakiler var.
   const uygulamalar=new Map();
   let hedef, sayfa='ana', eskiDurak=false, konusma=null, sonDakika,bugun,ebGun,durum,gecmis=[];
@@ -152,7 +152,7 @@ const Dakka=(()=>{
     const menu=yaz(icerik,'div','');
     menu.id='telMenu';
     for(const [id,ad] of Object.entries(adlar)) {
-      if(id==='ana'||id==='defter') continue;
+      if(['ana','defter','huner'].includes(id)) continue; // Hüner, İşler'den açılır.
       const b=yaz(menu,'button','');
       b.dataset.uygulama=id;
       b.append(TelefonCam.simge(id));
@@ -184,6 +184,9 @@ const Dakka=(()=>{
       const h=Ebediye.hedef();
       yazi('Günlük vazifeniz',h.s);
       git('atlas','Atlas’ta bul');
+    } else if(G.semt) {
+      yazi(Semt.ad(G.semt),'Depo Akrep Sokağı’nda. '+SEMT_YER[G.semt].is.rehber);
+      git('atlas','Atlas’ta bul');
     } else {
       yazi(!G.calisti&&Takvim.bayram()?'Bayram · tam mesai yok':G.calisti?'Akşam listesi':'Kurye listesi',G.calisti?'Ek iş 16.00’dan sonra. İki saat sürer, sabahı da yorar.':
         Takvim.bayram()?'Yevmiye 4 saat. Akşam ek iş açık.':'Tam mesai 10 saat. 09.00’dan sonra geç kalırsın. Yevmiye 4 saat.');
@@ -193,7 +196,7 @@ const Dakka=(()=>{
   }
   function ciz() {
     p.dataset.sayfa=sayfa;
-    p.dataset.sehir=G.kule?'kule':G.ebediye?'ebediye':'akrep';
+    p.dataset.sehir=G.kule?'kule':G.ebediye?'ebediye':'akrep'; // Semtler Akrep’in renklerini kullanır.
     $('defterAd').textContent=adlar[sayfa]||({gece:'Gece kapısı',edebiyat:'Komşular'})[sayfa];
     uyar('');
     goster();
@@ -245,6 +248,8 @@ const Dakka=(()=>{
       Baglar.guncelle();
     }
   }
+  // K, oyuncu onu yürümeye ya da başka bir işe atamadıysa kol saatini açar.
+  const kolTusu=()=>!Object.values(Ayar.deger.tuslar).includes('KeyK');
   function dugme() {
     const acik=!!(document.body.classList.contains('dokunmatik') &&
       (izin()||G.kule) && (!G.kule || mod==='oyun' && !G.bitti) && !durak);
@@ -261,13 +266,14 @@ const Dakka=(()=>{
   addEventListener('keydown',e=>{
     if(p.open) {
       e.stopImmediatePropagation();
-      if(e.code==='KeyM' && sayfa!=='atlas' && !konusma) {e.preventDefault();degis('atlas');return;}
-      if(e.code==='Escape'||e.code==='KeyP'||e.code==='KeyM') {e.preventDefault();kapat();}
+      const git=e.code==='KeyM'?'atlas':e.code==='KeyK'&&kolTusu()?'kol':'';
+      if(git && sayfa!==git && !konusma) {e.preventDefault();degis(git);return;}
+      if(e.code==='Escape'||e.code==='KeyP'||git) {e.preventDefault();kapat();}
       return;
     }
-    if(mod!=='oyun'||e.repeat||e.target.closest?.('dialog[open],input,select,textarea')||durak) return;
-    if(['KeyP','KeyM'].includes(e.code)) {e.preventDefault();e.stopImmediatePropagation();ac(e.code==='KeyM'?'atlas':'ana');}
+    if(mod!=='oyun'||Tanit.acik||e.repeat||e.target.closest?.('dialog[open],input,select,textarea')||durak) return;
+    if(['KeyP','KeyM'].includes(e.code) || e.code==='KeyK' && kolTusu()) {e.preventDefault();e.stopImmediatePropagation();ac({KeyM:'atlas',KeyK:'kol'}[e.code]||'ana');}
   },true);
-  return {izin,ac,kapat,degis,guncelle,dugme,arama,bagla:(id,fn)=>uygulamalar.set(id,[...(uygulamalar.get(id)||[]),fn]),
+  return {izin,kolTusu,ac,kapat,degis,guncelle,dugme,arama,bagla:(id,fn)=>uygulamalar.set(id,[...(uygulamalar.get(id)||[]),fn]),
     get acik(){return p.open;},get sayfa(){return sayfa;}};
 })();

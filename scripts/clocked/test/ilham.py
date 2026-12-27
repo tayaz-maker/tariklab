@@ -219,14 +219,14 @@ async def main():
         assert not hata, hata
         await pg.close()
         print('GEÇTİ · Kayıt, yeniden açılış, altı bozuk örnek, eski kayıt', flush=True)
-        # Sabah kartı insan için gerçek zamanda: E ile geçilir, basılmazsa kendiliğinden kapanır.
+        # Sabah kartı insan için gerçek zamanda (normal akış .82): E ile geçilir, basılmazsa kendiliğinden kapanır.
         pg = await b.new_page(viewport={'width': 640, 'height': 360})
         pg.on('pageerror', lambda e: hata.append(str(e)))
         await pg.add_init_script(AY['TOHUM'])
         await pg.goto(AY['URL'])
         await pg.add_script_tag(content=AY['KOD'])
         await pg.evaluate(KUR)
-        for tus, en_cok in (('KeyE', 2600), (None, 12000)):
+        for tus, en_cok in (('KeyE', 2600), (None, 14700)):
             await pg.evaluate("async () => { elle = true; await kurOyun({gun:19, dk:1330}); elle = false; window.kartBas = performance.now(); void yeniGun(); }")
             await pg.wait_for_function("$('perde').classList.contains('ac') && !$('perdeGec').hidden", timeout=6000)
             if tus:

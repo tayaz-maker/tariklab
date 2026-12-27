@@ -7,7 +7,7 @@ const ONERI_AYAR = {hiz:.7, titresim:18};
 const Ayar = (() => {
   const ilk={u:'KeyW',d:'KeyS',l:'KeyA',r:'KeyD',kos:'ShiftLeft',e:'KeyE',q:'KeyQ'};
   const deger={boy:1,sol:false,sarsma:false,parlama:false,titresim:false,kos:false,
-    yavas:false,sert:true,tam:false,tuslar:{...ilk}};
+    yavas:false,sert:true,tam:false,harita:true,serit:true,tempo:'normal',tuslar:{...ilk}};
   const anahtar='clocked-ayarlar';
   if(SADE) return {deger};
   const adlar={ArrowUp:'Yukarı',ArrowDown:'Aşağı',ArrowLeft:'Sol',ArrowRight:'Sağ',
@@ -34,7 +34,7 @@ const Ayar = (() => {
     for(const k in t) TUS[t[k]]=k;
     const tuslar=['u','l','d','r'].map(k=>ad(t[k])).join('');
     document.querySelector('.tuslar.klavye').textContent='Yürü '+tuslar+' ya da oklar · '+
-      (deger.kos?'Yürü ':'Koş ')+ad(t.kos)+' · Konuş '+ad(t.e)+' · Cep yokla '+ad(t.q)+' · Telefon P · Atlas M · Duraklat Esc';
+      (deger.kos?'Yürü ':'Koş ')+ad(t.kos)+' · Konuş '+ad(t.e)+' · Cep yokla '+ad(t.q)+' · Telefon P · Kol saati K · Harita M · Duraklat Esc';
     document.querySelector('.tuslar.parmak').textContent='Yürümek için parmağını boş alanda sürükle. '+
       (deger.kos?'YÜRÜ':'KOŞ')+' ve E düğmeleri '+(deger.sol?'sol':'sağ')+' altta çıkar.';
     $('bK').textContent=deger.kos?'YÜRÜ':'KOŞ';
@@ -46,6 +46,7 @@ const Ayar = (() => {
   }
   function yaz(k,v) {
     if(k==='boy') { if(![1,2,3].includes(+v)) return; deger.boy=+v; }
+    else if(k==='tempo') { if(!Object.hasOwn(Tempo.adlar,v)) return; deger.tempo=v; }
     else if(typeof deger[k]==='boolean') deger[k]=!!v;
     else return;
     sakla();
@@ -89,6 +90,7 @@ const Ayar = (() => {
     if(veri && typeof veri==='object') {
       for(const k in deger) if(typeof deger[k]==='boolean'&&typeof veri[k]==='boolean') deger[k]=veri[k];
       if([1,2,3].includes(veri.boy)) deger.boy=veri.boy;
+      if(['sakin','normal','hizli'].includes(veri.tempo)) deger.tempo=veri.tempo;
       const tuslar=Object.keys(ilk).map(k=>veri.tuslar?.[k]);
       if(tuslar.every(uygun) && new Set(tuslar).size===tuslar.length)
         for(const k in ilk) deger.tuslar[k]=veri.tuslar[k];

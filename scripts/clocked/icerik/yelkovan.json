@@ -1,0 +1,218 @@
+{
+  "semt": "yelkovan",
+  "ad": "Yelkovan Meydanı",
+  "tanitim": "Ekranda gömleğin ütülü çıkıyor. Borcun olduğu gibi.",
+  "yerler": [
+    { "id": "idare", "ad": "Vakit İdaresi", "kim": "lutfi", "acik": [390, 1140], "is": "Kâtiplik yap, dilekçeye uygun mührü vur",
+      "sozler": ["Islak imza istediler. Kalem dışarıda, yağmurun altında.", "Dirseğini kaldır evladım. Altında birinin itirazı var."] },
+    { "id": "hastane", "ad": "Hastane", "acik": [360, 1560], "is": "Yorgunluk sigortası, yemekhane",
+      "sozler": ["Refakatçiysen şu iskemleye geç. Gıcırdarsa hasta uyanır, o da sana refakat eder.", "Döner kapıyı yavaşlatmışlar. Çıkana kadar bir kontrol daha."] },
+    { "id": "gazete", "ad": "Meydan Gazetesi", "kim": "jale", "acik": [420, 1380], "is": "Dayanışma ilanı ver, adını duyur",
+      "sozler": ["Masadaki çayın içinde zımba teli var. Bizim haberleri iyi çiğne.", "İlanı peşin alıyoruz. Hani yarın gazetede adını görüp taşınırsın."] },
+    { "id": "arzuhalci", "ad": "Arzuhalci", "kim": "munir", "acik": [480, 1200], "is": "Aranmaya itiraz et, dilekçeni yazdır",
+      "sozler": ["Kalemi kulağıma koyunca az duyuyorum. Derdini o tarafa anlatma.", "Bir de vesikalık lazım. Eskiyse makbul, o zaman daha suçsuzsun."] },
+    { "id": "karakol", "ad": "Karakol", "acik": [360, 1740], "is": "İhbar ödülü al, mahallede adın çıksın",
+      "sozler": ["Açık konuş. Camı kalın yaptırdık, vicdan az geliyor.", "İhbar kutusuna mektup atınca eğilme. İçerideki görsün seni."] },
+    { "id": "kulup", "ad": "Gece kulübü (18+)", "acik": [1140, 1680], "is": "Yetişkinler için gece büfesi, serinle ve soluklan",
+      "sozler": ["Reşit olmayan giremez. Sen geç. Kabanının da yaşı tutuyor, onu da alalım.", "Pist dolu. Bardaktaki buzla sen mi ilgilenirsin, ben mi?"] }
+  ],
+  "kisiler": [
+    { "id": "lutfi", "ad": "Şef Lütfi", "yas": 51, "is": "Turnikeden yan geçiyor, alışkanlık diyor",
+      "adimlar": [
+        { "id": "bez", "gun": 8, "guven": 0, "soz": "Pakize cam silmeye gelip gidiyor. Turnike her geçişini paydos sanıyor. Bak, kadın daha bezi ıslatmadan aylığı bitmiş.",
+          "secenekler": [
+            { "id": "kasa", "t": "Eksiğini kasadan çıkar", "etki": { "guven": 1, "itibar": 1 }, "cevap": "Kasaya elini sürmedi. “İşe geldim, sadakaya mı?” dedi. Duyanlar duymayana anlatıyor." },
+            { "id": "say", "t": "Girişlerini tek tek sayalım", "etki": { "guven": 2, "saat": "-cokaz" }, "cevap": "Şu çiziklerin her biri bir gidiş. Aradaki uzun boşlukta öğlen birlikte turşu yedik." }
+          ] },
+        { "id": "kabul", "gun": 10, "guven": 1, "soz": "Pakize hakkını istiyor. Benim elimde bir evrak var. Şuraya geçici görevli diye imza atsan, farkı sen çekip versen?",
+          "secenekler": [
+            { "id": "vekil", "t": "Masrafımı alır, teslim ederim", "etki": { "saat": "+az", "guven": 1, "aranma": 1 }, "cevap": "Kadın parasını aldı. Görevli listesinde adın kaldı. Şu an aşağıda yerleri siliyor görünüyorsun." },
+            { "id": "asil", "t": "Hayır, Pakize kendi çeksin", "etki": { "guven": 2, "iz": "pakize_asaleten" }, "cevap": "Hadi bakalım. Şu koltuğu al da buraya çek. Pakize ilk defa bu camın iç tarafına oturacak." }
+          ] },
+        { "id": "koltuk", "gun": 13, "guven": 2, "iz": "pakize_asaleten", "soz": "Pakize parasını çekti. Kalkmıyor. “Gece süpürenlerin adını da ver” diyor. Şu çekmecenin anahtarı sende dursa?",
+          "secenekler": [
+            { "id": "sira", "t": "Gececilere sıra dağıt", "etki": { "itibar": 1, "guven": 1, "saat": "-az" }, "cevap": "Sıraya girdiler. En sonuncu, kapının önündeki paspası ters çevirdi. Bugünlük tamam dedi." },
+            { "id": "anahtar", "t": "Anahtarı Pakize’ye uzat", "etki": { "guven": 2, "aranma": 1 }, "cevap": "Aldı. Gözünü kırpmadan masaya bir de senin için sandalye istedi. Burada iki iskemle suç ortaklığıdır." }
+          ] },
+        { "id": "pim", "gun": 17, "guven": 2, "soz": "Turnikenin pimini buldum. Bir yönü bozuk. Üstüne üç sene önce ben “iki yönü sağlam” yazmışım. Yazım da ne güzelmiş.",
+          "secenekler": [
+            { "id": "rapor", "t": "Raporu sen düzelt, ben beklerim", "etki": { "guven": 2, "saat": "-az" }, "cevap": "Son harfte elim gitti. Şu kâğıdı tut. Bir de şimdi bak yazıma." },
+            { "id": "iade", "t": "Parçayı masrafıyla iade et", "etki": { "guven": 1, "saat": "+cokaz" }, "cevap": "Usta yol paranı yolladı. “Yazdığın doğrudur, o gün iki yöne de bozuktu” demiş." }
+          ] },
+        { "id": "gecis", "gun": 23, "guven": 3, "soz": "Girişe düz kapı takmışlar. Pakize ilk gelen geçsin dedi. Sabahtan beri ikimiz kenarda duruyoruz. Buyur.",
+          "secenekler": [
+            { "id": "tut", "t": "Kapıyı ikinize birden tutayım", "etki": { "guven": 1, "itibar": 1 }, "cevap": "Yan yana geçtik. Geçerken de Pakize kolumdan tuttu. Düşerim sandı herhâlde." },
+            { "id": "geri", "t": "Geç, bir daha çık, gene gir", "etki": { "guven": 2, "saat": "-cokaz" }, "cevap": "Ne oldu? Kesmedi, değil mi? Bir daha geçsene. Dur, şu kravatı gevşeteyim. Ben de geliyorum." }
+          ] }
+      ] },
+    { "id": "jale", "ad": "Muhabir Jale", "yas": 37, "is": "Meydanı hep aynı pencereden çekiyor",
+      "adimlar": [
+        { "id": "tabure", "gun": 8, "guven": 0, "soz": "Sabah çektiğim karelere bak. Meydanda adam kalmadı, bir mavi tabure kaldı. Akşamları üstünde bir palto var. Sahibini bulalım mı?",
+          "secenekler": [
+            { "id": "bekle", "t": "Çay söyle, burada nöbetteyim", "etki": { "saat": "-az", "guven": 2 }, "cevap": "İşte geldi. Şu kambur kunduracı. Kendi ayakkabısını elinde getiriyor, meydana kıyamıyor adam." },
+            { "id": "sor", "t": "Ayakkabı boyacılarına sor", "etki": { "itibar": 1, "guven": 1 }, "cevap": "Ustalarıymış. Kim dükkân açtıysa onun taburesinde yetişmiş. Övünmüyor diye sırayla onlar övünüyor." }
+          ] },
+        { "id": "portre", "gun": 11, "guven": 1, "soz": "Kunduracının portresine ilan servisi talip. “Emekliysen evinde otur” diyecekler altına. Sence adama bunu teklif edeyim mi?",
+          "secenekler": [
+            { "id": "olmaz", "t": "Hayır, dükkânını sor önce", "etki": { "guven": 2, "iz": "mavi_tabure" }, "cevap": "Sordum. Ayağıyla meydanı çizdi. “Dükkân şuradan şuraydı. Kirayı büyüttüler, bina dayanmadı.”" },
+            { "id": "sor", "t": "Pazarlığını bana bırak", "etki": { "guven": 1, "saat": "+az", "itibar": -1 }, "cevap": "Adam ücreti duyunca paltoyu da kiraya verdi. Senin payı boyacılar görmüş, bağcık alacağın varsa bugün al." }
+          ] },
+        { "id": "adres", "gun": 14, "guven": 2, "iz": "mavi_tabure", "soz": "Eski tapu çıktı. Dükkânın yerinde şimdi İdare’nin süs havuzu var. Ustanın kira borcu işliyor. Fotoğrafı nasıl çekelim?",
+          "secenekler": [
+            { "id": "su", "t": "Havuza gir, çizmeyi göster", "etki": { "guven": 2, "aranma": 1 }, "cevap": "Çok iyi. Arka planda seni kovalayan görevlinin çizmesi de ondan alınmaymış." },
+            { "id": "plan", "t": "Tapudan büyük bir kopya al", "etki": { "guven": 1, "itibar": 1, "saat": "-az" }, "cevap": "Kopya tam oturdu. Fıskiye kasanın olduğu yerde. Usta “Gene su kaçırıyor orası” dedi." }
+          ] },
+        { "id": "imza", "gun": 18, "guven": 2, "soz": "Benim haberin altına patron adını atmış. Boyacılar haberi kesip duvara asıyor. Önce patrona bir şey yapalım mı?",
+          "secenekler": [
+            { "id": "kur", "t": "Harfleri kurşundan yeniden diz", "etki": { "guven": 2, "saat": "-orta" }, "cevap": "J çekmecesini zor açtım. Bunca sene haberde en az kullanılan harf benimkiymiş." },
+            { "id": "firca", "t": "Boyacının fırçasını ödünç al", "etki": { "guven": 1, "itibar": 1, "aranma": 1 }, "cevap": "Bütün meydan gözünün önünde karardı adamın. Köşeyi ovaladıkça pırıl pırıl parlıyor." }
+          ] },
+        { "id": "vitrin", "gun": 24, "guven": 3, "soz": "Usta taburesini benim pencerenin dibine getirdi. Gazetenin köşesini kiraya istiyor. “Yazı yazmam, kundura dikerim” diyor.",
+          "secenekler": [
+            { "id": "kose", "t": "Masamdan yer açarım", "etki": { "guven": 1, "itibar": 1 }, "cevap": "Çekiç sesine dizgi yetişmiyor. Bizim binada ilk defa biri işini vaktinde teslim etti." },
+            { "id": "cam", "t": "Pencereye bir tezgâh çaktır", "etki": { "guven": 2, "saat": "-az" }, "cevap": "Fotoğrafın sol alt köşesinde artık hep bir ayakkabı var. Haber yarımsa bile çift tamam." }
+          ] }
+      ] },
+    { "id": "munir", "ad": "Arzuhalci Münir", "yas": 63, "is": "Dilekçeye biz diye başlıyor, masası tek kişilik",
+      "adimlar": [
+        { "id": "serit", "gun": 9, "guven": 0, "soz": "Şu daktilonun şeridi bitti. Atamıyorum. Tersinden dikkatli bakınca ablamın burada yazdığı son dilekçe okunuyor.",
+          "secenekler": [
+            { "id": "sar", "t": "Yenisini al, bunu bir zarfa koy", "etki": { "guven": 2, "saat": "-az" }, "cevap": "Zarfın üstüne Nezahat yazdım. Altına gene “ve kardeşi” yazmışım. Sen sil şunu." },
+            { "id": "sor", "t": "Komşu masadan şerit iste", "etki": { "guven": 1, "itibar": 1 }, "cevap": "Ödünç dedin, beş tane getirdiler. Ablamın adıyla burada hâlâ iş görülüyor." }
+          ] },
+        { "id": "mektup", "gun": 12, "guven": 1, "soz": "Ablam karşı sıraya masa açmıştı. Benim yüzümden kaldırdılar. Sen aramızda postacılık eder misin? Kendi ayağımla gidemem.",
+          "secenekler": [
+            { "id": "git", "t": "Hayır, sen git, masaya bakarım", "etki": { "guven": 2, "saat": "-cokaz", "iz": "munir_yurudu" }, "cevap": "Şu kaldırım oldum olası genişti. Bugün de yolun ortasına kadar gidip vazgeçersem beni çağırma." },
+            { "id": "tasi", "t": "Götürürüm, ücretini isterim", "etki": { "guven": 1, "saat": "+az" }, "cevap": "Al. Zarfa cevap yazacak olursa sakın bekleme. O öfkelenince sayfanın arkasına da geçer." }
+          ] },
+        { "id": "bardak", "gun": 15, "guven": 2, "iz": "munir_yurudu", "soz": "Yürüdüm gittim. Nezahat çay koydu. “Dön de vaktiyle beni kime şikâyet ettiysen ona da çay koy” dedi. Adam hâlâ burada.",
+          "secenekler": [
+            { "id": "tanit", "t": "Adını ver, ben de tanıyayım", "etki": { "guven": 1, "itibar": 1, "aranma": 1 }, "cevap": "Göstermeye kalmadı. Elindeki çaydan seni tanıdı, az önce sivil geziyormuş." },
+            { "id": "doldur", "t": "Semaveri doldur, beraber gideriz", "etki": { "guven": 2, "saat": "-az" }, "cevap": "Şekeri sordu. Nezahat boşuna yollamamış bizi. Bu adam hiçbir şeyi kendisi karıştırmıyor." }
+          ] },
+        { "id": "metin", "gun": 20, "guven": 2, "soz": "Eski şikâyeti geri alacağım. Sebebine “geçim darlığı” yazdım. Bak bir oku, neresi sakil duruyor?",
+          "secenekler": [
+            { "id": "kiskan", "t": "Oraya “kıskançlık” yaz", "etki": { "guven": 2, "itibar": -1 }, "cevap": "Yazdım. Herkes şimdi senin bana hakaret ettiğini sanıyor. Biraz dursun, yüzümün ateşi geçsin." },
+            { "id": "ekle", "t": "Nezahat’in ifadesini iliştir", "etki": { "guven": 1, "itibar": 1, "saat": "-az" }, "cevap": "Ablam kısaca yazmış. “Eskiden de geçinemezdik.” Noktayı öyle bir vurmuş ki masada izi var." }
+          ] },
+        { "id": "masa", "gun": 26, "guven": 3, "soz": "Nezahat ruhsatı aldı. Masaları yan yana çekiyoruz. İki masada bir daktilo. Aramıza gene bir şey girmesin.",
+          "secenekler": [
+            { "id": "ikinci", "t": "Bitpazarında bir tane gördüm", "etki": { "guven": 2, "saat": "-orta" }, "cevap": "Başka başka sesleri var. Ablam öte yanda susunca ben de susuyorum. Bak, gene dinliyorum onu." },
+            { "id": "ortak", "t": "Sırayla yazın, ben okurum", "etki": { "guven": 1, "itibar": 1 }, "cevap": "Başlığa “Biz” yazdı. Yıllardır başına kendi adımı sıkıştırdığım kelime bu kadarmış." }
+          ] }
+      ] }
+  ],
+  "olaylar": [
+    { "id": "meydan_cekim", "saat": [420, 1140], "soz": "Dev ekranın kamerası kuyruğu kısa göstermek için yan yatırılmış. Millet işini görebilmek için başını eğiyor.",
+      "secenekler": [
+        { "id": "duz", "t": "Sehpaya uzan, kamerayı doğrult", "etki": { "itibar": 1, "aranma": 1 }, "cevap": "Kuyruğun ucu ekrandan taştı. Görevli senin için ayrı bir yakın çekim aldı." },
+        { "id": "poz", "t": "Çekim ücretiyle en öne geç", "etki": { "saat": "+az", "itibar": -1 }, "cevap": "Sıra kısaldı. Seni tanıyanların uzattığı suratlar kadraja sığmadı." }
+      ] },
+    { "id": "meydan_soluk", "saat": [480, 1320], "soz": "Hastane kapısında bir adam göğsüne koca bir yastık bastırmış. “Taksiye böyle binince yatan hasta tarifesi açıyor.”",
+      "secenekler": [
+        { "id": "yol", "t": "Aradaki farkı öde", "etki": { "saat": "-az", "itibar": 1 }, "cevap": "Yastığı cama dayadı. Yol boyu ilk defa çenesi gevşemiş, eli cebinden çıkmış." },
+        { "id": "sira", "t": "Dolmuşa kadar koluna gir", "etki": { "saat": "-cokaz" }, "cevap": "Dolmuşçu eliyle arkayı gösterdi. Yastığa yer çıktı, ikiniz de ayaktasınız." }
+      ] },
+    { "id": "meydan_makas", "saat": [600, 1020], "soz": "Yeni kaldırımın açılışı var. Kurdele iki tarafta birden kısacık kalmış. Makası tutan adam avucuna bakıyor.",
+      "secenekler": [
+        { "id": "ayakkabi", "t": "Bağcığını söküp ekle", "etki": { "saat": "-cokaz", "itibar": 1 }, "cevap": "Bağcığın tam ortasından kestiler. Eve sekerek dönen tek davetlisin." },
+        { "id": "kaldirim", "t": "Bir taş sök, yevmiyeni al", "etki": { "saat": "+az", "aranma": 1 }, "cevap": "Tören bitti. Yolu daralttın diye makaslı adam tutanak açtı. Az önceki tebessümü duruyor." }
+      ] },
+    { "id": "meydan_kayip", "saat": [540, 1110], "soz": "Kayıp eşya penceresine bir çift gözlük bırakmışlar. Çerçeveyi arayan memur camı burnuna değdirip seni süzüyor.",
+      "secenekler": [
+        { "id": "tak", "t": "“Beyefendi, bir taksanız?”", "etki": { "itibar": 1 }, "cevap": "Taktı. Seni görünce çekmeceden bir de geçen yılki vesikalığını çıkardı. Meğer onu da arıyormuş." },
+        { "id": "is", "t": "Okuma işi için pazarlık et", "etki": { "saat": "+cokaz" }, "cevap": "En üstteki satırı okudun. “Personel kendi işini kendisi görür.” Altına baktırtmadı." }
+      ] },
+    { "id": "meydan_dilek", "saat": [720, 1260], "soz": "Havuzun kenarına bir kadın tabure çekmiş. Dilek parasını suya atmadan geri almak isteyenler deftere adını yazıyor.",
+      "secenekler": [
+        { "id": "bilet", "t": "Sıranı satıp uzaklaş", "etki": { "saat": "+cokaz", "itibar": -1 }, "cevap": "Alan kadın adının üstünü çizmedi. İki dilek de sana çıkar diye arkan sıra seslendi." },
+        { "id": "oku", "t": "İade şartlarını yüksek sesle oku", "etki": { "itibar": 1, "saat": "-cokaz" }, "cevap": "Dileği çıkan iadeyi hak etmiyormuş. Son satıra doğru herkes isteğini küçülttü." }
+      ] },
+    { "id": "meydan_daktilo", "saat": [480, 1200], "soz": "Arzuhalcinin önünde rüzgâr çıktı. İki dilekçenin ikinci sayfaları karışmış. Birileri evlenince dükkânı da mühürlenebilir.",
+      "secenekler": [
+        { "id": "sirala", "t": "Yırtık kenarları eşleştir", "etki": { "saat": "-az", "itibar": 1 }, "cevap": "İkisinin de sahibi aynı adam çıktı. Kutlama için bir gece daha müsaade istemiş." },
+        { "id": "yenile", "t": "Yeni kâğıt bırakıp geç", "etki": { "saat": "-cokaz" }, "cevap": "Adam boş kâğıda bir baktı. “Baştan alacak gücüm mü var?” dedi, kayık yaptı." }
+      ] },
+    { "id": "meydan_istinsah", "saat": [390, 1140], "soz": "İdare’nin kapısında bir adam imza taklidi yapıyor. Senden de bir örnek istedi. “Benim bir müşteri seninle adaş. Yaz bir görelim.”",
+      "secenekler": [
+        { "id": "ciz", "t": "Ücretini al, karala", "etki": { "saat": "+orta", "aranma": 1, "itibar": -1 }, "cevap": "İmzayı beğenmedi. “Sende biraz suçsuzluk var, o öyle atmıyor.” Parayı geri de istemedi." },
+        { "id": "git", "t": "Ardındakini sessizce uyar", "etki": { "saat": "-cokaz", "itibar": 1 }, "cevap": "Yandaki kâğıdı geri aldı. Adamın müşterisiymiş. Adınızı yan yana yazıp kahkaha attı." }
+      ] },
+    { "id": "meydan_kilit", "saat": [1080, 1440], "soz": "Meydan tuvaletinin kilidi bilekle açılıyor. İçerideki adam kapıyı yumrukluyor. Çıkışta da kesiyormuş.",
+      "secenekler": [
+        { "id": "gez", "t": "Gişeye git, iki bilet al", "etki": { "saat": "-az", "itibar": 1 }, "cevap": "Kurtuldu. Elindeki öbür bileti görünce yavaşça geri girdi. Bu sefer çıkış garanti." },
+        { "id": "kaldir", "t": "Kapıyı alttan kaldır", "etki": { "itibar": 1, "aranma": 1 }, "cevap": "Adam rahatladı. Görevli kapının altından başını uzatıp ikinizi birden teşhis etti." }
+      ] },
+    { "id": "meydan_dizgi", "saat": [780, 1320], "soz": "Gazetenin ölüm ilanına sağ birinin fotoğrafı girmiş. Adam gelmiş, ilanın üstüne aynanın karşısında sakal çiziyor.",
+      "secenekler": [
+        { "id": "ilan", "t": "Yaşadığına dair ilan ver", "etki": { "saat": "-az", "itibar": 1 }, "cevap": "Basıldığına sevindi. İlanı katladı, iç cebine soktu. Kimliğinden daha kolay ulaşılan bir yere." },
+        { "id": "kare", "t": "Yan yana çek, ikinci baskıya sat", "etki": { "saat": "+az", "itibar": -1 }, "cevap": "Gazete cenaze kalabalık görünsün diye seni de çerçevede bırakmış." }
+      ] },
+    { "id": "meydan_saksi", "saat": [540, 1080], "soz": "Resmî dairenin önünde bir saksı solmuş. Görevli su taşıyana harcırah var diyor. Yakındaki çeşmeye bekçi koymuşlar.",
+      "secenekler": [
+        { "id": "giris", "t": "Çeşme kuyruğuna gir", "etki": { "saat": "+cokaz" }, "cevap": "Kovayı teslim ettin. Yaprakların arasından makbuzun çıktı. Başka sulayan olmamış." },
+        { "id": "gec", "t": "Halatın öbür yanından doldur", "etki": { "saat": "+az", "aranma": 1 }, "cevap": "İki kova getirdin. Saksıdan taşan su doğrudan bekçinin pantolonuna gitti." }
+      ] },
+    { "id": "meydan_agirlik", "saat": [1140, 1560], "soz": "Gece kulübünün önünde üç emekli çıkışta kabanları karıştırmış. Cebi borç pusulasıyla dolu olan ortada kaldı.",
+      "secenekler": [
+        { "id": "ayir", "t": "Pusulaları tarihine göre ayır", "etki": { "saat": "-cokaz", "itibar": 1 }, "cevap": "Tarihler yol gösterdi. Üçü de masada aynı geceyi kutlamış. Kabanı sırayla giymekte anlaştılar." },
+        { "id": "tasi", "t": "Vestiyerden taşıma parası iste", "etki": { "saat": "+az" }, "cevap": "Kabanı kayıp eşyaya götürdün. Yürürken her adımda cebinden bir taksit sarktı." }
+      ] },
+    { "id": "meydan_asansor", "saat": [420, 990], "soz": "Hastanede asansörün önüne iskemle dizmişler. En öndeki “Yerimi tutacak biri yok mu? Eve gidip üstümü değiştireyim” diyor.",
+      "secenekler": [
+        { "id": "bekle", "t": "Yerini ücretle tut", "etki": { "saat": "+cokaz" }, "cevap": "Döndüğünde yakası kolalıydı. Üst katın kapısında nikâh memuru bekliyormuş." },
+        { "id": "sira", "t": "Kuyruğu merdivene taşı", "etki": { "saat": "-az", "itibar": 1 }, "cevap": "Basamaklara oturdular. En üstteki aşağı bakıp hangi ara sırasının geldiğini sordu." }
+      ] },
+    { "id": "meydan_cicek", "saat": [600, 1200], "soz": "İdare’ye gelen çelenk yanlışlıkla karakola dikilmiş. “Bir ömür mutluluklar.” Çiçekçi geri almaya utanıyor.",
+      "secenekler": [
+        { "id": "tasima", "t": "Çiçekçiyle birlikte geri götür", "etki": { "saat": "-cokaz", "itibar": 1 }, "cevap": "Nöbetçi de arkanızdan geldi. Meslek hayatında ilk iltifatıymış, hatıra diye kurdeleyi istedi." },
+        { "id": "bol", "t": "Karanfilleri tek tek sat", "etki": { "saat": "+az", "aranma": 1 }, "cevap": "Üniformasında karanfil olan tek adam seni sorguya çekmek istiyor. Kendisi almıştı." }
+      ] },
+    { "id": "meydan_yanki", "saat": [900, 1380], "soz": "Anonsçu kabinde uyuyakalmış. Hoparlör açık. Horultunun arasına bir kadın ağzını dayayıp kaybolan şemsiyesini tarif ediyor.",
+      "secenekler": [
+        { "id": "kapat", "t": "Kabine girip düğmeyi kapat", "etki": { "saat": "-cokaz" }, "cevap": "Çıkarken kapıyı usulca çektin. Sessizliğin bu kadar yer tuttuğunu bilmiyordun." },
+        { "id": "konus", "t": "Kayıp ilanlarını tek tek oku", "etki": { "itibar": 1, "aranma": 1 }, "cevap": "Üç şemsiye sahibine kavuştu. Bir zabıta elinde dördüncüyle kabine doğru koşuyor." }
+      ] }
+  ],
+  "kalabalik": [
+    { "sert": "Şu camı az aşağı indir lan, derdimin tepesi takıldı.", "temiz": "Şu camı az aşağı indir, derdimin tepesi takıldı." },
+    { "sert": "Sıra bendeydi be! Çişe gittim, düzen değişmiş.", "temiz": "Sıra bendeydi! Elimi yıkayıp geldim, düzen değişmiş." },
+    { "sert": "Koca ekranda anam beni gördü. Şimdi işteyim de bakalım.", "temiz": "Ekranda annem beni gördü. Şimdi nasıl işteyim derim?" },
+    { "sert": "İki kere zımbaladın, uğursuz herif. Bir itirazım vardı.", "temiz": "İki kere zımbaladın yahu. Bir itirazım vardı." },
+    { "sert": "İşin boktanı, ret yazısını çerçeveli veriyorlar.", "temiz": "İşin acısı, ret yazısını çerçeveli veriyorlar." },
+    { "sert": "Karakoldan gülerek çıkma lan. Komşulara ben cevap veriyorum.", "temiz": "Karakoldan gülerek çıkma. Komşulara ben cevap veriyorum." },
+    { "sert": "Siktir et ilmühaberi, nişanlım tanıyor beni.", "temiz": "Boş ver ilmühaberi, nişanlım tanıyor beni." },
+    { "sert": "Havuzun suyu beleşmiş. Dizime kadar borç yazdılar namussuzlar.", "temiz": "Havuzun suyu bedavaymış. Dizime kadar borç yazdılar." },
+    { "sert": "Yahu dosyamın benden evvel izne çıkmasını sindiremiyorum.", "temiz": "Dosyamın benden önce izne çıkmasını sindiremiyorum." },
+    { "sert": "İyi hâl belgesi için burada bekletme beni, bozulacak ulan.", "temiz": "İyi hâl belgesi için burada bekletme beni, bozulacak." },
+    { "sert": "Koltuk numaralı da memur kafasına göre oturuyor be!", "temiz": "Koltuk numaralı da memur istediği yere oturuyor." },
+    { "sert": "Duyuru panosundan resmini indirmişler lan! Kime borçlandın bu sefer?", "temiz": "Duyuru panosundan resmini indirmişler! Kime borçlandın bu sefer?" },
+    { "sert": "Sabah kuyrukta bağladığım ayakkabı akşam sığmıyor anasını satayım.", "temiz": "Sabah kuyrukta bağladığım ayakkabı akşam sığmıyor." },
+    { "sert": "Dilekçemi geri ver be! Altına manavın hesabını yaptım.", "temiz": "Dilekçemi geri alabilir miyim? Altına manavın hesabını yaptım." },
+    { "sert": "Kayıp ilanımda yakışıklı çıkmışım. Bok bulurlar beni.", "temiz": "Kayıp ilanımda yakışıklı çıkmışım. Zor bulurlar beni." },
+    { "sert": "Sabıka kaydım tertemizdi lan. Katlayınca mı çizildi?", "temiz": "Sabıka kaydım tertemizdi. Katlayınca mı çizildi?" },
+    { "sert": "Zabıtaya yol sordum, herif yolu kapattı.", "temiz": "Zabıtaya yol sordum, sağ olsun yolu kapattı." },
+    { "sert": "Bozuk parayla dilek tutma. Tutarsa eksik tutuyor, meret.", "temiz": "Bozuk parayla dilek tutma. Tutarsa eksik tutuyor." },
+    { "sert": "Anonsçu düğünümde davetli okudu. Millet korkudan gelmedi be.", "temiz": "Anonsçu düğünümde davetli okudu. Millet korkudan gelmedi." },
+    { "sert": "Mukavva dosya benden dik duruyor, hay sırtıma.", "temiz": "Mukavva dosya benden dik duruyor, ah sırtım." },
+    { "sert": "Lanet mürekkep tek tırnağımı boyadı. Öbür dokuzu kaç para?", "temiz": "Mürekkep tek tırnağımı boyadı. Öbür dokuzu kaç para?" },
+    { "sert": "Onay masasının ayağı kısa. Altına kıç kadar diplomanı koy.", "temiz": "Onay masasının ayağı kısa. Altına şu diplomanı koy." },
+    { "sert": "Kargalar mesaiyi bizden iyi biliyor be! Tam paydosta sıçtılar.", "temiz": "Kargalar mesaiyi iyi biliyor. Tam paydosta tepeme kondular." },
+    { "sert": "Sıra kâğıdımı yeme lan güvercin, dün de sen vardın.", "temiz": "Sıra kâğıdımı yeme güvercin, dün de sen vardın." }
+  ],
+  "mesajlar": [
+    { "kim": "lutfi", "gun": 9, "soz": "Sabah girerken kapının gıcırdayanına yönel. Seni duyunca kaşeyi saklarım, başkası kapmaz." },
+    { "kim": "jale", "gun": 12, "soz": "Camın dibinde durdun mu hiç? Yukarıdan yağmur nerede başlıyor görünüyor. Altına şemsiyeci açmışlar." },
+    { "kim": "munir", "gun": 14, "soz": "Bizim çekmecenin rayını yaptırdım. Dilekçen varsa bugün getir, bir daha böyle kolay açılmaz." },
+    { "kim": "lutfi", "gun": 18, "soz": "Öğlen tatili kısalmış. Çatalları dün topladılar. Yemeği kıvırıp eline veriyorlar." },
+    { "kim": "jale", "gun": 21, "soz": "Bu akşam son baskıdan bana bir tane ayır. Köşede benim vesikalık var, annem albüme koyacak." },
+    { "kim": "munir", "gun": 27, "soz": "İmzanın sonunu yukarı kıvır. Soğukta elin titreyince alttaki kâğıda da kefil oluyorsun." }
+  ],
+  "meslek": {
+    "ad": "Kâtip",
+    "iyi": ["Sen basınca damganın sapı ısınıyor. Gelene geçene kışın burayı tarif ederim.", "Dosya dolabı bir kere ağzını açtı, bütün sırayı yuttu.", "Bu hızla gidersen çayı sıcak içmeye alışacağız."],
+    "kotu": ["Yanlış mührü kazıyana kadar dosyadan masanın desenini gördük.", "İmza kısmında elinin kenarı çıkmış. Onu da tanık yazdık.", "Arka sıradan yoğurt yollamışlar. Sabah bıraktıkları sütmüş."],
+    "terfi": ["Şu süngeri de sana zimmetledim. Mürekkebi oturarak tazele artık.", "Önüne bir zil koyduk. Canın sıkılınca birini çağırırsın."],
+    "kovulma": ["Çıkarken camı sil, yarın oturan senden kalanı görmesin.", "Mühür sende kalsın. Masayı altından çekiyoruz."]
+  }
+}

@@ -472,3 +472,103 @@ Oyunun kuralı ve sayısı değişmedi; eklenenler kapıda duruyor.
 - **Ses ve titreşim:** Tarık'ın kararıyla ikisi de kaldı. "Ses: kapalı" artık hatırlanıyor ve kapalıyken ses hiç kurulmuyor. Titreşim eskisi gibi kapalı gelir.
 - **Alçak ekranlar** (`kapi.css`): yan tutulan telefonda (750×295, 667×330) ve 320×523'te kapak, duraklatma ve paneller kaydırmadan sığıyor. Tarama artık düğmeden taşan yazıyı da yakalıyor.
 - **Lisanslar:** Jersey 10 ve VT323 metinleri oyunun klasöründe.
+
+## 22. Ekran ve akış (27 Aralık 2026)
+
+Tarık yayındaki oyunu oynadı: neyin ne olduğu ve hangi tuşun ne yaptığı anlaşılmıyor, ekranda harita yok, akış çok hızlı.
+
+- **Harita** (`ekran.js`): sokağın küçük haritası hep ekranda. Kapılar harfle, oyuncu yeşil noktayla, hedef yanıp sönerek görünür; mesaide teslim edilecek kapılar, sokakta yardım isteyen ve Vadeci de. Basınca Atlas açılır.
+- **Tuş şeridi:** o an işe yarayan tuş parlar ve ne yapacağını yazar ("E Bakkala gir"). P telefon, **K kol saati (yeni)**, M harita; üçüne tıklanır da. Dokunmatikte E düğmesinin üstünde yapılacak iş yazar, kola dokununca saat açılır. K'yı yürümeye atamış oyuncuda kısayol geri çekilir.
+- **Tur** (`tanit.js`): ilk hayatta altı adım, saat durur. "Nasıl oynanır" içinden yeniden açılır.
+- **Akış** (`tempo.js`): bir saniye bir dakika değil, yaklaşık elli saniye. Karar okurken bunun üçte biri. Mini oyunlar ve mesai aynı oranda ağırlaşır, yürüyüş ağırlaşmaz. Ayarlar'da Sakin, Normal, Hızlı; Hızlı eski tempodur. Bildirimler boylarına göre 5-11 saniye kalır.
+- **Denge:** oranlar yalnız gerçek zamanda işler. 29 robotun birer ayı eski kayıtla bire bir aynı, `?sade=1` 60/60.
+- **Kalıcı test:** `test/ekran.py`. `test/arayuz.py` artık haritayı ve şeridi de ölçüyor: 117 ekran, 0 bulgu.
+- Bilinen etki: gerçek oyuncunun okuma ve yürüme payı azaldığı için oyun robot ölçümünden bir parça bağışlayıcı.
+
+## 23. Semtler: motor ve Rakkas Çarşısı (27 Aralık 2026)
+
+Genişlemenin ilk oynanan parçası. Yayında değil; `clocked/genisleme` dalında birikiyor.
+
+- **Yol** (`semt.js`): ikinci gün kahvehanenin sağında Dakkabüs durağı açılır. Bilet on dakika, yol 12 dakika; yaya 40 dakika ve bedava. Son sefer 23.00.
+- **Dünya değişimi:** içeri girince Akrep'in insanları, kapıları ve ışıkları kenara konur, dönünce aynen gelir. `G.semt` yokken hiçbir semt kuralı işlemez.
+  Yardım isteyen komşu beklemez: sen yokken saati işler, biterse ölür. Cuma, pazar, taksit ve ev Akrep'te kalır.
+- **Rakkas Çarşısı** (`semt-dunya.js`, `icerik/rakkas.json`): altı dükkân, beşer adımlık hikâyesi olan üç kişi, on dört sokak olayı, 58 seçenek.
+  Adımlar önceki seçimi hatırlar. Kişi günde bir kez anlatır, sokakta günde bir olay olur, kayıttan açınca aynı olay durur.
+- **Tezgâh** (`tezgah.js`): depo yerine geçen günlük iş. Basılı tut, fiyat yükselsin; yüzü kızarınca bırak. Kısa dokunuşla da oynanır.
+  Ölçüm, aç ve yorgun değilken, 12'şer gün: orta 31,7 saat (depo 31,5), usta 34,5, sakar 29,9, sınırı hep aşan 27,3.
+- **Öteki işler:** Lokanta (yemek, akşam bulaşığı), Sahaf (yarının sütunu, Cönk yaprağı), Tartı Memuru (aranma siler, borcunla tartar), Emanetçi, Çay ocağı.
+- **Görsel:** oda ve portre resimleri gelene kadar sokak ve piksel yüz görünür. `icerik-yap.mjs` yalnız var olan resmi oyuna yazar.
+- **Test:** `test/semt.py`. `test/arayuz.py` yedi semt ekranını da ölçer: 180 ekran, 0 bulgu. 29 robotun birer ayı eski kayıtla bire bir aynı, `?sade=1` 60/60.
+- **Ölçülmedi:** bütün ayı çarşıda geçiren robot yok. Saat sınıfları (`ONERI_SEMT.saat`) yer tutucudur, F1'de ölçülecek.
+
+## 24. Dört semtte dolaşmak ve çalışmak (27 Aralık 2026)
+
+A1 ve A2, `clocked/genisleme` dalında. [İçerik, görseller ve ölçüm raporu](../../scripts/clocked/icerik/RAPOR.md).
+
+- Rakkas ikinci gün açılır. Dördüncü gün Zemberek, altıncı gün Kum Saati, sekizinci gün Yelkovan hatta katılır.
+  Birden çok durak açılınca önce ineceğin yeri seçersin. Uzak duraklara Dakkabüs 24, yaya yol 80 dakika sürer.
+  Tamirhanede bisiklet toplatırsan Akrep dışındaki duraklardan 20 ya da 40 dakikada gidersin.
+- Zemberek'te sağlam parçayı banttaki çizgide geçir, çatlak parçayı bırak. Kum Saati'nde yükün ağırlığına göre
+  sandığı küfeye dengeli indir. Yelkovan'da kâğıtla mührün yazısı aynı olunca bas. Mühür ikinci kez gelir.
+  E tuşu, eylem düğmesi ve oyun alanına bir dokunuş aynı işi görür.
+- Depo, Tezgâh, Hat, Hal ve Kâtip aynı günlük hakkı kullanır. Yeni işlerde on turun her biri bir oyun saati.
+  `G.calisti` ve açık vardiya güne yazılır. Yarıda çıkarsan ücret alamazsın. `semtler` içinde `hat`, `hal` ve
+  `katip` isteğe bağlıdır. `kayit.js` gün, vardiya sayısı ve puanı denetler.
+- Bugünkü olayı bitirip başka semte geçmek ikinci bir olay açmaz. Çark, buz ve ihbarın günlük sınırları vardır.
+  Bir kişinin o gün anlattığı hikâye tekrar etmez. Önceki seçime bağlı adımlar kayıttaki izleri kullanır.
+- İlk yolculuğun son bölümünde semtin görünümü açılır. İç mekânlar kapıdan girince, ikinci yüzler konuşmada gelir.
+  Başlıkta yeni resimler istenmez. Akrep'teki hedef yalnız eski Rakkas davetini korur.
+
+## 25. Gelişim: beceri, kıdem, çanta, ev, üç taraf (27 Aralık 2026, F1)
+
+Hepsi `gelisim.js` içinde, sayıları `ONERI_GELISIM`. Semte hiç gitmeyenin ayı eskisiyle bire bir aynıdır: etkilerin hepsi semt kurallarına dokunur,
+Akrep'in hesabı yalnız evine eşya koyan ya da bir tarafa yazılan için değişir.
+
+- **Dört beceri (0-5).** Kullandıkça artar, satın alınmaz. Kol: aç ve yorgunken semt işlerinde kesinti azalır (basamak başına %8). El: semt işlerinde zaman ağırlaşır (%3,5).
+  Dil: konuşmalarda ödenen bedel iner (%6). Ayak: yaya ve bisiklet yolu kısalır (%8). Aynı işte on vardiya en üst basamağa çıkarır.
+- **Kıdem.** Aynı işte 4, 9 ve 15. gün: çırak, kalfa, usta. Vardiya başına prim 15, 30 ve 60 dakika. Bir işte usta olan öteki işlere çırak başlar.
+- **Çanta.** Altı göz. Çark ve kumaş satılır ya da hikâyesi olan birine hediye edilir (güven +1, kişi başına bir kere). Kavanozdaki toz kanıttır:
+  Gazete'ye giderse itibar +2 ve aranma +1, Karakol'a giderse +3 saat ve Cemile küser.
+- **Ev.** Soba (Hurdalık, 5 sa): haftada bir yorgun sabahı siler. Kilit (Tamirhane, 4 sa): evde yakalanan borçludan Vadeci 3 saat az alır. Radyo (Gazete, 3 sa):
+  sabah kartında seni kimin sorduğunu söyler. Şilte (Kumaşçı, 6 sa): beş saatten kısa uyku yormaz. Çantada taşınır, eve girince kurulur; evsizken işlemez.
+- **Rehin.** Emanetçi taşıdığın ev eşyasına fiyatının %60'ını verir, yedi gün içinde %75'ine geri alırsın. Tek rehin.
+- **Üç taraf.** Esnaf Odası (Rıza): çarşıda sattığın %25 fazla eder, lokanta bakkal fiyatına. Hat Sendikası (Lokal): indirimli tabak, kötü günde ücret tabanı.
+  Vakit İdaresi: Dakkabüs pasosu, aranma −1. Aidat 2 saat. Yalnız biri; ayrılan silinir, geri yazılmaz, itibarı bir düşer.
+  24. günden sonra, beş günlük üyeye bir kapı açılır: Oda sandığı ya da grev fonu 8 saat, İdare'de köprü harcı %10 eksik.
+- **Görünür yer.** Telefonda İşler sayfası, dekontta "Hüner" satırı, "Nasıl oynanır".
+
+### Ölçüm (`test/semt-ay.py`, 12 tohum, robot başına tam ay)
+
+| Robot | Sağ kalan | Aylık kazanç | Depoya göre | Yol gideri |
+| --- | ---: | ---: | ---: | ---: |
+| depo, orta | 8/12 | 929 sa | | |
+| Tezgâh, orta | 12/12 | 979 | +%5,3 | 11 sa |
+| Hat, orta | 12/12 | 961 | +%3,4 | 10 |
+| Hal, orta | 12/12 | 960 | +%3,3 | 10 |
+| Kâtip, orta | 12/12 | 956 | +%2,8 | 9 |
+| depo, usta | 12/12 | 1002 | +%7,9 | |
+| Tezgâh, usta | 12/12 | 1060 | +%14,0 | 11 |
+| Kâtip, sakar | 2/12 | 868 | −%6,5 | 8 |
+| depo + her akşam ek iş | 12/12 | 960 | +%3,3 | |
+| Hal + ek iş | 12/12 | 1022 | +%9,9 | 10 |
+| Hat + ek iş + revir | 10/12 | 1105 | +%18,9 | 10, revir 75 |
+| Kâtip + ek iş + sigorta | 12/12 | 1074 | +%15,6 | 9, sigorta 55 |
+
+- Dört meslek birbirinin üç puan içinde; hedef yüzde 25'ti. Fark kıdem priminden ve ücretin oynamamasından gelir.
+- Bu turda değişen üç sayı: revir 2 → 3 saat, sigorta 1,5 → 2,5 saat, Kol basamağı %15 → %8. Öncesinde "ek iş + revir" giderler düşünce depodaki aynı düzenden %9 iyiydi,
+  şimdi üç semtte de %5-6. Kol %15 iken aç çalışmak erzaktan ucuza geliyordu.
+- İçerikteki saat sınıfları (`ONERI_SEMT.saat`) aynı kaldı: bütün hikâye ve olaylarda en açgözlü seçimler ayda en çok 40 saat kadar getirir, en cömertleri 35 saat kadar götürür.
+
+## 26. Birleştirme ve yayın (27 Aralık 2026, O1)
+
+- **Hüner sayfası.** Telefonda İşler'in altından açılır: dört beceri çubuğu, altı göz çanta, dört ev eşyası, kıdem, taraf, rehin. Kutuya dokununca ne işe yaradığı ve nerede satıldığı yazar.
+- **Yan sonlar.** Otuzuncu gece bir tarafın kapısını açmış olan onunla (Çarşının adamı, Hattın sözü, İçerideki imza), açmamış usta kendi işiyle (Elin işi tanıdı) kapatır ayı.
+  İki söz ve dekontta bir ad; üç büyük son ve hesap değişmez.
+- **Uzun menü.** Altı ve daha çok seçenekte "Çık" ekranın altında sabit durur. Üye olunan defter ve öğrenilen "nasıl yapılır" satırı listeden düşer.
+- **Ev ve taraf ölçümü.** `test/semt-ay.py` robotları artık önce biriktirir, sonra alır, dükkânın açılışını bekler (12 tohum, depoya göre aylık kazanç):
+  Oda üyesi +%6,2 (üyesiz +%5,3), Sendika +%5,0 (+%3,4), İdare +%2,8 ama yol gideri 9 yerine 1 saat. Şilte + ek iş +%7,5 (şiltesiz aynı), soba ve kilit + ek iş +%9,4 (eşyasız +%7,5).
+  Ek iş yapmayan birine soba ve kilit para kazandırmaz (−%1,8); radyo da öyle (−%2,0). Hiçbiri tek başına ayı kurtarmaz ya da batırmaz.
+- **Dayanıklılık.** `test/dayaniklilik.py` her hayatın ikinci gününde Rakkas'a gidip döner.
+- **Denenmedi:** gerçek telefon.
+
+Genişleme planı: [GENISLEME.md](GENISLEME.md).

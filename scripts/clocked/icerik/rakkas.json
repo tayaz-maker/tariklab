@@ -1,0 +1,218 @@
+{
+  "semt": "rakkas",
+  "ad": "Rakkas Çarşısı",
+  "tanitim": "Burada saat sallanır. Fiyat da öyle.",
+  "yerler": [
+    { "id": "kumasci", "ad": "Kumaşçı Rıza", "kim": "riza", "acik": [420, 1200], "is": "Tezgâhta dur, pazarlıktan pay al",
+      "sozler": ["Metresini ölç, müşterisini de ölç. İkisi de çekince uzar.", "Bu kumaş solmaz. Çünkü ben gündüz çıkarmam."] },
+    { "id": "emanetci", "ad": "Emanetçi", "kim": "sidika", "acik": [480, 1290], "is": "Vadesi geçen eşyayı ucuza al, rehin bırak",
+      "sozler": ["Bıraktığın şey sende kalmaz. Sende kalan da eskisi gibi olmaz.", "Fiş kaybolursa eşya da kaybolur. Sonra ben de."] },
+    { "id": "lokanta", "ad": "Lokanta", "kim": "cemile", "acik": [390, 1320], "is": "Sıcak yemek, akşam bulaşığı",
+      "sozler": ["Çorba var, bir de çorbanın suyu var. Ucuzu ikincisi.", "Tabağı sıyırma, deseni gidiyor. O deseni ben ödedim."] },
+    { "id": "sahaf", "ad": "Sahaf Naim", "acik": [540, 1230], "is": "Yarının gazetesinden bir sütun, ikinci el her şey",
+      "sozler": ["Kitap okumak bedava. Kitabı kapatmak ücretli.", "Yarının gazetesi bende. Bugün anlamazsın, yarın da işine yaramaz. Bakacak mısın?"] },
+    { "id": "tarti", "ad": "Tartı Memuru", "acik": [540, 1020], "is": "Kaydını temize çektir, adın listeden insin",
+      "sozler": ["Terazi doğru. Yanlış olan sizsiniz, onu da tartarız.", "Kefeye parmak koymuyoruz. Yönetmelikte avuç yazıyor."] },
+    { "id": "ocak", "ad": "Çay ocağı", "acik": [360, 1320], "is": "Bir çay iç, çarşının ağzını dinle",
+      "sozler": ["Çay taze. Dedikodu demli.", "Şekeri azalttım. Millet acıya alıştı, israf oluyordu."] }
+  ],
+  "kisiler": [
+    { "id": "sidika", "ad": "Emanetçi Sıdıka", "yas": 58, "is": "Yirmi yıldır başkasının nikâh yüzüğünü saklıyor",
+      "adimlar": [
+        { "id": "fis", "gun": 2, "guven": 0, "soz": "Babanın köstekli saati bende. On bir yıldır fişini bekliyorum. Fiş sende mi?",
+          "secenekler": [
+            { "id": "sor", "t": "Neden bırakmış?", "etki": { "guven": 1, "iz": "saati_sordu" }, "cevap": "Sen doğmuşsun o hafta. Ebeye peşin ödenir." },
+            { "id": "zorla", "t": "Fişsiz verir misin?", "alt": "ucuza kapatmaya çalış", "etki": { "saat": "-az", "guven": -1, "iz": "saati_zorladi" }, "cevap": "Verirsem yarın herkes babasının saatini hatırlar." }
+          ] },
+        { "id": "defter", "gun": 4, "guven": 0, "soz": "Eski defteri açtım. Babanın adının yanında bir imza daha var. Kefil olmuş biri. Okuyayım mı?",
+          "secenekler": [
+            { "id": "oku", "t": "Oku.", "etki": { "guven": 1, "iz": "kefili_biliyor" }, "cevap": "Hatice yazıyor. Alt kattaki Hatice. Bana hiç söyleme demişti." },
+            { "id": "kapat", "t": "Kapat. Sırsa sır kalsın.", "etki": { "guven": 2 }, "cevap": "Baban da öyle derdi. Sonra bir şey daha bırakırdı." }
+          ] },
+        { "id": "denetim", "gun": 7, "guven": 1, "soz": "İdare sahipsiz emanetleri topluyor. Yarın gelirler. Üç günlüğüne sana bir kutu versem, açmasan?",
+          "secenekler": [
+            { "id": "al", "t": "Kutuyu al", "alt": "zabıta seni de arar", "etki": { "guven": 2, "aranma": 1, "esya": "+kutu", "iz": "kutu_sende" }, "cevap": "Sallama. İçinde kimin neyi var, ben bile unutmaya çalışıyorum." },
+            { "id": "hayir", "t": "“Benim de saklayacak yerim yok.”", "etki": { "guven": 1 }, "cevap": "Doğru söyledin. Yalan söyleseydin alırdım seni bu işe." }
+          ] },
+        { "id": "geri", "gun": 11, "guven": 2, "iz": "saati_sordu", "soz": "Babanın saatinin sorumluluğu benden çıktı, süre doldu. İstersen satarım, istersen kurarım.",
+          "secenekler": [
+            { "id": "sat", "t": "Sat, payımı ver", "etki": { "saat": "+cok", "iz": "saat_satildi" }, "cevap": "Alan adam kurmadan taktı. Süs dedi. Saat de sustu." },
+            { "id": "kur", "t": "Kur, bir dinleyeyim", "etki": { "saat": "-cokaz", "guven": 2, "iz": "saat_kuruldu" }, "cevap": "Yirmi üç yaşında bir ses. Baban o gün senden küçükmüş." }
+          ] },
+        { "id": "yuzuk", "gun": 16, "guven": 3, "soz": "Kendi yüzüğümü de rafa koymuşum. Fişi yok. Kocam mı unuttu, ben mi, onu bulamıyorum.",
+          "secenekler": [
+            { "id": "bekle", "t": "“Bir ay daha dursun.”", "etki": { "guven": 1, "itibar": 1 }, "cevap": "Yazdım. Emanet sahibi: ben. Vade: bakarız." },
+            { "id": "tak", "t": "“Tak, senin zaten.”", "etki": { "guven": 2, "iz": "yuzugu_takti" }, "cevap": "Parmağım kalınlaşmış. Yüzük değil, yıllar girmiyor." }
+          ] }
+      ] },
+    { "id": "riza", "ad": "Kumaşçı Rıza", "yas": 46, "is": "Dükkânı babasından, borcu kendinden",
+      "adimlar": [
+        { "id": "kural", "gun": 2, "guven": 0, "soz": "Kuralım üç tane. Müşteriye yalan yok, eksik söz var. Kasaya el yok, göz var. Üçüncüyü öğrenince söylerim.",
+          "secenekler": [
+            { "id": "tamam", "t": "Eksik söz ne demek?", "etki": { "guven": 1 }, "cevap": "“Solmaz” dersin. “Islanmazsa” demezsin. Hava zaten hep yağmurlu." },
+            { "id": "gul", "t": "“Üçüncüyü sen de bilmiyorsun.”", "etki": { "guven": 1, "iz": "rizayi_yakaladi" }, "cevap": "Babam söylemeden öldü. On yıldır uyduruyorum." }
+          ] },
+        { "id": "top", "gun": 5, "guven": 1, "soz": "Şu top kumaş on iki metre yazıyor, on bir buçuk çıkıyor. Yarım metre kimin cebinden gitsin?",
+          "secenekler": [
+            { "id": "senden", "t": "“Senin cebinden.”", "etki": { "guven": 1, "itibar": 1 }, "cevap": "Bak bunu babam da derdi. O yüzden battı." },
+            { "id": "musteri", "t": "“Müşteri zaten ölçmüyor.”", "etki": { "saat": "+az", "guven": 1, "iz": "eksik_metre" }, "cevap": "Pay senin. Rüyana metre girerse karışmam." }
+          ] },
+        { "id": "senet", "gun": 9, "guven": 1, "soz": "Kadir dükkâna uğramış. Senedimi satın almış. Haftaya bu tezgâh onun olabilir. Bir akıl ver.",
+          "secenekler": [
+            { "id": "oda", "t": "“Esnafı topla, birlikte ödeyin.”", "etki": { "guven": 2, "itibar": 1, "iz": "esnaf_toplandi" }, "cevap": "On dört dükkân, on dört saat. Kimse kimseye bakmadan attı kutuya." },
+            { "id": "sat", "t": "“Malı bu gece sat, kalma.”", "etki": { "saat": "+orta", "guven": -1, "iz": "gece_satisi" }, "cevap": "Yarısını sattık. Kalan yarısı bana bakıyor." }
+          ] },
+        { "id": "ucuncu", "gun": 14, "guven": 2, "iz": "esnaf_toplandi", "soz": "Üçüncü kuralı buldum. Esnaf Odası’nda defter boş, başa sen geç dediler. Ben mi geçeyim, sen mi?",
+          "secenekler": [
+            { "id": "riza", "t": "“Sen geç, ben yanında dururum.”", "etki": { "guven": 2, "iz": "oda_rizada" }, "cevap": "Kural üç: Yanındakini say. Yazdım duvara." },
+            { "id": "ben", "t": "“Defteri bana ver.”", "etki": { "itibar": 1, "aranma": 1, "iz": "oda_sende" }, "cevap": "Adın yazıldı. İdare de okudu. İkisi aynı deftermiş." }
+          ] },
+        { "id": "tabela", "gun": 20, "guven": 3, "soz": "Tabelayı yenileyeceğim. “Rıza” yazıyor, yanına yer bıraktım. Dolduracak mısın?",
+          "secenekler": [
+            { "id": "yaz", "t": "“Yaz.”", "etki": { "guven": 2, "iz": "tabelada_adin" }, "cevap": "Boyacı harf başına alıyor. Kısa adın varmış, sevdim." },
+            { "id": "bos", "t": "“Boş kalsın, gelen bulur.”", "etki": { "guven": 1, "saat": "+az" }, "cevap": "Boyanın parasını sana vereyim o zaman. Boşluğun değeri bu kadarmış." }
+          ] }
+      ] },
+    { "id": "cemile", "ad": "Aşçı Cemile", "yas": 39, "is": "Kazanı üç mahalle doyuruyor, tartı memuru hariç",
+      "adimlar": [
+        { "id": "tabak", "gun": 3, "guven": 0, "soz": "Senin kız kardeşin var, değil mi? Tabağına bakarken belli ediyorsun. Yarısını hep kenara çekiyorsun.",
+          "secenekler": [
+            { "id": "evet", "t": "“Elif. Yemek yaptım sanıyor.”", "etki": { "guven": 1, "iz": "elifi_anlatti" }, "cevap": "Kabı getir akşama. Yaptığın yemeği doldurayım." },
+            { "id": "hayir", "t": "“Doydum da ondan.”", "etki": { "guven": 1, "saat": "-cokaz" }, "cevap": "Doyan adam ekmeği cebine koymaz. Neyse, su iç." }
+          ] },
+        { "id": "tuz", "gun": 6, "guven": 1, "soz": "Kazana tuz diye İdare’nin tozunu verdiler. Yiyenin saati yavaş işliyormuş, kendisi de. Dökeyim mi?",
+          "secenekler": [
+            { "id": "dok", "t": "“Dök, bugün açız.”", "etki": { "guven": 2, "saat": "-az", "iz": "kazan_dokuldu" }, "cevap": "Üç yüz tabak döktük. İki yüz doksan dokuzu küfretti, biri sordu." },
+            { "id": "sakla", "t": "“Bir avuç sakla, kanıt olur.”", "etki": { "guven": 1, "esya": "+toz", "iz": "toz_sende" }, "cevap": "Kavanoza koydum. Üstüne tarhana yazdım. Kimse tarhanaya dokunmaz." }
+          ] },
+        { "id": "ocak", "gun": 10, "guven": 1, "iz": "kazan_dokuldu", "soz": "Dün döktüğüm kazanı duymuşlar. Ocağı mühürlediler. Üç mahalle akşama ne yiyecek?",
+          "secenekler": [
+            { "id": "sokak", "t": "Kazanı sokağa kuralım", "alt": "bütün akşam taşırsın", "etki": { "saat": "-orta", "itibar": 1, "guven": 2, "iz": "sokak_kazani" }, "cevap": "Mühür kapıda kaldı, biz dışarıda. Memur sıraya girdi, iki tabak aldı." },
+            { "id": "memur", "t": "Memurla konuşayım", "alt": "adın geçer", "etki": { "aranma": 1, "guven": 1 }, "cevap": "Mührü söktü. Sökme bedelini de sana yazdı." }
+          ] },
+        { "id": "cocuk", "gun": 15, "guven": 2, "soz": "Kazanın dibinde uyuyan biri var. Yirmi yaşında, evi yok, saati üç. Bulaşığa alsam yevmiyesini kim verecek?",
+          "secenekler": [
+            { "id": "sen", "t": "“İlk haftası benden.”", "etki": { "saat": "-orta", "guven": 2, "iz": "bulasikci_aldi" }, "cevap": "Adı Yunus. Tabağı iki kere yıkıyor, biri kendisi için." },
+            { "id": "is", "t": "“Bana verdiğin bulaşığı ona ver.”", "etki": { "guven": 2, "itibar": 1 }, "cevap": "Senin işini aldı, senden az aldı. Yine de sana dua ediyor." }
+          ] },
+        { "id": "sofra", "gun": 22, "guven": 3, "soz": "Pazar akşamı uzun sofra kuruyorum. Herkes bir şey getirsin dedim. Sen ne getireceksin?",
+          "secenekler": [
+            { "id": "saat", "t": "“Bir saatimi.”", "etki": { "saat": "-az", "guven": 1, "iz": "sofraya_saat" }, "cevap": "Ortaya koyduk. Kimse almadı. Sabaha kadar orada işledi." },
+            { "id": "elif", "t": "“Elif’i.”", "etki": { "guven": 2, "iz": "sofraya_elif" }, "cevap": "Kız iki tabak yedi, üçüncüyü saydı. Hesabı kuvvetli." }
+          ] }
+      ] }
+  ],
+  "olaylar": [
+    { "id": "sallanan_terazi", "saat": [600, 1080], "soz": "Tartı memuru terazinin kefesine parmağını basıyor. Sıradaki kadın saatini uzatmış, bakmıyor.",
+      "secenekler": [
+        { "id": "soyle", "t": "“Parmağını çek.”", "etki": { "itibar": 1, "aranma": 1 }, "cevap": "Kefe iki dakika hafifledi. Memurun bakışı ağırlaştı." },
+        { "id": "ort", "t": "Kadının önüne geç", "alt": "seni eksik tartsın", "etki": { "saat": "-cokaz", "itibar": 1 }, "cevap": "Kadın anladı. Teşekkür etmedi, yerini de almadı." }
+      ] },
+    { "id": "dusen_kese", "saat": [480, 1260], "soz": "Hamalın sırtından küçük bir kese düştü. İçi saat dolu gibi şıngırdıyor. Adam köşeyi dönüyor.",
+      "secenekler": [
+        { "id": "ver", "t": "Koş, yetiştir", "etki": { "itibar": 1, "saat": "-cokaz" }, "cevap": "Hamal keseyi açtı. İçinde düğme varmış. Yine de elini sıktı." },
+        { "id": "al", "t": "Ayağınla üstüne bas", "etki": { "saat": "+az", "aranma": 1 }, "cevap": "Yarısı düğme çıktı. Öbür yarısı birinin öğle yemeği." }
+      ] },
+    { "id": "sahte_kostek", "saat": [540, 1200], "soz": "Seyyar satıcı sana köstekli saat uzatıyor. “Altın abi.” Kösteğin ucu pas tutmuş.",
+      "secenekler": [
+        { "id": "bozma", "t": "“Pası da altın mı?”", "etki": { "itibar": 1 }, "cevap": "Çarşı güldü. Satıcı da güldü, sonra tezgâhı topladı." },
+        { "id": "al", "t": "Alıp tamire götür", "alt": "çarkları işe yarar", "etki": { "saat": "-cokaz", "esya": "+cark" }, "cevap": "Kapağın içi teneke, çarkları gerçek. Sahtenin de bir emeği var." }
+      ] },
+    { "id": "kapali_kepenk", "saat": [420, 720], "soz": "Bir kepenk üç gündür inik. İçeriden saat tıkırtısı geliyor. Komşu dükkânlar yürüyüşünü hızlandırıyor.",
+      "secenekler": [
+        { "id": "kaldir", "t": "Kepengi kaldır", "etki": { "saat": "-az", "itibar": 1 }, "cevap": "Yaşlı usta bayılmış. Yatağa değil, hesabın üstüne. Uyandırdık, topladı." },
+        { "id": "haber", "t": "Zabıtaya söyle, git", "etki": { "saat": "-cokaz" }, "cevap": "İki gün sonra geldiler. Tıkırtı kesilmişti, tutanak tuttular." }
+      ] },
+    { "id": "kumar_kutusu", "saat": [660, 1290], "soz": "Kemerin altında üç kutu, bir nohut. “Bul, iki katını al.” Elleri çok hızlı, gözü çok yavaş.",
+      "secenekler": [
+        { "id": "oyna", "t": "Ortadakini göster", "etki": { "saat": "-az" }, "cevap": "Nohut hiçbirinde yokmuş. Adam yutmuş." },
+        { "id": "kutu", "t": "Üçünü birden kaldır", "etki": { "saat": "+cokaz", "aranma": 1 }, "cevap": "Seyirci parasını geri aldı. Adam kutularını sana bıraktı, birini de kafana attı." }
+      ] },
+    { "id": "gelin_kumasi", "saat": [600, 1140], "soz": "Genç bir kadın gelinliklik kumaşın yarısını alıyor. “Gerisi hayale kalsın,” diyor, gülmüyor.",
+      "secenekler": [
+        { "id": "tamamla", "t": "Kalanını sen öde", "etki": { "saat": "-az", "itibar": 1 }, "cevap": "Davetiyeni şimdiden yazdı. Tarih yerini boş bıraktı." },
+        { "id": "fikir", "t": "“Kısa kes, dans edersin.”", "etki": { "itibar": 1 }, "cevap": "Eteğini diz hizasında tuttu. İlk o zaman güldü." }
+      ] },
+    { "id": "isik_kesik", "saat": [900, 1290], "soz": "Çarşının ampulleri aynı anda söndü. Karanlıkta herkesin kolu yeşil yeşil yanıyor. Kimin kaç saati var, belli.",
+      "secenekler": [
+        { "id": "ort", "t": "Ceketini koluna çek", "etki": { "saat": "-cokaz" }, "cevap": "Bir tek sen karanlıkta kaldın. Ayağına üç kişi bastı." },
+        { "id": "bagir", "t": "“Herkes kolunu indirsin!”", "etki": { "itibar": 1, "saat": "-cokaz" }, "cevap": "Çarşı bir an sahiden karardı. Kimse kimseyi saymadı." }
+      ] },
+    { "id": "eski_borc", "saat": [480, 1200], "soz": "Yaşlı bir adam kolunu tutuyor. “Sen onun oğlusun. Bana bir öğle yemeği borcu var babanın.”",
+      "secenekler": [
+        { "id": "ode", "t": "Lokantaya götür", "etki": { "saat": "-az", "itibar": 1 }, "cevap": "Adam yerken babanı anlattı. İkisi de hep geç kalırmış." },
+        { "id": "inkar", "t": "“Ben kimsenin oğlu değilim.”", "etki": { "saat": "-cokaz" }, "cevap": "Bakışını yere indirdi. “O da öyle derdi,” dedi." }
+      ] },
+    { "id": "kontrol_noktasi", "saat": [660, 1080], "soz": "İdare çarşının ortasına masa kurmuş. “Saat sayımı. Fazlası vergilendirilecek, eksiği not edilecek.”",
+      "secenekler": [
+        { "id": "say", "t": "Kolunu uzat", "etki": { "saat": "-az" }, "cevap": "Fazlan yokmuş. Sayım ücreti kestiler." },
+        { "id": "arka", "t": "Halıların arkasından geç", "etki": { "saat": "-cokaz", "aranma": 1 }, "cevap": "Üç halı, bir halıcı, bir de memur çıktı arkadan. O da kaçıyormuş." }
+      ] },
+    { "id": "calan_saat", "saat": [420, 1260], "soz": "Vitrindeki yüz saat aynı anda çalıyor. Dükkâncı kulaklarını kapatmış: “Hangisi doğru, artık umurumda değil!”",
+      "secenekler": [
+        { "id": "sustur", "t": "Teker teker sustur", "etki": { "saat": "-cokaz", "esya": "+cark" }, "cevap": "Doksan dokuzunu susturdun. Sonuncusu haklıymış, ona dokunmadın." },
+        { "id": "dinle", "t": "Durup dinle", "etki": { "saat": "-az", "itibar": 1 }, "cevap": "Çarşı da durdu. Bir dakika herkes aynı saatte yaşadı." }
+      ] },
+    { "id": "yanlis_paket", "saat": [540, 1200], "soz": "Bir çırak eline paket tutuşturup kaçtı: “Abi bunu sen al, ustam sorarsa ben ölmüşüm.”",
+      "secenekler": [
+        { "id": "ustasi", "t": "Ustasını bul", "etki": { "saat": "-cokaz", "itibar": 1 }, "cevap": "Usta paketi aldı, çırağı affetti. Paketi açmaya o da korkuyor." },
+        { "id": "ac", "t": "Aç, bak", "etki": { "esya": "+kumas", "aranma": 1 }, "cevap": "Kaçak kumaş. Kokusu bile vergisiz." }
+      ] },
+    { "id": "kahveci_iddia", "saat": [600, 1260], "soz": "Çay ocağında iddia var. Tepsiyi tek elle kemere kadar götüren yarım saat alacak. Düşüren bardakları ödeyecek.",
+      "secenekler": [
+        { "id": "tasi", "t": "Tepsiyi al", "etki": { "saat": "+cokaz", "itibar": 1 }, "cevap": "Bir damla döktün. Hakem “ter” yazdı." },
+        { "id": "bahis", "t": "Başkasına oyna", "etki": { "saat": "-cokaz" }, "cevap": "Adam yolda durup selam verdi. Selam pahalıya patladı." }
+      ] },
+    { "id": "kayip_teyze", "saat": [480, 1140], "soz": "Bir teyze aynı kemerin altından dördüncü kez geçiyor. “Çıkışı değiştirmişler,” diyor. Kapı arkasında duruyor.",
+      "secenekler": [
+        { "id": "gotur", "t": "Koluna gir, çıkar", "etki": { "saat": "-az", "itibar": 1 }, "cevap": "Kapıya vardınız. “Girişmiş bu,” dedi, geri döndü." },
+        { "id": "isaret", "t": "Kapıya tebeşirle ok çiz", "etki": { "saat": "-cokaz", "itibar": 1 }, "cevap": "Akşama herkes oku takip ediyordu. İdare oku söktü, teyzeyi alıkoydu diye laf çıktı." }
+      ] },
+    { "id": "ucuz_saat", "saat": [780, 1290], "soz": "Kemer altından bir fısıltı: “Üç saati iki saate veriyorum. Soru sorma.” Adamın kolu bembeyaz, izi yeni.",
+      "secenekler": [
+        { "id": "al", "t": "Al, soru sorma", "etki": { "saat": "+az", "aranma": 1 }, "cevap": "Saat koluna geçti. Bir süre senin gibi atmadı." },
+        { "id": "sor", "t": "“Kimin bu?”", "etki": { "saat": "-cokaz", "itibar": 1 }, "cevap": "“Benim,” dedi. İnanmak bir çay parası tuttu, ısmarladın." }
+      ] }
+  ],
+  "kalabalik": [
+    { "sert": "Pazarlık yapıyoruz, siktir git biraz sonra gel.", "temiz": "Pazarlık yapıyoruz, sen biraz sonra gel." },
+    { "sert": "İki metre dedim, adam iki karış ölçtü amk.", "temiz": "İki metre dedim, adam iki karış ölçtü." },
+    { "sert": "Bu kemer kaç yıllık? Benim borçtan genç.", "temiz": "Bu kemer kaç yıllık? Benim borçtan genç." },
+    { "sert": "Fiyatı duyunca götüm terledi, kumaşı ondan aldım.", "temiz": "Fiyatı duyunca terledim, kumaşı ondan aldım." },
+    { "sert": "Son fiyat dedi. Dün de son demişti pezevenk.", "temiz": "Son fiyat dedi. Dün de son demişti." },
+    { "sert": "Ampul mü yanıyor, bizim ömür mü, belli değil.", "temiz": "Ampul mü yanıyor, bizim ömür mü, belli değil." },
+    { "sert": "Emanet bıraktım, geri alana kadar öldüm öldüm dirildim.", "temiz": "Emanet bıraktım, geri alana kadar öldüm öldüm dirildim." },
+    { "sert": "Terazi hileli değilmiş. Biz hafifmişiz amına koyayım.", "temiz": "Terazi hileli değilmiş. Biz hafifmişiz." },
+    { "sert": "Çorbada et aradım, garson “hayırlısı” dedi.", "temiz": "Çorbada et aradım, garson “hayırlısı” dedi." },
+    { "sert": "Halı uçuyormuş. Taksiti uçmuyor ama.", "temiz": "Halı uçuyormuş. Taksiti uçmuyor ama." },
+    { "sert": "Üç dükkân gezdim, aynı yalanı üç renkte sattılar.", "temiz": "Üç dükkân gezdim, aynı yalanı üç renkte sattılar." },
+    { "sert": "Bana “abi” deme, abi deyince fiyat artıyor.", "temiz": "Bana “abi” deme, abi deyince fiyat artıyor." },
+    { "sert": "Çırak beni kazıkladı. On yaş küçük, on kat orospu çocuğu.", "temiz": "Çırak beni kazıkladı. On yaş küçük, on kat uyanık." },
+    { "sert": "Saatimi tamire verdim, yanlış adama vermişim.", "temiz": "Saatimi tamire verdim, yanlış adama vermişim." },
+    { "sert": "Burası serin diyorlar. Cebin boşalınca üşüyorsun tabii.", "temiz": "Burası serin diyorlar. Cebin boşalınca üşüyorsun tabii." },
+    { "sert": "Bit kadar düğmeye on dakika. Sokarım böyle iliğe.", "temiz": "Bit kadar düğmeye on dakika. Açık gezerim daha iyi." },
+    { "sert": "İndirim varmış. Önce bindirmişler.", "temiz": "İndirim varmış. Önce bindirmişler." },
+    { "sert": "Karım “bir şey alma” dedi. Üç poşet hiçbir şey aldım.", "temiz": "Karım “bir şey alma” dedi. Üç poşet hiçbir şey aldım." },
+    { "sert": "Memur geliyor, tezgâhı değil yüzünü topla.", "temiz": "Memur geliyor, tezgâhı değil yüzünü topla." },
+    { "sert": "Dükkânı devraldım, içinden adamın kaynanası çıktı.", "temiz": "Dükkânı devraldım, içinden adamın kaynanası çıktı." },
+    { "sert": "Veresiye defteri roman oldu. Sonu boktan.", "temiz": "Veresiye defteri roman oldu. Sonu kötü." },
+    { "sert": "Kumaş İngiliz dedi. Kumaş da ben de inanmadık.", "temiz": "Kumaş ithal dedi. Kumaş da ben de inanmadık." },
+    { "sert": "Yer gösterici oldum. Yerimi kimse göstermedi.", "temiz": "Yer gösterici oldum. Yerimi kimse göstermedi." },
+    { "sert": "Akşam ezanına yarım saat kala fiyatlar insafa geliyor.", "temiz": "Akşama yarım saat kala fiyatlar insafa geliyor." }
+  ],
+  "mesajlar": [
+    { "kim": "sidika", "gun": 3, "soz": "Fişi buldun mu? Bulmadıysan da gel, çay koydum." },
+    { "kim": "riza", "gun": 4, "soz": "Bugün tur kafilesi var. Gözleri vitrinde, kulakları kapalı. Erken gel." },
+    { "kim": "cemile", "gun": 8, "soz": "Kabın bende kalmış. Boş vermek ayıp, içine bir şey koydum." },
+    { "kim": "riza", "gun": 12, "soz": "Yağmur çatıdan giriyor. Kumaş değil şemsiye satacağız." },
+    { "kim": "sidika", "gun": 18, "soz": "Rafta bir raf buldum. Üstünde babanın yazısı var, okunmuyor. Birlikte bakalım." },
+    { "kim": "cemile", "gun": 24, "soz": "Tartı memuru yemeğe geldi. Tabağını tarttım, içi rahat etti." }
+  ],
+  "meslek": {
+    "ad": "Tezgâhtar",
+    "iyi": ["Kasa akşam gülümsedi. Bir dişi eksikti.", "Bugün müşteri aldığına, ben sattığıma inanamadım.", "Üç kişi teşekkür etti. Biri geri gelip iade etti, teşekkürü."],
+    "kotu": ["Bir tek yağmur alıcı çıktı.", "Müşteri kumaşı değil seni elledi, ikisini de almadı.", "Kasada benim hüznüm var. Onu da bozduramıyoruz."],
+    "terfi": ["Önlüğün ipi uzadı. Demek ki yetkin arttı.", "Artık metre sende. Kısa tutma, boyun da ölçülür."],
+    "kovulma": ["Önlüğü bırak, lekesi sende kalsın.", "Bugünlük git. Yarın gel, unutmuş gibi yaparız."]
+  }
+}
