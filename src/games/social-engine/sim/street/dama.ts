@@ -5,7 +5,7 @@
 // chequered pairs; the clock on one of them runs until it is left. The words are in world/street/dama.ts. It comes after the first screen (core/late.ts).
 import { burasi, disarida, evdenUzak } from "../yer.ts";
 import type { Career, Player, Wheels, World } from "../../core/types.ts";
-import { DAY, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
+import { DAY, TPM, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { r2, tl } from "../../core/money.ts";
 import { levelIn, monthNo, unit } from "../../core/prices.ts";
 import { hash, rint2, rnd2 } from "../../core/rng.ts";
@@ -291,7 +291,7 @@ function in_(w: World): void {
     void semtiGetir(to).catch(() => undefined);
     p.routine.on = false;
     hold(w, "yolda", dk);
-    w.yolda = { to, how: "taksi", at: m + dk, kapi: 0 };
+    w.yolda = { to, how: "taksi", at: m + dk, kapi: 0, nerden: burasi(w), tl: t.ucret };
     p.done.yolda = (p.done.yolda ?? 0) + 1;
     w.toast = { text: `${semte(to)} gidiyorsun. Sayaç ${tl(t.ucret)}.`, tick: w.tick };
     yildiz(w, 5);
@@ -325,6 +325,16 @@ const ode = (w: World): void => {
 };
 
 // ---- getting in -------------------------------------------------------------------------------------------------------------------------------------------
+/** The minute one will be there, as near as can be told from here: so many paving stones, and the road to another quarter after them. For whoever looks on. */
+export function taksiVaris(w: World): number {
+  const t = w.taksi!;
+  let d = 0, [x, y] = [t.c.x, t.c.y];
+  for (const q of t.yol) {
+    d += Math.hypot(q[0] - x, q[1] - y);
+    [x, y] = q;
+  }
+  return minuteOf(w) + (w.tick % TPM) / TPM + d / 6.6 + (t.semt ? Math.round(yolu(kayitOf(burasi(w))!.ilce, kayitOf(t.semt)!.ilce).dk * 0.8) : 0);
+}
 /** Whether it stands within reach. */
 export function taksiNear(w: World): { label: string; x: number; y: number; d: number } | null {
   const t = w.taksi;

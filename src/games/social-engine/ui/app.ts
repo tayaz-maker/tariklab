@@ -62,6 +62,7 @@ import { uzakta } from "./play/yol.ts";
 import { akis } from "../sim/street/akis.ts";
 import { busPace } from "../sim/street/otobus.ts";
 import { yolculuk } from "./yolculuk.ts";
+import { gecit, gecitAtla, gecitHali, gecitHizi, gecitOrter, gecitSesi } from "./street/gecit.ts";
 import { bagliSemtler, beklenen, burasi, saati, yerles } from "../sim/yer.ts";
 import { seferVar, semtAdi, semtiGetir } from "../world/areas/index.ts";
 import { sozBas, sozCiz, sozTus } from "./people/soz.ts";
@@ -509,7 +510,9 @@ function frame(now: number): void {
     remember(w);
   }
   if (!paused || mode === "title") {
-    acc += dt * (riding ? 2 : waiting ? 20 : playing ? 10 : minding ? PACE[pace] : away ? 200 : sleeping && w.yolda?.bus && allHere() ? busPace(w) : sleeping && w.yolda?.misafir ? 2 : sleeping ? 90 : speed);
+    // a journey is looked at: the clock runs as fast as its picture does
+    const yolHizi = mode === "play" && !run && allHere() ? gecitHizi(w) : null;
+    acc += dt * (yolHizi !== null ? yolHizi : riding ? 2 : waiting ? 20 : playing ? 10 : minding ? PACE[pace] : away ? 200 : sleeping && w.yolda?.bus && allHere() ? busPace(w) : sleeping && w.yolda?.misafir ? 2 : sleeping ? 90 : speed);
     let n = 0;
     while (acc >= TICK_MS && n < 240) {
       remember(w);
@@ -639,7 +642,8 @@ function frame(now: number): void {
     scene.showPlayer = scene.showPlayer && photo.people;
     scene.plain = true;
   }
-  renderer.draw(shown, view, now, scene);
+  if (allHere()) gecit(mode === "play" && !run ? w : null, dt, paused, feel.still());
+  if (photo || !allHere() || !gecitOrter()) renderer.draw(shown, view, now, scene);
   if (photo?.save) camera.save(shown, now);
   if (qa) {
     drawMs.push(performance.now() - t0);
@@ -651,7 +655,10 @@ function frame(now: number): void {
     return void requestAnimationFrame(frame);
   }
   audio.update(w, mode === "play" && !paused, now);
-  audio.engine(wheel && !paused && !w.over ? wheel.k : null, wheel ? Math.abs(wheel.v) / VEHICLES[wheel.k].top : 0, now, wheel?.mod);
+  const yolSesi = allHere() ? gecitSesi() : null;
+  if (yolSesi) audio.yolda(yolSesi, now);
+  if (yolSesi) audio.engine(paused || w.over ? null : yolSesi.motor, yolSesi.hiz, now);
+  else audio.engine(wheel && !paused && !w.over ? wheel.k : null, wheel ? Math.abs(wheel.v) / VEHICLES[wheel.k].top : 0, now, wheel?.mod);
   if (mode === "play") {
     if (now - lastHud > 120) {
       lastHud = now;
@@ -1877,6 +1884,7 @@ function press(w: World, code: string): boolean {
     openPanel("phone");
     return true;
   }
+  if ((code === "Space" || code === "KeyE" || code === "Enter") && allHere() && gecitAtla()) return true;
   if (code === "Space" && w.player.on !== null) {
     honk(w);
     return true;
@@ -2198,6 +2206,7 @@ if (qa) {
       elKendi: () => elKendi(),
       world: () => world,
       akis: () => world && allHere() ? akis(world) : [],
+      gecit: () => (allHere() ? gecitHali() : null),
       /** Start a fight with a stranger, for the bot. */
       fight: (foe: { name: string; skill: number; armed?: number }) => world && startFight(world, foe, "darp", false),
       /** Begin a conversation from wherever the player stands. */

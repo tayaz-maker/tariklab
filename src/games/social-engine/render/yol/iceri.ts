@@ -248,10 +248,10 @@ export function direksiyonda(c: Ctx, q: Sahne): void {
 // ---- beside a friend ----------------------------------------------------------------------------------------------------
 export function misafir(c: Ctx, q: Sahne): void {
   const oy = Math.round(q.H * (q.H > q.W ? 0.6 : 0.62)), ufuk = oy - 48, l = isik(q), gece = l.dark > 0.35, hop = q.hiz > 0.15 ? Math.round(Math.sin(q.s * 11) * 0.7) : 0, mx = Math.round(q.W / 2 + Math.sin(q.yol / 300) * 5), boya = hex(q.renk ?? "#3b7be0"), L = q.o ?? q.ben, n = q.soz?.length ?? 0,
-    k = ara(q.t, 0.26, 0.86), sira_ = Math.floor(k * n), konusan = n && k > 0 && k < 1 && mod(k * n, 1) > 0.06 && mod(k * n, 1) < 0.7 ? (sira_ % 2 ? "ben" : "o") : "";
+    k = ara(q.t, 0.26, 0.86), sira_ = Math.floor(k * n), konusan = q.agiz && k > 0.05 && k < 0.95 ? (mod(q.s, 1.9) < 1.3 ? q.agiz : "") : n && k > 0 && k < 1 && mod(k * n, 1) > 0.06 && mod(k * n, 1) < 0.7 ? (sira_ % 2 ? "ben" : "o") : "";
   cadde(c, q, { x: 0, w: q.W, ufuk, alt: q.H + 20, kx: q.W / 2, geri: true });
   // the car itself, coming along with us: 176 wide, glass above, lamps below
-  const W = 184, x = mx - W / 2, y = oy - 62 + hop, C = pic(`yol:onden:${q.renk}`, () => {
+  const W = 184, x = mx - W / 2, y = oy - 62 + hop, plaka = `${{ ankara: "06", izmir: "35" }[q.il] ?? "34"} SE ${10 + (q.tohum % 89)}`, C = pic(`yol:onden:${q.renk}:${plaka}`, () => {
     const g = new Pix(W, 124);
     for (let i = 0; i < 52; i++) g.r(24 - Math.round(i * 0.24), 4 + i, 136 + Math.round(i * 0.48), 1, boya);
     g.r(30, 0, 124, 5, lt(boya, 1.2)).r(6, 54, 172, 46, boya).e(16, 62, 12, 10, boya).e(168, 62, 12, 10, boya).r(8, 54, 168, 3, lt(boya, 1.8)).r(22, 57, 140, 9, lt(boya, 0.7)).r(60, 57, 2, 18, dk(boya, 0.6)).r(122, 57, 2, 18, dk(boya, 0.6)).r(4, 92, 176, 12, dk(boya, 1.3)).r(8, 104, 168, 5, OUT);
@@ -260,7 +260,7 @@ export function misafir(c: Ctx, q: Sahne): void {
     for (let i = 0; i < 44; i++) g.r(33 - Math.round(i * 0.2), 9 + i, 118 + Math.round(i * 0.4), 1, -1);
     g.r(10, 74, 30, 15, 0x1a1424).r(144, 74, 30, 15, 0x1a1424).r(12, 76, 26, 11, 0xfff6c8).r(146, 76, 26, 11, 0xfff6c8).r(14, 77, 8, 6, 0xffffff).r(148, 77, 8, 6, 0xffffff);
     g.r(46, 76, 92, 13, 0x1a1424); for (let i = 0; i < 15; i++) g.r(48 + i * 6, 78, 4, 9, 0x4a4468);
-    g.r(66, 93, 52, 12, 0xf6f2fa).r(66, 93, 6, 12, 0x2a4ac0).put(word("KM 2017", 0x1a1424), 74, 95);
+    const no = word(plaka, 0x1a1424), en = no.w + 14; g.r(92 - (en >> 1), 93, en, 12, 0xf6f2fa).r(92 - (en >> 1), 93, 6, 12, 0x2a4ac0).put(no, 101 - (en >> 1), 95);
     g.r(16, 104, 26, 18, 0x1a1424).r(142, 104, 26, 18, 0x1a1424);
     return g.line();
   });

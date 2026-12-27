@@ -1552,7 +1552,7 @@ export type World = {
   /** The quarter one is in, if it is not Daramcık; on the way to another, by what, and when one is there; and what each quarter that is asleep
    *  has kept for the day somebody comes back (sim/gecis.ts). */
   place?: string;
-  yolda?: { to: string; how: string; at: number; kapi: number; bus?: import("../sim/street/otobus.ts").BusTicket; misafir?: { ad: string; ickili: boolean; araba: number; soz: string; cevap?: string } } | null;
+  yolda?: { to: string; how: string; at: number; kapi: number; /** Where one set out from; and by rail the line, its colour and the stations on the way. */ nerden?: string; ray?: { hat: string; renk: string; d: string[] }; /** What the meter of a taxi comes to. */ tl?: number; bus?: import("../sim/street/otobus.ts").BusTicket; misafir?: { ad: string; ickili: boolean; araba: number; soz: string; cevap?: string } } | null;
   areas?: Record<string, { m: number; cats: Cat[]; dogs?: Dog[]; street: Wheels[]; kareli?: World["kareli"]; cars: [id: number, x: number, y: number][]; /** The name one has there (sim/street/yeradi.ts). */ ad?: [itibar: number, tanin: number, heat: number] }>;
   chase?: Chase | null;
   /** The boxes over the doors that see nothing just now, and until when (sim/crime/tani.ts). */

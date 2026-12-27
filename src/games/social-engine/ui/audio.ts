@@ -347,6 +347,26 @@ export function createAudio() {
     motor.g.gain.setTargetAtTime(voice.gain, t, 0.08);
   }
 
+  /** On the way somewhere: the doors, the joints of the rails, the horn of the boat. */
+  let sonRay = 0,
+    sonMarti = 0;
+  function yolda(y: { ray: "" | "metro" | "tramvay"; hiz: number; ilk: boolean; tur: string }, now: number): void {
+    if (y.ilk) {
+      if (y.ray === "metro") for (const [i, f] of [988, 784, 587].entries()) tone(f, 0.34, 0.05, "sine", 1, 0.5 + i * 0.2);
+      else if (y.ray === "tramvay") ui.bell(1, 0);
+      else if (y.tur === "vapur") ui.horn();
+    }
+    if (y.ray && y.hiz > 0.08 && now - sonRay > 520 - y.hiz * 420) {
+      sonRay = now;
+      for (const at of [0, 0.075]) thud(y.ray === "metro" ? 130 : 210, 0.09, (y.ray === "metro" ? 0.2 : 0.13) * Math.min(1, y.hiz + 0.3), "bandpass", 2.2, at);
+      if (y.ray === "metro") thud(420, 0.42, 0.035 * y.hiz, "lowpass", 0.7);
+    }
+    if (y.tur === "vapur" && now - sonMarti > 1500) {
+      sonMarti = now;
+      for (let i = 0; i < 3; i++) tone(1500 + i * 130, 0.2, 0.022, "sawtooth", 0.62, i * 0.24, Math.sin(now) * 0.7);
+    }
+  }
+
   const ui = {
     /** A message, and somebody's telephone ringing. */
     ping: () => {
@@ -656,7 +676,7 @@ export function createAudio() {
     }
   }
   return {
-    boot, wake, update, engine, ui, setOn, setMusic,
+    boot, wake, update, engine, yolda, ui, setOn, setMusic,
     isOn: () => on,
     musicOn: () => musicOn,
     mood: () => mood,

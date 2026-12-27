@@ -25,6 +25,8 @@ export type Sahne = {
   hat?: { ad: string; renk: string; duraklar: string[] };
   /** The colour of the vehicle, what the meter says, what is said on the way. */
   renk?: string; sayac?: string; soz?: string[];
+  /** Which of the two in a friend's car has the word just now. */
+  agiz?: "ben" | "o";
   /** The old tram of one car, rather than the long new one. */
   eski?: boolean;
   /** How much of the top is under a telephone's notch. */
@@ -227,9 +229,10 @@ export function sokakIsik(c: Ctx, q: Sahne, yer: number, k = 0.62): void {
   c.globalAlpha = 1;
 }
 /** Things that stand along the way, one every so often: their number, and where they are now. */
-export function* sira(q: Sahne, adim: number, k: number, kay = 0): Generator<[number, number]> {
-  const y = q.yol * k - kay, i0 = Math.floor(y / adim) - 1;
-  for (let i = i0; i * adim - y < q.W + adim; i++) yield [mod(i, 997), Math.round(i * adim - y)];
+export function sira(q: Sahne, adim: number, k: number, kay = 0): [number, number][] {
+  const y = q.yol * k - kay, i0 = Math.floor(y / adim) - 1, l: [number, number][] = [];
+  for (let i = i0; i * adim - y < q.W + adim; i++) l.push([mod(i, 997), Math.round(i * adim - y)]);
+  return l;
 }
 function agac(palmiye: boolean, cicek: boolean, kis: boolean, n: number): Pix {
   const g = new Pix(38, 60);
