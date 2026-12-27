@@ -23,6 +23,7 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 > Telefona **e-Vatandaş** geldi. Kod konu klasörlerine ayrıldı ([DOSYALAR.md](DOSYALAR.md)).
 > **K1 ve W3a–d bitti:** Kadıköy'de Kaybolanlar Kulübü (yalnız orada); başka semte taşınma; uzakta daire, kiracı ve müdür; her yerde ayrı itibar, tanınırlık ve aranma; Kadife Sokak'ta bir köşe ve onu tutanlar. Köşe dışındakileri yeni yazılan her yer kendiliğinden alır.
 > **W3e bitti.** Daramcık’taki dükkânın şubesini Kadıköy’de Saatli Han’da açabilirsin. Müdür tezgâha bakar. Fiş saymak için oraya gidersin. Kadıköy’de gözaltı, tahliye ve çekilen araçlar semtin kendi polis merkezinde.
+> **V1 incelemeye hazır.** İki semtte araç gövdesi, trafik, fren, geri vites, yerel hizmetler, otobüs, dolmuş, taksi, tutanak, bakım, komşuyla yolculuk ve bisiklet var. Geçişlerin çizimi, metro ve semtler arası tramvay V2’de Claude’un işi.
 > **Sırada:** Astra, Ankara · **Çankaya**'dan başlayarak otuz ilçenin haritasını, yapılarını ve insanlarını yazar ([YERLER.md](YERLER.md), [SEMT_REHBERI.md](SEMT_REHBERI.md)). Yeni bir semte geçmeden önce açık Astra PR’ı denetlenir, cilalanır ve yayınlanır.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
@@ -68,11 +69,13 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **W3c** | Her yerde ayrı itibar, tanınırlık ve aranma | **Bitti, canlıda** | 1 var |
 | **W3d** | Yerin kendi köşesi ve tayfası: tanışılır, istenir, tutulur, kaybedilir | **Bitti, canlıda** | |
 | **W3e** | Başka semtte şube, yerin kendi karakolu | **Bitti** | 2 var |
+| **V1** | Araçlar ve yolcular | İncelemeye hazır | 1 var |
+| **V2** | Yolculuk geçişleri, metro ve semtler arası tramvay | Claude | |
 | **A1** | Ankara · Çankaya (Kızılay): harita, yapılar, komşular, sözler, işler, hikâyeler | **Sırada (Astra)** | |
 | **A2–A5** | Ankara'nın kalan yedisi; İzmir'in sekizi; İstanbul'un on dördü ([YERLER.md](YERLER.md)) | A1 onaylanınca (Astra) | |
 | W4–W8 | İlçelerin kendi düzeni ve ekonomisi, yolda yaşananlar, spor ve su, yeni şehirler | Sonra (Claude) | 2 yok |
 
-**Sayıyla:** 12. bölümdeki 149 satırın 144’ü çalışıyor, biri kısmen var, dördü yok. Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** 12. bölümdeki 149 satırın 145’i çalışıyor, dördü yok. Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -149,7 +152,7 @@ D10 envanteri C1 ile karşılaştırıldı. "Eksik" sütununda yalnız başka se
 | Ev | `house.ts`, `ev.ts`, `quarter.ts`, `bina.ts`: yirmi altı eşya, yirmi dört yemek, arıza ve yangın, ev arkadaşı, aidat, apartman kavgası, oda yarışması, ev toplanması | |
 | Kiralık ve satılık | `life.ts`, `estate.ts`: daireler, ofis, konut kredisi, kiracı, tadilat, vergi, uzaktan mülk ve müdür | Şile’de arsa |
 | Kıyafet, tarz, dövme | `wear.ts`, `govde.ts`: on altı parça, terzi, kılık değiştirme, dövme ve sakal | |
-| Araç | `wheels.ts`, `garage.ts`, `chase.ts`, `trafik.ts`, `dama.ts`: dört araç, modifiye, garaj, kovalamaca, yarış, taksi, kareli moped, ceza ve muayene | Uzun yol (W4) |
+| Araç | `wheels.ts`, `garage.ts`, `chase.ts`, `trafik.ts`, `dama.ts` ve [V1](PAKETLER.md#v1-araçlar). Dört motorlu araç, bisiklet, canlı trafik, bakım, kaza, modifiye, garaj, kovalamaca, yarış, otobüs, dolmuş, taksi, moped, komşuyla yolculuk, ceza ve muayene | Uzun yol (W4) |
 | Suç, polis, adalet | `crime.ts`, `caper.ts`, `chase.ts`, `witness.ts`, `jail.ts`: on dokuz suç türü, planlı işler, maske ve kamera, tanık, delil, dava, cezaevi günleri, avukatla dosya, semte göre aranma ve yerel karakol (`karakol.ts`) | |
 | Tayfa ve bölge | `crew.ts`, `nizam.ts`, `shade.ts`: dört bölge, iki rakip, on bir kişi, karşı masa, arabulucu, faizci, emanetçi, Kadife köşesi ve Listeciler | |
 | Gece, kumar, alışkanlık | `night.ts`, `vice.ts`, `gamble.ts`, `habit.ts`, `sabah.ts`, `yuzles.ts`, `gorus.ts`: Sokhane, Yıldız Pavyon, Amhane, on madde, iç ses, sabah niyeti, polikliniğe başvuru, perşembe halkası | |
@@ -570,7 +573,7 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Radar, postayla gelen ceza, muayene; günlük kiralık araba | Türkiye, TC SIM | **Var** | D9g |
 | Altmış beş aylığı | Türkiye | **Var** | D9g |
 | Bölgeye göre ayrı aranma ve ün | GTA 6, Boardworld | **Var** (W3c: `yeradi.ts`) | |
-| Taksi, dolmuş, vapurla karşıya geçme | GTA 6, Türkiye | Kısmen: vapur, otobüs, metro, yürüyüş ve kendi aracın var. Semtler arası taksi ve dolmuş yok | W4 |
+| Taksi, dolmuş, vapurla karşıya geçme | GTA 6, Türkiye | Var. Vapur, tarifeli otobüs, semtler arası taksi, dolmuş ve komşunun arabası | V1 |
 | Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | Yok | W2, W4 |
 | Avcılık, kamp, dağ, tekne ve su sporları (Daramcık'a uymaz, gerçek yeri gelince) | GTA 6 | Yok | W4 ve sonrası |
 | Mini golf ve golf, yamaç paraşütü, ganimetli dalış, drone yarışı, gösteri atlayışı | GTA 6 | Yok | W4 |
@@ -586,6 +589,8 @@ Eski ilhamlar da geçerlidir: Sleeping Dogs'un sokak havası ve Bully'nin sosyal
 sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e girer.
 
 ## 13. Günlük
+
+- **27 Aralık 2026, V1.** Otobüs durağa yanaşıyor, dolmuş son koltuğu bekliyor. Bir komşunu bırakabilir, başka bir gün onun arabasına binebilirsin. Daramcık’ın kamerası Kadıköy’de ceza kesmiyor. Paket ayrı dalda, yayın incelemeden sonra.
 
 - **27 Aralık 2026, W3e.** Kadıköy’de Saatli Han’ın giriş katı kiraya çıktı. Müdürün satışları, giderleri ve çaktırmadan eklediği fişler ayrı bir kasada tutulur. İskeleye yakın polis merkezi açıldı. Gözaltından çıkan kişi aracını da o semtte bulur. Yeni semtlerin bu ikisini nasıl alacağı SEMT_REHBERI.md’de.
 - **27 Aralık 2026.** #568 ile taşınma, uzaktan mülk, yerel itibar, Kadife köşesi ve Kaybolanlar Kulübü yayına girdi.

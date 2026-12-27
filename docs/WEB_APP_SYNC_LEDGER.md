@@ -3543,3 +3543,9 @@ and saves are untouched. What was found and repaired:
 - Saves keep version 11 and the existing keys. The optional branch list lives on the parent shop. No new media or dependencies.
 - Coverage includes the shopkeeper bot, old saves, ordinary and narrated days, succession, local reputation, vehicle recovery and touch and desktop trips through both doors.
 - No native changes are required.
+
+## 2026-12-27 — SOCIAL ENGINE • Vehicles and passengers (V1)
+
+- Daramcık and Kadıköy now share oriented vehicle collisions, steering, reverse, district-aware services, traffic, accident reports and maintenance. People can take scheduled buses, shared vans, local and cross-district taxis, bicycles and lifts in either direction.
+- Keep the existing save keys and version. Vehicle wear, an open report, passengers and seat choices are optional. A held brake is released on load. No new permissions, media files or dependencies.
+- Mobile controls add brake and reverse. The game draws the street bus, while the journey controls remain separate from the transition layer reserved for V2. No native changes required.

@@ -9,13 +9,14 @@ import type { Npc, Player, Wheels, World } from "../../core/types.ts";
 import { DAY, dateText, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { r2, tl } from "../../core/money.ts";
 import { rint2, rnd2 } from "../../core/rng.ts";
-import { HERE, T, W, H, isOpen, roomAt, tileAt, areaName } from "../../world/district.ts";
+import { HERE, SERVICES, T, W, H, isHere, isOpen, roomAt, tileAt, areaName } from "../../world/district.ts";
+import { kapilarOf, semtte } from "../../world/areas/index.ts";
 import { isWinter } from "../../core/season.ts";
 import { bump } from "../stats.ts";
 import { train } from "../rpg.ts";
 import { arrest, record } from "../crime/crime.ts";
 import { karakol, yediemin } from "../crime/karakol.ts";
-import { burasi } from "../yer.ts";
+import { aracSemti, burasi } from "../yer.ts";
 import { hold } from "../body/vice.ts";
 import { chanceOf, checkLabel, type Check } from "../people/story.ts";
 import { isRaining, release, say, till, visible } from "../people/npc.ts";
@@ -31,7 +32,11 @@ import { seized } from "../crime/shade.ts";
 import { an, omurOf, sor } from "../body/fate.ts";
 import { allHere } from "../../core/late.ts";
 import { TRAFIK_ACT, cezaVar, kiraBitti, trafikAct, trafikGrup, trafikMinute } from "./trafik.ts";
+import { tutanak } from "./kaza.ts";
 import { KUTU } from "../../world/street/trafik.ts";
+import { brakePower, launch, needsRepair, renewParts, tyreGrip, upkeep, wearParts } from "./bakim.ts";
+import { dropPassenger } from "./yolcu.ts";
+import { canTurn, probe, trafficNear, type Vehicle } from "./body.ts";
 
 export type Kind = {
   label: string;
@@ -50,6 +55,11 @@ export const KINDS: Record<string, Kind> = {
   araba: { label: "Eski hatchback", price: 16500, top: 8.4, acc: 4.2, turn: 3.3, r: 0.5, tank: 190, range: 2600, two: false, tax: 150, hire: 110, soft: 0.5 },
   panelvan: { label: "Panelvan", price: 26500, top: 7.2, acc: 3.2, turn: 2.8, r: 0.5, tank: 240, range: 2500, two: false, tax: 190, hire: 0, soft: 0.4 },
 };
+/** KINDS is the motor dealer's catalogue. A pedal cycle shares road geometry, but has neither an engine nor paperwork. */
+export const VEHICLES: Record<string, Kind> = {
+  ...KINDS,
+  bisiklet: { label: "Şehir bisikleti", price: 240, top: 4.6, acc: 3.6, turn: 5, r: 0.22, tank: 0, range: 0, two: true, tax: 0, hire: 0, soft: 1.6 },
+};
 /** What can be done to a machine (world/street/garage.ts has the words): how much faster, quicker off the mark and quicker round a corner it gets, how
  *  much of a sight it is, how much louder, and how much more a policeman looks at it. */
 export const MODS: Record<string, { price: number; two?: boolean; four?: boolean; top?: number; acc?: number; turn?: number; show: number; loud?: number; eye?: number }> = {
@@ -59,7 +69,7 @@ export const MODS: Record<string, { price: number; two?: boolean; four?: boolean
 const made = new Map<string, Kind>();
 /** A kind of vehicle with what has been done to this one. */
 export function spec(c: Wheels): Kind {
-  const k = KINDS[c.k],
+  const k = VEHICLES[c.k],
     list = c.mod?.filter((q) => MODS[q]) ?? [];
   if (!list.length) return k;
   const key = `${c.k}:${list.join()}`;
@@ -94,15 +104,15 @@ export const wrap = (a: number): number => {
 
 export function makeWheels(w: World, k: string, x: number, y: number, how: Wheels["how"], more: Partial<Wheels> = {}): Wheels {
   const id = 1 + Math.max(0, ...w.player.cars.map((c) => c.id), ...w.street.map((c) => c.id));
-  return { id, k, x, y, a: 0, v: 0, fuel: 0.8, cond: 90, col: id % 6, how, tax: 0, ...more };
+  return { id, k, x, y, a: 0, v: 0, fuel: k === "bisiklet" ? 0 : 0.8, cond: 90, col: id % 6, how, tax: 0, ...more };
 }
 export const rideOf = (w: World): Wheels | null => (w.player.on === null ? null : (w.player.cars.find((c) => c.id === w.player.on) ?? null));
 export const holdsLicence = (p: Player): boolean => p.licence.st === 3;
-export const nameOf = (c: Wheels): string => KINDS[c.k].label;
+export const nameOf = (c: Wheels): string => VEHICLES[c.k].label;
 /** What it would fetch: what it cost, less what it has been through. */
-export const worthOf = (c: Wheels): number => Math.round((KINDS[c.k].price * (0.32 + 0.42 * (c.cond / 100))) / 50) * 50;
-export const fillPrice = (c: Wheels): number => Math.ceil((1 - c.fuel) * KINDS[c.k].tank);
-export const repairPrice = (c: Wheels): number => Math.round(((100 - c.cond) * KINDS[c.k].price) / 9000) * 5;
+export const worthOf = (c: Wheels): number => Math.round((VEHICLES[c.k].price * (0.32 + 0.42 * (c.cond / 100))) / 50) * 50;
+export const fillPrice = (c: Wheels): number => Math.ceil((1 - c.fuel) * VEHICLES[c.k].tank);
+export const repairPrice = (c: Wheels): number => Math.round(((100 - c.cond) * VEHICLES[c.k].price) / 9000) * 5;
 
 /** Cars keep to the roads and the quay; two wheels go anywhere a person could, except indoors and on the pier. */
 function rideable(k: Kind, x: number, y: number): boolean {
@@ -113,9 +123,9 @@ function rideable(k: Kind, x: number, y: number): boolean {
   if (t === T.PIER || t === T.FLOOR) return false;
   return k.two || t === T.COBBLE || t === T.QUAY || t === T.BRIDGE || t === T.ALLEY;
 }
-/** Whether a vehicle has room to be at a point, whichever way it is turned. */
+/** Cheap cell filter for routing. Actual movement and parking use the oriented body. */
 export function fits(k: string, x: number, y: number): boolean {
-  const q = KINDS[k],
+  const q = VEHICLES[k],
     r = q.r;
   if (x < r || y < r || x > W - r || y > H - r) return false;
   for (const [ox, oy] of [[0, 0], [-r, -r], [r, -r], [-r, r], [r, r]]) if (!rideable(q, x + ox, y + oy)) return false;
@@ -140,7 +150,7 @@ export function wheelsNear(w: World, reach = 1.5): Wheels | null {
     bd = reach;
   for (const c of [...p.cars, ...w.street]) {
     if (c.towed || ridden(w, c) || c.id === p.on) continue;
-    const d = Math.hypot(c.x - p.x, (c.y - p.y) * 1.1) - KINDS[c.k].r;
+    const d = Math.hypot(c.x - p.x, (c.y - p.y) * 1.1) - VEHICLES[c.k].r;
     if (d < bd) {
       bd = d;
       best = c;
@@ -155,13 +165,18 @@ export const ridden = (w: World, c: Wheels): boolean => !!c.from && c.how === "o
 export function mount(w: World, id: number): string {
   const p = w.player,
     c = p.cars.find((q) => q.id === id);
-  if (!c || c.towed) return "O araç burada değil.";
+  if (!c || c.towed || !isHere(c)) return "O araç burada değil.";
   if (p.on !== null) return "Zaten direksiyondasın.";
   if (withChild(w)) return "Elinde küçük bir el var. Önce onu eve bırak.";
   if (p.sok?.cek) return "Çekçekle direksiyon aynı anda olmaz. Önce onu Cabbar'a bırak.";
   if (c.cond <= 8) return `${nameOf(c)} çalışmıyor; bu hâliyle tamirci ister.`;
-  if (c.fuel <= 0) return "Depo kuru. Tulumba Sokak'ın ağzındaki pompaya kadar itmen gerekecek ya da telefondan çekici çağır.";
+  if (c.fuel <= 0 && c.k !== "bisiklet") {
+    if (!w.place) return "Depo kuru. Tulumba Sokak'ın ağzındaki pompaya kadar itmen gerekecek ya da telefondan çekici çağır.";
+    const pump = pumpHere();
+    return `Depo kuru. ${pump ? `En yakın pompa: ${pump.street}.` : "Bu semtte pompa yok."} Telefondan çekici çağırabilirsin.`;
+  }
   delete c.sale; // somebody riding it about is not selling it
+  delete p.brake;
   p.on = id;
   p.seat = null;
   p.x = c.x;
@@ -170,7 +185,7 @@ export function mount(w: World, id: number): string {
   p.mx = p.my = 0;
   p.done.drive = 1;
   if (allHere()) before(w, c);
-  return holdsLicence(p) ? "" : "Ehliyetin yok. Polise görünmemeye bak.";
+  return c.k === "bisiklet" || holdsLicence(p) ? "" : "Ehliyetin yok. Polise görünmemeye bak.";
 }
 /** What there is to say with the key in the hand: about a glass, about a night without sleep, about a helmet on a shelf or a strap behind the
  *  seat. The answer holds for a while (sim/body/fate.ts). */
@@ -179,13 +194,13 @@ function before(w: World, c: Wheels): void {
     f = omurOf(w).f;
   if (p.body.alkol >= 25) return void sor(w, "alkollu", 5 * 60);
   if (p.energy < 12) return void sor(w, "uykusuz", 5 * 60);
-  if (KINDS[c.k].two ? !f.kask : !f.kemer) sor(w, KINDS[c.k].two ? "kask" : "kemer", 40 * DAY);
+  if (VEHICLES[c.k].two ? !f.kask : !f.kemer) sor(w, VEHICLES[c.k].two ? "kask" : "kemer", 40 * DAY);
 }
 /** What a hard knock would be put down to, and how likely it is to be the kind one does not get up from by oneself. */
 export function grave(w: World, c: Wheels, by: number): { k: "kovalamaca" | "alkollu" | "uykusuz" | "kask" | "kemer" | ""; odds: number } {
   const p = w.player,
     f = omurOf(w).f,
-    two = KINDS[c.k].two,
+    two = VEHICLES[c.k].two,
     drunk = p.body.alkol >= 25,
     bare = two ? !f.kask : !f.kemer,
     k = w.chase ? "kovalamaca" : drunk ? "alkollu" : p.energy < 12 ? "uykusuz" : bare ? (two ? "kask" : "kemer") : "";
@@ -196,8 +211,9 @@ export function dismount(w: World, force = false): boolean {
   const p = w.player,
     c = rideOf(w);
   if (!c) return false;
-  if (!force && c.v > 1.6) return false;
-  const off = KINDS[c.k].r + 0.45;
+  if (!force && Math.abs(c.v) > 1.6) return false;
+  if (w.yolcu) dropPassenger(w);
+  const off = VEHICLES[c.k].r + 0.45;
   for (const t of [Math.PI / 2, -Math.PI / 2, Math.PI, 0, 0.8, -0.8, 2.3, -2.3]) {
     const x = c.x + Math.cos(c.a + t) * off,
       y = c.y + Math.sin(c.a + t) * off,
@@ -211,6 +227,7 @@ export function dismount(w: World, force = false): boolean {
   }
   c.v = 0;
   p.on = null;
+  delete p.brake;
   p.moving = false;
   return true;
 }
@@ -224,79 +241,148 @@ export function rideTick(w: World): void {
     p.on = null;
     return;
   }
+  if (w.kaza) return;
+  if (HERE.park) drivingBays(w);
   const k = spec(c),
     dt = 0.05,
     m = minuteOf(w),
     wet = isRaining(w, m),
-    grip = wet && isWinter(m) ? 0.5 : isWinter(m) ? 0.72 : wet ? 0.74 : 1,
+    grip = (wet && isWinter(m) ? 0.5 : isWinter(m) ? 0.72 : wet ? 0.74 : 1) * tyreGrip(c, wet),
+    initial = c.v,
+    acc = k.acc * launch(c),
     len = Math.hypot(p.mx, p.my),
     ground = tileAt(Math.floor(c.x), Math.floor(c.y)),
     soft = ground === T.GRASS ? 0.5 : ground === T.PLAZA ? 0.8 : 1,
-    top = k.top * soft * (c.cond < 35 ? 0.7 : 1) * (p.body.alkol >= 50 ? 1.05 : 1) * Math.min(1, len || 0);
-  if (len > 0.05 && c.fuel > 0) {
-    // drink puts a weave in the line
-    const want = Math.atan2(p.my, p.mx) + (p.body.alkol >= 25 ? Math.sin(w.tick * 0.09) * (p.body.alkol / 100) * 0.7 : 0),
-      off = wrap(want - c.a),
-      rate = k.turn * grip * dt * (c.v < 1 ? 2.4 : 1);
-    c.a = wrap(c.a + clamp(off, -rate, rate));
-    const ahead = Math.cos(wrap(want - c.a)),
-      goal = ahead > 0.15 ? top * ahead : 0;
-    c.v = goal > c.v ? Math.min(goal, c.v + k.acc * dt * grip) : Math.max(goal, c.v - (ahead < 0 ? BRAKE : COAST) * dt * grip);
-  } else c.v = Math.max(0, c.v - COAST * dt * (0.25 + 0.75 * grip));
+    pedal = c.k === "bisiklet",
+    top = k.top * (pedal && p.energy < 15 ? 0.65 : 1) * soft * (c.cond < 35 ? 0.7 : 1) * (p.body.alkol >= 50 ? 1.05 : 1) * Math.min(1, len || 0);
+  const angle = c.a, x = c.x, y = c.y,
+    want = len > 0.05 ? Math.atan2(p.my, p.mx) + (p.body.alkol >= 25 ? Math.sin(w.tick * 0.09) * (p.body.alkol / 100) * 0.7 : 0) : angle,
+    off = wrap(want - angle),
+    coast = COAST * dt * (0.25 + 0.75 * grip),
+    brake = (pedal ? 9 : c.k === "scooter" ? 16 : c.k === "motor" ? 14 : c.k === "panelvan" ? 10 : BRAKE) * dt * grip * brakePower(c);
+  if (p.brake) {
+    // Never cross zero in one tick. Holding the pedal after the stop selects reverse.
+    if (c.v > 0) c.v = Math.max(0, c.v - brake);
+    else if (pedal || c.fuel > 0) c.v = Math.max(-Math.min(2.4, k.top * 0.27), c.v - acc * dt * grip * 0.65);
+    else c.v = Math.min(0, c.v + coast);
+  } else if (len > 0.05 && (pedal || c.fuel > 0)) {
+    const ahead = Math.cos(off),
+      goal = Math.max(Math.min(top, k.two ? 1.6 : 1.35), top * ahead);
+    c.v = c.v < 0 ? Math.min(0, c.v + brake) : goal > c.v ? Math.min(goal, c.v + acc * dt * grip) : Math.max(goal, c.v - (ahead < 0 ? brake : COAST * dt * grip));
+  } else c.v = Math.sign(c.v) * Math.max(0, Math.abs(c.v) - coast);
+  // Limit both yaw per second and curvature per metre. The stick points the nose, also in reverse.
+  const radius = pedal ? 0.48 : c.k === "scooter" ? 0.44 : c.k === "motor" ? 0.55 : c.k === "panelvan" ? 1.6 : 1.25,
+    rate = Math.min(k.turn, Math.abs(c.v) / radius) * grip * dt,
+    a = wrap(angle + clamp(off, -rate, rate));
+  if (a !== angle && canTurn(w, c, a)) c.a = a;
   p.fx = Math.cos(c.a);
   p.fy = Math.sin(c.a);
-  p.moving = c.v > 0.15;
-  if (c.v <= 0.02) {
+  p.moving = Math.abs(c.v) > 0.15;
+  if (Math.abs(c.v) <= 0.02) {
     c.v = 0;
     p.x = c.x;
     p.y = c.y;
     return;
   }
-  const dx = Math.cos(c.a) * c.v * dt,
+  const braking = p.brake || (len > 0.05 && (initial < 0 || Math.abs(off) > Math.PI / 2)) ? Math.max(0, Math.abs(initial) - Math.abs(c.v)) : 0,
+    dx = Math.cos(c.a) * c.v * dt,
     dy = Math.sin(c.a) * c.v * dt;
-  const [blockedX, blockedY] = push(c, dx, dy);
+  // Leave a full bumper's clearance in either direction. A child never enters an impact scene.
+  for (const n of w.npcs) if (n.age < 18 && visible(n)) {
+    const ox = n.x - c.x, oy = n.y - c.y;
+    if (ox * dx + oy * dy <= 0) continue;
+    if (Math.abs(ox * p.fy - oy * p.fx) < k.r + 0.45 && Math.abs(ox * p.fx + oy * p.fy) < (k.two ? 1.3 : 1.8) + Math.abs(c.v) * dt) {
+      c.v = 0;
+      p.moving = false;
+      return;
+    }
+  }
+  const impact: { other?: Vehicle; damage?: number } = {}, speed = c.v;
+  const [blockedX, blockedY] = push(c, dx, dy, w, impact);
   if (blockedX || blockedY) {
     // straight in is a crash, a scrape along the wall only slows it
     const into = (blockedX ? Math.abs(Math.cos(c.a)) : 0) + (blockedY ? Math.abs(Math.sin(c.a)) : 0);
-    if (into > 0.75 && c.v > 3.4) knock(w, c, (c.v - 2.6) * 5);
-    c.v *= blockedX && blockedY ? 0 : 1 - 0.5 * into;
+    if (impact.other && impact.damage) {
+      const loss = Math.min(c.cond, impact.damage);
+      knock(w, c, impact.damage);
+      tutanak(w, c, impact.other, speed, loss);
+    } else if (!impact.other && into > 0.75 && c.v > 3.4) knock(w, c, (c.v - 2.6) * 5);
+    c.v *= into > 0.75 ? 0 : 1 - 0.5 * into;
   }
-  const went = c.v * dt;
-  c.fuel = Math.max(0, c.fuel - went / k.range);
-  if (c.fuel === 0 && c.v > 0 && !w.toast?.text.startsWith("Benzin")) w.toast = { text: "Benzin bitti; tekerlek dönüyor, motor susuyor.", tick: w.tick };
+  const went = Math.hypot(c.x - x, c.y - y);
+  if (went < 1e-7 && c.a !== angle) {
+    c.a = angle;
+    p.fx = Math.cos(angle);
+    p.fy = Math.sin(angle);
+  }
+  if (pedal) p.energy = Math.max(0, p.energy - went * 0.025);
+  else c.fuel = Math.max(0, c.fuel - went / k.range);
+  if (!pedal && c.fuel === 0 && c.v > 0 && !w.toast?.text.startsWith("Benzin")) w.toast = { text: "Benzin bitti; tekerlek dönüyor, motor susuyor.", tick: w.tick };
   c.cond = Math.max(0, c.cond - went * 0.0012);
+  wearParts(c, went, Math.abs(wrap(c.a - angle)), braking, initial === 0);
   p.x = c.x;
   p.y = c.y;
   p.phone.f.fast = Math.max(c.v, (p.phone.f.fast ?? 0) * 0.98);
   tramAhead(w, c);
-  if (c.v > 1.2) people(w, c);
+  if (Math.abs(c.v) > 1.2) people(w, c);
 }
 /** So far this way and so far that way, as far as there is room; says which of the two there was none for. */
-export function push(c: Wheels, dx: number, dy: number): [boolean, boolean] {
+export function push(c: Vehicle & { v: number }, dx: number, dy: number, w?: World, impact?: { other?: Vehicle; damage?: number }): [boolean, boolean] {
+  const distance = Math.hypot(dx, dy), steps = Math.ceil(distance / 0.22);
+  if (!steps) return [false, false];
+  const blocked = probe(c, w ? trafficNear(w, c, 3 + distance) : []);
+  dx /= steps;
+  dy /= steps;
   let blockedX = false,
-    blockedY = false;
-  // wherever it was left, it can always be driven out of
-  const wedged = !fits(c.k, c.x, c.y),
-    free = (x: number, y: number): boolean => fits(c.k, x, y) || (wedged && rideable(KINDS[c.k], x, y));
-  if (free(c.x + dx, c.y)) c.x += dx;
-  else blockedX = true;
-  if (free(c.x, c.y + dy)) c.y += dy;
-  else blockedY = true;
-  if (blockedX !== blockedY && brush(c, dx, dy, blockedX)) {
+    blockedY = false, hit: Vehicle | undefined;
+  for (let i = 0; i < steps; i++) {
+    const x = c.x + dx, y = c.y + dy;
+    if (!blocked(x, y)) {
+      c.x = x;
+      c.y = y;
+      continue;
+    }
+    const side = dx && blocked(x, c.y);
+    if (!side) c.x = x;
+    else {
+      blockedX = true;
+      if (side !== "wall") hit = side;
+    }
+    const front = dy && blocked(c.x, y);
+    if (!front) c.y = y;
+    else {
+      blockedY = true;
+      if (front !== "wall") hit = front;
+    }
+    if (blockedX && blockedY) break;
+  }
+  if (blockedX !== blockedY && (!hit || VEHICLES[hit.k]?.two || hit.k === "kareli") && brush(c, dx, dy, blockedX, blocked)) {
     c.v *= 0.97;
-    blockedX = blockedY = false;
+    return [false, false];
+  }
+  const into = (blockedX ? Math.abs(dx) : 0) + (blockedY ? Math.abs(dy) : 0);
+  if (hit && into > 0.75 * distance / steps) {
+    // Only the closing speed matters when two vehicles travel in the same lane.
+    const speed = Math.abs(c.v - (hit.v ?? 0) * Math.cos(c.a - hit.a));
+    if (impact) impact.other = w?.player.cars.some((q) => q === hit) ? hit : { ...hit };
+    if (speed <= 3.4) return [blockedX, blockedY];
+    const damage = (speed - 2.6) * 5;
+    if (impact) impact.damage = damage;
+    if (hit.cond !== undefined) hit.cond = Math.max(0, hit.cond - damage);
+    if (hit.v !== undefined) hit.v = 0;
+    if (c.cond !== undefined && c === w?.taksi?.c) c.cond = Math.max(0, c.cond - damage);
   }
   return [blockedX, blockedY];
 }
 /** Only the wing caught on a corner: the wheel gives a little and the machine slips past it. */
-function brush(c: Wheels, dx: number, dy: number, alongX: boolean): boolean {
+function brush(c: Vehicle, dx: number, dy: number, alongX: boolean, blocked: ReturnType<typeof probe>): boolean {
   for (const by of [0.1, 0.2, 0.3, 0.4])
     for (const s of [-1, 1]) {
       const ox = alongX ? 0 : s * by,
         oy = alongX ? s * by : 0;
-      if (!fits(c.k, c.x + (alongX ? dx : ox), c.y + (alongX ? oy : dy))) continue;
+      if (blocked(c.x + (alongX ? dx : ox), c.y + (alongX ? oy : dy))) continue;
       const g = Math.min(1, 0.07 / by);
-      if (!fits(c.k, c.x + ox * g, c.y + oy * g)) continue;
+      if (blocked(c.x + ox * g, c.y + oy * g)) continue;
       c.x += ox * g;
       c.y += oy * g;
       return true;
@@ -306,7 +392,7 @@ function brush(c: Wheels, dx: number, dy: number, alongX: boolean): boolean {
 /** A hard knock: the machine pays, and so does whoever is not inside one. */
 function knock(w: World, c: Wheels, by: number): void {
   const p = w.player,
-    k = KINDS[c.k];
+    k = VEHICLES[c.k];
   c.cond = Math.max(0, c.cond - by);
   const hurt = by * k.soft * 0.4;
   if (hurt >= 1) bump(p, "saglik", -hurt);
@@ -327,13 +413,13 @@ function knock(w: World, c: Wheels, by: number): void {
   }
 }
 /** Whether a vehicle standing at this height of the street is in the tram's way: it takes up the middle of the road. */
-export const onRails = (k: string, y: number): boolean => y + KINDS[k].r * 0.8 > 10.35 && y - KINDS[k].r * 0.8 < 11.35;
+export const onRails = (k: string, y: number): boolean => y + VEHICLES[k].r * 0.8 > 10.35 && y - VEHICLES[k].r * 0.8 < 11.35;
 /** The tram has the right of way, and the weight. */
 function tramAhead(w: World, c: Wheels): void {
   const m = minuteOf(w);
   if (!tramRuns(m) || !onRails(c.k, c.y)) return;
   const t = tramCar(m + (w.tick % 20) / 20);
-  if (Math.abs(t.x - c.x) > 2.9 + KINDS[c.k].r) return;
+  if (Math.abs(t.x - c.x) > 2.9 + VEHICLES[c.k].r) return;
   if ((w.player.phone.f.tramHit ?? -1e9) > w.tick - 200) return;
   w.player.phone.f.tramHit = w.tick;
   knock(w, c, 22);
@@ -347,11 +433,11 @@ function tramAhead(w: World, c: Wheels): void {
 }
 /** Whoever is in the way: they jump aside if it is slow, and do not if it is not. */
 function people(w: World, c: Wheels): void {
-  const k = KINDS[c.k],
-    ux = Math.cos(c.a),
-    uy = Math.sin(c.a);
+  const k = VEHICLES[c.k],
+    ux = Math.sign(c.v) * Math.cos(c.a),
+    uy = Math.sign(c.v) * Math.sin(c.a);
   for (const n of w.npcs) {
-    if (!visible(n) || n.rides) continue;
+    if (!visible(n) || n.rides || n.age < 18) continue;
     const dx = n.x - c.x,
       dy = n.y - c.y,
       along = dx * ux + dy * uy,
@@ -401,7 +487,7 @@ export function horn(w: World): void {
       leap(n, side >= 0 ? 1 : -1, ux, uy);
     }
   }
-  if (tod >= hm(23) || tod < hm(7)) {
+  if (c.k !== "bisiklet" && (tod >= hm(23) || tod < hm(7))) {
     bump(p, "itibar", -0.4);
     if (rnd2(w) < 0.25) w.toast = { text: "Üst kattan bir pencere açıldı: \"Kornanı alırım elinden!\"", tick: w.tick };
   }
@@ -411,7 +497,7 @@ export function horn(w: World): void {
 const opt = (id: string, label: string) => ({ id: `yol:${id}`, label });
 function hitSomebody(w: World, c: Wheels, n: Npc): void {
   const p = w.player,
-    hard = c.v > 5.4 && !KINDS[c.k].two;
+    hard = c.v > 5.4 && !VEHICLES[c.k].two;
   release(w, n);
   knock(w, c, 8);
   Object.assign(n, { path: [], pi: 0, goal: null, act: till("idle", minuteOf(w) + 40) });
@@ -438,9 +524,10 @@ export function faults(w: World, c: Wheels): string[] {
   if (c.how === "stolen" && !(c.mod?.includes("plaka") && (c.iz ?? 0) < 0.5)) out.push("calinti");
   if (Object.values(p.golge?.depo?.yuk ?? {}).some((v) => v > 0)) out.push("kasa");
   if (p.body.alkol >= 25) out.push("alkol");
+  if (c.k === "bisiklet") return out;
   if (!holdsLicence(p)) out.push("ehliyet");
   if (c.how === "own" && c.tax < m) out.push("sigorta");
-  if (c.how === "own" && !KINDS[c.k].two && (c.mua ?? 1e12) < m) out.push("muayene");
+  if (c.how === "own" && !VEHICLES[c.k].two && (c.mua ?? 1e12) < m) out.push("muayene");
   if ((p.phone.f.fast ?? 0) > SPEEDING) out.push("hiz");
   return out;
 }
@@ -571,7 +658,7 @@ export function roadChoose(w: World, optId: string): boolean {
     record(w, "trafik", hard ? 0.85 : 0.7, hard ? 30 : 18);
     say(w, m, `${dative(n.title)} çarpıp kaçmışlar; plakanın yarısını alan var.`);
     w.convo = null;
-    if (c) c.v = KINDS[c.k].top * 0.6;
+    if (c) c.v = VEHICLES[c.k].top * 0.6;
     w.toast = { text: "Aynada küçülen bir kalabalık. Biri telefonunu çıkardı.", tick: w.tick };
     // somebody in uniform was near enough to see it
     if (c && w.npcs.some((q) => (q.job?.route === "devriye" || q.job?.route === "patrol") && visible(q) && Math.hypot(q.x - p.x, q.y - p.y) < 14)) pursue(w, "carpti");
@@ -595,12 +682,12 @@ export function roadChoose(w: World, optId: string): boolean {
     p.law.heat = clamp(p.law.heat + 10, 0, 100);
     return true;
   }
-  const ok = rnd2(w) < clamp(chanceOf(p, RUN) + (KINDS[c.k].top - 6) * 0.08, 0.05, 0.95);
+  const ok = rnd2(w) < clamp(chanceOf(p, RUN) + (VEHICLES[c.k].top - 6) * 0.08, 0.05, 0.95);
   train(w, "sokak", ok ? 6 : 3);
   if (ok) {
     p.law.heat = clamp(p.law.heat + 14, 0, 100);
     w.convo = null;
-    c.v = KINDS[c.k].top * 0.8;
+    c.v = VEHICLES[c.k].top * 0.8;
     w.toast = { text: "🎲 Sokak: tuttu. İki köşe, bir ara sokak; telsiz sesi arkada kaldı.", tick: w.tick };
     return true;
   }
@@ -637,6 +724,16 @@ export function strangers(w: World, list: Wheels[], day: number): void {
   });
 }
 
+/** A saved street can contain a visitor in a bay that leaves too little room for a full-width car.
+ * Only the specified bay can move, and only while driving or bringing a vehicle into the quarter. */
+export function drivingBays(w: World): void {
+  for (const [x, y, a, driveY] of HERE.park?.arabalar ?? []) {
+    if (driveY === undefined) continue;
+    const car = w.street.find((c) => !c.from && c.how === "other" && c.x === x && c.y === y && c.a === a);
+    if (car && !probe(car, trafficNear(w, car, 4 + Math.abs(y - driveY)), false)(x, driveY)) car.y = driveY;
+  }
+}
+
 export function wheelsMinute(w: World, m: number): void {
   const p = w.player,
     tod = todOf(m);
@@ -671,10 +768,10 @@ export function wheelsMinute(w: World, m: number): void {
       }
       if (p.on === c.id) {
         // still on it when the day is up: another day is charged, or he comes and takes it
-        if (p.money >= KINDS[c.k].hire) {
-          p.money = r2(p.money - KINDS[c.k].hire);
+        if (p.money >= VEHICLES[c.k].hire) {
+          p.money = r2(p.money - VEHICLES[c.k].hire);
           c.until += DAY;
-          sms(w, "kiralik", `Süre doldu, bir gün daha yazdım: ${tl(KINDS[c.k].hire)}. Depoyu da unutma.`);
+          sms(w, "kiralik", `Süre doldu, bir gün daha yazdım: ${tl(VEHICLES[c.k].hire)}. Depoyu da unutma.`);
           continue;
         }
         dismount(w, true);
@@ -695,14 +792,16 @@ export function wheelsMinute(w: World, m: number): void {
       else sms(w, "karakol", `${nameOf(c)} tramvay yolunu kapattığı için çekildi. Teslim almak için karakola: ${tl(TOW)}.`);
     }
     // a parked one can be gone in the morning
-    if (tod === hm(3, 20) && c.how !== "other" && p.on !== c.id && !c.towed && rnd2(w) < (KINDS[c.k].two ? 0.011 : 0.006) * (c.lock ? 0.2 : 1)) {
+    if (tod === hm(3, 20) && c.how !== "other" && p.on !== c.id && !c.towed && rnd2(w) < (VEHICLES[c.k].two ? 0.011 : 0.006) * (c.lock ? 0.2 : 1)) {
       p.cars = p.cars.filter((q) => q !== c);
       const back = c.how === "own" && c.tax > m ? Math.round(worthOf(c) * 0.6) : 0;
       if (back) p.fin.bank = r2(p.fin.bank + back);
       if (c.how === "rent") p.money = r2(p.money - Math.min(p.money, 600));
       bump(p, "moral", -8);
-      sms(w, "karakol", `${areaName(c.x, c.y)} civarında park hâlindeki ${nameOf(c)} çalınmıştır.${back ? ` Sigortadan ${tl(back)} hesabınıza yatırıldı.` : c.how === "own" ? " Sigortası olmadığından ödeme yapılamadı." : ""}`);
-      w.toast = { text: "Sabah aşağı indin; aracın yerinde yağ lekesi var.", tick: w.tick };
+      const here = isHere(c), where = here ? `${areaName(c.x, c.y)} civarında` : parkedAway(w, c);
+      clearParking(w, c);
+      sms(w, "karakol", `${where} park hâlindeki ${nameOf(c)} çalınmıştır.${back ? ` Sigortadan ${tl(back)} hesabınıza yatırıldı.` : c.how === "own" ? " Sigortası olmadığından ödeme yapılamadı." : ""}`);
+      w.toast = { text: here ? "Sabah aşağı indin; aracın yerinde yağ lekesi var." : `${where} bıraktığın araç çalınmış.`, tick: w.tick };
     }
     if (c.sale && p.on !== c.id) buyers(w, c, m);
   }
@@ -755,7 +854,7 @@ export function enrol(w: World): string {
 export function theftOdds(w: World, c: Wheels, seen: number): number {
   const p = w.player,
     tod = todOf(minuteOf(w));
-  return clamp(0.22 + p.rpg.attr.sokak * 0.055 + (p.inv.levye ? 0.12 : 0) + (tod < hm(5) || tod >= hm(23) ? 0.12 : 0) - seen * 0.05 - (KINDS[c.k].two ? 0 : 0.06), 0.05, 0.92);
+  return clamp(0.22 + p.rpg.attr.sokak * 0.055 + (p.inv.levye ? 0.12 : 0) + (tod < hm(5) || tod >= hm(23) ? 0.12 : 0) - seen * 0.05 - (VEHICLES[c.k].two ? 0 : 0.06), 0.05, 0.92);
 }
 export function takeWheels(w: World, c: Wheels, seen: number): string {
   const p = w.player,
@@ -785,23 +884,42 @@ export function takeWheels(w: World, c: Wheels, seen: number): string {
 export const ROAD = new Set(["galeri", "benzin", "kiralik"]);
 const lotOpen = (m: number): boolean => todOf(m) >= hm(9) && todOf(m) < hm(20);
 const pumpOpen = (m: number): boolean => todOf(m) >= hm(6) && todOf(m) < hm(23, 30);
+/** A counter kept off the map for old directions cannot sell petrol in this quarter. */
+export function pumpHere() {
+  const pump = SERVICES.find((s) => s.id === "benzin" && isHere(s));
+  if (pump) return { x: pump.x, y: pump.y, street: areaName(pump.x, pump.y) };
+}
 /** The player's own vehicle standing by a counter, or the one they are sitting on. */
 const here = (w: World): Wheels | null => {
   const p = w.player,
     on = rideOf(w);
   return on ?? p.cars.filter((c) => !c.towed && Math.hypot(c.x - p.x, c.y - p.y) < 5).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0] ?? null;
 };
-const facts = (w: World, c: Wheels): [string, string][] => [["Araç", nameOf(c)], ["Depo", `%${Math.round(c.fuel * 100)}`], ["Durumu", `${Math.round(c.cond)}/100`]];
+const facts = (w: World, c: Wheels): [string, string][] => [["Araç", nameOf(c)], c.k === "bisiklet" ? ["Pedal", "Yakıt istemez"] : ["Depo", `%${Math.round(c.fuel * 100)}`], ["Durumu", `${Math.round(c.cond)}/100`], ["Bakım", upkeep(c)]];
+const repairAction = (c: Wheels) => ({ id: "tamir", label: `Tamir ettir · ${tl(repairPrice(c))}`, off: needsRepair(c) ? undefined : "bir şeyi yok", not: c.k === "bisiklet" ? "Zincir yağlanır, frenler sıkılır." : "Lastik, fren ve akü bakımı dahil." });
 export function roadView(w: World, svc: string): View {
   const p = w.player,
     m = minuteOf(w),
     c = here(w),
     purse: [string, string] = ["Cebindeki", tl(p.money)];
   if (svc === "benzin") {
+    const pump = pumpHere();
+    if (!pump) return { title: "Benzinci", sub: "", closed: "Bu semtte pompa yok.", lines: [], groups: [] };
     const open = pumpOpen(m);
+    const groups: Group[] = [];
+    if (open && c) {
+      const price = fillPrice(c);
+      if (c.k !== "bisiklet") groups.push({ title: "Pompa", note: "Deponun dibi göründüğünde geri dönüşü hesapla.", actions: [
+        { id: "doldur", label: `Depoyu doldur · ${tl(price)}`, off: c.fuel > 0.98 ? "depo dolu" : undefined },
+        ...(price > 10 ? [{ id: "onluk", label: `Onluk koy · ${tl(10)}` }] : []),
+      ] });
+      if (w.place && c.how === "own") groups.push({ title: "Atölye", note: "Usta 09:00–20:00 arası burada.", actions: lotOpen(m) ? [repairAction(c)] : [] });
+    } else if (open) {
+      groups.push({ title: "Pompa", note: w.place ? "Hortum kısa. Aracı pompanın yanına getir." : "Şaban etrafına baktı: \"Neye koyayım abi, avucuna mı?\"", actions: [] });
+    }
     return {
-      title: "Tulumba Akaryakıt", sub: "Tulumba Sokak'ın ağzında tek pompa. Pompacı Şaban, 06:00–23:30.", lines: c ? [purse, ...facts(w, c)] : [purse], closed: open ? undefined : "Pompa kilitli",
-      groups: !open ? [] : c ? [{ title: "Pompa", note: "Deponun dibi göründüğünde geri dönüşü hesapla.", actions: [{ id: "doldur", label: `Depoyu doldur · ${tl(fillPrice(c))}`, off: c.fuel > 0.98 ? "depo dolu" : undefined }, ...(fillPrice(c) > 10 ? [{ id: "onluk", label: `Onluk koy · ${tl(10)}` }] : [])] }] : [{ title: "Pompa", note: "Şaban etrafına baktı: \"Neye koyayım abi, avucuna mı?\"", actions: [] }],
+      title: w.place ? `Benzinci · ${pump.street}` : "Tulumba Akaryakıt", sub: w.place ? "Yol kenarında tek pompa. 06:00–23:30." : "Tulumba Sokak'ın ağzında tek pompa. Pompacı Şaban, 06:00–23:30.", lines: c ? [purse, ...facts(w, c)] : [purse], closed: open ? undefined : "Pompa kilitli",
+      groups,
     };
   }
   if (svc === "kiralik") {
@@ -815,21 +933,31 @@ export function roadView(w: World, svc: string): View {
   const groups: Group[] = [
     { title: "Satılık", note: `Ruhsat devri fiyatın içinde. Sigortası ayrı: scooter ${tl(KINDS.scooter.tax)}, motor ${tl(KINDS.motor.tax)}, araba ${tl(KINDS.araba.tax)}, panelvan ${tl(KINDS.panelvan.tax)} aylık.`, actions: Object.keys(KINDS).map((k) => ({ id: `al:${k}`, label: `${KINDS[k].label} · ${tl(KINDS[k].price)}`, off: p.cars.filter((q) => q.how === "own").length >= 3 ? "üç aracın var; yer kalmadı" : undefined })) },
   ];
-  if (c && c.how === "own") groups.push({ title: "Atölye", note: "Usta motoru dinledi, dişini emdi. Bu iyi değil.", lines: facts(w, c), actions: [{ id: "tamir", label: `Tamir ettir · ${tl(repairPrice(c))}`, off: c.cond > 96 ? "bir şeyi yok" : undefined }, { id: "kilit", label: `Sağlam kilit tak · ${tl(LOCK)}`, off: c.lock ? "takılı" : undefined }, { id: "ver", label: `Galeriye sat · ${tl(Math.round(worthOf(c) * 0.8))}` }] });
+  if (c && c.how === "own") groups.push({ title: "Atölye", note: "Usta motoru dinledi, dişini emdi. Bu iyi değil.", lines: facts(w, c), actions: [repairAction(c), { id: "kilit", label: `Sağlam kilit tak · ${tl(LOCK)}`, off: c.lock ? "takılı" : undefined }, { id: "ver", label: `Galeriye sat · ${tl(Math.round(worthOf(c) * 0.8))}` }] });
   if (allHere()) groups.push(...trafikGrup(w, c));
   return { title: "Yokuş Oto Galeri", sub: "Yokuş Han'ın altı. Sahibi Tahsin: \"Doktordan, az kullanılmış.\" 09:00–20:00.", lines: [purse, ["Bankada", tl(p.fin.bank)], ["Ehliyet", ["yok", "kurstasın", "sınav bekliyor", "var"][p.licence.st]]], closed: lotOpen(m) ? undefined : "Kapalı", groups: lotOpen(m) ? groups : [] };
 }
 /** Asked about his scooter at the station, he has nothing to hire out for a while (sim/crime/chase.ts). */
 const shunned = (p: Player, m: number): boolean => (p.phone.f.rasim ?? 0) > m;
 const payAny = (p: Player, v: number): boolean => spend(p, v, "araç", "cash") !== null;
-/** Where a vehicle handed over at a counter is left: by the kerb, wherever it fits. */
-export function park(k: string, x: number, y: number): [number, number] {
-  return atKerb(k, x, y) ?? [x, y];
+function repair(p: Player, c: Wheels): string {
+  if (!needsRepair(c)) return "Aracın bir şeyi yok.";
+  const v = repairPrice(c);
+  if (!payAny(p, v)) return `Usta ${tl(v)} dedi.`;
+  c.cond = Math.max(98, c.cond);
+  renewParts(c);
+  return `Usta ellerini beze sildi: ${tl(v)}. "Bir de şu sesi dinle." Ses kesilmişti.`;
 }
-function atKerb(k: string, x: number, y: number, others?: Wheels[]): [number, number] | undefined {
-  for (let r = 0; r < 7; r += 0.5) for (const [ox, oy] of [[r, 0], [-r, 0], [r, 1], [-r, 1], [r, 2.4], [-r, 2.4]]) {
-    const a = x + ox, b = y + oy;
-    if (fits(k, a, b) && !onRails(k, b) && !others?.some((c) => !c.towed && Math.hypot(c.x - a, c.y - b) < 1.5)) return [a, b];
+/** Handovers, garage doors and arrivals. Check the destination, excluding the vehicle being moved. */
+export function park(w: World, vehicle: Vehicle | string, x: number, y: number, angles = [0], radius = 6, rails = false): [number, number, number] | undefined {
+  const k = typeof vehicle === "string" ? vehicle : vehicle.k,
+    parked = { k, x, y, a: angles[0] },
+    others = trafficNear(w, parked, radius + 4).filter((q) => q !== vehicle),
+    blocked = probe(parked, others, false);
+  for (let r = 0; r <= radius; r += 0.5) for (const [dx, dy] of [[0, r], [0, -r], [r, 0], [-r, 0], [r, r], [-r, r], [r, -r], [-r, -r]]) {
+    const px = x + dx, py = y + dy;
+    if ((!rails && onRails(k, py)) || others.some((q) => Math.hypot(q.x - px, q.y - py) < 1.5)) continue;
+    for (const a of angles) if (!blocked(px, py, a)) return [px, py, a];
   }
 }
 export function roadAct(w: World, svc: string, id: string): string {
@@ -838,13 +966,21 @@ export function roadAct(w: World, svc: string, id: string): string {
     c = here(w),
     [verb, k] = id.split(":");
   if (svc === "benzin") {
+    if (!pumpHere()) return "Bu semtte pompa yok.";
     if (!pumpOpen(m)) return "Pompa kilitli.";
     if (!c) return "Aracın burada değil.";
+    if (verb === "tamir" && w.place) {
+      if (!lotOpen(m)) return "Usta 09:00–20:00 arası burada.";
+      if (c.how !== "own") return "Kendi aracını buraya getir.";
+      return repair(p, c);
+    }
+    if (c.k === "bisiklet") return "Zincire yağ olur, depoya benzin olmaz.";
+    if (verb !== "doldur" && verb !== "onluk") return "Bu burada yapılmıyor.";
     const full = fillPrice(c),
       pay = verb === "doldur" ? full : Math.min(10, full);
-    if (p.money < pay) return "Şaban tabancayı yerine astı: \"Veresiye yazmıyoruz.\"";
+    if (p.money < pay) return w.place ? "Pompacı başını salladı. “Veresiye yok.”" : "Şaban tabancayı yerine astı: \"Veresiye yazmıyoruz.\"";
     p.money = r2(p.money - pay);
-    c.fuel = verb === "doldur" ? 1 : Math.min(1, c.fuel + pay / KINDS[c.k].tank);
+    c.fuel = verb === "doldur" ? 1 : Math.min(1, c.fuel + pay / VEHICLES[c.k].tank);
     p.done.fuel = (p.done.fuel ?? 0) + 1;
     return verb === "doldur" ? `Depo ağzına kadar: ${tl(pay)}. "Cam sileyim mi?"` : "Onluk koydu. İğne kımıldadı, o kadar.";
   }
@@ -855,8 +991,10 @@ export function roadAct(w: World, svc: string, id: string): string {
       if (!q?.hire) return "O kiralık değil.";
       if (shunned(p, m)) return "Rasim tabureden kalkmadı: \"Karakolda çayım soğudu senin yüzünden. Sonra gel; çok sonra.\"";
       if (p.cars.some((x) => x.how === "rent")) return "Birini kiraladın zaten.";
+      const spot = park(w, k, 35.5, 25.4);
+      if (!spot) return "Rıhtımda boş yer kalmadı.";
       if (!payAny(p, q.hire)) return `Günlüğü ${tl(q.hire)}.`;
-      const [x, y] = park(k, 35.5, 25.4);
+      const [x, y] = spot;
       p.cars.push(makeWheels(w, k, x, y, "rent", { until: m + DAY, fuel: 1, cond: 82, col: 1, tax: m + DAY }));
       p.done.hired = (p.done.hired ?? 0) + 1;
       return `Anahtarı attı, havada yakaladın. Yarın bu saate kadar senin.${holdsLicence(p) ? "" : ' "Ehliyet?" dedi, cevabı beklemedi.'}`;
@@ -874,8 +1012,10 @@ export function roadAct(w: World, svc: string, id: string): string {
     const q = KINDS[k];
     if (!q) return "Öyle bir ilan yok.";
     if (p.cars.filter((x) => x.how === "own").length >= 3) return "Üç aracın var; dördüncüyü koyacak yerin yok.";
+    const spot = park(w, k, 114.5, 12.3);
+    if (!spot) return "Galerinin önünde boş yer kalmadı.";
     if (!payAny(p, q.price)) return `${q.label} ${tl(q.price)}. Tahsin cebine değil gözüne baktı; o da boştu.`;
-    const [x, y] = park(k, 114.5, 12.3);
+    const [x, y] = spot;
     p.cars.push(makeWheels(w, k, x, y, "own", { fuel: 0.35, cond: rint2(w, 82, 94), tax: m + 30 * DAY }));
     p.done.bought = (p.done.bought ?? 0) + 1;
     bump(p, "moral", 6);
@@ -885,12 +1025,7 @@ export function roadAct(w: World, svc: string, id: string): string {
   }
   if (allHere() && TRAFIK_ACT.includes(verb)) return trafikAct(w, verb, c);
   if (!c || c.how !== "own") return "Kendi aracını buraya getir.";
-  if (verb === "tamir") {
-    const v = repairPrice(c);
-    if (!payAny(p, v)) return `Usta ${tl(v)} dedi.`;
-    c.cond = 98;
-    return `Usta ellerini beze sildi: ${tl(v)}. "Bir de şu sesi dinle." Ses kesilmişti.`;
-  }
+  if (verb === "tamir") return repair(p, c);
   if (verb === "kilit") {
     if (!payAny(p, LOCK)) return `Kilit ${tl(LOCK)}.`;
     c.lock = true;
@@ -912,7 +1047,8 @@ export function insure(w: World, id: number): string {
   const p = w.player,
     c = p.cars.find((q) => q.id === id);
   if (!c || c.how !== "own") return "Ruhsat senin üstüne değil.";
-  const v = KINDS[c.k].tax;
+  if (c.k === "bisiklet") return "Bisikletin poliçesi yok.";
+  const v = VEHICLES[c.k].tax;
   if (!payAny(p, v)) return `Aylık sigorta ${tl(v)}.`;
   c.tax = Math.max(c.tax, minuteOf(w)) + 30 * DAY;
   return `Poliçe kesildi: ${dateText(c.tax)} gününe kadar.`;
@@ -939,24 +1075,52 @@ export function reclaim(w: World): string {
     c = inPound(w);
   if (!c) return "Yediemin otoparkında sana ait bir araç yok.";
   const station = karakol(w.place),
-    spot = station ? atKerb(c.k, station.x, station.y + 2.4, [...p.cars, ...w.street]) : park(c.k, 50, 20.5);
+    spot = station ? park(w, c, station.x, station.y + 2.4) : park(w, c, 50, 20.5, [Math.PI / 2, 0]);
   if (!spot) return "Karakolun önünde aracı bırakacak yer yok.";
   if (!payAny(p, TOW)) return `Çekme ve otopark ücreti ${tl(TOW)}.`;
   // A stationless quarter had to send it here. Do not put it back when that quarter wakes up.
-  if (c.x < 0) for (const q of Object.values(w.areas ?? {})) if (q.cars?.some(([id]) => id === c.id)) q.cars = q.cars.filter(([id]) => id !== c.id);
+  clearParking(w, c);
   c.towed = false;
-  [c.x, c.y] = spot;
-  c.a = station ? 0 : Math.PI / 2;
+  [c.x, c.y, c.a] = spot;
   return `${nameOf(c)} teslim edildi: ${tl(TOW)}. Kapının önünde; aynasına çarpıp özür dilemişler.`;
 }
-/** A tow by telephone: to the lot, for whoever is stranded. */
+/** The quarter of an absent car, even if its map has not been loaded since opening a save. */
+export function parkedAway(w: World, c: Wheels): string {
+  const id = aracSemti(w, c);
+  return id ? semtte(id) : "Başka bir semtte";
+}
+/** The id can be reused. Never restore a stolen or reclaimed car's old position on the next visit. */
+function clearParking(w: World, c: Wheels): void {
+  if (!isHere(c)) for (const q of Object.values(w.areas ?? {})) if (q.cars?.some(([id]) => id === c.id)) q.cars = q.cars.filter(([id]) => id !== c.id);
+}
+/** Leave enough room to pull away and keep the vehicle inside the pump's five-tile reach. */
+function towSpot(w: World, c: Wheels, at: { x: number; y: number }): [number, number, number] | undefined {
+  const parked = { ...at, k: c.k, a: 0 },
+    others = trafficNear(w, parked, 8).filter((q) => q !== c),
+    blocked = probe(parked, others, false);
+  for (let r = 0; r < 5; r += 0.5) for (const dy of [0.5, 2, 3.5, 1, 2.5]) for (const dx of [r, -r]) {
+    const x = at.x + dx, y = at.y + dy;
+    if (Math.hypot(dx, dy) >= 5 || onRails(c.k, y) || blocked(x, y) || others.some((q) => Math.hypot(q.x - x, q.y - y) < 1.5)) continue;
+    if (!blocked(x + 0.5, y)) return [x, y, 0];
+    if (!blocked(x - 0.5, y)) return [x, y, Math.PI];
+  }
+}
+/** A tow by telephone: to the lot at home, otherwise within reach of the pump or the stop out of town. */
 export function callTow(w: World, id: number): string {
   const p = w.player,
     c = p.cars.find((q) => q.id === id);
   if (!c || c.towed || c.how === "stolen") return "Çekici plakayı sordu, sen telefonu kapattın.";
+  if (!isHere(c)) return `Araç ${parkedAway(w, c)}. Çekiciyi oradan çağır.`;
+  const pump = pumpHere(),
+    stop = pump ?? kapilarOf(burasi(w)).find((k) => k.tur === "durak" || k.tur === "otogar"),
+    spot = w.place ? stop && towSpot(w, c, stop) : park(w, c, 114.5, 12.3);
+  if (!spot) return "Çekici aracı bırakacak boş yer bulamadı.";
   if (p.on === c.id) dismount(w, true);
   if (!payAny(p, WINCH)) return `Çekici ${tl(WINCH)} ister.`;
-  [c.x, c.y] = park(c.k, 114.5, 12.3);
-  c.fuel = Math.max(c.fuel, 0.08);
+  if (c.k !== "bisiklet") c.fuel = Math.max(c.fuel, 0.08);
+  [c.x, c.y, c.a] = spot;
+  if (w.place) {
+    return `Çekici aracı ${pump ? "pompanın" : "durağın"} yanına bıraktı. ${pump ? pump.street : areaName(c.x, c.y)} · ${tl(WINCH)}.`;
+  }
   return `Çekici ${nameOf(c)} için geldi; Yokuş Oto Galeri'nin önüne bıraktı. ${tl(WINCH)}.`;
 }

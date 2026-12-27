@@ -53,14 +53,14 @@ function play(seed, trace) {
   let sequence = seed;
   const random = () => (sequence = (Math.imul(sequence, 1664525) + 1013904223) >>> 0) / 2 ** 32,
     pick = (list) => list[Math.floor(random() * list.length)],
-    free = () => !w.over && !w.player.sleepUntil && !w.fight && !w.convo && !w.player.career.at;
+    free = () => !w.over && !w.player.sleepUntil && !w.fight && !w.kaza && !w.convo && !w.player.career.at;
   function press(what) {
     if (trace.length >= 20) trace.shift();
     trace.push([minuteOf(w), what]);
     totals.actions++;
   }
   function reload() {
-    const pending = () => JSON.stringify([w.tick, w.rng, w.rng2, w.player.held, w.player.sleepUntil, w.convo, w.player.career.at, w.paper, w.fight]);
+    const pending = () => JSON.stringify([w.tick, w.rng, w.rng2, w.player.held, w.player.sleepUntil, w.convo, w.player.career.at, w.paper, w.fight, w.kaza]);
     const before = pending();
     w = decodeSave(encodeSave(w));
     assert.equal(pending(), before, "a save changed the clock, luck or pending action");
@@ -69,7 +69,7 @@ function play(seed, trace) {
 
   // Play a forced decision to its end, including any further questions its answer brings up.
   function settle() {
-    for (let n = 0; !w.over && (w.fight || w.player.career.at || w.convo); n++) {
+    for (let n = 0; !w.over && (w.fight || w.player.career.at || w.convo || w.kaza); n++) {
       assert.ok(n < 100, "100 consecutive choices without returning control");
       if (w.fight) {
         if (w.fight.done) {
@@ -88,6 +88,14 @@ function play(seed, trace) {
         press(v.title + " " + q.id);
         if (random() < 0.08) reload();
         momentAct(w, q.id);
+        totals.prompts++;
+      } else if (w.kaza) {
+        const choice = pick(serviceView(w, "kaza").groups.flatMap((g) => g.actions));
+        assert.ok(choice, "a crash requires an answer");
+        press("kaza " + choice.id);
+        reload();
+        serviceAct(w, "kaza", choice.id, 0);
+        assert.ok(!w.kaza, "unresolved accident report");
         totals.prompts++;
       } else if (random() < 0.15 || !w.convo.opts.length) {
         press("bye");

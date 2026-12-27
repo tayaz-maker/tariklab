@@ -107,6 +107,9 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
 - **Resmin gölgesi** `sh`: `[x, y, rx, ry]`, resmin kendi pikseliyle. Yazılmazsa gölge olmaz.
 - **`look.mozaik`** meydanın ortasındaki taş işi (`[x, y, yarıçap]`), **`look.tasIskele`** iskelenin tahta değil taş olduğu.
 - **`look.araclar`** bütün gün orada duran araç (taksi durağı, motor); altındaki hücreler `solid`a yazılır. **`park`** dışarıdan gelenlerin bıraktığı araba ve motor yerleri: `{ arabalar: [[x, y, yön]…], motorlar: […] }`, yön 0 cadde boyunca, 1.57 aşağı doğru.
+- **V1’de park.** Bir cep sürerken yolu kesiyorsa yalnız o satıra dördüncü bir sayı, karşı kenardaki y konumunu ekle. Kadıköy örneği `[106.6, 23.2, 0, 20.8]`. Yaya geçerken aynı kalır. Sürücü için karşı taraf doluysa araç yerinden oynamaz.
+- **Pompa ve çekici.** Kadıköy’deki gibi `services` içine `{ id: "benzin", label: "Pompaya yanaş · Moda Caddesi", x: 117.5, y: 20.5 }` ekle ve yolun yanındaki sabit hücreye `["pump", 118, 19]` koy. Sokağın adını ve konumları semte göre değiştir. Pompanın yanında tamir ve çekici için birkaç boş yol karosu bırak. Pompa yoksa çekici durak veya otogar arar.
+- **Otobüs ve dolmuş.** Aynı şehirde geçerli hedefi olan `durak` kapısından çalışır. Yatay caddenin yanında altı karoluk bir yanaşma yeri bırak. Sabit otobüs resmi gerekmez. Taksi hedeflerini yerel duraklar sağlar.
 - **`look.flags`** sokağın üstündeki ipler: `[x, y, uzunluk]` bayrak, dördüncü değer `"isik"` ampul, `"fener"` kâğıt fener; son ikisi akşam yanar.
 - **`look.levhalar`** sokak levhalarının iki satırı (`decor` içinde `levha`, `a` sırası), **`look.yazilar`** hazır çeşme, çiçekçi, büfe ve kulenin üstündeki söz.
 - **`look`**: her binanın rengi, çatısı, tabelası (tabela kısa olsun, sığmazsa denetçi söyler), oda zemini, zeminin renk tonları (`tones`; semtin havası en çok buradan gelir), süsler, güvercinlerin yeri, haritadaki kısa adlar.

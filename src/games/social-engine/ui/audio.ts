@@ -35,6 +35,26 @@ const TEMPO: Record<Mood, number> = { day: 76, night: 84, fight: 132, kulup: 72 
 const ROOT: Record<Mood, number> = { day: 146.8, night: 130.8, fight: 110, kulup: 130.8 };
 type Bed = { gain: GainNode; want: number };
 
+// Two sources per engine. A small scooter whines continuously, the motorcycle growls between shifts,
+// the hatchback has a softer second harmonic and the van a slow, uneven diesel pulse.
+type Voice = [OscillatorType, OscillatorType, number, number, number, number, number, number];
+const engines: Record<string, Voice> = {
+  // waveforms, idle Hz, pitch range, gears, second source ratio, low-pass Hz, level
+  scooter: ["triangle", "sawtooth", 62, 76, 1, 2.03, 540, 0.055],
+  motor: ["sawtooth", "square", 46, 68, 4, 0.51, 420, 0.075],
+  araba: ["sawtooth", "triangle", 35, 46, 3, 2.005, 280, 0.07],
+  panelvan: ["square", "triangle", 29, 34, 3, 1.52, 210, 0.085],
+};
+export function driveVoice(kind: string, speed: number, now: number, pipe: boolean) {
+  if (kind === "bisiklet") return null;
+  const [a, b, idle, span, gears, ratio, filter, volume] = engines[kind] ?? engines.araba,
+    v = Math.min(1, Math.abs(speed)),
+    gear = Math.min(gears - 1, Math.floor(v * gears)),
+    revs = gears === 1 ? v : (v * gears - gear) * 0.75 + gear / gears * 0.5,
+    hz = (idle + span * revs + (v < 0.03 ? Math.sin(now / 70) * 2.5 : 0)) * (pipe ? 0.86 : 1);
+  return { a, b, hz, second: hz * ratio, cutoff: filter * (1 + v * 2.5) * (pipe ? 1.35 : 1), gain: volume * (0.6 + v * 0.6) * (pipe ? 1.4 : 1) };
+}
+
 export function createAudio() {
   let ctx: AudioContext | null = null,
     master: GainNode | null = null,
@@ -282,12 +302,16 @@ export function createAudio() {
   }
 
   /** The engine: two rough tones through a filter that opens with the speed, running for as long as one is ridden. */
-  let motor: { a: OscillatorNode; b: OscillatorNode; f: BiquadFilterNode; g: GainNode } | null = null;
+  let motor: { a: OscillatorNode; b: OscillatorNode; f: BiquadFilterNode; g: GainNode; kind: string } | null = null;
   let lastThump = 0;
   function engine(kind: string | null, speed: number, now: number, mod: string[] = []): void {
     if (!ctx || !master) return;
-    if (!kind) {
-      motor?.g.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+    const voice = on && kind ? driveVoice(kind, speed, now, mod.includes("egzoz")) : null;
+    if (!kind || !voice) {
+      if (motor?.kind) {
+        motor.g.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+        motor.kind = "";
+      }
       return;
     }
     if (!motor) {
@@ -295,8 +319,6 @@ export function createAudio() {
         b = ctx.createOscillator(),
         f = ctx.createBiquadFilter(),
         g = ctx.createGain();
-      a.type = "sawtooth";
-      b.type = "square";
       f.type = "lowpass";
       f.Q.value = 1.6;
       g.gain.value = 0;
@@ -305,7 +327,7 @@ export function createAudio() {
       f.connect(g).connect(master);
       a.start();
       b.start();
-      motor = { a, b, f, g };
+      motor = { a, b, f, g, kind: "" };
     }
     // a trunk full of loudspeakers: two beats and a breath, for the whole street
     if (mod.includes("ses") && now - lastThump > 480) {
@@ -313,15 +335,16 @@ export function createAudio() {
       lastThump = now;
       thud(third ? 74 : 52, third ? 0.12 : 0.24, third ? 0.05 : 0.11, "lowpass", 5);
     }
-    const pipe = mod.includes("egzoz");
-    const [base, reach, gears, vol] = ({ scooter: [58, 74, 1, 0.055], motor: [46, 62, 4, 0.075], araba: [33, 40, 3, 0.07], panelvan: [27, 32, 3, 0.085] } as Record<string, number[]>)[kind] ?? [40, 50, 2, 0.06],
-      g = speed * gears,
-      hz = base + reach * ((g % 1) * 0.75 + (Math.floor(g) / gears) * 0.5) + (speed < 0.03 ? Math.sin(now / 70) * 2.5 : 0),
-      t = ctx.currentTime;
-    motor.a.frequency.setTargetAtTime(hz * (pipe ? 0.86 : 1), t, 0.05);
-    motor.b.frequency.setTargetAtTime(hz * (pipe ? 0.43 : 0.5), t, 0.05);
-    motor.f.frequency.setTargetAtTime((260 + speed * 900) * (pipe ? 1.35 : 1), t, 0.08);
-    motor.g.gain.setTargetAtTime(vol * (0.6 + speed * 0.6) * (pipe ? 1.4 : 1), t, 0.08);
+    const t = ctx.currentTime;
+    if (kind !== motor.kind) {
+      motor.a.type = voice.a;
+      motor.b.type = voice.b;
+      motor.kind = kind;
+    }
+    motor.a.frequency.setTargetAtTime(voice.hz, t, 0.05);
+    motor.b.frequency.setTargetAtTime(voice.second, t, 0.05);
+    motor.f.frequency.setTargetAtTime(voice.cutoff, t, 0.08);
+    motor.g.gain.setTargetAtTime(voice.gain, t, 0.08);
   }
 
   const ui = {
@@ -341,7 +364,15 @@ export function createAudio() {
         thud(3200, 0.02, 0.05 * vol, "bandpass", 4, at);
       }
     },
-    beep: () => {
+    beep: (kind?: string) => {
+      if (kind === "bisiklet") {
+        // One thumb lever, two short metallic strikes.
+        for (const at of [0, 0.12]) {
+          tone(1920, 0.28, 0.048, "sine", 1, at);
+          tone(3250, 0.14, 0.018, "sine", 1, at);
+        }
+        return;
+      }
       for (const f of [415, 523]) tone(f, 0.26, 0.06, "sawtooth", 1);
     },
     /** A kick-start that catches at the second try; or a car's door and its starter. */

@@ -71,6 +71,7 @@ export type Scene = {
   within: Node[];
   mirrors: [number, number, number, number, string, number][]; // x, y, width, length, colour, strength
   glows: [number, number, number, string, number][]; // x, y, radius, colour, strength
+  headlamps: [number, number, number, number, number][]; // x, y, heading, reach, strength
   bright: [number, number, number, number][]; // what shines by itself: the night leaves it alone
   late: (() => void)[]; // drawn over the light
 };
