@@ -502,3 +502,21 @@ Genişlemenin ilk oynanan parçası. Yayında değil; `clocked/genisleme` dalın
 - **Ölçülmedi:** bütün ayı çarşıda geçiren robot yok. Saat sınıfları (`ONERI_SEMT.saat`) yer tutucudur, F1'de ölçülecek.
 
 Genişleme planı: [GENISLEME.md](GENISLEME.md).
+
+## 24. Dört semtte dolaşmak ve çalışmak (27 Aralık 2026)
+
+A1 ve A2, `clocked/genisleme` dalında. [İçerik, görseller ve ölçüm raporu](../../scripts/clocked/icerik/RAPOR.md).
+
+- Rakkas ikinci gün açılır. Dördüncü gün Zemberek, altıncı gün Kum Saati, sekizinci gün Yelkovan hatta katılır.
+  Birden çok durak açılınca önce ineceğin yeri seçersin. Uzak duraklara Dakkabüs 24, yaya yol 80 dakika sürer.
+  Tamirhanede bisiklet toplatırsan Akrep dışındaki duraklardan 20 ya da 40 dakikada gidersin.
+- Zemberek'te sağlam parçayı banttaki çizgide geçir, çatlak parçayı bırak. Kum Saati'nde yükün ağırlığına göre
+  sandığı küfeye dengeli indir. Yelkovan'da kâğıtla mührün yazısı aynı olunca bas. Mühür ikinci kez gelir.
+  E tuşu, eylem düğmesi ve oyun alanına bir dokunuş aynı işi görür.
+- Depo, Tezgâh, Hat, Hal ve Kâtip aynı günlük hakkı kullanır. Yeni işlerde on turun her biri bir oyun saati.
+  `G.calisti` ve açık vardiya güne yazılır. Yarıda çıkarsan ücret alamazsın. `semtler` içinde `hat`, `hal` ve
+  `katip` isteğe bağlıdır. `kayit.js` gün, vardiya sayısı ve puanı denetler.
+- Bugünkü olayı bitirip başka semte geçmek ikinci bir olay açmaz. Çark, buz ve ihbarın günlük sınırları vardır.
+  Bir kişinin o gün anlattığı hikâye tekrar etmez. Önceki seçime bağlı adımlar kayıttaki izleri kullanır.
+- İlk yolculuğun son bölümünde semtin görünümü açılır. İç mekânlar kapıdan girince, ikinci yüzler konuşmada gelir.
+  Başlıkta yeni resimler istenmez. Akrep'teki hedef yalnız eski Rakkas davetini korur.

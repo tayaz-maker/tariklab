@@ -88,7 +88,7 @@ const Atlas=(()=>{
   }
   let iz, hedef;
   function yon(vx,vy) {
-    if(vx||vy||G.is||G.kule) {G.yol=null;return [vx,vy];}
+    if(vx||vy||G.is||G.kule) {if(G.semt)iz=null;G.yol=null;return [vx,vy];}
     if(!G.yol) return [vx,vy];
     const k=konum(G.yol);
     if(!k||!G.semt&&!!G.ebediye!==!!EB_YER[G.yol]) {G.yol=null;return [0,0];}

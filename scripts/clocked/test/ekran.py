@@ -80,6 +80,23 @@ async def main():
                 bilgi = await pg.evaluate("""()=>{const s=['#mini','#telefonAc','#bQ','#bK','#bE','#durB','#kolAc'].map(x=>[x,document.querySelector(x)]).filter(([,e])=>e&&!e.hidden&&e.getBoundingClientRect().width).map(([x,e])=>[x,e.getBoundingClientRect()]),o=[];
                     for(const [x,r] of s){if(r.left<-1||r.right>innerWidth+1||r.bottom>innerHeight+1)o.push(x+' dışarıda');for(const [y,u] of s)if(x<y&&!(r.right<=u.left+1||u.right<=r.left+1||r.bottom<=u.top+1||u.bottom<=r.top+1))o.push(x+' / '+y)}return [o,$('bE').textContent]}""")
                 assert not bilgi[0], (w, hh, q, bilgi[0]); assert bilgi[1] == 'Köprü gişesi', bilgi
+            # Send real taps and a key press on the mobile layouts, one input per round.
+            semt = {390: 'zemberek', 320: 'kumsaati', 750: 'yelkovan', 844: 'zemberek', 768: 'yelkovan'}[w]
+            await pg.evaluate("""s=>{
+                elle=true;G.gun=9;G.dk=480;G.t=70;G.yedi=true;Semt.gir(s);
+                const m=Meslek.liste.find(m=>m.semt===s);
+                Semt.durum()[m.id]={kez:1,puan:0};isYap(m.mesai);ciz();
+            }""", semt)
+            for i in range(3):
+                assert await pg.evaluate('Meslek.acik && !Meslek.simdi.durumu.m.sonuc'), (w, hh, semt, i)
+                if i == 0:
+                    await pg.locator('#bE').tap(timeout=3000)
+                elif i == 1:
+                    await pg.touchscreen.tap(w//2, hh//2)
+                else:
+                    await pg.keyboard.press('KeyE')
+                assert await pg.evaluate('!!Meslek.simdi.durumu.m.sonuc'), (w, hh, semt, i)
+                await pg.evaluate('for(let j=0;j<80;j++)adim(1/60);ciz()')
             await cx.close()
         # Yedi günlük ilk oyun bunların hiçbirini görmez
         pg = await b.new_page(); await pg.goto(URL + '?sade=1'); await pg.wait_for_timeout(300)

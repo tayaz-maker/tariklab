@@ -3591,3 +3591,10 @@ and saves are untouched. What was found and repaired:
 - Added three districts of dialogue, daily jobs, messages and street encounters to the content pack on `clocked/genisleme`. Street access follows in A2.
 - Four arrival views, twelve interiors and twenty-four portrait frames are stored with their prompts. The game copies come from `icerik-yap.mjs`. The register tracks them as A080–A119.
 - The full content check and the browser asset, silence and registry checks passed. Native apps need no changes.
+
+## 2026-12-27 — CLOCKED playable districts (A2)
+
+- Zemberek, Kum Saati and Yelkovan add eighteen doors, three ten-hour jobs and new stops on `clocked/genisleme`. The four districts now use the arrival art, interiors and both portrait expressions.
+- All jobs share one daily shift. A saved unfinished shift costs the day. The new ledgers are optional and validated. Storage keys and the original balance tables stay unchanged.
+- Chromium covered travel, all 232 choices, services, shifts, saved games and phone layouts. The plain edition matched 60 recorded weeks. The 29 seed-one months matched commit `0460461`. The requested `ay_son.jsonl` reference was absent.
+- Branch only. No release or native changes.

@@ -86,7 +86,10 @@ test("the game carries the packed content of the quarters, and asks only for pic
   execFileSync(process.execPath, ["scripts/clocked/icerik-yap.mjs", "--bak"]);
   const quarter = JSON.parse(read("scripts/clocked/icerik/rakkas.json"));
   assert.deepEqual(check(quarter, { whole: true }), []);
-  const page = read(GAME + "index.html"), order = ["icerik.js", "semt-dunya.js", "semt.js", "tezgah.js", "ekran.js"].map((f) => page.indexOf(`src="${f}"`));
+  const page = read(GAME + "index.html"), order = [
+    "icerik.js", "semt-dunya.js", "zemberek-dunya.js", "kumsaati-dunya.js", "yelkovan-dunya.js",
+    "semt.js", "tezgah.js", "zemberek.js", "kumsaati.js", "yelkovan.js", "ekran.js",
+  ].map((f) => page.indexOf(`src="${f}"`));
   assert.ok(order.every((at, i) => at > (order[i - 1] ?? 0)), "load order");
   const pictures = JSON.parse(read(GAME + "icerik.js").match(/ICERIK_RESIM = (\[.*\]);/)[1]);
   for (const name of pictures) assert.ok(existsSync(`${GAME}assets/${name}.webp`), name);

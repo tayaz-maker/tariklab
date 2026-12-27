@@ -6,7 +6,7 @@
    G.semt yoksa buradaki hiçbir kural işlemez: Akrep'in ölçümleri aynı kalır. */
 const ONERI_SEMT = {
   ilk:2, acilis:{rakkas:2, zemberek:4, kumsaati:6, yelkovan:8},
-  dk:{otobus:[0,12,24], yaya:[0,40,80]}, bilet:1/6, sefer:[360,1380], // Bilet on dakika, fiyatla birlikte artar.
+  dk:{otobus:[0,12,24], yaya:[0,40,80], bisiklet:[0,20,40]}, bilet:1/6, sefer:[360,1380], // Bilet on dakika, fiyatla birlikte artar.
   saat:{cokaz:.2, az:.75, orta:3, cok:8}, // İçerik dosyalarındaki saat sınıfları.
   halk:15, yakin:26, donus:1260,
   esya:{cark:['Saat çarkı',.75], kumas:['Kaçak kumaş',1], toz:['Kavanozda toz',0], kutu:['Sıdıka’nın kutusu',0]},
@@ -15,11 +15,144 @@ const ONERI_SEMT = {
 /* Semtlerin günlük işleri. Her meslek kendi dosyasında durur ve kendini buraya ekler:
    acik, adim(dt), bas(), ciz(c), kapat(), yuklendi(), hedef(), ipucu, dugme, olum. Örnek: tezgah.js. */
 const Meslek = SADE ? undefined : {
+  vardiya:semtVardiyasi, kapi:meslekKapisi,
   liste:[], ekle(m) { this.liste.push(m); return m; },
   get simdi() { return this.liste.find(m => m.acik); }, get acik() { return !!this.simdi; },
   adim(dt) { this.simdi?.adim(dt); }, bas() { this.simdi?.bas(); }, ciz(c) { this.simdi?.ciz(c); },
   kapat() { for (const m of this.liste) m.kapat(); }, yuklendi() { for (const m of this.liste) m.yuklendi(); }
 };
+// One clock and one payslip for the three tap games. Only the shift ledger is saved.
+// A refresh cannot rewind the day or pay for an unfinished round.
+const ONERI_MESAI = { dk:600, orta:.7, ara:1.2, sinir:1.25 };
+function semtVardiyasi(is) {
+  const a = ONERI_MESAI;
+  let o = null;
+  const sicil = () => Semt.durum()[is.id] ??= {kez:0, puan:0};
+  function yeni() {
+    const m = is.yeni(o.liste.length, o.liste);
+    m.t = 0;
+    o.m = m;
+    o.liste.push(m);
+  }
+  function kontrol(bas) {
+    if (!o || o.m.sonuc || durak || G.bitti) return;
+    const m = o.m, sonuc = is.kontrol(m, bas);
+    if (!sonuc) return;
+    m.puan = clamp(sonuc[0], 0, 1);
+    m.sonuc = sonuc[1];
+    o.toplam += m.puan;
+    Ses.vur(m.puan >= a.orta);
+    o.hedef = o.bas + a.dk * o.liste.length / is.adet;
+    // The time spent choosing is already part of this round's share of the day.
+    G.hiz = Math.max(1, (o.hedef - G.dk) / a.ara);
+  }
+  function adim(dt) {
+    if (!o) return;
+    if (!o.m.sonuc) {
+      o.m.t += Ayar.zaman(dt);
+      return kontrol(false);
+    }
+    const kalan = o.hedef - G.dk;
+    if (kalan > 1e-7) {
+      G.hiz = Math.min(G.hiz, kalan / dt);
+      return;
+    }
+    G.hiz = 1;
+    if (o.liste.length < is.adet) return yeni();
+    const son = o;
+    o = null;
+    son.coz(son.toplam / is.adet);
+  }
+  function ciz(c) {
+    if (!o) return;
+    const m = o.m, w = Math.min(228, VW - 16), x = (VW - w) >> 1, y = Math.min(VH - 146, Math.max(30, VH * .2 | 0));
+    const p = (u,v,b,h,r) => { c.fillStyle = r; c.fillRect(x + Math.round(u), y + Math.round(v), Math.round(b), Math.round(h)); };
+    const yaz = (s,u,v,r,k=1) => ptext(c, s, x + Math.round(u), y + Math.round(v), r, k);
+    const renk = is.renk || NEON.c;
+    p(-2,-2,w+4,108,'#09061a'); p(0,0,w,104,'#181232');
+    p(0,0,w,2,renk); p(0,102,w,2,renk);
+    yaz(is.ad.toLocaleUpperCase('tr').replace('Â','A') + '  ' + o.liste.length + '/' + is.adet,7,7,renk);
+    const pay = 'PUAN ' + Math.round(100 * o.toplam / is.adet);
+    yaz(pay,w-7-ptextW(pay),7,NEON.a);
+    is.ciz(m,{p,yaz,w,t:m.t});
+    const tusAdi = document.body.classList.contains('dokunmatik') ? 'DOKUN' : Ayar.etiket('e');
+    const ipucu = m.sonuc || m.ipucu || (tusAdi + ' · ' + is.dugme).toLocaleUpperCase('tr');
+    yaz(ipucu,(w-ptextW(ipucu))/2,91,m.sonuc ? m.puan >= a.orta ? NEON.g : NEON.a : '#fff4e4');
+  }
+  function performans(p) {
+    return p <= a.orta ? lerp(DENGE.PERF_MIN, 1, p / a.orta) : lerp(1, DENGE.PERF_MAX, (p - a.orta) / (1 - a.orta));
+  }
+  async function mesai() {
+    if (G.semt !== is.semt || Semt.isSarti() || Meslek.acik) return;
+    const g = G, t = sicil(), gec = G.dk > 540, crp = isCarpan();
+    G.calisti = G.yediIs = true;
+    t.acik = G.gun;
+    kaydet();
+    if (!t.kez) await de2(is.kim, is.anlat, 'Başla');
+    if (G !== g || G.bitti) return;
+    Panel.kapat();
+    const puan = await new Promise(coz => {
+      o = {coz, bas:G.dk, liste:[], toplam:0};
+      yeni();
+    });
+    if (G !== g || G.bitti) return;
+    delete t.acik;
+    t.kez++;
+    t.puan = Math.round(puan * 100);
+    const taban = DENGE.WAGE_BASE * (gec ? 1 - EK.LATE_PEN : 1);
+    const para = Math.min((DENGE.WAGE_BASE + DENGE.WAGE_BONUS) * a.sinir, (taban + DENGE.WAGE_BONUS * performans(puan)) * crp);
+    const ks = [];
+    al(para, VW / 2, VH * .4);
+    const once = G.ist.kaz;
+    Takvim.zamOde(ks);
+    kesintiYap(para + G.ist.kaz - once, ks);
+    if (crp < 1) ks.push('açlık ya da yorgunluk');
+    if (gec) ks.push('gecikme');
+    kaydet();
+    const m = ICERIK[is.semt].meslek;
+    const soz = t.kez === 5 ? m.terfi[0] : t.kez === 12 ? m.terfi[1] : (t.puan >= a.orta * 100 ? m.iyi : m.kotu)[(t.kez - 1) % 3];
+    await de2(is.kim, t.puan + ' puan. ' + soz + ' Brüt ' + fmt(para) + '.' + (ks.length ? ' ' + ks.join(', ') + '.' : ''), 'Eyvallah');
+    Panel.kapat();
+  }
+  function yuklendi() {
+    const t = G.semtler?.[is.id];
+    if (!t?.acik) return;
+    if (t.acik === G.gun) {
+      G.calisti = true;
+      bildir(is.ad + ' yarıda kaldı. ' + ICERIK[is.semt].meslek.kovulma[t.kez % 2], 'kotu');
+    }
+    delete t.acik;
+  }
+  return {...is, get dugme() { return o?.m.ipucu ? 'Bekle' : is.dugme; }, adim, bas:() => kontrol(true), ciz, mesai, yuklendi, performans,
+    hedef:() => is.ad + ' · ' + is.ipucu, kapat() { o = null; },
+    get acik() { return !!o; }, get durumu() { return o; }};
+}
+
+function meslekKapisi(is) {
+  return {
+    sc: () => [
+      {id:'is', t:is.ad + ' mesaisi (10 saat)', alt:(G.dk > 540 ? 'geç kaldın, taban −%20' : 'ortalama 31,5 saat') + bordro(), kapali:Semt.isSarti()},
+      {id:'nasil', t:'Nasıl çalışacağım?'}
+    ],
+    async yap(c) {
+      if (c === 'nasil') return is.anlat;
+      if (G.t <= 10.5) {
+        const yanit = await sor(is.kim, 'Kolunda ' + fmt(G.t) + ' var. Yevmiye on saatin sonunda. O zamana yetişemezsen?', [
+          {id:'iptal', t:'Bugünlük vazgeçtim'}, {id:'devam', t:'Yine de çalışacağım'}
+        ]);
+        if (yanit === 'iptal') return 'Öyleyse kolunu kendine sakla.';
+      }
+      if (Semt.isSarti()) return Semt.isSarti();
+      await is.mesai();
+      return null;
+    }
+  };
+}
+if (!SADE) addEventListener('pointerdown', e => {
+  // The E button already goes through bas(). A tap on the canvas is equivalent.
+  if (!durak && (e.target === hi || e.target === document.body) && Meslek.simdi?.semt) Meslek.bas();
+});
+
 const Semt = (() => {
   if (SADE) return;
   const a = ONERI_SEMT, dunyalar = {}, dizi = [pencereler, tabelalar, isiklar, buharlar, direkler];
@@ -27,15 +160,22 @@ const Semt = (() => {
   const bos = () => ({guven:{}, adim:{}, konusma:{}, iz:[], olay:[], esya:[], bugun:null, gorulen:[], tanitim:[], gunluk:{}, tezgah:{kez:0, puan:0}, kutu:null});
   let asil = null, akrep = null, yol = null, otobus = null;
 
-  const yuzu = id => ({ad:id, sh:karakter(SEMT_SPR[id] || SEMT_SPR.carsi)});
-  for (const d of Object.values(ICERIK)) for (const k of d.kisiler) {
-    KIM[k.id] = {ad:k.ad, sh:karakter(SEMT_SPR[k.id] || SEMT_SPR.carsi)};
-    if (ICERIK_RESIM.includes('p_' + k.id)) { KIM[k.id].p = 'p_' + k.id; resmiEkle('p_' + k.id); }
+  // Building a sprite reads the whole canvas. Only do it for a face we show.
+  function yuzu(id, ad) {
+    let sh;
+    return {ad, get sh() { return sh ??= karakter(SEMT_SPR[id] || SEMT_SPR.carsi); }};
   }
-  const sofor = {...yuzu('sofor'), ad:'Dakkabüs şoförü'}, sokaktan = {...yuzu('carsi'), ad:'Kalabalık'}, esnaf = {};
+  for (const d of Object.values(ICERIK)) for (const k of d.kisiler) {
+    KIM[k.id] = yuzu(k.id, k.ad);
+    const p = 'p_' + k.id;
+    if (ICERIK_RESIM.includes(p)) KIM[k.id].p = p;
+    const ifade = ICERIK_RESIM.find(ad => ad.startsWith(p + '_'));
+    if (ifade) KIM[k.id].yuz = {tepki:ifade};
+  }
+  const sofor = yuzu('sofor', 'Dakkabüs şoförü'), sokaktan = yuzu('carsi', 'Kalabalık'), esnaf = {};
   for (const d of Object.values(ICERIK)) for (const y of d.yerler) {
-    if (!y.kim) esnaf[y.id] = {...yuzu(y.id), ad:y.ad};
-    if (ICERIK_RESIM.includes('ic_' + y.id)) odalarEkle({['ic_' + y.id]:{}});
+    if (!y.kim) esnaf[y.id] = yuzu(y.id, y.ad);
+    if (ICERIK_RESIM.includes('ic_' + y.id)) IC['ic_' + y.id] = {cam:[], isik:[]};
   }
 
   const var_ = id => !!ICERIK[id] && !!SEMT_YER[id];
@@ -66,7 +206,17 @@ const Semt = (() => {
     asil ??= {map:{...MAP}, blok:[...BLOK], gecit:[...GECIT], dizi:dizi.map(d => [...d]), dunya};
     if (!akrep) akrep = {halk, motorlar, kedi, kagit, noktalar:[...noktalar], an:G.yasanan};
     const d = dunyasi(id), s = durum();
-    G.semt = id; G.yol = null; ekle(s.gorulen, id);
+    G.semt = id;
+    if (!konum || G.yol !== 'durak' && !Object.hasOwn(d.yer, G.yol)) G.yol = null;
+    if (konum && G.evsiz && (bir('revir') || bir('tazmin'))) G.yorgun = false;
+    ekle(s.gorulen, id);
+    // Leave all forty images out of the title's download queue.
+    for (const k of veri().kisiler) {
+      const yuz = KIM[k.id];
+      if (yuz.p) resmiEkle(yuz.p);
+      if (yuz.yuz) resmiEkle(yuz.yuz.tepki);
+    }
+    for (const y of veri().yerler) if (IC['ic_' + y.id]) resmiEkle('ic_' + y.id);
     sahneKur({map:d.map, blok:d.blok, gecit:d.gecit, dizi:[d.pencereler, d.tabelalar, d.isiklar, d.buharlar, d.direkler], dunya:{cv:d.cv, su:d.su}});
     halk = []; motorlar = []; kagit = []; yakin = kurban = null; donma = 0;
     for (const b of balon) b.e.remove(); balon = [];
@@ -99,7 +249,7 @@ const Semt = (() => {
 
   /* ---------- yolculuk ---------- */
   const sozler = [
-    ['Arkaya ilerleyelim. Arkada yer yok, ilerlemek var.'], ['Akbil basar gibi nabız basıyoruz. İkincisinde aktarma var.'],
+    ['Arkaya ilerleyelim. Arkada yer yok, ilerlemek var.'], ['Bilet basar gibi nabız basıyoruz. İkincisinde aktarma var.'],
     ['Şoför frene bastı. Üç kişi nişanlandı.'], ['Kalorifer yanıyor. Yanan kaloriferin kendisi.'],
     ['Şoför bey insin istiyoruz. Yok, şoför insin.'], ['Bu otobüs nereye gidiyor? Bozulduğu yere.'],
     ['Ayaktakiler tutunsun, oturanlar hayata.','Ayaktakiler tutunsun, oturanlar hayata.'], ['Kapıya yaslanmayalım. Kapı bize yaslanıyor zaten.'],
@@ -109,14 +259,17 @@ const Semt = (() => {
   const yayaSozu = ['Otobüs parası cebinde kaldı. Pabucun tabanı kalmadı.', 'Yürümek sağlık dediler. Sağlık da yürüyüp gitmiş.', 'Kestirme diye girdin. Kestirme de seni kestirmiş.', 'Yolda iki köpek eşlik etti. Üçüncüsü yol sordu.'];
   async function git(hedef, nasil) {
     const g = G, dk = a.dk[nasil][uzak(hedef, G.semt)], son = G.dk + dk, bus = nasil === 'otobus';
+    const varis = hedef && !G.semtler?.tanitim.includes(hedef) && 'semt_' + hedef;
+    if (varis && ICERIK_RESIM.includes(varis)) { resmiEkle(varis); Yukle.iste(varis); }
     Panel.kapat();
     if (bus) {
       ver(enf(a.bilet), 'Yol'); if (G.bitti) return;
       otobus = {x:oy.x - 300, h:oy.x + 6}; await bekle(1.15); Ses.kapi(); await bekle(.25);
     }
     iris.h = 0; await bekle(.36); if (G !== g || G.bitti) return;
-    const s = bus ? sozler[(G.gun * 5 + Math.floor(G.dk / 60)) % sozler.length] : [yayaSozu[(G.gun + Math.floor(G.dk / 60)) % yayaSozu.length]];
-    yol = {bus, ad:(hedef ? ICERIK[hedef].ad : 'Akrep Sokağı'), soz:Dil.sec(s[0], s[1] || s[0]), t:0}; otobus = null;
+    const bisiklet = nasil === 'bisiklet';
+    const s = bisiklet ? ['Zili çaldım. Önümdeki yokuş hiç oralı olmadı.'] : bus ? sozler[(G.gun * 5 + Math.floor(G.dk / 60)) % sozler.length] : [yayaSozu[(G.gun + Math.floor(G.dk / 60)) % yayaSozu.length]];
+    yol = {bus, bisiklet, varis, goster:son - dk * .45, ad:(hedef ? ICERIK[hedef].ad : 'Akrep Sokağı'), soz:Dil.sec(s[0], s[1] || s[0]), t:0}; otobus = null;
     $('balonlar').hidden = true; sahne = 'yol'; iris.h = 1;
     const sure = bus ? 3.4 : 4; G.hiz = Math.max(1, dk / sure);
     while (G === g && !G.bitti && G.dk < son) await bekle(.05);
@@ -133,14 +286,27 @@ const Semt = (() => {
   }
   const otobusVar = () => G.dk >= a.sefer[0] && G.dk < a.sefer[1];
   async function durakta() {
-    const buradan = G.semt, hedefler = [...(buradan ? [null] : []), ...liste().filter(id => id !== buradan)], bus = otobusVar(), sc = [];
+    const buradan = G.semt, hedefler = [...(buradan ? [null] : []), ...liste().filter(id => id !== buradan)];
     const ad = id => id ? ICERIK[id].ad : 'Akrep Sokağı';
-    for (const id of hedefler) { const u = uzak(id, buradan); sc.push({id:'o' + (id || ''), t:ad(id) + ' · Dakkabüs', h:enf(a.bilet), alt:a.dk.otobus[u] + ' dk yol', kapali:bus ? 0 : 'son sefer ' + saatYaz(a.sefer[1])}); }
-    for (const id of hedefler) { const u = uzak(id, buradan), dk = a.dk.yaya[u]; sc.push({id:'y' + (id || ''), t:ad(id) + ' · Yaya', alt:dk + ' dk, bedava' + (dk / 60 >= G.t ? ' · ÖMRÜN YETMEZ' : '')}); }
+    let hedef = hedefler[0];
+    if (hedefler.length > 1) {
+      const duraklar = hedefler.map(id => ({id:'d_' + (id || ''), t:ad(id)}));
+      const secim = await sor(sofor, 'Nerede ineceksin?', [...duraklar, {id:'x', t:'Vazgeç'}]);
+      if (secim === 'x') { Panel.kapat(); return; }
+      hedef = secim.slice(2) || null;
+    }
+    const u = uzak(hedef, buradan), id = hedef || '', bus = otobusVar();
+    const bedava = dk => dk + ' dk, bedava' + (dk / 60 >= G.t ? ' · ÖMRÜN YETMEZ' : '');
+    const sc = [
+      {id:'o' + id, t:'Dakkabüs', h:enf(a.bilet), alt:a.dk.otobus[u] + ' dk yol', kapali:bus ? 0 : 'son sefer ' + saatYaz(a.sefer[1])},
+      {id:'y' + id, t:'Yaya', alt:bedava(a.dk.yaya[u])}
+    ];
+    if (buradan && durum().iz.includes('z_bisiklet')) sc.push({id:'b' + id, t:'Bisiklet', alt:bedava(a.dk.bisiklet[u])});
     sc.push({id:'x', t:'Vazgeç'});
-    const c = await sor(sofor, bus ? 'Kapıdan binen öder, camdan binen dua eder. Nereye?' : 'Seferler bitti. Otobüs de yoruldu, ben de. Ayakların çalışıyor mu?', sc);
+    const c = await sor(sofor, ad(hedef) + (bus ? ' · Kapıdan binen öder, camdan binen dua eder.' : ' · Seferler bitti. Ayakların çalışıyor mu?'), sc);
     Panel.kapat(); if (c === 'x') return;
-    await git(c.slice(1) || null, c[0] === 'o' ? 'otobus' : 'yaya');
+    if (c[0] === 'o' && !otobusVar()) { bildir('Son Dakkabüs kalktı.'); return; }
+    await git(hedef, {o:'otobus', b:'bisiklet', y:'yaya'}[c[0]]);
   }
   // Gece bitti ama kurye hâlâ öteki semtte. Akrep'e ayakta döner, sonra bildiğimiz uykusuz sabah.
   async function sabahaKaldin() {
@@ -159,14 +325,15 @@ const Semt = (() => {
   }
   function olayKur() {
     const s = durum(); if (s.bugun?.gun === G.gun && s.bugun.semt === G.semt) return;
-    const uygun = veri().olaylar.filter(o => !s.olay.includes(o.id) && G.dk < o.saat[1] - 45), n = (Math.imul((G.tohum || 1) ^ (G.gun * 7919), 2654435761) >>> 0), yerler = SEMT_YER[G.semt].olay, [x, y] = yerler[(n >>> 7) % yerler.length];
+    const uygun = bir('sokak_olayi') ? [] : veri().olaylar.filter(o => !s.olay.includes(o.id) && G.dk < o.saat[1] - 45), n = (Math.imul((G.tohum || 1) ^ (G.gun * 7919), 2654435761) >>> 0), yerler = SEMT_YER[G.semt].olay, [x, y] = yerler[(n >>> 7) % yerler.length];
     s.bugun = {gun:G.gun, semt:G.semt, id:uygun.length ? uygun[n % uygun.length].id : null, x, y, bitti:false};
   }
   const olayi = () => veri().olaylar.find(o => o.id === durum().bugun?.id);
   function olayVar() { const b = durum().bugun, o = b && b.semt === G.semt && !b.bitti && olayi(); return !!o && G.dk >= o.saat[0] && G.dk < o.saat[1]; }
   async function olayOyna() {
     const b = durum().bugun, o = olayi();
-    await sec(sokaktan, o.soz, o.secenekler, null); b.bitti = true; ekle(durum().olay, o.id);
+    if (!await sec(sokaktan, o.soz, o.secenekler, null)) return;
+    b.bitti = true; birYap('sokak_olayi'); ekle(durum().olay, o.id);
   }
   function adimAt(dt) {
     kamera(1 - Math.exp(-dt * 6)); donma = Math.max(0, donma - dt);
@@ -190,7 +357,8 @@ const Semt = (() => {
   // Açılan ama hiç görülmeyen semti, işini bitirmiş oyuncuya bir kere gösterir.
   function akrepHedef() {
     if (!G.semtler || G.dk > 1140 || G.evsiz) return null;
-    const id = liste().find(x => !G.semtler.tanitim.includes(x));
+    // The home street keeps the original single invitation, even after a visit.
+    const id = acik('rakkas') && !G.semtler.tanitim.includes('rakkas') && 'rakkas';
     return id ? {s:'Akşam senin. Eve dön ya da Dakkabüs’le ' + ICERIK[id].ad + ' yönünü gör.', yer:KAPI.ev} : null;
   }
   const durakVar = () => G.gun >= a.ilk && liste().length > 0;
@@ -213,10 +381,17 @@ const Semt = (() => {
     if (e.guven && kisi) s.guven[kisi] = clamp((s.guven[kisi] || 0) + e.guven, -3, 8);
     ekle(s.iz, e.iz);
   }
-  async function sec(kim, soz, secenekler, kisi) {
-    const c = await sor(kim, soz, secenekler.map(o => { const e = o.etki || {}, h = e.saat?.[0] === '-' ? a.saat[e.saat.slice(1)] : 0; return {id:o.id, t:o.t, h, alt:[o.alt, ...etiket(e)].filter(Boolean).join(' · ')}; }));
+  async function sec(kim, soz, secenekler, kisi, adim) {
+    const tuslar = secenekler.map(o => { const e = o.etki || {}, h = e.saat?.[0] === '-' ? a.saat[e.saat.slice(1)] : 0; return {id:o.id, t:o.t, h, alt:[o.alt, ...etiket(e)].filter(Boolean).join(' · ')}; });
+    // Even the cheapest option can become unaffordable while the player reads.
+    if (tuslar.every(t => t.h)) tuslar.push({id:'vazgec', t:'Vazgeç'});
+    const c = await sor(kim, soz, tuslar);
+    if (c === 'vazgec') return null;
     const o = secenekler.find(x => x.id === c); uygula(o.etki || {}, kisi); if (G.bitti) return;
-    await de2(kim, o.cevap); return o;
+    // The second expression appears on a specific story beat, never on a random roll.
+    const tepki = {riza:3, vehbi:2, nuray:1, lutfi:4};
+    const ruh = kisi && adim === (tepki[kisi] || 5) ? 'tepki' : undefined;
+    await sor(kim, o.cevap, [{t:'Devam'}], ruh); return o;
   }
   // Sıradaki konuşma. İzi olmayan adım atlanır, günü ya da güveni gelmeyen beklenir.
   function siradaki(k) {
@@ -230,8 +405,12 @@ const Semt = (() => {
   }
   async function hikaye(k) {
     const n = siradaki(k); if (!n) return false;
-    const s = durum(); s.konusma[k.id] = G.gun; s.adim[k.id] = n[1] + 1;
-    await sec(k.id, n[0].soz, n[0].secenekler, k.id); return true;
+    const s = durum();
+    const cevap = await sec(k.id, n[0].soz, n[0].secenekler, k.id, n[1]+1);
+    if (!cevap) return false;
+    s.konusma[k.id] = G.gun;
+    s.adim[k.id] = n[1]+1;
+    return true;
   }
 
   /* ---------- yerler ---------- */
@@ -249,7 +428,7 @@ const Semt = (() => {
     const s = veri().kalabalik[(G.gun * 3 + Math.floor(G.dk / 30)) % veri().kalabalik.length]; return 'Ne konuşulacak? “' + Dil.sec(s.sert, s.temiz) + '” diyorlar.';
   }
   const cik = () => ({t:'Çık', id:'x', sec:Panel.tur > 0});
-  const isSarti = () => G.calisti ? 'bugün çalıştın' : Takvim.bayram() ? 'Bayram. Tezgâh kapalı.' : G.dk > 720 ? 'öğlen oldu, geçti' : 0;
+  const isSarti = () => G.calisti ? 'bugün çalıştın' : Takvim.bayram() ? 'Bayram. Mesai yok.' : G.dk > 720 ? 'öğlen oldu, geçti' : 0;
   const hizmet = {
     kumasci: {
       sc: () => [{id:'is', t:'Tezgâha geç (10 saat)', alt:(G.dk > 540 ? 'geç kaldın: taban −%20' : 'ortalama 31 saat kazanç') + bordro(), kapali:isSarti()},
@@ -301,6 +480,10 @@ const Semt = (() => {
   async function ziyaret(y) {
     const kim = y.kim || esnaf[y.id], oda = 'ic_' + y.id, g = G; ekle(durum().gorulen, G.semt + '.' + y.id);
     if (!saatinde(y)) { await de2(esnaf[y.id] || {...sokaktan, ad:y.ad}, `Kepenk inik. Üstünde bir kâğıt: “${saatYaz(y.acik[0])} ile ${saatYaz(y.acik[1])} arası. Gerisi bizim ömrümüz.”`, 'Peki'); return; }
+    if (y.kim) {
+      Yukle.iste(KIM[y.kim].p);
+      Yukle.iste(KIM[y.kim].yuz?.tepki);
+    }
     const icerde = !!IC[oda]; if (icerde) await sahneyeGir(oda);
     const k = y.kim && veri().kisiler.find(x => x.id === y.kim);
     if (k) await hikaye(k); if (G !== g || G.bitti) return;
@@ -324,7 +507,9 @@ const Semt = (() => {
     if (!G.calisti && !isSarti()) return {s:SEMT_YER[s].is.hedef, yer:yer(s, SEMT_YER[s].is.yer)};
     for (const y of veri().yerler) if (y.kim && saatinde(y) && siradaki(veri().kisiler.find(k => k.id === y.kim))) return {s:KIM[y.kim].ad + ' seninle konuşmak istiyor', yer:yer(s, y.id)};
     if (olayVar()) return {s:'İleride bir kalabalık toplanmış', yer:durum().bugun};
-    if (!G.yedi && G.dk < 1300 && SEMT_YER[s].yemek) return {s:'Karnını doyur · ' + SEMT_YER[s].harf[SEMT_YER[s].yemek][2], yer:yer(s, SEMT_YER[s].yemek)};
+    const yemek = SEMT_YER[s].yemek;
+    if (!G.yedi && G.dk < 1300 && yemek && saatinde(veri().yerler.find(y => y.id === yemek)) &&
+        !(yemek === 'kayikhane' && bir('sahil_olta'))) return {s:'Karnını doyur · ' + SEMT_YER[s].harf[SEMT_YER[s].yemek][2], yer:yer(s, SEMT_YER[s].yemek)};
     return {s:'Akrep Sokağı’nda: ' + (ak.s || 'ev seni bekliyor').replace(/\.$/, ''), yer:d};
   }
   function atlasListe(id) {
@@ -352,6 +537,7 @@ const Semt = (() => {
   }
   function arka(c) { // Kişilerden önce: durak ve gelen otobüsün gölgesi.
     if (!G.semt) { if (durakVar()) durakCiz(c, durakAkrep); return; }
+    dunyasi(G.semt).hareket?.(c, azHareket ? 0 : T);
     durakCiz(c, SEMT_YER[G.semt].durak);
   }
   function on(c, cx, cy) {
@@ -372,6 +558,14 @@ const Semt = (() => {
   function yolCiz() {
     const c = L, t = azHareket ? 0 : T, zem = VH * .74 | 0, p = (x, y, w, h, r) => { c.fillStyle = r; c.fillRect(x | 0, y | 0, w | 0, h | 0); };
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+    if (yol.varis && G.dk >= yol.goster && IMG[yol.varis]?.hazir) {
+      resimCiz(yol.varis);
+      const ad = yol.ad.toLocaleUpperCase('tr'), k = ptextW(ad, 2) < VW - 24 ? 2 : 1;
+      const x = (VW - ptextW(ad, k)) >> 1, y = VH - 64;
+      p(x-6,y-5,VW-2*x+12,k*5+10,'#0a0718');
+      ptext(c,ad,x,y,NEON.a,k);
+      return;
+    }
     const g = gecelik(G.dk), gok = g > .5 ? ['#0f0b2e', '#1b1248', '#371b64'] : ['#4a5a9a', '#8a6aa8', '#d98a8a'];
     for (let i = 0; i < 3; i++) p(0, zem * i / 3, VW, zem / 3 + 1, gok[i]);
     for (const [hiz, y, boy, r, en] of [[14, .2, 40, g > .5 ? '#1f1550' : '#6a5a9a', 23], [38, .06, 62, g > .5 ? '#150d38' : '#41366e', 37]]) for (let i = -1; i < VW / en + 2; i++) {
@@ -380,6 +574,26 @@ const Semt = (() => {
     }
     p(0, zem - 2, VW, 3, '#8078a0'); p(0, zem + 1, VW, VH - zem, '#241d3e'); for (let i = -1; i < VW / 34 + 1; i++) p(i * 34 - (t * 120 % 34), zem + 22, 18, 2, '#ffcf7a');
     if (yol.bus) { otobusCiz(c, VW / 2, zem + 18); c.globalCompositeOperation = 'lighter'; isikCiz(c, VW / 2 + 70, zem + 8, 34, '#fff2c8', .8); c.globalCompositeOperation = 'source-over'; }
+    else if (yol.bisiklet) {
+      const x = VW >> 1, y = zem + 11, f = (t * 8 | 0) % 4;
+      golge(c, x, zem + 18);
+      for (const u of [x - 9, x + 10]) {
+        for (let i = -6; i <= 6; i++) {
+          const j = Math.round(Math.sqrt(36 - i*i));
+          for (const d of [-1,1]) {
+            p(u+i, y+d*j, 2, 2, '#09061a'); p(u+d*j, y+i, 2, 2, '#09061a');
+          }
+        }
+        p(u+5*Math.cos(t*10), y+5*Math.sin(t*10), 2, 2, NEON.a);
+      }
+      p(x-9,y,10,2,NEON.c); p(x-3,y-8,10,2,NEON.c);
+      for (let i=0;i<9;i++) {
+        p(x-9+i,y-i,2,2,NEON.c); p(x+i,y-i,2,2,NEON.c);
+        p(x+10-(i>>1),y-i,2,2,NEON.c);
+      }
+      p(x+6,y-12,2,5,NEON.c); p(x+3,y-13,6,2,'#0a0718');
+      kisiCiz(c, oySh, x-2, y+1, 2, f);
+    }
     else { golge(c, VW / 2, zem + 18); kisiCiz(c, oySh, VW / 2, zem + 18, 2, (t * 7 | 0) % 4); }
     const satir = (s, y, r, k = 1) => ptext(c, s, (VW - ptextW(s, k)) >> 1, y, r, k);
     const bas = yol.ad.toLocaleUpperCase('tr'), k = ptextW(bas, 2) < VW - 16 ? 2 : 1, us = VH > VW ? VH * .16 | 0 : 11; p((VW - ptextW(bas, k)) / 2 - 6, us, ptextW(bas, k) + 12, 5 * k + 9, '#0a0718'); satir(bas, us + 5, NEON.a, k);
@@ -392,6 +606,6 @@ const Semt = (() => {
     const l = []; for (const [id, d] of Object.entries(ICERIK)) for (const m of d.mesajlar) if (m.gun <= G.gun && G.gun - m.gun < 4 && G.semtler.adim[m.kim]) l.push([m, d.ad]);
     for (const [m, ad] of l.sort((x, y) => y[0].gun - x[0].gun).slice(0, 3)) api.yazi(KIM[m.kim].ad + ' · ' + ad + ' · ' + m.gun + '. gün', m.soz);
   });
-  return {kisi, hizmet, bir, birYap, var:var_, acik, liste, veri, durum, yer, kapali, gir, birak, sifirla, adim:adimAt, akrepAdim, akrepHedef, akrepNokta, durakVar, durakAkrep, sabahaKaldin, hedef:hedef2, atlasListe, kisiler, arka, on, yolCiz, siradaki, git, dunyasi,
+  return {kisi, hizmet, isSarti, bir, birYap, var:var_, acik, liste, veri, durum, yer, kapali, gir, birak, sifirla, adim:adimAt, akrepAdim, akrepHedef, akrepNokta, durakVar, durakAkrep, sabahaKaldin, hedef:hedef2, atlasListe, kisiler, arka, on, yolCiz, siradaki, git, dunyasi,
     ad:id => ICERIK[id]?.ad, isaret:id => ({...SEMT_YER[id].harf, durak:['O','#ff8a9a','Dakkabüs durağı']}), halk:() => akrep ? akrep.halk : halk, get yolda() { return !!yol; }, get akrepte() { return akrep; }};
 })();

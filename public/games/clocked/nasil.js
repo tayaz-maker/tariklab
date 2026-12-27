@@ -16,6 +16,10 @@
     ['Öteki semtler', [
       ONERI_SEMT.ilk + '. gün kahvehanenin sağında Dakkabüs durağı açılır. Bilet yaklaşık ' + Math.round(ONERI_SEMT.bilet * 60) + ' dakika, yaya yol bedava ama uzun. Son sefer ' + saatYaz(ONERI_SEMT.sefer[1]) + '.',
       'Rakkas Çarşısı’nda depo yerine Kumaşçı Rıza’nın tezgâhında çalışabilirsin. Tuşu basılı tut, fiyat yükselir; müşterinin yüzü kızarınca bırak.',
+      ONERI_SEMT.acilis.zemberek + '. gün Zemberek Sanayi açılır. Hatta sağlam parçayı çizgide geçir, çatlağı bırak. Tamirhanede bisiklet toplatabilirsin.',
+      ONERI_SEMT.acilis.kumsaati + '. gün Kum Saati Sahili açılır. Balık halinde sandığı dengede bırak. Ağır kasa daha çok yatırır.',
+      ONERI_SEMT.acilis.yelkovan + '. gün Yelkovan Meydanı açılır. Vakit İdaresi’nde dilekçeye uygun mühür gelince bas.',
+      'Üç işte de tek dokunuş ya da bir tuş yeter. Günde tek mesai hakkın var. Başladıktan sonra çıkarsan o gün yevmiye alamazsın.',
       'Taksit, kira ve ev Akrep Sokağı’nda. Gece bitmeden dön.']],
     ['Kapına gelenler', [
       'Cuma babandan kalan borcun taksiti: ' + s(DENGE.INSTALL) + '. Pazar evin kirası.',

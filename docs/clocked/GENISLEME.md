@@ -50,8 +50,8 @@ Küçük harita bulunduğun semti, Atlas beşini birden gösterir.
 | --- | --- | --- | --- |
 | G0 | Ekran haritası, tuş şeridi, tur, sakin akış | Opus 5.6 | bitti |
 | G1 | Semt motoru, Dakkabüs, Atlas, kayıt; oynanan ilk semt Rakkas Çarşısı ve tezgâh mesleği | Opus 5.6 | bitti |
-| **A1** | Öteki üç semtin içeriği, dört semtin görselleri (6. bölüm) | **Astra Codex** | sırada |
-| **A2** | Sanayi, Sahil ve Meydan'ın sokağı, dükkân işleri ve üç mesleğin oyunu (7. bölüm) | **Astra Codex** | A1'in ardından |
+| **A1** | Öteki üç semtin içeriği, dört semtin görselleri (6. bölüm) | **Astra Codex** | dalda tamam |
+| **A2** | Sanayi, Sahil ve Meydan'ın sokağı, dükkân işleri ve üç mesleğin oyunu (7. bölüm) | **Astra Codex** | [dalda oynanır, ölçüm raporu](../../scripts/clocked/icerik/RAPOR.md) |
 | F1 | Beceri, eşya, ev ve üç tarafın kuralları; bütün ekonominin robotlarla yeniden ölçülmesi | Fable 5.2 | A2'yi bekler |
 | O1 | Birleştirme, telefon ekranları, üç tarayıcı, kayıt sınaması | Opus 5.6 | F1'i bekler |
 | F2 | Son cila: konuşmalar, yan sonlar, ilk saatin akışı | Fable 5.2 | O1'i bekler |

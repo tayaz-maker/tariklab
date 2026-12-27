@@ -104,3 +104,17 @@ body[data-boy].alcak.dokunmatik:not(.miniAcik) #hud #bildirim {right:190px;botto
 
 /* Tezgâh ve yolculuk ekranın ortasını kullanır; eski bildirimler üstüne binmesin. */
 .tezgahta #bildirim p:not(.kotu) {visibility:hidden}
+
+/* Keep the board clear of the objectives, bills and movement controls. */
+.tezgahta #sag>p,.tezgahta #hedef,.tezgahta #cizgi,.tezgahta #bK,.tezgahta #kolAc span,
+body.tezgahta.uzun.dokunmatik.oyunda::after {display:none}
+.tezgahta.dar #durB {top:4px}
+.tezgahta.uzun.dokunmatik #dok #bE.sozlu {min-width:112px;font-size:22px}
+.tezgahta.yolculuk #dok {display:none}
+
+/* Short portrait screens only have room for the map and controls below the watch. */
+body[data-boy].miniAcik.uzun.dar.dokunmatik:not(.ferah) #bildirim {
+  position:fixed;top:auto;bottom:calc(100% - var(--alt) + 41 * var(--k) + 29px);
+}
+body[data-boy].miniAcik.uzun.dar.ferah.dokunmatik #bildirim {top:calc(var(--alt) + 80px)}
+body.yetiskinMekani #sag>#kardes {display:none}

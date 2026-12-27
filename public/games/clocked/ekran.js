@@ -117,6 +117,8 @@ const Ekran = (() => {
     if (kutu.hidden === hAcik) kutu.hidden = !hAcik;
     document.body.classList.toggle('miniAcik', hAcik);
     document.body.classList.toggle('tezgahta', Meslek.acik || sahne === 'yol');
+    document.body.classList.toggle('yolculuk', sahne === 'yol');
+    document.body.classList.toggle('yetiskinMekani', !!(G.semt && Panel.acik && Panel.kim?.ad?.endsWith('(18+)')));
     if (hAcik && (T - sonCizim > .1 || T < sonCizim)) { sonCizim = T; ciz(); }
     const sAcik = !dok && !durak && !Panel.acik && Ayar.deger.serit;
     const liste = sAcik ? tuslar() : [], imza = JSON.stringify(liste);

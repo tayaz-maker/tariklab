@@ -127,6 +127,11 @@ const Kayit = (() => {
       tamamla(s,{guven:{},adim:{},konusma:{},iz:[],olay:[],esya:[],gorulen:[],tanitim:[],gunluk:{},tezgah:{kez:0,puan:0}});
       denetle(tutar(s.guven,v=>tam(v) && v>=-3 && v<=8) && tutar(s.adim,v=>sinir(v,40)) && tutar(s.konusma,gun) && tutar(s.gunluk,gun) &&
         ['iz','olay','esya','gorulen','tanitim'].every(ad=>liste(s[ad],yazi)) && sinir(s.tezgah.kez,99) && sinir(s.tezgah.puan,100) && (s.kutu==null||gun(s.kutu)));
+      for(const ad of ['hat','hal','katip']) if(s[ad]!=null) {
+        const is=s[ad];
+        denetle(nesne(is) && sinir(is.kez,P1.gun) && sinir(is.puan,100) &&
+          (is.acik==null || gun(is.acik) && is.acik<=k.gun));
+      }
       if(s.bugun!=null) denetle(nesne(s.bugun) && gun(s.bugun.gun) && EK_AD.semt.includes(s.bugun.semt) && (s.bugun.id==null||yazi(s.bugun.id)) && sayi(s.bugun.x) && sayi(s.bugun.y));
     }
   }
@@ -230,7 +235,11 @@ const Kayit = (() => {
   function kopya() {
     // Sokakta süren bir yardım çağrısı veya tahsilat, yüklenince kaybolmasın.
     const sokak=(G.semt?Semt.halk():halk).filter(k=>k.durum==='muhtac'||k.durum==='vadeci')
-      .map(({sh,...k})=>k);
+      .map(({sh,...k})=>{
+        // Resume the waiting time at the save instant, without aging the live objects twice.
+        if(G.semt && k.durum==='muhtac' && Semt.akrepte) k.saat-=(G.yasanan-Semt.akrepte.an)/60;
+        return k;
+      });
     return {...G,sokak,surum:ONERI_KAYIT.surum,konum:{...oy},mesgul:false,durum:null,
       depoIcinde:false, risk:undefined,bilet:undefined, gost:G.t};
   }

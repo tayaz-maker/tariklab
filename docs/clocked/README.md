@@ -9,6 +9,7 @@
 - **The month.** Thirty days on Akrep Sokağı, an invented street in İstanbul: work, food, rent, the instalments of a father's debt.
 - **The street.** Neighbours who remember what was done and said, a phone, the city atlas, side jobs, gambling, night life, a police
   cell, a savings circle.
+- **Travel.** The bus reaches Rakkas on day 2, Zemberek on 4, Kum Saati on 6 and Yelkovan on 8. Each district has six doors and one job that uses the same daily shift as the depot.
 - **The bridge.** From the tenth day on one can buy a passage to Ebediye, where time is never short, and from there to the tower.
 - **What remains.** The book of inheritance keeps the last twenty receipts and the stamps earned.
 - `?sade=1` opens the first edition of seven days. Its rules never change; sixty recorded weeks guard them.
@@ -30,11 +31,8 @@
 | Second and third act | `ebediye.js`, `kule.js`, `katlar.js` |
 | Phone, atlas, notebook, circle, inheritance | `telefon*.js`, `atlas.js`, `conk.js`, `gun.js`, `miras*.js` |
 | On the screen: small map, key strip, guided tour, pace | `ekran.js`, `tanit.js`, `tempo.js`, `ekran.css` |
-| Other quarters: travel, streets, stories, the counter | `semt.js`, `semt-dunya.js`, `tezgah.js`, `icerik.js` (made from `scripts/clocked/icerik`) |
-| On the screen: small map, key strip, guided tour, pace | `ekran.js`, `tanit.js`, `tempo.js`, `ekran.css` |
-| Other quarters: travel, streets, stories, the counter | `semt.js`, `semt-dunya.js`, `tezgah.js`, `icerik.js` (made from `scripts/clocked/icerik`) |
-| On the screen: small map, key strip, guided tour, pace | `ekran.js`, `tanit.js`, `tempo.js`, `ekran.css` |
-| Other quarters: travel, streets, stories, the counter | `semt.js`, `semt-dunya.js`, `tezgah.js`, `icerik.js` (made from `scripts/clocked/icerik`) |
+| Travel, Rakkas, stories and shared shift rules | `semt.js`, `semt-dunya.js`, `tezgah.js`, `icerik.js` (made from `scripts/clocked/icerik`) |
+| Other streets, services and jobs | `zemberek`, `kumsaati`, `yelkovan` each have a `-dunya.js` before `semt.js` and a `.js` after `tezgah.js` |
 | Site: age gate, way back, guide | `yas.js`, `nasil.js`, `kapi.css` |
 | Pictures | `assets/`, WebP on the pixel grid of the game |
 
