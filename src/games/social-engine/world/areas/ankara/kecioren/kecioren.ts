@@ -1,4 +1,4 @@
-// KEÇİÖREN, 2017. Belediye istasyonu 5 Ocak'ta açıldı. Teleferik Subayevleri ile Tepebaşı arasında.
+// KEÇİÖREN, 2017. Belediye istasyonu 5 Ocak 2017'de açıldı. M4, 12 Nisan 2023'ten beri Kızılay'a kadar gidiyor. Teleferik Subayevleri ile Tepebaşı arasında.
 // Yön: Sol güneyde Subayevleri, sağ kuzeyde Tepebaşı. Üst kenar Kalaba sırtı, alt kenar Fatih Caddesi boyunca meydana çıkan dükkânlar.
 // Sıra: Atatürk Bahçesi > Kalaba bağ evleri > Estergon Kalesi > Hünkâr Şelalesi > Kalaba Kent Meydanı ve Belediye metrosu > Kalaba Pazarı > Tepebaşı
 // Tanınan: Atatürk Bahçesi teleferiği, bağ evi, Estergon Kalesi, Keçiören Şelalesi, Kalaba Kent Meydanı, Belediye metrosu, Kalaba Pazarı, Tepebaşı yokuşu
@@ -8,6 +8,7 @@
 // Kaynak: www.kecioren.bel.tr/kalaba_kent_meydani___metro_duragi_gezisi-677-baskanla-fotograflar-galeri.html
 // Kaynak: s.ankara.bel.tr/files/1413/6629/5354/425.pdf#page=25
 // Kaynak: www.ankara.bel.tr/tr/haberler/kecioren-metrosu-yarin-aciliyor-9571
+// Kaynak: aygm.uab.gov.tr/haberler/akm-gar-kizilay-metro-hatti-hizmete-acildi/
 // Kaynak: www.kecioren.bel.tr/stratejik_planlar_dosya_eki/eccbc87e4b5ce2fe28308fd9f2a7baf3_kecioren_belediyesi_3.pdf#page=35
 // Kaynak: www.kecioren.bel.tr/pazar-yerleri.html
 // Kaynak: yandex.com.tr/maps/org/kecioren_selale/224733781903/
@@ -18,11 +19,15 @@
 // Kaynak: moovitapp.com/index/tr/toplu_ta%C5%9F%C4%B1ma-Estergon_Kalesi-Ankara-site_19092447-1723
 // Kaynak: ansiklopedi.vkv.org.tr/Kategoriler/Kurumlar/Vehbi-Koc-Kurumlari-Vakfi/Ankara-Bag-Evi
 // Kaynak: www.flickr.com/photos/fisherbray/2774949836
+// Kaynak: kulturenvanteri.com/asset/kalaba-toygar-camii
+// Kaynak: arkiv.com.tr/proje/kalaba-camii/6213?lang=en
+// Kaynak: www.kecioren.bel.tr/kecioren_belediyesi_etnografya_muzesi-52-sosyal-tesis.html
 import { hm } from "../../../../core/time.ts";
 import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { YAPILAR } from "./kecioren.yapilar.ts";
+import { MEKANLAR } from "./kecioren.mekanlar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [53, 23], "kec.disarida", s, e, days);
 
@@ -84,8 +89,8 @@ export const semt: Semt = {
       ["cathouse", 108, 18], ["stall", 81, 15, 1], ["tree", 2, 14, 2], ["tree", 3, 18, 3], ["tree", 5, 19, 0],
       ["tree", 8, 18, 1], ["tree", 9, 14, 2], ["tree", 11, 16, 3], ["tree", 11, 13, 0], ["tree", 14, 25, 1],
       ["tree", 19, 25, 2], ["tree", 23, 13, 3], ["tree", 27, 13, 0], ["tree", 37, 13, 1], ["tree", 40, 24, 2],
-      ["tree", 42, 13, 3], ["tree", 42, 19, 0], ["tree", 47, 14, 1], ["tree", 49, 19, 2], ["tree", 57, 13, 3],
-      ["tree", 61, 13, 0], ["tree", 61, 19, 1], ["tree", 67, 25, 2], ["tree", 75, 13, 3], ["tree", 78, 19, 0],
+      ["tree", 42, 13, 3], ["tree", 42, 19, 0], ["tree", 48, 14, 1], ["tree", 49, 19, 2], ["tree", 56, 13, 3],
+      ["tree", 62, 13, 0], ["tree", 61, 19, 1], ["tree", 67, 25, 2], ["tree", 75, 13, 3], ["tree", 78, 19, 0],
       ["tree", 84, 19, 1], ["tree", 92, 25, 2], ["tree", 99, 13, 3], ["tree", 102, 14, 0], ["tree", 103, 19, 1],
       ["tree", 107, 14, 2], ["tree", 108, 17, 3], ["tree", 110, 25, 0], ["tree", 116, 25, 1], ["planter", 17, 20, 0],
       ["planter", 24, 9, 1], ["planter", 41, 20, 2], ["planter", 63, 9, 0], ["planter", 68, 9, 1], ["planter", 89, 9, 2],
@@ -95,7 +100,7 @@ export const semt: Semt = {
     ],
     benches: [
       ["b0", 3, 16, "x"], ["b1", 6, 19, "y"], ["b2", 10, 17, "x"], ["b3", 17, 24, "y"], ["b4", 31, 12, "y"],
-      ["b5", 43, 16, "x"], ["b6", 47, 18, "y"], ["b7", 51, 19, "y"], ["b8", 56, 19, "y"], ["b9", 57, 16, "x"],
+      ["b5", 58, 19, "x"], ["b6", 47, 18, "y"], ["b7", 51, 19, "y"], ["b8", 56, 19, "y"], ["b9", 57, 16, "x"],
       ["b10", 65, 24, "y"], ["b11", 83, 16, "x"], ["b12", 95, 24, "y"], ["b13", 103, 16, "x"], ["b14", 106, 19, "y"],
       ["b15", 116, 24, "y"],
     ],
@@ -106,20 +111,22 @@ export const semt: Semt = {
     spots: [
       ["w.busk", "work", 52.5, 16.5, 0, 1], ["w.simit", "work", 60.5, 18.5, 0, 1], ["aud0", "aud", 51.5, 17.5, 1, 0],
       ["aud1", "aud", 53.5, 17.5, -1, 0], ["aud2", "aud", 52.5, 18.5, 0, -1], ["feed", "feed", 5.5, 16.5, 0, 1],
-      ["meet0", "meet", 7.5, 16.5, 1, 0], ["meet1", "meet", 45.5, 17.5, -1, 0], ["meet2", "meet", 48.5, 18.5, 1, 0],
+      ["meet0", "meet", 7.5, 16.5, 1, 0], ["meet1", "meet", 47.5, 16.5, -1, 0], ["meet2", "meet", 48.5, 18.5, 1, 0],
       ["meet3", "meet", 55.5, 17.5, -1, 0], ["meet4", "meet", 57.5, 18.5, 1, 0], ["meet5", "meet", 80.5, 17.5, -1, 0],
       ["meet6", "meet", 83.5, 18.5, 1, 0], ["meet7", "meet", 105.5, 15.5, -1, 0],
     ],
-    solid: [[49, 14, 55, 15], [58, 14, 61, 15], [47, 24, 50, 25], [71, 23, 74, 24], [79, 14, 82, 15],
+    solid: [[43, 17, 47, 18], [61, 24, 65, 25], [49, 14, 55, 15], [58, 14, 61, 15], [47, 24, 50, 25], [71, 23, 74, 24], [79, 14, 82, 15],
       [103, 14, 106, 15]],
     lamps: [
       [3, 12.9], [12, 12.9], [20, 12.9], [30, 12.9], [41, 12.9], [54, 12.9], [62, 12.9], [71, 12.9],
       [83, 12.9], [92, 12.9], [102, 12.9], [114, 12.9], [5, 23.9], [16, 23.9], [26, 23.9], [36, 23.9],
       [46, 23.9], [59, 23.9], [69, 23.9], [77, 23.9], [88, 23.9], [98, 23.9], [106, 23.9], [115, 23.9],
-      [6, 17], [10, 15], [43, 18], [49, 16], [55, 16], [60, 16], [79, 16.7], [84, 17],
+      [6, 17], [10, 15], [42.6, 18.3], [49, 16], [55, 16], [60, 16], [79, 16.7], [84, 17],
       [104, 18], [106, 15],
     ],
     services: [
+      { id: "ibadet", label: "Kalaba Toygar Camii’ne gir", x: 45.5, y: 18.5 },
+      { id: "muhtar", label: "Turnike’nin altında muhtara uğra", x: 19.5, y: 20.5 },
       { id: "karakol", label: "Kalaba Polis Merkezi'ne gir", x: 64.5, y: 20.5 },
       { id: "sube", label: "Şube · Burç Han", x: 61.5, y: 6.5 },
       { id: "benzin", label: "Pompaya yanaş · Sanatoryum Caddesi", x: 117.5, y: 20.5 },
@@ -145,7 +152,7 @@ export const semt: Semt = {
       devriye: [[64, 21], [17, 22], [38, 22], [55, 18], [75, 22], [88, 22], [106, 22], [114, 11], [99, 11], [81, 17], [64, 11], [51, 11], [39, 11], [21, 11], [7, 17]],
       posta: [[4, 11], [21, 11], [39, 11], [45, 16], [64, 11], [76, 11], [89, 11], [114, 11], [96, 22], [81, 18], [75, 22], [49, 22], [38, 22], [17, 22]],
     },
-    naps: [[6, 14], [46, 17], [61, 16], [79, 17], [107, 18]],
+    naps: [[6, 14], [48, 17], [61, 16], [79, 17], [107, 18]],
     hours: {
       cay: [420, 1380], bakkal: [420, 1380], lokanta: [600, 1320],
       "kec.sube": [480, 1200], "kec.cay": [420, 1380], "kec.file": [540, 1140], "kec.bakkal": [420, 1380], "kec.lokanta": [600, 1320], "kec.tamir": [480, 1080],
@@ -163,7 +170,7 @@ export const semt: Semt = {
       [62, 20, 85, 25, "Kütükçü Alibey Caddesi"], [85, 20, 118, 25, "Sanatoryum Caddesi"], [0, 0, 120, 36, "Keçiören"],
     ],
     park: { arabalar: [[12.8, 23.2, 0], [21, 23, 0], [44, 23.25, 0], [81.5, 23, 0], [112.5, 23, 0]], motorlar: [[4.4, 12.2, 1], [34, 12.2, 0], [89, 23, 0.5]] },
-    trafik: [[92, 24, 11, 1], [9, 12, 11, 1], [92, 24, 11, 1]],
+    trafik: [[92, 24, 11, 1], [9, 12, 11, 1]],
     look: {
       houses: {
         "kec.tele": { wall: "#e6a697", trim: "#f7f4ee", roof: "tile", top: "#8f5167", anit: "tele" },
@@ -174,7 +181,7 @@ export const semt: Semt = {
         "kec.selale": { wall: "#edc6ac", trim: "#f7f4ee", roof: "tile", top: "#785655", anit: "selale" },
         "kec.sube": { wall: "#9dcabe", trim: "#f7f4ee", roof: "flat", top: "#466183", sign: ["BURÇ HAN", "#234377", "#a5f7de"], goods: "tools" },
         "kec.cay": { wall: "#fbe8c1", trim: "#f7f4ee", roof: "tile", top: "#9e4a34", sign: ["KITLAMA", "#5c3135", "#ffe594"], awning: ["#9e4a34", "#f7f4ee"], goods: "tea", chimney: true },
-        "kec.firin": { wall: "#cfdae1", trim: "#f7f4ee", roof: "tile", top: "#526881", sign: ["KABARAN", "#213948", "#ffb04d"], goods: "bread", arch: true },
+        "kec.firin": { wall: "#cfdae1", trim: "#f7f4ee", roof: "tile", top: "#526881", sign: ["KABARAN", "#213948", "#ffb04d"], goods: "bread" },
         "kec.pazar": { wall: "#98b2ca", trim: "#f7f4ee", roof: "tile", top: "#315975", anit: "pazar" },
         "kec.file": { wall: "#fac287", trim: "#f7f4ee", roof: "flat", top: "#c3623c", sign: ["ÖRGÜ FİLE", "#95412b", "#fff4d5"], awning: ["#c3623c", "#f7f4ee"], goods: "cloth" },
         "kec.karanfil": { wall: "#e6a697", trim: "#f7f4ee", roof: "flat", top: "#8f5167", sign: ["KARANFİL", "#6e2149", "#ffd1be"], balcony: true, shutter: "#8f5167" },
@@ -188,9 +195,9 @@ export const semt: Semt = {
         "kec.saglik": { wall: "#cfdae1", trim: "#f7f4ee", roof: "flat", top: "#526881", sign: ["YONCA", "#213948", "#ffb04d"], awning: ["#526881", "#f7f4ee"], goods: "plain" },
         "kec.karakol": { wall: "#c0d5e9", trim: "#f7f4ee", roof: "flat", top: "#416499", sign: ["POLİS", "#123b90", "#fffdf5"], goods: "plain" },
         "kec.terzi": { wall: "#fac287", trim: "#f7f4ee", roof: "flat", top: "#c3623c", sign: ["UÇKUR", "#95412b", "#fff4d5"], goods: "cloth" },
-        "kec.tursu": { wall: "#e6a697", trim: "#f7f4ee", roof: "tile", top: "#8f5167", sign: ["BASMA", "#6e2149", "#ffd1be"], awning: ["#8f5167", "#f7f4ee"], goods: "food", chimney: true, arch: true },
+        "kec.tursu": { wall: "#e6a697", trim: "#f7f4ee", roof: "tile", top: "#8f5167", sign: ["BASMA", "#6e2149", "#ffd1be"], awning: ["#8f5167", "#f7f4ee"], goods: "food", chimney: true },
         "kec.nakliye": { wall: "#fde1aa", trim: "#f7f4ee", roof: "flat", top: "#5b7586", sign: ["İKİZ", "#194c58", "#fff699"], goods: "plain" },
-        "kec.kahve": { wall: "#8dcdab", trim: "#f7f4ee", roof: "tile", top: "#388067", sign: ["TAŞ DİZİSİ", "#1c4042", "#9dffd9"], awning: ["#388067", "#f7f4ee"], goods: "tea", chimney: true, arch: true },
+        "kec.kahve": { wall: "#8dcdab", trim: "#f7f4ee", roof: "tile", top: "#388067", sign: ["TAŞ DİZİSİ", "#1c4042", "#9dffd9"], awning: ["#388067", "#f7f4ee"], goods: "tea", chimney: true },
         "kec.nalbur": { wall: "#a1badb", trim: "#f7f4ee", roof: "flat", top: "#3a6891", sign: ["DİRSEK", "#28205a", "#ffedb7"], awning: ["#3a6891", "#f7f4ee"], goods: "tools" },
         "kec.tepe": { wall: "#d8998c", trim: "#f7f4ee", roof: "tile", top: "#934e49", anit: "tepe" },
       },
@@ -211,6 +218,31 @@ export const semt: Semt = {
       },
       resimler: {
         ...YAPILAR,
+        fileler: {
+          w: 84, h: 33, ox: 0, oy: -33, sh: [42, 31, 42, 2],
+          ciz: [
+            ["r", 1, 9, 82, 23, "#173d36"], ["r", 2, 10, 80, 20, "#397646"], ["r", 3, 11, 78, 1, "#cbefbd"],
+            ["r", 3, 28, 78, 1, "#cbefbd"], ["r", 41, 12, 1, 16, "#addeb4"],
+            ["e", 41, 20, 6, 4, "#addeb4"], ["e", 41, 20, 5, 3, "#37754e"], ["e", 41, 20, 1, 1, "#ffd362"],
+            ["r", 3, 15, 10, 10, "#c9e9c2"], ["r", 3, 16, 9, 8, "#43865b"],
+            ["r", 71, 15, 10, 10, "#c9e9c2"], ["r", 72, 16, 9, 8, "#43865b"],
+            ["r", 2, 4, 80, 1, "#264953"], ["r", 2, 2, 2, 28, "#263652"], ["r", 80, 2, 2, 28, "#263652"],
+            ["r", 1, 1, 8, 3, "#efffce"], ["r", 75, 1, 8, 3, "#efffce"],
+            ["r", 5, 26, 25, 1, "#254d56"], ["r", 54, 26, 25, 1, "#254d56"],
+            ["levha", 42, 0, "HALI SAHA", "#17395c", "#f4ffcc"],
+          ],
+          parlak: [[0, 0, 84, 10]], projektor: [[8, 7, 29, "#c4febe"], [76, 7, 29, "#d6ffee"]],
+        },
+        muhtarlik: {
+          w: 46, h: 31, ox: 0, oy: -31,
+          ciz: [
+            ["r", 2, 8, 42, 20, "#796265"], ["blok", 14, 10, 18, 18, "#493446"],
+            ["r", 16, 12, 6, 14, "#487683"], ["r", 24, 12, 6, 14, "#436174"],
+            ["l", 17, 17, 20, 14, "#a5d5da"], ["r", 24, 19, 1, 3, "#ffd277"],
+            ["r", 12, 27, 22, 2, "#c4ac97"], ["levha", 23, 0, "MUHTAR", "#813345", "#fff7c9"],
+          ],
+          gece: [["r", 16, 12, 5, 6, "#ffca81"]], parlak: [[1, 0, 44, 10]],
+        },
         merdiven: {
           w: 68, h: 51, ox: 0, oy: -51, sh: [34, 46, 32, 4],
           ciz: [
@@ -254,17 +286,18 @@ export const semt: Semt = {
           ],
         },
       },
-      mozaik: [52, 16.4, 4.7],
+      mozaik: [52.5, 16.5, 3.4, "dalga"],
       levhalar: [["ATATÜRK", "BAHÇESİ"], ["KALABA", "MAHALLESİ"], ["ESTERGON", "KALESİ SK."], ["HÜNKÂR", "SOKAK"],
         ["KALABA", "KENT MEYDANI"], ["FATİH", "CADDESİ"], ["KÜTÜKÇÜ", "ALİBEY CD."], ["TANSEL", "SOKAK"],
         ["TEPEBAŞI", "MAHALLESİ"], ["SANATORYUM", "CADDESİ"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
+        { k: "toygar", x: 43, y: 18 }, { k: "fileler", x: 60.9, y: 25 }, { k: "muhtarlik", x: 18, y: 20.86 },
         { k: "fiskiye", x: 49.25, y: 15 }, { k: "merdiven", x: 57.9, y: 15 }, { k: "sundurma", x: 47, y: 25 },
         { k: "minibus", x: 71, y: 23.8 }, { k: "kavanoz", x: 79.2, y: 15 }, { k: "kilim", x: 103.1, y: 15 },
-        { k: "levha", x: 3.9, y: 19.5, a: 0 }, { k: "levha", x: 19, y: 12.7, a: 1 }, { k: "levha", x: 32, y: 9.7, a: 2 },
-        { k: "levha", x: 46, y: 12.9, a: 3 }, { k: "levha", x: 55.5, y: 13.5, a: 4 }, { k: "levha", x: 36.8, y: 24.6, a: 5 },
-        { k: "levha", x: 70, y: 24.8, a: 6 }, { k: "levha", x: 83.7, y: 13.5, a: 7 }, { k: "levha", x: 103, y: 19.9, a: 8 },
+        { k: "levha", x: 7.7, y: 20.8, a: 0 }, { k: "levha", x: 18, y: 12.7, a: 1 }, { k: "levha", x: 33.4, y: 12.8, a: 2 },
+        { k: "levha", x: 38, y: 21.55, a: 3 }, { k: "levha", x: 56.4, y: 15.3, a: 4 }, { k: "levha", x: 36.8, y: 24.6, a: 5 },
+        { k: "levha", x: 70, y: 24.8, a: 6 }, { k: "levha", x: 86, y: 13.5, a: 7 }, { k: "levha", x: 105, y: 20.6, a: 8 },
         { k: "levha", x: 114, y: 24.6, a: 9 }, { k: "flowers", x: 2, y: 15, a: 0 }, { k: "flowers", x: 5, y: 14, a: 1 },
         { k: "flowers", x: 8, y: 15, a: 2 }, { k: "flowers", x: 11, y: 18, a: 0 }, { k: "flowers", x: 16, y: 24, a: 1 },
         { k: "flowers", x: 23, y: 24, a: 2 }, { k: "flowers", x: 42, y: 17, a: 0 }, { k: "flowers", x: 46, y: 14, a: 1 },
@@ -275,7 +308,7 @@ export const semt: Semt = {
         { k: "pot", x: 12.24, y: 20.64, a: 0 }, { k: "notice", x: 23.24, y: 20.64, a: 1 }, { k: "board", x: 36.24, y: 20.64, a: 0 },
         { k: "pot", x: 67.24, y: 20.64, a: 1 }, { k: "pot", x: 85.24, y: 20.64, a: 0 }, { k: "notice", x: 97.24, y: 20.64, a: 1 },
       ],
-      flags: [[2.1, 14, 9.3, "isik"], [3, 19, 7, "fener"], [42.1, 13.3, 6.4, "isik"], [48.7, 13, 7.9, "isik"],
+      flags: [[2.1, 14, 9.3, "isik"], [3, 19, 7, "fener"], [48.7, 13, 7.9, "isik"],
         [55.5, 19.6, 6.4, "fener"], [78.1, 16, 6.4, "isik"], [102.2, 15.2, 6.6, "fener"]],
       birds: [53, 18],
       short: {
@@ -334,6 +367,15 @@ export const semt: Semt = {
       aldi: "Yokuşçular minderi ters çevirmiş. Bu yüzünde Rıza yazıyor.",
     },
   },
+  ibadet: { sunni: "Kalaba Toygar Camii" },
+  mekanlar: MEKANLAR,
+  yolda: [
+    ["Kalaba’da inecek var!", "Şu iki file de benimle inecek."],
+    ["Belediye’de buluşacağız.", "Makamda mı, metroda mı?"],
+    ["Tepebaşı’na yürür müyüz?", "İnerken yürürüz, çıkarken binelim."],
+    ["Şelaleyi geçince dürt beni.", "Sen uyursan ben kime soracağım?"],
+    ["Teleferiğe hiç bindin mi?", "Bizimkiler el sallayıp durdu alttan."],
+  ],
   kisiler: [
     P("kec.nursel", "Nursel Tanyöre", "Nursel Hanım", 46, "kec.fotograf", [2, 1, 3, 4, 0, 1, 20], hm(8), hm(23, 45), 0.8, "stroll meet tea shop", hiddenJob("fotoğrafçı", [28, 9], "kec.fotograf", hm(10), hm(19), SIX)),
     P("kec.cemre", "Cemre Esenay", "Cemre", 26, "kec.sedef", [1, 0, 8, 10, 1, 0, 16], hm(8, 30), hm(0, 30), 0.6, "cats tea meet stroll", hiddenJob("fotoğraf kalfası", [28, 9], "kec.fotograf", hm(10), hm(19), SIX)),
@@ -432,7 +474,7 @@ export const semt: Semt = {
     "kec.atay": ["Pazarda cüzdanını iç cebinde tut istersen.", "Gece Fatih Caddesi'ni baştan sona yürüdüm, kaldırım bana kalmış.", "Karşıdan beni kardeşim sanıp ekmek ayırtan olmuş."],
     "kec.acun": ["Sabahları taş gibi uyuyor Atay, ben de kapıyı ittiriveriyorum.", "Yokuşta sıcak ekmekle yürüyenin eli üşümez.", "Baki, simit biraz daha kalsın diye tutturmuş."],
     "kec.pakize": ["Cuma sabahı Tansel'de yer beğenmeye benden evvel geliyorlar.", "Kar eriyince altında neler çıktı bir gör.", "Şu bankta biraz oturacağım, yanıma buyur."],
-    "kec.simge": ["Çıkışta Yonca'nın merdivenlerini ikişer atlarım.", "Sen de mi aynı gün doğmuşsun, defterime yazayım.", "Yeni metroya alıştım, bir kitabı üç durakta bölebiliyorum."],
+    "kec.simge": ["Çıkışta Yonca'nın merdivenlerini ikişer atlarım.", "Sen de mi aynı gün doğmuşsun, defterime yazayım.", "Metroda kitaba bir daldım, başımı kaldırdım, Kızılay."],
     "kec.erdal": ["Yürüyüşe Tepebaşı'ndan başladım diye gözümde büyümüyordu, bir de dönüşü var.", "Gözlüğümün sapını bezle sardım, sesi kesildi.", "Şu sabunun kokusu seni de götürdü mü çocukluğuna?"],
     "kec.gonul": ["Basma'nın önünde bir ekşi kokusu, bu sabah kapıyı erken açmışlar.", "Ahu'nun filesi şu koca kavanozu taşır mı acaba?", "Cuma günü gözüm en küçük salatalıkta."],
     "kec.saliha": ["Sarmayı kim ince sarıyorsa öteki onun dibine otursun.", "Şurada gölgede çay içeceksin ki deminin farkı olsun.", "Şelalenin oraya inelim de biraz serinleyelim."],
@@ -460,7 +502,7 @@ export const semt: Semt = {
     "Veysel Usta'nın uzatma kablosu bulunmuş. Kahvenin yazlık masasına çay yetiştirsin diye semavere takmışlar.",
     "Basma Turşu'nun önünde bir kadın ağlıyormuş, Gönül hiç sormadan tatlı biber getirmiş.",
     "Karanfil'de bir üst kata çıkacak asansöre altı kişi binmiş. Üçü inip kalanları yukarıda karşılamış.",
-    "Yeni metroda ilk gün kimse inmedi diyorlar, merak edip sonuna kadar gitmişler.",
+    "Metro ilk açıldığında Belediye'den binenler meraktan son durağa kadar gitmişler.",
     "Çağla geçen cuma Tansel Sokak'ta çalarken arkasında iki pazarcı aynı anda bağırmış. Üçünü birden düğüne tutmuşlar.",
   ],
   sohbet: [
@@ -628,7 +670,7 @@ export const semt: Semt = {
       },
       sahneler: [
         { id: "kec.dort", ac: "Dört simidi sayıp niye birini geri koydun?", saat: [hm(7), hm(16, 30)], bekle: "Baki'yle sabah yediyle öğleden sonra dört buçuk arasında konuş.",
-          anlat: "“Elim alışmış. Dört arkadaş minibüse beraber biner, her sabah biri ötekilere simit alırdı. Ocakta Belediye istasyonu açılınca üçü metroya geçti.” Baki sonuncuyu kenara koydu. “Dördüncüsü ne yaptı, bilmiyoruz.”",
+          anlat: "“Elim alışmış. Dört arkadaş minibüse beraber biner, her sabah biri ötekilere simit alırdı. Geçen hafta üçü birden metroya geçti. Kızılay'a aktarmasız gidiyoruz, dediler.” Baki sonuncuyu kenara koydu. “Dördüncüsü ne yaptı, bilmiyoruz.”",
           yollar: [
             { id: "sira", soz: "En son sıra kimdeydi?", olur: "“Onda. Parayı da bir akşam önce verdi. Ertesi sabah görünmedi.” Baki çekmeceden kâğıda sarılı bir avuç bozukluk çıkardı.", etki: { bag: 8, iz: "avans" }, sonra: "kec.cam", gun: 1 },
             { id: "durak", soz: "Minibüsçülere sorayım.", zar: ["sokak", 4], olur: "İlk şoför tanıdı. “O şimdi ön koltukta, sen bir dahakine iyi bak.”", etki: { bag: 9, iz: "on" }, olmaz: "Hepsi başka bir yolcunun hikâyesini anlattı. Bir tanesinin düğününe de davet edildin.", olmazEtki: { bag: 5, moral: 3 }, sonra: "kec.cam", gun: 1 },
