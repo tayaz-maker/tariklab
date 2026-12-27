@@ -3567,3 +3567,12 @@ and saves are untouched. What was found and repaired:
 - **Saves:** new keys `clocked-*`; nothing of another game is touched.
 - **Proof:** `scripts/clocked-oyun.test.mjs`, the browser checks in `scripts/clocked/`, the shared checks of the home page and Sources with thirteen books, the built site looked at on phones and a desktop.
 - Native follow-up: no.
+
+## 2026-12-27 — SOCIAL ENGINE • Ankara and Izmir, and what each quarter lives by (A2, A3, M1)
+
+- Fifteen quarters can be visited, lived and worked in besides Daramcık, Kadıköy and Çankaya: Ulus, Keçiören, Yenimahalle, Mamak, Etimesgut, Sincan, Gölbaşı; Konak, Karşıyaka, Bornova, Buca, Bayraklı, Balçova, Karabağlar, Gaziemir. Each is one data file that is fetched on the way there.
+- Every quarter has places of its own over and above its shops: a pavyon in Ankara, clubs, bars and taverns on the coast, a bath, a cable car, a racecourse, a wholesale hall, an industrial estate. A district that would not have one does not. `world/areas/mekan.ts` holds the kinds and who has what.
+- Rail follows the network of December 2026 from the first day, with suburban trains (Marmaray, Başkentray, İZBAN). The calendar and the prices still begin in 2017. A suburban train has a journey scene of its own, and Izmir's streets have the long new tram.
+- Night drawing: a landmark's windows light up in the shape of their glass, and only what shines stays bright. Street signs carry a small lamp. The same drawings by day.
+- Saves keep version 11 and the existing keys. A table in a pavyon, its unpaid bill and visit counters are optional. No new permissions, media files or dependencies.
+- Native follow-up: no.

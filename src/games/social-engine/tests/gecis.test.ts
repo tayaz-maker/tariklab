@@ -43,7 +43,7 @@ test("so does the one for the tests, and one that does not is told what is wrong
 ekle("ornek", ornek);
 
 test("the country: a figure for every district, and a road between any two of one city", () => {
-  assert.equal(ILCELER.length, 32);
+  assert.equal(ILCELER.length, 34);
   for (const d of ILCELER) {
     assert.ok(ILLER.some((q) => q.id === d.il));
     for (const v of [d.kira, d.satis, d.gecim]) assert.ok(v >= 0.5 && v <= 1.3, d.ad);

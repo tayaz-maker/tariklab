@@ -1406,35 +1406,57 @@ dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
 
 **Durum: bitti (27 Aralık 2026, Claude).** Sahibinin sözü **[Karar]**: "ayrıca tramvay, metro seferlerini ekle … sadece gerçek hayattaki tramvay ve metro hatlarını ekleyin. metro durağını inşa etmeye gerek yok ama metro kullandığın zaman 'metro animasyonu geçişi' oynatsın oyun. tramvayda da … otobüste de … takside de … araba için de eğer sen araba kullanıyorsan farklı animasyon geçişi olsun, eğer sen birinin arabasına misafir olarak binersen farklı."
 
-- **Hatlar** (`world/ulasim.ts`). Yalnız gerçek olanlar, duraklarıyla, sırasıyla, açılış günüyle: İstanbul M1A, M2, M4, M5, M6, M7, M8, T1, T4, T5; Ankara Ankaray, M1, M2, M3, M4; İzmir M1, T1, T2. Oyunun bir yeri `istasyon` yazınca aralarındaki tren kendiliğinden çalışır; yol en kısa olandır, aktarma 6, iki durak arası 2,1 dakika sayılır.
-  2017’de açılmamış hat düğmede gününü söyler (Üsküdar–Ümraniye: 15 Aralık 2017). Tek bilet ₺2,30, her ek trene yarısı, 65 yaşından sonra ücretsiz. Gece sefer yok.
+- **Hatlar** (`world/ulasim.ts`). Yalnız gerçek olanlar, duraklarıyla, sırasıyla. **27 Aralık 2026'dan beri Aralık 2026'daki ağ [Karar]:** üç şehirde 37 hat ve servis; metro, tramvay, füniküler ve banliyö (Marmaray, B2, Başkentray, İZBAN); hepsi ilk günden açık (kaynaklar dosyanın başında). Takvim ve fiyatlar 2017 kaldı.
+  Oyunun bir yeri `istasyon` yazınca aralarındaki tren kendiliğinden çalışır; yol en kısa olandır, aktarma 6, iki durak arası 2,1 dakika sayılır. Tek bilet ₺2,30, her ek trene yarısı, 65 yaşından sonra ücretsiz. Gece sefer yok.
 - **Nereden binilir.** Haritada metro kapısı varsa oradan (Kadıköy, Kızılay). Yoksa otobüs durağından: Daramcık’tan sekiz dakika yürüyüp Ayrılık Çeşmesi’nden M4 **[Öneri]**.
 - **Sahneler** (`render/yol/`, ekranı `ui/street/gecit.ts`). Metro (peron, kapılar, tünel, hat şeridi), tramvay (eski ve yeni), otobüs, dolmuş, taksi (arka koltuktan, sayaç işler), kendi araban (direksiyon), motor (gidon), komşunun arabası (karşıdan, ikiniz konuşurken), vapur, şehirler arası otobüs, yürüyüş, taşınma kamyonu.
   Saat, hava, mevsim, şehrin silüeti, senin görünüşün, aracının rengi ve yoldaki komşular gerçektir. Resim dosyası yok. Bir sahne 5–7 saniye; otobüs, dolmuş ve komşunun arabasında V1’in seçimleri üstte durur ve kendi hızında gider.
 - **Saat resme uyar.** Yolculuk kaç dakikaysa oyun saati sahne bitince oraya varacak hızda akar. **Geç** (dokun, boşluk, E, Enter) kalanı bir anda geçer. Hareketi azalt açıksa tek duran resim. Kural yazılmaz, kayda bir şey girmez; zar da atılmaz.
 - **Kayıt.** `World.yolda` isteğe bağlı `nerden`, `ray { hat, renk, d }` ve `tl` aldı. Sürüm 11 ve anahtarlar aynı.
 - **Düzelen hatalar.** İlk kez gidilen yere otobüsle ya da metroyla gelen iskeleye bırakılıyordu: kapı artık varışta, nasıl gelindiğine bakılarak seçilir (`gecis.ts: inilen`). Kadıköy’de motor park yeri trafik şeridine taşıyordu; şerit kısaldı, denetçi bunu artık her yerde sınar.
-- **Bırakılan [Öneri].** Marmaray ve İZBAN banliyö trenidir, sahibi metro ve tramvay istedi; istenirse aynı dosyaya eklenir. Boğaz’ın iki yakası Marmaray olmadan rayla bağlanmaz; vapur ve otobüs bağlar.
+- **Banliyö** kendi sahnesiyle gelir (gök altında, iki kapılı uzun tren). Boğaz'ın iki yakası Marmaray'la bağlandı.
 - **Sınama.** `tests/ulasim.test.ts`, `tests/akis.test.ts` (üç yer), `tests/semt-kurallari.ts` (istasyon, şerit), sayfa turunda `gecit` (on iki sahnenin onu, dar telefon, yan telefon, masaüstü, hareketi azalt).
 
 ## M1 Yerin mekânları
 
 Sahibinin sözü **[Karar]** (27 Aralık 2026, 16:23): "her şehir ve semte uygun olarak oyun mekaniklerini yerleştir. social engine çok seçenekleri olan bir oyun. daramcık'ta her şey var. diğer semtlerde her şey olmak zorunda değil. her semt ve şehre uygun seçenekleri yerleştir. … mesela fatih'te amhane olmaz … pavyon var ankarada önemli detaylardan. istanbul ve izmir pavyon bulundurmaz sevilmez daha çok gece kulubu olur."
 
-- **Ne nerede olur** (`world/areas/mekan.ts: UYGUN`). Otuz bir ilçenin her biri için olanlar, asla olmayanlar ve içki olup olmadığı. Denetçi zorunlu tutar. Pavyon yalnız Çankaya ve Altındağ'da; Fatih, Eyüpsultan, Üsküdar, Ümraniye, Keçiören ve Sincan'da içkili yer yok. Fikirler: [YERLER.md](YERLER.md), "Her yerin hayatı".
-- **Biçim.** Otuz bir tür. Bir mekân semtin kendi `<kimlik>.mekanlar.ts` dosyasında veridir: kapısı, saati, günleri, giriş parası, karşılama sözleri, iki-altı işi (süre, para, enerji, zar, yanındaki komşu, ne oldu, ne bıraktı), ertesi günün dedikodusu. Kapı `services` içine `mekan:<kimlik>` diye kendiliğinden girer; haritada adı ve simgesi vardır.
+- **Ne nerede olur** (`world/areas/mekan.ts: UYGUN`). Otuz iki ilçenin her biri için olanlar, asla olmayanlar ve içki olup olmadığı. Denetçi zorunlu tutar. Pavyon yalnız Çankaya ve Altındağ'da; Fatih, Eyüpsultan, Üsküdar, Ümraniye, Keçiören ve Sincan'da içkili yer yok. Fikirler: [YERLER.md](YERLER.md), "Her yerin hayatı".
+- **Biçim.** Otuz dört tür (son üçü İstanbul için: kapalı çarşı, Boğaz turu, tribün; kendi oyunları A4'te). Bir mekân semtin kendi `<kimlik>.mekanlar.ts` dosyasında veridir: kapısı, saati, günleri, giriş parası, karşılama sözleri, iki-altı işi (süre, para, enerji, zar, yanındaki komşu, ne oldu, ne bıraktı), ertesi günün dedikodusu. Kapı `services` içine `mekan:<kimlik>` diye kendiliğinden girer; haritada adı ve simgesi vardır.
 - **Kural** (`sim/play/mekan.ts`). Açık mı, paran, gücün, yanındaki orada mı; içeride o akşam kimler var (yaşına göre), onlarla tanışılır. Altı ayrı akşamdan sonra müdavimsin, hesap onda bir iner. Yeni şans `rng2`'den.
   Türün kendisi ekler: kulüpte pist (elle oynanır), içkili yerde kadeh, hamam ve kaplıcada temizlenmek, sandalda kürek (elle), bisiklette tur, lunaparkta balon (elle), sahada pota (elle), pazarda erzak (17.30'dan sonra yarı fiyatına), halde gece kasa taşımak, sanayide dörtte bir ucuz tamir.
 - **Pavyon.** Masa açılır; şişe, peçeteyle istenen şarkı ve masaya oturan hesaba yazılır, kimse rakam söylemez. Hesabı fısıldatabilirsin. Kalkarken şişmiş gelir (çok içtiysen daha çok, sorduysan ve müdavimsen daha az): öde, itiraz et, bir isim söyle, deftere yazdır ya da merdivene koş. Masayı bırakıp gitmek de deftere yazar.
   Defterdeki borç üç günde bir onda bir artar, kapıdaki adam görünür, itibar iner; borç kapanmadan masa açılmaz. Masaya oturan yetişkindir ve işindedir; her gece biraz daha anlatır, bir gün kendi bürosunu açar. Evde biri varsa kulağına gidebilir. Açık sahne yok.
 - **İçerisi görünür** (`ui/play/mekan.ts`). On sekiz iç mekân kodla çizilir; dışarıdaysa sokaktaki kendi çizimi, o saatin göğüyle. İçindeki insanlar o akşam orada olan komşulardır.
 - **Gün planı.** Günlük düzeni açık olan, boş vaktinde günde bir kez ucuz bir mekâna kendi yürür. Pavyona ve kulübe kendiliğinden gitmez.
-- **Yazılanlar.** Çankaya (altı), Kadıköy (altı). Ankara'nın yedisi ve İzmir'in sekizi Astra'da (A3).
+- **Yazılanlar.** Çankaya (altı), Kadıköy (altı), Ankara'nın yedisi (46) ve İzmir'in sekizi (58): 116 mekân.
 - **Yol sözü.** Yerin `yolda` sözleri, oraya giden otobüste, dolmuşta, trende ve vapurda duyulur.
 - **Denetçiye eklenen.** Ağacın, çizimin, tabelanın ya da lambanın örttüğü sokak levhası; birden çok camlı kubbe; meydana sığmayan taş deseni; ibadet tezgâhı olmayan yer. Meydan için beş desen.
 - **Kayıt.** `Player.masa?` ve `done` içinde `mk…` sayaçları. Sürüm 11 ve anahtarlar aynı.
 - **Bırakılan [Öneri].** Hipodromda bahis (Buca gelince Ganyan'ın kuralıyla), kulübe ve meyhaneye biriyle sözleşip gitmek, mekânda çalışmak.
 - **Sınama.** `tests/mekan.test.ts` (her yerde her kapı, her iş), sayfa turunda `mekan`.
+
+## A2 ve A3 Ankara ve İzmir
+
+**Durum: bitti (27 Aralık 2026; yazan Astra, denetleyen ve cilalayan Claude).** Ulus, Keçiören, Yenimahalle, Mamak, Etimesgut, Sincan, Gölbaşı; Konak, Karşıyaka, Bornova, Buca, Bayraklı, Balçova, Karabağlar, Gaziemir. 428 bina, 549 komşu, 104 mekân, 60 iş, 69 hikâye.
+
+- **Nasıl bakıldı.** Her yerin yapıları, akşamı, mekân kapıları ve sözleri tek tek; kurallar, iki günlük hayat, her tezgâh, her iş ve her hikâyenin bütün yolları denetçiyle.
+- **Denetimde düzelenler.** Örtülen on dört levha; dükkân adını örten yedi tramvay durağı; gece gündüz gibi parlayan altı büyük kutu; kemerli pencerelerin gece dört köşe yanması; Buca'da hiç çizilmeyen kemerler; üstü boyanmış iki yazı.
+- **Görünüm.** İzmir'in caddelerinde yeni, uzun tramvay (`Hat.yeni`); kırmızı nostaljik araç Kadıköy'de kaldı. Sokak levhalarına küçük lamba. `Resim.isiyan`: gece çizilen ne varsa yalnız o parlar.
+- **Denetçiye eklenen.** Fener ve bayrak ipi arkasındaki levha, tramvay durağının örttüğü tabela, resimde üstü boyanan yazı. `scripts/social-engine/levha-bak.mjs` bütün levhaları sayfada harf harf okur.
+
+## M2 Semtin kendi oyunu
+
+**[Karar]** (sahibi, 27 Aralık 2026, 18:34): "ghetto semtlerin atmosferi de olur. çeteler falan orada. mekanikleri daha iyi olur oyunun komple. her semtin kendi özel mekanikleri, özellikleri ve seçenekleri olacak böylece."
+
+Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı değildir. Sıra **[Öneri]**: önce sokağın kanunu, sonra Adalar, sonra kalanı semtler geldikçe.
+
+1. **Racon mahalleleri** (Karagümrük, Gaziosmanpaşa; hafif hâli Ulus, Mamak, Karabağlar). Racon kahvesi (`racon`): masada anlaşma, haber götürmek, alacak istemek, araya girmek. İki tayfanın köşesi, aralarındaki gerilim ve günü gününe değişen sokak. Her iş polisin ilgisini, yarayı ya da borcu yanında getirir; çıkmak isteyenin yolu da vardır. Suç hep bedelini öder, yöntem öğretilmez, çocuk karışmaz.
+2. **Adalar.** Fayton: sokakta yürür, durağından binilir, ada turu yapılır; 2020 başında kalkar, yerine elektrikli araç gelir, atların sonu bir hikâyedir. **Ada köşkü:** satın alınır, onarılır, yazın kiraya verilir, içinde oturulur; kışın ısıtmak dert olur. Son vapuru kaçıran geceyi adada geçirir.
+3. **Kapalı çarşı ve müzayede** (`carsi`: Eminönü, Balat). Pazarlık: ilk fiyat, yürüyüp gitmek, geri çağrılmak; aldanmak da vardır.
+4. **Boğaz turu** (`vapurturu`), yalılar iki yanda.
+5. **Maç günü** (`tribun`: Beşiktaş, Karagümrük): bilet, tribün, tezahürat, çıkışta kalabalık.
+6. **Hipodrom** (Buca): Ganyan'ın kuralıyla; kazanan hep kasadır.
 
 ## W4–W8 Büyük dünya
 

@@ -26,9 +26,9 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 > **V1 ve V2 bitti: araçlar ve yolculuk.** Üç yerde araç gövdesi, trafik, fren, geri vites, yerel hizmetler, otobüs, dolmuş, taksi, tutanak, bakım, komşuyla yolculuk ve bisiklet (Astra). Metro ve tramvay yalnız gerçek hatlarla; bindiğin her şeyin kendi geçiş sahnesi (Claude). Ayrıntı: [V1](PAKETLER.md#v1-araçlar), [V2](PAKETLER.md#v2-yolculuk).
 > **A1 bitti: Ankara · Çankaya oynanıyor** (PR #571). Rüzgâr Turizm servisinden otobüsle gidilir.
 > **M1: yerin mekânları.** Her semt kendine yakışanla yaşıyor: Çankaya'da pavyon, saz barı, ikramlı dürümcü; Kadıköy'de gece kulübü, deniz kenarında meyhane, opera. Ne olduğu kadar ne olmadığı da yazılı ([M1](PAKETLER.md#m1-yerin-mekânları)).
-> **A2 bitti:** Ankara'nın kalan yedisi yazıldı, denetlendi; M1 ile birlikte tek yayında.
-> **Sırada:** Astra, Ankara'nın yedisine mekân yazdı mı İzmir'in sekizine geçiyor (**A3**, [YERLER.md](YERLER.md)); PR açmaz, yayınlamaz. Biten yerleri Claude alır, denetler, cilalar, birlikte yayınlar.
-> **Toplu taşıma 2026–2027 [Karar]** (27 Aralık 2026, 17.20): bütün şehirlerde hatlar bugünkü gibi, baştan açık. Ortak ulaşım kodunu Astra güncelliyor, Claude denetleyecek.
+> **A2 ve A3 bitti: Ankara'nın sekizi, İzmir'in sekizi oynanıyor.** On beş yeni yer: 428 bina, 549 komşu, 104 mekân, 60 iş, 69 hikâye (Astra yazdı, Claude denetledi ve cilaladı). M1 ile birlikte tek yayında.
+> **Toplu taşıma 2026–2027 [Karar]** (27 Aralık 2026, 17.20): üç şehirde 37 hat ve servis, hepsi ilk günden açık; Marmaray, Başkentray ve İZBAN dahil. Takvim ve fiyatlar 2017.
+> **Sırada: İstanbul (A4), özel çalışma [Karar]** (18.18): "istanbul en detaylısı olanı". Çıtası öbür şehirlerden yüksek, birinci dalga on semt ([YERLER.md](YERLER.md#i̇stanbul)). Astra yazıyor; PR açmaz, yayınlamaz.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
 |---|---|---|---|
@@ -76,10 +76,12 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **V1** | Araçlar ve yolcular (Astra) | **Bitti, canlıda** | 1 var |
 | **V2** | Yolculuk: gerçek metro ve tramvay hatları, her aracın kendi geçiş sahnesi (Claude) | **Bitti, canlıda** | 2 var |
 | **A1** | Ankara · Çankaya (Kızılay): harita, yapılar, komşular, sözler, işler, hikâyeler (Astra) | **Bitti, canlıda** | |
-| **A2** | Ankara'nın kalan yedisi: Ulus, Keçiören, Yenimahalle, Mamak, Etimesgut, Sincan, Gölbaşı (Astra) | **Bitti** | |
-| **M1** | Yerin mekânları: her semte yakışan gündüz, akşam ve gece (Claude; metinlerin çoğu Astra) | **Bitti** | 1 var |
-| **A3** | İzmir'in sekizi; toplu taşıma 2026–2027'ye göre | **Sırada (Astra yazıyor)** | |
-| **A4–A5** | İstanbul'un on dördü ([YERLER.md](YERLER.md)) | A3 bitince (Astra) | |
+| **A2** | Ankara'nın kalan yedisi: Ulus, Keçiören, Yenimahalle, Mamak, Etimesgut, Sincan, Gölbaşı (Astra) | **Bitti, canlıda** | |
+| **M1** | Yerin mekânları: her semte yakışan gündüz, akşam ve gece (Claude; metinlerin çoğu Astra) | **Bitti, canlıda** | 1 var |
+| **A3** | İzmir'in sekizi: Konak, Karşıyaka, Bornova, Buca, Bayraklı, Balçova, Karabağlar, Gaziemir; toplu taşıma 2026–2027'ye göre (Astra) | **Bitti, canlıda** | |
+| **A4** | İstanbul, birinci dalga (12): Eminönü, Sultanahmet, Beyoğlu, Galata, Beşiktaş, Ortaköy, Bebek, Üsküdar, Kuzguncuk, Balat, Karagümrük, Adalar ([YERLER.md](YERLER.md#i̇stanbul)) | **Sırada (Astra yazıyor)** | |
+| **A5** | İstanbul, ikinci dalga (13): Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye, Gaziosmanpaşa, Beykoz, Sarıyer, Bakırköy, Ataşehir, Maltepe, Kartal, Pendik, Beylikdüzü | A4 bitince (Astra) | |
+| **M2** | **Her semtin kendi oyunu [Karar]:** her yerde yalnız orada olan bir mekanik; racon mahalleleri ve çeteleri, Adalar'da fayton ve köşk, çarşıda pazarlık, Boğaz turu, maç günü, hipodrom ([M2](PAKETLER.md#m2-semtin-kendi-oyunu)) | A2–A3 yayınından sonra (Claude) | 6 yok |
 | W4–W8 | İlçelerin kendi düzeni ve ekonomisi, yolda yaşananlar, spor ve su, yeni şehirler | Sonra (Claude) | 2 yok |
 
 **Sayıyla:** 12. bölümdeki 152 satırın 148’i çalışıyor, dördü yok. Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
@@ -580,6 +582,8 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
+- **27 Aralık 2026, A2 ve A3.** Sahibinin sözü: "astra halletsin. detaylar önemli! … bu hızla izmir'i de yetiştirir. sen denetle ve eksikleri tamamlattır." Bir günde on beş yer. Denetimde bulunup düzelenler: ağaç, lamba, fener ve çatı arkasında kalan levhalar (harf harf bakan bir denetçi yazıldı, `levha-bak.mjs`);
+  gece yapıların çevresinde gündüz gibi parlayan kutular; kemerli pencerenin gece dört köşe yanması; hiç çizilmeyen kemerler (Buca); üstü boyanmış yazılar. İzmir'in caddelerine yeni, uzun tramvay; banliyö trenine kendi yolculuk sahnesi.
 - **27 Aralık 2026, M1.** Sahibinin sözü: "her şehir ve semte uygun olarak oyun mekaniklerini yerleştir … ankaralılar pavyon sever." Ankara pavyonuna, Kadıköy gece kulübüne ve meyhanesine kavuştu. Bir semtin kapılarından içeri girilince içerisi görünüyor, orada o akşam kim varsa o oturuyor.
 - **27 Aralık 2026, V2.** Sahibinin sözü: "sadece gerçek hayattaki tramvay ve metro hatlarını ekleyin. metro durağını inşa etmeye gerek yok ama metro kullandığın zaman 'metro animasyonu geçişi' oynatsın oyun … sen araba kullanıyorsan farklı, birinin arabasına misafir olarak binersen farklı."
   Üç şehrin on sekiz hattı duraklarıyla yazıldı. On iki yolculuğun her biri kendi sahnesiyle geçiyor, **Geç** ile atlanıyor. İlk gelişte iskeleye bırakan hata düzeldi; artık geldiğin durakta iniyorsun. Çankaya'nın da kendi trafiği var. Araç paketi (V1) ile tek yayında çıktı.

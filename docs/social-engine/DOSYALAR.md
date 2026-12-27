@@ -23,7 +23,7 @@ aynı adla durur. Örnek: fatura → `sim/money/bills.ts`, `world/money/bills.ts
 
 | İstek | Dosya | Denetim |
 |---|---|---|
-| Yeni semt | `scripts/social-engine/semt-yeni.mjs` dosyalarını kurar (`world/areas/…`, listede bir satır), `semt-bak.mjs` denetler ve resimlerini çıkarır: [SEMT_REHBERI.md](SEMT_REHBERI.md); hangileri: [YERLER.md](YERLER.md) | `tests/semt-kurallari.ts`, `tests/gecis.test.ts`, `tests/semtler.test.ts`, sayfada `semtler.mjs` |
+| Yeni semt | `scripts/social-engine/semt-yeni.mjs` dosyalarını kurar (`world/areas/…`, listede bir satır), `semt-bak.mjs` denetler ve resimlerini çıkarır, `levha-bak.mjs` sokak levhalarını harf harf okur: [SEMT_REHBERI.md](SEMT_REHBERI.md); hangileri: [YERLER.md](YERLER.md) | `tests/semt-kurallari.ts`, `tests/gecis.test.ts`, `tests/semtler.test.ts`, sayfada `semtler.mjs` |
 | Bir yerin yapısı, cami, heykel, otobüs | Yerin kendi `….yapilar.ts` dosyası; herkesin kullandığı `world/areas/ortak.yapilar.ts`; yeni çizim komutu `world/plan.ts: Komut` ve `render/resim.ts` | `tests/semt-kurallari.ts` |
 | Bir ilçenin kira, satış, geçim katsayısı, yol süresi | `world/turkiye.ts` | `tests/gecis.test.ts` |
 | Semtin mekânı (pavyon, kulüp, hamam, teleferik…) | `world/areas/<il>/<ilçe>/<yer>.mekanlar.ts`; biçim ve ne nerede olur `world/areas/mekan.ts`; kural `sim/play/mekan.ts`, sözleri `world/play/mekan.ts`, resmi `ui/play/mekan.ts` | `tests/mekan.test.ts` |

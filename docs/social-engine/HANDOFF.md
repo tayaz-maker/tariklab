@@ -13,6 +13,10 @@
 - Başka semtin işi, hikâyesi ve günü de veridir (`world/areas/semt.ts`); `areas/index.ts: ekle` onları `ISLER`, `ANLAR`, `HIKAYELER` içine koyar. İşi **her zaman `postOf(id)` ile oku**: bulunduğun semtten görünen kapıyı ve saatleri verir. `POSTS` yalnız Daramcık'ındır. Bir hayatın işi başka semtteyse `ui/app.ts: begin` o dosyayı bekler (`sim/yer.ts: bagliSemtler`).
 - Yeni semt: [SEMT_REHBERI.md](SEMT_REHBERI.md). Dosyaların yeri: [DOSYALAR.md](DOSYALAR.md).
 
+**A2 ve A3 bitti (27 Aralık 2026).** Ankara'nın sekizi ve İzmir'in sekizi oynanıyor: [PAKETLER.md](PAKETLER.md) A2 ve A3. Sırada İstanbul (A4, Astra): [YERLER.md](YERLER.md#i̇stanbul).
+- Claude'a kalan: Kadıköy'ü İstanbul çıtasına çıkarmak (`tests/semt-kurallari.ts: ISTANBUL`); `carsi`, `vapurturu` ve `tribun` için kendi oyunları; ada için trafik ve park kuralı (`Ilce.ada`).
+- Yeni bir yer gelince: denetim, `levha-bak.mjs`, dokuz resim, sayfa turunda `mekan` (`SE_YER=<kimlik>`), sözleri okumak.
+
 **M1 bitti (27 Aralık 2026).** Yerin mekânları: [PAKETLER.md](PAKETLER.md) M1, nasıl yazılır [SEMT_REHBERI.md](SEMT_REHBERI.md).
 - Mekân veridir (`<yer>.mekanlar.ts`), kapısı `mekan:<kimlik>` hizmetidir (`areas/index.ts: ekle`). Yeni bir türe kendi kuralı `sim/play/mekan.ts: turGrup` ve `turAct` içinde yazılır; içinin resmi `ui/play/mekan.ts: IC`. Türün kapıdaki sözü, simgesi ve kısa adı `areas/kapida.ts`.
 - Ne nerede olur, `UYGUN` söyler; değiştirmek sahibinin kararıdır. Pavyon masası `player.masa`, defterdeki borç `done["mkb:<kimlik>"]`, vadesi `done["mkv:<kimlik>"]`. Sayaçlar `mk:` (bu gece), `mk#` (toplam), `mk@` (son gelinen gece).

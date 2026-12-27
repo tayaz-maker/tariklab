@@ -27,6 +27,8 @@ export async function mekanChecks(browser, base, out, only = (process.env.SE_YER
     door = (q, tod) => se(([q, tod]) => {
       const s = window.__se, w = s.world(), p = w.player;
       s.skipTo(tod);
+      window.__sus?.();
+      w.fight = null; // (nobody is robbed on the way here)
       for (const n of w.npcs) if (n.id.startsWith(q.id.slice(0, 4))) p.met[n.id] ??= { n: 3, day: 0, facts: 0, small: -1, news: -1 };
       Object.assign(p, { x: q.x, y: q.y, seat: null, held: null, sleepUntil: 0, hunger: 30, energy: 95, thirst: 0, fx: 0, fy: -1, money: 3000 });
       w.convo = null;
@@ -57,7 +59,7 @@ export async function mekanChecks(browser, base, out, only = (process.env.SE_YER
       if (await se((id) => window.__se.target()?.id !== `mekan:${id}`, q.id)) problems.push(`${q.id}: kapısında başka bir şey çıkıyor (${await se(() => window.__se.target()?.id)})`);
       await se((id) => window.__se.open(`svc:mekan:${id}`), q.id);
       await page.waitForTimeout(200);
-      assert.ok(await page.locator("#panel img.masa").count(), `${q.id}: resmi yok`);
+      assert.ok(await page.locator("#panel img.masa").count(), `${q.id}: resmi yok; açık olan: ${(await se(() => document.querySelector("#panel").innerText)).slice(0, 90)}`);
       await look(q.ad, `${yer}-${q.tur}`, mekan <= 3 ? undefined : [[390, 632], [320, 568]]);
       if (q.tur !== "pavyon") {
         await shut();

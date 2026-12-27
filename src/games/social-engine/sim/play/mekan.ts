@@ -154,13 +154,16 @@ function isOff(w: World, q: Mekan, e: Eylem): string {
 const isBtn = (w: World, q: Mekan, e: Eylem): Action => ({
   id: `is:${e.id}`, label: `${e.ad}${e.tl && q.tur !== "pavyon" ? ` · ${lira(fiyat(w, q, e.tl))}` : ""}${e.zar ? ` · 🎲 %${Math.round(chanceOf(w.player, { attr: e.zar[0], diff: e.zar[1] }) * 100)}` : ""}`, not: `${e.dk} dk`, ...kapiOff(isOff(w, q, e)),
 });
+const SAYI = ["", "bir", "iki", "üç", "dört", "beş", "altı"];
+/** Whoever sits there: those one knows by name, the others by their number. */
+const kimler = (bilinen: string[], yabanci: number): string => [...bilinen, ...(yabanci ? [`${SAYI[yabanci] ?? yabanci} yabancı`] : [])].join(", ");
 export function mekanView(w: World, id: string): View {
   const q = mekanOf(w, id), p = w.player, m = minuteOf(w);
   if (!q) return { title: "Kapı", sub: "Burası başka bir yermiş.", lines: [], groups: [], closed: "Kapalı" };
   const why = kapali(w, q), borc = p.done[`mkb:${q.id}`] ?? 0, girdi = iceride(w, q), l = why ? [] : icerdekiler(w, q),
     out = (groups: Group[]): View => ({
       title: q.ad, sub: why ? `${KISA[q.tur].replace(/^./, (c) => c.toLocaleUpperCase("tr"))} · ${why.startsWith("Bugün") ? saatText(q.saat) : gunText(q.gunler ?? 127)}` : q.karsila[Math.floor(hash(w.seed, gece(m), hashStr(q.id)) * q.karsila.length)],
-      lines: [["Cebinde", tl(p.money)], ...(kacGece(w, q) ? [["Buraya", mudavim(w, q) ? "müdavimsin" : `${kacGece(w, q)}. gelişin`] as [string, string]] : []), ...(l.length ? [["İçeride", l.map((n) => (p.met[n.id] ? n.title : "bir yabancı")).join(", ")] as [string, string]] : [])],
+      lines: [["Cebinde", tl(p.money)], ...(kacGece(w, q) ? [["Buraya", mudavim(w, q) ? "müdavimsin" : `${kacGece(w, q)}. gelişin`] as [string, string]] : []), ...(l.length ? [["İçeride", kimler(l.filter((n) => p.met[n.id]).map((n) => n.title), l.filter((n) => !p.met[n.id]).length)] as [string, string]] : [])],
       closed: why || undefined, groups: why ? [] : groups,
     });
   if (borc) return out([{ title: "Defter", note: "Adının altı iki kere çizili.", actions: [{ id: "borc", label: `Eski hesabı kapat · ${lira(borc)}`, ...kapiOff(yok(w, borc)) }] }]);
