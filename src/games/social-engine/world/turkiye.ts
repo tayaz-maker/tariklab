@@ -22,7 +22,7 @@ export const ILCELER: Ilce[] = [
   q("istanbul", "kartal", "Kartal", 0.72, 0.74, 0.89, true),
   q("istanbul", "pendik", "Pendik", 0.65, 0.66, 0.87, true),
   q("istanbul", "sariyer", "Sarıyer", 1.05, 1.2, 1, true),
-  q("istanbul", "eyupsultan", "Eyüpsultan", 0.68, 0.67, 0.87),
+  q("istanbul", "eyupsultan", "Eyüpsultan", 0.68, 0.67, 0.87, true),
   q("istanbul", "beylikduzu", "Beylikdüzü", 0.62, 0.61, 0.87, true),
   q("ankara", "cankaya", "Çankaya", 0.81, 0.91, 0.89),
   q("ankara", "altindag", "Altındağ", 0.56, 0.56, 0.8),
