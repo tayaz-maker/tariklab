@@ -600,6 +600,7 @@ export type Player = {
   mudur?: Mudurun;
   /** The one property of a quarter that is no flat: an old han, a yacht, a house on the island (sim/money/ozel.ts). */
   ozel?: Ozel[];
+  racon?: Record<string, RaconHal>;
   kose?: Record<string, YerKose>;
   tasin?: { to: string; tier: number; rent: number; at: number; adim?: 1; mulk?: string; soz?: string };
   props: Property[];
@@ -1118,6 +1119,9 @@ export type Mudurun = {
 };
 /** The corner of a quarter away from Daramcık (sim/crime/yerkose.ts): whether it is the player's; how one stands with whoever holds it; the last day one spoke,
  *  treated, stood there, fought and took the week's money; whether two of the street's own stand there for pay; and the night they come to have it back. */
+/** Where the street settles its own affairs (sim/crime/racon.ts): how tense it is, how the other side stands to one, the days of the last things done;
+ *  `gece`: the night they mean to meet, `cikti`: since when one has kept out of it. */
+export type RaconHal = { ger: number; b: number; mes?: number; haber?: number; alacak?: number; dinle?: number; gece?: number; cikti?: number; kavga?: "a" | "b"; n: number };
 export type YerKose = { sen?: 1; rel: number; selam: number; cay: number; nobet: number; kavga: number; zarf: number; adam?: 1; gelen?: number };
 /** A child of the player's (sim/family/child.ts). Out of a hundred: how close, how glad, how school goes, the weight of lessons and of
  *  friends, and whether they are open, easy, curious. Abilities are out of ten: `gen` is what they were born with. */

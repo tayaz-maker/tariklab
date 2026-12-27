@@ -41,6 +41,7 @@ import { tasinMinute } from "./family/tasinma.ts";
 import { kayipMinute } from "./play/kayip.ts";
 import { mekanMinute } from "./play/mekan.ts";
 import { yerkoseMinute } from "./crime/yerkose.ts";
+import { raconMinute } from "./crime/racon.ts";
 import { eldenMinute } from "./money/trade.ts";
 import { routineTick } from "./time/routine.ts";
 import { careerMinute } from "./work/career.ts";
@@ -230,6 +231,7 @@ function minute(w: World, m: number): void {
   goalsMinute(w, m);
   if (w.player.tasin || w.player.done["tasin:soz"]) tasinMinute(w, m);
   if (w.player.kose) yerkoseMinute(w, m);
+  if (w.player.racon) raconMinute(w, m);
 }
 
 /** A minute in another quarter. What is about the player goes on wherever they are: hunger, money, papers, the telephone, a conversation. What is
@@ -304,6 +306,7 @@ function elsewhere(w: World, m: number): void {
   }
   tasinMinute(w, m); // (which puts one down before a door of this quarter)
   yerkoseMinute(w, m);
+  if (w.player.racon) raconMinute(w, m);
   mekanMinute(w, m); // (a table left standing, a name in a book)
   kayipMinute(w, m); // (and so does this one, when the red lamp goes out)
 }
