@@ -9,7 +9,7 @@ import { bodyLine } from "../sim/body/vice.ts";
 import { doing, handOver } from "../sim/time/routine.ts";
 import { beginPass, endPass, passMinute, passWhy, resumePass, type Go, type Stop } from "../sim/time/pass.ts";
 import type { Run } from "./time/time.ts";
-import { BUILDINGS, SERVICES, SHOP_ROOMS, SPOTS, W, areaName, buildingById, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/district.ts";
+import { FIRST, BUILDINGS, SERVICES, SHOP_ROOMS, SPOTS, W, areaName, buildingById, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/district.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/street/ferry.ts";
@@ -710,7 +710,8 @@ function hud(w: World, now: number): void {
   drawMini($<HTMLCanvasElement>("mini"), w, mapMarks(w, lead), now);
   cardsEnd(now);
   $("mini-label").textContent = area;
-  $("hud-district").textContent = buyukHarf(semtAdi(burasi(w)), kayitOf(burasi(w))?.ilce ?? "");
+  // (Daramcık is a part of Kadıköy, and says so)
+  $("hud-district").textContent = burasi(w) === FIRST ? "DARAMCIK · KADIKÖY" : buyukHarf(semtAdi(burasi(w)), kayitOf(burasi(w))?.ilce ?? "");
   $("mini-open").hidden = !!inside && touching(); // a phone's screen belongs to the room
   $("hud-name").textContent = p.name;
   // the wrist: how fast, and what time it is

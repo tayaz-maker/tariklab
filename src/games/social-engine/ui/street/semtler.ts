@@ -62,7 +62,7 @@ export function durakOklari(el: HTMLElement, w: World, e: Ekran | null): void {
     if (p) {
       const { x, y } = p, ic = x > e.w / 2 ? -1 : 1,
         bos = (k: Kutu): boolean => k.left > 0 && k.right < e.w && dolu.every((o) => k.right < o.left || k.left > o.right || k.bottom < o.top || k.top > o.bottom),
-        at = KAY.map(([a, b]) => ({ x: x + a * ic, y: y + b })).find((q) => q.y >= 40 && q.y <= e.h - 90 && Math.abs(q.x - e.w / 2) > 34 + Math.max(0, 40 - Math.abs(q.y - e.h / 2)) && bos(kutusu(q.x, q.y)));
+        at = KAY.map(([a, b]) => ({ x: x + a * ic, y: y + b })).find((q) => q.y >= 40 && q.y <= e.h - 90 && Math.hypot(q.x - e.w / 2, q.y - e.h / 2) > 74 && bos(kutusu(q.x, q.y)));
       p = at ?? null;
     }
     d.hidden = !p;
