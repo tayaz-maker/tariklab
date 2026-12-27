@@ -12,8 +12,6 @@
 // Kaynak: kulturenvanteri.com/asset/metro-han
 // Kaynak: iett.istanbul/icerik/Tunel
 // Kaynak: gsl.gsu.edu.tr/genel-bilgiler/genel-bilgiler.html
-// Kaynak: www.galatasaray.org/s/birinci-kisim-temel-hukumler/28
-// Kaynak: commons.wikimedia.org/wiki/File:Galatasaray_Sports_Club_Logo.svg
 // Kaynak: tr.wikipedia.org/wiki/Taksim_Meydanı
 // Kaynak: tr.wikipedia.org/wiki/Taksim_Cumhuriyet_Anıtı
 // Kaynak: tr.wikipedia.org/wiki/Atatürk_Kültür_Merkezi_(İstanbul)
@@ -30,6 +28,7 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./beyoglu.mekanlar.ts";
+import { MULK } from "./beyoglu.mulk.ts";
 import { YAPILAR } from "./beyoglu.yapilar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [30, 23], "byg.disarida", s, e, days);
@@ -239,14 +238,14 @@ export const semt: Semt = {
       yazilar: { bufe: "SİMİT" },
       decor: [
         { k: "gezi", x: 2.5, y: 17 }, { k: "anit", x: 11.5, y: 18 }, { k: "muzik", x: 59, y: 18.8 },
-        { k: "galata", x: 110.5, y: 17 }, { k: "afis", x: 58.5, y: 14 }, { k: "masa", x: 46.5, y: 25.8 },
+        { k: "galata", x: 112.4, y: 30.4 }, { k: "afis", x: 58.5, y: 14 }, { k: "masa", x: 46.5, y: 25.8 },
         { k: "gece", x: 36.5, y: 20.2 }, { k: "bar", x: 41.5, y: 20.2 }, { k: "meyhane", x: 47.5, y: 20.2 },
         { k: "dolmus", x: 22.5, y: 25.5 }, { k: "bayrak", x: 54, y: 9.7 }, { k: "sundurma", x: 31, y: 25.3 },
         { k: "merdiven", x: 18, y: 18 }, { k: "levha", x: 5.5, y: 25, a: 0 }, { k: "levha", x: 15, y: 25, a: 1 },
         { k: "levha", x: 28, y: 25, a: 2 }, { k: "levha", x: 37, y: 25.6, a: 3 }, { k: "levha", x: 43, y: 25.7, a: 4 },
         { k: "levha", x: 54, y: 25.3, a: 5 }, { k: "levha", x: 62, y: 25.4, a: 6 }, { k: "levha", x: 72, y: 25, a: 7 },
         { k: "levha", x: 83, y: 25, a: 8 }, { k: "levha", x: 94, y: 25, a: 9 }, { k: "levha", x: 105, y: 25, a: 10 },
-        { k: "levha", x: 114, y: 25, a: 11 }, { k: "flowers", x: 5, y: 25, a: 0 }, { k: "flowers", x: 38, y: 25, a: 1 },
+        { k: "levha", x: 118, y: 25, a: 11 }, { k: "flowers", x: 5, y: 25, a: 0 }, { k: "flowers", x: 38, y: 25, a: 1 },
         { k: "flowers", x: 90, y: 25, a: 2 }, { k: "flowers", x: 112, y: 25, a: 0 }, { k: "pot", x: 38.24, y: 9.64, a: 0 },
         { k: "notice", x: 84.24, y: 9.64, a: 1 }, { k: "board", x: 96.24, y: 9.64, a: 0 }, { k: "pot", x: 110.24, y: 9.64, a: 1 },
         { k: "pot", x: 34.24, y: 20.64, a: 0 }, { k: "notice", x: 44.24, y: 20.64, a: 1 }, { k: "board", x: 66.24, y: 20.64, a: 0 },
@@ -271,6 +270,7 @@ export const semt: Semt = {
   },
   kediler: [["byg.perde", "Perde", 2], ["byg.dublaj", "Dublaj", 3], ["byg.mono", "Mono", 0], ["byg.zilli", "Zilli", 4], ["byg.mis", "Miş", 1]],
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Afişte adım var.", "Camda yansıyan senin yaka kartın."],
     ["Tünel’e kadar yürüyelim.", "Sen tramvaydan hızlı yürüyorsun."],

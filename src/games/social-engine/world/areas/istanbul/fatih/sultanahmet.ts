@@ -24,6 +24,7 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./sultanahmet.mekanlar.ts";
+import { MULK } from "./sultanahmet.mulk.ts";
 import { YAPILAR } from "./sultanahmet.yapilar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [84, 23], "sul.disarida", s, e, days);
@@ -252,6 +253,7 @@ export const semt: Semt = {
   },
   kediler: [["sul.damla", "Damla", 3], ["sul.miska", "Miska", 0], ["sul.harc", "Harç", 1], ["sul.nakis", "Nakış", 2], ["sul.ablak", "Ablak", 4]],
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Sarnıca nasıl ineriz?", "Şu merdiven. Ses benden önce varır."],
     ["Halı alacak gibi mi duruyorum?", "Yol soracak gibi. Daha beter."],

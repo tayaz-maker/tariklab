@@ -83,7 +83,8 @@ function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: st
     no(!b, `${ad} "${b?.name}" tabelasının önünde duruyor; yana kaydır`);
     const ip = (q.look.flags ?? []).find(([x, y, l, tur]) => tur !== "isik" && Math.abs(y - d.y) < 1.6 && d.x + 1.5 > x && d.x - 1.5 < x + l);
     no(!ip, `${ad} asılı ${ip?.[3] === "fener" ? "fenerlerin" : "bayrakların"} arkasında (${ip?.slice(0, 3)}); birini kaydır`);
-    no(!q.lamps.some(([x, y]) => onunde(y, 2.2) && Math.abs(x - d.x) < 1.1), `${ad} bir lambanın arkasında; birini kaydır`);
+    const yari = (Math.max(...(q.look.levhalar?.[d.a ?? 0] ?? [""]).map((t) => wordWidth(t))) / 2 + 3) / 20; // (half a plate, in cells)
+    no(!q.lamps.some(([x, y]) => onunde(y, 2.2) && Math.abs(x - d.x) < yari), `${ad} bir lambanın arkasında; birini kaydır`);
   }
   // what is written on a drawing is not painted over by what comes after it
   for (const [k, g] of Object.entries(r)) {

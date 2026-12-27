@@ -23,6 +23,7 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./galata.mekanlar.ts";
+import { MULK } from "./galata.mulk.ts";
 import { YAPILAR } from "./galata.yapilar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [71, 23], "gal.disarida", s, e, days);
@@ -105,7 +106,7 @@ export const semt: Semt = {
       [3, 12.9], [12, 12.9], [21, 12.9], [29, 12.9], [42, 12.9], [49, 12.9], [61, 12.9], [71, 12.9],
       [80, 12.9], [90, 12.9], [102, 12.9], [114, 12.9], [3, 23.9], [12, 23.9], [22, 23.9], [29, 23.9],
       [40, 23.9], [50, 23.9], [60, 23.9], [69, 23.9], [81, 23.9], [92, 23.9], [105, 23.9], [116, 23.9],
-      [10, 26], [21, 26], [32, 26], [48, 26], [47.3, 18.8], [55.8, 18.8], [57, 26], [68, 26], [80, 26], [94, 26],
+      [10, 26], [21, 26], [32, 26], [48, 26], [47.3, 18.8], [55.8, 18.8], [58.6, 26], [68, 26], [80, 26], [94, 26],
       [104, 26], [117, 26],
     ],
     services: [
@@ -269,6 +270,7 @@ export const semt: Semt = {
   },
   kediler: [["gal.pul", "Pullu", 1], ["gal.nal", "Nal", 2], ["gal.civata", "Cıvata", 3], ["gal.keman", "Yay", 0], ["gal.cadir", "Çadır", 4]],
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Vidanın eşi var mı?", "Var. Takılı olduğu şeyi bulsak."],
     ["Kuyruk nereden başlıyor?", "Dünkü kuyruğun bittiği yerden."],

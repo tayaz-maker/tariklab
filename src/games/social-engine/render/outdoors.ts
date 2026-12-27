@@ -150,8 +150,12 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
       hung = over ? strung(over, Math.round(len * CW)) : null,
       cv = hung?.cv ?? bunting(Math.round(len * CW));
     if (!seen(X(bx), Y(by) - 44, cv.width, 20)) continue;
-    nodes.push({ d: by * CH + 1, draw: () => c.drawImage(cv, X(bx), Y(by) - 44) });
+    // it passes behind the plate of a street's name, so that the name can be read
+    const plaka = decorations.filter((q) => q.k === "levha").map((q) => ({ y: q.y, x0: X(q.x) + q.th.ox, y0: Y(q.y) + q.th.oy, w: q.th.cv.width }))
+      .filter((q) => q.x0 < X(bx) + cv.width && q.x0 + q.w > X(bx) && q.y0 < Y(by) - 24 && q.y0 + 24 > Y(by) - 44);
+    nodes.push({ d: Math.min(by * CH + 1, ...plaka.map((q) => q.y * CH - 0.5)), draw: () => c.drawImage(cv, X(bx), Y(by) - 44) });
     if (hung && dark > 0.08) hung.lights.forEach(([u, v, col], i) => {
+      if (plaka.some((q) => X(bx) + u > q.x0 - 2 && X(bx) + u < q.x0 + q.w + 2 && Y(by) - 44 + v > q.y0 - 2 && Y(by) - 44 + v < q.y0 + 26)) return;
       const big = over === "fener";
       bright.push(big ? [X(bx) + u - 3, Y(by) - 47 + v, 7, 6] : [X(bx) + u - 1, Y(by) - 45 + v, 3, 3]);
       if (big || i % 3 === 1) glows.push([X(bx) + u, Y(by) - 42 + v, 22, col, dark]);

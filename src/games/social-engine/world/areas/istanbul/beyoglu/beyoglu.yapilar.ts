@@ -5,26 +5,14 @@ import { bayrak, bayrakDiregi, dolmus, her, minare, neonKapi, pencereler, ton } 
 const TAS = "#d9cbb7", BEYAZ = "#fff4e1", DEMIR = "#272637", ALTIN = "#dca648", ISIK = "#ffe699";
 const sira = (x: number, adet: number, ara: number): number[] => Array.from({ length: adet }, (_, i) => x + i * ara);
 // A supporter pennant on the rail beside the school. The gates themselves bear the gilt sunburst.
+/** The school's colours on a cloth, with nothing written on it. */
 const flama = (x: number, y: number): Komut[] => {
-  const sari = "#f8ad14", kirmizi = "#bc173f", beyaz = "#fffef9";
+  const sari = "#f8ad14", kirmizi = "#bc173f";
   return [
     ["r", x - 23, y - 2, 47, 2, ALTIN],
     ["r", x - 21, y, 21, 56, kirmizi], ["r", x, y, 21, 56, sari],
     ...her(sira(0, 7, 1), i => [["r", x - 21, y + 56 + i, 21 - i * 3, 1, kirmizi], ["r", x + i * 3, y + 56 + i, 21 - i * 3, 1, sari]]),
-    ["e", x, y + 27, 20, 26, DEMIR], ["e", x, y + 27, 19, 25, beyaz],
-    ["e", x, y + 32, 14, 14, kirmizi], ["e", x, y + 32, 11, 11, beyaz],
-    ...her(sira(0, 6, 1), i => [["r", x + 12 - i, y + 21 + i, i + 4, 1, beyaz]]),
-    ["r", x + 6, y + 27, 10, 5, beyaz],
-    ["e", x, y + 32, 10, 10, sari], ["e", x, y + 32, 7, 7, beyaz],
-    ...her(sira(-10, 12, 1), u => {
-      const b = Math.ceil(32 - Math.sqrt(121 - u * u));
-      return [["r", x + u, y + b, 1, 29 - b, beyaz]];
-    }),
-    ["e", x, y + 14, 7, 7, sari], ["e", x, y + 14, 4, 4, beyaz],
-    ["r", x + 1, y + 15, 7, 4, beyaz],
-    ...her(sira(0, 4, 1), i => [["l", x - 5, y + 16 + i, x + 6, y + 23 + i, sari], ["l", x + 6, y + 23 + i, x + 9, y + 28 + i, sari]]),
-    ["r", x + 6, y + 29, 8, 3, kirmizi],
-    ["satir", x - 7, y + 30, ["x.xxx.xxx.xxx", "x.x.x.x.x.x..", "x.xxx.x.x.xxx", "x...x.x.x...x", "x.xxx.xxx.xxx"], { x: "#10121d" }],
+    ...her([-15, -7], u => [["r", x + u, y, 2, 56, "#9c1236"]]), ...her([6, 14], u => [["r", x + u, y, 2, 56, "#dd9410"]]),
   ];
 };
 
@@ -64,7 +52,7 @@ export const YAPILAR: Record<string, Resim> = {
       ...her([23, 28, 34, 41, 51, 64, 83, 101, 109], y => [["r", 12, y, 174, 2, "#31394a"], ["r", 12, y, 174, 1, "#899098"]]),
       ["blok", 13, 108, 172, 14, "#5a626d"], ...her(sira(16, 12, 14), x => [["r", x, 109, 1, 12, "#a4aaac"]]),
       ["blok", 1, 121, 196, 6, "#b4a8a4"], ["r", 2, 127, 194, 2, "#91848c"],
-      ["levha", 99, 108, "ATATÜRK KÜLTÜR MERKEZİ", "#3c3946", "#e5e0cc"],
+      ["levha", 99, 108, "KÜLTÜR MERKEZİ", "#3c3946", "#e5e0cc"],
     ],
     gece: [...her([7, 191], x => [["r", x - 1, 16, 3, 1, "#ff6043"]])], isiyan: true,
     projektor: [[20, 118, 28, "#8cafd0"], [178, 118, 28, "#f1af71"]],
@@ -303,7 +291,7 @@ export const YAPILAR: Record<string, Resim> = {
     ],
   },
   galata: {
-    w: 180, h: 107, ox: 0, oy: -107,
+    w: 180, h: 107, ox: -90, oy: -107,
     ciz: [
       ["govde", 70, 35, 40, 68, "#baa089"], ["kulah", 90, 8, 35, 23, "#75849a", 0.03], ["r", 90, 1, 1, 8, ALTIN],
       ["r", 67, 35, 46, 2, BEYAZ], ...pencereler(71, 109, 7, [39], 4, 11, TAS, "kemer"),
