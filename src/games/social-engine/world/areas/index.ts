@@ -18,6 +18,12 @@ export const SEMTLER: Kayit[] = [
     haber: "Kadıköy'e artık her yerden yol var: iskeleden vapur, Kanal durağından otobüs, rıhtımdan yürüyerek on sekiz dakika. Boğa yerinde duruyor, plakçı eleman arıyor." },
   { id: "cankaya", on: "cnk.", ad: "Çankaya", ilce: "cankaya", sube: "İlik Han", otogar: true, istasyon: "Kızılay", yuru: 2, getir: () => import("./ankara/cankaya/cankaya.ts"),
     haber: "Yokuş Han’dan Ankara otobüsüne bin, AŞTİ servisiyle Kızılay’a çık. Güvenpark’ta dolmuşçular sesleniyor, Hiza Cilt eleman arıyor." },
+  { id: "ulus", on: "uls.", ad: "Ulus", ilce: "altindag", sube: "Kantarcı Han", istasyon: "Ulus", yuru: 3, getir: () => import("./ankara/altindag/ulus.ts"),
+    haber: "Ulus metrosundan çıkınca Meclisleri geç, atın orada bekle. Samanpazarı'nda kalaycı çırak arıyor." },
+  { id: "kecioren", on: "kec.", ad: "Keçiören", ilce: "kecioren", sube: "Burç Han", istasyon: "Belediye", yuru: 2, getir: () => import("./ankara/kecioren/kecioren.ts"),
+    haber: "Yeni metronun Belediye çıkışında şelaleyi duyarsın. Kalaba Pazarı'nda fileler çift kat, yokuşta kulpu kopmasın." },
+  { id: "yenimahalle", on: "yen.", ad: "Yenimahalle", ilce: "yenimahalle", sube: "Pergel Han", istasyon: "Yenimahalle", yuru: 2, getir: () => import("./ankara/yenimahalle/yenimahalle.ts"),
+    haber: "Metrodan inince başını kaldır, Şentepe’ye çıkan kabinleri say. Ragıp Tüzün’de emekli memurların bahçesinde çay var." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
 ];
 export const semtAdi = (id: string): string => SEMTLER.find((s) => s.id === id)?.ad ?? id;
