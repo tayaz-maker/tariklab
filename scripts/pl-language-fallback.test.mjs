@@ -85,7 +85,7 @@ test("the coverage record lists every catalogue game with a PL state", () => {
     ),
   );
   for (const g of cov.games) {
-    if (["addicted", "social-engine"].includes(g.id)) assert.equal(g.pl, "turkish-only");
+    if (["addicted", "clocked", "social-engine"].includes(g.id)) assert.equal(g.pl, "turkish-only");
     else assert.ok(["native", "body", "interface", "english-fallback"].includes(g.pl), `${g.id}: ${g.pl}`);
     assert.ok(typeof g.plNote === "string" && g.plNote.length > 10, g.id);
   }
