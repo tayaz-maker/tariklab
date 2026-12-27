@@ -1,9 +1,9 @@
-// MAMAK, 2017. Başkentray yapımı yüzünden peron boş. Natoyolu, Mamak Caddesi’ne paralel ikinci yol olarak kısaltıldı.
+// MAMAK, 2017. Ulaşımda güncel Başkentray seferleri kullanılır. Natoyolu, Mamak Caddesi’ne paralel ikinci yol olarak kısaltıldı.
 // Yön: Solda batıda Demirlibahçe ve Cebeci sınırı, sağda doğuya doğru Misket. Üstte kuzeyde Hüseyin Gazi, altta güneyde Abidinpaşa ve Tuzluçayır.
 // Sıra: Musiki Muallim Mektebi > Abidinpaşa Köşkü > Mamak Caddesi > Saimekadın > Mamak İstasyonu > dönüşüm yamacı > Hüseyin Gazi Dağı. Alt yol: Tıp Fakültesi Caddesi > Tuzluçayır > Natoyolu Caddesi.
 // Tanınan: Musiki Muallim Mektebi, Abidinpaşa Köşkü, Mamak Caddesi, Mamak İstasyonu, dönüşüm şantiyesi, gecekondu yamacı, Hüseyin Gazi Dağı, Natoyolu Caddesi
 // Kaynak: en.wikipedia.org/wiki/Mamak_railway_station
-// Kaynak: www.ankara.bel.tr/haberler/tcddnin-baskentray-calismasi-8907
+// Kaynak: www.tcddtasimacilik.gov.tr/baskentray/tr/neredennereye
 // Kaynak: yandex.com.tr/maps/org/mamak_tren_istasyonu/190764191921/
 // Kaynak: maya.mamak.bel.tr/merkezlerimiz/kultur-merkezleri/mamak-kultur-merkezi
 // Kaynak: ataturkansiklopedisi.gov.tr/detay/98/Abidinpa%C5%9Fa-K%C3%B6%C5%9Fk%C3%BC
@@ -274,7 +274,7 @@ export const semt: Semt = {
             ["blok", 1, 3, 78, 34, "#607687"], ["r", 4, 7, 72, 26, "#99acb1"],
             ["r", 7, 7, 3, 26, "#657b8c"], ["r", 17, 7, 3, 26, "#657b8c"], ["r", 27, 7, 3, 26, "#657b8c"],
             ["r", 37, 7, 3, 26, "#657b8c"], ["r", 47, 7, 3, 26, "#657b8c"], ["r", 57, 7, 3, 26, "#657b8c"], ["r", 67, 7, 3, 26, "#657b8c"],
-            ["r", 3, 28, 74, 4, "#fcbe29"], ["levha", 40, 11, "HAT KAPALI", "#8a2329", "#fff1bf"],
+            ["r", 3, 28, 74, 4, "#fcbe29"], ["levha", 40, 11, "BAŞKENTRAY", "#194074", "#fff1bf"],
           ],
           parlak: [[9, 11, 62, 12]],
         },
@@ -465,7 +465,7 @@ export const semt: Semt = {
     "mam.ihsan": ["Vidayı bana ver, ağzın dolu konuşuyorsun.", "Faz'ın önünden koca bir mikser geçti, ampuller sallandı.", "Karşı yamacın evlerini akşam hangi odalar yanıyor, oradan tanırım."],
     "mam.ziynet": ["Yakamı toplu iğneyle tutturdum, sakın sarılma.", "Teyel'in camını silince içeride ne çok iplik olduğu anlaşılıyor.", "Düğünde giyeceksen kolunu kaldır, bir de öyle bakalım."],
     "mam.gozde": ["Kalan parçaları atmadım, istersen bak sen de.", "Benden düğme isteyen saymayı unutmasın, bir cebe de mi lazım?", "Eğimli yerde prova tutmaz, içeri buyur."],
-    "mam.cevdet": ["İstasyona gitme öyle elinde çantayla, banliyö yok daha.", "Arabanın kolunu bir kaldırıp bak, sonra konuş yokuş kolay mı zor mu.", "Kırılmışı severim ben, bölüşecek birini arıyorum."],
+    "mam.cevdet": ["Başkentray'a mı yetişeceksin? Dur, simidi de çantana koy.", "Arabanın kolunu bir kaldırıp bak, sonra konuş yokuş kolay mı zor mu.", "Kırılmışı severim ben, bölüşecek birini arıyorum."],
     "mam.safak": ["Çayı nasıl içersin diye bir defa sorarım.", "Sabah ben uyurken kim pastırma pişirmiş, bütün apartman kokuyor.", "Akif'e uğrarsan söyle de ekmek almasın, ben alırım."],
     "mam.nalan": ["Sütlü çay soranlara iki bardak çıkarıyorum.", "Otobüs gelene kadar otur yavrum, bardağı ben kaldırırım.", "Şafak demliği güneşte unutmuş, kulpunu bir tuttum, eyvah."],
     "mam.hamdi": ["Tabelada Veresiye yazdığına bakıp parayı evde unutanlar var.", "Sana ince kabuklu mandalina buldum, kokla.", "Bu kamyon yanaşsın iki dakika, sonra yol senin."],
@@ -490,7 +490,7 @@ export const semt: Semt = {
     "mam.taner": ["Şu aynayı tutuşumdan bizim hanım tanımış beni.", "Saimekadın'a varınca camlara sis çöktü, yolcunun gazetesiyle sildim.", "Önde oturacaksan sağ kapıya abanma da çekeyim."],
     "mam.peyker": ["Hastanede düğün çiçeği gibi bir kolonya kokusu var bugün.", "Makas'ın merdivenlerini çıkarken pencereden ha geldi ha gelecek diye yolu gözlerim.", "Geçen akşam bütün balkonlar maçın aynı yerinde bağırdı."],
     "mam.seher": ["Dağın üstü görünüyorsa az sonra şu sisi de atarız.", "Ece'nin gitarı yorulunca onu bize yemeğe yolla.", "Kiraz'ın asıl kirazı vardı, rengi neredeyse kara."],
-    "mam.fikri": ["Mamak İstasyonu sessiz olunca arka bahçedeki kuşların sesini duydum.", "Teneffüs oldu mu başımın üstünde koşan ayakları duyarım.", "Masa lazımsa gel, ben üstünü açarım."],
+    "mam.fikri": ["İki tren arasında arka bahçedeki kuşların sesini duyuyorum.", "Teneffüs oldu mu başımın üstünde koşan ayakları duyarım.", "Masa lazımsa gel, ben üstünü açarım."],
     "mam.yaren": ["Dört kap üst üste, en altta salata, unutmayayım.", "Natoyolu'nda bugün trafik bütün yemeği karıştırdı.", "Şu sokağın başına ne zaman gelsem burnuma dolma kokusu gelir."],
   },
   soylenti: [
@@ -672,13 +672,13 @@ export const semt: Semt = {
       },
       sahneler: [
         { id: "mam.cetele", ac: "Kırk beş, kırk altı… Neyi sayıyorsun?", saat: [hm(7), hm(16, 30)], bekle: "Cevdet'e sabah yediyle öğleden sonra dört buçuk arasında uğra.",
-          anlat: "“Eskiden sabah banliyösüne kadar kırk yedi ayrı ses duyardım. Bir gevrek, iki gevrek, abi koş!” Cevdet bir elini kulağına götürdü. “Şimdi tren çalışmıyor, peron boş. Şuradan geçenleri saysam yine o kadar var. Nereden geliyor bu sessizlik?”",
+          anlat: "“Eskiden sabah banliyösüne kadar kırk yedi ayrı ses duyardım. Bir gevrek, iki gevrek, abi koş!” Cevdet bir elini kulağına götürdü. “Şimdi Başkentray'dan bir iniyorlar, say bak, yine kırk yedi. Nereden geliyor bu sessizlik?”",
           yollar: [
             { id: "otobus", soz: "Durağa yetişiyorlar. Ben bir bakayım.", olur: "Otobüs kapısını açınca herkes aynı anda koştu. Yalnız bir adam durup Cevdet'e saati sordu.", etki: { bag: 7, enerji: -4, iz: "kos" }, sonra: "mam.seslen", gun: 1 },
             { id: "ses", soz: "Sen gözünü kapat, ben geçeni sayayım.", zar: ["irade", 4], olur: "Yirmi ikinci kişi başıyla, sonraki eliyle selam verdi. Cevdet'in gözleri kapalıydı. İkisi de geri döndü.", etki: { bag: 9, iz: "el" }, olmaz: "İki yönden geleni saydın. Köşeye bir gidip bir dönen çaycıyı tek başına altı kişi yazmışsın.", olmazEtki: { bag: 5, moral: 2 }, sonra: "mam.seslen", gun: 1 },
           ] },
         { id: "mam.seslen", ac: "Bugün biri seslendi mi?", saat: [hm(8), hm(16, 30)], bekle: "Cevdet'i sekizle dört buçuk arasında istasyon önünde bul.",
-          anlat: "“Biri geri döndü. Sen hayırdır, artık sabahları niye bağırmıyorsun, dedi.” Cevdet önlüğünden bir susam aldı. “Yahu, susan benmişim. Tren düdüğünü duyar duymaz gevrek diye bağırırdım. Düdük yok ki.”",
+          anlat: "“Biri geri döndü. Sen hayırdır, artık sabahları niye bağırmıyorsun, dedi.” Cevdet önlüğünden bir susam aldı. “Yahu, susan benmişim. Eskiden tren düdüğünü duydum mu gevrek diye bağırırdım. Şimdi anonsu dinliyorum.”",
           ek: { kos: "Dün saat soran adammış.", el: "Eliyle selam vereni yıllardır tanıyormuş." },
           yollar: [
             { id: "grup", varsa: "kos", soz: "Durağa giden ilk kalabalıkta başla.", olur: "Bir anda dönüp bakanlar yolun kenarına dizildi. “Senin sesin bizden önce yetişiyor Cevdet!”", etki: { bag: 11, iz: "sira" }, sonra: "mam.gevrek", gun: 2 },

@@ -86,7 +86,7 @@ export const YAPILAR: Record<string, Resim> = {
     gece: [["r", 49, 29, 97, 1, "#ffc377"], ["r", 66, 56, 60, 1, gold]],
     parlak: [[49, 29, 97, 1], [87, 47, 18, 7], [66, 56, 60, 1]], projektor: [[48, 65, 36, "#ffc075"], [145, 65, 36, "#ffb67d"]],
   },
-  // No suburban service in 2017. Track laid, canopy unfinished, work lamps behind a closed gate.
+  // Başkentray platform, with an illuminated entrance between the railings.
   istasyon: {
     w: 195, h: 99, ox: 0, oy: 0,
     ciz: [
@@ -110,7 +110,7 @@ export const YAPILAR: Record<string, Resim> = {
       ...her([8, 139], (x) => [
         ["blok", x, 64, 48, 30, "#61798e"], ...her([4, 11, 18, 25, 32, 39], (i) => [["r", x + i, 65, 2, 28, "#90afbf"]]),
       ]),
-      ...barricade(56, 81), ...barricade(97, 81), ["levha", 96, 62, "KAPALI", "#a02b2a", milk],
+      ...steps(56, 81, 82), ["levha", 96, 62, "GİRİŞ", "#194074", milk],
     ],
     gece: her([59, 92, 100, 133], (x) => [["e", x, 78, 2, 2, gold]]),
     parlak: [[74, 61, 44, 13], [55, 76, 82, 4]], projektor: [[59, 80, 24, "#ff8433"], [133, 80, 24, "#ff8433"]],
