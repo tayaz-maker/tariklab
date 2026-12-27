@@ -54,6 +54,17 @@ const ripple = (x: number, y: number, c: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // The glasshouse, with the one flower in it that grows round this lake and nowhere else (golbasi.mulk.ts).
+  sera: {
+    w: 46, h: 34, ox: 0, oy: -32, sh: [23, 31, 21, 2],
+    ciz: [
+      ...her([0, 1, 2, 3, 4, 5, 6, 7], (j) => [["r", 22 - j * 3, 1 + j, 2 + j * 6, 1, j ? "#bfeaf0" : "#fff6e4"], ["p", 22 - j * 3, 1 + j, "#fff6e4"], ["p", 23 + j * 3, 1 + j, "#fff6e4"]]),
+      ["r", 1, 9, 44, 22, "#a8dce4"], ["r", 1, 9, 44, 1, "#fff6e4"], ["r", 1, 19, 44, 1, "#fff6e4"], ...her([1, 9, 17, 28, 36, 44], (x) => [["r", x, 9, 1, 22, "#fff6e4"]]),
+      ["r", 3, 25, 14, 2, "#8a5a3a"], ["r", 30, 25, 14, 2, "#8a5a3a"], ...her([3, 6, 9, 12, 15, 30, 33, 36, 39, 42], (x) => [["r", x, 21, 1, 4, "#3f8a46"], ["r", x - 1, 20, 3, 2, x % 2 ? "#ff5fa8" : "#c43a8a"], ["p", x, 20, "#ffd0ea"]]),
+      ["blok", 19, 13, 9, 18, "#e8f4f0"], ["r", 20, 14, 7, 8, "#d8f6fa"], ["p", 26, 23, "#c8963c"], ["l", 3, 11, 7, 17, "#f0fdff"], ["l", 31, 11, 35, 17, "#f0fdff"], ["r", 1, 31, 44, 2, "#b87a52"],
+    ],
+    gece: [["r", 2, 10, 7, 9, "#ffe6a0"], ["r", 10, 10, 7, 9, "#ffe6a0"], ["r", 29, 10, 7, 9, "#ffe6a0"], ["r", 37, 10, 7, 9, "#ffe6a0"], ["r", 20, 14, 7, 8, "#ffe6a0"]], parlak: [[1, 9, 44, 21]], projektor: [[23, 18, 32, "#ffcf7a"]],
+  },
   // The four shore pieces start at the last row of paving. The lake itself shows through.
   // Mogan lighthouse: flared concrete base, a ladder of portholes and the projecting balcony.
   kule: {

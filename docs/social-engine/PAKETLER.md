@@ -1451,17 +1451,48 @@ Sahibinin sözü **[Karar]** (27 Aralık 2026, 16:23): "her şehir ve semte uygu
 
 Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı değildir. **Daramcık istisnadır [Karar]** (18:40): "daramcık hariç. daramcık'ta her şey olacak. daramcık özel mahallemiz." Buradaki her mekaniğin Daramcık'a uyan bir hâli de olur. Sıra **[Öneri]**: önce sokağın kanunu, sonra Adalar, sonra kalanı semtler geldikçe.
 
-1. **Racon mahalleleri** (Karagümrük, Gaziosmanpaşa; hafif hâli Ulus, Mamak, Karabağlar). Racon kahvesi (`racon`): masada anlaşma, haber götürmek, alacak istemek, araya girmek. İki tayfanın köşesi, aralarındaki gerilim ve günü gününe değişen sokak. Her iş polisin ilgisini, yarayı ya da borcu yanında getirir; çıkmak isteyenin yolu da vardır. Suç hep bedelini öder, yöntem öğretilmez, çocuk karışmaz.
-2. **Adalar.** Fayton: sokakta yürür, durağından binilir, ada turu yapılır; 2020 başında kalkar, yerine elektrikli araç gelir, atların sonu bir hikâyedir. **Ada köşkü:** satın alınır, onarılır, yazın kiraya verilir, içinde oturulur; kışın ısıtmak dert olur. Son vapuru kaçıran geceyi adada geçirir.
-3. **Kapalı çarşı ve müzayede** (`carsi`: Eminönü, Balat). Pazarlık: ilk fiyat, yürüyüp gitmek, geri çağrılmak; aldanmak da vardır.
-4. **Boğaz turu** (`vapurturu`), yalılar iki yanda.
-5. **Maç günü** (`tribun`: Beşiktaş, Karagümrük): bilet, tribün, tezahürat, çıkışta kalabalık.
-6. **Hipodrom** (Buca): Ganyan'ın kuralıyla; kazanan hep kasadır.
-7. **Semtin özel mülkü [Karar]** (18:40): "manyak iyi fikir. her semte özel böyle bir özel mal mülk ekle mekaniğe uygun." Sıradan daire değildir (onlar her yerde zaten satılır, `sim/money/uzak.ts`); o yerin oyununa bağlıdır: alınır, onarılır, işletilir ya da kiraya verilir, kendi derdi vardır. Yapının kimliği `<ön ek>mulk`. Liste **[Öneri]**:
-   - Daramcık: eski değirmen (içine ne istenirse kurulur).
-   - Ankara: Çankaya saz barı; Ulus eski han; Keçiören bağ evi; Yenimahalle halde dükkân; Mamak bahçeli gecekondu (müteahhidin teklifi); Etimesgut sandal iskelesi; Sincan lale serası; Gölbaşı kır düğünü bahçesi.
-   - İzmir: Konak cumbalı ev (otel olur); Karşıyaka yelkenli; Bornova Levanten köşkü; Buca yarış atı; Bayraklı ofis katı; Balçova kaplıca pansiyonu; Karabağlar mobilya atölyesi; Gaziemir hangar.
-   - İstanbul: Kadıköy bodrum sahne; Eminönü Kapalıçarşı dolabı; Sultanahmet teraslı pansiyon; Beyoğlu eski sinema; Galata çatı atölyesi; Beşiktaş kahvaltıcı; Ortaköy kumpir tezgâhı; Bebek tekne; Üsküdar çay bahçesi; Kuzguncuk ahşap ev ve bostanı; Balat antikacı; Karagümrük racon kahvesi; Adalar köşk (`adl.kosk`); Beykoz yalı; Eyüpsultan tepe kahvesi; kalanı sırası gelince.
+1. **Racon mahalleleri. Yazıldı** (`sim/crime/racon.ts`, `world/crime/racon.ts`). Karagümrük ve Gaziosmanpaşa; hafif hâli Ulus, Mamak, Karabağlar; Daramcık'ta kıraathanede akşam beşten sonra Ketenciler ile Bulutlar arasında. Masada bir mesele çözülür (akılla, çayla ya da masaya vurarak), söz götürülür (olduğu gibi, yumuşatarak, sertleştirerek), alacak istenir ya da cepten kapatılır, gergin gecede araya girilir, bir yanda durulur ya da ışık söndürülür. Gerilim günü gününe değişir. Her iş polisin ilgisini, yarayı ya da borcu yanında getirir; dört işten sonra "Bu işlerden elini çek" açılır, bir ay kimse çağırmaz. Yöntem öğretilmez, çocuk karışmaz.
+2. **Adalar. Fayton yazıldı** (`sim/play/ada.ts`, `world/play/ada.ts`). Adada motorlu araç yürümez: yolda fayton, kıyıda bisiklet (`akis.ts: neyle`). Duraktan küçük ya da büyük tur; yirmi yerlik defter; araba paylaşılır, yokuşta inilip yürünür; Boncuk adlı at havuçla tanır. Takvim gerçektir: 20 Aralık 2019'da ahırlar karantinaya girer, 2020 kışında atlar gider (Boncuk çiftliğe yollanabilir ya da vedalaşılır), 28 Haziran 2020'de sessiz elektrikli araçlar başlar. **Ada köşkü** `adl.kosk` özel mülktür, içinde kalınır.
+   - **Geceyi dışarıda geçirmek (her semtte):** son sefer gidince kapı sayfasında "Geceyi burada geçir" çıkar: oda (fiyatı ilçenin kirasına göre; adada yazın pahalı), o semtteki kendi yerin (daire ya da yatağı olan özel mülk, `yatak: true`) ya da bank (bedava; az dinlendirir, bazen cepten eksilir).
+3. **Kapalı çarşı ve müzayede. Yazıldı** (`carsi`: Eminönü, Sultanahmet, Balat; Daramcık'ta pazar günü hurdacının önünde). Tezgâhta her gün üç parça. İlk fiyat selamdır: eline alıp bakmak, "yarısı" demek, kusurunu göstermek, dönüp yürümek. Sabır biter, bazen aldanılır. Alınan Elden'e düşer; mal değerinin altına inmez.
+4. **Boğaz turu. Yazıldı** (`vapurturu`): iki yaka, yirmi yer, her gidişte bir yenisi; lodosta kalkmaz. Balat'ta (ve Eyüpsultan'da) Haliç turu, Adalar'da ada vapuru onar yerlik kendi defteriyle. Daramcık'ın iskelesinden de binilir.
+5. **Maç günü. Yazıldı** (`tribun`: Beşiktaş, Kadıköy, Karagümrük; Daramcık'ta mahalle takımı, halı sahada). İki haftada bir iç saha maçı; bilet ya da kombine, tribünde ses ritim oyunudur, çıkışta kalabalık. Çok galibiyet gören uğurlu, üst üste yenilgi gören uğursuz sayılır. Kulüp adı ve arması yazılmaz.
+6. **Hipodrom. Yazıldı** (Buca): ringin kenarında atlara bakmak bir ipucu verir, bazen yanlış; bahis Ganyan'ın kuralıyladır, kazanan hep kasadır.
+7. **Semtin özel mülkü [Karar]** (18:40): "manyak iyi fikir. her semte özel böyle bir özel mal mülk ekle mekaniğe uygun." **Yazıldı.** Sıradan daire değildir (onlar her yerde zaten satılır, `sim/money/uzak.ts`): her semtte bir tanedir ve o yere benzer.
+   - **Nasıl işler** (`sim/money/ozel.ts`): kapısında anahtarlı bir levha durur; peşin ya da yüzde 40 peşinat ve on iki ayla alınır. Üç iş ister, ilki bitmeden para getirmez, üçüncüsünde tam kazanır. Semtten biri bakar (yüzde 20; dostunsa 15), para kasada bekler ya da yüzde 5'e bankaya yatar. Haftada yaklaşık yüzde 13 ihtimalle kendine özgü bir derdi çıkar, haberi telefona gelir; iki hafta bakılmazsa mülk yıpranır. İçinde üç iş vardır, yapan o hafta fazla kazanır. Satınca her zaman konandan azı döner: para döngüsü yok. Yılda koyduğunun yüzde 5–17'si döner (sınav: `tests/ozel.test.ts`). Mirasa ve servete girer.
+   - **Verisi** semtin yanında durur: `<semt>.mulk.ts` (`MULK`); kuralı `tests/semt-kurallari.ts: mulkHatalari`. Kapının önündeki levha satılıkken anahtar, iş sürerken merdiven, çalışınca fener olur (`render/ozel.ts`).
+   - Daramcık: Çifte Hamam'ın otuz yıldır kilitli yarısı (sokağın ortasında zaten duran yapı; eski değirmenin yerine geçti).
+   - Ankara: Çankaya Gökdelen'in son katı (kapalı lokanta); Ulus Yazma Han; Keçiören bağ evi; Yenimahalle halde soğuk depo; Mamak yamaçtaki son bahçe; Etimesgut şeker fabrikasının vagonu; Sincan parkın küçük treni; Gölbaşı yanardöner serası.
+   - İzmir: Konak cumbalı ev; Karşıyaka "Kör Talih" yelkenlisi; Bornova köşkün arabalığı; Buca "Geç Kalan" adlı yarış atı; Bayraklı kulenin neon tabelası; Balçova mandalina bahçesi; Karabağlar mobilya atölyesi; Gaziemir emekli yolcu uçağı.
+   - İstanbul: Kadıköy Prova Stüdyosu; Eminönü Kapalıçarşı'da sedefli dolap; Sultanahmet teraslı pansiyon; Beyoğlu Leylak Sineması; Galata çatı atölyesi; Beşiktaş İki Yumurta; Ortaköy Köz Patates; Bebek Sedef gezi teknesi; Üsküdar Salacak'ta çay bahçesi; Kuzguncuk bostanlı ahşap ev; Balat Telve Antika; Karagümrük Pas Kahvesi; Adalar ada köşkü. İkinci dalganınkiler semtler geldikçe (yapının kimliği `<ön ek>mulk`).
+   - Satın alınınca cephedeki SATILIK ya da DEVREN levhası iner (`render/resim.ts: tabelasiz`). Telefonda Mülk sayfası hem seninkileri hem gördüğün satılıkları yazar.
+
+## V3 Metrobüs
+
+**[Karar]** (sahibi, 27 Aralık 2026, 20:53): "Oyuna metrobüs de ekle ama sadece İstanbul’da var olan semtlerin gerçek metrobüs güzergahlarında olsun. Zaten çok yok. Metrobüs mekaniği eksik kalmış tamamlayalım."
+
+**Yazıldı.** Hat gerçektir (Aralık 2026): Beylikdüzü'nden Söğütlüçeşme'ye 44 durak, 85 dakika, gece de çalışır (00.00–06.00 arası on beş dakikada bir). Yalnız hattın gerçekten yanından geçtiği semtlerde kapısı olur: Kadıköy (Söğütlüçeşme), Karagümrük (Edirnekapı), Balat (Ayvansaray); A5 ile Mecidiyeköy ve Eyüpsultan. Daramcık'ta yoktur, çünkü orası gerçek bir semt değildir.
+
+- **Peron:** Kapının nerede açılacağını kestirirsin: önde, ortada, arkada. Yabancıya iki ipucu verilir, biri yanlıştır; bir kez binen o durağın kapısını bir daha unutmaz. Kalabalıksa sonrakini beklersin, çoğu zaman daha boştur.
+- **İçeride:** Doğru kapı koltuk demektir (iş çıkışında ancak ayakta iyi bir yer). Yer verilir, uyunur, tutunulur, çanta öne alınır. Tutunmayan ilk frende bir teyzenin poşetine gider. Altmış yolculukta bir araç bozulur, özel yoldan yürünür.
+- **Köprü:** Anadolu'dan Avrupa'ya geçen yolculukta Boğaz'a bakılır; günde bir kez içi açar.
+- **İnmek:** Kapıya yanaşmayan, uyuyan ya da kalabalıkta kalan durağını kaçırabilir; bir sonrakinde inip geri döner.
+- **İade:** Kart binişte en uzun yolun ücretini çeker. İnince kırk dakika içinde cihaza okutulursa gidilmeyen durakların farkı geri gelir (2026 tarifesinin oranları, oyunun kendi bilet fiyatıyla).
+- **Sahne:** Körüklü araç kendi yolunda gider, iki yanındaki trafik durur. Duraklar adlarıyla geçer; `duraklar.ts` içinde çizimi olan durağın arkasında kendi yapısı görünür (Edirnekapı'da surlar ve cami). Köprüde kuleler, halatlar, su, vapur; gece ışıklar.
+- **Sınav:** `tests/metrobus.test.ts`; sayfada `metrobus` denetimi.
+
+## U1 Boğaziçi
+
+**[Karar]** (sahibi, 27 Aralık 2026, 21:20): "boğaziçi'ni ekledim çünkü üniversiteden arkadaş edinir … okumaya boğaziçi'nden kabul alabiliyorsun (başlangıç seçeneklerinde eğer "galatasaray lisesi" mezunu olma tercihi ile başlarsan, üniversitede boğaziçi üniversite'sinden (bölümler sen ayarla (lisans)) başlama hakkın oluyor öğrenci olarak."
+
+**Yazıldı.** Üniversiteliler yetişkindir (en küçüğü 21); açık sahne yazılmaz.
+
+- **Başlangıç:** yeni geçmiş "Galatasaray Lisesi mezunu". Yalnız seçilir; "Rastgele" eskisi gibi ilk altıdan çeker, böylece tohumlar değişmez. Altında bölüm sorulur, "Şimdi değil" de denebilir; hak durur.
+- **Sekiz bölüm [Öneri]:** İşletme, Ekonomi, Tarih, Türk Dili ve Edebiyatı, Çeviribilim (Güney); Bilgisayar Mühendisliği, Fizik, Psikoloji (Kuzey). Sekiz dönem, harç yok, her birinin dersi başka söz söyler. Liseden gelmeyene kapı zihin 8 ile açılır **[Öneri]**.
+- **Yol:** okul başka semttedir. Durağa yol kadar erken varılır, eve o kadar geç dönülür (Daramcık'tan 100 dakika). Kampüsteyken kapıdan girilir. Başka şehirden gidilmez.
+- **Arkadaş:** yan sırada üç öğrenci. Derslerde yakınlaşır, numarasını kendi yollar. Orta Saha'da çay, ortak ders; Güney Kapı'da dört kulüp (dağcılık, tiyatro, caz korosu, münazara), her dördüncü toplantı bir gece; 18–20 Mayıs bahar şenliği.
+- **Sevgili:** Sarıyer'in on yetişkin öğrencisiyle Daramcık'takiler gibi flört, çıkma, nişan, evlilik (`Semt.bekar`; başka semt de bu listeyi yazabilir). Evlenen eşyasıyla gelir. Bir semt hikâyesi "sevgili" diye biterse artık hayatta da sevgilidir (Duru).
+- **Teknik:** `world/work/schools.ts` (`BOGAZICI`), sözler `world/work/bogazici.ts`, kural `sim/work/bogazici.ts` ve `sim/work/school.ts` (`okulYolu`). Kayıt biçimi 11, yeni alan yok; sayaçlar `done` ve `school.f` içinde. Sınama `tests/bogazici.test.ts`, sayfada `tour.mjs … bogazici`.
 
 ## W4–W8 Büyük dünya
 
@@ -1479,7 +1510,7 @@ Otuz yerin tamamı, kimlikleri ve 2017 notlarıyla [YERLER.md](YERLER.md) içind
 | W4 | **Beşiktaş** | İskele ve meydan, Çarşı, Barbaros Bulvarı, Akaretler, Ortaköy Camii ve köprü | Ofis, ajans, gece hayatı | Güvenlik ve kamera çok |
 | W4 | **Fatih: Eminönü** | Galata Köprüsü, Yeni Cami, Mısır Çarşısı, Sirkeci Garı, Kapalıçarşı hanları | Toptan, hamallık, atölye; D4'ün malı buradan alınır | Eski aileler, sert pazarlık |
 | W4 | **Ümraniye** | Alemdağ Caddesi, çarşı, sanayi siteleri | Sanayi, servis, gece vardiyası | Ucuz kira, uzun yol, işçi dayanışması |
-| W5 | Beyoğlu, Şişli, Bakırköy, Ataşehir, Maltepe, Kartal, Pendik, Sarıyer, Eyüpsultan, Beylikdüzü | Her biri kendi meydanıyla (Beyoğlu: İstiklal, Taksim, Galata Kulesi) | İkişer ikişer | W4'te öğrenilene göre |
+| W5 | Beyoğlu, Şişli, Bakırköy, Ataşehir, Sarıyer, Eyüpsultan (Maltepe, Kartal, Pendik, Beylikdüzü çıktı **[Karar]**) | Her biri kendi meydanıyla (Beyoğlu: İstiklal, Taksim, Galata Kulesi) | İkişer ikişer | W4'te öğrenilene göre |
 | W6 | Ankara · **Çankaya** (A1) | Kızılay, Güvenpark, Konur Sokak, Kocatepe, Kuğulu Park, Atakule | Memurluk, dershane, avukatlık | Sıra, evrak, tanıdık; memur kariyeri asıl burada |
 | W6 | Ankara · Altındağ (Ulus, Kale, Hamamönü), Yenimahalle, Mamak ve kalanlar | Kendi yerleri | Üretim, yerel esnaf | |
 | W7 | İzmir · **Konak** | Saat Kulesi, Kemeraltı, Kızlarağası Hanı, Kordon, Asansör | Kafe, çarşı, liman | Rahat tempo, turist parası, yazlıkçı |

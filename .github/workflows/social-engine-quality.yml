@@ -38,7 +38,8 @@ jobs:
           echo "shard ${{ matrix.shard }}: 2/2 runs passed"
   static:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    # the whole suite once: fifteen minutes on a quick machine, more than twenty-five on a slow one since Ankara and İzmir came; as above
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/ci-node
@@ -64,7 +65,7 @@ jobs:
   # cut off; as above, the limit is there to stop a run that hangs.
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 80
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/ci-node

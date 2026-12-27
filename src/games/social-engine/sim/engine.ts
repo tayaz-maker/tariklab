@@ -41,6 +41,7 @@ import { tasinMinute } from "./family/tasinma.ts";
 import { kayipMinute } from "./play/kayip.ts";
 import { mekanMinute } from "./play/mekan.ts";
 import { yerkoseMinute } from "./crime/yerkose.ts";
+import { raconMinute } from "./crime/racon.ts";
 import { eldenMinute } from "./money/trade.ts";
 import { routineTick } from "./time/routine.ts";
 import { careerMinute } from "./work/career.ts";
@@ -48,6 +49,8 @@ import { schoolMinute } from "./work/school.ts";
 import { serviceMinute } from "./work/service.ts";
 import { fitShop, shopMinute, streetMinute } from "./work/shop.ts";
 import { estateMinute } from "./money/estate.ts";
+import { ozelMinute } from "./money/ozel.ts";
+import { adaMinute } from "./play/ada.ts";
 import { doorMinute, ordersMinute } from "./work/orders.ts";
 import { familyMinute } from "./family/family.ts";
 import { folkTick, householdMinute } from "./family/household.ts";
@@ -82,6 +85,7 @@ import { secretStep } from "./people/secret.ts";
 import { burasi, disarida, evdenUzak, semtiOf, yerles } from "./yer.ts";
 import { gunMinute } from "./semtgunu.ts";
 import { gec, semtHaberi, yoldaMinute } from "./gecis.ts";
+import { iadeDakika } from "./street/metrobus.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -156,6 +160,7 @@ function minute(w: World, m: number): void {
   for (let i = 0; i < w.cats.length; i++) catMinute(w, w.cats[i], i, m);
   if (!allHere()) return wheelsMinute(w, m); // the street behind the title is nobody's life yet
   if (w.yolda) yoldaMinute(w, m);
+  else if (w.player.done.mbiade) iadeDakika(w, m);
   if (away) return elsewhere(w, m);
   pricesMinute(w, m);
   const seen = haber(w, m);
@@ -181,6 +186,8 @@ function minute(w: World, m: number): void {
   streetMinute(w, m);
   semtHaberi(w, m);
   estateMinute(w, m);
+  if (w.player.ozel) ozelMinute(w, m);
+  if (w.player.done["semt:adalar"]) adaMinute(w, m);
   ordersMinute(w, m);
   if (!evdenUzak(w)) doorMinute(w, m);
   familyMinute(w, m);
@@ -228,6 +235,7 @@ function minute(w: World, m: number): void {
   goalsMinute(w, m);
   if (w.player.tasin || w.player.done["tasin:soz"]) tasinMinute(w, m);
   if (w.player.kose) yerkoseMinute(w, m);
+  if (w.player.racon) raconMinute(w, m);
 }
 
 /** A minute in another quarter. What is about the player goes on wherever they are: hunger, money, papers, the telephone, a conversation. What is
@@ -253,6 +261,8 @@ function elsewhere(w: World, m: number): void {
   schoolMinute(w, m);
   serviceMinute(w, m);
   estateMinute(w, m);
+  if (w.player.ozel) ozelMinute(w, m);
+  if (w.player.done["semt:adalar"]) adaMinute(w, m);
   familyMinute(w, m);
   householdMinute(w, m);
   duesMinute(w, m);
@@ -301,6 +311,7 @@ function elsewhere(w: World, m: number): void {
   }
   tasinMinute(w, m); // (which puts one down before a door of this quarter)
   yerkoseMinute(w, m);
+  if (w.player.racon) raconMinute(w, m);
   mekanMinute(w, m); // (a table left standing, a name in a book)
   kayipMinute(w, m); // (and so does this one, when the red lamp goes out)
 }
@@ -323,6 +334,8 @@ export function paperMinute(w: World, m: number): void {
   schoolMinute(w, m);
   serviceMinute(w, m);
   estateMinute(w, m);
+  if (w.player.ozel) ozelMinute(w, m);
+  if (w.player.done["semt:adalar"]) adaMinute(w, m);
   familyMinute(w, m);
   householdMinute(w, m);
   duesMinute(w, m);

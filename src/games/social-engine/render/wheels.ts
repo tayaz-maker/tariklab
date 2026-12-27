@@ -88,7 +88,67 @@ function bicycle(paint: Ink, step: number): Blocks {
   }
   return b;
 }
+/** Somebody sitting, as far as a carriage shows them: a coat, a face, hair. */
+function oturan(b: Blocks, u: number, v: number, z: number, coat: Ink, hair: Ink): void {
+  b.box(u, v, z, 5, 6, 8, coat).box(u + 4, v, z, 4, 6, 3, dk(coat)).box(u, v + 1, z + 8, 4, 4, 5, hex("#d8a07c")).box(u, v + 1, z + 11, 3, 4, 2, hair).box(u, v + 1, z + 9, 1, 4, 3, hair);
+}
+/** The island's carriage: a red tub on four wheels under a fringed roof, and a bay horse in front of it that has seen the hill before. */
+function fayton(load: boolean, step: number): Blocks {
+  const b = new Blocks(66, 21, 33), kir = hex("#c8323a"), krem = hex("#fff0d0"), altin = hex("#ffc93f"), at = hex("#8a4a2c"), yele = hex("#2e1a1c");
+  // wheels, red spokes on the big ones
+  const teker = (u: number, v: number, r: number): void => {
+    for (let k = -r; k <= r; k++) for (let i = -r; i <= r; i++) {
+      const d = Math.hypot(i, k), kol = Math.abs(i) < 0.6 || Math.abs(k) < 0.6 || Math.abs(Math.abs(i) - Math.abs(k)) < 0.6;
+      if (d < r + 0.45 && (d > r - 1.5 || kol || d < 1.6)) b.box(u + i, v, k + r, 1, 2, 1, d > r - 1.5 ? c.tyre : d < 1.6 ? altin : kir);
+    }
+  };
+  for (const v of [0, 19]) {
+    teker(9, v, 8);
+    teker(30, v, 6);
+  }
+  b.box(3, 4, 9, 29, 13, 2, c.iron).box(3, 3, 11, 15, 15, 7, kir).box(3, 3, 14, 15, 15, 1, altin).box(18, 3, 11, 8, 15, 2, kir).box(24, 3, 11, 9, 15, 6, kir).box(24, 3, 14, 9, 15, 1, altin);
+  // the bench behind, the box in front
+  b.box(5, 5, 18, 8, 11, 2, hex("#6a2a3a")).box(3, 4, 18, 2, 13, 7, hex("#7d3446")).box(26, 5, 17, 6, 11, 2, hex("#6a2a3a"));
+  if (load) {
+    oturan(b, 6, 4, 19, hex("#3b7be0"), hex("#5a3420"));
+    oturan(b, 6, 11, 19, hex("#ff8fb0"), hex("#2a1a18"));
+  }
+  // four posts, a roof, its fringe
+  for (const u of [3, 21]) for (const v of [3, 17]) b.box(u, v, 18, 1, 1, 13, altin);
+  b.box(1, 1, 31, 23, 19, 1, krem).box(3, 3, 32, 19, 15, 1, krem);
+  for (let u = 1; u < 24; u++) for (const v of [1, 19]) b.box(u, v, 29 + (u % 2), 1, 1, 2 - (u % 2), u % 4 < 2 ? kir : krem);
+  for (let v = 1; v < 20; v++) for (const u of [1, 23]) b.box(u, v, 29 + (v % 2), 1, 1, 2 - (v % 2), v % 4 < 2 ? kir : krem);
+  // lanterns on either side of the box, and the shafts
+  for (const v of [2, 17]) b.box(32, v, 17, 2, 2, 3, c.lamp).box(32, v, 20, 2, 2, 1, altin);
+  for (const v of [5, 14]) b.box(33, v, 13, 24, 2, 2, hex("#6b4636"));
+  // the horse: the legs go two and two across
+  const adim = [[2, -2], [1, -1], [-2, 2], [-1, 1]][step % 4];
+  for (const [u, v, i] of [[43, 7, 0], [43, 12, 1], [55, 7, 1], [55, 12, 0]] as const) for (let z = 0; z < 11; z++) b.box(u + Math.round((adim[i] * (11 - z)) / 11), v, z, 2, 2, 1, z < 2 ? yele : z < 4 ? hex("#f2e6da") : at);
+  b.box(42, 7, 11, 16, 7, 8, at).box(43, 8, 19, 14, 5, 1, at).box(41, 8, 13, 1, 5, 5, at).box(39, 10, 9, 2, 1, 9, yele).box(38, 10, 7, 1, 1, 7, yele);
+  b.box(55, 8, 17, 5, 5, 4, at).box(57, 8, 20, 4, 5, 4, at).box(58, 8, 23, 4, 4, 4, at).box(54, 10, 20, 3, 1, 3, yele).box(56, 10, 23, 2, 1, 4, yele);
+  b.box(60, 8, 22, 5, 5, 4, at).box(64, 9, 21, 2, 3, 3, hex("#6a3420")).box(59, 8, 27, 1, 1, 2, at).box(59, 12, 27, 1, 1, 2, at).box(62, 8, 24, 1, 1, 1, yele).box(62, 12, 24, 1, 1, 1, yele).box(63, 10, 24, 2, 1, 2, krem);
+  // harness, a blue bead against the evil eye, a red tassel
+  b.box(48, 6, 11, 2, 9, 1, kir).box(48, 6, 12, 2, 1, 7, kir).box(48, 14, 12, 2, 1, 7, kir).box(48, 7, 19, 2, 7, 1, kir).box(58, 10, 28, 2, 1, 3, kir).box(60, 10, 26, 1, 1, 1, hex("#3b9ae0"));
+  return b;
+}
+/** What came after the horses: a quiet white car without doors. */
+function elektrikli(load: boolean): Blocks {
+  const b = new Blocks(46, 21, 30), govde = hex("#f4f6f0"), yesil = hex("#2fae7a"), koltuk = hex("#3a4a5a");
+  for (const u of [9, 36]) for (const v of [0, 18]) b.wheel(u, v, 4, 3);
+  b.box(1, 1, 4, 44, 19, 4, govde).box(0, 2, 5, 46, 17, 3, dk(govde, 0.5)).box(1, 1, 8, 5, 19, 5, govde).box(38, 1, 8, 7, 19, 7, govde).box(1, 1, 7, 44, 19, 1, yesil).box(39, 3, 15, 4, 15, 1, govde);
+  for (const u of [8, 18, 28]) b.box(u, 3, 8, 6, 15, 3, koltuk).box(u - 1, 3, 10, 2, 15, 6, koltuk);
+  oturan(b, 29, 11, 11, hex("#4a6ad0"), hex("#3a2a20"));
+  if (load) {
+    oturan(b, 9, 4, 11, hex("#ffb03a"), hex("#6a3a20"));
+    oturan(b, 19, 10, 11, hex("#e05a7a"), hex("#1f1518"));
+  }
+  for (const u of [2, 22, 38]) for (const v of [2, 18]) b.box(u, v, 8, 1, 1, 18, c.steel);
+  b.box(39, 3, 16, 1, 15, 8, c.glass).box(1, 1, 26, 40, 19, 1, govde).box(2, 2, 27, 38, 17, 1, yesil).box(6, 5, 28, 28, 11, 1, hex("#2a3a6a"));
+  return b.box(45, 3, 9, 1, 4, 3, c.lamp).box(45, 14, 9, 1, 4, 3, c.lamp).box(0, 3, 9, 1, 3, 3, c.rear).box(0, 15, 9, 1, 3, 3, c.rear);
+}
 function model(k: string, col: number, load: boolean, mod = "", step = 0): Blocks {
+  if (k === "fayton") return fayton(load, step);
+  if (k === "elektrikli") return elektrikli(load);
   const yellow = hex("#ffc21f"),
     paint = k === "ekip" ? c.white : k === "taksi" || k === "kareli" ? yellow : k === "ambulans" ? hex("#ff5a2a") : k === "itfaiye" ? hex("#ffe27a") : PAINT[col % PAINT.length];
   if (k === "bisiklet") return bicycle(paint, step);
@@ -219,7 +279,7 @@ const kept = new Map<string, Sight>();
 /** Which of the headings is nearest to an angle. */
 export const turnOf = (a: number): number => ((Math.round((a / (Math.PI * 2)) * TURNS) % TURNS) + TURNS) % TURNS;
 /** Where the model is cut to seat a rider: the front part is in front of their knees. */
-const CUT: Record<string, number> = { scooter: 19, motor: 22, bisiklet: 23 };
+const CUT: Record<string, number> = { scooter: 19, motor: 22, bisiklet: 23, fayton: 34 };
 
 /** A vehicle seen from this heading: whole, in two halves for a rider to sit between, and a bright line to go round it. */
 export function sight(k: string, col: number, a: number, load = false, mod = "", step = 0): Sight {
@@ -261,11 +321,11 @@ export function still(k: string, col: number, a: number, cond = 100, step = 0): 
 }
 
 /** How long and how wide it is on the ground, in picture pixels: for its shadow. */
-export const SIZE: Record<string, [number, number]> = { bisiklet: [19, 4], scooter: [16, 6], kareli: [16, 6], motor: [18, 6], araba: [25, 13], ekip: [25, 13], taksi: [25, 13], panelvan: [28, 13], ambulans: [28, 13], itfaiye: [28, 13] };
+export const SIZE: Record<string, [number, number]> = { bisiklet: [19, 4], scooter: [16, 6], kareli: [16, 6], motor: [18, 6], araba: [25, 13], ekip: [25, 13], taksi: [25, 13], panelvan: [28, 13], ambulans: [28, 13], itfaiye: [28, 13], fayton: [33, 9], elektrikli: [24, 11] };
 /** Where the rider sits, in pixels from the middle of the machine: along it, and up. */
-export const SEAT: Record<string, [number, number]> = { bisiklet: [-5, 16], scooter: [-5, 9], kareli: [-5, 9], motor: [-5, 8] };
+export const SEAT: Record<string, [number, number]> = { bisiklet: [-5, 16], scooter: [-5, 9], kareli: [-5, 9], motor: [-5, 8], fayton: [-4, 20] };
 /** The headlamps, in pixels from the middle: along, half the distance between them, up. */
-export const LAMPS: Record<string, [number, number, number]> = { bisiklet: [9, 0, 17], scooter: [9, 0, 14], kareli: [9, 0, 14], motor: [12, 0, 14], araba: [23, 7, 8], ekip: [23, 7, 8], taksi: [23, 7, 8], panelvan: [26, 7, 9], ambulans: [26, 7, 9], itfaiye: [26, 7, 9] };
+export const LAMPS: Record<string, [number, number, number]> = { bisiklet: [9, 0, 17], scooter: [9, 0, 14], kareli: [9, 0, 14], motor: [12, 0, 14], araba: [23, 7, 8], ekip: [23, 7, 8], taksi: [23, 7, 8], panelvan: [26, 7, 9], ambulans: [26, 7, 9], itfaiye: [26, 7, 9], fayton: [2, 0, 20], elektrikli: [22, 7, 9] };
 
 const beams = new Map<string, HTMLCanvasElement>();
 /** What a headlamp throws on the road: a wedge of light in bands with ragged edges, brightest near the lamp. */

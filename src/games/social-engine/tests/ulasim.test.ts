@@ -19,7 +19,15 @@ const life = (seed: number, at = hm(12)): World => {
   Object.assign(w.player, { x: 42.5, y: 9.5, money: 50 });
   return w;
 };
-const buttons = (w: World) => kapiView(w).groups.flatMap((g) => g.actions);
+// At a busy stop one first picks the destination and then the vehicle.
+const buttons = (w: World) => {
+  const first = kapiView(w).groups.flatMap((g) => g.actions);
+  if (!first.some((a) => a.id === "go:kapi:kadikoy")) return first;
+  assert.match(first.find((a) => a.id === "go:kapi:kadikoy")!.label, /^Kadıköy · /);
+  const page = kapiView(w, "kadikoy");
+  assert.equal(page.title, "Kadıköy");
+  return page.groups.flatMap((g) => g.actions);
+};
 const gate = (id: string, tur: string) => kapilarOf(id).find((k) => k.tur === tur)!;
 const there = (w: World): void => {
   for (let i = 0; i < 90 * TPM && w.yolda; i++) step(w);
@@ -71,10 +79,22 @@ test("every place that names a station names one that is there, and none has ste
   assert.ok(kayitOf(FIRST)!.istasyon);
   assert.equal(rayGunu("kadikoy", "cankaya"), null, "no train goes from one city to another");
 });
-test("one takes the M4 from the street of the first day, gets off at the station of the other quarter, and comes back by it", async () => {
+test("one takes the M4 from the street of the first day, gets off at the station of the other quarter, and comes back by it", async (t) => {
   await semtiGetir("kadikoy");
-  const w = life(5), b = buttons(w), go = b.find((a) => a.id === "git:kadikoy:metro")!;
+  const listed = SEMTLER.slice();
+  t.after(() => { SEMTLER.splice(0, SEMTLER.length, ...listed); });
+  const w = life(5);
+  // Both layouts must show the same line and fare. Exercise both even when new quarters are added.
+  SEMTLER.splice(0, SEMTLER.length, ...listed.filter((s) => s.id === FIRST || s.id === "kadikoy"));
+  const go = buttons(w).find((a) => a.id === "git:kadikoy:metro")!;
   assert.match(go.label, /^Kadıköy · metroyla \(M4\) · \d+ dk · ₺2,30/);
+  SEMTLER.splice(0, SEMTLER.length, ...listed);
+  for (const id of ["uskudar", "besiktas", "sisli"]) if (!kayitOf(id)) SEMTLER.push({ id, ilce: id, ad: id });
+  assert.ok(kapiView(w).groups.some((g) => g.title === "Nereye?"));
+  const crowded = buttons(w).find((a) => a.id === go.id)!;
+  assert.match(crowded.label, /^Metroyla \(M4\) · \d+ dk · ₺2,30/);
+  assert.equal(crowded.off, go.off);
+  SEMTLER.splice(0, SEMTLER.length, ...listed);
   kapiAct(w, go.id);
   assert.equal(w.player.money, 47.7);
   assert.deepEqual([w.yolda!.how, w.yolda!.nerden, w.yolda!.ray], ["metro", FIRST, { hat: "M4", renk: "#e0407f", d: ["Ayrılık Çeşmesi", "Kadıköy"] }]);
@@ -102,6 +122,19 @@ test("the trains sleep at night, and are not free of charge", async () => {
   assert.match(String(buttons(night).find((a) => a.id === "git:kadikoy:metro")!.off), /sefer bitti/);
   poor.player.money = 1;
   assert.match(String(buttons(poor).find((a) => a.id === "git:kadikoy:metro")!.off), /paran yetmiyor/);
+});
+test("a service that has stopped says when it starts again, and no board has an hour on it that no clock has", async () => {
+  await semtiGetir("kadikoy");
+  for (const tur of ["iskele", "metro", "durak"] as const)
+    for (let h = 0; h < 24; h++) {
+      const w = life(5, 5 * DAY + hm(h) + 41), k = kapilarOf("kadikoy").find((q) => q.tur === tur)!;
+      w.place = "kadikoy";
+      Object.assign(w.player, { x: k.x, y: k.y });
+      for (const a of buttons(w)) {
+        assert.doesNotMatch(a.label + (a.off ?? ""), /-\d|NaN/, `${tur} ${h}: ${a.label}`);
+        if (a.off?.includes("sefer bitti")) assert.match(a.off, /ilki 0[5-9]:\d\d$/);
+      }
+    }
 });
 test("transport uses the 2026 network from the first day, including before the old opening date", async (t) => {
   await semtiGetir("kadikoy");
@@ -227,4 +260,44 @@ test("the two Karşıyaka terminals have different sailings even before the othe
   const [pier, west] = kapilarOf("karsiyaka").filter(k => k.tur === "iskele");
   assert.deepEqual(seferler(w, pier).map(s => s.to), ["konak"]);
   assert.deepEqual(seferler(w, west).map(s => s.to), ["konak", "balcova"]);
+});
+
+test("Istanbul piers serve the 2026 routes, including the Golden Horn, before and after loading the maps", async (t) => {
+  const listed = SEMTLER.slice();
+  t.after(() => { SEMTLER.splice(0, SEMTLER.length, ...listed); });
+  const ports = {
+    eminonu: "fatih", balat: "fatih", galata: "beyoglu", besiktas: "besiktas", ortakoy: "besiktas", bebek: "besiktas",
+    uskudar: "uskudar", kuzguncuk: "uskudar", eyupsultan: "eyupsultan", sariyer: "sariyer", beykoz: "beykoz", adalar: "adalar",
+    kartal: "kartal", maltepe: "maltepe", pendik: "pendik", sultanahmet: "fatih", beyoglu: "beyoglu", karagumruk: "fatih",
+  };
+  for (const [id, ilce] of Object.entries(ports)) if (!kayitOf(id)) SEMTLER.push({ id, ilce, ad: id });
+  const w = life(217);
+  function targets(id: string): string[] {
+    w.place = id;
+    const pier = gate(id, "iskele") ?? { tur: "iskele" as const, ad: id, x: 0, y: 0 };
+    return seferler(w, pier).map((s) => s.to).sort();
+  }
+  const check = () => {
+    assert.equal(ilceOf("eyupsultan")!.kiyi, true);
+    const halic = ["uskudar", "galata", "balat", "besiktas", "kadikoy"];
+    assert.deepEqual(targets("eyupsultan"), halic.slice().sort());
+    for (const id of halic) assert.ok(targets(id).includes("eyupsultan"), id);
+    assert.deepEqual(targets("balat"), ["eyupsultan", "galata", "uskudar"]);
+    assert.deepEqual(targets("eminonu"), ["adalar", "bebek", "besiktas", "beykoz", "kadikoy", "kuzguncuk", "ortakoy", "sariyer", "uskudar"]);
+    assert.ok(targets("galata").includes("eminonu"));
+    for (const id of ["sariyer", "uskudar"]) {
+      assert.ok(targets(id).includes("kuzguncuk"));
+      assert.ok(!targets("kuzguncuk").includes(id));
+    }
+    assert.deepEqual(targets("adalar"), ["besiktas", "eminonu", "kadikoy", "kartal", "maltepe", "pendik"]);
+    for (const from of targets("adalar")) assert.ok(targets(from).includes("adalar"));
+    assert.deepEqual(targets(FIRST), ["kadikoy"]);
+    assert.ok(targets("kadikoy").includes(FIRST));
+  };
+  check();
+  for (const id of Object.keys(ports)) if (kayitOf(id)!.getir) {
+    await semtiGetir(id);
+    assert.equal(!!gate(id, "iskele"), !["sultanahmet", "beyoglu", "karagumruk"].includes(id), id);
+  }
+  check();
 });

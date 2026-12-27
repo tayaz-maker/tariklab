@@ -283,7 +283,7 @@ export function agenda(w: World, days = 31): Entry[] {
   if (a) {
     const s = schoolOf(a.id),
       next = nextClass(w),
-      place = (at: number): string => `${s.name}, ${ekranda(at) ? "evde ekranda" : s.ferry ? "iskelede" : "Sahaf Pasajı üst kat"}`;
+      place = (at: number): string => `${s.name}, ${ekranda(at) ? "evde ekranda" : s.semt ? "kampüste" : s.ferry ? "iskelede" : "Sahaf Pasajı üst kat"}`;
     if (next) add("ders", next, "defter", "Ders", place(next));
     if (!a.frozen) add("sinav", a.exam, "defter", a.again ? "Bütünleme" : "Sınav", place(a.exam), { heavy: true });
     else add("harc", m, "para", "Harç bekliyor", `${tl(s.month)} · kaydın donuk`, { heavy: true });

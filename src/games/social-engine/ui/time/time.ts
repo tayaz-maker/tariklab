@@ -12,6 +12,7 @@ import { hoursFor, momentAct, momentView, rungOf, terms } from "../../sim/work/c
 import { shopName } from "../../sim/work/shop.ts";
 import { postOf, type Post } from "../../world/work/jobs.ts";
 import { schoolOf, type School } from "../../world/work/schools.ts";
+import { okulDk } from "../../sim/work/school.ts";
 import { oddsOf } from "../work/work.ts";
 import { WAKES, doing, setAlarm } from "../../sim/time/routine.ts";
 import { SERVICES } from "../../world/district.ts";
@@ -110,7 +111,7 @@ const myHours = (w: World): Hours | null => {
 const mySchool = (w: World): School | null => {
   const a = w.player.school.at,
     s = a && !a.frozen ? schoolOf(a.id) : null;
-  return s?.days ? s : null;
+  return s?.days ? { ...s, from: s.from - okulDk(s), to: s.to + okulDk(s) } : null;
 };
 const QUIET: [string, string][] = [["selam", "Hatır soran mesajlar"], ["mesaj", "Dostların mesajları"], ["para", "Kira ve faturalar"], ["saglik", "Hastalık"], ["is", "İşteki anlar"], ["aile", "Aile ve ev halkı"], ["takvim", "Bayramlar, özel günler"]];
 function routineLeaf(w: World): string {

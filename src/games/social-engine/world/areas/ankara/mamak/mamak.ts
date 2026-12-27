@@ -26,6 +26,7 @@ import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { YAPILAR } from "./mamak.yapilar.ts";
 import { MEKANLAR } from "./mamak.mekanlar.ts";
+import { MULK } from "./mamak.mulk.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [46, 23], "mam.disarida", s, e, days);
 
@@ -374,6 +375,7 @@ export const semt: Semt = {
   },
   ibadet: { sunni: "Abidinpaşa Merkez Camii", alevi: "Hüseyin Gazi Cemevi" },
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Abidinpaşa’da bir kap uzatacağım.", "Ağzını sıkı tut da dökülmesin."],
     ["İstasyonda beni uyandırır mısın?", "Bende de uyku var. Alarmı kurdum."],

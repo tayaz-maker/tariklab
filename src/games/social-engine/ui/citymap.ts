@@ -5,7 +5,7 @@ import { CANAL, HERE, TRAM_XS, isHere, isHome, BUILDINGS, H, PROPS, SERVICES, T,
 import { hash } from "../core/rng.ts";
 import { CW, styleOf } from "../render/buildings.ts";
 import { thing } from "../render/things.ts";
-import { kapilarOf, mekanBul, seferVar } from "../world/areas/index.ts";
+import { OZEL_KAPI, kapilarOf, mekanBul, ozelBul, seferVar } from "../world/areas/index.ts";
 import { KISA, SIMGE } from "../world/areas/kapida.ts";
 import { burasi, disarida, evdenUzak } from "../sim/yer.ts";
 import { duraklar } from "../sim/street/tram.ts";
@@ -294,9 +294,12 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
     c.fillStyle = fg;
     c.fillText(text, X, Y + 0.5 * dpr);
   };
-  BUILDINGS.forEach((bl: Building, i) => tag((bl.x0 + bl.x1) / 2, styleOf(bl.id).anit ? bl.y1 + 0.35 : bl.y0 + (bl.y1 - bl.y0) * (i % 2 ? 0.62 : 0.3), bl.id === own ? `Evin` : (HERE.look?.short?.[bl.id] ?? SHORT[bl.id] ?? bl.name), bl.id === own ? "#ffc93f" : "#2b1d52", bl.id === own ? "#2a1604" : "#f6efff"));
+  const kisaAd = (bl: Building): string => HERE.look?.short?.[bl.id] ?? SHORT[bl.id] ?? bl.name;
+  BUILDINGS.forEach((bl: Building, i) => tag((bl.x0 + bl.x1) / 2, styleOf(bl.id).anit ? bl.y1 + 0.35 : bl.y0 + (bl.y1 - bl.y0) * (i % 2 ? 0.62 : 0.3), bl.id === own ? `Evin` : kisaAd(bl), bl.id === own ? "#ffc93f" : "#2b1d52", bl.id === own ? "#2a1604" : "#f6efff"));
   for (const [x, y, t] of HERE.look?.labels ?? [[25, 21.5, "İskele Meydanı"], [12.3, 18.2, "Çay Bahçesi"], [65.5, 17, "Park"], [96, 21.2, "Pazaryeri"], [112, 18, "Halı Saha"], [25, 31.5, "İskele"], [30, 11.9, "Çarşı Sokağı"], [70, 11.9, "Değirmen Caddesi"], [100, 11.9, "Pazar Caddesi"], [60, 25.6, "Rıhtım"],
     [43.6, 6, "Sokkum|Sokak"], [49.6, 6, "Amvere|Çıkmazı"], [118.6, 17.6, "Amcıklı|Yokuşu"], [53.3, 21.6, "Amısulu|Parkı"], [111, 23.4, "Amağacı"], [99, 34, "Kangele"], [117.4, 31, "Sikkale"], [41, 15.4, "Amgülü"], [11, 24.6, "Ampınar"], [118.4, 22.4, "Amıvar"]] as [number, number, string][]) {
+    // a house that has its name on it is not told again beside it
+    if (BUILDINGS.some((bl) => kisaAd(bl) === t && x > bl.x0 - 3 && x < bl.x1 + 3)) continue;
     const lines = t.split("|"), size = lines.length > 1 || /^(Am|Kan|Sik)/.test(t) ? 10 : 11;
     c.font = `800 ${size * dpr}px system-ui, sans-serif`;
     const [X, Y] = label(x, y, Math.max(...lines.map((s) => c.measureText(s).width)), lines.length * 11 * dpr);
@@ -330,7 +333,7 @@ export function places(w: World): Place[] {
     ...(ev ? [{ id: "ev", name: "Evin", icon: "hayat", x: ev[0] + 0.5, y: ev[1] + 0.5 }] : []),
     ...kapilarOf(burasi(w)).filter((k) => seferVar(burasi(w), k.x, k.y)).map((k, i): Place => ({ id: `kapi-${i}`, name: k.ad, icon: "bin", x: k.x, y: k.y, act: true })),
     ...BUILDINGS.filter((b) => b.door && !isHome(b.id)).map((b): Place => ({ id: b.id, name: b.name, icon: "saat", x: b.door!.in[0] + 0.5, y: b.door!.in[1] + 0.5 })),
-    ...SERVICES.filter((s) => isHere(s) && s.id !== "kapi").map((s, i): Place => { const q = mekanBul(s.id); return { id: `s${i}-${s.id}`, name: q ? `${q.ad} · ${KISA[q.tur]}` : s.label, icon: q ? SIMGE[q.tur] : "git", x: s.x, y: s.y, act: true }; }),
+    ...SERVICES.filter((s) => isHere(s) && s.id !== "kapi").map((s, i): Place => { const q = mekanBul(s.id), z = ozelBul(s.id); return { id: `s${i}-${s.id}`, name: q ? `${q.ad} · ${KISA[q.tur]}` : z ? `Özel mülk · ${z.kisa}` : s.label, icon: q ? SIMGE[q.tur] : z ? "anahtar" : "git", x: s.x, y: s.y, act: true }; }),
   ];
   const door = (id: string): [number, number] => {
     const b = buildingById(id);
@@ -401,6 +404,7 @@ export function places(w: World): Place[] {
     s("kangele", "Kangele İskelesi", "olta"),
     s("motor", "Kangele Motoru", "bin"),
     s("hamam", "Çifte Hamam", "yagmur"),
+    { id: "ozel", name: `Özel mülk · ${OZEL_KAPI.kisa}`, icon: "anahtar", x: OZEL_KAPI.x, y: OZEL_KAPI.y, act: true },
     s("muhtar", "Muhtarlık", "haber"),
     s("ibadet", "Cami", "yildiz"),
     s("halisaha", "Halı saha", "hedef"),

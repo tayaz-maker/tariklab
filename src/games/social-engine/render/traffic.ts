@@ -13,6 +13,8 @@ import { ridden } from "../sim/street/wheels.ts";
 import type { Frame, Scene } from "./frame.ts";
 import { arrow, HX, HY, riding } from "./sprites.ts";
 
+/** Whoever holds the reins on the island. */
+const ARABACI: Look = { skin: 2, hair: 6, style: 1, top: 4, bottom: 1, build: 1, extra: 2 };
 type Vehicle = { c: Wheels; x: number; y: number; a: number; who: Look | null; me: boolean; load: boolean; running?: boolean };
 
 /** Every vehicle on the street and whoever is on it: where it is just now, and which way it points. */
@@ -32,8 +34,8 @@ export function streetTraffic(w: World, f: Frame, m: number): Vehicle[] {
   }
   if (allHere() && !f.posed) {
     for (const q of akis(w)) {
-      const who = q.k === "scooter" ? w.npcs.find((n) => n.age >= 18 && n.hidden)?.look ?? null : null;
-      traffic.push({ c: { ...q, fuel: 1, cond: 100, how: "other", tax: 0 }, x: q.x, y: q.y, a: q.a, who, me: false, load: false, running: true });
+      const who = q.k === "fayton" ? ARABACI : q.k === "scooter" || q.k === "bisiklet" ? w.npcs.find((n) => n.age >= 18 && n.hidden)?.look ?? null : null;
+      traffic.push({ c: { ...q, fuel: 1, cond: 100, how: "other", tax: 0 }, x: q.x, y: q.y, a: q.a, who, me: false, load: (q.k === "fayton" || q.k === "elektrikli") && Math.floor(m / 90 + q.id) % 3 !== 0, running: true });
     }
     // a yellow car that has been called, and the chequered mopeds where they were left
     const cab = w.taksi;
@@ -144,10 +146,10 @@ export function queueTraffic(scene: Scene, traffic: Vehicle[]): void {
     if (!seen(vx - 170, vy - 170, 340, 340)) continue;
     const two = q.c.k in SEAT, mod = looksOf(q.c.mod, q.c.cond),
       bike = q.c.k === "bisiklet",
-      step = bike && q.who ? pedalStep(w.tick, q.c.v, !q.me || (!w.player.brake && !!(w.player.mx || w.player.my))) : 0,
+      step = q.c.k === "fayton" ? (Math.abs(q.c.v) > 0.15 ? Math.floor(w.tick / 5) % 4 : 1) : bike && q.who ? pedalStep(w.tick, q.c.v, !q.me || (!w.player.brake && !!(w.player.mx || w.player.my))) : 0,
       s = sight(q.c.k, q.c.col, q.a, q.load, mod, step),
       r = q.who && two ? riding(q.who, q.c.k, q.c.col, q.a, season[3] > 0.5, q.load, q.me, mod, step) : null,
-      shake = !bike && q.who && Math.abs(q.c.v) < 0.2 && Math.floor(t / 90) % 2 ? 1 : 0, // an engine turning over
+      shake = !bike && q.c.k !== "fayton" && q.who && Math.abs(q.c.v) < 0.2 && Math.floor(t / 90) % 2 ? 1 : 0, // an engine turning over
       paint = (): void => c.drawImage(r ? r.cv : s.all, r ? vx - HX : vx + s.ox, (r ? vy - HY : vy + s.oy) - shake);
     if (q.c.mod?.includes("neon") && dark > 0.12) {
       // a light of its own on the ground under it

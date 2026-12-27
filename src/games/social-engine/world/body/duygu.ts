@@ -80,6 +80,7 @@ export const NEDEN: Record<string, Neden> = {
   ilkkar: { k: "nese", g: 30, h: 6, t: "Kar yağıyor. Yaşın kaç olursa olsun cama gittin." },
   gulduk: { k: "nese", g: 34, h: 6, t: "O kadar güldün ki karnın ağrıdı. Neye güldüğünü hatırlamıyorsun." },
   pistte: { k: "nese", g: 36, h: 8, t: "Pistte bir an yalnız sen vardın. Yanındaki on kişi de öyle sanıyordu." },
+  mactan: { k: "nese", g: 34, h: 8, t: "Maçı kazandınız. “Biz” diyorsun, sahada yoktun." },
   verdin: { k: "nese", g: 28, h: 8, t: "{ad} paketi açarken yüzüne baktın. Asıl hediye oydu." },
   // ---- gurur
   terfi: { k: "gurur", g: 48, h: 24, t: "Terfi ettin. Kartvizitine iki kere baktın." },
@@ -131,6 +132,7 @@ export const NEDEN: Record<string, Neden> = {
   kovuldun: { k: "ofke", g: 48, h: 24, t: "İşten çıkarıldın. Kahve bardağın hâlâ orada." },
   patladi: { k: "ofke", g: 24, h: 3, t: "Yapamadın ve suçu tornavidaya attın." },
   kaybettin: { k: "ofke", g: 26, h: 3, t: "Kaybettin. \"Oyun bu\" dedin, dişlerinin arasından." },
+  macgitti: { k: "ofke", g: 22, h: 4, t: "Maçı verdiniz. Hakemin soyadını da öğrendin." },
   kutudan: { k: "ofke", g: 40, h: 8, t: "Sinirin tepende. Kasların da." },
   // ---- gergin
   borclu: { k: "gergin", g: 36, h: 1, t: "Ödenmemiş bir şey var ve sen onun yanından geçiyorsun." },

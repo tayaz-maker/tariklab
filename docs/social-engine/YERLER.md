@@ -15,9 +15,10 @@ Gerçek marka, dükkân, kulüp, parti, şirket kulesi ve alışveriş merkezi a
 | W2 | Kadıköy | **Bitti** |
 | **A1** | Ankara · Çankaya | **Bitti, canlıda** (PR #571) |
 | **A2** | Ankara'nın kalan yedisi, aşağıdaki sırayla | **Yazıldı ve denetlendi;** mekânları gelince tek yayınla çıkar |
-| **A3** | Ankara'nın yedisine mekân ve düzeltme, ardından İzmir'in sekizi | Yazıldı (Astra, 27 Aralık 2026); Claude denetliyor, yayınlıyor |
-| **A4** | **İstanbul, birinci dalga (12):** Eminönü, Sultanahmet, Beyoğlu, Galata, Beşiktaş, Ortaköy, Bebek, Üsküdar, Kuzguncuk, Balat, Karagümrük, Adalar | **Sırada (Astra yazıyor)** |
-| A5 | **İstanbul, ikinci dalga (13):** Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye, Gaziosmanpaşa, Beykoz, Sarıyer, Bakırköy, Ataşehir, Maltepe, Kartal, Pendik, Beylikdüzü | Sonra |
+| **A3** | Ankara'nın yedisine mekân ve düzeltme, ardından İzmir'in sekizi | **Canlıda** (Astra yazdı, Claude denetledi, 27 Aralık 2026) |
+| **A4** | **İstanbul, birinci dalga (12):** Eminönü, Sultanahmet, Beyoğlu, Galata, Beşiktaş, Ortaköy, Bebek, Üsküdar, Kuzguncuk, Balat, Karagümrük, Adalar | **Bitti, canlıda** |
+| A5 | **İstanbul, ikinci dalga (5):** Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye, Sarıyer (Boğaziçi) | **Canlıda** (Astra yazdı, Claude denetledi, 27 Aralık 2026) |
+| — | **Ertelendi [Karar]** (27 Aralık 2026, 21:21): Gaziosmanpaşa, Bakırköy, Ataşehir, Beykoz, Sarıyer'in kalanı. Limit yenilenince ya bunlar ya yeni semtler ya da eldekilere ayrıntı | |
 
 Her paket **tek PR**, her yer kendi kayıtlarıyla (commit). Bir yer bitmeden öbürüne geçilmez; yarım yer gönderilmez. Paket uzun sürerse bitenlerle ikiye bölünebilir. **[Öneri]**
 
@@ -60,6 +61,7 @@ Mamak ve Gölbaşı'nda metro yok; durak yazma. Çankaya'nınki `Kızılay`.
 **Büyük ilçe tek haritaya sığmaz.** Fatih dört, Beşiktaş üç, Beyoğlu, Üsküdar ve Şişli ikişer semttir; aynı ilçenin semtleri `yaya` kapısıyla birbirine yürünür (kapı, öbür semtin bulunduğu yöndeki harita ucuna konur).
 **İstanbul kalabalıktır:** aynı sokakta her saatin insanı başkadır (sabah vapurdan inen, öğlen turist, akşam iş çıkışı, gece eve dönen). Komşuların kalkış, yatış ve iş saatleri buna göre dağıtılır; hepsi aynı saatte aynı yerde durmaz.
 **Üç yeni mekân türü** yalnız İstanbul'dadır: `carsi` (kapalı çarşı, pazarlık), `vapurturu` (Boğaz turu, ada vapuru), `tribun` (maç günü; takım adı yazılmaz, "siyah beyaz", "sarı lacivert" denir, kavga oynanmaz). Astra sözlerini ve işlerini yazar, kendi oyunlarını Claude ekler.
+**[Karar]** (sahibi, 27 Aralık 2026, 20:00): Maltepe, Kartal, Pendik ve Beylikdüzü yapılmıyor; ikinci dalganın listesinden kendisi sildi. İlçe olarak `turkiye.ts` içinde, durak olarak ulaşım hatlarında kalırlar.
 **Adalar** (`ada: true`): arabayla, otobüsle, taksiyle gidilmez, yalnız `iskele`. **At arabası vardır:** oyun 2017'de başlar, faytonlar 2020 başına kadar çalışır, sonra yerini elektrikli araçlar alır (takvimin kendisi böyle). `park` yazılmaz; `trafik` şeritleri fayton yoludur. Faytonun çizimini, yürüyüşünü ve turunu Claude yapar; Astra meydandaki durağını, ahırların yolunu ve arabacıyı yazar. Orada ev alınır (her semtteki gibi beş boy) ve bir de **ada köşkü** (Claude).
 **Karagümrük** küçüktür ve yalnız raconundur: kahvehane, eski stat, lokal, gece çorbacısı. Çıtası öbür gerçek yerlerinki kadardır (22 bina, 28 komşu, 5 mekân). `racon` türü yalnız burada ve Gaziosmanpaşa'dadır. Suç hep bedelini öder, yöntem öğretilmez, kimsenin gerçek adı anılmaz, stadın kulübü yazılmaz.
 **Kendi sokağı olan mahalleler** (Karagümrük, Gaziosmanpaşa): duvar yazısı, damdan dama tel, köşede bekleyen, erken inen kepenk, balkondan balkona haber. Fakirlik alay konusu değildir; orada yaşayanların çoğunun suçla işi yoktur ve sözleri bunu bilir.
@@ -89,12 +91,8 @@ Tablonun kalanı (birinci dalganın öbür dördü ve ikinci dalga):
 | Ümraniye | `umraniye` · `umr` · Ümraniye | yok | Alemdağ Caddesi, meydan ve merkez camii, belediye, sanayi siteleri | Sanayi, servis, gece vardiyası | Metro ancak 15 Aralık 2017'de açıldı |
 | Ataşehir | `atasehir` · `ats` · Ataşehir | yok | Mimar Sinan Camii, gökdelen inşaatları, eski İçerenköy çarşısı, Kayışdağı | Ofis, güvenlik, kurye, şantiye | Finans merkezi inşaattı |
 | Bakırköy | `bakirkoy` · `bkr` · Bakırköy | var | Özgürlük Meydanı, çarşı, istasyon, deniz otobüsü iskelesi, sahil, Yeşilköy Feneri | Mağaza, hastane, sahil yürüyüşü | Banliyö treni çalışmıyor |
-| Maltepe | `maltepe` · `mal` · Maltepe | var | Dolgu sahil parkı, çarşı ve meydan, Dragos tepesi, karşıda Adalar | Sahil, bisiklet, hastane | Banliyö treni çalışmıyor |
-| Kartal | `kartal` · `krt` · Kartal | var | Kartal Meydanı, iskele, çarşı, Aydos yamacı, karşıda Adalar, sahildeki eski sanayi | Adliye, sanayiden dönüşen sahil | Banliyö treni çalışmıyor |
-| Pendik | `pendik` · `pen` · Pendik | var | Pendik çarşısı, sahil, iskele, hızlı tren garı, tersane | Tersane, vardiya, balık | Hızlı tren İstanbul'da burada bitiyordu |
 | Sarıyer | `sariyer` · `sar` · Sarıyer | var | Sarıyer çarşısı ve balıkçı barınağı, Rumeli Hisarı, Emirgan Korusu, Tarabya koyu, yalılar | Balıkçı, bahçıvan, yalı kapıcısı | |
 | Eyüpsultan | `eyupsultan` · `eyp` · Eyüpsultan | yok | Eyüp Sultan Camii ve meydanı, türbeler, mezarlık yamacı, Pierre Loti tepesi ve teleferik, Haliç | Oyuncakçı, tesbihçi, sünnet kafilesi | Haliç haritada `sea: true` ile çizilebilir; iskele kapısı isterse Claude `turkiye.ts`e işler |
-| Beylikdüzü | `beylikduzu` · `byl` · Beylikdüzü | var | Son metrobüs durağı ve üst geçidi, fuar merkezi, Yaşam Vadisi, Gürpınar sahili, siteler | Uzun yol, site güvenliği, yeni evli | |
 
 ## Her yerin hayatı [Karar] (sahibi, 27 Aralık 2026, 16:23)
 
@@ -141,12 +139,8 @@ Bir yer ne olduğu kadar ne olmadığıyla kendisidir. **Daramcık'ta her şey v
 | Ümraniye | Sanayi; pazar; halı saha; çay bahçesi; dernek; gece çorbacısı | muhtar |
 | Ataşehir | Yürüyüş parkuru (`spor`); kafe; tepede piknik; sinema; içkili ofis çıkışı (`bar`) | salon |
 | Bakırköy | Sahilde bisiklet; balıkçı meyhanesi; belediye tiyatrosu; fenerde manzara; sinema | |
-| Maltepe | Dolgu sahilinde bisiklet; iskelede olta; Dragos'ta manzara; çay bahçesi; spor sahası | |
-| Kartal | Pazar; balıkçı barınağı; Aydos'ta piknik; sahil; çay bahçesi | |
-| Pendik | Balık hali (sabaha karşı mezat); pazar; sahil; çay bahçesi; tersane çıkışı köfteci | |
 | Sarıyer | Börek (`lezzet`); balık meyhanesi; koru ve lale; hisarda manzara, yazın konser; barınakta ağ onarmak | |
 | Eyüpsultan | Tepe kahvesinde manzara (teleferikle); türbe ziyareti ve sessizlik; oyuncak ustası (`atolye`); nargile; helvacı (`lezzet`) | |
-| Beylikdüzü | Yaşam Vadisi (`koru`); fuar; nargile; kafe; sahilde yürüyüş (`spor`) | salon |
 
 **Yolun kendisi de oranındır** (hafifçe): `yolda` sözleri ve durak. Ankara'da dolmuş kâhyası, "müsait bir yerde", ayaz; İzmir'de vapurda gevrek atmak, imbat, "inecek var" yerine "burda inem"; İstanbul'da sarı dolmuş, akbil sesi, martı.
 

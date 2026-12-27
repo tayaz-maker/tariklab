@@ -27,6 +27,12 @@ aynı adla durur. Örnek: fatura → `sim/money/bills.ts`, `world/money/bills.ts
 | Bir yerin yapısı, cami, heykel, otobüs | Yerin kendi `….yapilar.ts` dosyası; herkesin kullandığı `world/areas/ortak.yapilar.ts`; yeni çizim komutu `world/plan.ts: Komut` ve `render/resim.ts` | `tests/semt-kurallari.ts` |
 | Bir ilçenin kira, satış, geçim katsayısı, yol süresi | `world/turkiye.ts` | `tests/gecis.test.ts` |
 | Semtin mekânı (pavyon, kulüp, hamam, teleferik…) | `world/areas/<il>/<ilçe>/<yer>.mekanlar.ts`; biçim ve ne nerede olur `world/areas/mekan.ts`; kural `sim/play/mekan.ts`, sözleri `world/play/mekan.ts`, resmi `ui/play/mekan.ts` | `tests/mekan.test.ts` |
+| Semtin özel mülkü (dolap, sinema, tekne, köşk…) | `world/areas/<il>/<ilçe>/<yer>.mulk.ts`; biçim `world/areas/mulk.ts`; kural `sim/money/ozel.ts`, ortak sözler `world/money/ozel.ts`, resmi `ui/money/ozel.ts`, kapıdaki levha `render/ozel.ts` | `tests/ozel.test.ts` |
+| Racon masası, iki tayfa | `sim/crime/racon.ts`, `world/crime/racon.ts` | `tests/racon.test.ts` |
+| Çarşıda pazarlık, Boğaz ve Haliç turu, ada vapuru, maç günü, padok | `sim/play/semtoyun.ts`, `world/play/semtoyun.ts` | `tests/semtoyun.test.ts` |
+| Fayton, elektrikli araç, geceyi başka yerde geçirmek | `sim/play/ada.ts`, `world/play/ada.ts`; sokaktaki araç `sim/street/akis.ts`, çizimi `render/wheels.ts` | `tests/ada.test.ts` |
+| Metrobüs: hat, durak, yolculuk, iade | `world/metrobus.ts`, `sim/street/metrobus.ts`, `world/street/metrobus.ts`; sahnesi `render/yol/metrobus.ts` ve `duraklar.ts`; sokaktaki kapısı `world/areas/istanbul/metrobus.yapilar.ts` | `tests/metrobus.test.ts` |
+| Boğaziçi: bölümler, kulüpler, çim, şenlik | `world/work/schools.ts` (`BOGAZICI`), `world/work/bogazici.ts`, `sim/work/bogazici.ts`; yol `sim/work/school.ts` (`okulYolu`) |
 | Metro ya da tramvay hattı, durak | `world/ulasim.ts`; yerin durağı `world/areas/index.ts: istasyon` | `tests/ulasim.test.ts` |
 | Yolculuk sahnesi | `render/yol/`, ekranı `ui/street/gecit.ts`, kulak misafiri sözler `world/street/laflar.ts` | `scripts/social-engine/gecit.mjs` |
 | Yerin arabaları | Yerin dosyasında `plan.trafik` | `tests/akis.test.ts` |

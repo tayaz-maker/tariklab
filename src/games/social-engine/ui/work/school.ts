@@ -3,9 +3,12 @@
 import type { World } from "../../core/types.ts";
 import { clockText } from "../../core/time.ts";
 import { tl } from "../../core/money.ts";
-import { DOCS, LEVELS, SCHOOLS, schoolOf, type School } from "../../world/work/schools.ts";
+import { BOGAZICI, DOCS, LEVELS, SCHOOLS, schoolOf, type School } from "../../world/work/schools.ts";
+import { KAMPUS } from "../../world/work/bogazici.ts";
+import { semtiGetir } from "../../world/areas/index.ts";
+import { SEMT } from "../../sim/work/bogazici.ts";
 import { postOf } from "../../world/work/jobs.ts";
-import { BURS, cannot, ekranda, enrol, how, leaveSchool, nextClass, readAtHome, schoolDoor } from "../../sim/work/school.ts";
+import { BURS, cannot, ekranda, enrol, how, leaveSchool, nextClass, okulDk, okulNerede, okulYolu, readAtHome, schoolDoor } from "../../sim/work/school.ts";
 import { choices, office, serviceWord } from "../../sim/work/service.ts";
 import { whenWord } from "../../sim/time/agenda.ts";
 import { sender } from "../../sim/phone.ts";
@@ -24,6 +27,13 @@ const meets = (w: World, s: School): boolean => {
     to = p.to < p.from ? 1440 : p.to;
   return !!(p.days & s.days) && s.from < to + (p.ferry || s.ferry ? 30 : 0) && s.to > p.from;
 };
+/** The university on the hill: one card, its departments under it. */
+function boun(w: World, act: Act): string {
+  const q = w.player.school;
+  if (q.level < 1 || q.level >= 3 || q.at?.id.startsWith("bgz.")) return "";
+  const why = cannot(w, BOGAZICI[0]);
+  return `<h4>Boğaziçi Üniversitesi</h4><div class="ph-job"><b>Hisarüstü, dört yıl</b><small>${esc(w.player.bio.origin === "gsl" ? KAMPUS.hak : KAMPUS.kapali)}</small>${BOGAZICI.map((s) => `<q>${esc(s.card)}</q><small>${esc(when(s))}${meets(w, s) ? " · mesainle çakışıyor" : ""}</small>${act(`okul:${s.id}`, s.bolum!, why)}`).join("")}</div>`;
+}
 /** What is asked about once more before it is done. */
 let asking = "";
 
@@ -46,16 +56,17 @@ export function schoolPage(w: World, head: (title: string, sub: string) => strin
       ${rows([
         ...(a.frozen ? [["Kayıt", `donuk · ${tl(s.month)} harç bekliyor`] as [string, string]] : [["Sıradaki ders", next ? whenWord(w, next) : s.trade ? "her mesai" : s.days ? "dersler bitti" : "kitap evde"] as [string, string]]),
         [a.again ? "Bütünleme" : "Sınav", cap(whenWord(w, a.exam))],
-        ["Yer", remote ? "evde ekranda" : s.ferry ? "iskeleden vapurla" : "Sahaf Pasajı, üst kat"],
+        ["Yer", remote ? "evde ekranda" : s.semt ? `${okulNerede(s)}${!okulYolu(s) ? " · bu şehirden gidilmez" : okulDk(s) ? ` · yol ${okulDk(s)} dk` : ""}` : s.ferry ? "iskeleden vapurla" : "Sahaf Pasajı, üst kat"],
         ["Harç", a.burs ? `burslusun · ayda ${tl(BURS)}` : s.month ? `ayın onunda ${tl(s.month)}` : "yok"],
         ...(a.pals.length ? [["Yan sıradakiler", a.pals.map((id) => sender(w, id)).join(", ")] as [string, string]] : []),
       ])}
-      ${s.trade ? "" : act("oku", "Evde ders çalış · bir buçuk saat")}<div class="ph-two">${act(`yol:${door.x}:${door.y}`, remote ? "Eve git" : "Okula git")}${act(asking === "sil" ? "okulsil:evet" : "okulsil:sor", asking === "sil" ? "Eminim, sil" : "Kaydımı sil", "", asking === "sil" ? "hang" : "")}</div>`;
+      ${s.trade ? "" : act("oku", "Evde ders çalış · bir buçuk saat")}<div class="ph-two">${act(`yol:${door.x}:${door.y}`, remote ? "Eve git" : s.semt && okulDk(s) ? "Durağa git" : "Okula git", door.x < 0 ? "buradan gidilmez" : "")}${act(asking === "sil" ? "okulsil:evet" : "okulsil:sor", asking === "sil" ? "Eminim, sil" : "Kaydımı sil", "", asking === "sil" ? "hang" : "")}</div>`;
   }
   return `${head("Okul", LEVELS[q.level])}<div class="ph-body">
     ${word && word !== "yapıldı" ? `<div class="ph-job ${ask.length ? "on" : ""}"><b>Askerlik</b><small>${esc(cap(word))}</small>${ask.map(([id, label, off]) => act(`sube:${id}`, label, off, id === "sevk" ? "" : "go")).join("")}</div>` : ""}
     ${mine}
-    ${q.docs.length || word === "yapıldı" ? `<h4>Duvarında</h4>${rows([...q.docs.map((d): [string, string] => [DOCS[d], "asılı"]), ...(q.level === 3 ? [["Üniversite diploması", "çerçeveli"] as [string, string]] : q.level === 2 ? [["Ön lisans diploması", "çerçeveli"] as [string, string]] : []), ...(word === "yapıldı" ? [["Terhis belgesi", "çekmecede"] as [string, string]] : [])])}` : ""}
+    ${q.docs.length || word === "yapıldı" ? `<h4>Duvarında</h4>${rows([...q.docs.map((d): [string, string] => [DOCS[d], "asılı"]), ...(q.level === 3 ? [[q.f.bgz ? `Boğaziçi, ${BOGAZICI[q.f.bgz - 1].bolum}` : "Üniversite diploması", "çerçeveli"] as [string, string]] : q.level === 2 ? [["Ön lisans diploması", "çerçeveli"] as [string, string]] : []), ...(word === "yapıldı" ? [["Terhis belgesi", "çekmecede"] as [string, string]] : [])])}` : ""}
+    ${boun(w, act)}
     <h4>${a ? "Öteki okullar" : "Okullar"}</h4>
     ${SCHOOLS.filter((s) => s.id !== a?.id).map((s) => [s, cannot(w, s)] as const).sort((x, y) => Number(!!x[1]) - Number(!!y[1])).map(([s]) => card(s)).join("")}</div>`;
 }
@@ -63,7 +74,10 @@ export function schoolPage(w: World, head: (title: string, sub: string) => strin
 export function schoolPress(w: World, verb: string, a: string): string | null {
   const was = asking;
   asking = "";
-  if (verb === "okul") return enrol(w, a);
+  if (verb === "okul") {
+    if (a.startsWith("bgz.")) void semtiGetir(SEMT); // those who sit nearby come with the quarter
+    return enrol(w, a);
+  }
   if (verb === "oku") return readAtHome(w);
   if (verb === "sube") return office(w, a);
   if (verb === "okulsil") {

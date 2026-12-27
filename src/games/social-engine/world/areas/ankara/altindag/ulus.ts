@@ -23,6 +23,7 @@ import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { YAPILAR } from "./ulus.yapilar.ts";
 import { MEKANLAR } from "./ulus.mekanlar.ts";
+import { MULK } from "./ulus.mulk.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [44, 23], "uls.disarida", s, e, days);
 
@@ -112,7 +113,7 @@ export const semt: Semt = {
     lamps: [
       [2, 12.9], [9, 12.9], [19, 12.9], [32, 12.9], [41, 12.9], [51, 12.9], [61, 12.9], [73, 12.9],
       [84, 12.9], [93, 12.9], [104, 12.9], [113, 12.9], [117, 12.9], [4, 23.9], [14, 23.9], [25, 23.9],
-      [36, 23.9], [50, 23.9], [58, 23.9], [71, 23.9], [83, 23.9], [91, 23.9], [103, 23.9], [114, 23.9],
+      [36, 23.9], [50, 23.9], [59.6, 23.9], [71, 23.9], [83, 23.9], [91, 23.9], [103, 23.9], [114, 23.9],
       [16, 14], [22, 16], [40.4, 17.8], [48, 16.4], [77, 19], [85, 18.5], [102, 18], [110, 19],
     ],
     services: [
@@ -319,6 +320,7 @@ export const semt: Semt = {
     },
   },
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Tencereyi kucağına niye aldın?", "Kalaya gidiyor, yol parası benden."],
     ["Heykelde buluşacağız.", "Atın başı mı, kuyruğu mu?"],

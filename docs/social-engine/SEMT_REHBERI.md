@@ -45,7 +45,7 @@ iki cadde haritanın bir ucundan öbürüne, boş toprak en çok yüzde sekiz. K
 | `kisiler` | En az 28 komşu. `P(kimlik, ad, hitap, yaş, ev, görünüş, kalkış, yatış, sosyallik, uğraşlar, iş)` (`world/kisi.ts`) |
 | `kadinlar` | Kadın olanların kimlikleri (portre ve ses için) |
 | `kediler` | En az 2: `[kimlik, ad, renk 0–5]` |
-| `kapilar` | Nereden gelinip gidilir: `iskele` (yalnız denizi olan yerde), `durak`, `metro`, `otogar` (şehirler arası; her şehirde **bir** yerde, listede `otogar: true` yazanda), `yaya` (aynı ilçenin öbür semtine yürüyen yol). İlki boş ve açık bir yerde dursun |
+| `kapilar` | Nereden gelinip gidilir: `iskele` (yalnız denizi olan yerde), `durak`, `metro`, `metrobus` (yalnız `world/metrobus.ts: MB` içindeki semtlerde; oradaysa zorunlu), `otogar` (şehirler arası; her şehirde **bir** yerde, listede `otogar: true` yazanda), `yaya` (aynı ilçenin öbür semtine yürüyen yol). İlki boş ve açık bir yerde dursun |
 | `imza` | Semti kendisi yapan beş cümle: yer, ses, hava, yılda bir gün, başka yerde olmayan geçim. `yer` ilk gelişte ekranda okunur |
 | `own` | Her komşunun kendi gününe dair üçer cümlesi |
 | `bio` | Tanıştıkça anlattıkları: tam üç cümle, birbirinin devamı |
@@ -100,6 +100,26 @@ Bir yeri o yapan, içinde ne **olduğu** kadar ne **olmadığıdır**. Hangi il�
 - **Oyunun kendisi ekler, sen yazma:** pavyonda masa, şişe, şarkı isteği, oyun havası, şişirilen hesap ve kapıdaki adam; gece kulübünde pist; içkili yerde kadeh; hamam ve kaplıcada temizlenmek; sandalda kürek; pazarda ve halde ucuz erzak; sanayide ucuz tamir. Senin işlerin bunların **yanına** o yere özgü anı koyar.
 - **Pavyon** yalnız Ankara'da, Çankaya (Maltepe tarafı) ve Ulus'ta. `kadro` ister: assolist, garson, kapıdaki, en az dört uydurma parça. Herkes yetişkin ve kendi işinde; açık sahne yazılmaz, kimse aşağılanmaz. İşin güzelliği hesapta, peçetede, saz arasında.
 - **Olmaz:** Daramcık dışında amhane ve benzeri. Madde adı, dozu, nereden alındığı. Cami, türbe, okul önünde içki. Gerçek işletme adı. İnançla alay: ziyaret yerinde nükte insana dairdir, inanca değil.
+
+### Özel mülk [Karar] (sahibinin sözü, 27 Aralık 2026)
+
+> "manyak iyi fikir. her semte özel böyle bir özel mal mülk ekle mekaniğe uygun."
+
+Her yerde bir tane: o yere benzeyen, daire olmayan bir mal (kapalı çarşıda dolap, eski sinema, gezi teknesi, yarış atı). Verisi `<kimlik>.mulk.ts` (`MULK`; biçim `world/areas/mulk.ts`, örnek `konak.mulk.ts`), yerin dosyasında `mulk: MULK`. Şimdilik Claude yazar; yeri yazan şunları bırakır:
+
+- `<ön ek>mulk` kimlikli bir yapı (ya da dört karo içinde bir çizim), cephesinde SATILIK ya da DEVREN levhası (`["levha", x, y, "SATILIK", …]`; satın alınınca oyun kendisi indirir).
+- Güneyinde boş bir kapı önü: orada kasa, saksı, direk durmaz, başka kapıya 1,4 karodan yakın olmaz.
+- Ona bakabilecek yetişkin bir komşu.
+
+Sayılar: fiyat 60 bin – 2,5 milyon; üç hazırlık işi, her biri fiyatın yüzde 3–25'i; yılda koyduğunun yüzde 9–16,5'i. En az üç dert, yazın da kışın da ikisi. Üç iş: ilki parasız, zarsız, her mevsim. İçinde uyunabilen yere `yatak: true`.
+
+### Gerçek yapının aslı [Karar] (sahibinin sözü, 27 Aralık 2026)
+
+> "galatasaray lisesi devlet lisesi o yüzden orjinal o kalsın. renk değişmi yapmasın. orjinalliği yakın kalsın."
+
+Okul, müze, cami, kilise, gar, kültür merkezi: adı, rengi, kuruluş yılı, kapısı gerçeğine olabildiğince yakın çizilir. Çizilmeyen: futbol kulübü arması, şirket logosu, marka.
+Uzaktaki bir yapı küçük çizilecekse suyun ötesinde ya da damların arkasında durur, meydanın ortasında durmaz. Uzun adlı sokak levhasının iki ucu da direkten açıkta olur.
+**Adada** (`ada: true`) motorlu araç yazılmaz: `park`, `araclar`, benzin yok; `trafik` şeritleri fayton yoludur.
 
 ## 3. Harita
 

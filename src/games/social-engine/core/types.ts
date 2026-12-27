@@ -598,6 +598,13 @@ export type Player = {
   /** A table that is open in a pavyon (sim/play/mekan.ts): which, on which night, what has been put on it so far, and what is asked for it when one gets up. */
   masa?: { y: string; g: number; tl: number; sise: number; istek: number; konuk?: 1; sor?: 1; ode?: number; dedi?: 1 };
   mudur?: Mudurun;
+  /** The one property of a quarter that is no flat: an old han, a yacht, a house on the island (sim/money/ozel.ts). */
+  ozel?: Ozel[];
+  racon?: Record<string, RaconHal>;
+  /** A thing on a counter of the covered bazaar that is being haggled over, today (sim/play/semtoyun.ts). */
+  pazarlik?: { y: string; g: number; i: number; iste: number; sabir: number; elle?: 1 | 2; kusur?: 1; yuru?: 1 };
+  /** The matches one has been to, by quarter: the day of the last, how each ended (g, b, m), the season one has a seat for. */
+  tribun?: Record<string, { gun: number; son: string; cikti?: 1; kombine?: number }>;
   kose?: Record<string, YerKose>;
   tasin?: { to: string; tier: number; rent: number; at: number; adim?: 1; mulk?: string; soz?: string };
   props: Property[];
@@ -1101,6 +1108,14 @@ export type Property = {
   /** Away from Daramcık: which size it is, since its price does not say. And whether the manager sees to it. */
   tier?: number; mud?: 1;
 };
+/** The one property of a quarter, once it is the player's (sim/money/ozel.ts): since when, what was paid and spent on it, its state out of a hundred, how many of
+ *  its three repairs are done and the one going on, what lies in the till, the last week that was reckoned, how much one has worked there oneself, what is wrong. */
+export type Ozel = {
+  id: string; semt: string; al: number; odendi: number; hal: number; usta: number; kasa: number; hafta: number; emek: number;
+  is?: number; dert?: { id: string; m: number }; yolla?: 1; dost?: 1; toplam: number;
+  /** What is still owed on it, and when the next part is due. */
+  borc?: { kalan: number; ay: number; gun: number };
+};
 /** Whoever sees to one's places (sim/money/mudur.ts): how far one has not offended him, this month's account and the last, what he has kept, when he was last asked. */
 export type Mudurun = {
   id: string; since: number; guven: number; fazla: number; sor?: number;
@@ -1108,6 +1123,9 @@ export type Mudurun = {
 };
 /** The corner of a quarter away from Daramcık (sim/crime/yerkose.ts): whether it is the player's; how one stands with whoever holds it; the last day one spoke,
  *  treated, stood there, fought and took the week's money; whether two of the street's own stand there for pay; and the night they come to have it back. */
+/** Where the street settles its own affairs (sim/crime/racon.ts): how tense it is, how the other side stands to one, the days of the last things done;
+ *  `gece`: the night they mean to meet, `cikti`: since when one has kept out of it. */
+export type RaconHal = { ger: number; b: number; mes?: number; haber?: number; alacak?: number; dinle?: number; gece?: number; cikti?: number; kavga?: "a" | "b"; n: number };
 export type YerKose = { sen?: 1; rel: number; selam: number; cay: number; nobet: number; kavga: number; zarf: number; adam?: 1; gelen?: number };
 /** A child of the player's (sim/family/child.ts). Out of a hundred: how close, how glad, how school goes, the weight of lessons and of
  *  friends, and whether they are open, easy, curious. Abilities are out of ten: `gen` is what they were born with. */

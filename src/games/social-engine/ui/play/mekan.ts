@@ -9,13 +9,15 @@ import { HERE, buildingById } from "../../world/district.ts";
 import type { Mekan, Tur } from "../../world/areas/mekan.ts";
 import { LADY } from "../../render/folk.ts";
 import { CLEAR, Pix, blend, dk, hex, lt, type Ink } from "../../render/pix.ts";
-import { resim } from "../../render/resim.ts";
+import { resim, tabelasiz } from "../../render/resim.ts";
+import { satildiMi } from "../../sim/yer.ts";
 import { PH as H, PW as W, backdrop, keep, stamp } from "../scene.ts";
+import { faytonDevri } from "../../sim/street/akis.ts";
 
-type Ekip = { ben: Look; halk: Look[]; sise: number; konuk: boolean; tohum: number };
+export type Ekip = { ben: Look; halk: Look[]; sise: number; konuk: boolean; tohum: number; devir?: ReturnType<typeof faytonDevri> };
 type Kisi = [look: Look, x: number, ayak: number, o?: Parameters<typeof stamp>[4]];
 /** The scenery, whoever stands in it (the further back the sooner), and what is in front of them. */
-type Sahne = { kisiler: Kisi[]; on?: (g: Pix) => void };
+export type Sahne = { kisiler: Kisi[]; on?: (g: Pix) => void };
 const kisi = (a: [number, number, number, number, number, number, number], kadin = false): Look => ({ skin: a[0], hair: a[1], style: a[2], top: a[3], bottom: a[4], build: a[5], extra: a[6] | (kadin ? LADY : 0) }) as Look;
 const ASSOLIST = kisi([1, 4, 8, 6, 5, 1, 8], true), SAZCI = kisi([2, 5, 1, 1, 1, 2, 1]), KLARNET = kisi([2, 0, 0, 1, 1, 1, 0]), GARSON = kisi([2, 0, 0, 0, 1, 1, 0]), YONCA = kisi([1, 0, 8, 9, 5, 0, 8], true);
 const c = hex;
@@ -27,7 +29,7 @@ function huzme(g: Pix, x: number, y0: number, y1: number, r0: number, r1: number
     isik(g, Math.round(m - r), y, Math.round(r * 2), 1, ink, k * (1 - f * 0.45));
   }
 }
-const hale = (g: Pix, x: number, y: number, r: number, ink: Ink, k: number): void => void g.over(Math.floor(x - r), Math.floor(y - r * 0.8), Math.ceil(r * 2), Math.ceil(r * 1.6), (q, i, j) => {
+export const hale = (g: Pix, x: number, y: number, r: number, ink: Ink, k: number): void => void g.over(Math.floor(x - r), Math.floor(y - r * 0.8), Math.ceil(r * 2), Math.ceil(r * 1.6), (q, i, j) => {
   const d = Math.hypot(i - x, (j - y) / 0.8) / r;
   return d < 1 ? blend(q, ink, k * (d < 0.45 ? 1 : d < 0.75 ? 0.55 : 0.25)) : q;
 });
@@ -412,15 +414,173 @@ IC.hipodrom = (g, e) => {
   const l = e.halk;
   return { kisiler: [...(l[0] ? [[l[0], 34, 66, { dir: 1, pose: "talk" }] as Kisi] : []), [e.ben, 82, 68, { dir: 1, pose: "talk" }], ...(l[1] ? [[l[1], 128, 66, { dir: 1, pose: "idle" }] as Kisi] : [])] };
 };
+/** The coffee house where things are settled: green baize, a stove, a clock that is ten minutes fast, and a chair nobody offers one. */
+IC.racon = (g, e) => {
+  g.r(0, 0, W, 46, c("#5a7a5e")).r(0, 26, W, 20, c("#6a4a34"));
+  for (let x = 0; x < W; x += 11) g.r(x, 27, 1, 19, c("#4e3426"));
+  g.r(0, 25, W, 2, c("#8a6244"));
+  // pictures of wrestlers and of a team from before anybody here was born, the clock, the shelf of glasses
+  for (const [i, x] of [10, 30, 128].entries()) g.r(x, 6, 14, 12, c("#2a1c18")).r(x + 1, 7, 12, 10, c("#d8c8a4")).e(x + 5, 11, 2, 2, c("#8a6a50")).e(x + 9, 11, 2, 2, c("#8a6a50")).r(x + 3, 13, 8, 4, c(["#a83a3a", "#3a5a8a", "#5a5a5a"][i]));
+  g.e(62, 12, 7, 7, c("#2a1c18")).e(62, 12, 6, 6, c("#fff6e4")).l(62, 12, 62, 8, c("#2a1c18")).l(62, 12, 65, 13, c("#2a1c18"));
+  g.r(84, 8, 34, 2, c("#8a6244")).r(84, 18, 34, 2, c("#8a6244"));
+  for (let i = 0; i < 8; i++) g.r(86 + i * 4, 5, 2, 3, c("#e8f6ff")).r(86 + i * 4, 15, 2, 3, c(i % 3 ? "#e8f6ff" : "#c8542f"));
+  // the stove and its pipe
+  g.r(158, 0, 3, 26, c("#3a3a46")).r(150, 26, 18, 20, c("#2e2e3a")).r(152, 32, 14, 7, c("#ff7a2a")).r(154, 34, 10, 4, c("#ffd86a")).e(159, 24, 6, 3, c("#c8963c")).r(156, 20, 7, 4, c("#c8963c"));
+  hale(g, 159, 35, 26, c("#ff9a4a"), 0.26);
+  doseme(g, 46, "#8a7a6a", "#7a6a5c");
+  g.r(87, 0, 1, 10, c("#2a1c18")).r(80, 10, 15, 3, c("#3f7a4a"));
+  huzme(g, 87, 12, 62, 8, 42, c("#ffe6a8"), 0.3);
+  // smoke of tea
+  for (let i = 0; i < 6; i++) hale(g, 50 + i * 16, 18 + (i % 3) * 5, 12, c("#e8e0d0"), 0.1);
+  const l = e.halk, usta = kisi([2, 5, 1, 1, 1, 2, 33]), genc = kisi([1, 0, 0, 3, 1, 2, 16]);
+  return {
+    kisiler: [[GARSON, 118, 48, { pose: "work" }], [l[0] ?? usta, 62, 60, { dir: 1, pose: "sit" }], [l[1] ?? genc, 112, 60, { dir: 2, pose: "sit", flip: true }], [e.ben, 22, 67, { dir: 1, pose: "idle" }]],
+    on: (f) => {
+      f.r(74, 54, 27, 3, c("#2f7a4a")).r(74, 57, 27, 1, c("#1f5a34")).r(77, 58, 2, 9, c("#5a3a28")).r(96, 58, 2, 9, c("#5a3a28"));
+      for (const x of [78, 92]) f.e(x, 54, 3, 1.2, c("#ffffff")).r(x - 1, 50, 2, 4, c("#b8421f"));
+      f.r(84, 53, 4, 1, c("#fff6e4")).r(87, 52, 3, 1, c("#fff6e4")).r(40, 57, 8, 2, c("#6a4a34")).r(41, 59, 1, 8, c("#6a4a34")).r(46, 59, 1, 8, c("#6a4a34"));
+    },
+  };
+};
+/** Under the vaults: a lane of counters, brass, cloth, a hundred lamps. */
+IC.carsi = (g, e) => {
+  g.r(0, 0, W, H, c("#e8c890"));
+  // the vaults, one behind another
+  for (let k = 0; k < 4; k++) {
+    const m = 88, r = 88 - k * 20, y = 46 - k * 3, ink = blend(c("#c8885a"), c("#fff0c8"), k * 0.2);
+    for (let x = m - r; x < m + r; x++) {
+      const u = (x - m) / r, h = Math.round(Math.sqrt(Math.max(0, 1 - u * u)) * (44 - k * 5));
+      if (Math.abs(u) > 0.86 || h < 44 - k * 5 - 4) g.r(x, y - h, 1, 3, dk(ink, 0.8));
+      g.r(x, y - h + 3, 1, h + 24, k === 3 ? c("#fff6dc") : blend(ink, c("#f4d8a0"), 0.3));
+    }
+  }
+  for (const [x0, x1, k] of [[0, 50, 1], [126, W, -1]] as const) {
+    g.r(x0, 14, x1 - x0, 40, c("#7a4a30")).r(x0, 12, x1 - x0, 3, c("#c8963c"));
+    for (let i = 0; i < 4; i++) {
+      // cloth hung out, brass on the shelf
+      const x = x0 + 3 + i * 12;
+      g.r(x, 16, 10, 20, c(["#c23a5a", "#2f8f94", "#e0a030", "#5a4a9a"][(i + (k > 0 ? 0 : 2)) % 4])).r(x, 18, 10, 1, c("#fff0c8")).r(x + 2, 22, 6, 1, c("#ffe08a")).r(x + 2, 28, 6, 1, c("#ffe08a")).r(x, 35, 10, 1, c("#fff0c8"));
+      g.e(x + 4, 43, 4, 3, c("#d8963c")).r(x + 3, 38, 3, 3, c("#d8963c")).p(x + 3, 42, c("#ffe9a8"));
+    }
+    g.r(x0, 47, x1 - x0, 9, c("#8a5a3a")).r(x0, 46, x1 - x0, 2, c("#c9884a"));
+  }
+  for (let i = 0; i < 13; i++) {
+    const x = 8 + i * 13, y = 4 + ((i * 5) % 7), k = c(["#ff7a5a", "#4fc8d8", "#ffd86a", "#b87aff"][i % 4]);
+    g.r(x, 0, 1, y, c("#5a3a28")).e(x, y + 3, 3, 3.4, k).p(x - 1, y + 2, c("#ffffff"));
+    hale(g, x, y + 3, 10, k, 0.26);
+  }
+  for (let y = 56; y < H; y += 5) for (let x = (y % 2) * 7; x < W; x += 15) g.r(x, y, 14, 4, c("#d8b888")).r(x, y + 4, 14, 1, c("#b8986a"));
+  const l = e.halk, usta = kisi([2, 6, 1, 5, 1, 2, 5]);
+  return { kisiler: [[usta, 34, 58, { dir: 1, pose: "talk" }], ...(l[0] ? [[l[0], 118, 60, { dir: 2, pose: "walk", step: 1, flip: true }] as Kisi] : []), [e.ben, 62, 67, { dir: 2, pose: "idle", flip: true }]] };
+};
+/** From the rail of the upper deck: a shore that goes by, a gull that does not. */
+IC.vapurturu = (g, e) => {
+  for (let y = 0; y < 34; y++) g.r(0, y, W, 1, blend(c("#5ab4ec"), c("#ffd8a8"), y / 38));
+  // the bridge, the hills, the houses on the water
+  for (let x = 0; x < W; x++) {
+    const u = (x - 88) / 88;
+    g.p(x, Math.round(6 + u * u * 10), c("#8a94b0")).p(x, 17, c("#6a7490")).p(x, 18, c("#6a7490"));
+    if (x % 5 === 0) g.r(x, Math.round(6 + u * u * 10), 1, 17 - Math.round(6 + u * u * 10), c("#a8b0c8"));
+  }
+  for (const x of [12, 160]) g.r(x, 2, 4, 28, c("#7a84a0")).r(x, 2, 1, 28, c("#9aa4c0"));
+  for (let x = 0; x < W; x++) g.r(x, 26 - Math.round(4 * Math.sin(x / 17 + 1) + 2 * Math.sin(x / 7)), 1, 12, c("#4f8a56")).p(x, 26 - Math.round(4 * Math.sin(x / 17 + 1) + 2 * Math.sin(x / 7)), c("#6aa86a"));
+  for (let i = 0; i < 9; i++) {
+    const x = 4 + i * 19, h = 7 + ((i * 7) % 4), k = c(["#c8483a", "#f4e8d8", "#e8c878", "#a8c8d8", "#e8a8a0"][i % 5]);
+    g.r(x, 36 - h, 14, h, k).r(x - 1, 34 - h, 16, 2, c("#8a4a38"));
+    for (let j = 0; j < 4; j++) g.r(x + 1 + j * 3, 38 - h, 2, 3, c("#3a4a6a"));
+    g.r(x, 36, 14, 1, c("#e8dcc8"));
+  }
+  g.r(0, 37, W, 16, c("#2f7fa8"));
+  for (let i = 0; i < 40; i++) g.r((i * 31) % W, 38 + (i * 7) % 14, 4 + (i % 4), 1, c(i % 3 ? "#4a9ac0" : "#bfe8f4"));
+  // the gull, and what it is after
+  g.l(108, 12, 112, 15, c("#ffffff")).l(112, 15, 117, 11, c("#ffffff")).e(112, 16, 3, 1.4, c("#f4f4ff")).p(115, 16, c("#ffb03a")).p(104, 18, c("#c98a4a"));
+  doseme(g, 53, "#c89a6a", "#b0845a");
+  g.r(0, 44, W, 2, c("#f4f0e6")).r(0, 50, W, 2, c("#f4f0e6"));
+  for (let x = 6; x < W; x += 16) g.r(x, 44, 2, 12, c("#f4f0e6"));
+  g.e(150, 48, 7, 7, c("#ff7a3a")).e(150, 48, 4, 4, c("#c89a6a")).r(149, 41, 3, 3, c("#ffffff")).r(149, 52, 3, 3, c("#ffffff"));
+  const l = e.halk;
+  return { kisiler: [...(l[0] ? [[l[0], 122, 66, { dir: 1, pose: "talk" }] as Kisi] : []), [e.ben, 62, 67, { dir: 1, pose: "talk" }], ...(l[1] ? [[l[1], 24, 66, { dir: 1, pose: "idle" }] as Kisi] : [])] };
+};
+/** From the bench of the carriage: a fringe above, a horse's back in front, the island on both sides. */
+IC.fayton = (g, e) => {
+  const at = e.devir !== "elektrik";
+  for (let y = 0; y < 34; y++) g.r(0, y, W, 1, blend(c("#52b0ea"), c("#ffe6c0"), y / 40));
+  // the sea between the pines, the other shore on it
+  g.r(0, 27, W, 8, c("#2f8fb4"));
+  for (let i = 0; i < 24; i++) g.r((i * 23) % W, 28 + (i * 5) % 7, 4, 1, c("#8fd4e4"));
+  for (let x = 96; x < W; x += 6) g.r(x, 25 - (x % 5), 5, 3 + (x % 5), c("#9ab0cc"));
+  // the ground and the road that goes up between them
+  for (let y = 34; y < H; y++) {
+    const v = (y - 34) / 36, sol = Math.round(82 - v * 62), sag = Math.round(94 + v * 62);
+    g.r(0, y, W, 1, c(y % 3 ? "#7aa84a" : "#86b454")).r(sol, y, sag - sol, 1, c(y % 5 ? "#d2b48c" : "#c4a47c"));
+    g.r(sol, y, 1 + Math.round(v * 3), 1, c("#f0e2c8")).r(sag - Math.round(v * 3), y, 1 + Math.round(v * 3), 1, c("#f0e2c8"));
+  }
+  // a wooden house with a tower on the left, bougainvillea over its wall
+  g.r(4, 10, 44, 30, c("#f6ead6")).r(4, 9, 44, 2, c("#8a4a38")).r(12, 0, 14, 11, c("#fff4e2")).r(10, 0, 18, 1, c("#8a4a38"));
+  for (let y = 13; y < 40; y += 3) g.r(4, y, 44, 1, c("#e4d2b8"));
+  for (const [x, y] of [[8, 15], [18, 15], [28, 15], [38, 15], [8, 27], [38, 27], [16, 3]] as const) g.r(x - 1, y - 1, 8, 9, c("#3f7f6a")).r(x + 1, y, 4, 7, c("#5a90b0"));
+  g.r(21, 27, 10, 13, c("#7a4a30")).r(20, 26, 12, 1, c("#8a4a38"));
+  for (let i = 0; i < 40; i++) g.e(2 + (i * 7) % 50, 36 + (i * 11) % 9, 2.4, 2, c(["#d8408a", "#f05aa0", "#4f8a3f"][i % 3]));
+  // stone pines on the right
+  for (const [x, y, r] of [[128, 14, 13], [158, 9, 17], [112, 22, 8]] as const) {
+    g.r(x - 1, y, 3, 40 - y, c("#7a4a34")).e(x, y, r, r * 0.46, c("#3f7a44")).e(x - 2, y - 2, r * 0.72, r * 0.26, c("#5f9c50"));
+  }
+  if (at) {
+    // the horse: a back, a neck, two ears that listen
+    const doru = c("#8a4a2c"), acik = c("#a4603a"), yele = c("#2e1a1c");
+    g.r(80, 48, 4, 20, dk(doru, 1)).r(94, 48, 4, 20, dk(doru, 1)).e(89, 45, 12, 10, doru).e(87, 42, 9, 6, acik).e(89, 34, 6, 8, doru).r(86, 27, 7, 9, doru).r(88, 24, 3, 14, yele);
+    g.r(84, 23, 2, 5, doru).r(93, 23, 2, 5, doru).r(88, 50, 3, 15, yele).r(87, 63, 5, 4, yele).r(77, 40, 24, 2, c("#c8323a")).r(88, 20, 3, 4, c("#c8323a")).p(89, 26, c("#3b9ae0"));
+    g.l(78, 41, 60, 69, c("#4a2a20")).l(100, 41, 118, 69, c("#4a2a20"));
+    g.r(64, 58, 3, 12, c("#6b4636")).r(111, 58, 3, 12, c("#6b4636"));
+  } else {
+    g.r(0, 56, W, 14, c("#e8ece6")).r(0, 55, W, 2, c("#2fae7a")).r(20, 59, 26, 7, c("#22303a")).r(22, 60, 14, 2, c("#4fe0a0")).e(60, 60, 10, 7, c("#2a3038")).e(60, 60, 7, 4.6, c("#e8ece6")).r(52, 59, 17, 2, c("#2a3038"));
+  }
+  return {
+    kisiler: [],
+    // the roof is nearer than anybody
+    on: (f) => {
+      f.r(0, 0, W, 3, c(at ? "#fff0d0" : "#f4f6f0"));
+      if (at) for (let x = 0; x < W; x += 6) f.r(x, 3, 6, 3, c((x / 6) % 2 ? "#c8323a" : "#ffc93f")).e(x + 3, 6, 2.4, 2, c((x / 6) % 2 ? "#c8323a" : "#ffc93f"));
+      for (const x of [2, 171]) f.r(x, 0, 3, H, c(at ? "#ffc93f" : "#a9b4cc"));
+    },
+  };
+};
+/** The colours of whoever plays here (world/play/semtoyun.ts tells their names). */
+const FORMA: Record<string, [string, string]> = { besiktas: ["#1c1c26", "#f8f8ff"], kadikoy: ["#ffd23f", "#23407f"], karagumruk: ["#c8233a", "#1c1c26"] };
+IC.tribun = (g, e) => {
+  const [a, b] = (FORMA[HERE.id] ?? ["#7a3a9a", "#ff8a3a"]).map(c);
+  g.r(0, 0, W, 20, c("#1a2450"));
+  for (const x of [20, 156]) {
+    g.r(x, 0, 2, 20, c("#8a94b8")).r(x - 7, 0, 16, 5, c("#fff6d0"));
+    huzme(g, x + 1, 4, 50, 5, 46, c("#fff6d0"), 0.24, x < 88 ? 36 : -36);
+  }
+  // the stand across the field, as many heads as it holds
+  for (let y = 8; y < 21; y += 2) for (let x = 0; x < W; x += 2) g.r(x, y, 2, 2, hash(x, y, e.tohum) < 0.45 ? a : hash(x, y, 7) < 0.6 ? b : c("#d8a888"));
+  g.r(0, 20, W, 24, c("#3f9a4a"));
+  for (let x = 0; x < W; x += 24) g.r(x, 20, 12, 24, c("#4aaa54"));
+  g.r(0, 21, W, 1, c("#e8f6e0")).r(87, 21, 1, 23, c("#e8f6e0")).e(87, 32, 14, 7, c("#e8f6e0")).e(87, 32, 13, 6, c("#45a24f"));
+  for (const [x, y, k] of [[34, 28, 0], [58, 36, 0], [80, 30, 0], [112, 27, 1], [128, 37, 1], [70, 40, 1]] as const) g.r(x, y, 2, 3, k ? c("#3fae8a") : a).r(x, y - 2, 2, 2, c("#d8a888")).r(x, y + 3, 2, 1, k ? c("#ffffff") : b);
+  g.p(92, 33, c("#ffffff"));
+  // one's own steps: backs, scarves held up
+  g.r(0, 44, W, 26, c("#6a6a7c"));
+  for (let y = 48; y < H; y += 7) g.r(0, y, W, 1, c("#55556a"));
+  for (let i = 0; i < 16; i++) {
+    const x = 2 + i * 11, y = 47 + (i % 2) * 3;
+    g.e(x + 3, y, 3, 3, c(["#2a1a18", "#5a3a28", "#8a6a4a"][i % 3])).r(x, y + 3, 7, 6, i % 3 ? a : b);
+    if (i % 3 === 1) for (let k = 0; k < 14; k++) g.r(x - 4 + k, y - 7, 1, 3, (k >> 1) % 2 ? a : b);
+  }
+  const l = e.halk;
+  return { kisiler: [...(l[0] ? [[l[0], 40, 69, { dir: 1, pose: "talk" }] as Kisi] : []), [e.ben, 88, 70, { dir: 2, pose: "talk" }], ...(l[1] ? [[l[1], 134, 69, { dir: 1, pose: "talk" }] as Kisi] : [])] };
+};
 /** Where the street's own drawing says it better, if there is one. */
 const DISARIDA = new Set<Tur>(["caybahcesi", "pazar", "hal", "balik", "muze", "dernek", "gazoz", "lezzet", "nargile", "atolye", "sanayi", "turkuevi", "kaplica", "halisaha", "hipodrom"]);
 
 // ---- out of doors ---------------------------------------------------------------------------------------------------------------------------------------
 type Saat = "gun" | "aksam" | "gece";
-const saatOf = (tod: number): Saat => (tod < 360 || tod >= 1230 ? "gece" : tod < 470 || tod >= 1080 ? "aksam" : "gun");
+export const saatOf = (tod: number): Saat => (tod < 360 || tod >= 1230 ? "gece" : tod < 470 || tod >= 1080 ? "aksam" : "gun");
 const GOK: Record<Saat, [string, string, string]> = { gun: ["#58b0ea", "#8cd0f4", "#d0eef6"], aksam: ["#4a2a80", "#c84a7a", "#ffb464"], gece: ["#120a2c", "#261850", "#44287a"] };
 const SUDA = new Set<Tur>(["sandal", "balik", "kaplica", "vapurturu"]), CIMDE = new Set<Tur>(["koru", "bisiklet", "okulbahcesi", "halisaha", "spor", "teleferik"]);
-function disari(g: Pix, e: Ekip, q: Mekan, t: Saat): Sahne {
+export function disari(g: Pix, e: Ekip, q: Pick<Mekan, "tur" | "yer"> & { yakin?: true; benim?: boolean }, t: Saat): Sahne {
   const [a, b, d] = GOK[t].map(c), karart = (k: string): Ink => (t === "gece" ? blend(c(k), c("#1c1244"), 0.5) : t === "aksam" ? blend(c(k), c("#7a2f68"), 0.24) : c(k));
   for (let y = 0; y < 50; y++) for (let x = 0; x < W; x++) {
     const v = (y / 50) * 2, i = v < 1 ? a : b, j = v < 1 ? b : d;
@@ -443,14 +603,15 @@ function disari(g: Pix, e: Ekip, q: Mekan, t: Saat): Sahne {
     g.r(0, 62, W, 8, karart("#c8b8a8")).r(0, 62, W, 1, karart("#fff2e0"));
   }
   // what stands there on the street, seen from close by
-  const L = HERE.look, bina = L?.houses[q.yer], ad = bina?.anit ?? q.yer, res = L?.resimler?.[ad];
+  const L = HERE.look, bina = L?.houses[q.yer], ad = bina?.anit ?? q.yer, ilk = L?.resimler?.[ad], res = ilk && q.benim ? tabelasiz(ilk) : ilk;
   if (res) {
-    const s = resim(res), r = t === "gun" ? s.g : (s.lit ?? s.g), x0 = Math.round(W / 2 - r.w / 2), y0 = 61 - r.h;
+    // (what is small is gone up to: twice as large)
+    const s = resim(res), r = t === "gun" ? s.g : (s.lit ?? s.g), z = q.yakin && r.w <= 92 && r.h <= 42 ? 2 : 1, x0 = Math.round(W / 2 - (r.w * z) / 2) + (z > 1 ? 8 : 0), y0 = 61 - r.h * z;
     for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) {
       const ink = r.d[y * r.w + x];
-      if (ink !== CLEAR && y0 + y >= 0) g.p(x0 + x, y0 + y, t === "gece" && !(s.parlak ?? []).some(([px, py, pw, ph]) => x >= px && x < px + pw && y >= py && y < py + ph) ? blend(ink, c("#1c1244"), 0.3) : ink);
+      if (ink !== CLEAR && y0 + y * z + z > 0) g.r(x0 + x * z, y0 + y * z, z, z, t === "gece" && !(s.parlak ?? []).some(([px, py, pw, ph]) => x >= px && x < px + pw && y >= py && y < py + ph) ? blend(ink, c("#1c1244"), 0.3) : ink);
     }
-    if (t !== "gun") for (const [x, y, rad, renk] of s.projektor ?? []) hale(g, x0 + x, y0 + y, rad, c(renk), 0.2);
+    if (t !== "gun") for (const [x, y, rad, renk] of s.projektor ?? []) hale(g, x0 + x * z, y0 + y * z, rad * z, c(renk), 0.2);
   } else if (bina) ev(g, buildingById(q.yer).name, bina, t);
   const l = e.halk;
   return { kisiler: [...(l[0] ? [[l[0], 150, 64, { dir: 2, pose: "talk", flip: true }] as Kisi] : []), ...(l[1] ? [[l[1], 20, 63, { pose: "idle" }] as Kisi] : []), [e.ben, res && res.w > 110 ? 32 : 40, 68, { dir: 2, pose: "idle" }]] };
@@ -472,10 +633,10 @@ function ev(g: Pix, _ad: string, h: NonNullable<NonNullable<typeof HERE.look>["h
 export function mekanPic(w: World, id: string): string {
   const q = mekanOf(w, id), m = minuteOf(w);
   if (!q) return "";
-  const p = w.player, ben = p.look, l = icerdekiler(w, q), t = saatOf(todOf(m)), kapi = !!kapali(w, q), masasi = p.masa?.y === q.id ? p.masa : undefined,
-    e: Ekip = { ben, halk: l.map((n) => n.look), sise: masasi?.sise ?? 0, konuk: !!masasi?.konuk, tohum: hashStr(q.id) % 997 };
-  return `<img class="masa" alt="" src="${keep(`mk|${q.id}|${t}|${kapi}|${e.sise}|${e.konuk}|${l.map((n) => n.id).join()}|${Object.values(ben).join()}`, () => {
-    const g = new Pix(W, H), ic = kapi || (DISARIDA.has(q.tur) && HERE.look?.resimler?.[HERE.look.houses[q.yer]?.anit ?? q.yer]) ? undefined : IC[q.tur], s = ic ? ic(g, e) : disari(g, e, q, t), cv = backdrop(g), x = cv.getContext("2d")!;
+  const p = w.player, ben = p.look, l = icerdekiler(w, q), t = saatOf(todOf(m)), kapi = !!kapali(w, q), masasi = p.masa?.y === q.id ? p.masa : undefined, benim = satildiMi(w, q.yer),
+    e: Ekip = { ben, halk: l.map((n) => n.look), sise: masasi?.sise ?? 0, konuk: !!masasi?.konuk, tohum: hashStr(q.id) % 997, devir: faytonDevri(m) };
+  return `<img class="masa" alt="" src="${keep(`mk|${q.id}|${benim ? "b" : ""}${q.tur === "fayton" ? e.devir : ""}${t}|${kapi}|${e.sise}|${e.konuk}|${l.map((n) => n.id).join()}|${Object.values(ben).join()}`, () => {
+    const g = new Pix(W, H), ic = kapi || (q.tur === "fayton" && e.devir === "dur") || (DISARIDA.has(q.tur) && HERE.look?.resimler?.[HERE.look.houses[q.yer]?.anit ?? q.yer]) ? undefined : IC[q.tur], s = ic ? ic(g, e) : disari(g, e, { ...q, benim }, t), cv = backdrop(g), x = cv.getContext("2d")!;
     for (const [look, kx, ayak, o] of s.kisiler) stamp(x, look, kx, ayak, o);
     if (s.on) {
       const f = new Pix(W, H);

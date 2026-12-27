@@ -26,6 +26,7 @@ import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { YAPILAR } from "./sincan.yapilar.ts";
 import { MEKANLAR } from "./sincan.mekanlar.ts";
+import { MULK } from "./sincan.mulk.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [61, 23], "sin.disarida", s, e, days);
 
@@ -275,6 +276,7 @@ export const semt: Semt = {
         ["AYAŞ ANKARA", "YOLU"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
+        { k: "tren", x: 112.3, y: 9.1 },
         { k: "dugun", x: 112.5, y: 21.1 }, { k: "muhtarlik", x: 32.3, y: 21 }, { k: "sundurma",  x: 54, y: 25 }, { k: "lale", x: 58.25, y: 15 }, { k: "servis", x: 16.2, y: 24.7 },
         { k: "demet", x: 74.2, y: 25 }, { k: "pedal", x: 106.2, y: 15 }, { k: "levha", x: 8, y: 12.7, a: 0 },
         { k: "levha", x: 17.7, y: 15.25, a: 1 }, { k: "levha", x: 32.5, y: 12.8, a: 2 }, { k: "levha", x: 45.5, y: 20.6, a: 3 },
@@ -352,6 +354,7 @@ export const semt: Semt = {
     },
   },
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Sincan’a kadar ayaktayım desenize.", "Organizede inerim, yerim senin."],
     ["Daha servis geçmedi, değil mi?", "Geçmese ben burada olur muydum?"],

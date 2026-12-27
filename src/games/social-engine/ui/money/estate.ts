@@ -18,6 +18,7 @@ import { MUDURLER } from "../../world/money/mudur.ts";
 import { PAY, birak, devret, hesapSor, mudur, tut } from "../../sim/money/mudur.ts";
 import { kapisi, nerede, yeri } from "../../sim/money/uzak.ts";
 import { burasi } from "../../sim/yer.ts";
+import { ozelIlanlari, ozelSatirlari } from "../../sim/money/ozel.ts";
 
 type Act = (id: string, label: string, off?: string, cls?: string) => string;
 type Rows = (list: [string, string][]) => string;
@@ -88,18 +89,23 @@ function mudurKutu(w: World, act: Act, rows: Rows): string {
   return `<h4>Müdürün</h4><div class="ph-job on"><b>${esc(x.ad)}</b><small>${esc(x.is)} · ${n} yere bakıyor</small>${rows([["Bu ay kira", tl(a.gelir)], ["Masraf", tl(a.gider)], ["Payı", tl(a.pay)], ...(s.son ? ([["Geçen ay sana kalan", tl(r2(s.son.gelir - s.son.gider - s.son.pay))]] as [string, string][]) : [])])}
     ${a.not.length ? `<small>${esc(a.not.at(-1)!)}</small>` : ""}<div class="ph-two">${act("mudurhesap", "Defteri göster")}${act(mulk.sure === "mudurbirak" ? "mudurbirak:evet" : "mudurbirak", mulk.sure === "mudurbirak" ? "Emin misin?" : "Yolları ayır")}</div></div>`;
 }
+/** The special ones, one to a quarter: how it is with one's own, and what is for sale where one has been. */
+function ozelKutu(w: World, rows: Rows): string {
+  const l = ozelSatirlari(w), i = ozelIlanlari(w), ilk = (t: [string, string][]): [string, string][] => t.map(([a, b]) => [a.replace(/^./, (c) => c.toLocaleUpperCase("tr")), b]);
+  return `${l.length ? `<h4>Özel mülklerin</h4>${rows(ilk(l))}<p class="ph-none">Defteri kapısında durur; haftada bir uğra.</p>` : ""}${i.length ? `<h4>Gördüğün satılıklar</h4>${rows(ilk(i))}<p class="ph-none">Her semtte bir tane, kapısında anahtarlı levha. Oraya gidince alınır.</p>` : ""}`;
+}
 /** Everything one owns. */
 export function estatePage(w: World, arg: string, head: Head, act: Act, rows: Rows): string {
   const p = w.player,
     q = arg ? propOf(p, arg) : undefined;
   if (q) return one(w, q, head, act, rows);
   if (!p.props.length)
-    return `${head("Mülk", "Adına bir tapu yok")}<div class="ph-body"><p class="ph-none">Daire, dükkân, ofis: hepsinin haritada bir kapısı var. Kapının yanındaki kâğıtta ne satılık, ne hâlde, kaç para yazar.</p>
-      ${Object.entries(DEEDS).map(([, d]) => act(`yol:${d.x.toFixed(1)}:${(d.y + 0.2).toFixed(1)}`, `${d.name} · kâğıdı oku`, "", "go")).join("")}<p class="ph-none">Alım satım Nevzat'ta: Sahaf Pasajı, birinci kat.</p></div>`;
+    return `${head("Mülk", p.ozel?.length ? `${p.ozel.length} özel mülk` : "Adına bir tapu yok")}<div class="ph-body"><p class="ph-none">Daire, dükkân, ofis: hepsinin haritada bir kapısı var. Kapının yanındaki kâğıtta ne satılık, ne hâlde, kaç para yazar.</p>
+      ${Object.entries(DEEDS).map(([, d]) => act(`yol:${d.x.toFixed(1)}:${(d.y + 0.2).toFixed(1)}`, `${d.name} · kâğıdı oku`, "", "go")).join("")}<p class="ph-none">Alım satım Nevzat'ta: Sahaf Pasajı, birinci kat.</p>${ozelKutu(w, rows)}</div>`;
   const rent = p.props.reduce((v, x) => v + (x.tenant?.rent ?? 0), 0);
   return `${head("Mülk", `${p.props.length} tapu · ayda ${tl(rent)} kira`)}<div class="ph-body">${rows([["Değeri", tl(p.props.reduce((v, x) => v + valueOf(w, x), 0))], ["Aylık kira", tl(rent)], ["Kiracıların borcu", tl(r2(p.props.reduce((v, x) => v + (x.tenant?.owed ?? 0), 0)))]])}
     ${p.props.map((x) => `<button class="ph-line" data-ph="mulkum:${x.id}">${x.tenant ? face(x.tenant.id) : `<i class="mk-ev" aria-hidden="true"></i>`}<span><b>${esc(x.label)}</b><small>${esc(status(w, x))}</small></span><em>${x.kind === "arsa" ? "" : `${(x.faults ?? []).length ? "<i>!</i>" : ""}${esc(stateWord(condOf(x)))}`}</em></button>`).join("")}
-    ${mudurKutu(w, act, rows)}</div>`;
+    ${mudurKutu(w, act, rows)}${ozelKutu(w, rows)}</div>`;
 }
 function one(w: World, q: Property, head: Head, act: Act, rows: Rows): string {
   const p = w.player,

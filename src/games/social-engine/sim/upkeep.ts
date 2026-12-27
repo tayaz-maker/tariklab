@@ -28,6 +28,7 @@ import { clothDone, mendDone } from "./money/trade.ts";
 import { homeAgain, thereMinute } from "./family/family.ts";
 import { mateRent } from "./family/household.ts";
 import { nightOf } from "./body/age.ts";
+import { yatiDakika, yatiSabah } from "./play/ada.ts";
 import { powerOn, waterOn } from "./money/bills.ts";
 import { yolOver } from "./play/yol.ts";
 import { allHere } from "../core/late.ts";
@@ -93,7 +94,14 @@ export function playerMinute(w: World, m: number): "karakol" | typeof FIRST | vo
     } else if (p.held === "kaldirim") p.energy = Math.min(60, p.energy + 0.17);
     else if (p.held === "kurek") p.cold = Math.max(0, (p.cold ?? 0) - 2); // hard work keeps you warm
     else if (p.held === "memleket") thereMinute(w, m);
+    else if (p.held === "yati") yatiDakika(w, m);
     if (p.held === "tramvay") tramMinute(w, m);
+    if (m >= p.sleepUntil && p.held === "yati") {
+      p.sleepUntil = 0;
+      p.held = null;
+      w.toast = { text: yatiSabah(w), tick: w.tick };
+      return;
+    }
     if (m >= p.sleepUntil && p.held === "tramvay") {
       w.toast = { text: tramArrive(w), tick: w.tick };
       p.sleepUntil = 0;

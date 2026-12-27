@@ -7,7 +7,7 @@ import { SHOPS } from "../world/work/shops.ts";
 import { LINE, wordWidth, write } from "./font.ts";
 import { CLEAR, OUT, Pix, blend, css, dk, hex, lt, rgb, type Ink } from "./pix.ts";
 import type { Resim } from "../world/plan.ts";
-import { type Kutu, camlar, doluya, isiklar, snowed, strokes, yanan } from "./resim.ts";
+import { type Kutu, camlar, doluya, isiklar, snowed, strokes, tabelasiz, yanan } from "./resim.ts";
 
 /** A cell of the map in picture pixels. */
 export const CW = 20,
@@ -301,9 +301,9 @@ function paintLandmark(b: Building, q: Resim, snow: number): House {
   };
 }
 
-export function paintHouse(b: Building, st: Style, snow = 0): House {
+export function paintHouse(b: Building, st: Style, snow = 0, benim = false): House {
   const own = st.anit ? HERE.look?.resimler?.[st.anit] : undefined;
-  if (own) return paintLandmark(b, own, snow);
+  if (own) return paintLandmark(b, benim ? tabelasiz(own) : own, snow);
   const W = (b.x1 - b.x0) * CW,
     D = (b.y1 - b.y0) * CH,
     lift = b.floors >= 4 ? 14 : b.floors >= 3 ? 8 : 4,

@@ -25,6 +25,7 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./karsiyaka.mekanlar.ts";
+import { MULK } from "./karsiyaka.mulk.ts";
 import { neonKapi } from "../../ortak.yapilar.ts";
 import { YAPILAR } from "./karsiyaka.yapilar.ts";
 
@@ -273,6 +274,7 @@ export const semt: Semt = {
   },
   kediler: [["ksk.bravo", "Bravo", 2], ["ksk.kopca", "Kopça", 1], ["ksk.incik", "İncik", 0], ["ksk.ufuk", "Ufuk", 3]],
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Karşıya geçtin mi?", "Kime göre karşı? Ben eve geldim."],
     ["Gevreğin yarısını attın mı?", "Martı çantaya girdi, kendisi aldı."],

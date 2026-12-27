@@ -15,6 +15,7 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./bayrakli.mekanlar.ts";
+import { MULK } from "./bayrakli.mulk.ts";
 import { YAPILAR } from "./bayrakli.yapilar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [77, 23], "bay.disarida", s, e, days);
@@ -221,6 +222,7 @@ export const semt: Semt = {
         ["KÖRFEZ", "YOLU"]],
       yazilar: { bufe: "GEVREK" },
       decor: [
+        { k: "neon", x: 92.6, y: 9.06 },
         { k: "pazar", x: 33.9, y: 14.9 }, { k: "bisiklet", x: 7.5, y: 25.9 }, { k: "pota", x: 39.1, y: 25.1 },
         { k: "sundurma", x: 81.2, y: 25 }, { k: "dolmus", x: 71.2, y: 25.7 }, { k: "bahce", x: 73, y: 16.9 },
         { k: "bayrak", x: 72.7, y: 9.4 }, { k: "bayrak", x: 83.7, y: 9.4 }, { k: "palmiye", x: 2.6, y: 25.5 },
@@ -257,6 +259,7 @@ export const semt: Semt = {
   },
   kediler: [["bay.kulp", "Kulp", 1], ["bay.kese", "Kese", 2], ["bay.dilek", "Dilek", 3], ["bay.pergel", "Pergel", 0]],
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Halkapınar’dan sonra neresi?", "Salhane. Bir sonra Bayraklı."],
     ["Camları kim siliyor öyle?", "Sabah bana el sallayan adam."],

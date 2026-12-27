@@ -65,7 +65,7 @@ import { busPace } from "../sim/street/otobus.ts";
 import { yolculuk } from "./yolculuk.ts";
 import { gecit, gecitAtla, gecitHali, gecitHizi, gecitOrter, gecitSesi } from "./street/gecit.ts";
 import { bagliSemtler, beklenen, burasi, saati, yerles } from "../sim/yer.ts";
-import { SEMTLER, seferVar, semtAdi, semtOf, semtiGetir } from "../world/areas/index.ts";
+import { OZEL_KAPI, SEMTLER, kapilarOf, seferVar, semtAdi, semtOf, semtiGetir } from "../world/areas/index.ts";
 import { sozBas, sozCiz, sozTus } from "./people/soz.ts";
 import { book } from "./book.ts";
 import { counterPage, type Counter } from "./work/counter.ts";
@@ -1811,7 +1811,7 @@ const theCreator = (): ReturnType<typeof mountCreator> => (creator ??= mountCrea
   },
   start: (b) => {
     // every life is another one; the automatic player may ask for one it has lived before
-    const w = createWorld((qa && Number(new URLSearchParams(location.search).get("seed"))) || (Date.now() % 2147483000) + 1, b.name, b.look, true, { sex: b.sex, origin: b.origin, faith: b.faith, age: b.age, traits: b.traits, spend: b.spend, ev: b.ev, town: b.town });
+    const w = createWorld((qa && Number(new URLSearchParams(location.search).get("seed"))) || (Date.now() % 2147483000) + 1, b.name, b.look, true, { sex: b.sex, origin: b.origin, bolum: b.bolum, faith: b.faith, age: b.age, traits: b.traits, spend: b.spend, ev: b.ev, town: b.town });
     openingStart(w);
     const moved = savePrevious();
     if (moved === null) return;
@@ -2282,6 +2282,8 @@ if (qa) {
       /** Be in another place at once, without the road: for the pictures of it (scripts/social-engine/semt-bak.mjs). */
       semtler: () => SEMTLER.filter((s) => s.getir).map((s) => s.id),
       mekanlar: (id: string) => (semtOf(id)?.mekanlar ?? []).map(({ id, tur, ad, x, y, saat }) => ({ id, tur, ad, x, y, saat })),
+      ozelKapi: (id: string) => { const q = id === "daramcik" ? OZEL_KAPI : semtOf(id)?.mulk; return q && { id: `ozel:${q.id}`, x: q.x, y: q.y }; },
+      kapilar: (id: string) => kapilarOf(id).map(({ tur, ad, x, y }) => ({ tur, ad, x, y })),
       git: async (id: string) => {
         await semtiGetir(id);
         const { gec } = await import("../sim/gecis.ts");

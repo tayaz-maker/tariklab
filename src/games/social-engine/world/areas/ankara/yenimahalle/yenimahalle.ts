@@ -26,6 +26,7 @@ import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { YAPILAR } from "./yenimahalle.yapilar.ts";
 import { MEKANLAR } from "./yenimahalle.mekanlar.ts";
+import { MULK } from "./yenimahalle.mulk.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [42, 23], "yen.disarida", s, e, days);
 
@@ -85,7 +86,7 @@ export const semt: Semt = {
       props: [
       ["pump", 118, 19], ["cart", 38, 18], ["crate", 17, 9, 1], ["bikes", 24, 24], ["crate", 30, 20, 0],
       ["crate", 31, 20, 2], ["booth", 45, 13], ["cathouse", 73, 18], ["fence", 81, 13], ["fence", 82, 13],
-      ["fence", 85, 13], ["fence", 86, 13], ["planter", 82, 9, 0], ["cesme", 97, 14], ["crate", 101, 20, 1],
+      ["fence", 85, 13], ["fence", 86, 13], ["planter", 82, 9, 0], ["cesme", 97, 14], ["crate", 105, 20, 1],
       ["stall", 103, 24, 2], ["crate", 105, 24, 0], ["stall", 107, 24, 4], ["crate", 108, 25, 2], ["bikes", 115, 17],
       ["tree", 2, 13, 1], ["tree", 10, 13, 2], ["tree", 16, 14, 3], ["tree", 27, 13, 0], ["tree", 35, 13, 1],
       ["tree", 36, 19, 2], ["tree", 37, 14, 3], ["tree", 46, 14, 0], ["tree", 46, 19, 1], ["tree", 52, 25, 2],
@@ -370,6 +371,7 @@ export const semt: Semt = {
   },
   ibadet: { sunni: "Batıkent Merkez Camii" },
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Eldivenin tekini düşürdün.", "Ostim’e varmadan öbürü de çıkar."],
     ["Şentepe’ye buradan nasıl çıkarım?", "Şu başımızın üstünden geçene bin."],

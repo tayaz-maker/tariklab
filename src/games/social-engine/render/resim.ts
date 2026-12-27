@@ -159,6 +159,13 @@ function stroke(g: Pix, k: Komut): void {
 /** The windows among the strokes. */
 export const camlar = (q: Resim): Cam[] => q.ciz.flatMap((k) => (k[0] === "cam" || k[0] === "kemer" ? [{ x: k[1], y: k[2], w: k[3], h: k[4] }] : []));
 /** Its strokes on an empty grid of its size: `ciz`, or `gece` alone. */
+const satilan = new WeakMap<Resim, Resim>();
+/** The same picture without the plate that offers it for sale. */
+export function tabelasiz(q: Resim): Resim {
+  let r = satilan.get(q);
+  if (!r) satilan.set(q, (r = { ...q, ciz: q.ciz.filter((k) => !(k[0] === "levha" && (k[3] === "SATILIK" || k[3] === "DEVREN"))) }));
+  return r;
+}
 export function strokes(q: Resim, which: "ciz" | "gece"): Pix {
   const g = new Pix(q.w, q.h);
   for (const k of q[which] ?? []) stroke(g, k);

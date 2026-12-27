@@ -10,8 +10,9 @@ import { BOTTOMS, HAIR, SKIN, TOPS } from "../render/palette.ts";
 import { FH, FW, LADY, person } from "../render/folk.ts";
 import { esc } from "./esc.ts";
 import { HOUSES, TOWNS } from "../world/family/kin.ts";
+import { BOGAZICI } from "../world/work/schools.ts";
 
-export type Birth = { name: string; sex: Sex; look: Look; origin?: string; /** The house they grew up in, and where. */ ev?: string; town?: string; faith: string; age?: number; traits: string[]; spend: Record<Attr, number> };
+export type Birth = { name: string; sex: Sex; look: Look; origin?: string; /** A department of Boğaziçi, for whoever comes from the lycée. */ bolum?: string; /** The house they grew up in, and where. */ ev?: string; town?: string; faith: string; age?: number; traits: string[]; spend: Record<Attr, number> };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 const STEPS: [string, string][] = [["ad", "Adın ne?"], ["gorunus", "Nasıl görünüyorsun?"], ["gecmis", "Nereden geliyorsun?"], ["huy", "Nasıl birisin?"], ["nitelik", "Neyine güvenirsin?"], ["ozet", "İşte sen"]];
@@ -32,6 +33,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
   let step = 0;
   const form = $<HTMLFormElement>("creator"),
     originSel = $<HTMLSelectElement>("origin"),
+    bolumSel = $<HTMLSelectElement>("bolum"),
     faithSel = $<HTMLSelectElement>("faith"),
     houseSel = $<HTMLSelectElement>("house"),
     townSel = $<HTMLSelectElement>("town"),
@@ -45,6 +47,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
     $("creator-error").textContent = t;
   };
   originSel.innerHTML = `<option value="">Rastgele · kader ne verirse</option>${ORIGINS.map((o) => `<option value="${o.id}">${esc(o.label)} · ${tl(o.money)}</option>`).join("")}`;
+  bolumSel.innerHTML = `${BOGAZICI.map((s) => `<option value="${s.id}">${esc(s.bolum!)}</option>`).join("")}<option value="">Şimdi değil · hakkın durur</option>`;
   houseSel.innerHTML = `<option value="">Rastgele · aile seçilmez</option>${HOUSES.map((q) => `<option value="${q.id}">${esc(q.name)} ailesi</option>`).join("")}`;
   townSel.innerHTML = `<option value="">Rastgele</option>${[...TOWNS].sort((a, b) => a.name.localeCompare(b.name, "tr")).map((q) => `<option value="${q.id}">${esc(q.name)}</option>`).join("")}`;
   faithSel.innerHTML = FAITHS.map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join("");
@@ -116,6 +119,7 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
       base = startAttrs(originSel.value, picked);
     $("creator-sum").innerHTML = `<p><b>${esc(tidyName(nameBox.value) || "İsimsiz")}</b>${sex === "k" ? ", kadın" : ", erkek"}${ageBox.value ? `, ${esc(ageBox.value)} yaşında` : ""}</p>
       <p>${esc(o?.text ?? "Geçmişini kader belirleyecek.")}</p>
+      ${o?.id === "gsl" && bolumSel.value ? `<p>Boğaziçi Üniversitesi: <b>${esc(bolumSel.selectedOptions[0].textContent!)}</b>, birinci dönem.</p>` : ""}
       <p>Annen, baban, kardeşin: <b>${esc(TOWNS.find((q) => q.id === townSel.value)?.name ?? "memlekette")}</b>, ${esc(HOUSES.find((q) => q.id === houseSel.value)?.name.toLocaleLowerCase("tr") ?? "kaderin seçtiği")} evi. Pazar akşamları ararlar.</p>
       <p>Huyların: <b>${picked.map((id) => esc(TRAITS.find((t) => t.id === id)!.label)).join(", ") || "—"}</b></p>
       <p>${ATTRS.map((a) => `${ATTR_LABELS[a][0]} <b>${base[a] + spend[a]}</b>`).join(" · ")}</p>`;
@@ -141,6 +145,9 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
     $("creator-next").hidden = end;
     $("start").hidden = !end;
     $("origin-text").textContent = ORIGINS.find((o) => o.id === originSel.value)?.text ?? "Geçmişini, yaşını ve cebindeki parayı kader belirler. Her yeni hayat başka başlar.";
+    const lise = originSel.value === "gsl";
+    $("bolum-field").hidden = $("bolum-text").hidden = !lise;
+    $("bolum-text").textContent = BOGAZICI.find((s) => s.id === bolumSel.value)?.card ?? "Telefonunda, Okul sayfasında bekler. Kapı açık, acelesi yok.";
     const ev = HOUSES.find((q) => q.id === houseSel.value),
       town = TOWNS.find((q) => q.id === townSel.value);
     $("house-text").textContent = ev || town ? [ev?.text, town && `${town.name}: ${town.hava}`].filter(Boolean).join(" ") : "Annen, baban ve kardeşin orada kalır; telefonla yaşar, bayramda beklerler.";
@@ -181,10 +188,10 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
     }
     say("");
     const age = Number(ageBox.value);
-    on.start({ name: tidyName(nameBox.value), sex, look: { ...look, extra: sex === "k" ? look.extra | LADY : look.extra & ~LADY }, origin: originSel.value || undefined, ev: houseSel.value || undefined, town: townSel.value || undefined, faith: faithSel.value, age: age >= 18 && age <= 70 ? age : undefined, traits: picked, spend });
+    on.start({ name: tidyName(nameBox.value), sex, look: { ...look, extra: sex === "k" ? look.extra | LADY : look.extra & ~LADY }, origin: originSel.value || undefined, bolum: originSel.value === "gsl" ? bolumSel.value || undefined : undefined, ev: houseSel.value || undefined, town: townSel.value || undefined, faith: faithSel.value, age: age >= 18 && age <= 70 ? age : undefined, traits: picked, spend });
   }
 
-  originSel.onchange = houseSel.onchange = townSel.onchange = () => {
+  originSel.onchange = bolumSel.onchange = houseSel.onchange = townSel.onchange = () => {
     const at = form.querySelector(".creator-body")!.scrollTop;
     show(step);
     form.querySelector(".creator-body")!.scrollTop = at;

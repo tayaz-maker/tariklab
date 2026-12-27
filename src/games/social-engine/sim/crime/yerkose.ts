@@ -18,6 +18,7 @@ import { raconRate, train } from "../rpg.ts";
 import { bump } from "../stats.ts";
 import { cornerHours, type Stander } from "./crew.ts";
 import { startFight } from "./fight.ts";
+import { raconAct, raconGrup, raconKavga } from "./racon.ts";
 
 export const YERKOSE = new Set(["yerkose"]);
 const clamp = (v: number, lo = 0, hi = 100): number => Math.max(lo, Math.min(hi, v));
@@ -73,9 +74,10 @@ export function yerkoseView(w: World): View {
       ],
     });
   }
-  return { title: k.yer, sub: q?.sen ? "Akşamları orada kimin durduğuna bakıp senin adını söylüyorlar." : `${k.tayfa}, reisleri ${k.reis}.`, lines: [["Kimin", q?.sen ? "senin" : k.tayfa], ["Aranız", arasi(rel)], ["Raconun", String(Math.round(p.law.racon))]], groups };
+  return { title: k.yer, sub: q?.sen ? "Akşamları orada kimin durduğuna bakıp senin adını söylüyorlar." : `${k.tayfa}, reisleri ${k.reis}.`, lines: [["Kimin", q?.sen ? "senin" : k.tayfa], ["Aranız", arasi(rel)], ["Raconun", String(Math.round(p.law.racon))]], groups: out ? [...groups, ...raconGrup(w)] : groups };
 }
 export function yerkoseAct(w: World, id: string): string {
+  if (id.startsWith("rc:")) return cornerHours(minuteOf(w)) ? raconAct(w, id) : "Köşede kimse yok.";
   const k = koseBurada(w),
     p = w.player,
     m = minuteOf(w),
@@ -153,6 +155,8 @@ function kaybet(w: World, id: string): void {
 }
 /** The fight over it has ended, one way or the other. */
 export function yerKavga(w: World, how: string): string {
+  const masa = raconKavga(w, how);
+  if (masa) return masa;
   const k = koseBurada(w);
   if (!k) return "";
   const q = hal(w),

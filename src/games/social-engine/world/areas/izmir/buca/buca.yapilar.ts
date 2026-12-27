@@ -32,6 +32,18 @@ const roof = (x: number, y: number, w: number): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // The box of a horse called Geç Kalan: he looks out over the half-door, and somebody has hung a horseshoe above it (buca.mulk.ts).
+  ahir: {
+    w: 44, h: 36, ox: 0, oy: -34, sh: [22, 33, 19, 2],
+    ciz: [
+      ["cati", 0, 0, 44, 9, "#a8442f", 3, "kiremit"], ["blok", 2, 8, 40, 26, "#d8c8a4"], ["r", 3, 20, 38, 1, "#bca67e"], ["r", 10, 11, 20, 23, "#2a1c28"],
+      // the horse
+      ["r", 20, 16, 8, 14, "#7a4426"], ["r", 13, 14, 11, 6, "#8a4e2c"], ["r", 11, 16, 5, 5, "#6a3a22"], ["p", 12, 18, "#1c1420"], ["r", 14, 16, 5, 1, "#f4e6d0"], ["p", 18, 15, "#1c1420"], ["r", 21, 11, 2, 4, "#8a4e2c"], ["r", 24, 12, 3, 14, "#2a1820"], ["r", 14, 19, 9, 1, "#c23a5a"],
+      ["blok", 10, 24, 20, 10, "#4f8a5a"], ["l", 11, 25, 28, 33, "#e8f0dc"], ["l", 28, 25, 11, 33, "#e8f0dc"], ["r", 10, 24, 20, 1, "#e8f0dc"],
+      ["r", 34, 13, 1, 5, "#ffd86a"], ["r", 38, 13, 1, 5, "#ffd86a"], ["r", 35, 12, 3, 1, "#ffd86a"], ["blok", 33, 27, 8, 7, "#e0b04a"], ["r", 34, 26, 6, 1, "#f4d47a"], ["r", 5, 22, 3, 12, "#8a5a3a"], ["r", 4, 30, 5, 4, "#9aa8b4"],
+    ],
+    gece: [["r", 35, 20, 3, 4, "#ffe6a0"]], parlak: [[35, 20, 3, 4]], projektor: [[36, 21, 22, "#ffcf7a"]],
+  },
   // A second aqueduct is visible through the high central span over the stream.
   kemer: {
     w: 200, h: 126, ox: 0, oy: 0,

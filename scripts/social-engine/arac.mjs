@@ -17,6 +17,8 @@ export async function aracChecks(browser, base, out) {
       }, [to, time]);
       await page.waitForFunction(() => window.__se.target()?.id === "kapi");
       await page.keyboard.press("e");
+      const nereye = page.locator(`[data-svc="go:kapi:${to}"]`); // a gate with many places asks first where to
+      if (await nereye.count()) await nereye.tap();
       await page.locator(`[data-svc="git:${to}:${how}"]`).tap();
       await page.waitForSelector("#otobus");
     };
@@ -77,6 +79,7 @@ export async function yaziChecks(browser, base) {
       Object.assign(window.__se.world().player, { x: 42.5, y: 9.5, money: 50 });
     });
     await page.keyboard.press("e");
+    if (await page.locator('[data-svc="go:kapi:kadikoy"]').count()) await page.locator('[data-svc="go:kapi:kadikoy"]').tap();
     await page.locator('[data-svc="git:kadikoy:dolmus"]').tap();
     await page.waitForSelector("#otobus p");
     await page.waitForTimeout(240);

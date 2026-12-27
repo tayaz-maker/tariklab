@@ -17,7 +17,7 @@ const scooter = { length: 16 / 20, width: 5.5 / 20, two: true },
   motor = { ...scooter, length: 18 / 20 },
   car = { length: 24 / 20, width: 11.5 / 20, two: false },
   van = { ...car, length: 27 / 20 },
-  sizes: Record<string, Shape> = { scooter, motor, bisiklet: { ...scooter, width: 0.23 }, kareli: scooter, araba: car, taksi: car, ekip: car, panelvan: van, ambulans: van, itfaiye: van, otobus: { ...car, length: 3, width: 0.65 } };
+  sizes: Record<string, Shape> = { scooter, motor, bisiklet: { ...scooter, width: 0.23 }, kareli: scooter, araba: car, taksi: car, ekip: car, panelvan: van, ambulans: van, itfaiye: van, fayton: car, elektrikli: car, otobus: { ...car, length: 3, width: 0.65 } };
 const EPS = 1e-8;
 type Box = Shape & { u: number; v: number; rx: number; ry: number };
 /** Local axes and the enclosing rectangle. The precise test below still uses the original axes. */

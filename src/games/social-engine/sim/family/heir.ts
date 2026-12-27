@@ -19,6 +19,7 @@ import { replace, yearsGoBy } from "../people/comers.ts";
 import { baslat, lastOdds, ol, omurOf, tabloOdds } from "../body/fate.ts";
 import { blankPlayer, rentDueAfter } from "../create.ts";
 import { fromPurse, valueOf } from "../money/estate.ts";
+import { ozelAdi, ozelDegeri } from "../money/ozel.ts";
 import { ageNow, depart, makeFamily } from "./family.ts";
 import { loanLeft, mortgageLeft } from "../money/finance.ts";
 import { knownHere } from "../time/goals.ts";
@@ -194,6 +195,7 @@ export function estateOf(w: World): Estate {
   if (f.coin) good("mangir", "Mangır", coinWorth(w));
   good("birikim", "Döviz, altın, kâğıt", f.usd * eco.usd + f.eur * eco.eur + f.altin * priceOf(eco, "altin") + Object.keys(f.stocks).reduce((s, k) => s + f.stocks[k] * eco.stocks[k], 0) + f.bonds.reduce((s, b) => s + b.amount, 0));
   for (const x of p.props) good(`mulk:${x.id}`, x.label, valueOf(w, x));
+  for (const x of p.ozel ?? []) good(`ozel:${x.id}`, ozelAdi(x), ozelDegeri(x));
   for (const c of p.cars) if (c.how === "own") good(`arac:${c.id}`, VEHICLES[c.k].label, worthOf(c));
   if (p.shop) {
     const v = shopWorth(w);
@@ -339,6 +341,8 @@ export function inherit(w: World, i: number, how: Way3): string {
   // things that are taken as they stand
   const has = (id: string): boolean => s.take.includes(id);
   p.props = old.props.filter((x) => has(`mulk:${x.id}`)).map((x): Property => ({ ...structuredClone(x), ...(short ? { let: false, tenant: null, ask: undefined, offers: [], work: null } : {}) }));
+  const ozel = (old.ozel ?? []).filter((x) => has(`ozel:${x.id}`));
+  if (ozel.length) p.ozel = structuredClone(ozel);
   p.cars = old.cars.filter((c) => c.how === "own" && has(`arac:${c.id}`)).map((c) => structuredClone(c));
   if (has("dukkan") && old.shop) {
     // The same paper was on every door while the family waited. Keep each till, with no backdated sales or wages.

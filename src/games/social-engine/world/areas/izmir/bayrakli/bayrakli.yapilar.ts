@@ -34,6 +34,16 @@ const hillside = (x: number, y: number, colour: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // The sign on the tower's shoulder: forty metres of pink and blue tubes (bayrakli.mulk.ts). It reads from Karşıyaka.
+  neon: {
+    w: 88, h: 32, ox: 0, oy: -90,
+    ciz: [
+      ...her([6, 26, 46, 66, 78], (x) => [["r", x, 20, 2, 10, "#4a4a62"], ["l", x, 29, x + 5, 21, "#4a4a62"]]), ["r", 1, 1, 86, 22, "#1c1630"], ["r", 2, 2, 84, 20, "#2a2046"],
+      ["r", 3, 3, 80, 1, "#8a4a7a"], ["r", 3, 18, 80, 1, "#8a4a7a"], ["r", 3, 3, 1, 16, "#8a4a7a"], ["r", 82, 3, 1, 16, "#8a4a7a"], ["harf", 13, 7, "İYİ GECELER", "#d890b8"],
+    ],
+    gece: [["r", 3, 3, 80, 1, "#5ff0ff"], ["r", 3, 18, 80, 1, "#5ff0ff"], ["r", 3, 3, 1, 16, "#5ff0ff"], ["r", 82, 3, 1, 16, "#5ff0ff"], ["harf", 13, 7, "İYİ GECELER", "#ff7ac0"]],
+    parlak: [[1, 1, 84, 20]], projektor: [[22, 12, 40, "#ff7ac0"], [64, 12, 40, "#5ff0ff"]],
+  },
   yamac: {
     w: 180, h: 130, ox: 0, oy: 0,
     ciz: [

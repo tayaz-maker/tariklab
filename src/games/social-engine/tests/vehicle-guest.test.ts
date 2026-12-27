@@ -32,7 +32,9 @@ for (const [from, to] of [["daramcik", "kadikoy"], ["kadikoy", "daramcik"]]) {
     const before = encodeSave(w);
     assert.equal(lift(w)?.car.id, car.id);
     const action = "git:" + to + ":misafir:" + n.id;
-    assert.ok(kapiView(w).groups.some((g) => g.actions.some((a) => a.id === action)));
+    // the driver is there on the first page; where to is asked on the page of the quarter, once there are many of them
+    assert.ok(kapiView(w).groups.some((g) => g.title.startsWith(n.title) && g.actions.some((a) => a.id === "binme:" + n.id)));
+    assert.ok(kapiView(w, to).groups.some((g) => g.actions.some((a) => a.id === action)));
     assert.equal(encodeSave(w), before);
     kapiAct(w, action);
     assert.equal(w.yolda?.how, "misafir:" + n.id);

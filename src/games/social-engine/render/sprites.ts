@@ -119,7 +119,7 @@ export function riding(look: Look, k: string, col: number, a: number, winter: bo
   const g = cv.getContext("2d")!,
     rear = () => g.drawImage(s.rear, HX + s.ox, HY + s.oy),
     front = () => g.drawImage(s.front, HX + s.ox, HY + s.oy),
-    body = () => g.drawImage(who, HX - (FW >> 1) + Math.round(along * cos), HY - FEET - 7 + Math.round(along * sin * 0.75));
+    body = () => g.drawImage(who, HX - (FW >> 1) + Math.round(along * cos), HY - FEET - (k === "fayton" ? 17 : 7) + Math.round(along * sin * 0.75));
   // whatever is further from us goes first
   if (sin > 0.3) {
     rear();

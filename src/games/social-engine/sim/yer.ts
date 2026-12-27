@@ -3,7 +3,7 @@
 import type { Npc, Wheels, World } from "../core/types.ts";
 import { clockText, minuteOf } from "../core/time.ts";
 import { FIRST, HERE, evKur, evYeri, homeOfTier, homeSpots, isKnown, lay, spotsOf, venueAt } from "../world/district.ts";
-import { semtinden } from "../world/areas/index.ts";
+import { semtOf, semtinden } from "../world/areas/index.ts";
 
 /** What a clock says where one is: nothing, behind the seventh machine. */
 export const saati = (w: World): string => (venueAt(w.player.x, w.player.y)?.gizli ? "··:··" : clockText(minuteOf(w)));
@@ -15,6 +15,8 @@ export const aracSemti = (w: World, c: Wheels): string | undefined =>
   c.x > 0 ? burasi(w) : Object.entries(w.areas ?? {}).find(([, q]) => q.cars?.some(([id]) => id === c.id))?.[0];
 /** The quarter one's home is in. */
 export const evSemti = (w: World): string => w.player.home.semt ?? FIRST;
+/** Whether that house is the quarter's special property and one's own by now: it no longer says that it is for sale. */
+export const satildiMi = (w: World, bina: string): boolean => !!w.place && !!w.player.ozel?.some((q) => q.semt === w.place) && semtOf(w.place)?.mulk?.yer === bina;
 /** In another quarter than one's own bed is. */
 export const evdenUzak = (w: World): boolean => burasi(w) !== evSemti(w);
 /** The best name one has anywhere (sim/street/yeradi.ts): what is told of one in the end is told by those who knew one. */
@@ -34,7 +36,7 @@ export function bagliSemtler(w: World): { is: string[]; gidilen: string[] } {
   const c = w.player.career,
     not = (l: string[]): string[] => [...new Set(l)].filter((id) => id !== FIRST && !isKnown(id)),
     posts = [c.job?.post, c.seek?.post, w.player.service.job?.post, ...c.past.map((q) => q.post)].flatMap((id) => (id ? [semtinden(id)] : [])),
-    is = not(posts.concat(w.player.shop?.subeler?.map((q) => q.semt) ?? []));
+    is = not([...posts, ...(w.player.school.at?.id.startsWith("bgz.") ? ["sariyer"] : []), ...[...(w.player.shop?.subeler ?? []), ...(w.player.ozel ?? [])].map((q) => q.semt)]);
   const visited = Object.keys(w.player.done).flatMap((k) => (k.startsWith("semt:") ? [k.slice(5)] : []));
   if (w.yolda) visited.push(w.yolda.to); // the first visit can be saved before the map has arrived
   return { is, gidilen: not(visited).filter((id) => !is.includes(id)) };

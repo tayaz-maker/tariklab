@@ -22,6 +22,7 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./bornova.mekanlar.ts";
+import { MULK } from "./bornova.mulk.ts";
 import { neonKapi } from "../../ortak.yapilar.ts";
 import { YAPILAR } from "./bornova.yapilar.ts";
 
@@ -268,6 +269,7 @@ export const semt: Semt = {
   },
   kediler: [["bor.tebe", "TeBe", 0], ["bor.silgi", "Silgi", 3], ["bor.kayit", "Kayıt", 1], ["bor.dekan", "Dekan", 2]],
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Bölge mi, Bornova mı?", "Notları alacaksan Bornova."],
     ["Küçükpark’a gidiyorum, sen?", "Büyükpark’a. Yarısını beraber gidelim."],

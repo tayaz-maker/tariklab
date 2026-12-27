@@ -27,6 +27,7 @@ export const ORIGIN_ATTRS: Record<string, Partial<Record<Attr, number>>> = {
   tasra: { beden: 1, irade: 1 },
   asker: { beden: 2 },
   ogrenci: { zihin: 1, karizma: 1 },
+  gsl: { zihin: 1, karizma: 1 },
   gurbetci: { irade: 1, zihin: 1 },
   esnaf: { karizma: 1, sokak: 1 },
   memur: { zihin: 2 },

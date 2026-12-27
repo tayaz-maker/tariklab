@@ -18,6 +18,7 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./balcova.mekanlar.ts";
+import { MULK } from "./balcova.mulk.ts";
 import { YAPILAR } from "./balcova.yapilar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [71, 23], "bal.disarida", s, e, days);
@@ -75,7 +76,7 @@ export const semt: Semt = {
       ["pump", 118, 19], ["cart", 87, 19], ["cesme", 31, 15], ["cicekci", 60, 14], ["bikes", 21, 25], ["crate", 2, 24, 1], ["bikes", 60, 19], ["tree", 2, 13, 2],
       ["tree", 15, 13, 3], ["tree", 23, 13, 0], ["tree", 27, 15, 1], ["tree", 28, 19, 2], ["tree", 39, 13, 3],
       ["tree", 42, 18, 0], ["tree", 49, 13, 1], ["tree", 64, 13, 2], ["tree", 74, 13, 3], ["tree", 77, 15, 0],
-      ["tree", 86, 13, 1], ["tree", 89, 15, 2], ["tree", 101, 13, 3], ["tree", 116, 13, 0], ["planter", 14, 20, 0],
+      ["tree", 86, 13, 1], ["tree", 89, 15, 2], ["tree", 101, 13, 3], ["tree", 116, 13, 0], ["planter", 18, 20, 0],
       ["planter", 66, 9, 1], ["planter", 90, 20, 2], ["rug", 64, 6], ["crate", 62, 7, 0], ["planter", 68, 8, 0],
       ["rug", 71, 6], ["crate", 69, 7, 1], ["planter", 74, 8, 1], ["rug", 91, 6], ["books", 89, 7, 2],
       ["planter", 94, 8, 2],
@@ -228,6 +229,7 @@ export const semt: Semt = {
         ["ÜÇKUYULAR", "AKTARMA"], ["İNCİRALTI", "KENT ORMANI"], ["ÇAY", "BAHÇESİ"], ["ARABALI", "VAPUR"]],
       yazilar: { bufe: "GEVREK" },
       decor: [
+        { k: "mandalina", x: 10.6, y: 20.1 },
         { k: "iskele", x: 99.2, y: 31.5 }, { k: "feribot", x: 86, y: 34.4 }, { k: "bisiklet", x: 8, y: 25.8 },
         { k: "piknik", x: 34, y: 16.1 }, { k: "bahce", x: 31, y: 26 }, { k: "merdiven", x: 52.8, y: 18 },
         { k: "sundurma", x: 75.3, y: 25 }, { k: "dolmus", x: 65, y: 26.7 }, { k: "bayrak", x: 63.2, y: 20.2 },
@@ -263,6 +265,7 @@ export const semt: Semt = {
   },
   kediler: [["bal.kese", "Kese", 2], ["bal.cam", "Cam", 1], ["bal.ceyiz", "Çeyiz", 3], ["bal.rampa", "Rampa", 0]],
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Kabin sallanıyor mu?", "Sen bakma, benim dizim o."],
     ["Hangi durakta inecektik?", "Sıcak su kokunca kalk."],

@@ -9,10 +9,11 @@ import type { Hikaye } from "./hikaye.ts";
 import type { Kulup } from "./kulup.ts";
 import type { Kose } from "./kose.ts";
 import type { Mekan } from "./mekan.ts";
+import type { OzelMulk } from "./mulk.ts";
 
 /** Where one comes in and goes out: a pier, a bus stop, a station under the ground, a coach station, or the
  *  end of a street from where one goes on foot to the next quarter of the same district (yaya). `x`, `y`: where one stands. */
-export type Kapi = { tur: "iskele" | "durak" | "metro" | "otogar" | "yaya"; ad: string; x: number; y: number };
+export type Kapi = { tur: "iskele" | "durak" | "metro" | "metrobus" | "otogar" | "yaya"; ad: string; x: number; y: number };
 /** A post that can be had there, and what comes up in it; written as those of Daramcık are (world/work/jobs.ts, moments.ts). */
 export type Is = Omit<Post, "semt" | "place"> & { anlar: Moment[] };
 /** A day in the year that is the quarter's own: from when to when, what it is like on the way in, and what it leaves. */
@@ -24,6 +25,8 @@ export type Semt = {
   kisiler: PersonDef[];
   /** Which of them are women: for their portraits and their voices. */
   kadinlar: string[];
+  /** Who of them is unattached and may be courted as those of Daramcık are (sim/family/life.ts): grown up, all of them. */
+  bekar?: string[];
   kediler: [id: string, name: string, coat: number][];
   kapilar: Kapi[];
   /** What makes it itself: the square or the building one knows it by, what it sounds like, the colour of its air, a day of its own in the year
@@ -50,6 +53,8 @@ export type Semt = {
   ibadet?: Partial<Record<string, string>>;
   /** What one can do there over and above its shops, by day and by night: at least five, each of a kind that belongs there (areas/mekan.ts). */
   mekanlar?: Mekan[];
+  /** The one property that belongs to this quarter and no other. */
+  mulk?: OzelMulk;
   /** What is overheard in the bus, the minibus, the train and on the boat that go there: somebody says the first, somebody answers with the second. */
   yolda?: [string, string][];
   /** What is said of the place when there is nothing new. */

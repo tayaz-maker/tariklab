@@ -21,6 +21,7 @@ import { FIRST, SPOTS, buildingById, homeSpots, venueAt } from "../world/distric
 import { postOf } from "../world/work/jobs.ts";
 import { semt as ornek } from "./fixtures/ornek-semt.ts";
 import { KINDS, setUp } from "./watcher.ts";
+import { fightAct, fightClose } from "../sim/crime/fight.ts";
 
 await semtiGetir("kadikoy");
 const well = (w: World): void => void Object.assign(w.player, { hunger: 10, energy: 90, thirst: 0 });
@@ -242,6 +243,9 @@ test("every kind of life lives there for five days by its own routine, and the d
     for (let i = 0; i < 5 * 24 && !w.over; i++) {
       stepMany(w, 60 * TPM);
       if (p.career.at) momentAct(w, bestWay(w));
+      // whoever is stopped in a back street at night answers for themselves: that is a page of its own, and no routine presses its buttons
+      for (let k = 0; k < 80 && w.fight && !w.fight.done; k++) fightAct(w, "kac");
+      if (w.fight) fightClose(w);
       if (p.sleepUntil && venueAt(p.x, p.y)?.id === homeId(w)) nights++;
       assert.ok(p.hunger < 99.5, `${kind} starves in Kadıköy`);
     }

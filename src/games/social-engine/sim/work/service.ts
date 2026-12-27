@@ -23,7 +23,7 @@ import { closeFor, type View, type WayOut } from "./career.ts";
 const FERRY = { x: 25.5, y: 28.5 };
 export const EXCUSE = 125; // lira for a postponement without a school
 export const FINE = 281; // and for having let the day go by
-const CALLED = ["tasra", "ogrenci"]; // the others have been, or have paid their way out abroad
+const CALLED = ["tasra", "ogrenci", "gsl"]; // the others have been, or have paid their way out abroad
 export { emptyService } from "../bare.ts";
 
 /** How things stand on the first morning. `sex` unknown: nobody is asked anything yet. */

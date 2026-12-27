@@ -45,7 +45,7 @@ export function fromPurse(w: World, sum: number, what = "ev"): boolean {
   watch.purse?.(what, -own);
   return true;
 }
-const toBank = (w: World, sum: number, what = "kira geliri"): void => {
+export const toBank = (w: World, sum: number, what = "kira geliri"): void => {
   w.player.fin.bank = r2(w.player.fin.bank + sum);
   watch.purse?.(what, sum);
 };

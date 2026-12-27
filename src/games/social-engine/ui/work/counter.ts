@@ -5,6 +5,7 @@ import { tablePic } from "../crime/caper.ts";
 import { icon } from "../icons.ts";
 import { duvar, halBas, alinti } from "../pages.ts";
 import { mekanPic } from "../play/mekan.ts";
+import { ozelPic } from "../money/ozel.ts";
 import { zanaatPic } from "../play/zanaat.ts";
 import { egriPic } from "../body/habit.ts";
 import { ware } from "../money/wares.ts";
@@ -26,7 +27,7 @@ export function counterPage(w: World, svc: Counter): [string, boolean] {
       return lines.length ? `<div class="rows">${lines.join("")}</div>` : "";
     };
   return [
-    `<h2>${esc(v.title)}</h2><p>${esc(v.sub)}</p>${svc.id === "masa" ? `<img class="masa" alt="" src="${tablePic(w)}" />` : svc.id === "huy" ? egriPic(w) : svc.id === "hal" ? halBas(w) : svc.id === "hobi" ? duvar(w) : svc.id === "radyo" ? radyoBas(w) : svc.id === "conk" ? conkBas(w) : svc.id.startsWith("mekan:") ? mekanPic(w, svc.id) : ""}
+    `<h2>${esc(v.title)}</h2><p>${esc(v.sub)}</p>${svc.id === "masa" ? `<img class="masa" alt="" src="${tablePic(w)}" />` : svc.id === "huy" ? egriPic(w) : svc.id === "hal" ? halBas(w) : svc.id === "hobi" ? duvar(w) : svc.id === "radyo" ? radyoBas(w) : svc.id === "conk" ? conkBas(w) : svc.id.startsWith("mekan:") ? mekanPic(w, svc.id) : svc.id.startsWith("ozel:") ? ozelPic(w, svc.id) : ""}
       ${svc.msg ? `<p class="said" role="status">${esc(svc.msg)}</p>` : ""}
       ${table(v.lines)}
       ${v.closed ? `<p class="shut">${esc(v.closed)}</p>` : ""}

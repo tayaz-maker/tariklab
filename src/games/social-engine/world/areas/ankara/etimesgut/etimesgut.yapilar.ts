@@ -31,6 +31,21 @@ const fin = (): Komut[] => Array.from({ length: 35 }, (_, j): Komut[] => {
 }).flat();
 
 export const YAPILAR: Record<string, Resim> = {
+  // The beet wagon that never left: a counter where its door was, a striped awning, a lamp over the steps (etimesgut.mulk.ts).
+  vagon: {
+    w: 76, h: 34, ox: 0, oy: -32, sh: [37, 31, 34, 2],
+    ciz: [
+      ["r", 1, 31, 74, 1, "#6a5a60"], ...her([3, 13, 23, 33, 43, 53, 63], (x) => [["r", x, 32, 4, 1, "#7a4a34"]]),
+      ["r", 2, 3, 70, 2, "#5a3428"], ["r", 4, 1, 66, 2, "#7a4a38"], ["blok", 3, 5, 68, 19, "#a8482f"],
+      ...her([3, 9, 15, 21, 53, 59, 65], (x) => [["r", x + 5, 6, 1, 17, "#7e3222"]]), ["r", 3, 14, 23, 1, "#c4684a"], ["r", 49, 14, 22, 1, "#c4684a"],
+      // the counter, its glass and what is under it
+      ["r", 27, 7, 21, 17, "#3a2430"], ["r", 28, 8, 19, 8, "#ffcf7a"], ["blok", 26, 16, 23, 8, "#e8d4b0"], ["r", 28, 18, 19, 4, "#bfe6ee"], ...her([29, 34, 39, 44], (x) => [["r", x, 20, 3, 2, "#e0902a"], ["p", x + 1, 19, "#fff6e4"]]),
+      ...[0, 1, 2, 3, 4, 5, 6, 7].map((i): Komut => ["r", 25 + i * 3, 4, 3, 4, i % 2 ? "#fff6e4" : "#c23a5a"]),
+      ["harf", 53, 7, "PAN", "#f4dcc0"], ["r", 1, 23, 72, 2, "#3a3a46"], ["r", 1, 20, 2, 4, "#3a3a46"], ["r", 73, 20, 2, 4, "#3a3a46"],
+      ...her([12, 21, 53, 62], (x) => [["e", x, 28, 4, 3, "#2b2436"], ["e", x, 28, 2, 1, "#9aa0ac"]]), ["r", 31, 26, 13, 2, "#8a5a3a"], ["r", 29, 29, 17, 2, "#8a5a3a"],
+    ],
+    gece: [["r", 28, 8, 19, 8, "#ffe6a0"]], parlak: [[27, 7, 21, 9], [26, 16, 23, 7]], projektor: [[37, 13, 26, "#ffcf7a"]],
+  },
   istasyon: {
     w: 185, h: 106, ox: 0, oy: 0,
     ciz: [

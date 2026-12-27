@@ -7,9 +7,11 @@ import type { Semt } from "../world/areas/semt.ts";
 import { FIRST, H, HERE, SERVICES, SPOTS, W, VENUES, isGround, isOpen, lay, roomAt, tileAt } from "../world/district.ts";
 import { SEMTLER, ekle, kayitOf } from "../world/areas/index.ts";
 import { FAITHS, PEOPLE } from "../world/people.ts";
+import type { OzelMulk } from "../world/areas/mulk.ts";
 import { HARFLER, ICKILI, TURLER, uygunMu, uygunluk } from "../world/areas/mekan.ts";
 import { ilceOf } from "../world/turkiye.ts";
 import { istasyonVar } from "../world/ulasim.ts";
+import { MB } from "../world/metrobus.ts";
 import { T, mapOf } from "../world/plan.ts";
 import { createWorld } from "../sim/create.ts";
 import { gec } from "../sim/gecis.ts";
@@ -28,12 +30,12 @@ import { isThing } from "../render/things.ts";
 export const EN_AZ = { bina: 12, mekan: 4, komsu: 18, is: 3, kedi: 2, ev: 4, soz: 12, kapi: 1, bank: 4, lamba: 10 } as const;
 /** What a real place has to have on top of that (docs/social-engine/SEMT_REHBERI.md, 4). The one for the tests is no place. */
 export const GERCEK = { bina: 22, mekan: 6, komsu: 28, bosluk: 0.08, yapi: 5, resim: 8, taninan: 6, kaynak: 5, is: 3, hikaye: 3, soylenti: 10, sohbet: 6 } as const;
-/** Istanbul is the largest of the three and the most is asked of it (the owner, 27 December 2026: "istanbul en detaylısı"). Kadıköy was written before
- *  this was decided and is being brought up to it; Karagümrük is a small quarter (his word as well). */
+/** Istanbul is the largest of the three and the most is asked of it (the owner, 27 December 2026: "istanbul en detaylısı"). Karagümrük is a small
+ *  quarter (his word as well). */
 export const ISTANBUL = { bina: 28, mekan: 7, komsu: 42, bosluk: 0.06, yapi: 8, resim: 14, taninan: 9, kaynak: 8, is: 4, hikaye: 6, soylenti: 14, sohbet: 8 } as const;
-const cita = (ilce: string, id: string): Record<keyof typeof ISTANBUL, number> => (ilceOf(ilce)?.il === "istanbul" && !["kadikoy", "karagumruk"].includes(id) ? ISTANBUL : GERCEK);
+const cita = (ilce: string, id: string): Record<keyof typeof ISTANBUL, number> => (ilceOf(ilce)?.il === "istanbul" && id !== "karagumruk" ? ISTANBUL : GERCEK);
 /** What a quarter's file may take from elsewhere, and what never stands in one. */
-const ICERI = /^(\.\.\/)+(core\/time|world\/(kisi|oda|areas\/semt|areas\/ortak\.yapilar|areas\/mekan|plan)|kisi|oda|plan|semt|mekan|ortak\.yapilar)\.ts$|^\.\/[a-z-]+(\.yapilar|\.mekanlar)?\.ts$/,
+const ICERI = /^(\.\.\/)+(core\/time|world\/(kisi|oda|areas\/semt|areas\/ortak\.yapilar|areas\/istanbul\/metrobus\.yapilar|areas\/mekan|areas\/mulk|plan)|kisi|oda|plan|semt|mekan|mulk|ortak\.yapilar|metrobus\.yapilar)\.ts$|^\.\/[a-z-]+(\.yapilar|\.mekanlar|\.mulk)?\.ts$/,
   DISARI = /\b(document|window|fetch|localStorage|Math\.random|Date\.now|new Date|Image|Audio|eval)\b|url\(|data:|\.(png|jpe?g|webp|gif|svg|mp3|ogg|wav|ttf|woff2?)\b/;
 function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: string) => void, GERCEK: Record<keyof typeof ISTANBUL, number>, ada = false): void {
   const q = s.plan,
@@ -82,7 +84,8 @@ function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: st
     no(!b, `${ad} "${b?.name}" tabelasının önünde duruyor; yana kaydır`);
     const ip = (q.look.flags ?? []).find(([x, y, l, tur]) => tur !== "isik" && Math.abs(y - d.y) < 1.6 && d.x + 1.5 > x && d.x - 1.5 < x + l);
     no(!ip, `${ad} asılı ${ip?.[3] === "fener" ? "fenerlerin" : "bayrakların"} arkasında (${ip?.slice(0, 3)}); birini kaydır`);
-    no(!q.lamps.some(([x, y]) => onunde(y, 2.2) && Math.abs(x - d.x) < 1.1), `${ad} bir lambanın arkasında; birini kaydır`);
+    const yari = (Math.max(...(q.look.levhalar?.[d.a ?? 0] ?? [""]).map((t) => wordWidth(t))) / 2 + 3) / 20; // (half a plate, in cells)
+    no(!q.lamps.some(([x, y]) => onunde(y, 2.2) && Math.abs(x - d.x) < yari), `${ad} bir lambanın arkasında; birini kaydır`);
   }
   // what is written on a drawing is not painted over by what comes after it
   for (const [k, g] of Object.entries(r)) {
@@ -130,7 +133,7 @@ function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: st
   no((head("Sıra")[0] ?? "").split(">").length >= 5, 'dosyanın başında "// Sıra: a > b > c > d > e" yok (gelen, hangi sırayla yürür)');
   no((head("Tanınan")[0] ?? "").split(",").length >= GERCEK.taninan, `dosyanın başında "// Tanınan: …" en az ${GERCEK.taninan} yer saymalı`);
   no(new Set(head("Kaynak").filter((t) => /^(?!https?:)[\w-]+(\.[\w-]+)+\/\S+$/.test(t))).size >= GERCEK.kaynak, `dosyanın başında en az ${GERCEK.kaynak} ayrı "// Kaynak: tr.wikipedia.org/wiki/…" satırı olmalı (başına protokol yazılmaz; oyun ağdan bir şey almaz, testi de böyle bakar)`);
-  for (const f of [file, file.replace(/\.ts$/, ".yapilar.ts"), file.replace(/\.ts$/, ".mekanlar.ts")]) {
+  for (const f of [file, file.replace(/\.ts$/, ".yapilar.ts"), file.replace(/\.ts$/, ".mekanlar.ts"), file.replace(/\.ts$/, ".mulk.ts")]) {
     if (!existsSync(f)) continue;
     const code = readFileSync(f, "utf8"),
       bare = code.replace(/^\s*\/\/.*$/gm, "");
@@ -190,6 +193,54 @@ function mekanlar(s: Semt, id: string, ilce: string, no: (ok: unknown, text: str
     }
   }
 }
+/** What is wrong with the one property of a quarter that is no flat (world/areas/mulk.ts); Daramcık's is held to the same. */
+export function mulkHatalari(q: OzelMulk, on: string, kim: Set<string>, plan: Pick<Semt["plan"], "buildings" | "services" | "look"> & Partial<Pick<Semt["plan"], "props">>, kapilar: { x: number; y: number }[]): string[] {
+  const out: string[] = [], ad = `mülk "${q.ad}"`, no = (ok: unknown, text: string): void => void (ok || out.push(`${ad}: ${text}`)),
+    soz = (l: string[] | undefined, min: number, what: string): void => {
+      no(l && l.length >= min && new Set(l).size === l.length, `${what}: en az ${min} ayrı söz`);
+      for (const t of l ?? []) no(t.length >= 20 && t.length <= 150 && !/undefined|"|\{/.test(t), `${what}: 20–150 harf, kıvrık tırnak: "${t}"`);
+    },
+    etki = (fx: string | undefined): boolean => !!fx && fx.split(" ").every((t) => { const m = /^([a-z]+)(-?\d+(?:\.\d+)?)$/.exec(t); return !!m && m[1] !== "p" && m[1] !== "a" && (HARFLER as readonly string[]).includes(m[1]); });
+  no(q.id === `${on}mulk` || q.id === `${on}kosk`, `kimliği "${on}mulk" olmalı`);
+  no(q.ad.length >= 6 && q.ad.length <= 40 && q.kisa.length >= 4 && q.kisa.length <= 22, "adı 6–40, kısası 4–22 harf");
+  const bina = plan.buildings.find((b) => b.id === q.yer), cizim = plan.look?.decor.some((d) => d.k === q.yer && Math.hypot(d.x - q.x, d.y - q.y) <= 4);
+  no(bina ? q.x > bina.x0 && q.x < bina.x1 && Math.abs(q.y - bina.y1 - 0.5) < 0.2 : cizim, `yer ("${q.yer}") ya kapısı güneyinde duran bir bina ya da dört karo içinde duran bir çizim olmalı`);
+  for (const v of [...plan.services, ...kapilar]) no(Math.hypot(v.x - q.x, v.y - q.y) >= 1.4, `kapısı başka bir kapıya 1,4 karodan yakın (${v.x}, ${v.y})`);
+  const onu = plan.props?.find((p) => Math.floor(q.x) === p[1] && Math.floor(q.y) === p[2]);
+  no(!onu, `kapısının önünde ${onu?.[0]} duruyor (${onu?.[1]}, ${onu?.[2]}); birini kaydır`);
+  // what it costs, and what it brings: between a tenth and a sixth of it in a year, before its troubles
+  const hepsi = q.fiyat + q.tamir.reduce((v, t) => v + t.tl, 0), oran = (q.gelir * 0.8 * 0.86 * 52) / hepsi;
+  no(q.fiyat >= 60000 && q.fiyat <= 2500000 && q.tamir.length === 3 && q.tamir.every((t) => t.tl >= q.fiyat * 0.03 && t.tl <= q.fiyat * 0.25 && t.gun >= 3 && t.gun <= 30), "fiyat 60 bin–2,5 milyon; üç iş, her biri fiyatın yüzde 3–25'i, 3–30 gün");
+  no(oran >= 0.09 && oran <= 0.165, `yılda koyduğunun yüzde ${(oran * 100).toFixed(1)}'ini getiriyor; 9 ile 16,5 arasında olmalı`);
+  no(!q.aylar || (q.aylar.length === 12 && q.aylar.every((v) => v >= 0.2 && v <= 2) && Math.abs(q.aylar.reduce((a, b) => a + b, 0) / 12 - 1) <= 0.1), "aylar: on iki sayı, 0,2–2 arası, ortalaması 1");
+  no(kim.has(q.bakan), `bakan "${q.bakan}" semtin komşusu değil`);
+  soz(q.satilik, 3, "satilik");
+  soz(q.hafta, 3, "hafta");
+  for (const t of q.tamir) {
+    no(t.ad.length >= 6 && t.ad.length <= 40, `"${t.ad}" 6–40 harf`);
+    soz([t.oldu], 1, t.ad);
+  }
+  no(q.dertler.length >= 3 && new Set(q.dertler.map((d) => d.id)).size === q.dertler.length, "en az üç ayrı dert");
+  for (const k of ["yaz", "kis"]) no(q.dertler.filter((d) => !d.mevsim || d.mevsim === k).length >= 2, `${k} için en az iki dert`);
+  for (const d of q.dertler) {
+    no(/^[a-z]+$/.test(d.id) && d.care.length >= 6 && d.care.length <= 40 && d.tl >= 200 && d.tl <= 2500, `dert "${d.id}": çaresi 6–40 harf, ₺200–2500`);
+    soz([d.soz], 1, d.id);
+    soz([d.oldu], 1, d.id);
+    soz([d.boyle], 1, d.id);
+  }
+  no(q.isler.length >= 3 && q.isler.length <= 5 && new Set(q.isler.map((e) => e.id)).size === q.isler.length, "üç ile beş arasında iş, kimlikleri ayrı");
+  no(!q.isler[0].mevsim && !q.isler[0].zar && !q.isler[0].tl, "ilk iş her mevsim, zarsız ve parasız yapılır");
+  no(q.isler.some((e) => e.zar), "en az bir işte zar olmalı");
+  for (const e of q.isler) {
+    no(/^[a-z]+$/.test(e.id) && e.ad.length >= 3 && e.ad.length <= 34 && e.dk >= 5 && e.dk <= 90 && (e.tl ?? 0) <= 100 && (e.enerji ?? 0) <= 20, `iş "${e.ad}": düğmesi en çok 34 harf, 5–90 dakika`);
+    soz(e.olur, 2, e.ad);
+    no(etki(e.etki) && !e.zar === !e.olmaz && !e.zar === !e.olmazEtki && (!e.olmazEtki || etki(e.olmazEtki)), `iş "${e.ad}": etkisi harf ve sayı (para ve içki yok); zar varsa olmaz ve olmazEtki de yazılır`);
+    if (e.olmaz) soz(e.olmaz, 1, e.ad);
+    no(!e.biri || kim.has(e.biri), `iş "${e.ad}": "${e.biri}" komşulardan biri değil`);
+  }
+  no(q.veda.includes("{tl}") && q.veda.length >= 40 && q.veda.length <= 170, "veda: 40–170 harf, içinde {tl}");
+  return out;
+}
 export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): string[] {
   const out: string[] = [],
     no = (ok: unknown, text: string): void => void (ok || out.push(text)),
@@ -234,10 +285,13 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
   if (s.on !== "orn.") {
     gercekYer(s, file, no, cita(ilce, id), !!ilceOf(ilce)?.ada);
     mekanlar(s, id, ilce, no);
+    no(s.mulk, "mulk: her semtin bir özel mülkü olur (areas/mulk.ts)");
+    if (s.mulk) mulkHatalari(s.mulk, s.on, new Set(s.kisiler.map((n) => n.id)), s.plan, [...(s.mekanlar ?? []), ...s.kapilar]).forEach((t) => out.push(t));
   }
   const kayit = kayitOf(id);
   if (kayit && kayit.id !== "bakilan" && s.on !== "orn.") {
     no(!!kayit.otogar === s.kapilar.some((k) => k.tur === "otogar"), `otogar: listede "otogar: true" yazan yerin otogar kapısı olur, yazmayanın olmaz`);
+    no(!!MB[id] === s.kapilar.some((k) => k.tur === "metrobus"), `metrobus: yalnız gerçek hattın yanındaki semtlerin kapısı olur (world/metrobus.ts: MB); ${MB[id] ? `bu semtin durağı "${MB[id].durak}", kapısı eksik` : "bu semt listede yok"}`);
     no(!s.kapilar.some((k) => k.tur === "metro") || kayit.istasyon, "metro: kapısı olan yer, listede (world/areas/index.ts) durağının adını da yazar: istasyon");
     no(!kayit.istasyon || istasyonVar(ilceOf(ilce)!.il, kayit.istasyon), `istasyon: "${kayit.istasyon}" world/ulasim.ts içinde bu şehrin hiçbir hattında yok`);
     no(!s.kapilar.some((k) => k.tur === "iskele") || ilceOf(ilce)?.kiyi, "iskele: bu ilçe world/turkiye.ts içinde deniz kıyısında değil");
@@ -421,6 +475,7 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
     // ---- what they say ----
     const said = Object.keys(s.own).length;
     no(said >= Math.min(EN_AZ.soz, s.kisiler.length) || s.on === "orn.", `${said} komşunun kendi sözü var, en az ${EN_AZ.soz}`);
+    for (const k of s.bekar ?? []) no((s.kisiler.find((n) => n.id === k)?.age ?? 0) >= 21, `bekar: ${k} yok ya da yirmi birinden küçük`);
     for (const k of [...Object.keys(s.own), ...Object.keys(s.bio), ...s.kadinlar]) no(s.kisiler.some((n) => n.id === k), `söz ya da kadinlar: ${k} diye biri yok`);
     for (const [k, l] of [...Object.entries(s.own), ...Object.entries(s.bio)]) for (const t of l) no(t.length > 12 && t.length < 130 && !/\s$|^\s/.test(t), `${k}: söz çok kısa, çok uzun ya da boşluklu: "${t}"`);
 

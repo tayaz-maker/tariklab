@@ -14,6 +14,7 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./karabaglar.mekanlar.ts";
+import { MULK } from "./karabaglar.mulk.ts";
 import { YAPILAR } from "./karabaglar.yapilar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [64, 23], "kbl.disarida", s, e, days);
@@ -99,7 +100,7 @@ export const semt: Semt = {
       [3, 12.9], [12, 12.9], [21, 12.9], [29, 12.9], [42, 12.9], [49, 12.9], [61, 12.9], [71, 12.9],
       [80, 12.9], [90, 12.9], [102, 12.9], [114, 12.9], [3, 23.9], [12, 23.9], [22, 23.9], [29, 23.9],
       [40, 23.9], [50, 23.9], [60, 23.9], [69, 23.9], [81, 23.9], [92, 23.9], [105, 23.9], [116, 23.9],
-      [21, 17], [28, 18], [32, 16], [56.5, 15], [61, 18], [68, 15], [89, 18], [97, 15],
+      [21, 17], [28, 18], [32, 16], [56.5, 15], [61, 18], [68, 15], [89, 18], [98.4, 15],
       [7, 25.7], [57, 25.4], [89, 25.1], [110, 25.4], [83, 18],
     ],
     services: [
@@ -258,6 +259,7 @@ export const semt: Semt = {
   },
   kediler: [["kbl.telas", "Telaş", 2], ["kbl.toz", "Toz", 3], ["kbl.zimba", "Zımba", 0], ["kbl.somun", "Somun", 1]],
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Şu süngeri az çeker misin?", "Benimki değil, bütün sıra tutuyor."],
     ["Bozyaka’ya varmadan söylesene.", "Sen uyu, tepsiyi ben tutarım."],

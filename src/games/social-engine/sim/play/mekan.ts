@@ -16,6 +16,8 @@ import { lodos } from "../body/fate.ts";
 import { consume, has, hold } from "../body/vice.ts";
 import type { Action, Group, View } from "../money/finance.ts";
 import { fromPurse } from "../money/estate.ts";
+import { raconAct, raconGrup } from "../crime/racon.ts";
+import { oyunAct, oyunGrup } from "./semtoyun.ts";
 import { isRaining, say } from "../people/npc.ts";
 import { chanceOf } from "../people/story.ts";
 import { clamp } from "../people/told.ts";
@@ -196,6 +198,8 @@ function turGrup(w: World, q: Mekan): Group[] {
     out.push({ title: "File", note: t === "pazar" ? (aksamPazari(m) ? "Akşam pazarı. Tezgâhlar toplanırken fiyat da toplanır." : "Beş buçuktan sonra yarı fiyatına iner.") : "Kasayla alana ucuz.", actions: [{ id: "file", label: `Haftalık erzak · ${lira(v)}`, ...kapiOff(dolu ? "dolabın dolu" : yok(w, v)) }] });
   }
   if (t === "hal") out.push({ title: "Kamyon", actions: [{ id: "kasa", label: `Kasa taşı · ${lira(TL.kasa)} alırsın`, not: "2 saat", ...kapiOff(kac(w, q, "kasa") ? "bugünlük yeter" : p.energy < 26 ? "belin taşımaz" : !icinde([hm(2), hm(9)], todOf(m)) ? "kamyonlar gece ikide gelir" : "") }] });
+  if (t === "racon") out.push(...raconGrup(w));
+  out.push(...oyunGrup(w, q));
   if (t === "sanayi") {
     const c = aracim(w), v = c ? r2(repairPrice(c) * 0.75) : 0;
     out.push({ title: "Usta", note: "Üç dükkân yan yana, fiyat kırışırlar.", actions: [{ id: "tamir", label: c ? `Aracını baktır · ${lira(v)}` : "Aracını baktır", ...kapiOff(!c ? "aracın bu semtte değil" : !needsRepair(c) ? "bir şeyi yok" : yok(w, v)) }] });
@@ -427,7 +431,7 @@ function turAct(w: World, q: Mekan, id: string, el: number | null): string {
     hold(w, "semt", 40);
     return pick2(w, SANAYI_);
   }
-  return "";
+  return oyunAct(w, q, id, el);
 }
 export function mekanAct(w: World, id: string, action: string): string {
   const q = mekanOf(w, id), p = w.player, [verb, arg] = action.split(":");
@@ -450,6 +454,7 @@ export function mekanAct(w: World, id: string, action: string): string {
   const el = arg !== undefined && verb !== "is" ? Number(arg) : null, zar = verb.endsWith("zar"), is = zar ? verb.slice(0, -3) : verb;
   if (verb !== "is" && q.tur === "pavyon") return pavyonAct(w, q, is, Number.isFinite(el) ? el : null);
   const ilk = gel(w, q);
+  if (verb === "rc") return [raconAct(w, action), ilk].filter(Boolean).join(" ");
   if (verb !== "is") return [turAct(w, q, is, Number.isFinite(el) ? el : null), gorul(w, q), ilk].filter(Boolean).join(" ");
   const e = q.isler.find((x) => x.id === arg)!, n = e.biri ? w.npcs.find((x) => x.id === e.biri) : undefined, tutar = fiyat(w, q, e.tl ?? 0), t = masaOf(w, q);
   if (t && e.tl) t.tl += e.tl; // it is put on the bill
@@ -484,6 +489,7 @@ export function mekanBench(w: World, page: string, id: string): MekanBench | nul
   if (!q) return null;
   if (id === "dans") return { oyun: "dans", ad: q.tur === "pavyon" ? "Oyun havası" : "Pist", zor: zor((p.done.dans ?? 0) / 4), el: 0 };
   if (id === "kurek") return { oyun: "kurek", ad: "Kürek", zor: zor((p.done.kurek ?? 0) / 2), el: zor((p.rpg.attr.beden - 3) / 1.5) };
+  if (id === "mac") return { oyun: "dans", ad: "Tezahürat", zor: zor(1 + (p.tribun?.[burasi(w)]?.son.length ?? 0) / 4), el: zor((p.rpg.attr.karizma - 3) / 2) };
   if (id === "balon") return { oyun: "nisan", ad: "Balonlar", zor: 1, el: 1 };
   return id === "pota" ? { oyun: "basket", ad: "Pota", zor: 1, el: zor((p.rpg.attr.beden - 3) / 1.5) } : null;
 }

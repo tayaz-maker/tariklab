@@ -16,6 +16,9 @@ export async function semtChecks(browser, base, out, id = "ornek", look = [[12, 
     shot = (name) => page.screenshot({ path: `${out}/semt-${id}-${name}.png` }),
     ride = async (to) => {
       await page.waitForSelector("#panel:not([hidden]) [data-svc]");
+      // a gate with many places asks first where to, and on the next page how
+      const nereye = page.locator(`[data-svc="go:kapi:${to}"]`);
+      if (await nereye.count()) await nereye.tap();
       await page.locator(`[data-svc^="git:${to}:"]`).first().tap();
       await page.waitForFunction((q) => { const w = window.__se.world(); return (w.place ?? "daramcik") === q && !w.yolda && !w.player.held; }, to, { timeout: 60000 });
     };

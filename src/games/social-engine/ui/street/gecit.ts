@@ -8,6 +8,7 @@ import { isWinter } from "../../core/season.ts";
 import { RENK } from "../../render/otobus.ts";
 import { PAINT } from "../../render/wheels.ts";
 import { css } from "../../render/pix.ts";
+import { ARKA } from "../../render/yol/duraklar.ts";
 import { SURE, YOLU, ciz } from "../../render/yol/index.ts";
 import { type Sahne, type Tur, gidilen, hizi } from "../../render/yol/kit.ts";
 import { soforOf, taksiVaris } from "../../sim/street/dama.ts";
@@ -16,14 +17,16 @@ import { duraklar, rideX } from "../../sim/street/tram.ts";
 import { KINDS } from "../../sim/street/wheels.ts";
 import { burasi, semtiOf } from "../../sim/yer.ts";
 import { kapilarOf, kayitOf, semtAdi, semtOf } from "../../world/areas/index.ts";
+import { MB_ARA } from "../../world/metrobus.ts";
 import { LAFLAR } from "../../world/street/laflar.ts";
+import { MBLAF } from "../../world/street/metrobus.ts";
 import { ilOf } from "../../world/turkiye.ts";
 
 /** The part of the picture that belongs to the clock; what is left of it is getting off. */
 const VARIS = 0.9,
   /** Where it begins for whoever has been watching the bus come in on the street. */
   KAPIDA = 0.115;
-type Yol = { key: string; tur: Tur; m0: number; t0: number; T: number; q: Partial<Sahne>; canli?: (w: World) => { sayac?: number; agiz?: "ben" | "o" } };
+type Yol = { key: string; tur: Tur; m0: number; t0: number; T: number; q: Partial<Sahne>; canli?: (w: World) => { sayac?: number; agiz?: "ben" | "o"; yer?: string } };
 type Hal = Yol & { t: number; s: number; son: number; atla: boolean; bitti: number; el: HTMLElement; cv: HTMLCanvasElement; soz: HTMLElement; duyuldu: boolean; ust: number; /** Seconds driven while the clock stood. */ bekle: number; /** What the meter last had to run up to. */ tl?: number };
 let hal: Hal | null = null;
 let tek: { key: string; m0: number } | null = null; // a journey already begun keeps its beginning
@@ -31,7 +34,9 @@ const saat = (w: World): number => minuteOf(w) + (w.tick % TPM) / TPM;
 const buyuk = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
 /** At most six stops are shown: the first, the last, and some between. */
 const seyrek = (d: string[]): string[] => (d.length <= 6 ? d : Array.from({ length: 6 }, (_, i) => d[Math.round((i * (d.length - 1)) / 5)]));
-const HOW: Record<string, Tur> = { durak: "otobus", dolmus: "dolmus", taksi: "taksi", metro: "metro", tramvay: "tramvay", iskele: "vapur", otogar: "otogar", yaya: "yaya", kamyon: "tasima" };
+/** Of the metrobus's many, rather those one can tell by what stands behind them (render/yol/duraklar.ts). */
+const taninan = (d: string[]): string[] => { const l = d.filter((s, i) => i === 0 || i === d.length - 1 || ARKA[s]); return l.length < 4 ? seyrek(d) : seyrek(l); };
+const HOW: Record<string, Tur> = { durak: "otobus", dolmus: "dolmus", taksi: "taksi", metro: "metro", metrobus: "metrobus", tramvay: "tramvay", iskele: "vapur", otogar: "otogar", yaya: "yaya", kamyon: "tasima" };
 
 /** Seconds a journey with choices in it takes at its own pace (sim/street/otobus.ts), from one minute to another. */
 function sureler(w: World, a: number, b: number): number {
@@ -46,7 +51,7 @@ function simdi(w: World): { key: string; son: number } | null {
   // a taxi to another quarter drives off in this one: the same passenger, the same picture
   if (p.held === "yolda" && y?.how === "taksi") return { key: `taksi|${(p.done.taksi ?? 1) - 1}|${y.to}`, son: y.at };
   if (p.held === "taksi" && w.taksi) return { key: `taksi|${p.done.taksi ?? 0}|${w.taksi.semt ?? w.taksi.ad}`, son: taksiVaris(w) };
-  if (p.held === "yolda") return y && !(y.bus && saat(w) < y.bus.kalkis) ? { key: `${y.to}|${y.how}|${p.done.yolda ?? 0}`, son: y.at } : null;
+  if (p.held === "yolda") return y && !(y.bus && !y.bus.mb && saat(w) < y.bus.kalkis) ? { key: `${y.to}|${y.how}|${p.done.yolda ?? 0}`, son: y.at } : null;
   if (p.held === "tramvay") return p.ride && rideX(w) !== null ? { key: `tram|${p.ride.m0}`, son: p.ride.m1 } : null;
   return null;
 }
@@ -81,11 +86,12 @@ function kur(w: World, key: string): Yol {
   if (orali?.length && ["otobus", "dolmus", "metro", "tramvay", "vapur"].includes(tur)) q.soz = orali[Math.floor(hash(w.seed, m, 82) * orali.length)];
   // the suburban lines run under the open sky, past the town
   const ustte = !!y.ray && BANLIYO.has(y.ray.hat);
-  if (y.ray) Object.assign(q, { ...(ustte ? { banliyo: true } : {}), hat: { ad: y.ray.hat, renk: y.ray.renk, duraklar: seyrek(y.ray.d) }, nereden: y.ray.d[0], nereye: y.ray.d.at(-1), renk: y.ray.renk });
+  if (y.bus?.mb) Object.assign(q, { soz: MBLAF[Math.floor(hash(w.seed, m, 83) * MBLAF.length)], yon: y.bus.mb.yon, dolu: y.bus.mb.dolu, kopru: y.bus.mb.kopru === undefined ? undefined : (y.bus.mb.kopru - y.bus.kalkis + MB_ARA / 2) / (y.bus.mb.in - y.bus.kalkis) });
+  if (y.ray) Object.assign(q, { ...(ustte ? { banliyo: true } : {}), hat: { ad: y.ray.hat, renk: y.ray.renk, duraklar: y.bus?.mb ? taninan(y.ray.d) : seyrek(y.ray.d) }, nereden: y.ray.d[0], nereye: y.ray.d.at(-1), renk: y.ray.renk });
   // those that have something to choose on the way keep their own pace; the others take as long as their picture does
-  return { key, tur: ustte ? "tramvay" : tur, m0: y.bus ? y.bus.kalkis : m0, t0: y.bus || y.misafir ? KAPIDA : 0, q,
-    T: y.bus ? sureler(w, y.bus.kalkis, y.at) / (VARIS - KAPIDA) : y.misafir ? Math.max(5, (y.at - m0) / 2 / (VARIS - KAPIDA)) : SURE[ustte ? "tramvay" : tur],
-    canli: tur === "misafir" ? () => ({ agiz: "o" }) : tur === "taksi" ? (v) => ({ sayac: v.yolda?.tl }) : undefined };
+  return { key, tur: ustte ? "tramvay" : tur, m0: y.bus ? y.bus.kalkis : m0, t0: y.bus?.mb ? 0 : y.bus || y.misafir ? KAPIDA : 0, q,
+    T: y.bus ? sureler(w, y.bus.kalkis, y.bus.mb?.in ?? y.at) / (VARIS - KAPIDA) : y.misafir ? Math.max(5, (y.at - m0) / 2 / (VARIS - KAPIDA)) : SURE[ustte ? "tramvay" : tur],
+    canli: y.bus?.mb ? (v) => ({ yer: v.yolda?.bus?.mb?.yer }) : tur === "misafir" ? () => ({ agiz: "o" }) : tur === "taksi" ? (v) => ({ sayac: v.yolda?.tl }) : undefined };
 }
 const STIL = `#gecit{position:absolute;inset:0;padding-top:var(--sat);overflow:hidden;background:#0d0820;animation:gecit-gel .28s steps(5)}
 #gecit canvas{position:absolute;inset:0;display:block;width:100%;height:100%;image-rendering:pixelated}
@@ -98,6 +104,7 @@ const STIL = `#gecit{position:absolute;inset:0;padding-top:var(--sat);overflow:h
 body.in-gecit #hud,body.in-gecit #sleep{visibility:hidden}
 body.in-photo #gecit{display:none}
 body.in-gecit #otobus{top:calc(10px + var(--sat));bottom:calc(12px + var(--sab));display:flex;flex-direction:column}
+body.in-gecit #otobus.mb{top:var(--serit,10px)}
 body.in-gecit #otobus header,body.in-gecit #otobus p{margin:0 auto;background:#110a24f2}
 body.in-gecit #otobus footer:not([hidden]){margin-top:auto;padding-right:96px;flex-wrap:wrap;justify-content:flex-start}
 body.in-gecit #otobus button{min-height:44px}
@@ -150,7 +157,7 @@ export function gecitHizi(w: World): number | null {
 /** What there is to hear: the motor, and the rails. */
 export const gecitSesi = (): { motor: string | null; hiz: number; ray: "" | "metro" | "tramvay"; ilk: boolean; tur: Tur } | null => {
   if (!hal) return null;
-  const MOTOR: Partial<Record<Tur, string>> = { otobus: "panelvan", dolmus: "panelvan", otogar: "panelvan", tasima: "panelvan", taksi: "araba", araba: "araba", misafir: "araba", motor: "motor" };
+  const MOTOR: Partial<Record<Tur, string>> = { otobus: "panelvan", metrobus: "panelvan", dolmus: "panelvan", otogar: "panelvan", tasima: "panelvan", taksi: "araba", araba: "araba", misafir: "araba", motor: "motor" };
   const ilk = !hal.duyuldu;
   hal.duyuldu = true;
   return { motor: MOTOR[hal.tur] ?? null, hiz: hizi(hal.t) * 0.72, ray: hal.tur === "metro" || hal.tur === "tramvay" ? hal.tur : "", ilk, tur: hal.tur };
@@ -183,7 +190,10 @@ export function gecit(w: World | null, dt: number, dur: boolean, sabit: boolean)
     h.t = Math.min(1, VARIS + (h.bitti / (h.T > 9 ? 0.7 : h.T * (1 - VARIS))) * (1 - VARIS));
     if (h.t >= 1) return kapat(true);
   } else if (y) {
-    const m1 = y.son, hedef = w.yolda?.bus
+    const m1 = w.yolda?.bus?.mb?.in ?? y.son, mb = w.yolda?.bus?.mb, hedef = mb
+      // one waits on the platform until it comes in; then the picture goes as the minutes do, and what is walked afterwards is not looked at
+      ? saat(w) < w.yolda!.bus!.kalkis ? KAPIDA * Math.max(0, 1 - (w.yolda!.bus!.kalkis - saat(w)) / 1.4) : KAPIDA + (VARIS - KAPIDA) * Math.min(1, 1 - sureler(w, Math.min(saat(w), m1), m1) / Math.max(0.5, (VARIS - KAPIDA) * h.T))
+      : w.yolda?.bus
       ? h.t0 + (VARIS - h.t0) * Math.min(1, 1 - sureler(w, saat(w), m1) / Math.max(0.5, (VARIS - KAPIDA) * h.T))
       : h.t0 + (VARIS - h.t0) * Math.min(1, (saat(w) - h.m0) / Math.max(1, m1 - h.m0));
     // it never goes back, and a stop asked for early is still driven up to
@@ -193,6 +203,8 @@ export function gecit(w: World | null, dt: number, dur: boolean, sabit: boolean)
   if (h.cv.width !== W || h.cv.height !== H) {
     h.cv.width = W;
     h.cv.height = H;
+    // what is said on the way stands under the line and its stations, not on it (render/yol/kit.ts: hatSeridi)
+    document.body.style.setProperty("--serit", `${px * (H < 230 ? 24 : 54) + (parseFloat(getComputedStyle(h.el).paddingTop) || 0)}px`);
     h.ust = Math.ceil((parseFloat(getComputedStyle(h.el).paddingTop) || 0) / px); // what of the top belongs to a notch
   }
   const m = minuteOf(w), yagmur = w.weather.kind === "rain" && m >= w.weather.from && m < w.weather.to, kis = isWinter(m), t = sabit ? 0.5 : h.t,
@@ -200,7 +212,7 @@ export function gecit(w: World | null, dt: number, dur: boolean, sabit: boolean)
     // the meter has started before one looks at it, and stops where the fare is
     sayac = (h.tl = canli?.sayac ?? h.tl) === undefined ? undefined : r2(h.tl * (0.42 + 0.58 * Math.min(1, t / VARIS))).toFixed(2).replace(".", ",");
   if (dur) h.bekle += sn * hizi(t); // somebody asks something: the clock stands, the road does not
-  ciz(h.cv.getContext("2d")!, { nereden: "", nereye: "", ben: w.player.look, halk: [], il: "istanbul", tohum: 1, ...h.q, agiz: canli?.agiz, sayac, tur: h.tur, t, s: sabit ? 1 : h.s, hiz: hizi(t), yol: h.son * gidilen(t) + h.bekle * 260, son: h.son + h.bekle * 260, W, H, tod: todOf(m), yagmur, bulut: w.weather.kind === "cloudy", kar: yagmur && kis, kis, pay: h.ust });
+  ciz(h.cv.getContext("2d")!, { nereden: "", nereye: "", ben: w.player.look, halk: [], il: "istanbul", tohum: 1, ...h.q, agiz: canli?.agiz, yer: canli?.yer, sayac, tur: h.tur, t, s: sabit ? 1 : h.s, hiz: hizi(t), yol: h.son * gidilen(t) + h.bekle * 260, son: h.son + h.bekle * 260, W, H, tod: todOf(m), yagmur, bulut: w.weather.kind === "cloudy", kar: yagmur && kis, kis, pay: h.ust });
   // what stands below: where to; and whatever has just been said to one (an inspector does not wait until one has arrived)
   const not = h.bitti < 0 && w.toast && w.tick - w.toast.tick < 60 * TPM && w.toast.text !== ilkSoz(h, w) ? w.toast.text : "", kendi = !!(w.yolda?.bus || w.yolda?.misafir),
     metin = kendi ? "" : not || `${h.q.hat ? `${h.q.hat.ad === "TRAMVAY" ? "Tramvay" : h.q.hat.ad} · ` : ""}${h.q.nereye ? buyuk(h.q.nereye) : ""}`;
