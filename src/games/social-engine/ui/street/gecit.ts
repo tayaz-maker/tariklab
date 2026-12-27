@@ -8,6 +8,7 @@ import { isWinter } from "../../core/season.ts";
 import { RENK } from "../../render/otobus.ts";
 import { PAINT } from "../../render/wheels.ts";
 import { css } from "../../render/pix.ts";
+import { ARKA } from "../../render/yol/duraklar.ts";
 import { SURE, YOLU, ciz } from "../../render/yol/index.ts";
 import { type Sahne, type Tur, gidilen, hizi } from "../../render/yol/kit.ts";
 import { soforOf, taksiVaris } from "../../sim/street/dama.ts";
@@ -33,6 +34,8 @@ const saat = (w: World): number => minuteOf(w) + (w.tick % TPM) / TPM;
 const buyuk = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
 /** At most six stops are shown: the first, the last, and some between. */
 const seyrek = (d: string[]): string[] => (d.length <= 6 ? d : Array.from({ length: 6 }, (_, i) => d[Math.round((i * (d.length - 1)) / 5)]));
+/** Of the metrobus's many, rather those one can tell by what stands behind them (render/yol/duraklar.ts). */
+const taninan = (d: string[]): string[] => { const l = d.filter((s, i) => i === 0 || i === d.length - 1 || ARKA[s]); return l.length < 4 ? seyrek(d) : seyrek(l); };
 const HOW: Record<string, Tur> = { durak: "otobus", dolmus: "dolmus", taksi: "taksi", metro: "metro", metrobus: "metrobus", tramvay: "tramvay", iskele: "vapur", otogar: "otogar", yaya: "yaya", kamyon: "tasima" };
 
 /** Seconds a journey with choices in it takes at its own pace (sim/street/otobus.ts), from one minute to another. */
@@ -84,7 +87,7 @@ function kur(w: World, key: string): Yol {
   // the suburban lines run under the open sky, past the town
   const ustte = !!y.ray && BANLIYO.has(y.ray.hat);
   if (y.bus?.mb) Object.assign(q, { soz: MBLAF[Math.floor(hash(w.seed, m, 83) * MBLAF.length)], yon: y.bus.mb.yon, dolu: y.bus.mb.dolu, kopru: y.bus.mb.kopru === undefined ? undefined : (y.bus.mb.kopru - y.bus.kalkis + MB_ARA / 2) / (y.bus.mb.in - y.bus.kalkis) });
-  if (y.ray) Object.assign(q, { ...(ustte ? { banliyo: true } : {}), hat: { ad: y.ray.hat, renk: y.ray.renk, duraklar: seyrek(y.ray.d) }, nereden: y.ray.d[0], nereye: y.ray.d.at(-1), renk: y.ray.renk });
+  if (y.ray) Object.assign(q, { ...(ustte ? { banliyo: true } : {}), hat: { ad: y.ray.hat, renk: y.ray.renk, duraklar: y.bus?.mb ? taninan(y.ray.d) : seyrek(y.ray.d) }, nereden: y.ray.d[0], nereye: y.ray.d.at(-1), renk: y.ray.renk });
   // those that have something to choose on the way keep their own pace; the others take as long as their picture does
   return { key, tur: ustte ? "tramvay" : tur, m0: y.bus ? y.bus.kalkis : m0, t0: y.bus?.mb ? 0 : y.bus || y.misafir ? KAPIDA : 0, q,
     T: y.bus ? sureler(w, y.bus.kalkis, y.bus.mb?.in ?? y.at) / (VARIS - KAPIDA) : y.misafir ? Math.max(5, (y.at - m0) / 2 / (VARIS - KAPIDA)) : SURE[ustte ? "tramvay" : tur],

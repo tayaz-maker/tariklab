@@ -226,9 +226,10 @@ export function metrobuste(c: Ctx, q: Sahne): void {
   for (const [ad, ex] of arkalari) {
     const e = ARKA[ad], ey = ust - 14 - ARKA_BOY;
     c.drawImage(saatinde(pic(`yol:mbarka:${ad}`, () => { const g = new Pix(e.w, ARKA_BOY); e.gun(g); return g.line(); }), q), ex, ey);
-    if (!e.gece || l.dark <= 0.12) continue;
+    if (l.dark <= 0.12) continue;
+    for (const [x0, y0, r, renk] of e.isik ?? []) isilti(c, ex + x0, ey + y0, r, renk, l.dark * 0.8);
     c.globalAlpha = kelepce(l.dark * 1.6);
-    c.drawImage(pic(`yol:mbarka:${ad}:g`, () => { const g = new Pix(e.w, ARKA_BOY); e.gece!(g); return g; }), ex, ey);
+    if (e.gece) c.drawImage(pic(`yol:mbarka:${ad}:g`, () => { const g = new Pix(e.w, ARKA_BOY); e.gece!(g); return g; }), ex, ey);
     c.globalAlpha = 1;
   }
   if (k) { bogaz(c, q, ka, kb, Math.min(ufuk, y - (dik ? 46 : 16)), ust - 14); for (const v of [ka, kb]) if (v > -90 && v < q.W + 90) c.drawImage(saatinde(yamac(), q), Math.round(v) - 75, ust - 14 - 96); halatlar(c, q, ka, kb, ust - 14); }

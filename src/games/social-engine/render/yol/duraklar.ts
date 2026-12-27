@@ -5,7 +5,8 @@
 import { type Ink, OUT, Pix, dk, lt } from "./kit.ts";
 
 export const ARKA_BOY = 176;
-export type Arka = { w: number; gun: (g: Pix) => void; gece?: (g: Pix) => void };
+/** `isik`: floodlights on it by night (x, y, how wide, colour). */
+export type Arka = { w: number; gun: (g: Pix) => void; gece?: (g: Pix) => void; isik?: [x: number, y: number, r: number, renk: string][] };
 const TAS: Ink = 0xb8a888, TUGLA: Ink = 0xa8614a;
 /** A stretch of the land walls: courses of brick between the stone, teeth on top. */
 function sur(g: Pix, x: number, y: number, w: number, dis = 8): void {
@@ -32,9 +33,9 @@ export const ARKA: Record<string, Arka> = {
       g.r(185, 96, 4, 60, 0x6a4a34);
       for (const [x, y, r] of [[186, 84, 18], [176, 74, 12], [197, 72, 13], [187, 64, 11]]) g.e(x, y, r, r * 0.86, 0x3a7a44).e(x - 3, y - 3, r * 0.6, r * 0.5, 0x5a9a50);
     },
-    // floodlights at the foot of the towers, the two galleries of the minaret, and whoever still prays
+    isik: [[97, 100, 46, "#ffb060"], [378, 104, 44, "#ffb060"], [265, 90, 26, "#fff0c0"]],
+    // the two galleries of the minaret, and whoever still prays
     gece: (g) => {
-      for (const x of [97, 378]) for (let k = 0; k < 70; k++) if (k % 2) g.r(x - 8 - Math.floor(k / 5), 116 - k, 16 + Math.floor(k / 2.5), 1, 0xc88a4a);
       g.r(259, 61, 13, 1, 0xffe08a).r(259, 89, 13, 1, 0xffe08a);
       for (let k = 0; k < 7; k++) g.r(282 + k * 10, 90, 4, 9, 0xffd890);
     },
