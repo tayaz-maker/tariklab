@@ -1,4 +1,4 @@
-// ULUS, 2017. Cumhuriyet Caddesi’nin iki yanı meydanda buluşur. Gar açık, banliyö seferleri durmuş.
+// ULUS, 2017. Cumhuriyet Caddesi’nin iki yanı meydanda buluşur. Güncel ulaşımda Başkentray Ankara Garı'nda duruyor.
 // Yön: Sol batıdaki gar, sağ doğudaki Kale ve Hamamönü. Yukarı Hacı Bayram, aşağı Gençlik Parkı ve hastaneler.
 // Sıra: Ankara Garı > Gençlik Parkı ve Ulus metrosu > Cumhuriyet Caddesi > karşılıklı Ankara Palas ve İkinci Meclis > Birinci Meclis > Ulus Meydanı > Hacı Bayram > Çıkrıkçılar Yokuşu > Samanpazarı ve Kale > Hamamönü
 // Tanınan: Ankara Garı, Ankara Palas, İkinci Meclis, Birinci Meclis, Zafer Anıtı, Hacı Bayram Camii, Augustus Tapınağı, Ankara Kalesi, Hamamönü evleri, Samanpazarı
@@ -6,7 +6,7 @@
 // Kaynak: en.wikipedia.org/wiki/Ulus_%28Ankara_Metro%29
 // Kaynak: alivedatoygur.wordpress.com/2018/02/04/ankaramizi-taniyalim-10-2/
 // Kaynak: en.wikipedia.org/wiki/Ulus_Square
-// Kaynak: adminapi.tcddtasimacilik.gov.tr/files/pdfs/faaliyet_raporu_2017.pdf#page=28
+// Kaynak: www.tcddtasimacilik.gov.tr/baskentray/tr/neredennereye
 // Kaynak: s.ankara.bel.tr/files/7016/1417/1042/bil-bul-ankaraa.pdf#page=12
 // Kaynak: en.wikipedia.org/wiki/%C3%87%C4%B1kr%C4%B1k%C3%A7%C4%B1lar_Yoku%C5%9Fu
 // Kaynak: commons.wikimedia.org/wiki/File:145_Ulus.05.2006_resize.JPG
@@ -322,7 +322,7 @@ export const semt: Semt = {
   yolda: [
     ["Tencereyi kucağına niye aldın?", "Kalaya gidiyor, yol parası benden."],
     ["Heykelde buluşacağız.", "Atın başı mı, kuyruğu mu?"],
-    ["Gar yolcusu kalmasın.", "Benim tren seneye, acelem yok."],
+    ["Gar yolcusu kalmasın.", "Benimki Başkentray. Öbürüne binerim."],
     ["Çıkrıkçılar’a çıkacağız.", "Kumaşı dönüşte alalım o zaman."],
     ["Saatçide ineyim, beş dakika geri.", "Beni de ayarlasa. On yıldır böyleyim."],
   ],
@@ -380,7 +380,7 @@ export const semt: Semt = {
     "uls.fulya": ["Önceleri gitarı sırtıma takıp hangi sokağın sesi hoşuma giderse orada dururdum.", "Bir öğle vakti Samanpazarı'nda bütün esnaf birden yemeğe gitti.", "Öyle sessiz kaldı ki ortalık, ben de şaşırdım ağzımdan çıkan ilk sese."],
     "uls.ugur": ["Bizim evde babamdan kalma bakır bir semaver var, sandığa kaldırdık.", "Ortalığı kaplayan dumandan bir yaz birbirimizin yüzünü göremedik.", "Ablamla bahçeli bir eve çıkalım diyoruz, onun da gönlü var tekrar yakmaya."],
     "uls.handan": ["Uğur askere gittiğinde tek başıma hem çay demledim hem maçları anlattım.", "Ekran duvarda, güneş vurdu mu yalnız ben görebiliyordum.", "Bu sene perde yaptırdık da tadı kaçtı, gol olunca yüzüme bakan yok."],
-    "uls.meliha": ["Banliyö işlerken sabahları yolcular gazeteyi garda, meyveyi bende alırdı.", "Tren kesilince elmalar elimde kaldı, ben de komposto kaynatıp lokantaya verdim.", "Mazhar kıyamadı, bizimkilere ayırdığım kompostoyu bile parasıyla aldı."],
+    "uls.meliha": ["Eskiden yolcular gazeteyi gardan, meyveyi benden alırdı.", "Hat yenilenirken elmalar elimde kaldı, komposto yapıp Mazhar'ın lokantasına verdim.", "Başkentray'la yolcular geri geldi, Mazhar hâlâ her sabah tencereyi yolluyor."],
     "uls.volkan": ["Annem beni çok açıkgöz yetiştirdiğini söyler.", "Meliha Teyzemle ikimize ayrı ayrı “Bak yalnız kalmış, git biraz yanında dur” demiş.", "Dükkânda işe başlayalı iki ay oldu, daha dün anladım."],
     "uls.mazhar": ["Gara yakın yerde dükkân açarsam her gün başka bir yerin yemeğini öğrenirim sandım.", "Meğerse trenden inenin canı her seferinde bir tas sıcak çorba çekermiş.", "Dönüşte yine uğrayan oldu mu bu kez ben oturur onun tarifini dinlerim."],
     "uls.ekin": ["Arkadaşlarla geçen kış bir altın günü başlattık.", "Sıra bana gelene kadar ne alacağımı o kadar çok düşündüm ki para hâlâ çantamda.", "Olmadı bir sabah altınları bozdurup giderim gara, ilk tren nereye kalkarsa artık."],
