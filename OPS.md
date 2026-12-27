@@ -37,6 +37,13 @@ yayınlar ay dönene kadar çıkmaz. Bunun için biten işe tek yayın yapılır
 koşturur; onlar da boşuna koşmasın diye işler önce kendi bilgisayarında denenir, dala bitince tek seferde gönderilir. Kural
 `AGENTS.md` içinde.
 
+## Telefondaki kopya
+
+Derlemenin son adımı (`scripts/release-files.mjs`) yayına giden her oyun klasörünün özetini `surum.json` içine, dosya listesini
+`surum/<oyun>.json` içine yazar. Sitenin arka plan işçisi (`public/sw.js`) açılışta yalnız `surum.json`'u sorar; yayın değişmediyse
+oyunu telefondaki kopyadan açar, değiştiyse yeni dosyaları yeni bir depoya alır. İki yayının dosyaları birbirine karışmaz. Cevap
+1,2 saniyede gelmezse eldeki tam kopya açılır. `surum.json` yoksa işçi eskisi gibi her dosyayı ağdan sorar.
+
 ## Eski dallar
 
 GitHub'da **Actions → Eski dalları sil → Run workflow**. Yalnızca işi `main`'de ya da kapanmış PR'ında duran, bir gündür dokunulmamış
