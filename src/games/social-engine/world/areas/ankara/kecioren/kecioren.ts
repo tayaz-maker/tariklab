@@ -1,4 +1,4 @@
-// KEÇİÖREN, 2017. Belediye istasyonu 5 Ocak'ta açıldı. Teleferik Subayevleri ile Tepebaşı arasında.
+// KEÇİÖREN, 2017. Belediye istasyonu 5 Ocak 2017'de açıldı. M4, 12 Nisan 2023'ten beri Kızılay'a kadar gidiyor. Teleferik Subayevleri ile Tepebaşı arasında.
 // Yön: Sol güneyde Subayevleri, sağ kuzeyde Tepebaşı. Üst kenar Kalaba sırtı, alt kenar Fatih Caddesi boyunca meydana çıkan dükkânlar.
 // Sıra: Atatürk Bahçesi > Kalaba bağ evleri > Estergon Kalesi > Hünkâr Şelalesi > Kalaba Kent Meydanı ve Belediye metrosu > Kalaba Pazarı > Tepebaşı
 // Tanınan: Atatürk Bahçesi teleferiği, bağ evi, Estergon Kalesi, Keçiören Şelalesi, Kalaba Kent Meydanı, Belediye metrosu, Kalaba Pazarı, Tepebaşı yokuşu
@@ -8,6 +8,7 @@
 // Kaynak: www.kecioren.bel.tr/kalaba_kent_meydani___metro_duragi_gezisi-677-baskanla-fotograflar-galeri.html
 // Kaynak: s.ankara.bel.tr/files/1413/6629/5354/425.pdf#page=25
 // Kaynak: www.ankara.bel.tr/tr/haberler/kecioren-metrosu-yarin-aciliyor-9571
+// Kaynak: aygm.uab.gov.tr/haberler/akm-gar-kizilay-metro-hatti-hizmete-acildi/
 // Kaynak: www.kecioren.bel.tr/stratejik_planlar_dosya_eki/eccbc87e4b5ce2fe28308fd9f2a7baf3_kecioren_belediyesi_3.pdf#page=35
 // Kaynak: www.kecioren.bel.tr/pazar-yerleri.html
 // Kaynak: yandex.com.tr/maps/org/kecioren_selale/224733781903/
@@ -473,7 +474,7 @@ export const semt: Semt = {
     "kec.atay": ["Pazarda cüzdanını iç cebinde tut istersen.", "Gece Fatih Caddesi'ni baştan sona yürüdüm, kaldırım bana kalmış.", "Karşıdan beni kardeşim sanıp ekmek ayırtan olmuş."],
     "kec.acun": ["Sabahları taş gibi uyuyor Atay, ben de kapıyı ittiriveriyorum.", "Yokuşta sıcak ekmekle yürüyenin eli üşümez.", "Baki, simit biraz daha kalsın diye tutturmuş."],
     "kec.pakize": ["Cuma sabahı Tansel'de yer beğenmeye benden evvel geliyorlar.", "Kar eriyince altında neler çıktı bir gör.", "Şu bankta biraz oturacağım, yanıma buyur."],
-    "kec.simge": ["Çıkışta Yonca'nın merdivenlerini ikişer atlarım.", "Sen de mi aynı gün doğmuşsun, defterime yazayım.", "Yeni metroya alıştım, bir kitabı üç durakta bölebiliyorum."],
+    "kec.simge": ["Çıkışta Yonca'nın merdivenlerini ikişer atlarım.", "Sen de mi aynı gün doğmuşsun, defterime yazayım.", "Metroda kitaba bir daldım, başımı kaldırdım, Kızılay."],
     "kec.erdal": ["Yürüyüşe Tepebaşı'ndan başladım diye gözümde büyümüyordu, bir de dönüşü var.", "Gözlüğümün sapını bezle sardım, sesi kesildi.", "Şu sabunun kokusu seni de götürdü mü çocukluğuna?"],
     "kec.gonul": ["Basma'nın önünde bir ekşi kokusu, bu sabah kapıyı erken açmışlar.", "Ahu'nun filesi şu koca kavanozu taşır mı acaba?", "Cuma günü gözüm en küçük salatalıkta."],
     "kec.saliha": ["Sarmayı kim ince sarıyorsa öteki onun dibine otursun.", "Şurada gölgede çay içeceksin ki deminin farkı olsun.", "Şelalenin oraya inelim de biraz serinleyelim."],
@@ -501,7 +502,7 @@ export const semt: Semt = {
     "Veysel Usta'nın uzatma kablosu bulunmuş. Kahvenin yazlık masasına çay yetiştirsin diye semavere takmışlar.",
     "Basma Turşu'nun önünde bir kadın ağlıyormuş, Gönül hiç sormadan tatlı biber getirmiş.",
     "Karanfil'de bir üst kata çıkacak asansöre altı kişi binmiş. Üçü inip kalanları yukarıda karşılamış.",
-    "Yeni metroda ilk gün kimse inmedi diyorlar, merak edip sonuna kadar gitmişler.",
+    "Metro ilk açıldığında Belediye'den binenler meraktan son durağa kadar gitmişler.",
     "Çağla geçen cuma Tansel Sokak'ta çalarken arkasında iki pazarcı aynı anda bağırmış. Üçünü birden düğüne tutmuşlar.",
   ],
   sohbet: [
@@ -669,7 +670,7 @@ export const semt: Semt = {
       },
       sahneler: [
         { id: "kec.dort", ac: "Dört simidi sayıp niye birini geri koydun?", saat: [hm(7), hm(16, 30)], bekle: "Baki'yle sabah yediyle öğleden sonra dört buçuk arasında konuş.",
-          anlat: "“Elim alışmış. Dört arkadaş minibüse beraber biner, her sabah biri ötekilere simit alırdı. Ocakta Belediye istasyonu açılınca üçü metroya geçti.” Baki sonuncuyu kenara koydu. “Dördüncüsü ne yaptı, bilmiyoruz.”",
+          anlat: "“Elim alışmış. Dört arkadaş minibüse beraber biner, her sabah biri ötekilere simit alırdı. Geçen hafta üçü birden metroya geçti. Kızılay'a aktarmasız gidiyoruz, dediler.” Baki sonuncuyu kenara koydu. “Dördüncüsü ne yaptı, bilmiyoruz.”",
           yollar: [
             { id: "sira", soz: "En son sıra kimdeydi?", olur: "“Onda. Parayı da bir akşam önce verdi. Ertesi sabah görünmedi.” Baki çekmeceden kâğıda sarılı bir avuç bozukluk çıkardı.", etki: { bag: 8, iz: "avans" }, sonra: "kec.cam", gun: 1 },
             { id: "durak", soz: "Minibüsçülere sorayım.", zar: ["sokak", 4], olur: "İlk şoför tanıdı. “O şimdi ön koltukta, sen bir dahakine iyi bak.”", etki: { bag: 9, iz: "on" }, olmaz: "Hepsi başka bir yolcunun hikâyesini anlattı. Bir tanesinin düğününe de davet edildin.", olmazEtki: { bag: 5, moral: 3 }, sonra: "kec.cam", gun: 1 },
