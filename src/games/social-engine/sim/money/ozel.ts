@@ -7,7 +7,7 @@ import { DAY, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.
 import { hash, hashStr, pick2, rnd2 } from "../../core/rng.ts";
 import { r2, tl } from "../../core/money.ts";
 import { FIRST } from "../../world/district.ts";
-import { kayitOf, semtAdi, semtOf, semtinden } from "../../world/areas/index.ts";
+import { SEMTLER, kayitOf, semtAdi, semtOf, semtinden } from "../../world/areas/index.ts";
 import { ilceOf } from "../../world/turkiye.ts";
 import type { OzelMulk } from "../../world/areas/mulk.ts";
 import { DARAMCIK, OZEL as S } from "../../world/money/ozel.ts";
@@ -251,6 +251,12 @@ export const ozelSatirlari = (w: World): [string, string][] =>
   (w.player.ozel ?? []).map((x) => {
     const q = mulkOf(x.semt), d = x.dert && q?.dertler.find((k) => k.id === x.dert!.id);
     return [q ? `${q.kisa} · ${semtAdi(x.semt)}` : semtAdi(x.semt), d ? `${d.care}: bekliyor` : x.is ? "iş sürüyor" : !x.usta ? "hazırlık ister" : x.yolla ? "her hafta bankana" : `kasada ${tl(x.kasa)}`];
+  });
+/** What one has seen a board on and has not bought: only where one has been, and whose map is here. */
+export const ozelIlanlari = (w: World): [string, string][] =>
+  [FIRST, ...SEMTLER.map((s) => s.id).filter((id) => id !== FIRST && w.player.done[`semt:${id}`])].flatMap((id): [string, string][] => {
+    const q = mulkOf(id);
+    return !q || benimki(w, q.id) ? [] : [[`${q.kisa} · ${semtAdi(id)}`, tl(fiyati(q, id))]];
   });
 /** The same for a page: nothing for whoever has none. */
 export const ozelGrubu = (w: World): Group[] =>
