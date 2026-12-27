@@ -111,7 +111,7 @@
     { "id": "mezat_hamsi", "saat": [360, 690], "soz": "Mezatta burnunu kaşıdın. Tellal “Satıldı!” diye haykırdı. Önüne tepeleme hamsi yığıyorlar.",
       "secenekler": [
         { "id": "mah", "t": "Al, iskelede dağıt", "etki": { "saat": "-orta", "itibar": 1 }, "cevap": "Bir kadın sana teşekkür etmek için el salladı. Ona da bir kasa sardalya gitti." },
-        { "id": "aktar", "t": "Toptancıya devret", "etki": { "saat": "+az", "itibar": -1 }, "cevap": "Toptancı aradaki farkı avucuna saydı. Mutfaktan çıkıp sıraya giren aşçılar parmaklarını saydı." }
+        { "id": "aktar", "t": "Toptancıya devret", "etki": { "saat": "+az", "itibar": -1 }, "cevap": "Toptancı aradaki farkı avucuna saydı. Sıraya giren aşçılar da kalan hamsiyi saydı, tek tek." }
       ] },
     { "id": "rihtim_sarisi", "saat": [480, 1120], "soz": "Sarı çizgiyi boyayan adamın fırçası bitti. Bir adım ötede memur, “Çizginin gerisinde bekleyin!” diye yırtınıyor.",
       "secenekler": [

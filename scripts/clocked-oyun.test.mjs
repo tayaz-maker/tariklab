@@ -146,3 +146,8 @@ test("skills, home goods and the three sides load last and leave alone who never
   assert.match(read(GAME + "tarife.js"), /G\.gelisim\?\.taraf\.kapi === 'idare' \? ONERI_GELISIM\.harc : 1/);
   assert.ok(existsSync("scripts/clocked/test/ay_son.jsonl"), "the recorded months travel with the checks");
 });
+
+test("the morning card names a quarter on the day its stop opens", () => {
+  assert.match(read(GAME + "akis.js"), /sokakNotu\(\),Semt\.ilan\(\),Mahalle\.ilan\(\)/);
+  assert.match(read(GAME + "semt.js"), /a\.acilis\[x\] === G\.gun/);
+});

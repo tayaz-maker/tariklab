@@ -22,7 +22,7 @@
         { "id": "astar", "gun": 4, "guven": 0, "soz": "Şu astara bir dikiş daha atar mısın? Her ilmek bir kayıp mola. Solak olduğum anlaşılıyor artık.",
           "secenekler": [
             { "id": "dik", "t": "İpliği al, otur yanına", "etki": { "guven": 2, "saat": "-cokaz" }, "cevap": "Seninki çarpık oldu. İyi. Bir çay da böyle yamuk içmiştik, ayakta." },
-            { "id": "say", "t": "“Hayır. Bugün herkes saysın.”", "etki": { "guven": 1, "itibar": 1, "iz": "z_ortak_sayim" }, "cevap": "Duydunuz mu? Öğlen düdüğünde başlıyoruz. Benimki de terzilikten çıktı artık." }
+            { "id": "say", "t": "“Hayır. Bugün herkes saysın.”", "etki": { "guven": 1, "itibar": 1, "iz": "z_ortak_sayim" }, "cevap": "Duydunuz mu? Öğlen düdüğünde herkes kendi molasını sayıyor. Benim iğne de böylece emekli oldu." }
           ] },
         { "id": "duduk", "gun": 7, "guven": 1, "iz": "z_ortak_sayim", "soz": "Hepimiz saydık. Düdükle bandın durması arasında çay bitiyor. Şef “Düdükçü aceleci” dedi. Çağıralım mı adamı?",
           "secenekler": [
@@ -54,7 +54,7 @@
           ] },
         { "id": "pazar", "gun": 8, "guven": 1, "soz": "Eskici geldi. “Ortadan biçer, iki bisiklet diye satarım,” diyor. Şuna yol gösterir misin?",
           "secenekler": [
-            { "id": "pay", "t": "Eskiciyle komisyonu konuş", "etki": { "saat": "+az", "guven": 1 }, "cevap": "Avansı sen al. Kalanını ben kızımla bölüşürüm. Bak, iki bisikletin lafı bile üç kişiyi gördü." },
+            { "id": "pay", "t": "Eskiciyle komisyonu konuş", "etki": { "saat": "+az", "guven": 1 }, "cevap": "Avansı sen al. Kalanını ben kızımla bölüşürüm. Bak, bisikletin lafı bile üç kişiyi doyurdu." },
             { "id": "hayir", "t": "“Yok, bunu böldürmem.”", "etki": { "guven": 2, "saat": "-cokaz", "iz": "z_cift_sele" }, "cevap": "Adama geliş parasını verdin, geri döndü. Ben de boşuna eğeyi bilemişim. Çok şükür." }
           ] },
         { "id": "arka", "gun": 12, "guven": 2, "iz": "z_cift_sele", "soz": "Böldürmediğin bisikleti kız gördü. Ön seleyi indirdi, arka seleyi yükseltti. Gidonu da kendine ayarlamış. Ne demeye getiriyor?",
@@ -120,7 +120,7 @@
       ] },
     { "id": "z_palet", "saat": [540, 1260], "soz": "Boş paletleri sırtlananların koluna turnike yük primi yazıyor. İçeriden biri aynı paleti duvarın üstünden geri uzatıyor.",
       "secenekler": [
-        { "id": "don", "t": "Bir tur da sen at", "etki": { "saat": "+az", "aranma": 1 }, "cevap": "Paletle fotoğrafını çıkarmışlar. Arkasını çevirince daha önceki sahiplerini gördün." },
+        { "id": "don", "t": "Bir tur da sen at", "etki": { "saat": "+az", "aranma": 1 }, "cevap": "Primi yazdılar, paletle fotoğrafını da çektiler. Arkasında senden önce aynı paleti taşıyanların adı var." },
         { "id": "birak", "t": "Paleti bank yap, otur", "etki": { "itibar": 1, "saat": "-cokaz" }, "cevap": "Yanına iki işçi oturdu. Daha kimse bu kadar yük bindirmemişti." }
       ] },
     { "id": "z_duvar", "saat": [600, 1140], "soz": "Boyacı eski yazıyı kapatmış. Yağmur yedikçe alttan bir harf daha çıkıyor. “Yarın işi bırak...” Şimdi herkes sonunu bekliyor.",

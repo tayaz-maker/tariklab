@@ -34,8 +34,8 @@ body[data-touch] #otobus button::before{display:none}
 }
 `;
 
-const titles = { ...MB_AD, ...UC_AD, sor: "Sen nereye?", sagol: "Sağ ol", dur: "Sağda dur, lütfen.", bas: "Kartı bas", otur: "Otur", ver: "Yer ver", ayakta: "Ayakta kal", in: "İn", uzat: "Parayı uzat", musait: "Müsait bir yerde!" };
-type Verb = keyof typeof titles;
+const titles = { ...MB_AD, sor: "Sen nereye?", sagol: "Sağ ol", dur: "Sağda dur, lütfen.", bas: "Kartı bas", otur: "Otur", ver: "Yer ver", ayakta: "Ayakta kal", in: "İn", uzat: "Parayı uzat", musait: "Müsait bir yerde!" };
+type Verb = keyof typeof titles | UcVerb;
 
 function choices(bus: BusTicket, remaining: number): Verb[] {
   const d = bus.dolmus, list: Verb[] = [];
@@ -77,7 +77,7 @@ function mount(w: World, trip: NonNullable<World["yolda"]>) {
     buttons = actions.map((verb) => {
       const el = document.createElement("button");
       el.type = "button";
-      el.textContent = titles[verb];
+      el.textContent = verb in titles ? titles[verb as keyof typeof titles] : UC_AD[verb as UcVerb];
       el.dataset.yolcu = verb;
       el.onclick = () => {
         if (verb === "sor" || verb === "sagol" || verb === "dur") answerDriver(w, verb);

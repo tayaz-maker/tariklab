@@ -3650,6 +3650,12 @@ and saves are untouched. What was found and repaired:
 - Saves keep version 11 and the existing keys; no new fields, permissions, media files or dependencies.
 - Native follow-up: no.
 
+## 2026-12-28 — CLOCKED F2: the last polish on the live expansion
+
+- **Why:** the owner asked for the closing pass and its release.
+- **What:** the morning card announces a quarter on the day its bus stop opens; the first skill step says once where the skills page is; five replies in the three newer quarters whose outcome was hard to read were rewritten after a full read of every line.
+- **Unchanged:** every rule and number. The 60 weeks of the first edition and the 29 recorded months are identical; saves are untouched.
+
 ## 2026-12-28 — SOCIAL ENGINE: the ground for a second country
 
 - Nothing to be seen yet but the weather: Ankara and İzmir have skies of their own; Istanbul's is dealt as it always was.
