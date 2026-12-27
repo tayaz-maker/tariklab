@@ -24,6 +24,8 @@ export const SEMTLER: Kayit[] = [
     haber: "Yeni metronun Belediye çıkışında şelaleyi duyarsın. Kalaba Pazarı'nda fileler çift kat, yokuşta kulpu kopmasın." },
   { id: "yenimahalle", on: "yen.", ad: "Yenimahalle", ilce: "yenimahalle", sube: "Pergel Han", istasyon: "Yenimahalle", yuru: 2, getir: () => import("./ankara/yenimahalle/yenimahalle.ts"),
     haber: "Metrodan inince başını kaldır, Şentepe’ye çıkan kabinleri say. Ragıp Tüzün’de emekli memurların bahçesinde çay var." },
+  { id: "mamak", on: "mam.", ad: "Mamak", ilce: "mamak", sube: "Avlu Han", getir: () => import("./ankara/mamak/mamak.ts"),
+    haber: "Mamak Caddesi’ne otobüsle gel. İstasyonun önü sacla çevrili, yokuşta iki komşu bir koltuğu döndüremiyor." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
 ];
 export const semtAdi = (id: string): string => SEMTLER.find((s) => s.id === id)?.ad ?? id;
