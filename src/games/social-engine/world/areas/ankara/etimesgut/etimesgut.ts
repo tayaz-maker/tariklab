@@ -96,7 +96,7 @@ export const semt: Semt = {
       ["tree", 64, 13, 3], ["tree", 71, 13, 0], ["tree", 82, 13, 1], ["tree", 86, 25, 2], ["tree", 92, 13, 3],
       ["tree", 96, 24, 0], ["tree", 99, 13, 1], ["tree", 99, 19, 2], ["tree", 104, 14, 3], ["tree", 106, 24, 0],
       ["tree", 108, 9, 1], ["tree", 113, 13, 2], ["tree", 116, 25, 3], ["planter", 6, 20, 0], ["planter", 13, 9, 1],
-      ["planter", 38, 9, 2], ["planter", 69, 9, 0], ["planter", 87, 20, 1], ["planter", 99, 9, 2], ["rug", 66, 6],
+      ["planter", 39, 9, 2], ["planter", 69, 9, 0], ["planter", 87, 20, 1], ["planter", 99, 9, 2], ["rug", 66, 6],
       ["crate", 64, 7, 0], ["planter", 69, 8, 0], ["rug", 78, 6], ["crate", 76, 7, 1], ["planter", 81, 8, 1],
       ["rug", 16, 17], ["crate", 14, 18, 2], ["planter", 20, 19, 2],
     ],

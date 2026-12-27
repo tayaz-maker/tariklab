@@ -76,7 +76,14 @@ export function createFacades() {
         lit = kesik ? (hash(hashStr(b.id) + dayOf(m), 77) < 0.45 ? 1 : 0) : stranger ? Math.round(res.length * evening) : Math.min(res.length, (isHome(b.id) && pv === b ? 0 : (home[b.id] ?? 0) * 2) + Math.round(res.length * evening * 0.7)),
         order = res.map((q, i) => [hash(hashStr(b.id) + dayOf(m), i), q] as const).sort((p, q) => p[0] - q[0]);
       c.globalAlpha = k;
-      const pane = (q: { x: number; y: number; w: number; h: number }, col: string, r: number): void => {
+      const pane = (q: House["windows"][number], col: string, r: number): void => {
+        glows.push([hx + q.x + q.w / 2, hy + q.y + q.h / 2, r, col, k * 0.55]);
+        if (q.isik) {
+          // a landmark's window has a shape of its own
+          c.drawImage(q.isik, hx + q.x, hy + q.y);
+          for (const [x, y, w, h] of q.parca!) bright.push([hx + q.x + x, hy + q.y + y, w, h]);
+          return;
+        }
         c.fillStyle = col;
         c.fillRect(hx + q.x, hy + q.y, q.w, q.h);
         c.fillStyle = "#fff6dc";
@@ -84,7 +91,6 @@ export function createFacades() {
         c.fillStyle = "rgba(90,40,30,0.55)";
         if (q.w < 12) c.fillRect(hx + q.x + (q.w >> 1), hy + q.y, 1, q.h);
         bright.push([hx + q.x, hy + q.y, q.w, q.h]);
-        glows.push([hx + q.x + q.w / 2, hy + q.y + q.h / 2, r, col, k * 0.55]);
       };
       for (let i = 0; i < lit && i < order.length; i++) pane(order[i][1], kesik ? "#c8803a" : i % 3 ? "#ffc86a" : "#ffe08a", kesik ? 9 : 16);
       // a lit shop window: the goods show, in warm light

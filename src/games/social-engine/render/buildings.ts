@@ -7,7 +7,7 @@ import { SHOPS } from "../world/work/shops.ts";
 import { LINE, wordWidth, write } from "./font.ts";
 import { CLEAR, OUT, Pix, blend, css, dk, hex, lt, rgb, type Ink } from "./pix.ts";
 import type { Resim } from "../world/plan.ts";
-import { camlar, snowed, strokes } from "./resim.ts";
+import { type Kutu, camlar, doluya, snowed, strokes, yanan } from "./resim.ts";
 
 /** A cell of the map in picture pixels. */
 export const CW = 20,
@@ -84,7 +84,7 @@ export function frontOfShop(id: string, f: Front): Style {
   return { ...st, sign: [f.name || t.board, ...t.ink], goods: t.goods, awning: t.awning, shut: f.st === "usta" ? "gazete" : f.st === "kapali" ? "demir" : undefined };
 }
 
-export type Lit = { x: number; y: number; w: number; h: number; shop: boolean };
+export type Lit = { x: number; y: number; w: number; h: number; shop: boolean; /** A window that is no plain rectangle: its glass lit up, and where that glass is. */ isik?: HTMLCanvasElement; parca?: Kutu[] };
 export type House = {
   cv: HTMLCanvasElement;
   /** Where the picture's top left goes, in picture pixels of the whole map. */
@@ -277,21 +277,26 @@ function curtain(g: Pix, x: number, w: number, base: number, dx: number, up: num
 
 /** A landmark, from its picture. */
 function paintLandmark(b: Building, q: Resim, snow: number): House {
-  const g = strokes(q, "ciz");
+  const g = strokes(q, "ciz"),
+    windows = camlar(q).flatMap((c): Lit[] => {
+      const y = yanan(g, c);
+      return y ? [{ ...c, shop: false, isik: y.g.canvas(), parca: y.parca }] : [];
+    });
   snowed(g, snow, hashStr(b.id) % 997);
+  g.line(OUT);
   return {
-    cv: g.line(OUT).canvas(),
+    cv: g.canvas(),
     x: Math.round(((b.x0 + b.x1) / 2) * CW - q.w / 2) + q.ox,
     y: b.y1 * CH - q.h + q.oy,
     w: q.w,
     h: q.h,
-    windows: camlar(q).map((c) => ({ ...c, shop: false })),
+    windows,
     neon: q.gece ? strokes(q, "gece").canvas() : null,
     sign: null,
     smoke: null,
     door: null,
     front: q.h,
-    parlak: q.parlak,
+    parlak: q.parlak?.flatMap((k) => doluya(g, k)),
     projektor: q.projektor,
   };
 }
