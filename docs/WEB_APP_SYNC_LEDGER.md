@@ -3624,3 +3624,9 @@ and saves are untouched. What was found and repaired:
 - **Saves:** same keys, old saves open; every new field is optional and validated.
 - **Not tried:** a real phone.
 - Native follow-up: no.
+
+## 2026-12-27 — CLOCKED: the first touch anywhere brings up the touch buttons
+
+- **Why:** seen on the live release at phone size: until the player touched an empty spot of the street, a phone showed the keyboard strip and no buttons.
+- **What:** any touch, the age gate included, switches to touch controls. Mouse and keyboard players see no change. `test/ekran.py` now taps its way in without setting anything by hand.
+- Native follow-up: no.

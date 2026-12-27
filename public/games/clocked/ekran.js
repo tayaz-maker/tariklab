@@ -145,6 +145,8 @@ const Ekran = (() => {
     if ($('bE').disabled) $('bE').disabled = false;
     panelTuslari();
   }
+  // Telefonda ilk dokunuş (yaş kapısı ya da Başla) yeter: oyuncu klavye tuşlarını hiç görmez.
+  addEventListener('pointerdown', e => { if (e.pointerType === 'touch') document.body.classList.add('dokunmatik'); }, true);
   $('durB').querySelector('.uz').innerHTML = '<kbd>Esc</kbd> Duraklat';
   $('pSec').insertAdjacentHTML('afterend', '<p id="pTus" hidden></p>');
   return {guncelle, ad, tusAdi};
