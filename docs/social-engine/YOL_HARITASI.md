@@ -80,7 +80,7 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **M1** | Yerin mekânları: her semte yakışan gündüz, akşam ve gece (Claude; metinlerin çoğu Astra) | **Bitti, canlıda** | 1 var |
 | **A3** | İzmir'in sekizi: Konak, Karşıyaka, Bornova, Buca, Bayraklı, Balçova, Karabağlar, Gaziemir; toplu taşıma 2026–2027'ye göre (Astra) | **Bitti, canlıda** | |
 | **A4** | İstanbul, birinci dalga (12): Eminönü, Sultanahmet, Beyoğlu, Galata, Beşiktaş, Ortaköy, Bebek, Üsküdar, Kuzguncuk, Balat, Karagümrük, Adalar ([YERLER.md](YERLER.md#i̇stanbul)) | **Sırada (Astra yazıyor)** | |
-| **A5** | İstanbul, ikinci dalga (13): Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye, Gaziosmanpaşa, Beykoz, Sarıyer, Bakırköy, Ataşehir, Maltepe, Kartal, Pendik, Beylikdüzü | A4 bitince (Astra) | |
+| **A5** | İstanbul, ikinci dalga (9): Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye, Gaziosmanpaşa, Beykoz, Sarıyer, Bakırköy, Ataşehir (Maltepe, Kartal, Pendik, Beylikdüzü yapılmıyor **[Karar]**, 27 Aralık 20:00) | A4 bitince (Astra) | |
 | **M2** | **Her semtin kendi oyunu [Karar]:** her yerde yalnız orada olan bir mekanik; racon mahalleleri ve çeteleri, Adalar'da fayton ve köşk, çarşıda pazarlık, Boğaz turu, maç günü, hipodrom, her semtin özel mülkü; Daramcık'ta hepsi ([M2](PAKETLER.md#m2-semtin-kendi-oyunu)) | A2–A3 yayınından sonra (Claude) | 7 yok |
 | W4–W8 | İlçelerin kendi düzeni ve ekonomisi, yolda yaşananlar, spor ve su, yeni şehirler | Sonra (Claude) | 2 yok |
 
@@ -257,7 +257,7 @@ Her ilçenin **kendisi** oynanır: meydanı, caddesi, yapıları kendi sırasıy
 
 ### İlçeler
 Boardworld'deki 31 ilçe temel alınır: **İstanbul 15** (Kadıköy, Beşiktaş, Şişli, Üsküdar, Ümraniye, Fatih, Beyoğlu, Bakırköy,
-Ataşehir, Maltepe, Kartal, Pendik, Sarıyer, Eyüpsultan, Beylikdüzü), **Ankara 8** (Çankaya, Altındağ, Keçiören, Yenimahalle, Mamak,
+Ataşehir, Maltepe, Kartal, Pendik, Sarıyer, Eyüpsultan, Beylikdüzü; bunlardan Maltepe, Kartal, Pendik ve Beylikdüzü'nün sokağı çizilmiyor **[Karar]**), **Ankara 8** (Çankaya, Altındağ, Keçiören, Yenimahalle, Mamak,
 Etimesgut, Sincan, Gölbaşı), **İzmir 8** (Konak, Karşıyaka, Bornova, Buca, Bayraklı, Balçova, Karabağlar, Gaziemir).
 Yol süreleri de oradan başlar: Kadıköy–Üsküdar 25, Kadıköy–Ataşehir 30, Üsküdar–Beşiktaş 35 dakika, şehirler arası 6 saat.
 İlçe ve şehir haritasının çizimi için `masa/geo-*.mjs` kullanılabilir. O veri OpenStreetMap'tendir (ODbL): kaynak yazısı

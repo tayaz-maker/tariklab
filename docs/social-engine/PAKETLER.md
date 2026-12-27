@@ -1481,7 +1481,7 @@ Otuz yerin tamamı, kimlikleri ve 2017 notlarıyla [YERLER.md](YERLER.md) içind
 | W4 | **Beşiktaş** | İskele ve meydan, Çarşı, Barbaros Bulvarı, Akaretler, Ortaköy Camii ve köprü | Ofis, ajans, gece hayatı | Güvenlik ve kamera çok |
 | W4 | **Fatih: Eminönü** | Galata Köprüsü, Yeni Cami, Mısır Çarşısı, Sirkeci Garı, Kapalıçarşı hanları | Toptan, hamallık, atölye; D4'ün malı buradan alınır | Eski aileler, sert pazarlık |
 | W4 | **Ümraniye** | Alemdağ Caddesi, çarşı, sanayi siteleri | Sanayi, servis, gece vardiyası | Ucuz kira, uzun yol, işçi dayanışması |
-| W5 | Beyoğlu, Şişli, Bakırköy, Ataşehir, Maltepe, Kartal, Pendik, Sarıyer, Eyüpsultan, Beylikdüzü | Her biri kendi meydanıyla (Beyoğlu: İstiklal, Taksim, Galata Kulesi) | İkişer ikişer | W4'te öğrenilene göre |
+| W5 | Beyoğlu, Şişli, Bakırköy, Ataşehir, Sarıyer, Eyüpsultan (Maltepe, Kartal, Pendik, Beylikdüzü çıktı **[Karar]**) | Her biri kendi meydanıyla (Beyoğlu: İstiklal, Taksim, Galata Kulesi) | İkişer ikişer | W4'te öğrenilene göre |
 | W6 | Ankara · **Çankaya** (A1) | Kızılay, Güvenpark, Konur Sokak, Kocatepe, Kuğulu Park, Atakule | Memurluk, dershane, avukatlık | Sıra, evrak, tanıdık; memur kariyeri asıl burada |
 | W6 | Ankara · Altındağ (Ulus, Kale, Hamamönü), Yenimahalle, Mamak ve kalanlar | Kendi yerleri | Üretim, yerel esnaf | |
 | W7 | İzmir · **Konak** | Saat Kulesi, Kemeraltı, Kızlarağası Hanı, Kordon, Asansör | Kafe, çarşı, liman | Rahat tempo, turist parası, yazlıkçı |
