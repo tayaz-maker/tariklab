@@ -1,4 +1,4 @@
-// Etimesgut, 2017. No suburban trains at the old station. The metro runs above the roads in Eryaman.
+// Etimesgut, 2017. A Başkentray sign by the historic station. The metro runs above the roads in Eryaman.
 import type { Komut, Resim } from "../../../plan.ts";
 import { bayrak, her, minare, pencereler } from "../../ortak.yapilar.ts";
 
@@ -49,12 +49,9 @@ export const YAPILAR: Record<string, Resim> = {
       ...her([6, 20, 34, 48, 62, 76, 90, 104, 118, 132, 146, 160, 174], (x) => [["blok", x, 87, 6, 15, "#706163"]]),
       ...her([89, 98], (y) => [["r", 2, y, 181, 3, steel], ["r", 2, y, 181, 1, "#e0dacc"]]),
       ...her([58, 123], (x) => [["r", x, 70, 3, 24, steel]]),
-      ["r", 56, 73, 72, 7, white], ...her([61, 73, 85, 97, 109, 121], (x) => [
-        ...her([0, 1, 2, 3, 4], (i) => [["l", x + i, 73, x + i - 5, 79, rose]]),
-      ]),
-      ["levha", 92, 70, "KAPALI", "#a03c38", white],
+      ["levha", 92, 70, "BAŞKENTRAY", "#183c70", white],
     ],
-    gece: [["r", 35, 39, 115, 1, amber]], parlak: [[35, 39, 115, 1], [61, 40, 62, 13], [69, 69, 46, 13]],
+    gece: [["r", 35, 39, 115, 1, amber]], parlak: [[35, 39, 115, 1], [61, 40, 62, 13], [60, 69, 65, 13]],
     projektor: [[92, 65, 29, "#ff985e"]],
   },
   // The pale green campus buildings, storage bins, connecting gallery and banded chimneys.

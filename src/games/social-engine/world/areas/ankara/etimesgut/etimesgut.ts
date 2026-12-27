@@ -1,8 +1,9 @@
-// ETİMESGUT, 2017. İstasyon Caddesi’nde banliyö kapalı. Kuzeydeki viyadükte Eryaman 1-2 metrosu çalışıyor.
+// ETİMESGUT, 2017. İstasyon Caddesi’nde Başkentray çalışıyor. Kuzeydeki viyadükte Eryaman 1-2 metrosu çalışıyor.
 // Yön: Sol batıdaki Eryaman ve Elvankent, sağ doğudaki Şaşmaz. Yukarıda Göksu ve İstanbul Yolu, aşağıda İstasyon Caddesi.
 // Sıra: Eryaman blokları > Eryaman 1-2 metrosu > Göksu Parkı > Şeker Mahallesi > İstanbul Yolu > Hava Kuvvetleri Müzesi. Altta Elvankent > Etimesgut İstasyonu > Ankara Şeker Fabrikası.
 // Tanınan: Eryaman blokları, Eryaman 1-2 viyadüğü, Göksu Parkı, Etimesgut İstasyonu, Ankara Şeker Fabrikası, Hava Kuvvetleri Müzesi, lojman sıraları
-// Kaynak: turkipedia.com/Eryaman_1-2
+// Kaynak: m.ego.gov.tr/dosya/indir/27087.pdf#page=103
+// Kaynak: www.tcddtasimacilik.gov.tr/baskentray/tr/neredennereye
 // Kaynak: mapcarta.com/N8100531118
 // Kaynak: www.goethe.de/ins/tr/ank/prj/urs/geb/ind/ver/trindex.htm
 // Kaynak: en.wikipedia.org/wiki/Etimesgut_railway_station
@@ -319,7 +320,7 @@ export const semt: Semt = {
       },
       labels: [[8, 11, "Eryaman"], [30, 17, "Eryaman 1-2"], [46, 17, "Göksu Parkı"], [70, 11, "Şeker Mh."],
         [94, 11, "İstanbul Yolu"], [114, 11, "Şaşmaz"], [14, 22, "Elvankent"], [42, 22, "İstasyon Cd."],
-        [60, 22, "Eski istasyon"], [82, 22, "Şeker Fabrikası"]],
+        [60, 22, "Başkentray"], [82, 22, "Şeker Fabrikası"]],
     },
   },
   kediler: [["eti.tayin", "Tayin", 2], ["eti.sekerli", "Küp", 4], ["eti.cift", "Çift", 1], ["eti.rotor", "Pervane", 0]],
@@ -482,7 +483,7 @@ export const semt: Semt = {
     "eti.sermin": ["İstanbul Yolu kilitlendi mi benim telefon susmaz.", "Bu akşam dönüşe bir minibüs daha istedim.", "Kendine cam kenarı ayır ama camı açma yeter."],
     "eti.talip": ["Ankara'ya inerken Şaşmaz'a uğrasam mı diye düşünüyorum.", "Evdeki kırık kovanın sapını haftaya yapacağım, söz.", "Pazar sabahı telefonuma elimi sürmüyorum."],
     "eti.ilayda": ["Eryaman'dan arkadaşlara bir kez uğra dediğime pişman oldum, yatıya kaldılar.", "Metroda çantayı kucağıma alıp nota yazıyorum.", "Hocam gece ders çalış diyor, ben son araba derdindeyim."],
-    "eti.selman": ["Bizim Kübra'nın demlediği çay iş çıkışını hatırlatır.", "İstasyon Caddesi'nde beklerdik, şimdi o tren yok.", "Şu pazardan bir kilo elma aldım, elim söylüyor, bir tane fazla koydu."],
+    "eti.selman": ["Bizim Kübra'nın demlediği çay iş çıkışını hatırlatır.", "Emekli oldum, hâlâ sabah Başkentray'a yetişecekmiş gibi kalkıyorum.", "Şu pazardan bir kilo elma aldım, elim söylüyor, bir tane fazla koydu."],
     "eti.saadet": ["Kübra'nın yüzünü her gün görebilmek için ocağa kadar yürürüm.", "Bahar gelsin de balkona şöyle boylu bir sardunya alayım.", "Selman nerede diye sorarsan yarım saat evvel bir ekmek almaya gönderdim."],
   },
   soylenti: [
@@ -667,13 +668,13 @@ export const semt: Semt = {
           anlat: "“Oğlana aldım, Eren'e. Göksu'nun etrafını beraber yürürüz dedim. Bir tur dönmeye mecali kalmıyormuş.” Celile kutunun kapağını kapattı. “Bütün gün oturuyor. Ben sabahtan beri yürüyorum, bak ayaktayım.”",
           yollar: [
             { id: "gun", soz: "Sabah evden kaçta çıkıyor?", olur: "“Ben yürüyüşten dönünce çoktan gitmiş oluyor.” Parmağını dudağında tuttu. “Yahu ben bunu niye bilmiyorum?”", etki: { bag: 8, iz: "erken" }, sonra: "eti.aktarma", gun: 2 },
-            { id: "yol", soz: "Bir kere de ben onunla gideyim.", zar: ["beden", 4], olur: "M3'le Batıkent, oradan aktarma. Eren işe girmeden bir simit yedi. Sen günün ikinci çayını içtin.", etki: { bag: 10, enerji: -8, iz: "yol" }, olmaz: "Eryaman 1-2'ye vardığında Eren çoktan Batıkent'teydi. Sen de ilk otobüsle geri döndün.", olmazEtki: { bag: 5, enerji: -4 }, sonra: "eti.aktarma", gun: 2 },
+            { id: "yol", soz: "Bir kere de ben onunla gideyim.", zar: ["beden", 4], olur: "Eryaman'dan bindiniz, Batıkent'te yer açıldı, Kızılay'a kadar oturdunuz. Eren işe girmeden bir simit yedi. Sen günün ikinci çayını içtin.", etki: { bag: 10, enerji: -8, iz: "yol" }, olmaz: "Eryaman 1-2'ye vardığında Eren çoktan Batıkent'teydi. Sen de ilk otobüsle geri döndün.", olmazEtki: { bag: 5, enerji: -4 }, sonra: "eti.aktarma", gun: 2 },
           ] },
         { id: "eti.aktarma", ac: "Eren'le bir daha konuştunuz mu?",
           anlat: "“Dün ben de bindim. Giderken bir de dönerken saydım. Dört kere merdiven, iki kere de ayakta yol. Bu adam işte de ayakta kalıyormuş. Ben teknik serviste herkes masa başında sanıyordum.”",
           ek: { erken: "“Sabah kapı sesi gelmiyor diye seviniyordum. Ayakkabıyı merdivende giyiyormuş.”", yol: "Senin de nerede ikinci çayı içtiğini öğrenmiş." },
           yollar: [
-            { id: "gel", soz: "Bari dönüşte bir durak beraber gelin.", olur: "Celile akşam Batıkent'e kadar gidip karşılamış. “Metroya bir bindik, benim omzuma başını koydu.”", etki: { bag: 10, iz: "omuz" }, sonra: "eti.gol", gun: 2 },
+            { id: "gel", soz: "Bari dönüşte bir durak beraber gelin.", olur: "Celile akşam İstanbul Yolu'nda aynı vagona binmiş. “Başını omzuma koydu, ineceğimiz geldi.”", etki: { bag: 10, iz: "omuz" }, sonra: "eti.gol", gun: 2 },
             { id: "ara", varsa: "erken", soz: "Sabah kapıdan siz uğurlayın.", olur: "“Birbirimizi uyandırmayalım diye ikimiz de parmak ucundaydık.” Oğlu gidince pencereden uzun süre arkasından bakmış.", etki: { bag: 9, iz: "selam" }, sonra: "eti.gol", gun: 1 },
             { id: "sus", soz: "Parkı bırakın bir süre. O isterse söyler.", olur: "“Bekleyince aklına gelir mi?” Ayakkabıları kapının önünden alıp kaldırdı.", etki: { bag: 6, iz: "sus" }, sonra: "eti.gol", gun: 3 },
           ] },
