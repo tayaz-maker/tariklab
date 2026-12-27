@@ -23,6 +23,7 @@ import { iskeleAct, iskeleGrup } from "./play/semtoyun.ts";
 import { release, say, stir, till } from "./people/npc.ts";
 import { TRAM_FARE } from "./street/tram.ts";
 import { asGuest, lift } from "./street/misafir.ts";
+import { sehirKapisi, ucDakika, ucakAct, ucakGrup, ucakVar, ucakView } from "./street/ucus.ts";
 import { type MbSefer, iadeAct, iadeGrup, iadeVar, mbBilet, mbDakika, mbSefer } from "./street/metrobus.ts";
 import { bilet, sonraki } from "./street/otobus.ts";
 import { hold } from "./body/vice.ts";
@@ -177,6 +178,7 @@ const yeri = (id: string): string => {
   return `${semtAdi(id)}, ${d.ad === semtAdi(id) ? ilOf(d.id)!.ad : d.ad}`;
 };
 export function kapiView(w: World, yer = ""): View {
+  if (yer === "ucak") return ucakView(w, engel(w));
   const k = kapiAt(w),
     p = w.player,
     why = engel(w),
@@ -206,7 +208,7 @@ export function kapiView(w: World, yer = ""): View {
       note: ride.drank ? "İçki kokusu geliyor. “İki kadeh içtim.”" : `“Yer var, çantanı da arkaya atarız.”${cok ? " Yukarıdan gideceğin semti seç, teklif orada." : ""}`,
       actions: [...(cok ? [] : l.filter((s) => s.tur === "durak")).map((s) => ({ id: `git:${s.to}:misafir:${ride.n.id}`, label: `${semtAdi(s.to)} · Arabaya bin` })),
         { id: "binme:" + ride.n.id, label: ride.drank ? "İçmişsin. Ben binmem, sen de sürme." : "Sağ ol, burada bekleyeceğim." }],
-    }] : []), ...(!yer && k?.tur === "metrobus" && !iadeVar(w) ? iadeGrup(w) : []), ...(!yer && k && !why ? yatiGrup(w) : []), ...(!yer && !why && k?.tur === "iskele" && burasi(w) === FIRST ? iskeleGrup(w) : [])],
+    }] : []), ...(!yer && k?.tur === "metrobus" && !iadeVar(w) ? iadeGrup(w) : []), ...(!yer && k && !why && ["durak", "metro", "otogar"].includes(k.tur) && ucakVar(w) ? ucakGrup(w) : []), ...(!yer && k && !why ? yatiGrup(w) : []), ...(!yer && !why && k?.tur === "iskele" && burasi(w) === FIRST ? iskeleGrup(w) : [])],
     closed: l.length || (!yer && k && !why && yatiGrup(w).length) ? undefined : "Buradan şimdilik bir yere sefer yok.",
   };
 }
@@ -223,6 +225,7 @@ export function kapiAct(w: World, action: string): string {
     p.done.birakayim = dayOf(m);
     return ride.drank ? "Anahtarı cebine koydu. “Haklısın, birlikte bekleyelim.”" : "“Peki, görüşürüz.”";
   }
+  if (verb === "uc" || verb === "ub" || verb === "ui") return k && (!why || verb !== "uc") ? ucakAct(w, action) : `Olmaz: ${why || "durakta değilsin"}.`;
   if (verb === "yati" && k && !why) return yatiAct(w, to);
   if (verb === "iade" && k?.tur === "metrobus") return iadeAct(w);
   if (verb === "tur" && k?.tur === "iskele" && !why && burasi(w) === FIRST) return iskeleAct(w, to);
@@ -277,6 +280,7 @@ export function yoldaMinute(w: World, m: number): void {
     return;
   }
   if (y.bus?.mb) mbDakika(w, m);
+  else if (y.bus?.uc) ucDakika(w, m);
   else if (y.bus) {
     if (m < y.bus.kalkis) return;
     const d = y.bus.dolmus;
@@ -315,7 +319,7 @@ export function yoldaMinute(w: World, m: number): void {
 function inilen(y: NonNullable<World["yolda"]>): number {
   const l = kapilarOf(y.to), at = (tur: Kapi["tur"]): number => l.findIndex((q) => q.tur === tur), h = y.how,
     uzak = !!y.nerden && ilceOf(kayitOf(y.nerden)!.ilce)?.il !== ilceOf(kayitOf(y.to)!.ilce)?.il,
-    tur = h === "metro" || h === "tramvay" ? "metro" : h === "metrobus" || h === "iskele" || h === "yaya" || h === "otogar" ? h : uzak ? "otogar" : "durak",
+    tur = h === "havalimani" ? sehirKapisi(y.to) : h === "metro" || h === "tramvay" ? "metro" : h === "metrobus" || h === "iskele" || h === "yaya" || h === "otogar" ? h : uzak ? "otogar" : "durak",
     g = h === "kamyon" ? y.kapi : y.to === "etimesgut" && y.ray?.d.at(-1) === "Etimesgut" ? at("durak")
       : h === "iskele" && y.to === "karsiyaka" && y.nerden === "balcova"
       ? l.findIndex((q) => q.tur === "iskele" && q.ad === "Bostanlı İskelesi") : at(tur);

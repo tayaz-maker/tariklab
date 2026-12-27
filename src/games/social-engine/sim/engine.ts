@@ -86,6 +86,7 @@ import { burasi, disarida, evdenUzak, semtiOf, yerles } from "./yer.ts";
 import { gunMinute } from "./semtgunu.ts";
 import { gec, semtHaberi, yoldaMinute } from "./gecis.ts";
 import { iadeDakika } from "./street/metrobus.ts";
+import { ucusMinute } from "./street/ucus.ts";
 import { kayitOf } from "../world/areas/index.ts";
 import { iklim } from "../world/ulke.ts";
 
@@ -164,6 +165,7 @@ function minute(w: World, m: number): void {
   if (!allHere()) return wheelsMinute(w, m); // the street behind the title is nobody's life yet
   if (w.yolda) yoldaMinute(w, m);
   else if (w.player.done.mbiade) iadeDakika(w, m);
+  ucusMinute(w, m);
   if (away) return elsewhere(w, m);
   pricesMinute(w, m);
   const seen = haber(w, m);

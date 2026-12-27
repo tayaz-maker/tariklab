@@ -5,6 +5,8 @@ import { clockText } from "../core/time.ts";
 import { answerDriver } from "../sim/street/misafir.ts";
 import { MBSOZ } from "../world/street/metrobus.ts";
 import { MB_AD, type MbVerb, mbSec, mbSecenek } from "../sim/street/metrobus.ts";
+import { UC_AD, type UcVerb, ucNerede, ucSec, ucSecenek } from "../sim/street/ucus.ts";
+import { HAVALAR } from "../world/havalimani.ts";
 import { type BusTicket, yolcuSec } from "../sim/street/otobus.ts";
 import { burasi } from "../sim/yer.ts";
 import { kapilarOf, semtAdi } from "../world/areas/index.ts";
@@ -32,7 +34,7 @@ body[data-touch] #otobus button::before{display:none}
 }
 `;
 
-const titles = { ...MB_AD, sor: "Sen nereye?", sagol: "Sağ ol", dur: "Sağda dur, lütfen.", bas: "Kartı bas", otur: "Otur", ver: "Yer ver", ayakta: "Ayakta kal", in: "İn", uzat: "Parayı uzat", musait: "Müsait bir yerde!" };
+const titles = { ...MB_AD, ...UC_AD, sor: "Sen nereye?", sagol: "Sağ ol", dur: "Sağda dur, lütfen.", bas: "Kartı bas", otur: "Otur", ver: "Yer ver", ayakta: "Ayakta kal", in: "İn", uzat: "Parayı uzat", musait: "Müsait bir yerde!" };
 type Verb = keyof typeof titles;
 
 function choices(bus: BusTicket, remaining: number): Verb[] {
@@ -62,16 +64,16 @@ function dolmusLine(d: Dolmus, m: number, remaining: number): string {
 function mount(w: World, trip: NonNullable<World["yolda"]>) {
   const root = document.createElement("section"), panel = document.getElementById("panel")!;
   root.id = "otobus";
-  if (trip.bus?.mb) root.className = "mb";
+  if (trip.bus?.mb || trip.bus?.uc) root.className = "mb";
   const { bus, misafir } = trip, d = bus?.dolmus;
-  root.setAttribute("aria-label", misafir ? "Komşunun arabası" : bus?.mb ? "Metrobüs" : d ? "Dolmuş" : "Otobüs");
+  root.setAttribute("aria-label", misafir ? "Komşunun arabası" : bus?.mb ? "Metrobüs" : bus?.uc ? "Uçak yolculuğu" : d ? "Dolmuş" : "Otobüs");
   root.innerHTML = `<style>${style}</style><header><strong></strong><time></time><small></small></header>
     <p role="status"></p><footer hidden></footer>`;
   panel.before(root);
   const stop = kapilarOf(burasi(w)).find((k) => k.tur === "durak")?.ad ?? "Durak",
     header = root.querySelector("header")!, time = root.querySelector("time")!, fareLine = root.querySelector("small")!,
     note = root.querySelector("p")!, footer = root.querySelector("footer")!,
-    actions: Verb[] = bus?.mb ? (Object.keys(MB_AD) as MbVerb[]) : misafir ? misafir.ickili ? ["dur"] : ["sor", "sagol"] : d ? ["uzat", "musait"] : ["bas", "otur", "ver", "ayakta", "in"],
+    actions: Verb[] = bus?.uc ? (Object.keys(UC_AD) as UcVerb[]) : bus?.mb ? (Object.keys(MB_AD) as MbVerb[]) : misafir ? misafir.ickili ? ["dur"] : ["sor", "sagol"] : d ? ["uzat", "musait"] : ["bas", "otur", "ver", "ayakta", "in"],
     buttons = actions.map((verb) => {
       const el = document.createElement("button");
       el.type = "button";
@@ -79,6 +81,7 @@ function mount(w: World, trip: NonNullable<World["yolda"]>) {
       el.dataset.yolcu = verb;
       el.onclick = () => {
         if (verb === "sor" || verb === "sagol" || verb === "dur") answerDriver(w, verb);
+        else if (bus?.uc) ucSec(w, verb as UcVerb);
         else if (bus?.mb) mbSec(w, verb as MbVerb);
         else yolcuSec(w, verb as Parameters<typeof yolcuSec>[1]);
       };
@@ -122,7 +125,25 @@ function mount(w: World, trip: NonNullable<World["yolda"]>) {
         return;
       }
       if (!bus) return;
-      const mb = bus.mb;
+      const uc = bus.uc, mb = bus.mb;
+      if (uc) {
+        const l = ucSecenek(w, bus, m).slice(0, 4), state = `${m}/${l}/${uc.soz}/${uc.adim}`;
+        if (last === state) return;
+        last = state;
+        time.textContent = clockText(m);
+        root.querySelector("strong")!.textContent = `${uc.no} · ${HAVALAR[uc.hava].ad}`;
+        fareLine.textContent = uc.geri ? "Eve dönüyorsun" : [ucNerede(uc), ["yol", "salon", "guvenlik", "pasaport", "kapi"].includes(uc.adim) ? `kalkış ${clockText(uc.kalkis + (uc.adim === "kapi" && uc.yap.includes("rotar") ? (uc.rotar ?? 0) : 0))}` : uc.adim === "ucus" ? `${Math.max(1, uc.bit - m)} dk` : ""].filter(Boolean).join(" · ");
+        note.textContent = uc.soz;
+        active = l.map((v) => buttons[actions.indexOf(v)]);
+        for (const el of buttons) el.hidden = !active.includes(el);
+        footer.hidden = !active.length;
+        active.forEach((el, i) => {
+          footer.append(el);
+          el.dataset.no = String(i + 1);
+          el.className = "btn" + (!i ? " primary" : "");
+        });
+        return;
+      }
       if (mb) {
         // what one can do is asked of the rules; at most four at once, the most pressing first
         const l = mbSecenek(w, bus, m).slice(0, 4), state = `${m}/${l}/${mb.soz}/${mb.sen}`;

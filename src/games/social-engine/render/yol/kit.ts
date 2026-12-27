@@ -10,7 +10,7 @@ import { type Ink, OUT, Pix, blend, css, dk, hex, lt, rgb } from "../pix.ts";
 import { pic, pool } from "../sprites.ts";
 
 export type Ctx = CanvasRenderingContext2D;
-export type Tur = "metro" | "metrobus" | "tramvay" | "otobus" | "dolmus" | "taksi" | "araba" | "motor" | "misafir" | "vapur" | "otogar" | "yaya" | "tasima";
+export type Tur = "metro" | "metrobus" | "tramvay" | "otobus" | "dolmus" | "taksi" | "araba" | "motor" | "misafir" | "vapur" | "otogar" | "yaya" | "tasima" | "ucak";
 /** One moment of a journey, and all a picture of it needs to know. */
 export type Sahne = {
   tur: Tur;
@@ -33,6 +33,8 @@ export type Sahne = {
   banliyo?: boolean;
   /** The metrobus: what is written on the front of it, how full it is, where on the way the bridge is (0 to 1), and where in it one stands or sits. */
   yon?: string; dolu?: number; kopru?: number; yer?: string;
+  /** By air: which part of it one is at, how far through that (0 to 1), and what there is to see of what one has done (render/yol/ucak.ts). */
+  uc?: import("./ucak.ts").UcSahne;
   /** How much of the top is under a telephone's notch. */
   pay?: number;
 };

@@ -7,6 +7,7 @@ import { gider, kapilarOf, SEMTLER } from "../../world/areas/index.ts";
 import { burasi, semtiOf } from "../yer.ts";
 import { busLane } from "./body.ts";
 import { mbHiz } from "./metrobus.ts";
+import { ucHiz } from "./ucus.ts";
 
 /** Minutes from one bus to the next. */
 export const EVERY = 10;
@@ -14,6 +15,8 @@ const OPEN = 2, DRIVE = 3.9;
 export type BusTicket = {
   /** The metrobus, which has rules of its own (sim/street/metrobus.ts). */
   mb?: import("./metrobus.ts").Mb;
+  /** By air, with everything before it and after (sim/street/ucus.ts). */
+  uc?: import("./ucus.ts").Uc;
   dolmus?: { ilk: number; basla: number; el?: number; dur?: number };
   kalkis: number; kalabalik: boolean; bilet: number;
   yer: "ayakta" | "koltuk" | "verdi"; kisi: string; basti?: boolean; inecek?: boolean;
@@ -74,7 +77,7 @@ export function bilet(w: World, kalkis: number, tl: number): BusTicket {
 /** The fare was reserved when the ride was chosen. Tapping a second time never charges twice. */
 export function yolcuSec(w: World, verb: "bas" | "otur" | "ver" | "ayakta" | "in" | "uzat" | "musait"): void {
   const y = w.yolda, q = y?.bus, m = minuteOf(w);
-  if (!q || q.mb || !y || w.player.held !== "yolda" || m < q.kalkis || m >= y.at) return;
+  if (!q || q.mb || q.uc || !y || w.player.held !== "yolda" || m < q.kalkis || m >= y.at) return;
   if (q.dolmus) {
     const d = q.dolmus;
     if (verb === "uzat") d.el ??= m;
@@ -96,6 +99,7 @@ export function yolcuSec(w: World, verb: "bas" | "otur" | "ver" | "ayakta" | "in
 export function busPace(w: World): number {
   const y = w.yolda!, q = y.bus!, m = minuteOf(w);
   if (q.mb) return mbHiz(w);
+  if (q.uc) return ucHiz(w);
   if (q.dolmus) return m < q.kalkis ? 1.3 : m < q.kalkis + 5 || m >= y.at - 4 ? 1.2 : Math.max(2, (y.at - q.kalkis - 8) / 3);
   if (m < q.kalkis) return m < q.kalkis - 4 ? 6 : 1.6;
   if (q.inecek) return 12;
