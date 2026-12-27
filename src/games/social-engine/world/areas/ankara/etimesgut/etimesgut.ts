@@ -18,11 +18,16 @@
 // Kaynak: commons.wikimedia.org/wiki/File:Eryaman_1-2_%C4%B0stasyonu-Ankara_Metrosu_2023.jpg
 // Kaynak: en.wikipedia.org/wiki/Ankara_Aviation_Museum
 // Kaynak: commons.wikimedia.org/wiki/File:Eryaman_1-2_Metro_%C4%B0stasyonu.jpg
+// Kaynak: www.ankara.bel.tr/haberler/baskan-tuna-bu-cuma-etimesguttaydi-11110
+// Kaynak: www.etimesgut.bel.tr/pazar-yeri/elvankent-pazar-yeri
+// Kaynak: turgutlu.meb.gov.tr/meb_iys_dosyalar/2017_11/10113239_Hava_Kuvvetleri_MYzesi_Ziyareti.pdf#page=4
+// Kaynak: rcdb.com/14835.htm
 import { hm } from "../../../../core/time.ts";
 import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { YAPILAR } from "./etimesgut.yapilar.ts";
+import { MEKANLAR } from "./etimesgut.mekanlar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [48, 23], "eti.disarida", s, e, days);
 
@@ -88,7 +93,7 @@ export const semt: Semt = {
       ["tree", 32, 14, 1], ["tree", 33, 24, 2], ["tree", 40, 13, 3], ["tree", 41, 15, 0], ["tree", 43, 19, 1],
       ["tree", 48, 13, 2], ["tree", 51, 14, 3], ["tree", 53, 19, 0], ["tree", 54, 25, 1], ["tree", 61, 24, 2],
       ["tree", 64, 13, 3], ["tree", 71, 13, 0], ["tree", 82, 13, 1], ["tree", 86, 25, 2], ["tree", 92, 13, 3],
-      ["tree", 96, 24, 0], ["tree", 99, 14, 1], ["tree", 99, 19, 2], ["tree", 104, 14, 3], ["tree", 106, 24, 0],
+      ["tree", 96, 24, 0], ["tree", 99, 13, 1], ["tree", 99, 19, 2], ["tree", 104, 14, 3], ["tree", 106, 24, 0],
       ["tree", 108, 9, 1], ["tree", 113, 13, 2], ["tree", 116, 25, 3], ["planter", 6, 20, 0], ["planter", 13, 9, 1],
       ["planter", 38, 9, 2], ["planter", 69, 9, 0], ["planter", 87, 20, 1], ["planter", 99, 9, 2], ["rug", 66, 6],
       ["crate", 64, 7, 0], ["planter", 69, 8, 0], ["rug", 78, 6], ["crate", 76, 7, 1], ["planter", 81, 8, 1],
@@ -111,14 +116,17 @@ export const semt: Semt = {
       ["meet3", "meet", 46.5, 18.5, -1, 0], ["meet4", "meet", 49.5, 16.5, 1, 0], ["meet5", "meet", 52.5, 17.5, -1, 0],
       ["meet6", "meet", 100.5, 18.5, 1, 0],
     ],
-    solid: [[28, 13, 32, 14], [42, 24, 45, 25], [54, 24, 57, 25], [47, 14, 50, 15], [100, 14, 104, 15]],
+    solid: [[28, 13, 32, 14], [42, 24, 45, 25], [54, 24, 57, 25], [47, 14, 50, 15], [100, 15, 104, 16], [29, 24, 33, 25], [21, 24, 24, 25]],
     lamps: [
       [3, 12.9], [11, 12.9], [20, 12.9], [30, 12.9], [39, 12.9], [48, 12.9], [59, 12.9], [70, 12.9],
       [82, 12.9], [92, 12.9], [102, 12.9], [112, 12.9], [5, 23.9], [16, 23.9], [27, 23.9], [36, 23.9],
       [41, 23.9], [53, 23.9], [64, 23.9], [75, 23.9], [84, 23.9], [93, 23.9], [103, 23.9], [114, 23.9],
-      [27, 17], [31, 15], [41, 16], [44, 15], [47, 17], [51, 18], [99, 17], [103, 16],
+      [27, 17], [31, 15], [41, 16], [44, 15], [47, 17], [51, 18], [99, 17], [104.6, 16],
     ],
     services: [
+      { id: "ibadet", label: "Etimesgut Çarşı Camii’ne gir", x: 102, y: 16.5 },
+      { id: "giyim", label: "Ütü Molası’nda askılara bak", x: 67.5, y: 9.5 },
+      { id: "salon", label: "Çiğdem’in altında spor yap", x: 89.5, y: 20.5 },
       { id: "karakol", label: "Etimesgut Polis Merkezi'ne gir", x: 66.5, y: 20.5 },
       { id: "sube", label: "Şube · Pusula Han", x: 19.5, y: 17.5 },
       { id: "benzin", label: "Pompaya yanaş · İstasyon Caddesi", x: 117.5, y: 20.5 },
@@ -211,6 +219,29 @@ export const semt: Semt = {
       },
       resimler: {
         ...YAPILAR,
+        tente: {
+          w: 58, h: 39, ox: 0, oy: -39, sh: [30, 36, 28, 3],
+          ciz: [
+            ["r", 5, 6, 2, 31, "#503842"], ["r", 51, 6, 2, 31, "#503842"],
+            ["blok", 2, 25, 54, 10, "#a8663c"], ["r", 3, 30, 52, 1, "#77432a"],
+            ["r", 7, 20, 14, 7, "#478836"], ["r", 23, 20, 13, 7, "#9f212a"], ["r", 38, 20, 13, 7, "#fc8443"],
+            ["e", 15, 20, 6, 3, "#83bc54"], ["e", 26, 20, 3, 3, "#ff482f"], ["e", 33, 21, 3, 3, "#ff7251"],
+            ["e", 45, 20, 5, 3, "#f7c532"], ["blok", 1, 2, 56, 11, "#67449a"],
+            ["r", 4, 3, 6, 11, "#ffebbe"], ["r", 15, 3, 6, 11, "#ffebbe"], ["r", 26, 3, 6, 11, "#ffebbe"],
+            ["r", 37, 3, 6, 11, "#ffebbe"], ["r", 48, 3, 6, 11, "#ffebbe"],
+          ],
+          gece: [["r", 7, 14, 44, 2, "#ffdd87"]], projektor: [[29, 22, 23, "#ffe0aa"]],
+        },
+        salon: {
+          w: 36, h: 31, ox: 0, oy: -31,
+          ciz: [
+            ["r", 2, 8, 32, 20, "#796265"], ["blok", 9, 10, 18, 18, "#493446"],
+            ["r", 11, 12, 6, 14, "#487683"], ["r", 19, 12, 6, 14, "#436174"],
+            ["l", 12, 17, 15, 14, "#a5d5da"], ["r", 19, 19, 1, 3, "#ffd277"],
+            ["r", 7, 27, 22, 2, "#c4ac97"], ["levha", 18, 0, "SPOR", "#237272", "#fff7c9"],
+          ],
+          gece: [["r", 11, 12, 5, 6, "#ffca81"]], parlak: [[1, 0, 34, 10]],
+        },
         merdiven: {
           w: 76, h: 56, ox: 0, oy: -56, sh: [38, 52, 37, 3],
           ciz: [
@@ -252,17 +283,17 @@ export const semt: Semt = {
           ],
         },
       },
-      mozaik: [46, 17, 4.1],
       levhalar: [["ERYAMAN", "BİRİNCİ ETAP"], ["SELÇUKLULAR", "CADDESİ"], ["GÖKSU", "PARKI"], ["ŞEKER", "MAHALLESİ"],
         ["İSTANBUL", "YOLU"], ["ŞAŞMAZ", "KAVŞAĞI"], ["ELVANKENT", "ETİMESGUT"], ["İSTASYON", "CADDESİ"],
         ["HİKMET ÖZER", "CADDESİ"], ["ŞEKER", "FABRİKASI"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
         { k: "merdiven", x: 28.1, y: 14 }, { k: "sundurma", x: 41.9, y: 25 }, { k: "bavul", x: 54.2, y: 25 },
-        { k: "semsiye", x: 47.15, y: 15 }, { k: "ucurtma", x: 100.1, y: 15 }, { k: "levha", x: 6, y: 12.95, a: 0 },
-        { k: "levha", x: 28.4, y: 9.5, a: 1 }, { k: "levha", x: 43, y: 12.8, a: 2 }, { k: "levha", x: 63, y: 12.9, a: 3 },
-        { k: "levha", x: 88.4, y: 12.9, a: 4 }, { k: "levha", x: 109.8, y: 9.6, a: 5 }, { k: "levha", x: 12.8, y: 24.7, a: 6 },
-        { k: "levha", x: 45, y: 19.8, a: 7 }, { k: "levha", x: 72, y: 20.4, a: 8 }, { k: "levha", x: 82, y: 20.3, a: 9 },
+        { k: "carsi", x: 99.8, y: 16 }, { k: "salon", x: 87.9, y: 21 }, { k: "tente", x: 21.1, y: 25 },
+        { k: "semsiye", x: 47.15, y: 15 }, { k: "ucurtma", x: 29.1, y: 25 }, { k: "levha", x: 6, y: 12.95, a: 0 },
+        { k: "levha", x: 26.9, y: 12.4, a: 1 }, { k: "levha", x: 44.4, y: 12.7, a: 2 }, { k: "levha", x: 61.3, y: 13, a: 3 },
+        { k: "levha", x: 89.7, y: 13.2, a: 4 }, { k: "levha", x: 110.4, y: 13.4, a: 5 }, { k: "levha", x: 12.8, y: 24.7, a: 6 },
+        { k: "levha", x: 46.5, y: 20.4, a: 7 }, { k: "levha", x: 71.4, y: 22.1, a: 8 }, { k: "levha", x: 82, y: 20.3, a: 9 },
         { k: "flowers", x: 3, y: 25, a: 0 }, { k: "flowers", x: 14, y: 25, a: 1 }, { k: "flowers", x: 26, y: 14, a: 2 },
         { k: "flowers", x: 32, y: 17, a: 0 }, { k: "flowers", x: 40, y: 15, a: 1 }, { k: "flowers", x: 43, y: 14, a: 2 },
         { k: "flowers", x: 46, y: 14, a: 0 }, { k: "flowers", x: 48, y: 15, a: 1 }, { k: "flowers", x: 50, y: 18, a: 2 },
@@ -274,7 +305,7 @@ export const semt: Semt = {
         { k: "pot", x: 69.24, y: 20.64, a: 1 }, { k: "pot", x: 87.24, y: 20.64, a: 0 }, { k: "notice", x: 105.24, y: 20.64, a: 1 },
       ],
       flags: [[26.1, 14, 6.6, "isik"], [40.1, 14.6, 6.6, "fener"], [46.7, 14, 6.5, "isik"], [40.4, 19.9, 13, "isik"],
-        [99, 15, 5.7, "fener"], [99.2, 19.7, 5.2, "isik"]],
+        [99.2, 19.7, 5.2, "isik"]],
       birds: [46, 17],
       short: {
         "eti.eryaman": "Eryaman", "eti.gunes": "Güneş", "eti.emlak": "Eşya", "eti.metro": "Viyadük",
@@ -333,6 +364,15 @@ export const semt: Semt = {
       aldi: "Kuyruklular masayı tekrar çıkarmış. İplerinin ucuna birer zil takmışlar.",
     },
   },
+  ibadet: { sunni: "Etimesgut Çarşı Camii" },
+  mekanlar: MEKANLAR,
+  yolda: [
+    ["Eryaman’da kaçıncı etap?", "Vallahi kapı şifresini bile yeni bildim."],
+    ["Şeker kokusu geliyor, yaklaştık mı?", "Yaklaştık da yol açılmadı."],
+    ["Bugün Göksu’yu kaç tur dönersin?", "Bir tur yürür, üç tur yer ararım."],
+    ["Şu uçak niye hep aynı yerde?", "Onun seferi bitti, müzede artık."],
+    ["İstasyon Caddesi’nde kim inecek?", "Ben. Şu boş bebek arabası da benim."],
+  ],
   kisiler: [
     P("eti.akin", "Akın Altınok", "Akın Bey", 46, "eti.paket", [2, 0, 5, 1, 2, 1, 4], hm(5, 35), hm(22, 30), 0.6, "watch tea meet home", hiddenJob("paketleme şefi", [73, 9], "eti.paket", hm(7), hm(16), SIX)),
     P("eti.ipek", "İpek Çelikdal", "İpek", 29, "eti.paket", [1, 0, 8, 13, 1, 0, 4], hm(5, 45), hm(23, 15), 0.7, "stroll shop meet tea", hiddenJob("paketleme işçisi", [73, 9], "eti.paket", hm(7), hm(16), SIX)),

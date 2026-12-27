@@ -1,6 +1,6 @@
 // Etimesgut, 2017. No suburban trains at the old station. The metro runs above the roads in Eryaman.
 import type { Komut, Resim } from "../../../plan.ts";
-import { bayrak, her, pencereler } from "../../ortak.yapilar.ts";
+import { bayrak, her, minare, pencereler } from "../../ortak.yapilar.ts";
 
 const ink = "#1a213a", steel = "#526580", white = "#fff8e7", cyan = "#79eafa", amber = "#ffcc73", rose = "#ec544b", wood = "#714530";
 const fir = (x: number, y: number): Komut[] => [
@@ -224,6 +224,37 @@ export const YAPILAR: Record<string, Resim> = {
     ],
     gece: [["r", 28, 87, 19, 1, amber], ["r", 105, 87, 19, 1, amber]],
     parlak: [[28, 87, 19, 1], [105, 87, 19, 1]], projektor: [[37, 89, 22, amber], [115, 89, 22, amber]],
+  },
+  // The small forecourt opens straight onto the market street.
+  carsi: {
+    w: 88, h: 100, ox: 0, oy: -100, sh: [44, 95, 42, 4],
+    ciz: [
+      ...minare(76, 84, 82, 1, "#efe4c8", steel), ["r", 74, 43, 3, 9, wood],
+      ["tas", 68, 73, 16, 17, "#c6aa8b"], ["r", 76, 28, 1, 9, "#b58b61"],
+      ["r", 40, 19, 1, 10, amber], ["e", 40, 26, 2, 2, amber], ["kubbe", 40, 48, 26, 20, "#74878c"],
+      ["blok", 13, 48, 54, 14, "#f6e1c3"], ["r", 12, 48, 56, 2, "#99715b"],
+      ...her([18, 28, 38, 48, 58], (x) => [["kemer", x, 51, 5, 9, "#be9478"]]),
+      ["tas", 9, 62, 65, 28, "#dcc4a5"], ["blok", 6, 61, 71, 4, white],
+      ...her([13, 23, 57, 66], (x) => [
+        ["kemer", x, 68, 6, 14, white], ["r", x, 74, 6, 1, "#c0a486"], ["r", x - 1, 83, 8, 2, "#987365"],
+      ]),
+      ["blok", 32, 66, 24, 24, "#c59a7e"], ["r", 35, 69, 18, 21, ink],
+      ...her([36, 45], (x) => [
+        ["blok", x, 71, 7, 19, "#a04f38"], ["r", x + 1, 73, 4, 8, "#7c3b31"], ["r", x + 1, 84, 4, 4, wood],
+      ]),
+      ["p", 41, 82, amber], ["p", 46, 82, amber], ["levha", 44, 59, "ÇARŞI", "#205553", white],
+      ...her([0, 2, 4, 6], (d) => [["blok", 29 - d, 90 + d, 30 + 2 * d, 2, "#cebdad"]]),
+      ...her([3, 65], (x) => [
+        ["blok", x, 90, 20, 7, "#be957d"], ["korkuluk", x, 82, 20, steel],
+        ["blok", x + 8, 80, 4, 17, "#f7dfbb"], ["e", x + 10, 79, 3, 3, white],
+      ]),
+    ],
+    gece: [
+      ["r", 67, 57, 18, 1, amber], ["r", 34, 70, 20, 1, "#fff0ae"], ["r", 43, 72, 2, 18, amber],
+      ...her([13, 75], (x) => [["e", x, 79, 3, 3, "#ffdf8c"]]),
+    ],
+    parlak: [[67, 57, 18, 1], [29, 60, 30, 9], [34, 70, 20, 1], [10, 76, 6, 6], [72, 76, 6, 6]],
+    projektor: [[76, 55, 15, amber], [44, 80, 24, "#ffb857"], [40, 39, 22, "#86d2e4"]],
   },
   bavul: {
     w: 62, h: 46, ox: 0, oy: -46, sh: [31, 42, 29, 3],
