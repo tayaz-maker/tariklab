@@ -78,6 +78,26 @@ function rayAdi(y: RayYolu): string {
   if (y.hatlar.some((h) => h.tur !== t)) return "aktarmalı";
   return { tramvay: "tramvayla", metro: "metroyla", banliyo: "banliyöyle", funikuler: "fünikülerle" }[t];
 }
+// Direct sailings in the 2026–27 winter timetable. Only the piers in the game are listed.
+// sehirhatlari.istanbul/tr/seferler · Karaköy is in Galata. Keep the game's existing clock and fares.
+// A list is one through service in both directions. Branches with different calls stay separate.
+const VAPURLAR = [
+  [FIRST, "kadikoy"], // the fictional landing
+  ["uskudar", "galata", "balat", "eyupsultan"], // Üsküdar–Haliç
+  ["besiktas", "galata", "eyupsultan"], ["kadikoy", "eyupsultan"],
+  ["kadikoy", "galata", "besiktas"], ["kadikoy", "eminonu"], ["uskudar", "eminonu"],
+  ["ortakoy", "uskudar", "kadikoy"],
+  ["eminonu", "besiktas", "ortakoy", "bebek", "sariyer"], // Rumelikavağı
+  ["eminonu", "besiktas", "ortakoy", "bebek", "beykoz"], // Boğaz
+  ["eminonu", "besiktas", "kuzguncuk", "beykoz"],
+  ["kadikoy", "besiktas", "sariyer"], ["beykoz", "uskudar"], ["beykoz", "sariyer"],
+  ["eminonu", "adalar"], ["kadikoy", "adalar"], ["besiktas", "adalar"], ["maltepe", "adalar"], ["pendik", "adalar"],
+  ["besiktas", "uskudar"], ["kartal", "adalar"], // passenger launches
+];
+const istanbulVapuru = (a: string, b: string): boolean =>
+  (a === "galata" && b === "eminonu") || (b === "kuzguncuk" && (a === "uskudar" || a === "sariyer")) ||
+  VAPURLAR.some((hat) => hat.includes(a) && hat.includes(b));
+
 /** Where one can go from this gate, how, and why not just now. */
 export function seferler(w: World, k: Kapi): Sefer[] {
   const p = w.player,
@@ -87,6 +107,7 @@ export function seferler(w: World, k: Kapi): Sefer[] {
     out: Sefer[] = [];
   for (const s of SEMTLER) {
     if (!gider(burasi(w), k, s)) continue;
+    if (k.tur === "iskele" && ilceOf(from)?.il === "istanbul" && !istanbulVapuru(burasi(w), s.id)) continue;
     // İzdeniz: both northern piers serve Konak. The crossing to Üçkuyular leaves from Bostanlı only.
     if (k.tur === "iskele" && ilceOf(from)?.il === "izmir") {
       const north = from === "karsiyaka";
