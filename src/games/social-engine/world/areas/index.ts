@@ -75,6 +75,16 @@ export const SEMTLER: Kayit[] = [
     haber: "Edirnekapı’dan stada doğru in. Sokağın başında kepenk inerken sonunda çorba kaynar." },
   { id: "adalar", on: "adl.", ad: "Büyükada", ilce: "adalar", sube: "Mercan Han", getir: () => import("./istanbul/adalar/adalar.ts"),
     haber: "Vapurdan inince saatin altında buluşuruz. Yazın kalabalıktan göremezsen kışın da oradayım." },
+  { id: "sisli", on: "sis.", ad: "Şişli", ilce: "sisli", sube: "Şerit Han", istasyon: "Osmanbey", yuru: 3, getir: () => import("./istanbul/sisli/sisli.ts"),
+    haber: "Osmanbey’de kumaşlar omuzda. Halaskargazi’den inen ilk top öğleden önce Nişantaşı’nda elbise oluyor." },
+  { id: "mecidiyekoy", on: "mcd.", ad: "Mecidiyeköy", ilce: "sisli", sube: "Köşegen Han", istasyon: "Şişli–Mecidiyeköy", yuru: 2, getir: () => import("./istanbul/sisli/mecidiyekoy.ts"),
+    haber: "Metrobüsün altgeçidinde ofis kartları sallanıyor. Öğleye otuz beş dakika veren iş yeri, yokuşu hesaptan düşmüş." },
+  { id: "eyupsultan", on: "eyp.", ad: "Eyüpsultan", ilce: "eyupsultan", sube: "Tuğla Han", istasyon: "Eyüpsultan Teleferik", yuru: 3, getir: () => import("./istanbul/eyupsultan/eyupsultan.ts"),
+    haber: "Haliç vapuru meydana bırakıyor. Teleferikten bakınca az önce yem attığın kuşları aşağıda sayarsın." },
+  { id: "umraniye", on: "umr.", ad: "Ümraniye", ilce: "umraniye", sube: "Kovan Han", istasyon: "Ümraniye", yuru: 3, getir: () => import("./istanbul/umraniye/umraniye.ts"),
+    haber: "Ümraniye’de metrodan çıkınca fırın kokusunu izle. Sabah servisini beklerken aynı bankta gece vardiyasıyla tanışırsın." },
+  { id: "sariyer", on: "sar.", ad: "Sarıyer", ilce: "sariyer", sube: "Yokuş Han", istasyon: "Boğaziçi Üniversitesi", yuru: 2, getir: () => import("./istanbul/sariyer/sariyer.ts"),
+    haber: "Hisarüstü’nde metrodan çık. Bir yanda kütüphane, bir yanda Güney Kapı. Hangisine gideceğini çimde oturanlara sorma." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
 ];
 export const semtAdi = (id: string): string => SEMTLER.find((s) => s.id === id)?.ad ?? id;
