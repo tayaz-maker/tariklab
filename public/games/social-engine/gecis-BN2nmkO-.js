@@ -1,0 +1,1 @@
+export{H as gec}from"./world-DIs37nva.js";

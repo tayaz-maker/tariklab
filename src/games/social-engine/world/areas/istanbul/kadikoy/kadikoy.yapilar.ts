@@ -1,7 +1,7 @@
 // The landmarks of Kadıköy, drawn after the real ones: what makes each of them known at a glance is here, the rest is left out. None of them can be
 // gone into. (The strokes are explained in world/plan.ts: Komut.)
 import type { Komut, Resim } from "../../../plan.ts";
-import { balikTezgahi, bayrakDiregi, dolmus, her, kavanozlar, kayalar, neonKapi, ortu, otobus, ton } from "../../ortak.yapilar.ts";
+import { balikTezgahi, bayrakDiregi, dolmus, her, kavanozlar, kayalar, neonKapi, ortu, otobus } from "../../ortak.yapilar.ts";
 
 const TAS = "#d2ba82", // the station's yellow sandstone
   KOYU = "#a88f5c",

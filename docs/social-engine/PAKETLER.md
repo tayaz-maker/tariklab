@@ -1449,7 +1449,7 @@ Sahibinin sözü **[Karar]** (27 Aralık 2026, 16:23): "her şehir ve semte uygu
 
 **[Karar]** (sahibi, 27 Aralık 2026, 18:34): "ghetto semtlerin atmosferi de olur. çeteler falan orada. mekanikleri daha iyi olur oyunun komple. her semtin kendi özel mekanikleri, özellikleri ve seçenekleri olacak böylece."
 
-Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı değildir. Sıra **[Öneri]**: önce sokağın kanunu, sonra Adalar, sonra kalanı semtler geldikçe.
+Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı değildir. **Daramcık istisnadır [Karar]** (18:40): "daramcık hariç. daramcık'ta her şey olacak. daramcık özel mahallemiz." Buradaki her mekaniğin Daramcık'a uyan bir hâli de olur. Sıra **[Öneri]**: önce sokağın kanunu, sonra Adalar, sonra kalanı semtler geldikçe.
 
 1. **Racon mahalleleri** (Karagümrük, Gaziosmanpaşa; hafif hâli Ulus, Mamak, Karabağlar). Racon kahvesi (`racon`): masada anlaşma, haber götürmek, alacak istemek, araya girmek. İki tayfanın köşesi, aralarındaki gerilim ve günü gününe değişen sokak. Her iş polisin ilgisini, yarayı ya da borcu yanında getirir; çıkmak isteyenin yolu da vardır. Suç hep bedelini öder, yöntem öğretilmez, çocuk karışmaz.
 2. **Adalar.** Fayton: sokakta yürür, durağından binilir, ada turu yapılır; 2020 başında kalkar, yerine elektrikli araç gelir, atların sonu bir hikâyedir. **Ada köşkü:** satın alınır, onarılır, yazın kiraya verilir, içinde oturulur; kışın ısıtmak dert olur. Son vapuru kaçıran geceyi adada geçirir.
@@ -1457,6 +1457,11 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 4. **Boğaz turu** (`vapurturu`), yalılar iki yanda.
 5. **Maç günü** (`tribun`: Beşiktaş, Karagümrük): bilet, tribün, tezahürat, çıkışta kalabalık.
 6. **Hipodrom** (Buca): Ganyan'ın kuralıyla; kazanan hep kasadır.
+7. **Semtin özel mülkü [Karar]** (18:40): "manyak iyi fikir. her semte özel böyle bir özel mal mülk ekle mekaniğe uygun." Sıradan daire değildir (onlar her yerde zaten satılır, `sim/money/uzak.ts`); o yerin oyununa bağlıdır: alınır, onarılır, işletilir ya da kiraya verilir, kendi derdi vardır. Yapının kimliği `<ön ek>mulk`. Liste **[Öneri]**:
+   - Daramcık: eski değirmen (içine ne istenirse kurulur).
+   - Ankara: Çankaya saz barı; Ulus eski han; Keçiören bağ evi; Yenimahalle halde dükkân; Mamak bahçeli gecekondu (müteahhidin teklifi); Etimesgut sandal iskelesi; Sincan lale serası; Gölbaşı kır düğünü bahçesi.
+   - İzmir: Konak cumbalı ev (otel olur); Karşıyaka yelkenli; Bornova Levanten köşkü; Buca yarış atı; Bayraklı ofis katı; Balçova kaplıca pansiyonu; Karabağlar mobilya atölyesi; Gaziemir hangar.
+   - İstanbul: Kadıköy bodrum sahne; Eminönü Kapalıçarşı dolabı; Sultanahmet teraslı pansiyon; Beyoğlu eski sinema; Galata çatı atölyesi; Beşiktaş kahvaltıcı; Ortaköy kumpir tezgâhı; Bebek tekne; Üsküdar çay bahçesi; Kuzguncuk ahşap ev ve bostanı; Balat antikacı; Karagümrük racon kahvesi; Adalar köşk (`adl.kosk`); Beykoz yalı; Eyüpsultan tepe kahvesi; kalanı sırası gelince.
 
 ## W4–W8 Büyük dünya
 

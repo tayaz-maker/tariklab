@@ -2,7 +2,7 @@
 // known by whoever was in there; in a pavyon a table, a bill that grows, five ways of getting up, and a book with names in it.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DAY, TPM, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, TPM, hm, minuteOf, todOf } from "../core/time.ts";
 import type { World } from "../core/types.ts";
 import { createWorld } from "../sim/create.ts";
 import { stepMany } from "../sim/engine.ts";
@@ -16,7 +16,7 @@ import { momentAct, momentView } from "../sim/work/career.ts";
 import { SEMTLER, mekanBul, semtOf, semtiGetir } from "../world/areas/index.ts";
 import { KAPIDA, KISA, SIMGE } from "../world/areas/kapida.ts";
 import { ICKILI, TURLER, UYGUN, type Mekan, type Tur, uygunMu } from "../world/areas/mekan.ts";
-import { ILCELER, ilceOf } from "../world/turkiye.ts";
+import { ILCELER } from "../world/turkiye.ts";
 
 const YERLER = SEMTLER.filter((s) => s.getir);
 for (const s of YERLER) await semtiGetir(s.id);

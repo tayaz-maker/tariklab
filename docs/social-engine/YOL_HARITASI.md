@@ -81,10 +81,10 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **A3** | İzmir'in sekizi: Konak, Karşıyaka, Bornova, Buca, Bayraklı, Balçova, Karabağlar, Gaziemir; toplu taşıma 2026–2027'ye göre (Astra) | **Bitti, canlıda** | |
 | **A4** | İstanbul, birinci dalga (12): Eminönü, Sultanahmet, Beyoğlu, Galata, Beşiktaş, Ortaköy, Bebek, Üsküdar, Kuzguncuk, Balat, Karagümrük, Adalar ([YERLER.md](YERLER.md#i̇stanbul)) | **Sırada (Astra yazıyor)** | |
 | **A5** | İstanbul, ikinci dalga (13): Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye, Gaziosmanpaşa, Beykoz, Sarıyer, Bakırköy, Ataşehir, Maltepe, Kartal, Pendik, Beylikdüzü | A4 bitince (Astra) | |
-| **M2** | **Her semtin kendi oyunu [Karar]:** her yerde yalnız orada olan bir mekanik; racon mahalleleri ve çeteleri, Adalar'da fayton ve köşk, çarşıda pazarlık, Boğaz turu, maç günü, hipodrom ([M2](PAKETLER.md#m2-semtin-kendi-oyunu)) | A2–A3 yayınından sonra (Claude) | 6 yok |
+| **M2** | **Her semtin kendi oyunu [Karar]:** her yerde yalnız orada olan bir mekanik; racon mahalleleri ve çeteleri, Adalar'da fayton ve köşk, çarşıda pazarlık, Boğaz turu, maç günü, hipodrom, her semtin özel mülkü; Daramcık'ta hepsi ([M2](PAKETLER.md#m2-semtin-kendi-oyunu)) | A2–A3 yayınından sonra (Claude) | 7 yok |
 | W4–W8 | İlçelerin kendi düzeni ve ekonomisi, yolda yaşananlar, spor ve su, yeni şehirler | Sonra (Claude) | 2 yok |
 
-**Sayıyla:** 12. bölümdeki 152 satırın 148’i çalışıyor, dördü yok. Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** 12. bölümdeki 159 satırın 148’i çalışıyor, on biri yok (yedisi M2). Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -566,6 +566,13 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Metro ve tramvay: yalnız gerçek hatlar, durak durak, açılış günleriyle | Türkiye | **Var** (`ulasim.ts`) | V2 |
 | Yolculuk sahneleri: metro, tramvay, otobüs, dolmuş, taksi, kendi araban, motor, komşunun arabası, vapur, şehirler arası otobüs, yürüyüş, kamyon | GTA 6, Sims | **Var** (`render/yol/`) | V2 |
 | Her semte yakışan mekân: pavyon, gece kulübü, meyhane, bar, türkü evi, hamam, kaplıca, teleferik, sandal, lunapark, müze, opera, pazar, hal, sanayi… | Sahibinin sözü, GTA 6, Sanalika | **Var** (`mekan.ts`) | M1 |
+| Racon mahalleleri: kahvede masa, iki tayfa, köşeler, çıkmak isteyenin yolu | Sahibinin sözü, Racon Manager, GTA 6 | Yok | M2 |
+| Adalar: fayton (2020 başına kadar) ve ada köşkü | Sahibinin sözü | Yok | M2 |
+| Kapalı çarşıda pazarlık, eskici müzayedesi | Sahibinin sözü, TC SIM | Yok | M2 |
+| Boğaz turu, ada vapuru | Sahibinin sözü | Yok | M2 |
+| Maç günü: bilet, tribün, tezahürat | Sahibinin sözü, Sanalika | Yok | M2 |
+| Hipodromda yarış ve ganyan | Sahibinin sözü, GTA 6 | Yok | M2 |
+| Her semtin özel mülkü: al, onar, işlet (ada köşkü, yalı, eski han, yarış atı, eski sinema…) | Sahibinin sözü, GTA 6, TC SIM | Yok | M2 |
 | Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | Yok | W2, W4 |
 | Avcılık, kamp, dağ, tekne ve su sporları (Daramcık'a uymaz, gerçek yeri gelince) | GTA 6 | Yok | W4 ve sonrası |
 | Mini golf ve golf, yamaç paraşütü, ganimetli dalış, drone yarışı, gösteri atlayışı | GTA 6 | Yok | W4 |
