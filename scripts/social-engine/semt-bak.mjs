@@ -32,7 +32,8 @@ console.log(wrong.length ? `1. DENETİM: ${wrong.length} eksik\n${wrong.map((t) 
 const git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
 let since = "HEAD";
 try {
-  since = git("merge-base", "HEAD", "origin/main")[0];
+  // a package that was begun on another branch than main says which: SE_TABAN=origin/<branch>
+  since = git("merge-base", "HEAD", process.env.SE_TABAN || "origin/main")[0];
 } catch {
   console.log("   (origin/main bulunamadı; son kayıttan bu yana bakılıyor)");
 }

@@ -3544,6 +3544,19 @@ and saves are untouched. What was found and repaired:
 - Coverage includes the shopkeeper bot, old saves, ordinary and narrated days, succession, local reputation, vehicle recovery and touch and desktop trips through both doors.
 - No native changes are required.
 
+## 2026-12-27 — SOCIAL ENGINE • Vehicles and passengers (V1)
+
+- Daramcık and Kadıköy now share oriented vehicle collisions, steering, reverse, district-aware services, traffic, accident reports and maintenance. People can take scheduled buses, shared vans, local and cross-district taxis, bicycles and lifts in either direction.
+- Keep the existing save keys and version. Vehicle wear, an open report, passengers and seat choices are optional. A held brake is released on load. No new permissions, media files or dependencies.
+- Mobile controls add brake and reverse. The game draws the street bus, while the journey controls remain separate from the transition layer reserved for V2. No native changes required.
+
+## 2026-12-27 — SOCIAL ENGINE • Journeys (V2)
+
+- Eighteen real metro and tram lines of Istanbul, Ankara and Izmir, with their stations in order and the day each stretch opened. Places on the map that name a station are joined by rail; a line that is not open yet says its day.
+- Every way of travelling now has a scene of its own, drawn by code: metro, tram, bus, shared van, taxi, one's own car or motorbike, a neighbour's car, ferry, coach, on foot and the moving lorry. The clock runs as fast as the scene does. A button, Space, E or Enter skips it; reduced motion shows one still picture.
+- The first arrival in a quarter by bus or train used to end at the pier. One now gets off where the vehicle stops. Çankaya has its own traffic, and each quarter's file says where its cars run.
+- Saves keep version 11 and the existing keys. An open journey may carry where it began, its line and the taxi fare, all optional. No new permissions, media files or dependencies. No native changes are required.
+
 ## 2026-12-27 — CLOCKED: a thirteenth game and a thirteenth book
 
 - **Why:** the owner's own game, made from his idea of a street where time is money; he asked for everything the site needs and kept its sound and its vibration.

@@ -33,7 +33,7 @@ import { disBench } from "../sim/play/dis.ts";
 import { mikCal, resimYap } from "../sim/play/hobi.ts";
 import { KADRAJ, albume } from "../sim/play/zanaat.ts";
 import { cityAt, cityX, closet, closetPage, closetPress, desk, drawCity, drawMini, elDurum, elKendi, elKey, elOyna, elOynuyor, gorulen, helpPage, kol, kolBakildi, kolDugme, kolPage, kolPress, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, placeIcon, places, ringPic, runPress, sendLife, sendPage, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, yuzDurum, yuzles, yuzlesKey, yuzlesiyor, zaman } from "./pages.ts";
-import { KINDS, horn, rideOf, roadNear } from "../sim/street/wheels.ts";
+import { VEHICLES, horn, rideOf, roadNear } from "../sim/street/wheels.ts";
 import { decor, decorBar, decorFrame, decorPress, decorTap } from "./family/decor.ts";
 import { dukkan } from "./work/shop.ts";
 import { atShop, handsOn, shopName, stepOut, tend } from "../sim/work/shop.ts";
@@ -59,6 +59,10 @@ import { esc } from "./esc.ts";
 import { posta, postaPress } from "./street/fame.ts";
 import { raf } from "./street/quarter.ts";
 import { uzakta } from "./play/yol.ts";
+import { akis } from "../sim/street/akis.ts";
+import { busPace } from "../sim/street/otobus.ts";
+import { yolculuk } from "./yolculuk.ts";
+import { gecit, gecitAtla, gecitHali, gecitHizi, gecitOrter, gecitSesi } from "./street/gecit.ts";
 import { bagliSemtler, beklenen, burasi, saati, yerles } from "../sim/yer.ts";
 import { seferVar, semtAdi, semtiGetir } from "../world/areas/index.ts";
 import { sozBas, sozCiz, sozTus } from "./people/soz.ts";
@@ -108,6 +112,14 @@ let zoomMood = 1,
   zoomRide = 1;
 const prev = new Map<string, [number, number]>();
 const keys = new Set<string>();
+const shiftHeld = (): boolean => keys.has("ShiftLeft") || keys.has("ShiftRight");
+const brake = $("brake");
+let brakeFinger = -1;
+function releaseControls(): void {
+  keys.clear();
+  brakeFinger = -1;
+  delete world?.player.brake;
+}
 /** Where the player was asked to walk, and what they were asked to do there. */
 type Aim = { kind: "npc"; id: string } | { kind: "at"; x: number; y: number };
 type Walk = { x: number; y: number; aim: Aim | null; run: boolean; still: number; lx: number; ly: number };
@@ -170,7 +182,7 @@ function walk(w: World, x: number, y: number, aim: Aim | null = null): void {
   if (c) {
     // at the wheel one drives as near as the road goes; the last steps are walked
     [x, y] = roadNear(c.k, x, y);
-    aim = { kind: "at", x, y };
+    aim = w.yolcu && !w.yolcu.teklif ? null : { kind: "at", x, y };
   }
   auto = { x, y, aim, run: Math.hypot(x - p.x, y - p.y) > 5, still: 0, lx: p.x, ly: p.y };
 }
@@ -199,7 +211,12 @@ function applyInput(w: World): void {
   const p = w.player;
   let x = Number(keys.has("KeyD") || keys.has("ArrowRight")) - Number(keys.has("KeyA") || keys.has("ArrowLeft")),
     y = Number(keys.has("KeyS") || keys.has("ArrowDown")) - Number(keys.has("KeyW") || keys.has("ArrowUp")),
-    run = keys.has("ShiftLeft") || keys.has("ShiftRight");
+    run = shiftHeld();
+  // Shift on foot means run. Pushing the stick past its rim must never apply the brake.
+  if (p.on !== null && (run || brakeFinger !== -1) && !w.convo && !w.fight && !p.sleepUntil) {
+    p.brake = true;
+    auto = null;
+  } else if (p.brake || brakeFinger !== -1) releaseControls();
   if (stick.x || stick.y) {
     x = stick.x;
     y = stick.y;
@@ -250,7 +267,7 @@ function applyInput(w: World): void {
   }
   p.mx = x;
   p.my = y;
-  p.run = run;
+  p.run = p.on === null && run;
 }
 
 function lookAhead(w: World, now: number): void {
@@ -426,6 +443,7 @@ const camera = mountPhoto({
 function photoOpen(): void {
   if (!world) return;
   closePanel();
+  releaseControls();
   paused = true;
   camera.open(world);
 }
@@ -492,7 +510,9 @@ function frame(now: number): void {
     remember(w);
   }
   if (!paused || mode === "title") {
-    acc += dt * (riding ? 2 : waiting ? 20 : playing ? 10 : minding ? PACE[pace] : away ? 200 : sleeping ? 90 : speed);
+    // a journey is looked at: the clock runs as fast as its picture does
+    const yolHizi = mode === "play" && !run && allHere() ? gecitHizi(w) : null;
+    acc += dt * (yolHizi !== null ? yolHizi : riding ? 2 : waiting ? 20 : playing ? 10 : minding ? PACE[pace] : away ? 200 : sleeping && w.yolda?.bus && allHere() ? busPace(w) : sleeping && w.yolda?.misafir ? 2 : sleeping ? 90 : speed);
     let n = 0;
     while (acc >= TICK_MS && n < 240) {
       remember(w);
@@ -508,7 +528,10 @@ function frame(now: number): void {
       }
     }
     if (n === 240) acc = 0;
-    if (arrived && mode === "play") onArrival(w);
+    if (mode === "play" && w.kaza && !panel && !w.over && !w.player.held) {
+      auto = null;
+      openService("kaza");
+    } else if (arrived && mode === "play") onArrival(w);
   }
   const alpha = paused && mode === "play" ? 1 : Math.min(1, acc / TICK_MS);
   const at = (id: string, x: number, y: number): [number, number] => {
@@ -619,7 +642,8 @@ function frame(now: number): void {
     scene.showPlayer = scene.showPlayer && photo.people;
     scene.plain = true;
   }
-  renderer.draw(shown, view, now, scene);
+  if (allHere()) gecit(mode === "play" && !run ? w : null, dt, paused, feel.still());
+  if (photo || !allHere() || !gecitOrter()) renderer.draw(shown, view, now, scene);
   if (photo?.save) camera.save(shown, now);
   if (qa) {
     drawMs.push(performance.now() - t0);
@@ -631,7 +655,10 @@ function frame(now: number): void {
     return void requestAnimationFrame(frame);
   }
   audio.update(w, mode === "play" && !paused, now);
-  audio.engine(wheel && !paused && !w.over ? wheel.k : null, wheel ? wheel.v / KINDS[wheel.k].top : 0, now, wheel?.mod);
+  const yolSesi = allHere() ? gecitSesi() : null;
+  if (yolSesi) audio.yolda(yolSesi, now);
+  if (yolSesi) audio.engine(paused || w.over ? null : yolSesi.motor, yolSesi.hiz, now);
+  else audio.engine(wheel && !paused && !w.over ? wheel.k : null, wheel ? Math.abs(wheel.v) / VEHICLES[wheel.k].top : 0, now, wheel?.mod);
   if (mode === "play") {
     if (now - lastHud > 120) {
       lastHud = now;
@@ -819,7 +846,9 @@ function hud(w: World, now: number): void {
       audio.ui.ping();
     }
   }
-  $("ping").hidden = now > pingUntil || !!w.convo || !!panel || !!w.fight;
+  // A ride has its own live dialogue. Keep pending messages in the phone, clear of the choices.
+  const journey = p.held === "yolda" && !!(w.yolda?.bus || w.yolda?.misafir);
+  $("ping").hidden = journey || now > pingUntil || !!w.convo || !!panel || !!w.fight;
   // at home with something to arrange
   const mine = !!p.shop && atShop(w) && !!venueAt(p.x, p.y),
     home = (mine || (atHome(w) && (p.house.box.length > 0 || p.house.items.length > 0))) && !w.convo && !p.sleepUntil;
@@ -829,11 +858,16 @@ function hud(w: World, now: number): void {
   // at the wheel
   const c = rideOf(w);
   $("dash").hidden = !c || !!w.convo;
-  $("horn").hidden = !c || !!w.convo || !touching();
+  brake.hidden = $("horn").hidden = !c || !!w.convo || !touching();
   if (c) {
-    $("dash-v").textContent = String(Math.round(c.v * 8.5));
-    $("dash-fuel").style.transform = `scaleX(${Math.max(0.02, c.fuel).toFixed(2)})`;
-    $("dash-fuel").classList.toggle("low", c.fuel < 0.15);
+    $("dash-v").textContent = String(Math.round(Math.abs(c.v) * 8.5));
+    $("dash-unit").textContent = c.v < 0 ? "Geri" : "km/s";
+    const pedal = c.k === "bisiklet", level = pedal ? p.energy / 100 : c.fuel;
+    $("horn").setAttribute("aria-label", pedal ? "Zil" : "Korna");
+    $("horn").title = pedal ? "Zil (boşluk)" : "Korna (boşluk)";
+    $("dash-fuel").parentElement!.title = pedal ? "Enerji" : "Benzin";
+    $("dash-fuel").style.transform = `scaleX(${Math.max(0.02, level).toFixed(2)})`;
+    $("dash-fuel").classList.toggle("low", level < 0.15);
     $("dash-cond").style.transform = `scaleX(${Math.max(0.02, c.cond / 100).toFixed(2)})`;
     $("dash-cond").classList.toggle("low", c.cond < 35);
   }
@@ -877,7 +911,7 @@ function hud(w: World, now: number): void {
     cards.at = -1e9; // it may be one line or three
   }
   // The last street hint can arrive on the very frame the phone opens.
-  const quiet = now > toastUntil || !!w.convo || panel === "phone" || panel === "svc";
+  const quiet = journey || now > toastUntil || !!w.convo || panel === "phone" || panel === "svc";
   if ($("toast").hidden !== quiet) {
     $("toast").hidden = quiet;
     cards.at = -1e9; // the arrow makes room at once, not with the next look at the cards
@@ -905,6 +939,7 @@ function hud(w: World, now: number): void {
     view.style.setProperty("--kare", `url(${far.pic})`);
   }
   $("sleep-label").textContent = waitLabel(w, m, far);
+  if (allHere()) yolculuk(w, m);
   if (w.over && !shut) {
     // written down there and then: a life that has ended is not taken up again from an hour earlier (ui/keep.ts)
     shut = true;
@@ -1089,6 +1124,7 @@ for (const id of ["talk-opts", "talk-hal"]) $(id).addEventListener("click", (e) 
 
 // ---- panels --------------------------------------------------------------------------------
 function closePanel(): void {
+  if (panel === "svc" && svc.id === "kaza" && world?.kaza && !world.over) return;
   if (panel === "phone" && world) hangUp(world);
   if (panel === "send") sendingOver();
   if (run && world?.over) {
@@ -1163,7 +1199,7 @@ function endRun(w: World, r: Run, end: "bitti" | "dur"): void {
 }
 function startRun(w: World, how: Run["how"], to: number): void {
   auto = null;
-  keys.clear();
+  releaseControls();
   zaman.left = null;
   const door = venueAt(w.player.x, w.player.y)?.door?.out;
   bench = door ? [door[0] + 0.5, door[1] + 2] : [w.player.x, w.player.y];
@@ -1328,7 +1364,7 @@ function openPanel(name: string, tab = "goals"): void {
   const w = world;
   panel = name;
   paused = true;
-  keys.clear();
+  releaseControls();
   const el = $("panel"),
     page = name === "svc" ? `svc:${svc.id}` : name === "zaman" ? `zaman:${zaman.tab}` : name === "journal" ? `journal:${tab}` : name,
     again = !el.hidden && el.dataset.page === page, // the same page drawn again after a press: it does not rise a second time, nor jump back to its top
@@ -1357,9 +1393,9 @@ function openPanel(name: string, tab = "goals"): void {
   } else if (name === "svc") {
     const [page, needs] = counterPage(w, svc);
     el.innerHTML = `<div class="sheet card svc">${page}
-      <div class="menu foot">${parentOf(svc.id) ? `<button data-svc="go:${parentOf(svc.id)}">← Geri</button>` : ""}<button class="primary" data-a="close">Çık</button></div></div>`;
+      <div class="menu foot">${parentOf(svc.id) ? `<button data-svc="go:${parentOf(svc.id)}">← Geri</button>` : ""}${svc.id === "kaza" && w.kaza ? "" : '<button class="primary" data-a="close">Çık</button>'}</div></div>`;
     if (needs && !touching()) $<HTMLInputElement>("svc-amount").focus();
-    crossOut(el);
+    if (svc.id !== "kaza" || !w.kaza) crossOut(el);
     // what a press brought about is said at the top; only the wares further down keep their place
     if (low && !svc.msg) el.firstElementChild!.scrollTop = low;
     return;
@@ -1716,7 +1752,7 @@ function begin(w: World, inherited = false, tried = false): void {
   run = null;
   zaman.left = null;
   zaman.tab = "gec";
-  keys.clear();
+  releaseControls();
   acc = 0;
   lastArea = "";
   lastAutosaveHour = -1;
@@ -1733,6 +1769,7 @@ function begin(w: World, inherited = false, tried = false): void {
 
 function toTitle(): boolean {
   if (world && !canLeave(world)) return false;
+  releaseControls();
   mode = "title";
   world = null;
   run = null;
@@ -1847,6 +1884,7 @@ function press(w: World, code: string): boolean {
     openPanel("phone");
     return true;
   }
+  if ((code === "Space" || code === "KeyE" || code === "Enter") && allHere() && gecitAtla()) return true;
   if (code === "Space" && w.player.on !== null) {
     honk(w);
     return true;
@@ -1878,7 +1916,7 @@ function press(w: World, code: string): boolean {
 function honk(w: World): void {
   const before = w.player.phone.f.horn ?? 0;
   horn(w);
-  if (w.player.phone.f.horn !== before) audio.ui.beep();
+  if (w.player.phone.f.horn !== before) audio.ui.beep(rideOf(w)?.k);
 }
 /** The last message shown at the top of the street, until when, and who it was from; when the present call began. */
 let pinged = -1,
@@ -1894,6 +1932,26 @@ $("horn").addEventListener("pointerdown", (e) => {
   e.preventDefault();
   if (world) honk(world);
 });
+// Hold with a second finger while steering. A release anywhere ends only that finger's press.
+brake.addEventListener("pointerdown", (e) => {
+  const w = ready();
+  if (!w || w.player.on === null || e.button !== 0 || brakeFinger !== -1) return;
+  e.preventDefault();
+  brakeFinger = e.pointerId;
+  try {
+    brake.setPointerCapture(brakeFinger);
+  } catch {
+    // The finger may already be up. Its event is handled at the window, too.
+  }
+});
+function pedalUp(e: PointerEvent): void {
+  if (brakeFinger !== e.pointerId) return;
+  brakeFinger = -1;
+  if (!shiftHeld()) delete world?.player.brake;
+}
+window.addEventListener("pointerup", pedalUp);
+window.addEventListener("pointercancel", pedalUp);
+brake.addEventListener("lostpointercapture", pedalUp);
 /** What a word brought back, if it was for the player's own eyes. */
 const sozDedi = (w: World, said: string): void => void (said && (w.toast = { text: said, tick: w.tick }));
 $("soz").addEventListener("click", (e) => {
@@ -2060,18 +2118,20 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("keyup", (e) => {
   keys.delete(e.code);
+  if (e.code.startsWith("Shift") && brakeFinger === -1 && !shiftHeld()) delete world?.player.brake;
   if (allHere() && elOynuyor()) elKey(e.code, false);
 });
-window.addEventListener("blur", () => keys.clear());
+window.addEventListener("blur", releaseControls);
 /** A telephone may throw the page away once it is out of sight, without a word: the life is written down as it goes. */
 const leaving = (): void => {
   if (mode === "play" && world && !world.over) keep(world);
 };
 document.addEventListener("visibilitychange", () => {
-  keys.clear();
+  releaseControls();
   last = performance.now();
   if (document.hidden) leaving();
 });
+window.addEventListener("pagehide", releaseControls);
 window.addEventListener("pagehide", leaving);
 window.addEventListener("resize", () => {
   renderer.resize();
@@ -2145,6 +2205,8 @@ if (qa) {
       el: () => elDurum(),
       elKendi: () => elKendi(),
       world: () => world,
+      akis: () => world && allHere() ? akis(world) : [],
+      gecit: () => (allHere() ? gecitHali() : null),
       /** Start a fight with a stranger, for the bot. */
       fight: (foe: { name: string; skill: number; armed?: number }) => world && startFight(world, foe, "darp", false),
       /** Begin a conversation from wherever the player stands. */

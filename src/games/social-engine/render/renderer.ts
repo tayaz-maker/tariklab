@@ -30,6 +30,7 @@ import { blend, css, hex } from "./pix.ts";
 import { type Cues, type Frame, type Scene, type View, goalSpot } from "./frame.ts";
 import { gull, pic, pool } from "./sprites.ts";
 import { queueTraffic, streetTraffic } from "./traffic.ts";
+import { drawBus } from "./otobus.ts";
 import { doorsOf } from "./buildings.ts";
 import { backdropOf, createFacades } from "./facades.ts";
 import { queueInteriors, shopBoards } from "./interiors.ts";
@@ -437,9 +438,9 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     // ---- everything that stands up ----
     const scene: Scene = {
       w, f, m, now, tod, t, dt, dark, raining, wet, season, day, kesik, pv, openRoom, cut,
-      c, ix, iy, X, Y, put, seen, mirrors, nodes: [], within: [], glows: [], bright: [], late: [],
+      c, ix, iy, X, Y, put, seen, mirrors, nodes: [], within: [], glows: [], headlamps: [], bright: [], late: [],
     };
-    const { nodes, within, glows, bright, late } = scene;
+    const { nodes, within, glows, headlamps, bright, late } = scene;
     // paint like that takes the light at night
     if (dark > 0.15 && inDaramcik) for (const q of TURFS) if (w.turf[q.id].who) glows.push([X(q.corner[0]), Y(q.corner[1]), 34, colourOf(w.turf[q.id].who), dark * 0.7]);
     if (dayOf(m) === DOLU.gun && tod >= DOLU.den && tod < DOLU.e) late.push(() => {
@@ -453,7 +454,8 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         c.fillRect(gx + Math.floor(up * 0.12), gy - Math.floor(up), i % 5 ? 2 : 3, i % 5 ? 2 : 3);
       }
     });
-    const headlamps = queueTraffic(scene, traffic);
+    queueTraffic(scene, traffic);
+    if (allHere() && !f.posed && (f.showPlayer || f.marks !== undefined)) drawBus(scene, w, f.alpha);
     facades.queue(scene);
     const tables = new Set<string>();
     for (const ch of w.chats) {

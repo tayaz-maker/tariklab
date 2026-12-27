@@ -6,6 +6,7 @@ import { DAY, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } f
 import { q25, r2, tl } from "../../core/money.ts";
 import { rnd2 } from "../../core/rng.ts";
 import { COLOURS, DOORS, MEET, NOISE, RAID, SHOP, TURNS, WORK } from "../../world/street/garage.ts";
+import { isHere } from "../../world/district.ts";
 import { pursue } from "../crime/chase.ts";
 import { record } from "../crime/crime.ts";
 import { fromPurse } from "../money/estate.ts";
@@ -16,7 +17,7 @@ import { train } from "../rpg.ts";
 import { hush, pocket } from "../crime/shade.ts";
 import { bump, inch } from "../stats.ts";
 import { chanceOf } from "../people/story.ts";
-import { KINDS, MODS, dismount, nameOf, onRails, rideOf, showOf, worthOf, fits } from "./wheels.ts";
+import { VEHICLES, MODS, dismount, nameOf, park, rideOf, showOf, worthOf } from "./wheels.ts";
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 const one = <T>(w: World, l: readonly T[]): T => l[Math.floor(rnd2(w) * l.length)];
@@ -33,7 +34,7 @@ export const showpiece = (p: Player): Wheels | null => p.cars.filter((c) => c.ho
 export const DOOR_RENT = 140;
 export const PLATE = 700;
 export const ROOM = 3;
-const paintPrice = (c: Wheels): number => (KINDS[c.k].two ? 260 : 480);
+const paintPrice = (c: Wheels): number => (VEHICLES[c.k].two ? 260 : 480);
 /** The player's own machine at this door, or the one they are sitting on. */
 function here(w: World, at: [number, number], reach = 5): Wheels | null {
   const p = w.player,
@@ -43,14 +44,11 @@ function here(w: World, at: [number, number], reach = 5): Wheels | null {
 }
 /** By the kerb near a door, wherever there is room for it. */
 function outside(w: World, c: Wheels, [x, y]: [number, number]): void {
-  for (let r = 0; r < 8; r += 0.5) for (const [ox, oy] of [[0, r], [0, -r], [r, r], [-r, r], [r, 0], [-r, 0]]) {
-    const q = [x + ox, y + oy];
-    if (fits(c.k, q[0], q[1]) && !onRails(c.k, q[1]) && !w.player.cars.some((o) => o !== c && !o.towed && Math.hypot(o.x - q[0], o.y - q[1]) < 1.1)) {
-      Object.assign(c, { x: q[0], y: q[1], a: Math.PI / 2, v: 0 });
-      return;
-    }
-  }
-  Object.assign(c, { x, y, v: 0 });
+  // While the driver is away, gec() keeps the car's position by this door for their return.
+  if (!isHere(c)) return;
+  const spot = park(w, c, x, y, [Math.PI / 2, 0], 8);
+  if (spot) [c.x, c.y, c.a] = spot;
+  c.v = 0;
 }
 const facts = (c: Wheels): [string, string][] => [["Araç", nameOf(c)], ["Renk", COLOURS[c.col % COLOURS.length]], ["Üstünde", (c.mod ?? []).filter((q) => WORK[q]).map((q) => WORK[q].name.toLocaleLowerCase("tr")).join(", ") || "fabrikadan ne geldiyse"], ["Gösteriş", String(showOf(c))]];
 
@@ -70,7 +68,8 @@ function shopView(w: World): View {
   for (const q of busy) lines.push(["Ustada", `${nameOf(q)} · ${dayOf(q.usta!.until) === dayOf(m) ? "bugün" : dateText(q.usta!.until, false)} ${clockText(q.usta!.until)}`]);
   if (!c) return { title: SHOP.title, sub: SHOP.sub, lines, groups: [{ title: "Kapı", note: SHOP.bos, actions: [] }] };
   if (c.how === "rent") return { title: SHOP.title, sub: SHOP.sub, lines: [...lines, ...facts(c)], groups: [{ title: "Kapı", note: SHOP.kirala, actions: [] }] };
-  const k = KINDS[c.k],
+  if (c.k === "bisiklet") return { title: SHOP.title, sub: SHOP.sub, lines, groups: [], closed: "Bisiklete egzoz mu takalım?" };
+  const k = VEHICLES[c.k],
     groups: Group[] = [
       { title: "Boya", note: "Beş saat kurur. Arayanın elindeki tarif eskir.", actions: COLOURS.map((name, i) => ({ id: `boya:${i}`, label: `${name.charAt(0).toLocaleUpperCase("tr")}${name.slice(1)} · ${tl(paintPrice(c))}`, off: c.col % 6 === i ? "zaten bu renk" : undefined })) },
       { title: "Üstüne", note: "Üç saatlik iş. Her biri bir kere takılır, bir daha sökülmez; usta gurur meselesi yapıyor.", actions: Object.entries(MODS).filter(([, q]) => (k.two ? q.two : q.four)).map(([id, q]) => ({ id: `tak:${id}`, label: `${WORK[id].name} · ${tl(q.price)}`, not: WORK[id].not, off: c.mod?.includes(id) ? "takılı" : undefined })) },
@@ -100,6 +99,7 @@ function shopAct(w: World, id: string): string {
   if (!open(m)) return SHOP.kapali;
   if (!c) return SHOP.bos;
   if (c.how === "rent") return SHOP.kirala;
+  if (c.k === "bisiklet") return "Bisiklete egzoz mu takalım?";
   const pay = (v: number): boolean => spend(p, v, "araç", "cash") !== null;
   if (verb === "boya") {
     const v = paintPrice(c),
@@ -109,7 +109,7 @@ function shopAct(w: World, id: string): string {
   }
   if (verb === "tak") {
     const q = MODS[k];
-    if (!q || !(KINDS[c.k].two ? q.two : q.four)) return "Bu ona takılmıyor.";
+    if (!q || !(VEHICLES[c.k].two ? q.two : q.four)) return "Bu ona takılmıyor.";
     if (c.mod?.includes(k)) return "Takılı zaten.";
     return pay(q.price) ? handOver(w, c, id, 3) : `${WORK[k].name} ${tl(q.price)}.`;
   }
@@ -257,7 +257,7 @@ export function garageMinute(w: World, m: number): void {
   if (tod % 5) return;
   // whoever drives something that is looked at is looked at; and whoever is heard at night is heard by everybody
   const on = rideOf(w);
-  if (on && on.v > 1 && !w.paper) {
+  if (on && Math.abs(on.v) > 1 && !w.paper) {
     if (showOf(on) >= SHOWY) p.phone.f.goster = dayOf(m);
     const loud = (on.mod ?? []).reduce((s, q) => s + (MODS[q]?.loud ?? 0), 0);
     if (loud && (tod >= hm(23) || tod < hm(7)) && p.phone.f.gurultu !== night(m)) {

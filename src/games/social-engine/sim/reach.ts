@@ -63,13 +63,13 @@ export function findTarget(w: World): Target | null {
   if (w.chase && canDuck(w)) return { kind: "use", id: "dal", label: `Ara sokağa dal · 🎲 %${Math.round(duckOdds(w) * 100)}`, x: p.x, y: p.y };
   // at the wheel there are two things to do: the job, without getting off, and getting off
   if (on) {
-    if (p.golge?.depo?.kiyi && !disarida(w) && on.v < 2.4) {
+    if (p.golge?.depo?.kiyi && !disarida(w) && Math.abs(on.v) < 2.4) {
       const q = loadNow(w);
       if (q) return { kind: "use", id: "yukle", label: q.label, x: p.x, y: p.y };
     }
-    if (p.garaj && !disarida(w) && atDoor(w, on) && on.v < 3) return { kind: "use", id: "garaj", label: `Garaja sok · ${nameOf(on)}`, x: p.x, y: p.y };
-    if (stop && at < 2.1 && on.v < 2.4 && w.player.phone.gig!.kind !== "vardiya") return { kind: "job", id: "is", label: `${stop.label} · ${stop.name}`, x: stop.x, y: stop.y };
-    return on.v < 1.6 ? { kind: "off", id: String(on.id), label: `İn · ${nameOf(on)}`, x: p.x, y: p.y } : null;
+    if (p.garaj && !disarida(w) && atDoor(w, on) && Math.abs(on.v) < 3) return { kind: "use", id: "garaj", label: `Garaja sok · ${nameOf(on)}`, x: p.x, y: p.y };
+    if (stop && at < 2.1 && Math.abs(on.v) < 2.4 && w.player.phone.gig!.kind !== "vardiya") return { kind: "job", id: "is", label: `${stop.label} · ${stop.name}`, x: stop.x, y: stop.y };
+    return Math.abs(on.v) < 1.6 ? { kind: "off", id: String(on.id), label: `İn · ${nameOf(on)}`, x: p.x, y: p.y } : null;
   }
   let best: Target | null = null,
     bestD = 99;
@@ -171,9 +171,9 @@ export function findTarget(w: World): Target | null {
     const q = overheard(w);
     if (q) offer({ kind: "use", id: "kulak", label: `Kulak ver · ${q.a.title} ile ${q.b.title}`, x: (q.a.x + q.b.x) / 2, y: (q.a.y + q.b.y) / 2 }, 0.9, 9);
   }
-  if (room === 0 && own && allHere()) {
+  if (room === 0 && (own || w.taksi) && allHere()) {
     const cab = w.taksi ? taksiNear(w) : null,
-      moped = kareliNear(w);
+      moped = own ? kareliNear(w) : null;
     if (cab) offer({ kind: "use", id: "taksi", label: cab.label, x: cab.x, y: cab.y }, cab.d - 1.2, 1.3);
     if (moped) offer({ kind: "use", id: `kareli:${moped.id}`, label: moped.label, x: moped.x, y: moped.y }, moped.d - 0.4, 1);
   }

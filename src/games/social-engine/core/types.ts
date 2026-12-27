@@ -286,6 +286,8 @@ export type Phone = {
  * (0–1) and of it (0–100), and whose it is. */
 export type Wheels = {
   id: number; k: string; x: number; y: number; a: number; v: number; fuel: number; cond: number; col: number;
+  /** Remaining percentages, first recorded on the road (sim/street/bakim.ts). */
+  bakim?: { lastik: number; fren: number; aku: number };
   how: "own" | "rent" | "stolen" | "other";
   /** A hired one goes back at this minute. */
   until?: number;
@@ -314,6 +316,8 @@ export type Wheels = {
 /** A yellow car on its way, at the kerb, with the player in it or going home again (sim/street/dama.ts): who drives, where to and what it will be called. */
 export type Taksi = {
   st: "yolda" | "bekler" | "tasir" | "gider"; who: number; c: Wheels; at: [number, number]; to: [number, number]; yol: [number, number][]; ad: string;
+  /** Beyond the last local turn, the quarter to enter by road. */
+  semt?: string;
   m: number; son: number; ucret: number; laf?: number; sordu?: 1; oldu?: 1; bitti?: 1;
 };
 
@@ -540,6 +544,8 @@ export type Player = {
   y: number;
   fx: number;
   fy: number;
+  /** Held pedal input, released when a save is opened. */
+  brake?: boolean;
   mx: number;
   my: number;
   run: boolean;
@@ -1505,6 +1511,7 @@ export type Unit = { k: "ekip" | "yaya"; x: number; y: number; a: number; v: num
  *  after there; whether they have trusted their nose; and what they drove. */
 export type Chase = { from: number; why: string; units: Unit[]; seen: boolean; lost: number; need: number; at: [number, number]; near: number; ticks: number; read: number; in?: 0 | 1; asked?: true | boolean; duck?: boolean; ride?: number };
 export type World = {
+  kaza?: { id: number; why: string; drunk: boolean; insured: boolean; damage: number; cost: number };
   v: number;
   seed: number;
   rng: number;
@@ -1545,13 +1552,15 @@ export type World = {
   /** The quarter one is in, if it is not Daramcık; on the way to another, by what, and when one is there; and what each quarter that is asleep
    *  has kept for the day somebody comes back (sim/gecis.ts). */
   place?: string;
-  yolda?: { to: string; how: string; at: number; kapi: number } | null;
+  yolda?: { to: string; how: string; at: number; kapi: number; /** Where one set out from; and by rail the line, its colour and the stations on the way. */ nerden?: string; ray?: { hat: string; renk: string; d: string[] }; /** What the meter of a taxi comes to. */ tl?: number; bus?: import("../sim/street/otobus.ts").BusTicket; misafir?: { ad: string; ickili: boolean; araba: number; soz: string; cevap?: string } } | null;
   areas?: Record<string, { m: number; cats: Cat[]; dogs?: Dog[]; street: Wheels[]; kareli?: World["kareli"]; cars: [id: number, x: number, y: number][]; /** The name one has there (sim/street/yeradi.ts). */ ad?: [itibar: number, tanin: number, heat: number] }>;
   chase?: Chase | null;
   /** The boxes over the doors that see nothing just now, and until when (sim/crime/tani.ts). */
   kor?: Record<string, number>;
   /** The yellow car that has been called, if one has; and the four mopeds that are hired out by the minute (sim/street/dama.ts). */
   taksi?: Taksi;
+  /** A local passenger asking for a lift, walking to the kerb, or in the front seat. */
+  yolcu?: { kim: string; arac: number; semt: string; bin: [number, number]; hedef: [number, number]; ad: string; son: number; teklif?: true; bindi?: true; laf?: string };
   /** A word that has just been thrown across the pavement and what came back; and where everybody has run from, and when (sim/people/sokak.ts). */
   soz?: { t: number; ben: string; kim: string; o: string };
   kacis?: { t: number; x: number; y: number };

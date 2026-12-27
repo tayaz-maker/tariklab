@@ -1,6 +1,6 @@
 // From the title page to the last card in all three browsers. The bot (bot.mjs) plays in Chromium; this takes the same
 // checks through WebKit, which is what every browser on an iPhone is, and through Firefox. Run it before a release:
-//   node scripts/social-engine/tour.mjs [webkit,firefox,chromium] [slow,phone,firstDay,moments,road,flat,crew,elden,career,school,shop,estate,family,kids,years,heir,dues,bills,days,chase,caper,ward,nizam,habit,fame,quarter,sokak,kopek,meclis,bina,kart,hal,time,share,saves,worst]
+//   node scripts/social-engine/tour.mjs [webkit,firefox,chromium] [slow,phone,firstDay,moments,road,gecit,arac,yazi,misafir,yolcu,bisiklet,akis,bakim,kaza,taksiyol,fren,flat,crew,elden,career,school,shop,estate,family,kids,years,heir,dues,bills,days,chase,caper,ward,nizam,habit,fame,quarter,sokak,kopek,meclis,bina,kart,hal,time,share,saves,worst]
 // It serves the committed build itself, or uses SE_URL. A line for every check; the exit code is 1 if one of them failed.
 import * as playwright from "playwright";
 import { serve } from "./serve.mjs";
@@ -49,6 +49,16 @@ import { flatChecks } from "./flat.mjs";
 import { momentChecks } from "./moments.mjs";
 import { found, phoneChecks } from "./phone.mjs";
 import { roadChecks } from "./road.mjs";
+import { gecitChecks } from "./gecit.mjs";
+import { taksiyolChecks } from "./taksiyol.mjs";
+import { kazaChecks } from "./kaza.mjs";
+import { bakimChecks } from "./bakim.mjs";
+import { akisChecks } from "./akis.mjs";
+import { yolcuChecks } from "./yolcu.mjs";
+import { bisikletChecks } from "./bisiklet.mjs";
+import { misafirChecks } from "./misafir.mjs";
+import { aracChecks, yaziChecks } from "./arac.mjs";
+import { frenChecks } from "./fren.mjs";
 import { saveChecks } from "./saves.mjs";
 import { shareChecks } from "./share.mjs";
 import { slowChecks } from "./slow.mjs";
@@ -63,7 +73,7 @@ import { kayipChecks } from "./kayip.mjs";
 import { uzakChecks } from "./uzak.mjs";
 import { worstMust } from "./worst.mjs";
 
-const CHECKS = { vatandas: vatandasChecks, semtler: semtlerChecks, tasinma: tasinmaChecks, kayip: kayipChecks, uzak: uzakChecks, sube: subeChecks, karakol: karakolChecks, slow: slowChecks, phone: phoneChecks, firstDay: eyesOnly, moments: momentChecks, road: roadChecks, flat: flatChecks, crew: crewChecks, elden: eldenChecks, career: careerChecks, school: schoolChecks, shop: shopChecks, estate: estateChecks, family: familyChecks, kids: kidChecks, years: yearChecks, heir: heirChecks, dues: duesChecks, bills: billChecks, days: dayChecks, chase: chaseChecks, caper: caperChecks, ward: wardChecks, fate: fateChecks, tani: taniChecks, nizam: nizamChecks, habit: habitChecks, fame: fameChecks, dama: damaChecks, quarter: quarterChecks, sokak: sokakChecks, kopek: kopekChecks, meclis: meclisChecks, bina: binaChecks, kart: kartChecks, hal: halChecks, aksam: aksamChecks, dis: disChecks, yol: yolChecks, donem: donemChecks, vefa: vefaChecks, zanaat: zanaatChecks, edeb: edebChecks, cakis: cakisChecks, time: timeChecks, share: shareChecks, saves: saveChecks, interruptions: interruptionChecks, worst: worstMust },
+const CHECKS = { gecit: gecitChecks, yazi: yaziChecks, misafir: misafirChecks, yolcu: yolcuChecks, bisiklet: bisikletChecks, akis: akisChecks, bakim: bakimChecks, kaza: kazaChecks, taksiyol: taksiyolChecks, arac: aracChecks, fren: frenChecks, vatandas: vatandasChecks, semtler: semtlerChecks, tasinma: tasinmaChecks, kayip: kayipChecks, uzak: uzakChecks, sube: subeChecks, karakol: karakolChecks, slow: slowChecks, phone: phoneChecks, firstDay: eyesOnly, moments: momentChecks, road: roadChecks, flat: flatChecks, crew: crewChecks, elden: eldenChecks, career: careerChecks, school: schoolChecks, shop: shopChecks, estate: estateChecks, family: familyChecks, kids: kidChecks, years: yearChecks, heir: heirChecks, dues: duesChecks, bills: billChecks, days: dayChecks, chase: chaseChecks, caper: caperChecks, ward: wardChecks, fate: fateChecks, tani: taniChecks, nizam: nizamChecks, habit: habitChecks, fame: fameChecks, dama: damaChecks, quarter: quarterChecks, sokak: sokakChecks, kopek: kopekChecks, meclis: meclisChecks, bina: binaChecks, kart: kartChecks, hal: halChecks, aksam: aksamChecks, dis: disChecks, yol: yolChecks, donem: donemChecks, vefa: vefaChecks, zanaat: zanaatChecks, edeb: edebChecks, cakis: cakisChecks, time: timeChecks, share: shareChecks, saves: saveChecks, interruptions: interruptionChecks, worst: worstMust },
   [engines = "webkit,firefox,chromium", names = Object.keys(CHECKS).join()] = process.argv.slice(2),
   server = process.env.SE_URL ? null : await serve(),
   base = process.env.SE_URL || `http://127.0.0.1:${server.address().port}/games/social-engine/index.html`;

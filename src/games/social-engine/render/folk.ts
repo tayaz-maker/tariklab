@@ -5,13 +5,14 @@ import { CLEAR, OUT, Pix, blend, css, dk, hex, lt, type Ink } from "./pix.ts";
 import { BOTTOMS, COATS, HAIR, SKIN, TOPS } from "./palette.ts";
 import { BIT, EK, NAILS } from "../sim/body/wear.ts";
 import { WOMEN } from "../world/people.ts";
+import { CRANK } from "./wheels.ts";
 
 /** A figure's frame, and where its feet stand in it. */
 export const FW = 30,
   FH = 44,
   FEET = 40;
 const M = 15; // the middle: the figure is as wide to its left as to its right
-export type Pose = "idle" | "walk" | "sit" | "tea" | "talk" | "carry" | "fish" | "sweep" | "busk" | "feed" | "guard" | "punch" | "hurt" | "phone" | "work" | "ride";
+export type Pose = "idle" | "walk" | "sit" | "tea" | "talk" | "carry" | "fish" | "sweep" | "busk" | "feed" | "guard" | "punch" | "hurt" | "phone" | "work" | "ride" | "pedal";
 /** Which way: 0 towards the camera, 1 away, 2 to the right (the left is its mirror). */
 export type Dir = 0 | 1 | 2;
 
@@ -274,7 +275,22 @@ export function figure(L: Look, o: Figure): Pix {
   const lean = pose === "hurt" ? -2 : pose === "punch" ? 1 : 0;
 
   // ---- legs, behind the trunk ----
-  if (sit) {
+  if (pose === "pedal") {
+    // The feet meet opposite cranks. The high knee bends forward while the other leg straightens.
+    const [dx, dz] = CRANK[step];
+    for (const s of [-1, 1]) {
+      const hx = side ? M - 2 : M + s * 4 - 2,
+        fx = side ? hx + 4 + s * dx : hx,
+        fy = FEET - s * dz + (side ? 0 : Math.round((back ? -1 : 1) * s * dx * 0.75)),
+        knee = side ? hx + 6 + Math.round(s * (dx + dz) / 2) : hx,
+        bend = hip + 3 - s * dz,
+        col = skirt ? skin : s < 0 ? dk(legs) : legs;
+      limb(g, hx, hip, knee, bend, 4, col);
+      limb(g, knee, bend, fx, fy - 2, 4, dk(col, 0.5));
+      g.r(fx, fy - 2, side ? 6 : 4, 2, SHOE).r(fx, fy, 4, 1, hex("#a9b4cc"));
+    }
+    if (skirt) g.r(x0 - 1, hip - 1, core + 2, 4, legs);
+  } else if (sit) {
     if (dir === 0) {
       for (const s of [0, 1]) {
         const lx = M - lw + s * lw;
@@ -403,7 +419,10 @@ export function figure(L: Look, o: Figure): Pix {
       parcel(g, M + 3, ty + 1);
       hand(M + 4, ty + 6);
     } else if (pose === "fish" || pose === "sweep" || pose === "busk") tool(g, pose, M, ty, step, slv, skin, true);
-    else if (sit) {
+    else if (pose === "pedal") {
+      limb(g, M - 1, sh, M + 8, ty + 5, 3, slv);
+      hand(M + 9, ty + 5);
+    } else if (sit) {
       limb(g, M - 2, sh, M + 3, ty + 7, 3, slv);
       hand(M + 4, ty + 7);
     } else {
@@ -452,6 +471,9 @@ export function figure(L: Look, o: Figure): Pix {
     } else if (pose === "fish" || pose === "sweep" || pose === "busk") {
       arm(ax, L0[0], L0[1], slv);
       tool(g, pose, M, ty, step, right, skin, false, bx);
+    } else if (pose === "pedal") {
+      arm(ax, M - 7, ty + (back ? 2 : 9), slv);
+      arm(bx, M + 4, ty + (back ? 2 : 9), right);
     } else if (sit) {
       arm(ax, ax + 1, ty + 7, slv);
       arm(bx, bx - 1, ty + 7, right);

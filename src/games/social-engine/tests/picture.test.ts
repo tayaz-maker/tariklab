@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { dosyalar } from "./kaynak.ts";
 import { BUILDINGS, PROPS, REAR } from "../world/map.ts";
 import { PEOPLE } from "../world/people.ts";
 import { CH, CW, STYLES, beyond, signSpot } from "../render/buildings.ts";
@@ -86,8 +87,9 @@ test("a person is whole pixels inside a dark line, standing on the same spot wha
 });
 
 test("the picture is made of whole pixels: no curves, gradients or image files in the painters", () => {
-  const dir = new URL("../render/", import.meta.url);
-  for (const f of readdirSync(dir)) {
+  const dir = new URL("../render/", import.meta.url), files = dosyalar("render");
+  assert.ok(files.some((f) => f.includes("/")), "the scenes of the journeys lie in a folder of their own, and are read as well");
+  for (const f of files) {
     const src = readFileSync(new URL(f, dir), "utf8");
     assert.doesNotMatch(src, /\.(arc|arcTo|ellipse|bezierCurveTo|quadraticCurveTo|roundRect)\(|createLinearGradient|createRadialGradient|shadowBlur|filter\s*=/, `${f} draws in pixels`);
     assert.doesNotMatch(src, /new Image\(|\.(png|jpe?g|webp|gif|svg)["'`]/, `${f} loads no picture`);

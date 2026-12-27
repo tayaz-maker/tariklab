@@ -7,15 +7,16 @@ import { ilceOf } from "../turkiye.ts";
 import { dative, dativeOf, locative, locativeOf } from "../../core/suffix.ts";
 import type { Post } from "../work/jobs.ts";
 import type { Moment } from "../work/moments.ts";
+import { type RayYolu, ilkGun, rayla } from "../ulasim.ts";
 import type { Hikaye } from "./hikaye.ts";
 import type { Kapi, Semt } from "./semt.ts";
 
-export type Kayit = { id: string; ad: string; ilce: string; /** Branch address on the phone, even before the map has been fetched. */ sube?: string; /** The coaches from other cities stop there: one place in each city. */ otogar?: true; /** What rooms cost there against the rest of its district: the middle of it is dearer. */ kat?: number; /** What every name in it begins with. */ on?: string; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }>; /** What the paper of the street prints about it, once, to whoever has not been there. */ haber?: string };
+export type Kayit = { id: string; ad: string; ilce: string; /** Branch address on the phone, even before the map has been fetched. */ sube?: string; /** The coaches from other cities stop there: one place in each city. */ otogar?: true; /** What rooms cost there against the rest of its district: the middle of it is dearer. */ kat?: number; /** What every name in it begins with. */ on?: string; /** The station one takes the train from, as world/ulasim.ts writes it, and how many minutes it is on foot from where one asks. */ istasyon?: string; yuru?: number; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }>; /** What the paper of the street prints about it, once, to whoever has not been there. */ haber?: string };
 export const SEMTLER: Kayit[] = [
-  { id: FIRST, ad: "Daramcık", ilce: "kadikoy", otogar: true },
-  { id: "kadikoy", on: "kad.", ad: "Kadıköy", ilce: "kadikoy", sube: "Saatli Han", kat: 1.2, getir: () => import("./istanbul/kadikoy/kadikoy.ts"),
+  { id: FIRST, ad: "Daramcık", ilce: "kadikoy", otogar: true, istasyon: "Ayrılık Çeşmesi", yuru: 8 },
+  { id: "kadikoy", on: "kad.", ad: "Kadıköy", ilce: "kadikoy", sube: "Saatli Han", kat: 1.2, istasyon: "Kadıköy", yuru: 2, getir: () => import("./istanbul/kadikoy/kadikoy.ts"),
     haber: "Kadıköy'e artık her yerden yol var: iskeleden vapur, Kanal durağından otobüs, rıhtımdan yürüyerek on sekiz dakika. Boğa yerinde duruyor, plakçı eleman arıyor." },
-  { id: "cankaya", on: "cnk.", ad: "Çankaya", ilce: "cankaya", sube: "İlik Han", otogar: true, getir: () => import("./ankara/cankaya/cankaya.ts"),
+  { id: "cankaya", on: "cnk.", ad: "Çankaya", ilce: "cankaya", sube: "İlik Han", otogar: true, istasyon: "Kızılay", yuru: 2, getir: () => import("./ankara/cankaya/cankaya.ts"),
     haber: "Yokuş Han’dan Ankara otobüsüne bin, AŞTİ servisiyle Kızılay’a çık. Güvenpark’ta dolmuşçular sesleniyor, Hiza Cilt eleman arıyor." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
 ];
@@ -43,11 +44,20 @@ export const semtinden = (name: string): string => SEMTLER.find((s) => s.on && n
 const ILK: Kapi[] = [{ tur: "iskele", ad: "Daramcık İskelesi", x: 25.5, y: 28.5 }, { tur: "durak", ad: "Kanal durağı", x: 42.5, y: 9.5 }, { tur: "otogar", ad: "Rüzgâr Turizm servisi", x: 118.6, y: 12.5 }, { tur: "yaya", ad: "Sahil yolu", x: 1.5, y: 25.5 }];
 export const kapilarOf = (id: string): Kapi[] => (id === FIRST ? ILK : (gelen[id]?.kapilar ?? []));
 
+/** Whether the rails join two quarters, today or on some later day; and the way between them as it is on a day. */
+const raylar: Record<string, number | null> = {};
+export function rayGunu(from: string, to: string): number | null {
+  const a = kayitOf(from), b = kayitOf(to), il = a && ilceOf(a.ilce)?.il;
+  if (!a?.istasyon || !b?.istasyon || !il || il !== ilceOf(b.ilce)?.il) return null;
+  return (raylar[`${il}|${a.istasyon}|${b.istasyon}`] ??= ilkGun(il, a.istasyon, b.istasyon));
+}
+export const rayYolu = (from: string, to: string, gun: number): RayYolu | null => (rayGunu(from, to) === null ? null : rayla(ilceOf(kayitOf(from)!.ilce)!.il, kayitOf(from)!.istasyon!, kayitOf(to)!.istasyon!, gun));
 /** Whether a way out leads anywhere: a coach goes to another city, to where the coaches stop there (the rest of that city is reached from it), a boat to where there is water, the rest within the city. */
 export const gider = (from: string, k: Kapi, to: Kayit): boolean =>
   to.id !== from && (ilceOf(to.ilce)?.il !== ilceOf(kayitOf(from)?.ilce ?? "")?.il) === (k.tur === "otogar") &&
   (k.tur !== "otogar" || !!to.otogar) &&
   (k.tur !== "yaya" || to.ilce === kayitOf(from)?.ilce) &&
+  (k.tur !== "metro" || rayGunu(from, to.id) !== null) &&
   (k.tur !== "iskele" || (kapilarOf(to.id).length ? kapilarOf(to.id).some((q) => q.tur === "iskele") : !!ilceOf(to.ilce)?.kiyi));
 /** The same for the way out that stands at a place. */
 export const seferVar = (from: string, x: number, y: number): boolean => {

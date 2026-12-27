@@ -75,6 +75,7 @@ export const semt: Semt = {
       dukkan("sube", 49, 3, 8, "rack"), dukkan("cilt", 20, 3, 7, "books"), dukkan("kitap", 55, 14, 6, "books"),
     ],
     props: [
+      ["pump", 118, 19], // On the solid end of the block, clear of the pavement.
       ["pres", 20, 6], ["books", 20, 7, 2], ["crate", 26, 7, 0], ["rug", 23, 6],
       ["rug", 52, 6], ["crate", 49, 7, 1], ["planter", 56, 8, 2], ["books", 55, 17, 1], ["books", 56, 17, 2], ["rug", 57, 18],
       ["hitit", 10, 17], ["cart", 37, 18], ["bikes", 18, 20], ["bikes", 82, 20],
@@ -116,6 +117,7 @@ export const semt: Semt = {
     ],
     services: [
       { id: "karakol", label: "Çankaya Polis Merkezi'ne gir", x: 49.5, y: 20.5 },
+      { id: "benzin", label: "Pompaya yanaş · Atatürk Bulvarı", x: 117.5, y: 20.5 },
       { id: "sube", label: "Şube · İlik Han", x: 55.5, y: 6.5 },
       { id: "saglik", label: "Akşam Polikliniği'ne gir", x: 4, y: 20.5 },
       { id: "pasaj", label: "Altı Basamak'ta ikinci ele bak", x: 16.5, y: 20.5 },
@@ -158,6 +160,7 @@ export const semt: Semt = {
       [77, 13, 81, 20, "Akay"], [2, 20, 118, 24, "Atatürk Bulvarı"], [36, 24, 81, 26, "Bakanlıklar"], [81, 24, 118, 26, "Kavaklıdere"], [0, 0, 120, 36, "Çankaya"],
     ],
     park: { arabalar: [[16, 22.6, 0], [21, 23.3, 0], [63.5, 23.3, 0], [85.5, 23.3, 0], [96.5, 23.3, 0]], motorlar: [[28.5, 12.2, 1.4], [87, 12.4, 1.57], [97, 23.3, 0.4]] },
+    trafik: [[68, 12, 22, 1], [100, 10, 22, 1], [106, 10, 11, 1]],
     look: {
       houses: {
         "cnk.kehribar": { wall: "#f2c27e", trim: "#fff3e4", roof: "flat", top: "#ab5637", sign: ["KEHRİBAR APT", "#53314a", "#fff1ba"], balcony: true, shutter: "#ab5637" },
