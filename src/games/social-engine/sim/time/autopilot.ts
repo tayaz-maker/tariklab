@@ -102,10 +102,24 @@ export function driveTo(w: World, x: number, y: number, streetWorld = w): boolea
       return true;
     };
   if (street && ((ty > 10 && ty < 12.7) || (Math.abs(c.x - x) > 3 && y >= 9 && y < 13))) {
-    const open = [lane, 11.8, 11, 10.65, 9.9, 12.35].find(free);
+    // When the usual line is occupied, keep a clear kerb before crossing oncoming traffic.
+    const open = (two && c.y > lane ? [lane, 11.8, 12.35, 11, 10.65, 9.9] : [lane, 11.8, 11, 10.65, 9.9, 12.35]).find(free);
     if (open !== undefined) {
       ty = open;
       if (Math.abs(tx - c.x) > 1.5) tx = c.x + on * (two ? 1.5 : 1.8);
+    }
+  }
+  // The walking path cuts diagonally across a parked bike. Enter the street beside it
+  // before turning down the lane, leaving space for the rear wheel to clear the corner.
+  if (two && !street && y >= 9 && y < 13) {
+    const across = Math.sign(lane - c.y);
+    for (const q of nearby) {
+      if (q.v || (q.y - c.y) * across < 0 || Math.abs(q.y - c.y) > 3 || (q.x - c.x) * on <= 0 || Math.abs(q.x - c.x) > 2) continue;
+      const beside = q.x - on * 1.6;
+      if (obstruction(beside, q.y, Math.PI / 2)) continue;
+      tx = beside;
+      ty = q.y + across;
+      break;
     }
   }
   // somebody in the road: off the pedal, and a word from the horn

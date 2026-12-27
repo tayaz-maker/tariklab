@@ -126,10 +126,11 @@ function streetVehicles(w: World, c: Vehicle, reach: number): Vehicle[] {
 export function busLane(w: World, x: number, y: number, speed: number, upper: boolean): number {
   const shape = sizes.otobus, ranges: [number, number, number][] = [];
   for (const q of streetVehicles(w, { k: "otobus", x, y, a: 0 }, 9)) {
-    // A vehicle driving into the bus still has to brake. The driver with open doors cannot swerve.
-    if (q.v && (!speed || (q.x < x && q.v * Math.cos(q.a) > speed))) continue;
     const b = box(q.k, q.a), gap = Math.abs(q.x - x) - b.rx - shape.length;
     if (gap >= 4) continue;
+    // A driver approaching from behind must brake. Keep lateral clearance for a rider
+    // already alongside, even as the bus slows below their speed and opens its doors.
+    if (gap >= 0 && q.v && (!speed || (q.x < x && q.v * Math.cos(q.a) > speed))) continue;
     const t = 1 - Math.max(0, gap) / 4, blend = t * t * (3 - 2 * t),
       r = b.ry + shape.width + 0.04, lo = q.y - r, hi = q.y + r,
       start = Math.max(lo, Math.min(hi, y));

@@ -258,7 +258,7 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
     for (const [x, y] of q.stroll) reach(x + 0.5, y + 0.5, "stroll");
     for (const k in q.routes ?? {}) for (const [x, y] of q.routes![k]) reach(x + 0.5, y + 0.5, `yol "${k}"`);
     for (const [x, y] of q.naps ?? []) clear(x, y, "kedi uykusu");
-    const duran = [...(q.park?.arabalar ?? []).map(([x, y, a, sur]) => ({ k: "araba", x, y: sur ?? y, a })), ...(q.park?.motorlar ?? []).map(([x, y, a]) => ({ k: "scooter", x, y, a })), ...(q.look.araclar ?? [])];
+    const duran = [...(q.park?.arabalar ?? []).map(([x, y, a, sur]) => ({ k: "araba", x, y: sur ?? y, a })), ...(q.park?.motorlar ?? []).map(([x, y, a]) => ({ k: "motor", x, y, a })), ...(q.look.araclar ?? [])];
     no((q.trafik ?? []).length <= 3, "trafik: en çok üç şerit");
     for (const l of q.trafik ?? []) {
       const at = seritEngeli(l, duran);
