@@ -601,6 +601,10 @@ export type Player = {
   /** The one property of a quarter that is no flat: an old han, a yacht, a house on the island (sim/money/ozel.ts). */
   ozel?: Ozel[];
   racon?: Record<string, RaconHal>;
+  /** A thing on a counter of the covered bazaar that is being haggled over, today (sim/play/semtoyun.ts). */
+  pazarlik?: { y: string; g: number; i: number; iste: number; sabir: number; elle?: 1 | 2; kusur?: 1; yuru?: 1 };
+  /** The matches one has been to, by quarter: the day of the last, how each ended (g, b, m), the season one has a seat for. */
+  tribun?: Record<string, { gun: number; son: string; cikti?: 1; kombine?: number }>;
   kose?: Record<string, YerKose>;
   tasin?: { to: string; tier: number; rent: number; at: number; adim?: 1; mulk?: string; soz?: string };
   props: Property[];

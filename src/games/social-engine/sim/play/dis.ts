@@ -31,6 +31,8 @@ import { conkPress, conkSheet, conkSoz } from "../people/conk.ts";
 import { EDEB_LABELS, edebAct, edebBaslik, edebCall, edebDates, edebDo, edebKim, edebMinute, edebNow, edebTale, radyoPress, radyoSheet } from "../people/edebiyat.ts";
 import { asiGrup, asiPress, daskGrup, daskPress, donemAct, donemBaslik, donemDates, donemLines, donemMinute, donemTale, kapida, nalburPress, nalburSheet } from "../time/donem.ts";
 import { rnd2 } from "../../core/rng.ts";
+import { FIRST } from "../../world/district.ts";
+import { tribunAct, tribunGrup } from "./semtoyun.ts";
 import { who } from "../people/told.ts";
 import { kinName } from "../family/family.ts";
 
@@ -337,7 +339,7 @@ export function disEk(w: World, id: string, v: Sheet): Sheet {
   if (shut) return { ...v, closed: shut, lines: [], groups: [] };
   if (!EK.has(id) || v.closed) return v;
   const once: Group[] = id === "kahve" ? kupaGrup(w, "tavla") : id === "halisaha" ? kupaGrup(w, "saha") : [],
-    sonra: Group[] = id === "deniz" ? suGrup(w) : id === "sikkale" ? dalisGrup(w) : id === "bulusma" ? [yarisGrup(w)] : id === "saglik" ? [...asiGrup(w), kursGrup(w)] : id === "banka" ? [...kefilGrup(w), ...daskGrup(w)] : id === "mobilya" ? senetGrup(w) : [...(id === pasaportYeri(minuteOf(w)) ? [pasaportGrup(w)] : []), ...(id === "muhtar" ? [...yas65Grup(w), ...yuvaGrup(w), ...vasiyetGrup(w)] : [])];
+    sonra: Group[] = id === "halisaha" ? tribunGrup(w, FIRST) : id === "deniz" ? suGrup(w) : id === "sikkale" ? dalisGrup(w) : id === "bulusma" ? [yarisGrup(w)] : id === "saglik" ? [...asiGrup(w), kursGrup(w)] : id === "banka" ? [...kefilGrup(w), ...daskGrup(w)] : id === "mobilya" ? senetGrup(w) : [...(id === pasaportYeri(minuteOf(w)) ? [pasaportGrup(w)] : []), ...(id === "muhtar" ? [...yas65Grup(w), ...yuvaGrup(w), ...vasiyetGrup(w)] : [])];
   return once.length || sonra.length ? { ...v, groups: [...once, ...v.groups, ...sonra] } : v;
 }
 /** `closed`: the counter behind it is shut at this hour, and nothing on it can be had either. */
@@ -347,6 +349,7 @@ export function disEkPress(w: World, svc: string, id: string, closed = false): s
   if (!EK.has(svc) || closed) return null;
   const [k, v] = id.split(":");
   if (k === "kupayaz" || k === "kupacekil") return kupaPress(w, k);
+  if (svc === "halisaha") return k === "tk" ? tribunAct(w, v, null, FIRST) : null;
   if (svc === "saglik") return k === "kurs112" ? kursPress(w) : k === "asi" ? asiPress(w) : null;
   if (svc === "banka") return k === "dask" ? daskPress(w) : k === "kefil" ? kefilPress(w, v) : null;
   if (svc === "mobilya") return k === "senet" ? senetPress(w, v) : null;
