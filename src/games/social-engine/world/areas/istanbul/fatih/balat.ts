@@ -230,7 +230,7 @@ export const semt: Semt = {
 
       tasIskele: true,
       boats: [[10, 30, 1], [20, 32, 0], [48, 29, 1], [58, 32, 0], [69, 30, 2], [96, 31, 1], [110, 29.5, 1]],
-      levhalar: [["AYVANSARAY", "YOLU"], ["FERRUH", "KETHÜDA"], ["BALAT", "KAPISI"], ["ÇIFIT", "ÇARŞISI"],
+      levhalar: [["AYVANSARAY", "YOLU"], ["FERRUH", "KETHÜDA"], ["BALAT", "KAPISI"], ["BALAT", "ÇARŞISI"],
         ["BALAT", "İSKELESİ"], ["VODİNA", "CADDESİ"], ["YILDIRIM", "CADDESİ"], ["MERDİVENLİ", "YOKUŞ"],
         ["KİREMİT", "CADDESİ"], ["DEMİR", "KİLİSE"], ["SANCAKTAR", "YOKUŞU"], ["PATRİKHANE", "KAPISI"],
         ["FENER", "YOLU"]],
