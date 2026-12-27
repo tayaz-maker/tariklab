@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createWorld } from "../sim/create.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { makeWheels, rideTick, dismount, wrap } from "../sim/street/wheels.ts";
+import { driveTo } from "../sim/time/autopilot.ts";
+import { touching } from "../sim/street/body.ts";
 import { findTarget } from "../sim/reach.ts";
 
 function onRoad(kind = "araba", speed = 0) {
@@ -22,6 +24,36 @@ function onRoad(kind = "araba", speed = 0) {
   }
   return { w, p, c, tick };
 }
+
+test("a scooter rejoins the street past a parked moped instead of shuttling back and forth", () => {
+  const { w, p, c, tick } = onRoad("scooter");
+  Object.assign(c, { x: 39.4, y: 14.3, a: -0.93 });
+  Object.assign(p, { x: c.x, y: c.y });
+  const moped = { id: 0, k: "kareli", var: 1 as const, x: 40.6, y: 12.7, a: Math.PI };
+  w.kareli = [moped];
+  for (let i = 0; i < 200 && !driveTo(w, 47, 11.8); i++) {
+    tick();
+    assert.ok(!touching(c, moped));
+  }
+  assert.ok(Math.hypot(c.x - 47, c.y - 11.8) < 1.35, `stuck at ${c.x},${c.y}`);
+  assert.ok(!w.kaza);
+});
+
+test("a rider already clear of an oncoming scooter keeps the open kerb instead of cutting across its path", () => {
+  const { w, p, c, tick } = onRoad("scooter", 6.59);
+  Object.assign(c, { x: 29.5, y: 12.13, a: 0.19 });
+  Object.assign(p, { x: c.x, y: c.y });
+  const other = makeWheels(w, "scooter", 33.6, 11.39, "other", { a: Math.PI, v: 4 });
+  w.street = [other];
+  for (let i = 0; i < 12; i++) {
+    driveTo(w, 67, 9.6);
+    tick();
+    assert.ok(c.y > other.y + 0.55, "turned into oncoming traffic");
+    other.x -= other.v / 20;
+    assert.ok(!touching(c, other));
+  }
+  assert.ok(c.x > other.x && !w.kaza);
+});
 
 test("pointing backwards for 400 ms cannot spin the car on the spot", () => {
   const { p, c, tick } = onRoad();

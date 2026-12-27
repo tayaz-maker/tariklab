@@ -38,6 +38,25 @@ test("a bus at the stop cannot slide away from a fast driver behind it", () => {
   assert.ok(hit.damage! > 0 && c.x <= bay.x - 3.8);
 });
 
+test("a bus braking beside a moving motorbike cannot cut through it as their speeds cross", () => {
+  const w = createWorld(7);
+  w.tick = (sonraki(w, hm(10)) - 2 - START_MIN) * TPM - 6;
+  w.street = [makeWheels(w, "araba", 43.4, 8.2, "other", { a: Math.PI / 2 })];
+  const bike = makeWheels(w, "motor", 41.48, 10.87, "own", { a: 0.1, v: 2.88 });
+  w.player.cars.push(bike);
+  w.player.on = bike.id;
+  let previous = otobus(w)!;
+  for (let i = 0; i < 8; i++) {
+    w.tick++;
+    bike.v += 0.36;
+    bike.x += bike.v / TPM;
+    const bus = otobus(w)!;
+    assert.ok(!touching(bus, bike), `overlap at ${i}`);
+    assert.ok(Math.abs(bus.y - previous.y) < 0.35, `jump at ${i}`);
+    previous = bus;
+  }
+});
+
 test("a bus passes a vehicle close to the lane without jumping across it", () => {
   const w = createWorld(7);
   w.street = [makeWheels(w, "araba", 34, 11.02, "other")];
