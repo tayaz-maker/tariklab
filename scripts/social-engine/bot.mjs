@@ -51,6 +51,11 @@ import { timeChecks } from "./time.mjs";
 import { interruptionChecks } from "./interruptions.mjs";
 import { vatandasChecks } from "./evatandas.mjs";
 import { semtlerChecks } from "./semtler.mjs";
+import { tasinmaChecks } from "./tasinma.mjs";
+import { kayipChecks } from "./kayip.mjs";
+import { uzakChecks } from "./uzak.mjs";
+import { karakolChecks } from "./karakol.mjs";
+import { subeChecks } from "./sube.mjs";
 import { worstMust } from "./worst.mjs";
 import { mkdirSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -820,6 +825,11 @@ try {
   report.checks.saves = await saveChecks(browser, base, out);
   report.checks.vatandas = await vatandasChecks(browser, base, out);
   report.checks.semtler = await semtlerChecks(browser, base, out);
+  report.checks.tasinma = await tasinmaChecks(browser, base, out);
+  report.checks.kayip = await kayipChecks(browser, base, out);
+  report.checks.uzak = await uzakChecks(browser, base, out);
+  report.checks.karakol = await karakolChecks(browser, base, out);
+  report.checks.sube = await subeChecks(browser, base, out);
   report.checks.interruptions = await interruptionChecks(browser, base, out);
   report.checks.worst = await worstMust(browser, base, out);
 

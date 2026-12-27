@@ -340,7 +340,11 @@ export function inherit(w: World, i: number, how: Way3): string {
   const has = (id: string): boolean => s.take.includes(id);
   p.props = old.props.filter((x) => has(`mulk:${x.id}`)).map((x): Property => ({ ...structuredClone(x), ...(short ? { let: false, tenant: null, ask: undefined, offers: [], work: null } : {}) }));
   p.cars = old.cars.filter((c) => c.how === "own" && has(`arac:${c.id}`)).map((c) => structuredClone(c));
-  if (has("dukkan") && old.shop) p.shop = { ...structuredClone(old.shop), tab: 0, owe: 0, last: day }; // forty days with a paper on the glass: nobody holds it against them
+  if (has("dukkan") && old.shop) {
+    // The same paper was on every door while the family waited. Keep each till, with no backdated sales or wages.
+    p.shop = { ...structuredClone(old.shop), tab: 0, owe: 0, last: day };
+    for (const b of p.shop.subeler ?? []) b.ready = to;
+  }
   // the same rooms, with what is in them, unless they were given up
   const stays = how !== "ret" && ((old.home.kind === "kira" && !short) || p.props.some((x) => x.id === old.home.prop));
   if (stays) {

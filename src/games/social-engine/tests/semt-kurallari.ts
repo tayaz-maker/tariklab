@@ -110,6 +110,11 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
   no(q.lamps.length >= EN_AZ.lamba, `en az ${EN_AZ.lamba} lamba`);
   no(q.homes.length >= EN_AZ.ev, `homes en az ${EN_AZ.ev} büyüklükte ev saymalı`);
   if (s.evSahibi) no(s.kisiler.some((n) => n.id === s.evSahibi), `evSahibi: ${s.evSahibi} diye bir komşu yok`);
+  const station = q.services.filter((v) => v.id === "karakol"), office = q.buildings.find((b) => b.id === s.on + "karakol");
+  if (s.karakol || station.length || office) {
+    no(station.length === 1 && office && station[0].x === (office.x0 + office.x1) / 2 && station[0].y === office.y1 + 0.5, "karakol: polis merkezinin sokağa bakan kapısında bir karakol hizmeti olmalı");
+    no(office && q.look.houses[office.id]?.sign?.[0], "karakol: polis merkezinin tabelası olmalı");
+  }
   no(Object.values(s.imza).every((t) => t.trim().length > 3), "imzanın bir satırı boş");
   if (q.hat) no(q.hat.duraklar.length >= 3 && q.hat.duraklar.every(([x], i, l) => x > 2 && x < W - 2 && (!i || x - l[i - 1][0] >= 8)) && q.hat.soz.length > 10, "hat: tramvayın en az üç durağı, aralarında en az sekiz karo ve bir cümlesi olmalı");
   no(q.names.length > 1, "names: her sokağın ve meydanın bir adı olmalı");
@@ -254,6 +259,15 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
       no(q.lamps.every(([u, v]) => Math.hypot(u - x, v - y) > (k === "arabalar" ? 1.3 : 0.7)), `park.${k} (${x},${y}): lambaya dayanıyor`);
     }
     for (const [x, y] of q.lamps) no(tileAt(Math.floor(x), Math.floor(y)) !== T.SEA, `lamba (${x},${y}) denizde`);
+    const subeler = q.services.filter((v) => v.id === "sube"), ilan = kayitOf(id)?.sube;
+    if (subeler.length || ilan) {
+      no(subeler.length === 1, "Şube için bir tezgâh gerekir.");
+      for (const v of subeler) {
+        const room = roomAt(Math.floor(v.x), Math.floor(v.y)), han = VENUES[room - 1], spot = SPOTS["w.sube"];
+        no(!!han?.door && !!spot && roomAt(Math.floor(spot.x), Math.floor(spot.y)) === room, "Şube tezgâhı ile müdür aynı dükkânda olmalı.");
+        no(!ilan || han?.name === ilan, "Şubenin telefondaki adresi bina adıyla aynı olmalı.");
+      }
+    }
     for (const v of q.services) reach(v.x, v.y, `tezgâh "${v.id}"`);
     for (const v of s.isler ?? []) reach(v.x, v.y, `iş "${v.id}" kapısı`);
     if (s.gunu) reach(s.gunu.x, s.gunu.y, "gunu yeri");

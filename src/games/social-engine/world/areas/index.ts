@@ -10,10 +10,10 @@ import type { Moment } from "../work/moments.ts";
 import type { Hikaye } from "./hikaye.ts";
 import type { Kapi, Semt } from "./semt.ts";
 
-export type Kayit = { id: string; ad: string; ilce: string; /** The coaches from other cities stop there: one place in each city. */ otogar?: true; /** What rooms cost there against the rest of its district: the middle of it is dearer. */ kat?: number; /** What every name in it begins with. */ on?: string; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }>; /** What the paper of the street prints about it, once, to whoever has not been there. */ haber?: string };
+export type Kayit = { id: string; ad: string; ilce: string; /** Branch address on the phone, even before the map has been fetched. */ sube?: string; /** The coaches from other cities stop there: one place in each city. */ otogar?: true; /** What rooms cost there against the rest of its district: the middle of it is dearer. */ kat?: number; /** What every name in it begins with. */ on?: string; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }>; /** What the paper of the street prints about it, once, to whoever has not been there. */ haber?: string };
 export const SEMTLER: Kayit[] = [
   { id: FIRST, ad: "Daramcık", ilce: "kadikoy", otogar: true },
-  { id: "kadikoy", on: "kad.", ad: "Kadıköy", ilce: "kadikoy", kat: 1.2, getir: () => import("./istanbul/kadikoy/kadikoy.ts"),
+  { id: "kadikoy", on: "kad.", ad: "Kadıköy", ilce: "kadikoy", sube: "Saatli Han", kat: 1.2, getir: () => import("./istanbul/kadikoy/kadikoy.ts"),
     haber: "Kadıköy'e artık her yerden yol var: iskeleden vapur, Kanal durağından otobüs, rıhtımdan yürüyerek on sekiz dakika. Boğa yerinde duruyor, plakçı eleman arıyor." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
 ];

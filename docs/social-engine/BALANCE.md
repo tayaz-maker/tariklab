@@ -1,4 +1,4 @@
-# Denge ölçümü (26 Aralık 2026)
+# Denge ölçümü (27 Aralık 2026)
 
 On yol ve bir de "yalnız zaman geçirme"; her biri 200 hayat ve 180 gün, toplam 2.200 hayat. Hepsi **D10'un** (Daramcık'ın son hâli) kurallarıyladır. Beşer hayat da beş tam yıl yaşandı.
 İki yıllık tablo D5a'dandır, ondan sonra yeniden ölçülmedi. Ölçülen hayatların hepsi kadındır: kimse yarım yılda askere çağrılıp ölçüyü bozmasın diye (askerlik ayrı ölçülür, aşağıda).
@@ -15,6 +15,30 @@ kullanırlar; dünyayı elle değiştirmezler. Aynı tohumda bütün yollar ayn�
 - **Esnaf** (D4a): gündelik işle para biriktirir, sermayesi denkleşince bir dükkân açar ve içinde durur; haftada bir rafına, tabelasına, ilanına bakar. Hangi dükkân olduğu
   tohuma bağlıdır: bakkal, kafe, büfe, lokanta, kırtasiye, tamir, internet kafe sırayla.
 - **Yalnız zaman geçirme:** düzeni bir kez kurar ("Dengeli", davetlere karakter bakar), sonra hep "Aya geç" der; hiçbir şeye elle karışmaz.
+
+## W3e · Saatli Han
+
+Yedi iş, üç müdür, on tohum (1–10) ve aynı başlangıç kaydından iki yol. 2017’de 420 şube hesabını otuzar gün izledik. Tabloda **aylık ortalama kasa değişimi** var, en yakın liraya yuvarlandı. Hücrelerde ilk tutar haftada bir fiş sayınca, ikincisi hiç uğramayınca kalan fark. Kurulum, yol ve oyuncunun öteki gelirleri dışarıda.
+
+| İş | Nezih | Şermin | Cüneyt |
+|---|---:|---:|---:|
+| Bakkal | +431 / −282 | +515 / −163 | +857 / −359 |
+| Kahve | +568 / −264 | +987 / +43 | +1.042 / +110 |
+| Büfe | +605 / +24 | +355 / +7 | +1.005 / +266 |
+| Lokanta | +389 / −479 | +1.022 / −97 | +895 / −141 |
+| Kırtasiye | +598 / −394 | +1.340 / +40 | +1.099 / −125 |
+| Tamirci | +483 / −78 | +307 / −120 | +889 / +264 |
+| İnternet kafe | −122 / −830 | −17 / −703 | +299 / −416 |
+
+İlk günden başlayıp yedi günde bir 09.00’da sayım yapıldı. Oyunun anlatılan yıldaki gündeliği gece yarısında, satışları 23.55’te çalıştırıldı. Ana dükkânın açılış ayarları korundu. Aynı müdür ve iş için 21 karşılaştırmanın hepsinde sayım yapılan yol daha iyi çıktı. İnternet kafede iki müdür sayımla bile ortalamada ekside. Bu, tüm hayata yayılan gelir ölçümünden ayrı bir şube deneyi. `tests/sube.test.ts` günlük müşteri parasını, masrafı ve kasa eşitliğini de sınar.
+
+### Taşınma ve yol
+
+45 hayat üç iş durumunu (işsiz, Daramcık’ta çalışan, Kadıköy’de çalışan) kredi, okul, dava ve kedi durumlarıyla birleştirdi. Beş kira düzeyinde 30 gün, dönüş ve hayat başına üç kayıt açılışı sınandı. 45’i de döndü, 30 çalışan işini korudu. Kredi, okul, dava ve kedi gruplarının her birinde 24 kişi vardı. Hepsi taksidini ödedi, okula devam etti, davasını sonuçlandırdı veya kedisine erişti. 135 kayıt açılışında hata yoktu.
+
+**İlçeler arası karşılaştırmanın sınırı.** Canlıdaki iki semt de Kadıköy ilçesinde. İkinci ilçe için yalnız sınamadaki `ornek-semt.ts` ve oyunun Üsküdar katsayıları kullanıldı. Plak Pasajı’ndaki ilk basamakta ayda ₺1.404, 26 gün ve günde 9 saat, başlangıç evi 1+1 alındı. Daramcık’ta kira ₺1.100 ve yürüyüş 936 dakika. Örnek semtte kira ₺935, gidiş dönüş 1.300 dakika ve biletler ₺119,60. Taşınma bedeli ve durakta bekleme hariç.
+
+Kira ve biletten sonra elde ₺304 yerine ₺349,40 kalır. Fark ₺45,40, maaşın %3,23’ü ve elde kalanın %14,93’ü. **[Öneri]** Yolun 364 ek dakikasına o işin dakika ücretiyle ₺36,40 değer biçince avantaj ₺9, yani %2,96. Bu hesapta %10 sınırının altında kalır. İlk gerçek ikinci ilçede yeniden ölçülmeli.
 
 ## C1 kontrolü
 

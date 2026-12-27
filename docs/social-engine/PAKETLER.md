@@ -20,7 +20,7 @@ kaynağı en alttadır.
 | D8 | Sosyal medya, ün, sır, bağımlılığın sesi, seçim | [D8](#d8-çevre-ve-ün) |
 | D9 | Spor salonu, hobi, birlikte dışarı çıkma, turnuva | [D9](#d9-beden-ve-boş-zaman) |
 | D10 | "Daramcık tamam" kapısı | [D10](#d10-kusursuzluk) |
-| W1–W3 | Dünyanın iskeleti (**W1 bitti**), **Kadıköy (W2 bitti)**, taşınma, uzaktan mülk; A1–A5 diğer yerler (Astra) | [W1–W3](#w1w3-dünyanın-iskeleti) |
+| W1–W3 | Dünyanın iskeleti (**W1 bitti**), **Kadıköy (W2 bitti)**, taşınma, uzaktan mülk, şube, karakol (**W3 bitti**), A1–A5 diğer yerler (Astra) | [W1–W3](#w1w3-dünyanın-iskeleti) |
 | W4–W8 | İstanbul'un ilçeleri, Ankara, İzmir, diğer şehirler | [W4–W8](#w4w8-büyük-dünya) |
 
 ## 0. Her pakette aynı olan
@@ -1296,7 +1296,7 @@ WebKit’te 320 pikselde haritayı örten kovalamaca şeridi daraltıldı. “Du
 - **Son bakışta düzelenler:** başka semtte bir odaya girince çizim duruyordu (duvar rengi yalnız Daramcık'ın odalarında vardı); dükkânların saatleri yanlış yazılmıştı; dışarıdan gelenlerin arabaları Daramcık'ın yerlerine, burada binaların içine park ediyordu
   (`Taslak.park`); 320 × 568'de haber şeridi düğmenin üstüne biniyordu. Dördünün de sınaması var.
 - **Diğer yerler için kurulan:** `semt-yeni.mjs`, `semt-bak.mjs`, `tests/semtler.test.ts` (listedeki her yer: işlerin anları, hikâyelerin yolları, iki gün sohbet), sayfada her yerin kısa turu, `Kayit.otogar` (her şehirde bir yer), [YERLER.md](YERLER.md).
-- **Kalan:** kiralık evi, tayfası ve karakol düzeni W3'te. Kapalı yapıların içi (opera gecesi, sahne) sonra **[Öneri]**.
+- Kiralık evler, tayfa ve karakol W3 ile eklendi. Kapalı yapıların içi (opera gecesi, sahne) sonra **[Öneri]**.
 
 ### A1–A5 Diğer yerler (ChatGPT Codex Astra 6.3 Ultra) [Karar]
 
@@ -1356,7 +1356,18 @@ dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
    - **Geri gelirler:** bir gün önceden haber yollarlar. O akşam orada olmayan köşeyi kaybeder; bekletilen ikisi bazen tutar. İstenirse geri verilir, araları düzelir.
    - **Bulunan:** Daramcık'ta köşesi ya da adı olan oyuncu başka semtteyken oyun durabiliyordu (esnaf listesi o anki haritaya bakıyordu). Düzeldi; tayfası olan 37 türlü hayat on altı gün Kadıköy'de yaşadı, çökme yok.
    - Kanıt: `tests/yerkose.test.ts` (beş sınama), `scripts/social-engine/uzak.mjs`.
-5. **W3e Şube ve karakol.** Başka semtte dükkân şubesi; yerin kendi karakolu (bugün orada yakalanan Daramcık'a getirilir).
+5. **W3e Şube ve karakol bitti** (27 Aralık 2026).
+   - **Yer ve bedel.** Daramcık’ta kurulmuş bir dükkânın varsa Kadıköy’de Saatli Han’a git. Giriş katındaki tezgâhta 08.00–20.00 arasında bir müdür seç. Bir müdür iki iş tutamaz. Dersi bizzat verdiğin stüdyo bu yüzden şube açamaz.
+   - **Teklif** demirbaş, ruhsat, bir kira kadar usta ücreti ve on günlük işletme parası içerir. Öğleden önce anlaşırsan yarın, sonra anlaşırsan öbür gün 07.00’de ustalar çıkar. Yedi iş kolu ana dükkânın fiyat, saat, gün ve üretim kararlarına uyar. Kasa, mal alımı ve müşteriler ayrıdır.
+   - **[Öneri]** Nezih’in taban maaşı ₺1.700, Şermin’in ₺2.100, Cüneyt’in ₺1.450. Kira ilçeye, ücretler yıla uyar. Şube sabit giderlerini, sattığı malın maliyetini ve pozitif farkın %15’ini her akşam 23.55’te düşer. Siftahı yapan komşu seni hatırlar, semtte itibarın artar.
+   - **Dükkân › Şube.** Yatırınca varsa açık kapanır ve beş günlük para eklenir. Çekince beş günlük para kasada kalır. Kasa tükenince saat durur. Yeni sermayeyle ertesi sabah iş başlar. Şube kapalı kaldığı günlere geriye dönük satış yazmaz.
+   - **Fişler.** Son sayımdan dört gün geçince her gün talep %2,5 düşer, en çok %35. Günde bir kez yerinde sayım on dakika ve iki enerji götürür. Şişirilmiş gider bir kez geri alınır. Şube devrinde kasa ve yarım demirbaş hesaplanır. Ana dükkânın devri, iflas ve miras tüm şubeleri kapsar.
+   - **Kadıköy Polis Merkezi.** Menekşe Apartmanı’nın yanındadır. Teslim olmak, yakalanmak, gözaltından çıkmak ve çekilen aracı almak burada olur. Dosya, sabıka ve duruşma seninle gider. Karakolsuz semt için Daramcık’ın eski yolu durur.
+   - **Kanıt.** `tests/sube.test.ts`, `tests/sube-yol.test.ts`, `tests/karakol.test.ts`, `tests/ties.test.ts`, `scripts/social-engine/sube.mjs` ve `karakol.mjs`. W3e’ye özel ölçümler [BALANCE.md](BALANCE.md) içinde.
+   - **Karşılaştırma.** Daramcık’ın 620 kaydı değişmedi. Taşınan 45 hayatın hepsi bir ay sonra döndü. Kayıtlar 135 kez açıldı. İki oynanabilir semt aynı ilçede olduğundan ilçeler arası yol karşılaştırması örnek semtle yapıldı.
+   - **Taşınırken bulunan hata.** Sahiplenilen kedi ve köpeğin adı kayıtta kalsa da kendileri eski semtte kalabiliyordu. Artık ev değiştirirler. Eski kayıtlar da açılışta düzeltilir.
+   - **Uzun sınamalar.** 1.100 hayatta 7.554 işlemci saniyesi, 155.474 eylem ve 24.232 kayıt işlemi. 200 hayat × 14 günde saatin durması gereken 7.041 olaydan kaçan yok. Tarayıcı deneyi artık dövüş gecesinde kararın ekrana gelmesini bekler. Pertan ile Şahin konuşurken Kömür araya girerse önce köpeğin, sonra yaklaşınca konuşanın düğmesini arar.
+   - **Yedi oyun taraması.** TC SIM ve Boardworld’de işletme giderleri, Racon ve ADDICTED’da polis ile bölge ilişkisi incelendi. [The Sims](https://help.ea.com/en/articles/the-sims/the-sims-4/how-to-set-up-a-small-business/) çalışan yönetimi ve [Sanalika](https://play.google.com/store/apps/details?hl=tr&id=air.com.oyunstudyosu.sanalika.mobile) kafe işletmeciliği için fikir verdi. [GTA VI](https://www.rockstargames.com/VI/only-in-leonida/cal) tanıtımı yalnız karakter ve yer anlatımı için okundu.
 
 **K1 Kaybolanlar Kulübü: bitti** (26 Aralık 2026). Yalnız Kadıköy'de. Veri: `world/areas/kulup.ts` (biçim), `world/areas/istanbul/kadikoy/kulup.ts` (içi). Kurallar `sim/play/kayip.ts`, resimler `ui/play/kayip.ts`.
    - **Nerede:** Köpük Çamaşırhane, Şifa Sokak. Gündüz çamaşırhanedir (₺9 **[Öneri]**, kırk dakika, üstün temizlenir). Gece 23.30–02.30 arası yedinci makinenin camı yanar; önünden geçen iki kişinin konuştuğunu duyar. Harita, kapı paspası ve liste bir şey söylemez.

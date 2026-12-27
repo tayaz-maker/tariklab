@@ -29,6 +29,7 @@ import { text } from "../phone.ts";
 import type { Group as CounterGroup, View as Counters } from "../money/finance.ts";
 import { worksOn, type Face, type View, type WayOut } from "./career.ts";
 import { watch } from "../time/routine.ts";
+import { disarida, semtiOf } from "../yer.ts";
 
 const npcOf = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
 const like = (w: World, id: string, v: number): void => {
@@ -324,7 +325,7 @@ export const mustOpen = (w: World, s: Shop, day: number): boolean =>
 export function nextOpening(w: World): { m: number; x: number; y: number } | null {
   const s = w.player.shop,
     m = minuteOf(w);
-  if (!s) return null;
+  if (!s || disarida(w)) return null;
   const [x, y] = buildingById(s.at).door!.out;
   for (let d = Math.max(dayOf(m), dayOf(s.ready)); d < dayOf(m) + 9; d++) {
     if (!mustOpen(w, s, d) || (d === dayOf(m) && (s.f.acti === d || todOf(m) > s.open[1] - 90))) continue;
@@ -336,7 +337,7 @@ export function nextOpening(w: World): { m: number; x: number; y: number } | nul
 export function shopCall(w: World, ahead = 30): { m: number; x: number; y: number; name: string; label: string } | null {
   const s = w.player.shop,
     m = minuteOf(w);
-  if (!s || w.player.held || m < s.ready || s.f.acti === dayOf(m) || !mustOpen(w, s, dayOf(m))) return null;
+  if (!s || disarida(w) || w.player.held || m < s.ready || s.f.acti === dayOf(m) || !mustOpen(w, s, dayOf(m))) return null;
   const from = dayOf(m) * DAY + s.open[0],
     d = buildingById(s.at).door!.out;
   return m >= from - ahead && m < dayOf(m) * DAY + s.open[1] - 90 ? { m: from, x: d[0] + 0.5, y: d[1] + 0.6, name: shopName(s), label: "Dükkânı aç" } : null;
@@ -344,10 +345,11 @@ export function shopCall(w: World, ahead = 30): { m: number; x: number; y: numbe
 /** Whether the player will be behind their own counter at a time: a day on which nobody else opens. */
 export function keepsShopAt(w: World, at: number): boolean {
   const s = w.player.shop;
-  return !!s && at >= s.ready && mustOpen(w, s, dayOf(at)) && todOf(at) > s.open[0] - 30 && todOf(at) < s.open[1] + 10;
+  return !!s && !disarida(w) && at >= s.ready && mustOpen(w, s, dayOf(at)) && todOf(at) > s.open[0] - 30 && todOf(at) < s.open[1] + 10;
 }
 /** What can be done where the player stands: get behind the counter, look at the book, or look at a room that is to let. */
 export function shopTarget(w: World): { t: { kind: "job" | "svc"; id: string; label: string; x: number; y: number }; d: number } | null {
+  if (disarida(w)) return null;
   const p = w.player,
     s = p.shop,
     m = minuteOf(w),
@@ -370,7 +372,7 @@ export function shopTarget(w: World): { t: { kind: "job" | "svc"; id: string; la
 /** Whether the player is in their shop, or at its door. */
 export const atShop = (w: World): boolean => {
   const s = w.player.shop;
-  if (!s) return false;
+  if (!s || disarida(w)) return false;
   const d = buildingById(s.at).door!.out;
   return venueAt(w.player.x, w.player.y)?.id === s.at || Math.hypot(w.player.x - d[0] - 0.5, w.player.y - d[1] - 0.5) < 1.4;
 };
@@ -504,7 +506,14 @@ const age3 = (n: Npc): 0 | 1 | 2 => (n.age <= 30 ? 0 : n.age < 60 ? 1 : 2);
 /** How much one neighbour cares for such a place at all: it is theirs, and does not change. */
 export const taste = (n: Npc, kind: string): number => 0.55 + hash(hashStr(n.id), hashStr(kind), 23) * 0.95 + (kind === "kafe" && n.hobbies.includes("tea") ? 0.2 : 0);
 /** What a street spends does not grow because more people walk in it: whoever came later (Npc.rg) takes a share, and adds none. */
-const pay = (w: World): number => w.npcs.reduce((v, n) => v + (n.rg === undefined ? 1 : 0), 0) / w.npcs.length;
+function pay(w: World): number {
+  let original = 0, local = 0;
+  for (const n of w.npcs) if (semtiOf(n) === FIRST) {
+    local++;
+    if (n.rg === undefined) original++;
+  }
+  return original / Math.max(1, local);
+}
 /** Visits a week from one neighbour, as things stand. */
 export function wishes(w: World, s: Shop, n: Npc): number {
   const t = kindOf(s.kind),
@@ -541,7 +550,7 @@ function spotFor(w: World, s: Shop): string | null {
 /** Asked whenever a neighbour has time on their hands, or is hungry: do they come by? */
 export function callShop(w: World, n: Npc, m: number, hungry = false): boolean {
   const s = w.player.shop;
-  if (!s || m < s.ready || s.hands.some((h) => h.who === n.id)) return false;
+  if (!s || disarida(w) || semtiOf(n) !== FIRST || m < s.ready || s.hands.some((h) => h.who === n.id)) return false;
   const t = kindOf(s.kind);
   if (hungry && !t.meal) return false;
   const due = (s.due[n.id] ??= m + Math.round(DAY * (0.1 + rnd2(w) * 5)));
@@ -571,7 +580,7 @@ export function callShop(w: World, n: Npc, m: number, hungry = false): boolean {
 /** At the counter, or at a table: what they take, what they do not find, and what they pay. */
 export function serve(w: World, n: Npc, m: number, minutes: number, spot: string): void {
   const s = w.player.shop;
-  if (!s) return;
+  if (!s || disarida(w) || semtiOf(n) !== FIRST) return;
   const t = kindOf(s.kind),
     mo = dateOf(m).mo,
     tod = todOf(m),
@@ -804,6 +813,7 @@ const blank = (at: string, kind: string): Shop => ({
 });
 /** What stands in the way of opening one, or nothing. */
 export function shopWhy(w: World, at: string, kind: string): string {
+  if (disarida(w)) return "bu dükkân Daramcık'ta";
   const p = w.player,
     t = kindOf(kind),
     sum = setUpCost(w, at, kind).reduce((v, [, n]) => v + n, 0);
@@ -850,7 +860,7 @@ function fitOut(w: World, at: string, kind: string, ready: number): Shop {
   const first = firstGoods(s, dateOf(m).mo);
   for (const id in first.goods) put(s, id, Math.min(first.goods[id], freeRoom(s, !!wareOf(s, id).cold)), dayOf(ready));
   // everybody hears of it; some look in on the very first day, to wish luck and to see what things cost
-  for (const n of w.npcs) s.due[n.id] = ready + (rnd2(w) < 0.34 ? rint2(w, 40, 660) : Math.round(DAY * (0.6 + rnd2(w) * 5.4 * (1.4 - Math.min(1, wishes(w, s, n) / 6)))));
+  for (const n of w.npcs) if (semtiOf(n) === FIRST) s.due[n.id] = ready + (rnd2(w) < 0.34 ? rint2(w, 40, 660) : Math.round(DAY * (0.6 + rnd2(w) * 5.4 * (1.4 - Math.min(1, wishes(w, s, n) / 6)))));
   return s;
 }
 /** What a business was worth before there were shops to go into (lives saved before December 2026). */
@@ -876,6 +886,9 @@ function counter(s: Shop): void {
   if (!s.fix.some((q) => q.k === "tezgah")) s.fix.unshift({ id: s.next++, k: "tezgah", x, y });
   s.rev++;
 }
+/** A branch fits out a complete set and has no claim on the main shop's stock or goodwill. */
+export const subeDemirbas = (s: Shop): number => Object.entries(kindOf(s.kind).set).reduce((sum, [k, n]) => sum + FIX[k].price * n, 0);
+const branches = (s: Shop, rate: number): number => s.subeler?.reduce((sum, b) => sum + b.kasa + subeDemirbas(s) * rate, 0) ?? 0;
 /** What the whole of it would fetch: things at half, goods at a little more, and a name if it has made one. */
 export function shopWorth(w: World): number {
   const s = w.player.shop;
@@ -883,7 +896,7 @@ export function shopWorth(w: World): number {
   const things = s.fix.reduce((v, q) => v + FIX[q.k].price, 0) + s.box.reduce((v, k) => v + FIX[k].price, 0) + Object.keys(s.up).reduce((v, k) => v + (FIX[k]?.price ?? 0), 0),
     goods = kindOf(s.kind).wares.reduce((v, q) => v + have(s, q.id) * q.cost, 0),
     months = s.log.length >= 24 ? Math.max(0, profitOf(s)) : 0;
-  return r2(things * 0.5 + goods * 0.6 + months * 2.5 * (s.ad / 100) + s.till - s.owe - s.tab);
+  return r2(things * 0.5 + goods * 0.6 + months * 2.5 * (s.ad / 100) + s.till - s.owe - s.tab + branches(s, 0.5));
 }
 /** What the last four weeks came to, before rent and wages. */
 export const profitOf = (s: Shop): number => r2(s.log.slice(-26).reduce((v, d) => v + d.sales - d.cost, 0) - fixedCost(s));
@@ -940,20 +953,22 @@ function bust(w: World, why: string): void {
   const p = w.player,
     s = p.shop!,
     m = minuteOf(w),
-    debt = r2(Math.max(0, s.owe + s.tab - Math.max(0, s.till) - (s.fix.reduce((v, q) => v + FIX[q.k].price, 0) + Object.keys(s.up).reduce((v, k) => v + (FIX[k]?.price ?? 0), 0)) * 0.3)),
+    debt = r2(Math.max(0, s.owe + s.tab - Math.max(0, s.till) - (s.fix.reduce((v, q) => v + FIX[q.k].price, 0) + Object.keys(s.up).reduce((v, k) => v + (FIX[k]?.price ?? 0), 0)) * 0.3) - branches(s, 0.3)),
     name = shopName(s);
   gone(w);
+  if (debt < 0) p.fin.bank = r2(p.fin.bank - debt);
   if (debt > 0 && !payOr(w, debt)) p.fin.icra = p.fin.icra ? { ...p.fin.icra, debt: r2(p.fin.icra.debt + debt) } : { debt, since: m, stage: 1 };
   p.done.batti = 1;
   bump(p, "itibar", -8);
   bump(p, "moral", -15);
   w.feed.push({ m, text: `${name} kapanmış; kepenk indi, camda "kiralık" yazıyor.` });
-  w.toast = { text: `Dükkân battı: ${why}. ${debt ? `Kalan borç ${tl(debt)}.` : "Borcun kalmadı, dükkânın da."}`, tick: w.tick };
+  w.toast = { text: `Dükkân battı: ${why}. ${debt < 0 ? `Şubeden artan ${tl(-debt)} hesabına yattı.` : debt ? `Kalan borç ${tl(debt)}.` : "Borcun kalmadı, dükkânın da."}`, tick: w.tick };
 }
 
 // ---- a room that stands empty -------------------------------------------------------------------------------------------------------------------
 /** What is to be seen of a room to let, and what could be made of it: laid out like any other counter. */
 export function yerView(w: World, at: string): Counters {
+  if (disarida(w)) return { title: "Dükkân", sub: "", closed: "Bu dükkân Daramcık'ta.", lines: [], groups: [] };
   const p = w.player,
     r = roomOf(at),
     own = p.props.find((q) => q.id === `dk-${at}`),
@@ -1115,7 +1130,7 @@ export function advertise(w: World, id: string): string {
   s.month.out = r2(s.month.out + a.cost);
   s.ad = Math.min(100, s.ad + (id === "acilis" ? 4 : 1));
   for (const n of w.npcs) if ((s.due[n.id] ?? 0) > m + 2 * DAY && rnd2(w) < 0.4) s.due[n.id] = m + rint2(w, 60, 2 * DAY);
-  if (id === "acilis") for (const n of w.npcs) if (rnd2(w) < 0.25) like(w, n.id, 1);
+  if (id === "acilis") for (const n of w.npcs) if (semtiOf(n) === FIRST && rnd2(w) < 0.25) like(w, n.id, 1);
   return a.say;
 }
 /** A thing for the shop: on the wall at once, or in its box by the door until it is put somewhere. */

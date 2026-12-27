@@ -16,6 +16,10 @@ import type { Fx } from "./fx.ts";
 import { meetNow } from "../sim/street/garage.ts";
 import { STANDERS } from "../world/street/garage.ts";
 import { handOf, rivalLook, standers } from "../sim/crime/crew.ts";
+import { inHours } from "../sim/work/shop.ts";
+import { subeOf } from "../sim/work/sube.ts";
+import { mudurOf } from "../world/money/mudur.ts";
+import { L } from "../world/kisi.ts";
 import { yerStanders } from "../sim/crime/yerkose.ts";
 import { soulOf } from "../sim/family/household.ts";
 import { BIT } from "../sim/body/wear.ts";
@@ -190,6 +194,11 @@ export function queueActors(scene: Scene, fx: Fx, on: Cues, sealed: boolean): [n
     const { ayakta, yatan } = olaydakiler(w, t);
     for (const q of ayakta) stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: q.pose, step: q.step, blink: (t / 3300 + q.x) % 1 < 0.045, low: q.low, umb: raining && q.pose !== "sit" && q.pose !== "hurt" && q.pose !== "walk" });
     if (yatan) nodes.push({ d: yatan.y * CH, draw: () => c.drawImage(fallen(yatan.look, season[3] > 0.5), X(yatan.x) - 21, Y(yatan.y) - 20) });
+  }
+  if (openRoom && w.place && w.player.shop?.subeler?.length && allHere()) {
+    const q = subeOf(w, w.place), at = SPOTS["w.sube"];
+    if (q && at && venueAt(at.x, at.y)?.id === openRoom.id && m >= q.ready && q.kasa > 0 && inHours(w.player.shop, m))
+      stand("sube." + q.mudur, L(mudurOf(q.mudur).look), at.x, at.y, 0, 1, { pose: "idle", step: Math.floor(t / 930) % 2, blink: t % 3750 < 125 });
   }
   if (!openRoom && allHere()) for (const q of yerStanders(w)) if (!(bp && fight!.why === "yer" && q.id.endsWith(":0"))) stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: "idle", step: Math.floor(t / 900 + q.x) % 2, blink: (t / 3300 + q.x) % 1 < 0.045, umb: raining, low: 0 });
   if (!openRoom && allHere()) for (const q of standers(w)) if (!(bp && q.id.startsWith(fight!.why === "kose" ? "kose" : "baskin") && q.id.endsWith(":0") && Math.hypot(q.x - w.player.x, q.y - w.player.y) < 6)) stand(q.id, q.look, q.x, q.y, q.fx, q.fy, { pose: "idle", step: 0, blink: (t / 3300 + q.x) % 1 < 0.045, umb: raining, low: 0 });

@@ -14,6 +14,8 @@ import { isWinter } from "../../core/season.ts";
 import { bump } from "../stats.ts";
 import { train } from "../rpg.ts";
 import { arrest, record } from "../crime/crime.ts";
+import { karakol, yediemin } from "../crime/karakol.ts";
+import { burasi } from "../yer.ts";
 import { hold } from "../body/vice.ts";
 import { chanceOf, checkLabel, type Check } from "../people/story.ts";
 import { isRaining, release, say, till, visible } from "../people/npc.ts";
@@ -822,8 +824,13 @@ const shunned = (p: Player, m: number): boolean => (p.phone.f.rasim ?? 0) > m;
 const payAny = (p: Player, v: number): boolean => spend(p, v, "araç", "cash") !== null;
 /** Where a vehicle handed over at a counter is left: by the kerb, wherever it fits. */
 export function park(k: string, x: number, y: number): [number, number] {
-  for (let r = 0; r < 7; r += 0.5) for (const [ox, oy] of [[r, 0], [-r, 0], [r, 1], [-r, 1], [r, 2.4], [-r, 2.4]]) if (fits(k, x + ox, y + oy) && !onRails(k, y + oy)) return [x + ox, y + oy];
-  return [x, y];
+  return atKerb(k, x, y) ?? [x, y];
+}
+function atKerb(k: string, x: number, y: number, others?: Wheels[]): [number, number] | undefined {
+  for (let r = 0; r < 7; r += 0.5) for (const [ox, oy] of [[r, 0], [-r, 0], [r, 1], [-r, 1], [r, 2.4], [-r, 2.4]]) {
+    const a = x + ox, b = y + oy;
+    if (fits(k, a, b) && !onRails(k, b) && !others?.some((c) => !c.towed && Math.hypot(c.x - a, c.y - b) < 1.5)) return [a, b];
+  }
 }
 export function roadAct(w: World, svc: string, id: string): string {
   const p = w.player,
@@ -925,15 +932,21 @@ export function advertise(w: World, id: number, much: number): string {
 
 /** Towed away, and not in a workshop or behind one's own door. */
 export const pound = (c: Wheels): boolean => !!c.towed && !c.usta && !c.garaj && !c.rehin;
+export const inPound = (w: World): Wheels | undefined => w.player.cars.find((c) => pound(c) && yediemin(w, c) === burasi(w));
 /** Fetching a vehicle from the police pound. */
 export function reclaim(w: World): string {
   const p = w.player,
-    c = p.cars.find(pound);
+    c = inPound(w);
   if (!c) return "Yediemin otoparkında sana ait bir araç yok.";
+  const station = karakol(w.place),
+    spot = station ? atKerb(c.k, station.x, station.y + 2.4, [...p.cars, ...w.street]) : park(c.k, 50, 20.5);
+  if (!spot) return "Karakolun önünde aracı bırakacak yer yok.";
   if (!payAny(p, TOW)) return `Çekme ve otopark ücreti ${tl(TOW)}.`;
+  // A stationless quarter had to send it here. Do not put it back when that quarter wakes up.
+  if (c.x < 0) for (const q of Object.values(w.areas ?? {})) if (q.cars?.some(([id]) => id === c.id)) q.cars = q.cars.filter(([id]) => id !== c.id);
   c.towed = false;
-  [c.x, c.y] = park(c.k, 50, 20.5);
-  c.a = Math.PI / 2;
+  [c.x, c.y] = spot;
+  c.a = station ? 0 : Math.PI / 2;
   return `${nameOf(c)} teslim edildi: ${tl(TOW)}. Kapının önünde; aynasına çarpıp özür dilemişler.`;
 }
 /** A tow by telephone: to the lot, for whoever is stranded. */

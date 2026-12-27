@@ -15,10 +15,11 @@ import { classOver } from "./work/school.ts";
 import { shopShut } from "./work/shop.ts";
 import { serviceOver } from "./work/service.ts";
 import { hold } from "./body/vice.ts";
+import { karakol } from "./crime/karakol.ts";
 import { satDown } from "./work/orders.ts";
 import { coldNight, heated, winterAwake } from "./time/winter.ts";
 import { rentalNow } from "./family/life.ts";
-import { SPOTS, areaName, venueAt, buildingById } from "../world/district.ts";
+import { FIRST, SPOTS, areaName, venueAt, buildingById } from "../world/district.ts";
 import { isRaining, say } from "./people/npc.ts";
 import { shiftOver, text as sms } from "./phone.ts";
 import { homeComfort, houseDone, packUp } from "./family/house.ts";
@@ -75,7 +76,8 @@ function woken(w: World): void {
   w.toast = { text: lost ? `Kaldırımda uyandın. Cebinden ${tl(lost)} eksilmiş; üstüne bir gazete örtmüşler, sağ olsunlar.` : "Boynun tutulmuş, yüzünde bir desen. Ama uyudun.", tick: w.tick };
 }
 
-export function playerMinute(w: World, m: number): void {
+/** A release away from Daramcık has an explicit destination. The engine need not infer a journey from the distance to that door. */
+export function playerMinute(w: World, m: number): "karakol" | typeof FIRST | void {
   const p = w.player;
   rentMinute(w, m);
   if (p.sleepUntil && p.held) {
@@ -182,7 +184,10 @@ export function playerMinute(w: World, m: number): void {
       const met = p.held === "cezaevi" && allHere() ? gate(w) : "";
       w.toast = { text: p.held === "cezaevi" ? met || "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun; hastane karşıda, vapurla döndün. Bu sefer ucuz atlattın." : p.held === "kurek" ? "Kaldırım tertemiz. Sırtın tutuldu ama terledin; ayaz bir süre işlemez." : p.held === "yemek" ? "Karnın doydu, bulaşık sonraya." : p.held === "hamam" ? "Hamamdan çıktın; tertemiz, yumuşacık, uykulu." : p.held === "halisaha" ? "Maç bitti. Bacakların titriyor ama yüzün gülüyor." : p.held === "idman" ? "İdman bitti. Ter içindesin; kolların ağır, kafan hafif." : p.held === "okey" ? sozAt(w, m, undefined, ["Masadan kalktın. Kulağında hâlâ taş sesi."], "OKEY") : p.held === "pazar" ? "Öğle oldu; tezgâhı sahibine bıraktın. Sesin kısılmış ama cebin dolu." : p.held === "kacis" ? "Döndün. Motor soğudu, sokak da: kimse sana bakmıyor." : p.held === "sinav" ? "Sınavdan çıktın. Kapıda herkes aynı soruyu birbirine soruyor." : "Sokağa geri döndün.", tick: w.tick };
       if (p.held === "kaldirim") woken(w);
-      const out = LET_OUT[p.held!];
+      const custody = p.held === "nezaret" || p.held === "tutuklu" || p.held === "cezaevi",
+        station = custody ? karakol(w.place) : undefined,
+        out = station ? [station.x, station.y] : LET_OUT[p.held!];
+      if (p.held === "nezaret" && station?.cikis) w.toast.text = station.cikis;
       if (out) {
         [p.x, p.y] = out;
         p.fx = 0;
@@ -194,6 +199,7 @@ export function playerMinute(w: World, m: number): void {
       // whoever has come through something is told so at the door
       const said = ward && allHere() ? taburcu(w) : "";
       if (said) w.toast = { text: said, tick: w.tick };
+      if (w.place && custody && out) return station ? "karakol" : FIRST;
     }
     return;
   }

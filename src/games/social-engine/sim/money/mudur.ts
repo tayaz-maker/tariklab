@@ -32,6 +32,7 @@ export function tut(w: World, id: string): string {
     x = MUDURLER.find((q) => q.id === id);
   if (!x || p.mudur?.id === id) return "";
   if (!p.props.some((q) => q.kind !== "arsa")) return "Bakılacak bir mülkün yok.";
+  if (p.shop?.subeler?.some((q) => q.mudur === id)) return `${x.ad} şubede çalışıyor.`;
   if (p.done[`mudur:yok:${id}`]) return `${x.ad} telefonu açmıyor.`;
   p.mudur = { id, since: minuteOf(w), guven: 70, ay: bos(), fazla: 0 };
   for (const q of p.props) if (q.kind !== "arsa") q.mud = 1;

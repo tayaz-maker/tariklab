@@ -10,8 +10,8 @@ aynı adla durur. Örnek: fatura → `sim/money/bills.ts`, `world/money/bills.ts
 | `family/` | Aşk, tanışma, düğün, ev halkı, çocuk, anne baba, miras, söz ve kefillik, ev, eşya, mutfak, tamirat, apartman |
 | `body/` | Sağlık, ömür, saat, alışkanlık, ruh hâli, istek ve korku, spor, kıyafet |
 | `money/` | Banka, piyasa, kart, fatura, birikim, fiyatlar, mülk ve kiracı, ikinci el, e-Vatandaş |
-| `work/` | Kariyer, okul, askerlik, dükkân, evden iş, küçük işler |
-| `crime/` | Suç, kovalamaca, büyük iş, tanık, cezaevi, tayfa, örgüt, bölge, kavga |
+| `work/` | Kariyer, okul, askerlik, dükkân, şube ve müdürü, evden iş, küçük işler |
+| `crime/` | Suç, kovalamaca, büyük iş, tanık, semtin karakolu ve yediemin, cezaevi, tayfa, örgüt, bölge, kavga |
 | `play/` | El oyunları, uğraşlar, bilardo, deniz, kumar, gece, kulüpler, yolculuk, rozet rafı |
 | `street/` | Daramcık'ın kendi yerleri: Selvili, meclis, gazete, sosyal akış, taksi, tramvay, vapur, araç, garaj, trafik |
 

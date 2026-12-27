@@ -4,6 +4,12 @@ import type { Shop, World } from "../../core/types.ts";
 import { DAY, DAY_NAMES, clockText, dateOf, dateText, dayOf, dowOf, minuteOf } from "../../core/time.ts";
 import { even, r2, tl } from "../../core/money.ts";
 import { genitive } from "../../core/suffix.ts";
+import { SEMTLER } from "../../world/areas/index.ts";
+import { mudurOf } from "../../world/money/mudur.ts";
+import { burasi, disarida } from "../../sim/yer.ts";
+import { subeAct, subeEngeli, subeHesap, subeOf } from "../../sim/work/sube.ts";
+import { subeDefteri } from "../../sim/work/subesayfa.ts";
+import { subeYeri } from "../../sim/work/subeyeri.ts";
 import { ATTR_LABELS } from "../../sim/rpg.ts";
 import { FLOAT,
   ADS, ON_BOOKS, advertise, atShop, billOf, buyFix, choice, countTill, daily, eyeOf, fixedCost, freeRoom, handOver, handsFor, handsOn, have, isOpenNow, lookOf, moveOff, nameShop, needs, nextTruck, order, ownsRoom, pace, payTab,
@@ -19,7 +25,7 @@ import { isi } from "../../world/people.ts";
 
 type Act = (id: string, label: string, off?: string, cls?: string) => string;
 type Rows = (r: [string, string][]) => string;
-type Leaf = "bugun" | "raf" | "ekip" | "yer";
+type Leaf = "bugun" | "raf" | "ekip" | "yer" | "sube";
 /** Which leaf was open, and what cannot be taken back until it has been pressed twice. */
 export const dukkan: { leaf: Leaf; sure: string } = { leaf: "bugun", sure: "" };
 
@@ -31,8 +37,8 @@ const pick = (id: string, on: string, list: [string, string][]): string => `<div
 
 /** The empty rooms, for whoever has no shop yet. */
 function rooms(w: World, act: Act, rows: Rows): string {
-  return `<p class="ph-none">Boş üç dükkân var. Kapısından girip bakarsın; ne açacağına orada karar verirsin.</p>
-    ${ROOMS.map((r) => `<div class="ph-job"><b>${esc(r.name)}</b><small>${esc(r.at)} · ${tl(r.rent)}/ay</small><q>${esc(r.said.replace(/^"|"$/g, ""))}</q>${go(r.id, act)}</div>`).join("")}
+  return `<p class="ph-none">Daramcık’ta üç boş dükkân var. Kapısından girip bakarsın; ne açacağına orada karar verirsin.</p>
+    ${ROOMS.map((r) => `<div class="ph-job"><b>${esc(r.name)}</b><small>${esc(r.at)} · ${tl(r.rent)}/ay</small><q>${esc(r.said.replace(/^"|"$/g, ""))}</q>${disarida(w) ? "" : go(r.id, act)}</div>`).join("")}
     <h4>Ne açılır?</h4>${rows(SHOPS.map((t) => [t.name, t.text.split(".")[0]]))}`;
 }
 
@@ -62,7 +68,7 @@ function today(w: World, s: Shop, act: Act, rows: Rows): string {
     }, {})).sort((a, b) => b[1] - a[1]).slice(0, 3).filter(([, n]) => n >= 2),
     status = m < s.ready ? `Ustalar içeride · ${whenWord(w, s.ready)}` : open ? `Açık · ${w.player.held === "dukkan" ? "tezgâhta sen varsın" : who.length ? `tezgâhta ${who.join(" ve ")}` : "tezgâh boş"}` : `Kapalı · ${clockText(s.open[0])}–${clockText(s.open[1])}`;
   return `<div class="ph-sum"><small>${esc(status)}</small><b>${tl(t.sales)}</b><span>bugün ${t.n} müşteri${t.lost ? ` · ${t.lost} kişi eli boş döndü` : ""}</span></div>
-    ${w.player.held === "dukkan" ? act("dukkan:birak", "Tezgâhtan ayrıl") : atShop(w) ? act("dukkan:tezgah", "Tezgâha geç", m < s.ready ? "ustalar içeride" : "", "go") : go(s.at, act, "Dükkâna git")}
+    ${w.player.held === "dukkan" ? act("dukkan:birak", "Tezgâhtan ayrıl") : atShop(w) ? act("dukkan:tezgah", "Tezgâha geç", m < s.ready ? "ustalar içeride" : "", "go") : disarida(w) ? '<p class="ph-none">Ana dükkânın Daramcık’ta.</p>' : go(s.at, act, "Dükkâna git")}
     <div class="dk-gunler" role="img" aria-label="Son iki haftanın satışı">${days.map((d) => `<i class="${d === dayOf(m) ? "on" : ""}" style="height:${Math.round(4 + (of(d) / top) * 44)}px" title="${esc(dateText(d * DAY, false))}: ${tl(of(d))}"></i>`).join("")}</div>
     <div class="dk-gun-ad" aria-hidden="true"><span>${esc(dateText(days[0] * DAY, false))}</span><span>en çok ${tl(Math.round(top))}</span><span>bugün</span></div>
     ${rows([["Kasada", tl(s.till)], ["Bu ay satış", tl(s.month.sales)], ["Mala giden", tl(s.month.cost)], ["Diğer gider", tl(s.month.out)], ...(s.f.gecenAy === undefined ? [] : ([["Geçen aydan kalan", tl(s.f.gecenAy)]] as [string, string][])), ...(s.owe ? ([["Ödenmemiş", tl(s.owe)]] as [string, string][]) : [])])}
@@ -136,15 +142,33 @@ function place(w: World, s: Shop, act: Act, rows: Rows): string {
         n = f.up ? (s.up[k] ? 1 : 0) : s.fix.filter((q) => q.k === k).length;
       return `<div class="ph-ware">${fixPic(k)}<div><b>${esc(f.name)}</b><small>${esc(f.not)}</small><small class="pips">${esc([f.raf ? `${f.raf} parça` : "", f.soguk ? `${f.soguk} soğuk` : "", f.seats ? `${f.seats.length} kişi` : "", f.zevk ? `Görünüş ${"●".repeat(Math.min(5, f.zevk))}` : "", n ? `sende ${n}` : ""].filter(Boolean).join(" · "))}</small></div>${act(`demirbas:${k}`, tl(f.price), f.up && n ? "var" : "", "go")}</div>`;
     }).join("")}
-    <h4>Bırakmak</h4>${rows([["Devretsen", tl(shopWorth(w))]])}${act(dukkan.sure === "devret" ? "dukkan:devret:evet" : "dukkan:devret", dukkan.sure === "devret" ? "Eminim, devrediyorum" : "Dükkânı devret")}`;
+    <h4>Bırakmak</h4>${s.subeler?.length ? '<p class="ph-none">Şubelerin de bu bedele dahil. Tek şubeyi devretmek için o şubenin tezgâhına git.</p>' : ""}${rows([["Devretsen", tl(shopWorth(w))]])}${act(dukkan.sure === "devret" ? "dukkan:devret:evet" : "dukkan:devret", dukkan.sure === "devret" ? "Eminim, devrediyorum" : "Dükkânı devret")}`;
+}
+
+/** Only the till travels. Leases, receipts and handovers stay at the counter. */
+function branches(w: World, s: Shop, act: Act, rows: Rows): string {
+  return SEMTLER.flatMap(({ id, ad, sube }) => {
+    const q = subeOf(w, id), yer = subeYeri(id), han = yer?.han.name ?? sube;
+    if (!han && !q) return [];
+    const title = [ad, han].filter(Boolean).join(" · "),
+      there = burasi(w) === id && yer,
+      way = there ? act(`yol:${there.x}:${there.y}`, "Tezgâha git", "", "go") : "";
+    if (!q) return [`<div class="ph-job"><b>${esc(title)}</b><small>Giriş katı · 08.00–20.00</small>
+      <p>${kindOf(s.kind).own ? "Dersleri kendin verdiğin için ikinci bir yer açamazsın." : "Ana dükkânına bir şube açabilirsin. Masrafı tezgâhta görüp müdürünü seçersin."}</p>${way}</div>`];
+    const h = subeHesap(w, id, q.mudur);
+    return [`<div class="ph-job on"><b>${esc(title)}</b><small>${esc(mudurOf(q.mudur).ad)} · ${clockText(s.open[0])}–${clockText(s.open[1])}</small>
+      ${rows(subeDefteri(w, q))}
+      <div class="ph-two">${act(`sube:${id}:yatir`, `Yatır · ${tl(h.yatir)}`, subeEngeli(w, id, "yatir"), "go")}${act(`sube:${id}:cek`, `Çek · ${tl(h.cek)}`, subeEngeli(w, id, "cek"))}</div>
+      <small>Çekince kasada beş günlük gider kalır. Fişleri saymak ya da devretmek için tezgâha uğra.</small>${way}</div>`];
+  }).join("");
 }
 
 /** The whole page. */
 export function shopPage(w: World, head: (t: string, s: string) => string, act: Act, rows: Rows): string {
   const s = w.player.shop;
   if (!s) return `${head("Dükkân", "Boş dükkânlar")}<div class="ph-body">${rooms(w, act, rows)}</div>`;
-  const tabs: [Leaf, string][] = [["bugun", "Bugün"], ["raf", "Raf"], ["ekip", "Ekip"], ["yer", "Dükkân"]],
-    page = { bugun: today, raf: stock, ekip: crew, yer: place }[dukkan.leaf];
+  const tabs: [Leaf, string][] = [["bugun", "Bugün"], ["raf", "Raf"], ["ekip", "Ekip"], ["yer", "Dükkân"], ["sube", "Şube"]],
+    page = { bugun: today, raf: stock, ekip: crew, yer: place, sube: branches }[dukkan.leaf];
   return `${head(shopName(s), `${kindOf(s.kind).name} · ${ATTR_LABELS[kindOf(s.kind).attr][0]} işi · ${DAY_NAMES[dowOf(minuteOf(w))].toLocaleLowerCase("tr")}`)}
     <div class="ph-tabs">${tabs.map(([id, label]) => `<button data-ph="yaprak:${id}" class="${dukkan.leaf === id ? "on" : ""}">${label}</button>`).join("")}</div>
     <div class="ph-body">${page(w, s, act, rows)}</div>`;
@@ -153,7 +177,7 @@ export function shopPage(w: World, head: (t: string, s: string) => string, act: 
 export function shopPress(w: World, verb: string, a: string, b: string, typed = ""): { said: string; ask?: "tezgah" | "birak" | "duzen" } | null {
   const s = w.player.shop,
     was = dukkan.sure,
-    own = ["yaprak", "dukkan", "fiyat", "tencere", "izingun", "zam", "cikar", "iseal", "ad", "adhazir", "acilis", "kapanis", "gun", "veresiye", "duyur", "demirbas"];
+    own = ["yaprak", "dukkan", "sube", "fiyat", "tencere", "izingun", "zam", "cikar", "iseal", "ad", "adhazir", "acilis", "kapanis", "gun", "veresiye", "duyur", "demirbas"];
   if (!own.includes(verb)) return null;
   dukkan.sure = "";
   if (verb === "yaprak") {
@@ -164,6 +188,7 @@ export function shopPress(w: World, verb: string, a: string, b: string, typed = 
   const by = b === "+" ? 1 : -1,
     end = a === "+" ? 30 : -30,
     say = (said: string): { said: string } => ({ said });
+  if (verb === "sube") return say(b === "yatir" || b === "cek" ? subeAct(w, a, b) : "");
   if (verb === "fiyat") return say(setPrice(w, a, by));
   if (verb === "tencere") return say(setPot(w, a, by * 2));
   if (verb === "izingun") return say(moveOff(w, a));
@@ -196,7 +221,7 @@ export function shopPress(w: World, verb: string, a: string, b: string, typed = 
   if (a === "devret") {
     if (b === "evet" && was === "devret") return say(handOver(w));
     dukkan.sure = "devret";
-    return say("Geri dönüşü yok. Bir kez daha bas.");
+    return say(s.subeler?.length ? "Şubeler dahil bütün işletmeyi devrediyorsun. Eminsen bir daha bas." : "Geri dönüşü yok. Bir kez daha bas.");
   }
   return say("");
 }

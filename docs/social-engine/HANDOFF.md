@@ -1,6 +1,6 @@
 # SOCIAL ENGINE — devir notu (1 Aralık 2026; güncelleme 26 Aralık 2026)
 
-## 0. Büyük yükseltme: nerede kaldık (26 Aralık 2026)
+## 0. Büyük yükseltme: nerede kaldık (27 Aralık 2026)
 
 **Sıradaki iş ve oyunun yönü [YOL_HARITASI.md](YOL_HARITASI.md)'de, her işin ayrıntılı planı [PAKETLER.md](PAKETLER.md)'dedir; bu not kodun nasıl
 çalıştığını anlatır.**
@@ -8,12 +8,19 @@
 **W1 bitti: harita tek değil.** `World.place` hangi semtte olunduğunu söyler (yoksa Daramcık), `World.areas` uyuyan semtlerin kedisini, köpeğini, park etmiş aracını, `World.yolda` süren yolculuğu tutar; komşunun semti `Npc.area`'dır. Üçü de yalnız Daramcık dışına çıkılınca yazılır.
 - `sim/yer.ts: yerles` haritayı hayatın semtine getirir; `engine.ts: step` her adımda sorar, böylece sayfadaki iki hayat iki ayrı semtte olabilir.
 - `sim/gecis.ts: gec` semt değiştirir: geride kalanlar `hidden: "away"` olur (oyunun "karşıda" dediği hâl), gelinen semtin insanı kendi kapısında uyanır. Her yeni semtin insanı kendi zarını (`n.rg`) atar.
-- Başka semtteyken bir dakika `engine.ts: elsewhere` içindedir: oyuncuyla ilgili her şey sürer, Daramcık'ın sokağına bağlı olanlar bekler. Yeni bir `…Minute` yazan bu listeye de bakar. Hastane, karakol ya da mahkeme oyuncuyu Daramcık'ta bir kapıya bırakırsa semt de Daramcık olur.
+- Başka semtteyken bir dakika `engine.ts: elsewhere` içindedir: oyuncuyla ilgili her şey sürer, Daramcık'ın sokağına bağlı olanlar bekler. Yeni bir `…Minute` yazan bu listeye de bakar. Gözaltından ya da cezadan çıkışta `playerMinute` semtin kendi karakolunu bildirir. Karakolsuz yerde Daramcık’a dönüş mesafeye bağlı değildir.
 - Haritadan bir kez hesaplanıp saklanan her şey `HERE.n` değişince yeniden hesaplanmalıdır. Daramcık'a özel çizim ve kural `HERE.look` ya da `disarida(w)` ile ayrılır.
 - Başka semtin işi, hikâyesi ve günü de veridir (`world/areas/semt.ts`); `areas/index.ts: ekle` onları `ISLER`, `ANLAR`, `HIKAYELER` içine koyar. İşi **her zaman `postOf(id)` ile oku**: bulunduğun semtten görünen kapıyı ve saatleri verir. `POSTS` yalnız Daramcık'ındır. Bir hayatın işi başka semtteyse `ui/app.ts: begin` o dosyayı bekler (`sim/yer.ts: bagliSemtler`).
 - Yeni semt: [SEMT_REHBERI.md](SEMT_REHBERI.md). Dosyaların yeri: [DOSYALAR.md](DOSYALAR.md).
 
-**C1 bitti (PR #562).** Oyuncunun kayıt sürümü, anahtarları ve Daramcık’ın kuralları için yeni bir biçim yok. Kayıt listesi her yuvayı bir kez okur.
+**W3e bitti (27 Aralık 2026).** Yerel şube ve karakol aynı haritada iki ayrı hizmettir. Semt dosyası ve kurallar [SEMT_REHBERI.md](SEMT_REHBERI.md) 5. bölümde.
+- `Shop.subeler?` yalnız açılmış şubeleri semt kimliğiyle tutar. Sonuncu devredilince alan silinir. Eski kayıtta yoktur. Sürüm 11 ve anahtarlar aynı. `bagliSemtler` şubelerin dosyalarını da işlerin yanında yükler.
+- `sim/work/subeyeri.ts` içerideki tezgâhı bulur. `subesayfa.ts` teklif ve hesap, `sube.ts` açma, denetim, devir ve kapanış içindir. Oyuncu nerede olursa olsun `engine.ts` içindeki üç dakika yolu 23.55’te aynı hesabı yapar. `last` bir günü iki kere yazdırmaz. Komşu cebinden öder. Fiş farkı `eksik` alanındadır. Kasa tükenince `ref: sube:<semt>` mesajını `pass.ts` sessizde bile borç sayar ve Dükkân › Şube’ye götürür. Askerlik şubesinin mesajıyla karıştırılmaz.
+- `sim/crime/karakol.ts` kapıyı ve çekilen aracın hangi semtte olduğunu bulur. Tutukluluk, tahliye ve telefon aynı adresi kullanır. Aracı getirmek için kapının yanında boş bir yer aranır. Eski haritada karakol yoksa Daramcık görev yapar. Dosya bütün semtlerde ortaktır.
+- `sim/yer.ts: evcilYerles` kamyonla taşınan evcil hayvanı yeni evin listesine alır. Kısa ziyaretlerde hayvan evinde kalır. Eski bir kayıtta önceki semtte kalmışsa kayıt açılınca düzelir. `tests/evcil-tasinma.test.ts` iki yönü, emaneti ve kayıt açılışını sınar.
+- Denetimler `tests/{sube,sube-yol,karakol,ties}.test.ts` ve `scripts/social-engine/{sube,karakol}.mjs`. Son ikisi hem botta hem üç tarayıcı turunda yer alır. Yalnız yenileri denemek için `node scripts/social-engine/tour.mjs webkit,firefox,chromium sube,karakol`.
+
+**C1 bitti (çalışma #562, birleşme #566).** Oyuncunun kayıt sürümü, anahtarları ve Daramcık’ın kuralları için yeni bir biçim yok. Kayıt listesi her yuvayı bir kez okur.
 `ui/keep.ts` otomatik kayıt ve hayatın kapanışında sekmenin açtığı kopyayı denetler. Dosyadan yüklemede ve yer kalmadığında son sağlam kopya korunur.
 Para işlemlerinde yalnız eldeki kullanılabilir tutar çekilir. Borçlu oyuncu ücretsiz yolu seçebilir. Düzen, sefer saatine, kapanan yere ve derse elle oynayanla aynı koşullarda bakar.
 Görünmeyen sayfa ilerlemez. Geri dönünce eski parmak hareketi sürmez. C1’in ölçümleri ve açık telefon denemesi [PAKETLER.md](PAKETLER.md) içinde.

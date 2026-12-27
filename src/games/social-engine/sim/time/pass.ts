@@ -92,6 +92,7 @@ const short = (t: string): string => (t.length > 96 ? `${t.slice(0, 94).replace(
 /** What a message is, for whoever is letting time go by; null if it can wait in the telephone. */
 export function weigh(w: World, q: Msg, quiet: string[]): Stop | null {
   if (q.read || MINOR.has(q.kind)) return null;
+  if (q.ref?.startsWith("sube:")) return { k: "borc", m: q.m, text: short(q.text), go: { app: "dukkan", arg: "sube" }, msg: q.id };
   const from = sender(w, q.from),
     greeting = GREETING.has(q.kind),
     money = q.kind === "kira" || q.kind === "paket" || q.kind === "fatura" || q.kind === "karthazir" || q.kind === "bes" || q.from === "sukran" || q.from === "gsm" || q.from === "banka" || q.from === "galeri" || q.from === "kiralik";

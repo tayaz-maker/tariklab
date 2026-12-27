@@ -76,7 +76,7 @@ const OPENS = [9, 10, 11];
  * saved between two updates of the same version is completed too. */
 export function bringForward(w: World): World {
   const p = w.player;
-  yerles(w);
+  yerles(w, true);
   w.rng2 ??= (w.seed ^ 0x5ee0d1a) >>> 0;
   fitPhone(w);
   p.cars ??= [];
