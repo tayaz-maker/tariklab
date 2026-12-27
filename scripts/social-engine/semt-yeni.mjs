@@ -34,7 +34,7 @@ const head = `// ${ad.toLocaleUpperCase("tr")}: burası neresi, hangi köşeleri
 // Kaynak: tr.wikipedia.org/wiki/…
 `;
 mkdirSync(dirname(file), { recursive: true });
-writeFileSync(file, head + body.replace('import type { Semt } from "../../semt.ts";\n', `import type { Semt } from "../../semt.ts";\nimport { YAPILAR } from "./${id}.yapilar.ts";\n`).replace("      resimler: {\n", "      resimler: {\n        ...YAPILAR,\n").replace("    look: {\n", "    // dışarıdan gelenler burada durur: x, y, yön (0 cadde boyunca, 1.57 aşağı doğru)\n    park: { arabalar: [], motorlar: [] },\n    look: {\n"));
+writeFileSync(file, head + body.replace('import type { Semt } from "../../semt.ts";\n', `import type { Semt } from "../../semt.ts";\nimport { MEKANLAR } from "./${id}.mekanlar.ts";\nimport { YAPILAR } from "./${id}.yapilar.ts";\n`).replace("  kisiler: [\n", "  mekanlar: MEKANLAR,\n  kisiler: [\n").replace("      resimler: {\n", "      resimler: {\n        ...YAPILAR,\n").replace("    look: {\n", "    // dışarıdan gelenler burada durur: x, y, yön (0 cadde boyunca, 1.57 aşağı doğru)\n    park: { arabalar: [], motorlar: [] },\n    look: {\n"));
 writeFileSync(file.replace(/\.ts$/, ".yapilar.ts"), `// ${ad} yapıları: gerçeğe bakılarak çizilir; onu o yapan şey kalır, gerisi bırakılır. Çizim komutları world/plan.ts içinde: Komut.
 import type { Resim } from "../../../plan.ts";
 import { bayrakDiregi, dolmus, otobus, pencereler } from "../../ortak.yapilar.ts";
@@ -50,12 +50,29 @@ export const YAPILAR: Record<string, Resim> = {
   },
 };
 `);
+writeFileSync(file.replace(/\.ts$/, ".mekanlar.ts"), `// ${ad} yaşarken: gündüzü, akşamı, gecesi. En az beş mekân; hangileri yakışır, world/areas/mekan.ts içinde UYGUN["${ilce}"]. Örneği: cankaya.mekanlar.ts.
+import { hm } from "../../../../core/time.ts";
+import type { Mekan } from "../../mekan.ts";
+
+export const MEKANLAR: Mekan[] = [
+  // örnek: bunu sil, kendininkileri yaz
+  {
+    id: "${on}.manzara", tur: "manzara", ad: "Tepe", x: 60, y: 11.5, yer: "tasyapi", saat: [hm(6), hm(23)],
+    karsila: ["Şehir aşağıda. Kimse yukarı bakmıyor.", "Korkuluğun boyası taze. Bunu elinden anladın."],
+    isler: [
+      { id: "bak", ad: "Işıkları say", dk: 20, etki: "m4", olur: ["Yüz on ikide şaşırdın. Baştan aldın, yüz on dört.", "Biri söndü, biri yandı. Sayı değişmedi, şehir değişti."] },
+      { id: "biriyle", ad: "Birini yanına çağır", dk: 30, etki: "m5 b3", biri: "${on}.riza", olur: ["Yarım saat konuşmadınız. İkinize de iyi geldi.", "Evini gösterdi. Işığı açık kalmış, koşarak indiniz."] },
+    ],
+  },
+];
+`);
 const mark = "  // { id: \"…\"";
 if (!index.includes(mark)) die("Listede örnek satır bulunamadı; satırı elle ekle.");
 writeFileSync(list, index.replace(mark, `  { id: "${id}", on: "${on}.", ad: "${ad}", ilce: "${ilce}",${gar ? " otogar: true," : ""} getir: () => import("./${il}/${ilce}/${id}.ts"),\n    haber: "İki cümle: nasıl gidilir, orada ne var." },\n${mark}`));
 console.log(`Hazır:
   ${file.slice(root.length + 1)}
   ${file.slice(root.length + 1).replace(/\.ts$/, ".yapilar.ts")}
+  ${file.slice(root.length + 1).replace(/\.ts$/, ".mekanlar.ts")}
   world/areas/index.ts içinde bir satır
 Sırada: yeri öğren, dosyanın başını doldur, içindeki her şeyi değiştir. Bakmak için:
   node --experimental-strip-types --no-warnings scripts/social-engine/semt-bak.mjs ${id}`);

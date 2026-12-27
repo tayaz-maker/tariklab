@@ -1,6 +1,6 @@
 // The square in 2017. Stone, green bronze and pale Ankara concrete in daylight, cobalt glass and amber lamps after work.
 import type { Komut, Resim } from "../../../plan.ts";
-import { bayrakDiregi, dolmus, her, minare, pencereler, ton } from "../../ortak.yapilar.ts";
+import { bayrakDiregi, dolmus, her, minare, neonKapi, pencereler, ton } from "../../ortak.yapilar.ts";
 
 const ink = "#18203c", steel = "#52617b", sun = "#ffe7a2", blue = "#57dafa", milk = "#fff4dc";
 
@@ -366,6 +366,23 @@ export const YAPILAR: Record<string, Resim> = {
       ...her([19, 23, 27, 31], (y) => [["r", 36, y, 12, 1, "#3775b6"]]), ["blok", 10, 33, 18, 3, "#db6c30"], ["levha", 29, 1, "AŞTİ", "#1c537c", milk],
     ],
     parlak: [[15, 1, 27, 10]], projektor: [[39, 25, 20, blue]],
+  },
+  // Down from Gazi Mustafa Kemal towards Maltepe, and down from the flower sellers of Sakarya.
+  sarizarf: neonKapi("SARI ZARF", "#ff2f6e", "#ffd34d", "yildiz", "#3a1630"),
+  telkoptu: neonKapi("TEL KOPTU", "#2fd6a0", "#ffe9a8", "saz", "#1c2f33"),
+  // A cart with a coal bed, a tray of small plates nobody has ordered.
+  ikram: {
+    w: 66, h: 62, ox: -13, oy: -46, sh: [33, 57, 29, 4],
+    ciz: [
+      ["r", 8, 16, 3, 40, "#7a4b34"], ["r", 55, 16, 3, 40, "#7a4b34"],
+      ...her([0, 1, 2, 3, 4, 5, 6], (i) => [["r", 2 + i * 9, 11, 8, 9, i % 2 ? "#fff3d2" : "#c9402f"], ["e", 6 + i * 9, 20, 4, 3, i % 2 ? "#e8d8b0" : "#9c2b26"]]),
+      ["levha", 33, 1, "İKRAM", "#7a2018", "#ffe08a"],
+      ["r", 11, 22, 44, 13, "#2a1a20"], ["r", 27, 21, 3, 15, "#8f8f9c"], ["e", 28, 28, 6, 7, "#9a4a24"], ["e", 27, 26, 4, 5, "#c8702f"], ["r", 24, 30, 9, 1, "#6e3018"], ["r", 25, 25, 7, 1, "#e09a4a"],
+      ["blok", 5, 35, 56, 20, "#b5532f"], ["r", 5, 35, 56, 3, "#f0c98a"], ["r", 8, 42, 50, 1, "#7c3422"], ["r", 8, 48, 50, 1, "#7c3422"],
+      ...her([0, 1, 2, 3], (i) => [["e", 13 + i * 13, 35, 4, 2, "#fff6e4"], ["e", 13 + i * 13, 34, 2.6, 1.2, ["#7ab84a", "#d8433a", "#f4efe0", "#c98a3a"][i]]]),
+      ["e", 14, 56, 4, 4, "#33262e"], ["e", 52, 56, 4, 4, "#33262e"], ["p", 14, 56, "#c8c0d0"], ["p", 52, 56, "#c8c0d0"],
+    ],
+    gece: [["r", 11, 22, 44, 1, "#ffce84"], ["r", 11, 34, 44, 1, "#ff8a3a"]], parlak: [[16, 1, 34, 10], [11, 22, 44, 13]], projektor: [[33, 34, 34, "#ffb060"]],
   },
   bayrak: bayrakDiregi(), dolmus: dolmus("#508ddc"),
 };

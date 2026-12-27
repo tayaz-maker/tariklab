@@ -167,7 +167,7 @@ export const semt: Semt = {
       [83, 20, 111, 24, "Gölbaşı"], [111, 20, 118, 24, "Konya Yolu"], [0, 0, 120, 36, "Gölbaşı"],
     ],
     park: { arabalar: [[9, 23, 0], [38.8, 23, 0], [64, 23, 0], [88, 23, 0], [110, 23, 0]], motorlar: [[21, 12, 0.2], [42, 12, 0], [102, 23, 0.3]] },
-    trafik: [[15, 10, 22, 1], [26, 9, 11, 1], [89, 12, 11, 1]],
+    trafik: [[84, 19, 11, 1], [26, 9, 11, 1], [91.5, 7.5, 22, 1]],
     look: {
       houses: {
         "gol.fidan": { wall: "#c1c9c2", trim: "#fff9de", roof: "tile", top: "#347871", sign: ["TAZE DAL", "#1b3f45", "#ffe2a3"], goods: "tools", arch: true },

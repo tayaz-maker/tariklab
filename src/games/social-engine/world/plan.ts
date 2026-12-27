@@ -95,8 +95,8 @@ export type Look = {
   levhalar?: [string, string][];
   yazilar?: Partial<Record<"cesme" | "cicekci" | "bufe" | "kule", string>>;
   boats?: [x: number, y: number, which: number][];
-  /** Pebbles laid in circles round the middle of a square: where, and how wide (in cells). */
-  mozaik?: [x: number, y: number, r: number];
+  /** Pebbles laid in a pattern round the middle of a square: where, how wide (in cells), and which: rings through rings (if nothing is said), a star of eight, rays, waves, or a rug. */
+  mozaik?: [x: number, y: number, r: number, desen?: "halka" | "yildiz" | "isin" | "dalga" | "kilim"];
   /** Its piers are of stone, not of planks. */
   tasIskele?: boolean;
   /** Little flags across the street: from where, and how many cells of them; or bulbs, or paper lanterns, which burn in the evening. */

@@ -14,8 +14,8 @@ Gerçek marka, dükkân, kulüp, parti, şirket kulesi ve alışveriş merkezi a
 |---|---|---|
 | W2 | Kadıköy | **Bitti** |
 | **A1** | Ankara · Çankaya | **Bitti, canlıda** (PR #571) |
-| **A2** | Ankara'nın kalan yedisi, aşağıdaki sırayla | **Sırada (Astra yazıyor)** |
-| A3 | İzmir'in sekizi | Sonra |
+| **A2** | Ankara'nın kalan yedisi, aşağıdaki sırayla | **Yazıldı ve denetlendi;** mekânları gelince tek yayınla çıkar |
+| **A3** | Ankara'nın yedisine mekân ve düzeltme, ardından İzmir'in sekizi | **Sırada (Astra yazıyor)** |
 | A4 | İstanbul: Üsküdar, Beşiktaş, Eminönü, Beyoğlu, Şişli, Ümraniye, Ataşehir | Sonra |
 | A5 | İstanbul: Bakırköy, Maltepe, Kartal, Pendik, Sarıyer, Eyüpsultan, Beylikdüzü | Sonra |
 | W8 | Bursa, Antalya, Adana, Trabzon, Gaziantep, Eskişehir | İlçeleri `world/turkiye.ts`e Claude ekleyince |
@@ -69,6 +69,49 @@ Mamak ve Gölbaşı'nda metro yok; durak yazma. Çankaya'nınki `Kızılay`.
 | Sarıyer | `sariyer` · `sar` · Sarıyer | var | Sarıyer çarşısı ve balıkçı barınağı, Rumeli Hisarı, Emirgan Korusu, Tarabya koyu, yalılar | Balıkçı, bahçıvan, yalı kapıcısı | |
 | Eyüpsultan | `eyupsultan` · `eyp` · Eyüpsultan | yok | Eyüp Sultan Camii ve meydanı, türbeler, mezarlık yamacı, Pierre Loti tepesi ve teleferik, Haliç | Oyuncakçı, tesbihçi, sünnet kafilesi | Haliç haritada `sea: true` ile çizilebilir; iskele kapısı isterse Claude `turkiye.ts`e işler |
 | Beylikdüzü | `beylikduzu` · `byl` · Beylikdüzü | var | Son metrobüs durağı ve üst geçidi, fuar merkezi, Yaşam Vadisi, Gürpınar sahili, siteler | Uzun yol, site güvenliği, yeni evli | |
+
+## Her yerin hayatı [Karar] (sahibi, 27 Aralık 2026, 16:23)
+
+Bir yer ne olduğu kadar ne olmadığıyla kendisidir. **Daramcık'ta her şey vardır** (uydurma mahalle, oyunun evi). Başka yerde o yere ne yakışırsa o olur. Bağlayıcı liste `world/areas/mekan.ts` içindeki `UYGUN`; aşağıdaki fikirlerdir, yazan doğrular ve kendi sözüyle yazar. Nasıl yazılır: SEMT_REHBERI, "Mekânlar".
+
+**Şehirlerin gecesi.** Ankara **pavyonu** sever: bağlama, assolist, peçete, şişen hesap; Ulus'ta ve Maltepe tarafında. İstanbul'da ve İzmir'de pavyon yoktur, gece **kulüp, bar, meyhanedir**. İzmir'in akşamı kaldırımdadır: kordonda çimen, meyhanede ağır meze, kulüpte geç saat.
+**İçkisiz yerler:** Eminönü (Fatih), Eyüpsultan, Üsküdar, Ümraniye, Keçiören, Sincan. Onların akşamı çay bahçesi, nargile, muhallebici, sahur, Hıdırellez, mehtaptır; daha az değil, başka türlü. Ulus'ta Hacı Bayram çevresinde de içki yoktur, pavyon Çankırı Caddesi tarafındadır.
+**Hiçbirinde:** Daramcık'tan başka yerde amhane ve benzeri.
+
+| Yer | Mekân fikirleri (en az beşi) | Ek tezgâh |
+|---|---|---|
+| Çankaya | **Yazıldı** (`cankaya.mekanlar.ts`): pavyon, saz barı, ikramlı dürümcü, evrak dairesinde tiyatro, kuğular, sinema | tamam |
+| Ulus | Pavyon (Çankırı Caddesi, saçağı ampullü eski gazino); hamam (Hamamönü'nde, kese ve göbek taşı); müze (eski bedesten, Hitit güneşi); Kale burcunda manzara ve uçurtma; Gençlik Parkı'nda lunapark ve sandal; bakırcı ustasının tezgâhı (`atolye`); Hacı Bayram ziyareti | hamam |
+| Keçiören | Teleferik (kabinden kendi balkonunu görmek; fırtınada durur); şelaleye bakan çay bahçesi; Estergon Kalesi (müze, tavanı oymalı oda); semt pazarı; halı saha; hemşeri derneği lokali; gece açık çorbacı (`lezzet`) | ibadet, muhtar |
+| Yenimahalle | Şentepe teleferiği (işe onunla giden biri); küçük sanayi; toptancı hali (sabaha karşı kasa taşımak); çiftlikte dondurma ve ayran (`koru` ya da `lezzet`); emekliler lokali; semt pazarı | ibadet, salon |
+| Mamak | Cemevinde lokma ve semah izlemek (`ziyaret`, saygıyla); türkü evi (içkisiz ya da içkili, saz elden ele); mahalle halı sahası; yamaçta bostan ve tandır (`lezzet`); hemşeri derneği; pazar | ibadet (sunni ve alevi), muhtar |
+| Etimesgut | Göksu Parkı'nda sandal ve küçük lunapark; hava müzesi (uçağın içine oturmak); göl çevresinde bisiklet; çay bahçesi; pazar | ibadet, giyim, salon |
+| Sincan | Harikalar Diyarı (`koru`, dev masal heykelleri arasında); sanayi (vardiya yemeği); düğün salonu (tanımadığın düğünde halay); lale zamanı; pazar; gece çorbacısı | muhtar |
+| Gölbaşı | Mogan'da kayık; kıyıda olta ve balık ekmek (`balik`); Eymir yolunda bisiklet; kır düğünü; göl kıyısında meyhane; sevgi çiçeği yürüyüşü (`koru`, mayıs ve haziran) | ibadet, muhtar |
+| Konak | Alsancak'ta gece kulübü; meyhane (kordona açılan sokak); bar; tarihî Asansör'de manzara; Kültürpark'ta lunapark ve ağustosun son günleri fuar; Kızlarağası'nda kumda kahve, sabah boyoz ve gevrek (`lezzet`); agora (müze); Kemeraltı hamamı | hamam, kutup, pasaj |
+| Karşıyaka | Bostanlı'da bar; balıkçı meyhanesi; sahilde bisiklet; iskelede gün batımı ve gevrek; sahil anfisinde konser (`sahne`); yelken okulu (`spor`) | kutup |
+| Bornova | Küçükpark'ta bar; kampüste çim ve bahar şenliği (`okulbahcesi`); Büyükpark (`koru`); Levanten köşkünde sergi (`muze`); öğrenci tiyatrosu; kumru (`lezzet`) | kutup, salon |
+| Buca | Hipodrom (yarış, tribün, tahmin; oynamak zorunlu değil, kumar övülmez); Gölet (`koru`); kampüs; köşk ve kilise gezisi (`muze`); pazar; söğüş ya da kokoreç (`lezzet`) | ibadet (sunni ve hristiyan) |
+| Bayraklı | Höyük (`muze`, dünyanın eski sokaklarından biri); sahilde bisiklet ve basketbol (`spor`); adliye önünde çay bahçesi (bekleyenler); pazar; midye (`lezzet`) | muhtar |
+| Balçova | Teleferikle tepeye çıkmak, orada mangal (`koru`); kaplıca; İnciraltı'nda bisiklet ve çay; öğrenci lokantası | hamam |
+| Karabağlar | Marangoz atölyesi (`atolye`, bir sandalyenin son zımparası); sanayi; pazar; halı saha; yamaçtan körfez manzarası; gece söğüşçüsü | muhtar |
+| Gaziemir | Fuar; havalimanı telinin dibinde uçak seyri (`manzara`); pazar; düğün salonu; asker uğurlaması zamanı davul (`dugun`); spor | muhtar |
+| Üsküdar | Salacak'ta mehtap ve çekirdek (`manzara`); çay bahçesi; hamam; türbe ziyareti; iskelede balık ekmek; Kuzguncuk bostanı | hamam |
+| Beşiktaş | Çarşı barları; meyhane; gece kulübü (Ortaköy kıyısı); kumpir ve kahvaltı sokağı (`lezzet`); deniz müzesi; maç günü (`spor`) | |
+| Eminönü | Köprüde olta ve balık ekmek; hamam; Mısır Çarşısı'nda koku ustası (`atolye`); turşu suyu, tatlıcı (`lezzet`); nargile; türbe; saray bahçesi (`muze`) | hamam, pasaj |
+| Beyoğlu | Meyhane sokağı; canlı müzik barı; gece kulübü; eski sinema; sahne; kulede manzara; sergi | pasaj, kutup |
+| Şişli | Kulüp; bodrum tiyatrosu; terzi ve numune atölyesi; ıslak hamburger (`lezzet`); caz barı | |
+| Ümraniye | Sanayi; pazar; halı saha; çay bahçesi; dernek; gece çorbacısı | muhtar |
+| Ataşehir | Yürüyüş parkuru (`spor`); kafe; tepede piknik; sinema; içkili ofis çıkışı (`bar`) | salon |
+| Bakırköy | Sahilde bisiklet; balıkçı meyhanesi; belediye tiyatrosu; fenerde manzara; sinema | |
+| Maltepe | Dolgu sahilinde bisiklet; iskelede olta; Dragos'ta manzara; çay bahçesi; spor sahası | |
+| Kartal | Pazar; balıkçı barınağı; Aydos'ta piknik; sahil; çay bahçesi | |
+| Pendik | Balık hali (sabaha karşı mezat); pazar; sahil; çay bahçesi; tersane çıkışı köfteci | |
+| Sarıyer | Börek (`lezzet`); balık meyhanesi; koru ve lale; hisarda manzara, yazın konser; barınakta ağ onarmak | |
+| Eyüpsultan | Tepe kahvesinde manzara (teleferikle); türbe ziyareti ve sessizlik; oyuncak ustası (`atolye`); nargile; helvacı (`lezzet`) | |
+| Beylikdüzü | Yaşam Vadisi (`koru`); fuar; nargile; kafe; sahilde yürüyüş (`spor`) | salon |
+
+**Yolun kendisi de oranındır** (hafifçe): `yolda` sözleri ve durak. Ankara'da dolmuş kâhyası, "müsait bir yerde", ayaz; İzmir'de vapurda gevrek atmak, imbat, "inecek var" yerine "burda inem"; İstanbul'da sarı dolmuş, akbil sesi, martı.
 
 ## İlçeye göre değişmeyen
 

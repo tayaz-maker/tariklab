@@ -15,7 +15,7 @@ import { busPace } from "../../sim/street/otobus.ts";
 import { duraklar, rideX } from "../../sim/street/tram.ts";
 import { KINDS } from "../../sim/street/wheels.ts";
 import { burasi, semtiOf } from "../../sim/yer.ts";
-import { kapilarOf, kayitOf, semtAdi } from "../../world/areas/index.ts";
+import { kapilarOf, kayitOf, semtAdi, semtOf } from "../../world/areas/index.ts";
 import { LAFLAR } from "../../world/street/laflar.ts";
 import { ilOf } from "../../world/turkiye.ts";
 
@@ -75,6 +75,9 @@ function kur(w: World, key: string): Yol {
   if (tur === "taksi") Object.assign(q, { o: soforOf({ who: Math.floor(hash(w.seed, m, 80) * 4) } as never)?.look, soz: laf("taksi") });
   if (tur === "araba" || tur === "motor") q.renk = css(PAINT[(benim?.col ?? 0) % PAINT.length]);
   if (tur === "misafir") Object.assign(q, { o: w.npcs.find((n) => `misafir:${n.id}` === y.how)?.look, renk: css(PAINT[(y.misafir?.araba ?? 3) % PAINT.length]) });
+  // on the way to a place one hears what is said of it there
+  const orali = semtOf(y.to)?.yolda;
+  if (orali?.length && ["otobus", "dolmus", "metro", "tramvay", "vapur"].includes(tur)) q.soz = orali[Math.floor(hash(w.seed, m, 82) * orali.length)];
   if (y.ray) Object.assign(q, { hat: { ad: y.ray.hat, renk: y.ray.renk, duraklar: seyrek(y.ray.d) }, nereden: y.ray.d[0], nereye: y.ray.d.at(-1), renk: y.ray.renk });
   // those that have something to choose on the way keep their own pace; the others take as long as their picture does
   return { key, tur, m0: y.bus ? y.bus.kalkis : m0, t0: y.bus || y.misafir ? KAPIDA : 0, q,

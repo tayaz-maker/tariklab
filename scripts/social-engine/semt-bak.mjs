@@ -161,6 +161,8 @@ async function walk(name, viewport, times, clean, phone, where = spots) {
 await walk("masaüstü", { width: 1140, height: 640 }, [["2-sabah", 600, 5], ["3-aksam", 1130, 9], ["4-gece", 1300, 9], ["5-kar", 640, 1]], true, false);
 await walk("telefon", { width: 390, height: 700 }, [["6-telefon", 1080, 5]], false, true);
 await walk("odalar", { width: 1140, height: 640 }, [["8-odalar", 780, 5]], true, false, rooms);
+const doors = (semt.mekanlar ?? []).map((m) => [`${m.ad} · ${m.tur}`, m.x, m.y]);
+if (doors.length) await walk("mekânlar", { width: 1140, height: 640 }, [["9-mekanlar", 1290, 9]], true, false, doors);
 await browser.close();
 server.close();
 rmSync(site, { recursive: true, force: true });
