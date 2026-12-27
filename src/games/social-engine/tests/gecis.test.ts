@@ -16,7 +16,7 @@ import { SEMTLER, ekle, kapilarOf, semtiGetir } from "../world/areas/index.ts";
 import { FIRST, HERE, SERVICES, SPOTS, buildingById, isHere, isOpen, lay } from "../world/district.ts";
 import { ILCELER, ILLER, YAKIN, ilceOf, yolu } from "../world/turkiye.ts";
 import { semt as ornek } from "./fixtures/ornek-semt.ts";
-import { dosyaOf, semtHatalari } from "./semt-kurallari.ts";
+import { GERCEK, ISTANBUL, dosyaOf, semtHatalari } from "./semt-kurallari.ts";
 import { KINDS, setUp } from "./watcher.ts";
 
 const HOME = SERVICES.map((s) => s.id);
@@ -34,8 +34,11 @@ test("so does the one for the tests, and one that does not is told what is wrong
   lost.plan.spots.push(["orn.kuyu", "bench", 110.5, 30.5, 0, 1]);
   assert.ok(semtHatalari("kayip", "uskudar", lost).some((t) => t.includes("orn.kuyu")));
   // a real place says where it was looked up, draws what it is known by, and takes nothing from outside
-  const said = semtHatalari("ornek", "uskudar", { ...ornek, on: "xyz." }, dosyaOf("kadikoy"));
+  const said = semtHatalari("ornek", "konak", { ...ornek, on: "xyz." }, dosyaOf("kadikoy"));
   assert.ok(said.some((t) => t.includes("büyük yapı")) && said.some((t) => t.includes("örnekten kalmış")) && !said.some((t) => t.includes("Kaynak")));
+  // and Istanbul is asked for more than the other two
+  const buyuk = semtHatalari("ornek", "uskudar", { ...ornek, on: "xyz." }, dosyaOf("kadikoy"));
+  assert.ok(buyuk.some((t) => t.includes(`en az ${ISTANBUL.bina}`)) && said.some((t) => t.includes(`en az ${GERCEK.bina}`)) && buyuk.length >= said.length);
 });
 ekle("ornek", ornek);
 

@@ -302,7 +302,7 @@ export const semt: Semt = {
         { k: "pot", x: 62.24, y: 20.64, a: 0 }, { k: "notice", x: 74.24, y: 20.64, a: 1 }, { k: "board", x: 86.24, y: 20.64, a: 0 },
         { k: "pot", x: 107.24, y: 20.64, a: 1 },
       ],
-      flags: [[5.2, 26.1, 8.6, "isik"], [61, 26, 9.5, "isik"], [85, 26.2, 10, "fener"]],
+      flags: [[5.2, 26.1, 8.6, "isik"], [61, 26, 9.5, "isik"], [85, 26.2, 8.4, "fener"]],
       birds: [36, 20],
       short: {
         "kon.asansor": "Asansör", "kon.yasemin": "Yasemin", "kon.kale": "Kadifekale", "kon.bakkal": "Sepet",
