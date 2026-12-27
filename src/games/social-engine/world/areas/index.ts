@@ -18,6 +18,8 @@ export const SEMTLER: Kayit[] = [
     haber: "Kadıköy'e artık her yerden yol var: iskeleden vapur, Kanal durağından otobüs, rıhtımdan yürüyerek on sekiz dakika. Boğa yerinde duruyor, plakçı eleman arıyor." },
   { id: "cankaya", on: "cnk.", ad: "Çankaya", ilce: "cankaya", sube: "İlik Han", otogar: true, istasyon: "Kızılay", yuru: 2, getir: () => import("./ankara/cankaya/cankaya.ts"),
     haber: "Yokuş Han’dan Ankara otobüsüne bin, AŞTİ servisiyle Kızılay’a çık. Güvenpark’ta dolmuşçular sesleniyor, Hiza Cilt eleman arıyor." },
+  { id: "ulus", on: "uls.", ad: "Ulus", ilce: "altindag", sube: "Kantarcı Han", istasyon: "Ulus", yuru: 3, getir: () => import("./ankara/altindag/ulus.ts"),
+    haber: "Ulus metrosundan çıkınca Meclisleri geç, atın orada bekle. Samanpazarı'nda kalaycı çırak arıyor." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
 ];
 export const semtAdi = (id: string): string => SEMTLER.find((s) => s.id === id)?.ad ?? id;
