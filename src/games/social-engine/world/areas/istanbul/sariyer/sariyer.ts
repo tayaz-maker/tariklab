@@ -372,6 +372,7 @@ export const semt: Semt = {
     P("sar.yasar", "Yaşar Altın", "Yaşar Bey", 63, "sar.yama", [2, 6, 4, 2, 1, 2, 5], hm(6, 10), hm(22, 15), 0.9, "tea bench watch shop", hiddenJob("büfeci", [117, 20], "sar.yama", hm(8), hm(18), SIX)),
     P("sar.bahar", "Bahar Yeldan", "Bahar", 35, "sar.muhtar", [3, 1, 8, 6, 1, 1, 4], hm(6, 35), hm(22, 20), 0.9, "watch meet home tea", hiddenJob("muhtarlık görevlisi", [103, 9], "sar.muhtar", hm(8, 30), hm(17, 30), WEEK)),
   ],
+  bekar: ["sar.duru", "sar.elif", "sar.doruk", "sar.oguz", "sar.seda", "sar.defne", "sar.selcuk", "sar.baran", "sar.mine", "sar.pinar"],
   kadinlar: ["sar.neslihan", "sar.sibel", "sar.zeliha", "sar.nevin", "sar.saime", "sar.duru", "sar.hatun", "sar.merve", "sar.sumru", "sar.sevda", "sar.oya", "sar.bilge", "sar.asli", "sar.deniz", "sar.hayal", "sar.meltem", "sar.elif", "sar.mine", "sar.pinar", "sar.defne", "sar.seda", "sar.nilay", "sar.bahar"],
   bio: {
     "sar.neslihan": ["Dipnot'u devralınca birinci rafı dersten bunalanlar için ayırdım.", "Önce ince kitap koydum, insan yorgunken kalınını gözü kesmez sanıyordum.", "Bir sabah baktım en çok sorulan kitap sekiz yüz sayfalık bir maceraymış."],

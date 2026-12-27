@@ -8,7 +8,7 @@ import { q25, r2, tl } from "../../core/money.ts";
 import { level } from "../../core/prices.ts";
 import { dative } from "../../core/suffix.ts";
 import { FIRST, buildingById, evlerOf, homeOfTier, isKnown, venueAt } from "../../world/district.ts";
-import { SEMTLER, kapilarOf, kayitOf, semtAdi, semtte } from "../../world/areas/index.ts";
+import { SEMTLER, kapilarOf, semtinden, kayitOf, semtAdi, semtte } from "../../world/areas/index.ts";
 import { ilOf, ilceOf, yolu } from "../../world/turkiye.ts";
 import { ES, KAPI, KIRIK, SOZ, VEDA, YALNIZ, YENI, type Sahne, type Yol } from "../../world/family/tasinma.ts";
 import { postOf } from "../../world/work/jobs.ts";
@@ -190,7 +190,7 @@ function evDegis(w: World): void {
   w.feed.push({ m: minuteOf(w), text: `${p.name} ${semtte(old)}ki evinden çıktı; ${dative(semtAdi(t.to))} taşınıyor.` });
 }
 /** One's husband or wife comes along, and goes to the old post by the stop from then on. */
-function esle(w: World, n: Npc, to: string): void {
+export function esle(w: World, n: Npc, to: string): void {
   if (n.hidden !== "away") Object.assign(n, { hidden: null, path: [], pi: 0, goal: null });
   if (to === FIRST) delete n.area;
   else n.area = to;
@@ -200,7 +200,7 @@ function esle(w: World, n: Npc, to: string): void {
   else n.act = till("rest", minuteOf(w) + 5);
   // the post is where it was; one goes there from the stop, and is not seen at it
   const k = kapilarOf(to).find((q) => q.tur === "durak") ?? kapilarOf(to)[0];
-  if (to === FIRST) {
+  if (to === semtinden(n.id)) {
     if (n.isi) n.job = n.isi;
     delete n.isi;
   } else if (n.job && k) {

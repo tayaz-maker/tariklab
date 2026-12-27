@@ -22,6 +22,8 @@ import { text } from "../phone.ts";
 import { clash } from "../time/agenda.ts";
 import { newSpouse } from "./household.ts";
 import type { View } from "../work/career.ts";
+import { esle } from "./tasinma.ts";
+import { evSemti, semtiOf } from "../yer.ts";
 
 const clamp = (v: number): number => Math.max(0, Math.min(100, v));
 const LADY = 1 << 20;
@@ -360,6 +362,7 @@ export function marry(w: World, n: Npc, m: number, peace: number): void {
   l.worth = netWorth(w);
   l.plan = null;
   l.es = newSpouse(w, n, m);
+  if (semtiOf(n) !== evSemti(w)) esle(w, n, evSemti(w)); // whoever lived elsewhere comes over with their boxes
   n.home = homeOfTier(p.home.tier);
   n.rel.player = Math.max(n.rel.player ?? 0, 85);
 }

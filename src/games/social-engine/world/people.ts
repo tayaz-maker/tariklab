@@ -185,13 +185,15 @@ export const ITEMS: Record<string, { label: string; price: number; hunger: numbe
 export const RENT = 1100;
 
 /** Who the player was before arriving. `stats` are starting values; unlisted ones start at their defaults. */
-export type Origin = { id: string; label: string; text: string; money: number; stats: Partial<Record<string, number>> };
+/** `secilir`: only by choice; chance does not deal it. */
+export type Origin = { secilir?: true; id: string; label: string; text: string; money: number; stats: Partial<Record<string, number>> };
 export const ORIGINS: Origin[] = [
   { id: "tasra", label: "Taşradan yeni gelen", text: "Memleketten otobüsle geldin; cebinde harçlık, aklında büyük şehir.", money: 850, stats: { moral: 62, guc: 52 } },
   { id: "asker", label: "Askerden yeni dönen", text: "Tezkereyi aldın, döner dönmez iş aramaya çıktın.", money: 600, stats: { guc: 66, saglik: 86, nufuz: 4, moral: 55 } },
   { id: "ogrenci", label: "Üniversiteyi bırakan", text: "Dördüncü yılda bıraktın; diploma yok ama çevren geniş.", money: 450, stats: { sosyallik: 28, taninirlik: 4, guc: 42, moral: 48 } },
   { id: "gurbetci", label: "Almanya'dan dönen", text: "Yıllar sonra kesin dönüş yaptın; birikimin var, tanıdığın yok.", money: 4200, stats: { itibar: 14, sosyallik: 8, moral: 52 } },
   { id: "esnaf", label: "Dükkânı batmış esnaf", text: "Dükkân gitti, isim kaldı. Sıfırdan başlıyorsun.", money: 300, stats: { itibar: 18, nufuz: 6, sosyallik: 20, moral: 38 } },
+  { id: "gsl", secilir: true, label: "Galatasaray Lisesi mezunu", text: "Beş yıl yatılı okudun; İstiklal bahçendi, Fransızca küfrün bile düzgün. Boğaziçi’nin kapısı sana açık: bölümünü seç, öğrenci olarak başla.", money: 700, stats: { itibar: 14, sosyallik: 24, nufuz: 5, moral: 60 } },
   { id: "memur", label: "İstifa etmiş memur", text: "Masa başını bıraktın; daireleri, evrakı, kimin kime gittiğini bilirsin.", money: 1400, stats: { nufuz: 16, itibar: 12, guc: 40, moral: 50 } },
 ];
 export const FAITHS: [string, string][] = [

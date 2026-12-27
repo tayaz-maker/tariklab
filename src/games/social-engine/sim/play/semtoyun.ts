@@ -10,6 +10,7 @@ import { GOODS } from "../../world/money/goods.ts";
 import { BOGAZ, CARSI, HATLAR, ESYA, MAC, MAHALLELER, PADOK, RAKIPLER, TAKIM, TUR } from "../../world/play/semtoyun.ts";
 import { FIRST } from "../../world/district.ts";
 import { faytonAct, faytonGrup } from "./ada.ts";
+import { kampusAct, kampusGrup, kampusYeri } from "../work/bogazici.ts";
 import { duy } from "../body/duygu.ts";
 import { lodos } from "../body/fate.ts";
 import { hold } from "../body/vice.ts";
@@ -327,9 +328,10 @@ export const iskeleGrup = (w: World): Group[] => turGrup(w).map((g) => ({ ...g, 
 export const iskeleAct = (w: World, id: string): string => (id === "avrupa" || id === "anadolu") && !turGrup(w)[0].actions.find((a) => a.id === id)?.off ? turAct(w, id) : "";
 
 // ---- where they hang --------------------------------------------------------------------------------------------------------------------------------------
-export const oyunGrup = (w: World, q: Mekan): Group[] =>
+export const oyunGrup = (w: World, q: Mekan): Group[] => kampusYeri(q.id) ? kampusGrup(w, q) :
   q.tur === "carsi" ? carsiGrup(w, q) : q.tur === "vapurturu" ? turGrup(w) : q.tur === "tribun" ? tribunGrup(w) : q.tur === "hipodrom" ? padokGrup(w) : q.tur === "fayton" ? faytonGrup(w) : [];
 export function oyunAct(w: World, q: Mekan, id: string, el: number | null): string {
+  if (kampusYeri(q.id)) return kampusAct(w, id);
   if (q.tur === "carsi") return carsiAct(w, q, id);
   if (q.tur === "vapurturu" && id === "hat" && hatti(w)) return hatAct(w, hatti(w)!);
   if (q.tur === "vapurturu" && !hatti(w) && (id === "avrupa" || id === "anadolu")) return turAct(w, id);

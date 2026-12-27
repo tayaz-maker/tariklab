@@ -39,7 +39,12 @@ const scene = (h: Hikaye, s: Sahne): Scene => ({
     },
     next: () => y.sonra ?? null,
     after: (y.gun ?? 1) * DAY,
-    end: (_w, ok) => (ok ? y.son : (y.sonOlmaz ?? y.son)) ?? "",
+    end: (w, ok) => {
+      const son = (ok ? y.son : (y.sonOlmaz ?? y.son)) ?? "", l = w.player.love;
+      // a story that ends with the two of them together is so for the rest of the life as well, if nobody else is waiting
+      if (son === "sevgili" && l.stage < 2) Object.assign(l, { who: h.kim, stage: 2, since: minuteOf(w), flirts: Math.max(5, l.who === h.kim ? l.flirts : 0) });
+      return son;
+    },
   })),
 });
 const made: Record<string, Scene> = {};

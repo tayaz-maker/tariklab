@@ -4,6 +4,7 @@ import { rnd, rint } from "../core/rng.ts";
 import { DAY, START_MIN, TPM, hm, nextMonthStart } from "../core/time.ts";
 import { CAT_NAPS } from "../world/district.ts";
 import { EDEBIYAT, PEOPLE, CATS, ORIGINS } from "../world/people.ts";
+import { BOGAZICI } from "../world/work/schools.ts";
 import { DEFAULT_STATS } from "./stats.ts";
 import { createMarket } from "./money/market.ts";
 import { emptyFin } from "./money/finance.ts";
@@ -29,7 +30,9 @@ export const SAVE_VERSION = 11;
 export const rentDueAfter = (day: number): number => nextMonthStart(day) * DAY + hm(20);
 /** How the player starts. Anything left out is rolled, so no two new lives need be alike. */
 /** `traits`: the two chosen in the creator; `spend`: the free points put into each attribute. */
-export type Start = { sex?: "k" | "e"; origin?: string; faith?: string; age?: number; traits?: string[]; spend?: Partial<Record<Attr, number>>; ev?: string; town?: string };
+export type Start = { sex?: "k" | "e"; origin?: string; faith?: string; age?: number; traits?: string[]; spend?: Partial<Record<Attr, number>>; ev?: string; town?: string; /** A department of Boğaziçi, for whoever comes from the lycée. */ bolum?: string };
+/** The pasts that chance deals. */
+const KADER = ORIGINS.filter((o) => !o.secilir);
 export const DEFAULT_LOOK: Look = { skin: 2, hair: 1, style: 0, top: 4, bottom: 0, build: 0, extra: 0 };
 
 /** A new game: the neighbourhood wakes at 05:00 and is simulated up to 07:00, so the
@@ -96,7 +99,7 @@ export function createWorld(seed: number, name = "Ada", look: Look = DEFAULT_LOO
   rollWeather(w, START_MIN);
   if (w.weather.kind === "rain") w.weather = { kind: "cloudy", from: 0, to: 0 }; // day one always starts dry
   // who arrived on last night's ferry: chosen where the player chose, rolled where they did not
-  const origin = ORIGINS.find((o) => o.id === start.origin) ?? ORIGINS[rint(w, 0, ORIGINS.length - 1)];
+  const origin = ORIGINS.find((o) => o.id === start.origin) ?? KADER[rint(w, 0, KADER.length - 1)];
   const bio: Bio = { age: Math.max(18, Math.min(70, Math.round(start.age ?? rint(w, 19, 44)))), origin: origin.id, faith: start.faith ?? "inancsiz", converted: false, sex: start.sex ?? (hash(seed, 5, 2017) < 0.5 ? "k" : "e"), ...(start.ev ? { ev: start.ev } : {}), ...(start.town ? { town: start.town } : {}) };
   const stats: Stats = { ...DEFAULT_STATS, ...(origin.stats as Partial<Stats>) };
   // a little luck either way, and the years show: strength and health ebb after forty
@@ -115,6 +118,9 @@ export function createWorld(seed: number, name = "Ada", look: Look = DEFAULT_LOO
   }
   const money = rpg.traits.includes("comert") ? Math.round(origin.money * 0.7) : origin.money;
   Object.assign(w.player, { bio, stats, money, rpg, school: schoolingOf(origin.id) });
+  // one is enrolled on the first morning, by those who know how (sim/work/bogazici.ts)
+  const bolum = origin.secilir && start.bolum ? BOGAZICI.findIndex((s) => s.id === start.bolum) + 1 : 0;
+  if (bolum) w.player.school.f.bolum = bolum;
   if (allHere()) {
     serviceAtStart(w);
     w.player.family = makeFamily(w);

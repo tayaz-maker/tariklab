@@ -16,7 +16,7 @@ import { FIRST } from "../../world/district.ts";
 import { ANLAR, semtAdi } from "../../world/areas/index.ts";
 import { burasi, disarida, evSemti } from "../yer.ts";
 import { ANYWHERE, MOMENTS, type Moment } from "../../world/work/moments.ts";
-import { classDo, examAct, examView, nextClass, schoolAt, schoolCall, schoolDoor } from "./school.ts";
+import { classDo, examAct, examView, nextClass, okulDk, schoolAt, schoolCall, schoolDoor } from "./school.ts";
 import { serviceAct, serviceCall, serviceDo, serviceView } from "./service.ts";
 import { schoolOf } from "../../world/work/schools.ts";
 import { ATTR_LABELS, train } from "../rpg.ts";
@@ -228,7 +228,7 @@ export function nextCall(w: World): { m: number; x: number; y: number } | null {
   if (c.job) put(nextShift(w), postOf(c.job.post));
   if (a && !a.frozen) {
     const school = schoolOf(a.id), next = nextClass(w);
-    put(a.exam, schoolDoor(w, school, a.exam));
+    put(a.exam - okulDk(school), schoolDoor(w, school, a.exam));
     if (next) put(next, schoolDoor(w, school, next));
   }
   if (p.service.st === "sevk") put(p.service.due, { x: 25.5, y: 28.5 });
@@ -246,13 +246,19 @@ export function nextCall(w: World): { m: number; x: number; y: number } | null {
   if (cup) put(cup.m, cup);
   return out.sort((x, y) => x.m - y.m)[0] ?? null;
 }
+/** Whether one is at a school that is in another quarter than Daramcık. */
+const uzakOkul = (w: World): boolean => !!w.player.school.at && !!schoolOf(w.player.school.at.id).semt;
 /** Where work, school, the army or whoever hires wants the player just now. */
 export function workStop(w: World): { x: number; y: number; name: string; label: string; m: number } | null {
   const p = w.player,
     c = p.career,
     m = minuteOf(w);
   if (p.held || c.at) return null;
-  if (disarida(w)) return postStop(w, m); // the other doors are in Daramcık
+  if (disarida(w)) {
+    // the other doors are in Daramcık; a university may be here, or be reached from here
+    const ders = uzakOkul(w) ? schoolCall(w) : null;
+    return ders?.k === "sinav" ? ders : (postStop(w, m) ?? ders);
+  }
   const away = serviceCall(w),
     school = schoolCall(w);
   if (away) return away;
@@ -286,7 +292,7 @@ export function workDo(w: World): string {
   const own = !disarida(w);
   if (own && serviceCall(w)) return serviceDo(w);
   if (own && callNow(w)) return attend(w);
-  const school = own ? schoolCall(w) : null;
+  const school = own || uzakOkul(w) ? schoolCall(w) : null;
   if (school && stop.label === school.label) return classDo(w);
   if (stop.label === "Dükkânı aç") return tend(w);
   if (["Toplantıya gir", "Misafirleri karşıla", "Yürü", "Kolları sıva", "Meclise gir"].includes(stop.label)) return quarterDo(w);

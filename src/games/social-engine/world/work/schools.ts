@@ -21,6 +21,12 @@ export type School = {
   /** What is held on leaving. */
   level?: 1 | 2 | 3; doc?: string;
   attr: Attr;
+  /** The quarter its door is in, if that is not Daramcık. */
+  semt?: string;
+  /** Not everybody is let in (sim/work/school.ts: kabul). */
+  kabul?: true;
+  /** The department, for a list of them. What is only heard there comes later (world/work/bogazici.ts). */
+  bolum?: string;
   /** Learnt at work: only somebody in one of these posts, and every working day is a step. */
   trade?: string[];
 };
@@ -28,6 +34,20 @@ const DESK = { place: "daramcik/sahaf", x: 16.5, y: 9.6 },
   ACROSS = { place: "karsi/kampus", x: 25.5, y: 28.5, ferry: true as const };
 const [MO, TU, WE, TH, FR, SA] = [1, 2, 4, 8, 16, 32];
 
+// Boğaziçi Üniversitesi: eight of its departments, four years each (bogazici.edu.tr/tr/campuses). No fees, as at any state university by day; a hard door.
+// The faculties of letters and of the economy are taught on the South Campus, the sciences and engineering on the North one, as the map of Sarıyer has them.
+const GUNEY = { place: "sariyer/guney", x: 89.5, y: 20.5 }, KUZEY = { place: "sariyer/kuzey", x: 42.5, y: 9.5 },
+  LISANS = { semt: "sariyer", kabul: true as const, terms: 8, span: 112, gap: 60, per: 46, fee: 0, month: 0, needs: 1, level: 3 as const };
+export const BOGAZICI: School[] = [
+  { id: "bgz.isletme", bolum: "İşletme", name: "Boğaziçi · İşletme", card: "Dört yılda bir şirketi batırmayı da kurtarmayı da öğretirler. Sırası karışabilir.", ...GUNEY, ...LISANS, from: hm(10), to: hm(14), days: MO + TU + WE + TH, doc: "ticaret", attr: "karizma" },
+  { id: "bgz.ekonomi", bolum: "Ekonomi", name: "Boğaziçi · Ekonomi", card: "İki eğri, bir kesişme. Hayat kesişmeyen kısmı.", ...GUNEY, ...LISANS, from: hm(10), to: hm(14), days: MO + TU + TH + FR, doc: "ticaret", attr: "zihin" },
+  { id: "bgz.bilgisayar", bolum: "Bilgisayar Mühendisliği", name: "Boğaziçi · Bilgisayar Mühendisliği", card: "Uyku isteğe bağlı ders. Kontenjanı hep boş.", ...KUZEY, ...LISANS, per: 50, from: hm(11), to: hm(16), days: MO + TU + WE + TH, doc: "teknik", attr: "zihin" },
+  { id: "bgz.fizik", bolum: "Fizik", name: "Boğaziçi · Fizik", card: "Evren açıklanır. Not ortalaması açıklanamaz.", ...KUZEY, ...LISANS, from: hm(9), to: hm(13), days: MO + WE + TH + FR, attr: "irade" },
+  { id: "bgz.psikoloji", bolum: "Psikoloji", name: "Boğaziçi · Psikoloji", card: "“Bu sana ne hissettirdi?” Dört yıl boyunca.", ...KUZEY, ...LISANS, from: hm(10), to: hm(14), days: TU + WE + TH + FR, attr: "karizma" },
+  { id: "bgz.tarih", bolum: "Tarih", name: "Boğaziçi · Tarih", card: "Geçmiş geçmez. Geçme notu altmış.", ...GUNEY, ...LISANS, from: hm(13), to: hm(17), days: MO + TU + WE + TH, attr: "zihin" },
+  { id: "bgz.edebiyat", bolum: "Türk Dili ve Edebiyatı", name: "Boğaziçi · Türk Dili ve Edebiyatı", card: "Şair burada ne demek istemiş? Sınavda çıkar.", ...GUNEY, ...LISANS, from: hm(13), to: hm(17), days: TU + WE + TH + FR, attr: "karizma" },
+  { id: "bgz.ceviri", bolum: "Çeviribilim", name: "Boğaziçi · Çeviribilim", card: "Her iki dilde de “aslında öyle demek istemedim” demeyi öğretir.", ...GUNEY, ...LISANS, from: hm(10), to: hm(14), days: MO + WE + TH + FR, attr: "maske" },
+];
 export const SCHOOLS: School[] = [
   { id: "lise", name: "Açık Lise", card: "Yaş sorulmaz. Kitap evde, sınav karşı yakada.", ...ACROSS, from: hm(10), to: hm(12), days: 0, terms: 3, span: 110, gap: 14, per: 22, fee: 25, month: 0, needs: 0, level: 1, doc: "lise", attr: "zihin" },
   { id: "meslek", name: "Meslek Kursu", card: "Kaynak, tesisat, pano. Tahtadan çok masa başı.", ...DESK, from: hm(19), to: hm(21), days: MO + WE + FR, terms: 1, span: 91, gap: 0, per: 28, fee: 187, month: 109, needs: 0, doc: "teknik", attr: "beden" },
@@ -40,12 +60,15 @@ export const SCHOOLS: School[] = [
   { id: "uni2", name: "Üniversite, ikinci öğretim", card: "Aynı sıralar, akşam. Harcı daha yüksek, sınıfı daha yorgun.", ...ACROSS, from: hm(18, 30), to: hm(21, 30), days: MO + TU + WE + TH, terms: 8, span: 112, gap: 60, per: 48, fee: 702, month: 351, needs: 1, level: 3, doc: "ticaret", attr: "zihin" },
   { id: "aof", name: "Açık Öğretim", card: "Çalışırken okunur. Diploma gelir, kantin arkadaşı gelmez.", ...ACROSS, from: hm(10), to: hm(12), days: 0, terms: 8, span: 150, gap: 14, per: 30, fee: 125, month: 62, needs: 1, level: 3, doc: "ticaret", attr: "zihin" },
 ];
-export const schoolOf = (id: string): School => SCHOOLS.find((q) => q.id === id)!;
+export const schoolOf = (id: string): School => (id.startsWith("bgz.") ? BOGAZICI : SCHOOLS).find((q) => q.id === id)!;
+/** What somebody who has not been to the lycée in Galatasaray has to have in their head to be let in there. */
+export const PUAN = 8;
 export const LEVELS = ["okul bitirmemiş", "lise mezunu", "ön lisans mezunu", "üniversite mezunu"];
 /** What each paper is called on a wall. */
 export const DOCS: Record<string, string> = { lise: "Lise diploması", teknik: "Meslek kursu belgesi", saglik: "Sağlık kursu belgesi", ticaret: "Muhasebe ve işletme belgesi", usta: "Ustalık belgesi", kamu: "Kamu sınavı sonucu" };
 /** How far those who come to Daramcık have got, by where they come from; and what the one who left university has behind them. */
 export const CAME_WITH: Record<string, { level: number; docs?: string[]; left?: Record<string, number> }> = {
   tasra: { level: 0 }, esnaf: { level: 0 }, asker: { level: 1, docs: ["lise"] }, gurbetci: { level: 1, docs: ["lise"] },
+  gsl: { level: 1, docs: ["lise"] },
   ogrenci: { level: 1, docs: ["lise"], left: { uni: 6 } }, memur: { level: 2, docs: ["lise", "kamu"] },
 };

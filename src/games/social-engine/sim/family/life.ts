@@ -31,7 +31,7 @@ import { spend } from "../money/purse.ts";
 import { kopekOf } from "../people/kopek.ts";
 import { petOf } from "../people/pet.ts";
 import { allHere } from "../../core/late.ts";
-import { semtAdi, semtOf } from "../../world/areas/index.ts";
+import { BEKAR, semtAdi, semtOf } from "../../world/areas/index.ts";
 import { burasi, disarida, evSemti } from "../yer.ts";
 import { ayniSemt, burada, kontrat, tasinmaGruplari } from "./tasinma.ts";
 import { ozelAdi, ozelGrubu } from "../money/ozel.ts";
@@ -314,7 +314,7 @@ export function loveOptions(w: World, n: Npc): { id: string; label: string }[] {
     if (!l.divorce) out.push({ id: "love:divorce", label: "Boşanmak istiyorum" });
     return out;
   }
-  if (!SINGLES.has(n.id) || l.stage >= 3 || (l.who && l.who !== n.id && l.stage >= 2) || l.exes.includes(n.id)) return out;
+  if (!(SINGLES.has(n.id) || BEKAR.has(n.id)) || l.stage >= 3 || (l.who && l.who !== n.id && l.stage >= 2) || l.exes.includes(n.id)) return out;
   if (rel >= 30 && l.stage <= 1) out.push({ id: "love:flirt", label: "Flört et" });
   if (l.who === n.id && l.stage === 1 && l.flirts >= 5 && rel >= 50) out.push({ id: "love:date", label: "Çıkma teklif et" });
   if (l.who === n.id && l.stage === 2 && rel >= 70 && m - l.since >= 14 * DAY) out.push({ id: "love:propose", label: "Evlenme teklif et (yüzük gerekir)" });

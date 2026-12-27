@@ -25,6 +25,8 @@ export type Semt = {
   kisiler: PersonDef[];
   /** Which of them are women: for their portraits and their voices. */
   kadinlar: string[];
+  /** Who of them is unattached and may be courted as those of Daramcık are (sim/family/life.ts): grown up, all of them. */
+  bekar?: string[];
   kediler: [id: string, name: string, coat: number][];
   kapilar: Kapi[];
   /** What makes it itself: the square or the building one knows it by, what it sounds like, the colour of its air, a day of its own in the year

@@ -36,7 +36,7 @@ export function bagliSemtler(w: World): { is: string[]; gidilen: string[] } {
   const c = w.player.career,
     not = (l: string[]): string[] => [...new Set(l)].filter((id) => id !== FIRST && !isKnown(id)),
     posts = [c.job?.post, c.seek?.post, w.player.service.job?.post, ...c.past.map((q) => q.post)].flatMap((id) => (id ? [semtinden(id)] : [])),
-    is = not([...posts, ...[...(w.player.shop?.subeler ?? []), ...(w.player.ozel ?? [])].map((q) => q.semt)]);
+    is = not([...posts, ...(w.player.school.at?.id.startsWith("bgz.") ? ["sariyer"] : []), ...[...(w.player.shop?.subeler ?? []), ...(w.player.ozel ?? [])].map((q) => q.semt)]);
   const visited = Object.keys(w.player.done).flatMap((k) => (k.startsWith("semt:") ? [k.slice(5)] : []));
   if (w.yolda) visited.push(w.yolda.to); // the first visit can be saved before the map has arrived
   return { is, gidilen: not(visited).filter((id) => !is.includes(id)) };

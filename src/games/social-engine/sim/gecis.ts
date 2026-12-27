@@ -408,6 +408,7 @@ function settle(w: World, id: string): void {
   }
   w.rng = main;
 }
+export { settle as yerlestir };
 /** Somebody has come to a quarter while one was in it, or lay asleep in it: they are at their door like everybody else. */
 export function tamamla(w: World, m: number): void {
   settle(w, burasi(w));

@@ -133,6 +133,12 @@ export function postFrom(here: string, id: string): Post {
   if (own === here || post.uzakta) return post;
   return (gorunen[`${here}|${id}`] ??= yoldan(here, post, own));
 }
+/** Where one sets out from `here` for another quarter of the same city, how, and how long it takes; null if there is no such way. */
+export function gecitten(here: string, own: string): { x: number; y: number; dk: number; tur: "durak" | "metro" | "iskele" } | null {
+  const y = yolu(kayitOf(here)!.ilce, kayitOf(own)!.ilce),
+    k = y.uzak ? undefined : (["durak", "metro", "iskele"] as const).flatMap((tur) => kapilarOf(here).filter((q) => q.tur === tur && gider(here, q, kayitOf(own)!)))[0];
+  return k ? { x: k.x, y: k.y, dk: y.dk, tur: k.tur as "durak" } : null;
+}
 function yoldan(here: string, post: Post, own: string): Post {
   const y = yolu(kayitOf(here)!.ilce, kayitOf(own)!.ilce),
     // to work one takes what runs at every hour: the bus, or else the underground, or else the ferry

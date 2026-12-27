@@ -151,6 +151,8 @@ function openUp(): void {
   open = true;
 }
 if (SEMTLER.length > 1) openUp();
+/** Whoever may be courted outside Daramcık. */
+export const BEKAR = new Set<string>();
 /** Take a quarter in: from here on one can go there. */
 export function ekle(id: string, s: Semt): void {
   openUp();
@@ -165,6 +167,7 @@ export function ekle(id: string, s: Semt): void {
   if (s.sohbet) SOHBETLER[id] = s.sohbet;
   for (const h of s.hikayeler ?? []) HIKAYELER[h.kim] = h;
   for (const k of s.kadinlar) (WOMEN as Set<string>).add(k);
+  for (const k of s.bekar ?? []) BEKAR.add(k);
   know(id, mapOf(s.plan));
   // a paper on the door of the cheapest house: rooms to let
   const ev = s.plan.buildings.find((b) => b.id === s.plan.homes[0])?.res;
