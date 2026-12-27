@@ -1,0 +1,103 @@
+/* Küçük harita, tuş şeridi ve ekranı tanıtan tur. */
+#mini {
+  position:absolute;right:14px;bottom:14px;display:grid;padding:0;pointer-events:auto;cursor:pointer;
+  background:#0b0726f2;border:3px solid #6a5aa6;box-shadow:0 4px #05030f;
+  color:#ffdd92;font:19px/1.1 VT,monospace;text-align:left;touch-action:manipulation;
+}
+#mini canvas {display:block;width:260px;height:60px;image-rendering:pixelated}
+#miniAd {padding:3px 7px 4px;overflow-wrap:anywhere}
+#mini:active {border-color:var(--cam)}
+.panelde #mini,.panelde #serit {display:none}
+body:has(.dakkafon[open]) :is(#mini,#serit) {display:none}
+
+#serit {
+  position:absolute;left:calc(132 * var(--k));right:292px;bottom:14px;
+  display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:4px 12px;color:#cfc6ff;font-size:19px;line-height:1.1;
+  text-shadow:2px 2px 0 #05030f,-1px -1px 0 #05030f;
+}
+#serit[hidden],#mini[hidden] {display:none}
+#serit button {pointer-events:auto;cursor:pointer;padding:0;background:none;border:0;color:inherit;text-shadow:inherit}
+#serit :is(span,button) {display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#serit kbd {font:400 20px/1 Jersey,VT;padding:4px 7px 3px;color:#efeaff;background:#2c2068;border:2px solid #7868b5;border-bottom-width:4px;text-shadow:none}
+#serit .on {color:#fff}
+#serit .on kbd {background:var(--keh);border-color:#ffe3a1;color:#2a1700}
+#serit button:hover {color:#fff}
+#durB kbd {font:inherit;color:var(--keh)}
+.dokunmatik #durB kbd {display:none}
+#kolAc {position:absolute;left:0;top:calc(var(--alt) - 41 * var(--k));width:calc(130 * var(--k));height:calc(39 * var(--k));padding:0;border:0;background:none;pointer-events:auto;cursor:pointer}
+#kolAc span {position:absolute;left:8px;bottom:calc(100% + 2px);padding:2px 8px;background:#0b0726e0;color:#a9ff9c;font-size:18px;line-height:1.1}
+#kolAc[hidden],.alcak #kolAc span {display:none}
+body:has(.dakkafon[open]) #kolAc {display:none}
+#istem::first-letter {color:var(--keh)}
+body[data-boy].seritAcik:not(.uzun):not(.dokunmatik) #istem {top:auto;bottom:calc(26px + var(--seritY,30px))}
+.dokunmatik #istem {display:none}
+#dok #bE.sozlu {width:auto;min-width:74px;max-width:134px;padding:4px 9px;font-size:21px;line-height:1;background:#6b4300f2;border-color:var(--keh);color:#fff4d6;overflow-wrap:anywhere}
+
+#pTus {margin:7px 0 0;color:#a79bdb;font-size:18px;line-height:1.1;flex:none}
+#pTus[hidden],.dokunmatik #pTus {display:none}
+.alcak #pTus {display:none}
+
+/* Dik ekran: harita sokağın altındaki boşluğa oturur, adı yanında durur. */
+.uzun #mini {left:10px;right:auto;bottom:auto;top:calc(var(--alt) + 6px);grid-template-columns:auto minmax(0,1fr);align-items:center;max-width:calc(100vw - 20px)}
+.uzun #serit {left:14px;right:14px;bottom:14px}
+.uzun:not(.dokunmatik) #istem {top:calc(var(--alt) + 78px)}
+.miniAcik.ferah #bildirim {top:calc(var(--alt) + 76px)}
+.miniAcik.ferah:not(.dokunmatik) #bildirim {top:calc(var(--alt) + 128px)}
+@media(max-width:600px) {
+  .miniAcik.dar.uzun #bildirim,.miniAcik.dar.ferah #bildirim {top:calc(var(--alt) + 70px)}
+  #dok #bE.sozlu {max-width:118px;font-size:19px}
+}
+@media(max-width:360px) {
+  .uzun #mini canvas {width:221px;height:51px}
+  .miniAcik.dar.uzun #bildirim {top:calc(var(--alt) + 57px)}
+  #miniAd {font-size:17px;padding:2px 5px}
+  #dok #bE.sozlu {max-width:98px;font-size:17px}
+}
+/* Yan tutulan telefon: kol ile düğmelerin arası. */
+.alcak.dokunmatik #mini {left:calc(136 * var(--k));right:auto;bottom:8px}
+/* Bildirim, KOŞ ve E düğmelerinin arkasında kalmasın. */
+body[data-boy].alcak.dokunmatik #hud #bildirim {position:fixed;top:auto;bottom:calc(8px + 92px);left:calc(136 * var(--k));right:14px;width:auto;text-align:left}
+.alcak.dokunmatik #bildirim p {border-right:0;border-left:4px solid var(--cam)}
+body[data-boy].alcak.dokunmatik:not(.miniAcik) #hud #bildirim {right:190px;bottom:14px}
+.alcak #miniAd {font-size:17px;padding:1px 6px 2px}
+.solEl.alcak.dokunmatik #mini {left:auto;right:14px}
+.solEl.uzun #mini {left:auto;right:10px}
+@media(min-width:1700px) and (min-height:800px) {
+  #mini canvas {width:390px;height:90px}
+  #mini {font-size:23px}
+  #serit {right:424px;font-size:23px}
+}
+@media(max-width:1000px) {body:not(.uzun) #serit>:nth-child(-n+2):not(.on) {display:none}}
+
+#tanit {position:fixed;inset:0;z-index:7;background:transparent;font-size:23px}
+#tanit[hidden] {display:none}
+#tanit.bos {background:#05030fc7}
+#tanitIsik {position:absolute;box-shadow:0 0 0 200vmax #05030fc7;outline:3px solid var(--keh);animation:tanitIsik 1.2s steps(2) infinite}
+#tanitIsik[hidden] {display:none}
+@keyframes tanitIsik {50%{outline-color:#fff4d6}}
+#tanitKart {
+  position:absolute;width:min(430px,calc(100vw - 16px));padding:14px 18px 20px;
+  background:#120c2e;border:3px solid #7868b5;border-top-color:var(--keh);box-shadow:0 0 0 4px #050313,0 9px #473560;
+}
+#tanitKart small {color:#9d90d2;font-size:19px}
+#tanitKart h3 {margin:2px 0 5px;font:400 34px/1 Jersey,VT;color:#ffd47a}
+#tanitKart p {margin:0 0 13px;line-height:1.15}
+#tanitKart>div {display:flex;gap:12px}
+#tanitKart .dugme {flex:1 1 0;min-height:46px;font-size:26px;padding:6px 12px}
+@media(max-width:520px),(max-height:520px) {
+  #tanit {font-size:20px}
+  #tanitKart {padding:10px 14px 16px}
+  #tanitKart h3 {font-size:28px}
+  #tanitKart p {margin-bottom:10px}
+}
+@media(max-height:400px) {
+  #tanit {font-size:18px}
+  #tanitKart {width:300px;padding:7px 12px 13px}
+  #tanitKart .dugme {min-height:42px;font-size:23px}
+}
+
+.uzun #telefonAc {right:calc(var(--ara) + var(--eEk,0px))}
+.uzun.solEl #telefonAc {right:auto;left:calc(var(--ara) + var(--eEk,0px))}
+/* Telefon düğmesi kolun üstünde dursun: ikisi de sokağın alt kenarına bağlı. */
+.alcak:not(.uzun):not(.solEl) #telefonAc {bottom:auto;top:calc(var(--alt) - 43 * var(--k) - 62px)}
+@media(max-width:1000px) {#pTus {display:none}}

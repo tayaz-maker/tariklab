@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import test from "node:test";
 import { Script } from "node:vm";
+import { check, run } from "./clocked/icerik-denetle.mjs";
 
 const GAME = "public/games/clocked/";
 const at = (path) => new URL(`../${path}`, import.meta.url);
@@ -58,4 +59,24 @@ test("both typefaces travel with their licences and are the only ones", () => {
   assert.match(read(GAME + "JERSEY-OFL.txt"), /Soft Type Project Authors[\s\S]*SIL OPEN FONT LICENSE/i);
   assert.match(read(GAME + "VT323-OFL.txt"), /VT323 Project Authors[\s\S]*SIL OPEN FONT LICENSE/i);
   assert.ok(existsSync(at("scripts/clocked/oyun/index.html")), "the browser checks run on what ships");
+});
+
+test("the map stands on the screen, every key says what it does, and the clock is calmer only for people", () => {
+  const screen = read(GAME + "ekran.js"), pace = read(GAME + "tempo.js"), phone = read(GAME + "telefon.js");
+  assert.match(screen, /id="mini"/);
+  for (const [key, what] of [["P", "Telefon"], ["K", "Saat"], ["M", "Harita"]]) assert.ok(screen.includes(`['${key}', '${what}'`), key);
+  assert.match(phone, /KeyM:'atlas',KeyK:'kol'/);
+  assert.doesNotMatch(screen, /\bG\.(t|dk|yasanan|itibar)\s*[-+]?=(?!=)|Math\.random|\bR\(\)/, "the map and the strip only read");
+  assert.match(pace, /mod === 'oyun' && !elle \?/, "bots and recorded months keep the old clock");
+  assert.match(read(GAME + "ayar.js"), /tempo:'normal'/);
+});
+
+test("the content of the coming quarters keeps its format, and the checker sees mistakes", () => {
+  assert.deepEqual(run().bad, []);
+  const sample = JSON.parse(read("scripts/clocked/icerik/ornek.json"));
+  assert.deepEqual(check(sample), []);
+  const spoilt = structuredClone(sample);
+  spoilt.kisiler[0].yas = 17; spoilt.olaylar[0].secenekler[1].etki = spoilt.olaylar[0].secenekler[0].etki; spoilt.yerler[0].acik = [900, 300];
+  assert.equal(check(spoilt).length, 3);
+  assert.ok(check(sample, { whole: true }).length > 5, "a short file is not a finished quarter");
 });

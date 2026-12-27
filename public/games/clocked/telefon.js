@@ -245,6 +245,8 @@ const Dakka=(()=>{
       Baglar.guncelle();
     }
   }
+  // K, oyuncu onu yürümeye ya da başka bir işe atamadıysa kol saatini açar.
+  const kolTusu=()=>!Object.values(Ayar.deger.tuslar).includes('KeyK');
   function dugme() {
     const acik=!!(document.body.classList.contains('dokunmatik') &&
       (izin()||G.kule) && (!G.kule || mod==='oyun' && !G.bitti) && !durak);
@@ -261,13 +263,14 @@ const Dakka=(()=>{
   addEventListener('keydown',e=>{
     if(p.open) {
       e.stopImmediatePropagation();
-      if(e.code==='KeyM' && sayfa!=='atlas' && !konusma) {e.preventDefault();degis('atlas');return;}
-      if(e.code==='Escape'||e.code==='KeyP'||e.code==='KeyM') {e.preventDefault();kapat();}
+      const git=e.code==='KeyM'?'atlas':e.code==='KeyK'&&kolTusu()?'kol':'';
+      if(git && sayfa!==git && !konusma) {e.preventDefault();degis(git);return;}
+      if(e.code==='Escape'||e.code==='KeyP'||git) {e.preventDefault();kapat();}
       return;
     }
-    if(mod!=='oyun'||e.repeat||e.target.closest?.('dialog[open],input,select,textarea')||durak) return;
-    if(['KeyP','KeyM'].includes(e.code)) {e.preventDefault();e.stopImmediatePropagation();ac(e.code==='KeyM'?'atlas':'ana');}
+    if(mod!=='oyun'||Tanit.acik||e.repeat||e.target.closest?.('dialog[open],input,select,textarea')||durak) return;
+    if(['KeyP','KeyM'].includes(e.code) || e.code==='KeyK' && kolTusu()) {e.preventDefault();e.stopImmediatePropagation();ac({KeyM:'atlas',KeyK:'kol'}[e.code]||'ana');}
   },true);
-  return {izin,ac,kapat,degis,guncelle,dugme,arama,bagla:(id,fn)=>uygulamalar.set(id,[...(uygulamalar.get(id)||[]),fn]),
+  return {izin,kolTusu,ac,kapat,degis,guncelle,dugme,arama,bagla:(id,fn)=>uygulamalar.set(id,[...(uygulamalar.get(id)||[]),fn]),
     get acik(){return p.open;},get sayfa(){return sayfa;}};
 })();

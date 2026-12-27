@@ -9,14 +9,14 @@ import os
 BOY = [(320, 568, 2), (390, 844, 3), (844, 390, 3), (750, 295, 2), (320, 523, 2), (720, 800, 1), (768, 1024, 2), (1280, 800, 1), (1920, 1080, 1)]
 if os.environ.get('HIZLI'): BOY = [(320, 568, 2), (390, 844, 3), (1280, 800, 1)]
 OLC = """()=>{const vw=innerWidth,vh=innerHeight,out=[],kutu={};
-const sec='#sol,#sag,#istem,#bildirim p,#panel,#pYuz,#pAd,#pMetin,#pSec button,#perde.ac h2,#perde.ac p,#dok button,#durB,.dugme,input,#kagit,#sonAlt,h1,#logoSaat,#baslik>p,#hedef,#cizgi,#durak h2,#durak p,#kolyazi b';
+const sec='#mini,#serit,#telefonAc,#sol,#sag,#istem,#bildirim p,#panel,#pYuz,#pAd,#pMetin,#pSec button,#perde.ac h2,#perde.ac p,#dok button,#durB,.dugme,input,#kagit,#sonAlt,h1,#logoSaat,#baslik>p,#hedef,#cizgi,#durak h2,#durak p,#kolyazi b';
 for(const e of document.querySelectorAll(sec)){const cs=getComputedStyle(e);let g=e,gor=true;while(g&&g!==document.body){const c=getComputedStyle(g);if(g.hidden||c.display==='none'||c.visibility==='hidden'){gor=false;break}g=g.parentElement}if(!gor)continue;
  const r=e.getBoundingClientRect();if(r.width<1||r.height<1)continue;const ad=(e.id?'#'+e.id:e.tagName.toLowerCase()+(e.className?'.'+String(e.className).split(' ')[0]:''))+(e.id?'':':'+(e.textContent||e.placeholder||'').trim().slice(0,22));
  const p=[];if(r.left<-1||r.right>vw+1)p.push('yatay taşma '+Math.round(Math.max(-r.left,r.right-vw))+'px');if(r.top<-1||r.bottom>vh+1){let sc=e.parentElement,kay=false;while(sc&&sc!==document.body){const o=getComputedStyle(sc).overflowY;if((o==='auto'||o==='scroll')&&sc.scrollHeight>sc.clientHeight){kay=true;break}sc=sc.parentElement}p.push((kay?'kaydırmayla erişilir, ':'')+'dikey taşma '+Math.round(Math.max(-r.top,r.bottom-vh))+'px')}
- if(e.scrollWidth>e.clientWidth+2&&cs.overflowX!=='visible')p.push('metin kırpılıyor');if(e.tagName==='BUTTON'&&e.scrollHeight>e.clientHeight+2)p.push('yazı düğmeden taşıyor '+(e.scrollHeight-e.clientHeight)+'px');const fs=parseFloat(cs.fontSize);if(fs<13)p.push('yazı '+fs+'px');
+ if(e.scrollWidth>e.clientWidth+2&&cs.overflowX!=='visible')p.push('metin kırpılıyor');if(e.tagName==='BUTTON'&&e.scrollHeight>e.clientHeight+2)p.push('yazı düğmeden taşıyor '+(e.scrollHeight-e.clientHeight)+'px');const fs=parseFloat(cs.fontSize);if(fs<13&&e.id!=='telefonAc')p.push('yazı '+fs+'px');
  if((e.tagName==='BUTTON'||e.tagName==='INPUT')&&(r.height<40||r.width<40))p.push('dokunma hedefi '+Math.round(r.width)+'x'+Math.round(r.height));
  kutu[ad]=r;if(p.length)out.push(ad+': '+p.join(', '))}
-const cift=[['#sol','#sag'],['#istem','#dok button:E'],['#istem','#dok button:KOŞ'],['#panel','#sol'],['#panel','#sag'],['#pYuz','#sag'],['#pYuz','#sol'],['#bildirim p','#sag'],['#sonAlt','#kagit'],['#istem','#panel']];
+const cift=[['#sol','#sag'],['#mini','#dok button'],['#mini','#telefonAc'],['#mini','#bildirim p'],['#mini','#serit'],['#serit','#istem'],['#mini','#sol'],['#istem','#dok button:E'],['#istem','#dok button:KOŞ'],['#panel','#sol'],['#panel','#sag'],['#pYuz','#sag'],['#pYuz','#sol'],['#bildirim p','#sag'],['#sonAlt','#kagit'],['#istem','#panel']];
 const kes=(a,b)=>!(a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1);
 for(const[a,b]of cift){const A=Object.keys(kutu).filter(k=>k.startsWith(a.split(':')[0])&&(!a.includes(':')||k.includes(a.split(':')[1]))),B=Object.keys(kutu).filter(k=>k.startsWith(b.split(':')[0])&&(!b.includes(':')||k.includes(b.split(':')[1])));for(const x of A)for(const y of B)if(x!==y&&kes(kutu[x],kutu[y]))out.push('ÜST ÜSTE: '+x+' / '+y)}
 return out}"""

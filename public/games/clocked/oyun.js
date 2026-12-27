@@ -78,7 +78,7 @@ function akis(gel, x = VW * .62, y = VH * .5, h = 5) {
   for (let i = 0; i < n; i++) parca.push({ tip: 'rakam', s: String(ri(0, 9)), x0: gel ? x : kx + ri(-20, 24), y0: gel ? y : ky, x1: gel ? kx + ri(-20, 24) : x, y1: gel ? ky : y, k: -i * .035, v: 1.5, e: ri(-34, -10), col: gel ? NEON.g : NEON.a });
 }
 function kolYazi(h) { const e = document.createElement('b'); e.className = h < 0 ? 'eksi' : 'arti'; e.textContent = (h > 0 ? '+' : '') + fmt(h); $('kolyazi').append(e); setTimeout(() => e.remove(), 1500); }
-function bildir(s, tur = '') { const e = document.createElement('p'); e.className = tur; e.textContent = s; $('bildirim').append(e); while ($('bildirim').children.length > 3) $('bildirim').firstChild.remove(); setTimeout(() => e.remove(), 4600); }
+function bildir(s, tur = '') { const e = document.createElement('p'); e.className = tur; e.textContent = s; $('bildirim').append(e); while ($('bildirim').children.length > 3) $('bildirim').firstChild.remove(); setTimeout(() => e.remove(), SADE ? 4600 : Tempo.bildirim(s)); }
 
 /* ---------- girdi ---------- */
 const tus = {}; const dokun = { x: 0, y: 0, id: null };
@@ -176,7 +176,7 @@ function sokakAdim(dt) {
   if (!SADE) Canlilik.adim(dt);
   kamera(1 - Math.exp(-dt * 6));
   donma = Math.max(0, donma - dt);
-  if (serbest() || G.is) { if (!G.mesgul) oyuncuAdim(dt); } else oy.f = 0;
+  if (serbest() || G.is) { if (!G.mesgul) oyuncuAdim(SADE ? dt : Tempo.yuru(dt)); } else oy.f = 0;
   halk = halk.filter(k => k.adim(dt));
   /* motorlar */
   if (motorlar.length < 3 && R() < dt * .28) { const s = pick([[152, 1], [178, -1], [328, 1], [352, -1]]); motorlar.push({ x: s[1] > 0 ? -30 : 1070, y: s[0], d: s[1], v: rnd(120, 165), k: false }); }
@@ -220,6 +220,7 @@ function sureGec(d) {
 function saatAdim(dt) {
   let d = dt * G.hiz;
   if (!SADE && G.ebediye && G.durum==='uyku') d=Math.min(d,Math.max(0,ONERI_EBEDIYE.ertesi-G.dk));
+  if (!SADE) d = Tempo.saat(d);
   sureGec(d);
   G.rekor = Math.max(G.rekor, G.t);
   const fark = G.gost - G.t; G.gost = Math.abs(fark) < .02 ? G.t : G.t + fark * Math.exp(-dt * 5);
@@ -236,7 +237,7 @@ function gerilimSesi(dt) {
 /* ---------- döngü ---------- */
 let son = 0, bir = 0;
 function adim(dt) {
-  if (durak) {if(!SADE) Dakka.arama(dt);return;} T += dt;
+  if (durak) {if(!SADE) Dakka.arama(dt);return;} if (!SADE && mod === 'oyun' && Tanit.acik) return; T += dt;
   for (const z of zamanlar.slice()) { z.s -= dt; if (z.s <= 0) { zamanlar.splice(zamanlar.indexOf(z), 1); z.r(); } }
   iris.r += clamp(iris.h - iris.r, -dt * 3.2, dt * 3.2); sarsinti = Math.max(0, sarsinti - dt * 9); if (flas) { flas.a -= dt * flas.v; if (flas.a <= 0) flas = null; }
   parca = parca.filter(p => { p.k += dt * p.v; if (p.tip === 'dunya') p.y += p.vy * dt; return p.k < 1; });
@@ -250,7 +251,7 @@ function adim(dt) {
 }
 function kare(z) {
   if(!SADE && Kurtar.durdu) return;
-  const dt = Math.min(.1, (z - son) / 1000 || 0); son = z; if (!elle) { bir += dt; let n = 0; while (bir >= 1 / 60 && n++ < 7) { adim(1 / 60); bir -= 1 / 60; } if (n >= 7) bir = 0; ciz(); }
+  const dt = Math.min(.1, (z - son) / 1000 || 0); son = z; if (!elle) { bir += SADE || mod !== 'oyun' ? dt : Tempo.kare(dt); let n = 0; while (bir >= 1 / 60 && n++ < 7) { adim(1 / 60); bir -= 1 / 60; } if (n >= 7) bir = 0; ciz(); }
   requestAnimationFrame(kare);
 }
 let elle = false; // testler kareyi elle ilerletir

@@ -472,3 +472,17 @@ Oyunun kuralı ve sayısı değişmedi; eklenenler kapıda duruyor.
 - **Ses ve titreşim:** Tarık'ın kararıyla ikisi de kaldı. "Ses: kapalı" artık hatırlanıyor ve kapalıyken ses hiç kurulmuyor. Titreşim eskisi gibi kapalı gelir.
 - **Alçak ekranlar** (`kapi.css`): yan tutulan telefonda (750×295, 667×330) ve 320×523'te kapak, duraklatma ve paneller kaydırmadan sığıyor. Tarama artık düğmeden taşan yazıyı da yakalıyor.
 - **Lisanslar:** Jersey 10 ve VT323 metinleri oyunun klasöründe.
+
+## 22. Ekran ve akış (27 Aralık 2026)
+
+Tarık yayındaki oyunu oynadı: neyin ne olduğu ve hangi tuşun ne yaptığı anlaşılmıyor, ekranda harita yok, akış çok hızlı.
+
+- **Harita** (`ekran.js`): sokağın küçük haritası hep ekranda. Kapılar harfle, oyuncu yeşil noktayla, hedef yanıp sönerek görünür; mesaide teslim edilecek kapılar, sokakta yardım isteyen ve Vadeci de. Basınca Atlas açılır.
+- **Tuş şeridi:** o an işe yarayan tuş parlar ve ne yapacağını yazar ("E Bakkala gir"). P telefon, **K kol saati (yeni)**, M harita; üçüne tıklanır da. Dokunmatikte E düğmesinin üstünde yapılacak iş yazar, kola dokununca saat açılır. K'yı yürümeye atamış oyuncuda kısayol geri çekilir.
+- **Tur** (`tanit.js`): ilk hayatta altı adım, saat durur. "Nasıl oynanır" içinden yeniden açılır.
+- **Akış** (`tempo.js`): bir saniye bir dakika değil, yaklaşık elli saniye. Karar okurken bunun üçte biri. Mini oyunlar ve mesai aynı oranda ağırlaşır, yürüyüş ağırlaşmaz. Ayarlar'da Sakin, Normal, Hızlı; Hızlı eski tempodur. Bildirimler boylarına göre 5-11 saniye kalır.
+- **Denge:** oranlar yalnız gerçek zamanda işler. 29 robotun birer ayı eski kayıtla bire bir aynı, `?sade=1` 60/60.
+- **Kalıcı test:** `test/ekran.py`. `test/arayuz.py` artık haritayı ve şeridi de ölçüyor: 117 ekran, 0 bulgu.
+- Bilinen etki: gerçek oyuncunun okuma ve yürüme payı azaldığı için oyun robot ölçümünden bir parça bağışlayıcı.
+
+Genişleme planı: [GENISLEME.md](GENISLEME.md).

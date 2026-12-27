@@ -27,6 +27,10 @@
           <div id="ayarGoruntu"></div>
           <button type="button" id="ayar-tam" hidden>Tam ekrana geç</button>
           <h3>Oynanış</h3>
+          <label class="ayarSatir">
+            <span>Akış hızı<small id="ipucu-tempo">Oyunun bütün temposu. Kurallar değişmez.</small></span>
+            <select id="ayar-tempo" aria-label="Akış hızı" aria-describedby="ipucu-tempo">${Object.entries(Tempo.adlar).map(([k,ad])=>`<option value="${k}">${ad}</option>`).join('')}</select>
+          </label>
           <div id="ayarOyun"></div>
         </section>
         <section>
@@ -44,6 +48,8 @@
   const secenekler=[
     ['sarsma','Sarsıntıyı kapat'],
     ['parlama','Parlamayı kapat'],
+    ['harita','Ekran haritası'],
+    ['serit','Tuş şeridi','Klavyeyle oynarken altta görünür.'],
     ['sol','Sol el düzeni','Dokunmatik düğmeler sola geçer.'],
     ['titresim','Telefonda titreşim',typeof navigator.vibrate==='function'?'':'Bu cihazda titreşim yok.'],
     ['kos','Sürekli koş'],
@@ -52,7 +58,7 @@
   ];
   let beklenen=null;
   for (const [id,ad,aciklama] of secenekler) {
-    const grup=['sarsma','parlama'].includes(id)?'ayarGoruntu':'ayarOyun';
+    const grup=['sarsma','parlama','harita','serit'].includes(id)?'ayarGoruntu':'ayarOyun';
     $(grup).insertAdjacentHTML('beforeend',`
       <label class="ayarSatir">
         <span>${ad}<small id="ipucu-${id}">${aciklama||''}</small></span>
@@ -92,6 +98,7 @@
   function yenile() {
     $('ayar-ses').textContent=Ses.acik?'Ses: açık':'Ses: kapalı';
     $('ayar-boy').value=String(Ayar.deger.boy);
+    $('ayar-tempo').value=Ayar.deger.tempo;
     for (const [id] of secenekler) $('ayar-'+id).checked=!!Ayar.deger[id];
     tamDurum();
     dinle(null);
@@ -102,6 +109,7 @@
     $('ayarSayfa').scrollTop=0;
   }
   $('ayar-boy').onchange=e=>{Ayar.yaz('boy',Number(e.target.value)); yenile();};
+  $('ayar-tempo').onchange=e=>{Ayar.yaz('tempo',e.target.value); yenile();};
   $('tusSifirla').onclick=()=>{
     Ayar.sifirla();
     yenile();

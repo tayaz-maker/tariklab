@@ -3567,3 +3567,12 @@ and saves are untouched. What was found and repaired:
 - **Saves:** new keys `clocked-*`; nothing of another game is touched.
 - **Proof:** `scripts/clocked-oyun.test.mjs`, the browser checks in `scripts/clocked/`, the shared checks of the home page and Sources with thirteen books, the built site looked at on phones and a desktop.
 - Native follow-up: no.
+
+## 2026-12-27 — CLOCKED: a map on the screen, keys that say what they do, a calmer clock
+
+- **Why:** the owner played the release: what is what and which key does what was not clear, there was no map, and the game ran too fast.
+- **What:** a small map of the street that is always there and opens the Atlas; a strip of keys that lights up the one to press and names the act; on a phone the button itself says "Bakkala gir". A new key, K, opens the watch, and so does a touch on the arm. A tour of six steps in the first life, with the clock standing still.
+- **Pace:** 0.82 minutes a second instead of one, a third of that while a choice is read; "Akış hızı" in Ayarlar, "Hızlı" is the old one. Notes stay five to eleven seconds.
+- **Balance and saves:** untouched. One month of each of the 29 bots is identical to the recorded one, 60 of 60 weeks of the first edition too. New optional key `clocked-tanit`, new optional fields in `clocked-ayarlar`.
+- **Next:** `docs/clocked/GENISLEME.md` holds the plan for four new quarters; `scripts/clocked/icerik-denetle.mjs` checks their content.
+- Native follow-up: no.

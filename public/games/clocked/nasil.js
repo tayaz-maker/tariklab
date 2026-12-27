@@ -25,11 +25,13 @@
     ['Köprü', [
       ONERI_DAIRE.ilk + '. günden sonra Dakkafon’daki e-Vakit’ten randevu al. O gün ' + s(DENGE.BRIDGE) + ' ve o güne kadarki zammı kolunda olmalı. Bilet iki kişilik, dönüş yok.']],
     ['Dakkafon ve Atlas', [
+      'Ekrandaki küçük harita yerini ve hedefini gösterir. Üstüne basınca Atlas açılır, seçtiğin yere kendin yürürsün.',
       'Telefonda mesajların, işlerin ve borçların durur. Kol sayfası bu gece kapıya kimin geleceğini ve sabaha ne kalacağını hesaplar.',
       'Alttaki saat ünlem alırsa sabahı çıkaramıyorsun demektir.']],
     ['Tuşlar', [
-      'Klavye: WASD ya da oklar yürür, Shift koşar, E konuşur, Q cep yoklar, P telefon, M atlas, Esc durdurur. Ayarlar’dan değişir.',
-      'Telefon: parmağını boş yerde sürükle. KOŞ ve E altta.']],
+      'Klavye: WASD ya da oklar yürür, Shift koşar, E konuşur, Q cep yoklar, P telefonu, K kol saatini, M haritayı açar, Esc durdurur. Ayarlar’dan değişir.',
+      'Telefon: parmağını boş yerde sürükle. E düğmesi yaklaştığın yerde ne yapacağını yazar.',
+      'Okurken saat ağırlaşır ama durmaz. Akış hızını Ayarlar’dan seçersin.']],
     ['Kayıt', [
       'Oyun kendini bu cihaza kaydeder, sekmeyi kapatıp dönebilirsin. Öldüğünde kayıt silinir. İkinci hak yok.']]
   ];
@@ -37,12 +39,13 @@
   $('birak').insertAdjacentHTML('beforebegin', '<button type="button" class="dugme iki" id="nasilDurak" aria-haspopup="dialog">Nasıl oynanır</button>');
   document.body.insertAdjacentHTML('beforeend', `
     <dialog id="nasil" aria-labelledby="nasilBaslik">
-      <header><h2 id="nasilBaslik">Nasıl oynanır</h2><button type="button" id="nasilKapat" autofocus>Kapat</button></header>
+      <header><h2 id="nasilBaslik">Nasıl oynanır</h2><button type="button" id="nasilTanit" hidden>Ekranı tanıt</button><button type="button" id="nasilKapat" autofocus>Kapat</button></header>
       <div id="nasilSayfa" tabindex="0" role="region" aria-labelledby="nasilBaslik">${bolumler.map(([ad, satir]) =>
         `<section><h3>${ad}</h3>${satir.map(x => `<p>${x}</p>`).join('')}</section>`).join('')}</div>
     </dialog>`);
   const pencere = $('nasil');
-  $('nasilAna').onclick = $('nasilDurak').onclick = () => { pencere.showModal(); $('nasilSayfa').scrollTop = 0; };
+  $('nasilAna').onclick = $('nasilDurak').onclick = () => { $('nasilTanit').hidden = !G || mod !== 'oyun' || !!G.kule || !!G.is || !!sahne; pencere.showModal(); $('nasilSayfa').scrollTop = 0; };
+  $('nasilTanit').onclick = () => { pencere.close(); duraklat(); Tanit.ac(); };
   $('nasilKapat').onclick = () => pencere.close();
   pencere.addEventListener('keydown', e => {
     e.stopPropagation(); // Esc oyunu sürdürmesin, yalnız pencereyi kapatsın.
