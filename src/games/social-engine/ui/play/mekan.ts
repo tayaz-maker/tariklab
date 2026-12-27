@@ -11,8 +11,9 @@ import { LADY } from "../../render/folk.ts";
 import { CLEAR, Pix, blend, dk, hex, lt, type Ink } from "../../render/pix.ts";
 import { resim } from "../../render/resim.ts";
 import { PH as H, PW as W, backdrop, keep, stamp } from "../scene.ts";
+import { faytonDevri } from "../../sim/street/akis.ts";
 
-export type Ekip = { ben: Look; halk: Look[]; sise: number; konuk: boolean; tohum: number };
+export type Ekip = { ben: Look; halk: Look[]; sise: number; konuk: boolean; tohum: number; devir?: ReturnType<typeof faytonDevri> };
 type Kisi = [look: Look, x: number, ayak: number, o?: Parameters<typeof stamp>[4]];
 /** The scenery, whoever stands in it (the further back the sooner), and what is in front of them. */
 export type Sahne = { kisiler: Kisi[]; on?: (g: Pix) => void };
@@ -499,6 +500,50 @@ IC.vapurturu = (g, e) => {
   const l = e.halk;
   return { kisiler: [...(l[0] ? [[l[0], 122, 66, { dir: 1, pose: "talk" }] as Kisi] : []), [e.ben, 62, 67, { dir: 1, pose: "talk" }], ...(l[1] ? [[l[1], 24, 66, { dir: 1, pose: "idle" }] as Kisi] : [])] };
 };
+/** From the bench of the carriage: a fringe above, a horse's back in front, the island on both sides. */
+IC.fayton = (g, e) => {
+  const at = e.devir !== "elektrik";
+  for (let y = 0; y < 34; y++) g.r(0, y, W, 1, blend(c("#52b0ea"), c("#ffe6c0"), y / 40));
+  // the sea between the pines, the other shore on it
+  g.r(0, 27, W, 8, c("#2f8fb4"));
+  for (let i = 0; i < 24; i++) g.r((i * 23) % W, 28 + (i * 5) % 7, 4, 1, c("#8fd4e4"));
+  for (let x = 96; x < W; x += 6) g.r(x, 25 - (x % 5), 5, 3 + (x % 5), c("#9ab0cc"));
+  // the ground and the road that goes up between them
+  for (let y = 34; y < H; y++) {
+    const v = (y - 34) / 36, sol = Math.round(82 - v * 62), sag = Math.round(94 + v * 62);
+    g.r(0, y, W, 1, c(y % 3 ? "#7aa84a" : "#86b454")).r(sol, y, sag - sol, 1, c(y % 5 ? "#d2b48c" : "#c4a47c"));
+    g.r(sol, y, 1 + Math.round(v * 3), 1, c("#f0e2c8")).r(sag - Math.round(v * 3), y, 1 + Math.round(v * 3), 1, c("#f0e2c8"));
+  }
+  // a wooden house with a tower on the left, bougainvillea over its wall
+  g.r(4, 10, 44, 30, c("#f6ead6")).r(4, 9, 44, 2, c("#8a4a38")).r(12, 0, 14, 11, c("#fff4e2")).r(10, 0, 18, 1, c("#8a4a38"));
+  for (let y = 13; y < 40; y += 3) g.r(4, y, 44, 1, c("#e4d2b8"));
+  for (const [x, y] of [[8, 15], [18, 15], [28, 15], [38, 15], [8, 27], [38, 27], [16, 3]] as const) g.r(x - 1, y - 1, 8, 9, c("#3f7f6a")).r(x + 1, y, 4, 7, c("#5a90b0"));
+  g.r(21, 27, 10, 13, c("#7a4a30")).r(20, 26, 12, 1, c("#8a4a38"));
+  for (let i = 0; i < 40; i++) g.e(2 + (i * 7) % 50, 36 + (i * 11) % 9, 2.4, 2, c(["#d8408a", "#f05aa0", "#4f8a3f"][i % 3]));
+  // stone pines on the right
+  for (const [x, y, r] of [[128, 14, 13], [158, 9, 17], [112, 22, 8]] as const) {
+    g.r(x - 1, y, 3, 40 - y, c("#7a4a34")).e(x, y, r, r * 0.46, c("#3f7a44")).e(x - 2, y - 2, r * 0.72, r * 0.26, c("#5f9c50"));
+  }
+  if (at) {
+    // the horse: a back, a neck, two ears that listen
+    const doru = c("#8a4a2c"), acik = c("#a4603a"), yele = c("#2e1a1c");
+    g.r(80, 48, 4, 20, dk(doru, 1)).r(94, 48, 4, 20, dk(doru, 1)).e(89, 45, 12, 10, doru).e(87, 42, 9, 6, acik).e(89, 34, 6, 8, doru).r(86, 27, 7, 9, doru).r(88, 24, 3, 14, yele);
+    g.r(84, 23, 2, 5, doru).r(93, 23, 2, 5, doru).r(88, 50, 3, 15, yele).r(87, 63, 5, 4, yele).r(77, 40, 24, 2, c("#c8323a")).r(88, 20, 3, 4, c("#c8323a")).p(89, 26, c("#3b9ae0"));
+    g.l(78, 41, 60, 69, c("#4a2a20")).l(100, 41, 118, 69, c("#4a2a20"));
+    g.r(64, 58, 3, 12, c("#6b4636")).r(111, 58, 3, 12, c("#6b4636"));
+  } else {
+    g.r(0, 56, W, 14, c("#e8ece6")).r(0, 55, W, 2, c("#2fae7a")).r(20, 59, 26, 7, c("#22303a")).r(22, 60, 14, 2, c("#4fe0a0")).e(60, 60, 10, 7, c("#2a3038")).e(60, 60, 7, 4.6, c("#e8ece6")).r(52, 59, 17, 2, c("#2a3038"));
+  }
+  return {
+    kisiler: [],
+    // the roof is nearer than anybody
+    on: (f) => {
+      f.r(0, 0, W, 3, c(at ? "#fff0d0" : "#f4f6f0"));
+      if (at) for (let x = 0; x < W; x += 6) f.r(x, 3, 6, 3, c((x / 6) % 2 ? "#c8323a" : "#ffc93f")).e(x + 3, 6, 2.4, 2, c((x / 6) % 2 ? "#c8323a" : "#ffc93f"));
+      for (const x of [2, 171]) f.r(x, 0, 3, H, c(at ? "#ffc93f" : "#a9b4cc"));
+    },
+  };
+};
 /** The colours of whoever plays here (world/play/semtoyun.ts tells their names). */
 const FORMA: Record<string, [string, string]> = { besiktas: ["#1c1c26", "#f8f8ff"], kadikoy: ["#ffd23f", "#23407f"], karagumruk: ["#c8233a", "#1c1c26"] };
 IC.tribun = (g, e) => {
@@ -588,9 +633,9 @@ export function mekanPic(w: World, id: string): string {
   const q = mekanOf(w, id), m = minuteOf(w);
   if (!q) return "";
   const p = w.player, ben = p.look, l = icerdekiler(w, q), t = saatOf(todOf(m)), kapi = !!kapali(w, q), masasi = p.masa?.y === q.id ? p.masa : undefined,
-    e: Ekip = { ben, halk: l.map((n) => n.look), sise: masasi?.sise ?? 0, konuk: !!masasi?.konuk, tohum: hashStr(q.id) % 997 };
-  return `<img class="masa" alt="" src="${keep(`mk|${q.id}|${t}|${kapi}|${e.sise}|${e.konuk}|${l.map((n) => n.id).join()}|${Object.values(ben).join()}`, () => {
-    const g = new Pix(W, H), ic = kapi || (DISARIDA.has(q.tur) && HERE.look?.resimler?.[HERE.look.houses[q.yer]?.anit ?? q.yer]) ? undefined : IC[q.tur], s = ic ? ic(g, e) : disari(g, e, q, t), cv = backdrop(g), x = cv.getContext("2d")!;
+    e: Ekip = { ben, halk: l.map((n) => n.look), sise: masasi?.sise ?? 0, konuk: !!masasi?.konuk, tohum: hashStr(q.id) % 997, devir: faytonDevri(m) };
+  return `<img class="masa" alt="" src="${keep(`mk|${q.id}|${q.tur === "fayton" ? e.devir : ""}${t}|${kapi}|${e.sise}|${e.konuk}|${l.map((n) => n.id).join()}|${Object.values(ben).join()}`, () => {
+    const g = new Pix(W, H), ic = kapi || (q.tur === "fayton" && e.devir === "dur") || (DISARIDA.has(q.tur) && HERE.look?.resimler?.[HERE.look.houses[q.yer]?.anit ?? q.yer]) ? undefined : IC[q.tur], s = ic ? ic(g, e) : disari(g, e, q, t), cv = backdrop(g), x = cv.getContext("2d")!;
     for (const [look, kx, ayak, o] of s.kisiler) stamp(x, look, kx, ayak, o);
     if (s.on) {
       const f = new Pix(W, H);

@@ -24,6 +24,8 @@ export type OzelMulk = {
   gelir: number;
   /** Months in which it earns more or less: twelve numbers, 1 is an ordinary month. */
   aylar?: number[];
+  /** One can spend the night in it, once the first repair is done. */
+  yatak?: true;
   /** Before one has bought it: two or three, in turn. */
   satilik: string[];
   tamir: [Tamir, Tamir, Tamir];

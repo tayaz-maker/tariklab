@@ -5,6 +5,7 @@ import { hm } from "../../../../core/time.ts";
 export const MULK: OzelMulk = {
   id: "beb.mulk", ad: "Sedef gezi teknesi", kisa: "gezi teknesi", x: 77.8, y: 20.5, yer: "beb.mulk", fiyat: 690000, gelir: 3050,
   aylar: [0.35, 0.4, 0.65, 0.95, 1.25, 1.5, 1.6, 1.6, 1.4, 1, 0.7, 0.6], bakan: "beb.temel",
+  yatak: true,
   satilik: [
     "Maun bir tekne, adı Sedef. Kaptan Temel “Kız değil, hanım,” diye düzeltti. “Altmış bir yaşında.”",
     "Kıçında “Satılık” yazıyor, burnunda “Belki”. İki yazıyı aynı kişi yazmamış.",

@@ -17,6 +17,7 @@ import { ageOf } from "./work/career.ts";
 import { makeNpc } from "./create.ts";
 import type { View } from "./money/finance.ts";
 import { DOCK, nextFerry } from "./street/ferry.ts";
+import { yatiAct, yatiGrup } from "./play/ada.ts";
 import { release, say, stir, till } from "./people/npc.ts";
 import { TRAM_FARE } from "./street/tram.ts";
 import { asGuest, lift } from "./street/misafir.ts";
@@ -195,8 +196,8 @@ export function kapiView(w: World, yer = ""): View {
       note: ride.drank ? "İçki kokusu geliyor. “İki kadeh içtim.”" : "“Yer var, çantanı da arkaya atarız.”",
       actions: [...(cok ? [] : l.filter((s) => s.tur === "durak")).map((s) => ({ id: `git:${s.to}:misafir:${ride.n.id}`, label: `${semtAdi(s.to)} · Arabaya bin` })),
         { id: "binme:" + ride.n.id, label: ride.drank ? "İçmişsin. Ben binmem, sen de sürme." : "Sağ ol, burada bekleyeceğim." }],
-    }] : [])],
-    closed: l.length ? undefined : "Buradan şimdilik bir yere sefer yok.",
+    }] : []), ...(!yer && k && !why ? yatiGrup(w) : [])],
+    closed: l.length || (!yer && k && !why && yatiGrup(w).length) ? undefined : "Buradan şimdilik bir yere sefer yok.",
   };
 }
 export function kapiAct(w: World, action: string): string {
@@ -212,6 +213,7 @@ export function kapiAct(w: World, action: string): string {
     p.done.birakayim = dayOf(m);
     return ride.drank ? "Anahtarı cebine koydu. “Haklısın, birlikte bekleyelim.”" : "“Peki, görüşürüz.”";
   }
+  if (verb === "yati" && k && !why) return yatiAct(w, to);
   if (!s) return "Öyle bir sefer yok.";
   if (guest) Object.assign(s, { at: m, dk: Math.round(s.dk * 0.8), tl: 0, off: undefined });
   if (why || s.off) return `Olmaz: ${why || s.off}.`;

@@ -5,6 +5,7 @@ import { hm } from "../../../../core/time.ts";
 export const MULK: OzelMulk = {
   id: "sul.mulk", ad: "Teraslı Pansiyon", kisa: "teraslı pansiyon", x: 3.5, y: 9.5, yer: "sul.mulk", fiyat: 540000, gelir: 2250,
   aylar: [0.55, 0.6, 0.85, 1.15, 1.3, 1.25, 1.2, 1.2, 1.25, 1.15, 0.75, 0.75], bakan: "sul.mine",
+  yatak: true,
   satilik: [
     "Beş oda, bir teras. Kâğıtta “Deniz manzaralı” yazıyor. Altına biri “Sandalyeye çıkınca” diye eklemiş.",
     "Resepsiyonda bir zil var. Bastın, yukarıdan bir martı cevap verdi. Kâtip o çıktı.",

@@ -9,6 +9,7 @@ import type { Mekan } from "../../world/areas/mekan.ts";
 import { GOODS } from "../../world/money/goods.ts";
 import { BOGAZ, CARSI, ESYA, MAC, MAHALLELER, PADOK, RAKIPLER, TAKIM, TUR } from "../../world/play/semtoyun.ts";
 import { FIRST } from "../../world/district.ts";
+import { faytonAct, faytonGrup } from "./ada.ts";
 import { duy } from "../body/duygu.ts";
 import { lodos } from "../body/fate.ts";
 import { hold } from "../body/vice.ts";
@@ -298,10 +299,11 @@ function padokAct(w: World): string {
 
 // ---- where they hang --------------------------------------------------------------------------------------------------------------------------------------
 export const oyunGrup = (w: World, q: Mekan): Group[] =>
-  q.tur === "carsi" ? carsiGrup(w, q) : q.tur === "vapurturu" ? turGrup(w) : q.tur === "tribun" ? tribunGrup(w) : q.tur === "hipodrom" ? padokGrup(w) : [];
+  q.tur === "carsi" ? carsiGrup(w, q) : q.tur === "vapurturu" ? turGrup(w) : q.tur === "tribun" ? tribunGrup(w) : q.tur === "hipodrom" ? padokGrup(w) : q.tur === "fayton" ? faytonGrup(w) : [];
 export function oyunAct(w: World, q: Mekan, id: string, el: number | null): string {
   if (q.tur === "carsi") return carsiAct(w, q, id);
   if (q.tur === "vapurturu" && (id === "avrupa" || id === "anadolu")) return turAct(w, id);
   if (q.tur === "tribun") return tribunAct(w, id, el);
+  if (q.tur === "fayton") return faytonAct(w, id);
   return q.tur === "hipodrom" && id === "padok" ? padokAct(w) : "";
 }

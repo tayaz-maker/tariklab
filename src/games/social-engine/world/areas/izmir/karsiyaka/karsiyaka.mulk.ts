@@ -4,6 +4,7 @@ import type { OzelMulk } from "../../mulk.ts";
 export const MULK: OzelMulk = {
   id: "ksk.mulk", ad: "“Kör Talih” yelkenlisi", kisa: "yelkenli", x: 103.5, y: 20.5, yer: "ksk.yelken", fiyat: 340000, gelir: 1500,
   aylar: [0.3, 0.3, 0.6, 0.9, 1.3, 1.6, 1.7, 1.7, 1.4, 0.9, 0.5, 0.3], bakan: "ksk.onur",
+  yatak: true,
   satilik: [
     "On iki metre tekne, adı “Kör Talih”. “Adı eski sahibinden,” dediler. “Eski sahibi nerede?” “Karada.”",
     "Direğe “Satılık” flaması çekmişler. Rüzgâr yalnız “Sat” kısmını gösteriyor.",

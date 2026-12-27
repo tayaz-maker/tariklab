@@ -1,9 +1,11 @@
 // Local traffic is a view of the street clock. Only the short delays for people, trams and one another
 // live between frames. Neither the cars nor those delays belong to a life or use a random stream.
 import { hash } from "../../core/rng.ts";
-import { TPM, hm, minuteOf, todOf } from "../../core/time.ts";
+import { TPM, dateOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import type { World } from "../../core/types.ts";
 import { HERE } from "../../world/district.ts";
+import { kayitOf } from "../../world/areas/index.ts";
+import { ilceOf } from "../../world/turkiye.ts";
 import type { Serit } from "../../world/plan.ts";
 import { probe, roadside, type Vehicle } from "./body.ts";
 import { tramCar, tramRuns } from "./tram.ts";
@@ -40,6 +42,20 @@ export function seritEngeli([left, span, y, r]: Serit, parked: Vehicle[]): [numb
   return null;
 }
 
+/** What goes round the island: the horses until the stables were shut in December of 2019, nothing for half a year, then the quiet cars. */
+export function faytonDevri(m: number): "at" | "dur" | "elektrik" {
+  const d = dateOf(m), no = d.y * 10000 + d.mo * 100 + d.d;
+  return no < 20191220 ? "at" : no < 20200628 ? "dur" : "elektrik";
+}
+/** Nothing with an engine is let on to the island: carriages in the road, bicycles by the water. */
+export const adaMi = (yer: string | undefined): boolean => !!yer && !!ilceOf(kayitOf(yer)?.ilce ?? "")?.ada;
+function neyle(w: World, lane: Lane): string {
+  if (!adaMi(w.place)) return lane.r < 1 ? "scooter" : "araba";
+  const d = faytonDevri(minuteOf(w));
+  return lane.r < 1 ? "bisiklet" : d === "at" ? "fayton" : d === "elektrik" ? "elektrikli" : "";
+}
+const HIZ: Record<string, number> = { fayton: 2.1, elektrikli: 2.8, bisiklet: 2.9 };
+
 type Foot = { x: number; y: number };
 function people(w: World): Foot[] {
   const p = w.player, out: Foot[] = [];
@@ -50,7 +66,7 @@ function people(w: World): Foot[] {
   return out;
 }
 function occupied(c: Vehicle, foot: Foot[], extra = 0): boolean {
-  const u = Math.cos(c.a), v = Math.sin(c.a), two = c.k === "scooter";
+  const u = Math.cos(c.a), v = Math.sin(c.a), two = c.k === "scooter" || c.k === "bisiklet";
   for (const q of foot) {
     const dx = q.x - c.x, dy = q.y - c.y, along = dx * u + dy * v;
     if (along < (extra ? -0.25 : -1.5) || along > (two ? 1.1 : 1.5) + extra) continue;
@@ -62,8 +78,9 @@ function occupied(c: Vehicle, foot: Foot[], extra = 0): boolean {
 function start(w: World, roads: Vehicle[], foot: Foot[]): Frame {
   const frame: Frame = { tick: w.tick, place: w.place, cars: [], drivers: [] };
   for (const [i, lane] of lanesOf(w).entries()) {
-    const leg = lane.span + Math.PI * lane.r, k = lane.r < 1 ? "scooter" : "araba",
+    const leg = lane.span + Math.PI * lane.r, k = neyle(w, lane),
       phase = (w.tick / TPM * 3 + lane.span * hash(w.seed, lane.left) + (i === 2 ? leg : 0)) % (2 * leg);
+    if (!k) continue;
     // A location is also checked when opening an old life with a driver already on the road.
     for (let by = 0; by < 2 * leg; by += 2) {
       const distance = phase + by, car = { ...pose(lane, distance), k, id: -80 - i, col: Math.floor(hash(w.seed, i, 7) * 6), v: 0 };
@@ -102,7 +119,7 @@ function advance(w: World, d: Driver, cars: Car[], roads: Vehicle[], foot: Foot[
     };
   const toStop = d.stop - d.distance, braking = car.v * car.v / 14;
   const wait = occupied(car, foot, 0.5 + braking) || (tramRuns(at) && crossing(d, at)) || !clear(0.45 + braking);
-  car.v = wait ? Math.max(0, car.v - 0.4) : Math.min(3.6, car.v + 0.22, Math.sqrt(14 * toStop));
+  car.v = wait ? Math.max(0, car.v - 0.4) : Math.min(HIZ[car.k] ?? 3.6, car.v + 0.22, Math.sqrt(14 * toStop));
   const by = Math.min(toStop, car.v / TPM);
   if (!by || !clear(by)) {
     car.v = 0;

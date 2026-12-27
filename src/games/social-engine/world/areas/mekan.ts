@@ -10,7 +10,7 @@ export const TURLER = {
   hamam: "Hamam", kaplica: "Kaplıca", muze: "Müze, ören yeri", manzara: "Manzara", teleferik: "Teleferik", sandal: "Sandal, pedal botu", bisiklet: "Bisiklet yolu",
   lunapark: "Lunapark", sahne: "Tiyatro, opera, konser", sinema: "Sinema", hipodrom: "Hipodrom", halisaha: "Halı saha", spor: "Spor alanı",
   pazar: "Semt pazarı", hal: "Toptancı hali", sanayi: "Sanayi sitesi", balik: "Balık ekmek, balık hali", lezzet: "Yerin lezzeti", atolye: "Usta atölyesi",
-  koru: "Koru, göl kıyısı, piknik", ziyaret: "Türbe, cemevi, kilise ziyareti", dugun: "Düğün salonu", okulbahcesi: "Kampüs", dernek: "Dernek, lokal", carsi: "Kapalı çarşı, pazarlık", vapurturu: "Boğaz turu, ada vapuru", tribun: "Maç günü, tribün", racon: "Racon kahvesi", fuar: "Fuar",
+  koru: "Koru, göl kıyısı, piknik", ziyaret: "Türbe, cemevi, kilise ziyareti", dugun: "Düğün salonu", okulbahcesi: "Kampüs", dernek: "Dernek, lokal", carsi: "Kapalı çarşı, pazarlık", vapurturu: "Boğaz turu, ada vapuru", tribun: "Maç günü, tribün", racon: "Racon kahvesi", fuar: "Fuar", fayton: "Fayton durağı",
 } as const;
 export type Tur = keyof typeof TURLER;
 /** Where something is poured. */
@@ -113,7 +113,7 @@ export const UYGUN: Record<string, Uygun> = {
   // where the streets have a law of their own, and where the walls are high
   gaziosmanpasa: { olur: ["racon", "halisaha", "pazar", "dernek", "sanayi", "dugun", "caybahcesi", "lezzet"], olmaz: ["pavyon", "kulup"], icki: true },
   beykoz: { olur: ["koru", "meyhane", "balik", "manzara", "spor", "muze", "vapurturu", "caybahcesi", "lezzet"], olmaz: ["pavyon", "kulup", "hal", "sanayi", "racon"], icki: true },
-  adalar: { olur: ["vapurturu", "bisiklet", "manzara", "koru", "meyhane", "ziyaret", "caybahcesi", "lezzet", "muze"], olmaz: ["pavyon", "kulup", "hal", "sanayi"], icki: true },
+  adalar: { olur: ["fayton", "vapurturu", "bisiklet", "manzara", "koru", "meyhane", "ziyaret", "caybahcesi", "lezzet", "muze"], olmaz: ["pavyon", "kulup", "hal", "sanayi"], icki: true },
   beylikduzu: { olur: ["koru", "fuar", "nargile", "spor", "gazoz", "lezzet"], olmaz: ["pavyon"], icki: true },
 };
 /** Quarters that are not like the rest of their district. The owner's word (27 December 2026) on Karagümrük: "sadece mafyatik işler olsun burada". */
@@ -127,5 +127,5 @@ export const uygunMu = (ilce: string, tur: Tur, semt = ""): string => {
   if (!u) return "";
   if (u.olmaz.includes(tur)) return `burada ${TURLER[tur].toLocaleLowerCase("tr")} olmaz`;
   if (!u.icki && ICKILI.includes(tur)) return "burada içkili yer olmaz";
-  return u.olur.includes(tur) || gunduz.includes(tur) || !["pavyon", "kulup", "hipodrom", "teleferik", "kaplica", "hal", "sandal", "carsi", "vapurturu", "tribun", "racon"].includes(tur) ? "" : `burada ${TURLER[tur].toLocaleLowerCase("tr")} yok`;
+  return u.olur.includes(tur) || gunduz.includes(tur) || !["pavyon", "kulup", "hipodrom", "teleferik", "kaplica", "hal", "sandal", "carsi", "vapurturu", "tribun", "racon", "fayton"].includes(tur) ? "" : `burada ${TURLER[tur].toLocaleLowerCase("tr")} yok`;
 };

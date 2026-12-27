@@ -5,6 +5,7 @@ import { hm } from "../../../../core/time.ts";
 export const MULK: OzelMulk = {
   id: "gal.mulk", ad: "Kuleye bakan çatı atölyesi", kisa: "çatı atölyesi", x: 44.5, y: 9.5, yer: "gal.mulk", fiyat: 410000, gelir: 1700,
   aylar: [0.8, 0.85, 1, 1.1, 1.15, 1.05, 0.95, 0.95, 1.1, 1.1, 0.95, 0.9], bakan: "gal.fulya",
+  yatak: true,
   satilik: [
     "Yedi kat merdiven, asansör yok. Kâğıtta “Dinç alıcıya” yazıyor. Altıncı katta bir sandalye bırakmışlar.",
     "Pencereden kule görünüyor. O kadar yakın ki kuledekiler el salladı, sen de perde baktın.",

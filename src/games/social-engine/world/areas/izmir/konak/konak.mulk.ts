@@ -5,6 +5,7 @@ import { hm } from "../../../../core/time.ts";
 export const MULK: OzelMulk = {
   id: "kon.mulk", ad: "Alsancak’ta cumbalı ev", kisa: "cumbalı ev", x: 111.5, y: 9.5, yer: "kon.cumba", fiyat: 460000, gelir: 1850,
   aylar: [0.6, 0.6, 0.8, 1, 1.2, 1.4, 1.5, 1.5, 1.35, 1, 0.7, 0.65], bakan: "kon.guniz",
+  yatak: true,
   satilik: [
     "Cumbanın camında bir tül, tülün ardında bir “Satılık” kâğıdı. Kâğıt da sokağı seyrediyor.",
     "Ev yüz yirmi yaşında. Emlakçı “Genç gösteriyor,” dedi, bir panjur düştü.",
