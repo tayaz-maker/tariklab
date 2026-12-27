@@ -23,6 +23,8 @@ export type UcSahne = {
 const BAVUL: Record<Bavul, Ink> = { kirmizi: 0xd8344a, siyah: 0x2c2a3c, mavi: 0x2f6fd0 };
 const MEMUR: Look = { skin: 1, hair: 2, style: 1, top: 9, bottom: 1, build: 1, extra: 2 }, GOREVLI: Look = { skin: 0, hair: 3, style: 3, top: 5, bottom: 1, build: 0, extra: 4 };
 const boyali = (c: Ctx, renk: string, x: number, y: number, w: number, h: number): void => { c.fillStyle = renk; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+/** Under the words that lie over the picture (ui/yolculuk.ts): whatever is to be read stands lower than this. */
+const sozAlti = (q: Sahne): number => (q.H > q.W ? 108 : 71);
 const yerde = (q: Sahne): number => Math.round(q.H * (q.H > q.W ? 0.66 : 0.8));
 
 /** A suitcase on its wheels. */
@@ -46,14 +48,14 @@ const ucak = (renk: string, ad: string, isikli: boolean): HTMLCanvasElement => p
 });
 /** The board: ours blinks among the others. */
 function tabela(c: Ctx, q: Sahne, u: UcSahne, x: number, y: number, w: number): void {
-  const n = 4, YER = ["TZX", "BJV", "DLM", "VAN", "GZT", "AYT", "ERZ"];
-  c.drawImage(pic(`uc:tabela:${w}`, () => new Pix(w, 14 + n * 13).r(0, 0, w, 14 + n * 13, OUT).r(1, 1, w - 2, 12 + n * 13, 0x14122a).r(1, 1, w - 2, 10, 0x2a2650).put(word(u.pl ? "ODLOTY" : "GİDİŞ", 0xffe04a), 5, 2)), x, y);
+  const n = 3, YER = ["TZX", "BJV", "DLM", "VAN", "GZT", "AYT", "ERZ"];
+  c.drawImage(pic(`uc:tabela:${w}:${u.pl ? 1 : 0}`, () => new Pix(w, 14 + n * 13).r(0, 0, w, 14 + n * 13, OUT).r(1, 1, w - 2, 12 + n * 13, 0x14122a).r(1, 1, w - 2, 10, 0x2a2650).put(word(u.pl ? "ODLOTY" : "GİDİŞ", 0xffe04a), 5, 2)), x, y);
   for (let i = 0; i < n; i++) {
     const benim = i === 1, yy = y + 14 + i * 13, sa = benim ? u.kalkis : `${10 + ((q.tohum + i * 3) % 12)}.${(q.tohum * (i + 2)) % 6}5`, yaniyor = Math.sin(q.s * 5) > -0.3, ink = benim ? (u.rotar ? "#ff7a5a" : "#ffe04a") : "#9ad8ff";
     if (benim && yaniyor) boyali(c, "#3a3470", x + 2, yy - 1, w - 4, 12);
     c.drawImage(harf(sa, ink), x + 5, yy);
     c.drawImage(harf(benim ? u.b : YER[(q.tohum + i * 2) % YER.length], ink), x + 40, yy);
-    if (w > 118) c.drawImage(harf(benim ? (u.rotar ? `+${u.rotar} DK` : u.pl ? "NA CZAS" : "ZAMANINDA") : ["KAPI", "RÖTAR", "SON"][(q.tohum + i) % 3], ink), x + 72, yy);
+    if (w > 134) c.drawImage(harf(benim ? (u.rotar ? `+${u.rotar} DK` : u.pl ? "NA CZAS" : "ZAMANINDA") : ["KAPI", "RÖTAR", "SON"][(q.tohum + i) % 3], ink), x + 72, yy);
   }
 }
 const harf = (t: string, ink: string): HTMLCanvasElement => pic(`uc:harf:${t}:${ink}`, () => new Pix(wordWidth(t) + 2, 13).put(word(t, hex(ink)), 0, 0));
@@ -80,12 +82,12 @@ function zemin(c: Ctx, q: Sahne, yer: number, a = "#d6d2e2"): void {
 const sirada = (q: Sahne, i: number): Look => q.halk[i % Math.max(1, q.halk.length)] ?? MEMUR;
 
 function salon(c: Ctx, q: Sahne, u: UcSahne): void {
-  const yer = yerde(q), o = Math.round(q.W / 2), bw = q.W > 260 ? 150 : 112;
+  const yer = yerde(q), o = Math.round(q.W / 2), bw = q.W > 340 ? 146 : 94;
   camekan(c, q, u, yer - 34, o - 60 - u.p * 26);
   zemin(c, q, yer - 34);
   // a roof like the inside of a wing
   for (let x = -20; x < q.W; x += 34) for (let k = 0; k < 9; k++) boyali(c, k < 2 ? "#ffffff" : "#c8cede", x + k * 4, 26 - k * 3, 5, 3);
-  tabela(c, q, u, q.H > q.W ? o - Math.round(bw / 2) : o - bw - 26, q.H > q.W ? 66 : 30, bw);
+  tabela(c, q, u, Math.max(3, o - bw - 26), sozAlti(q), bw);
   // the counters
   const kx = o + 16, r = hex(u.renk);
   c.drawImage(pic(`uc:kontuar:${u.renk}`, () => { const g = new Pix(92, 52); for (const x of [0, 46]) g.r(x + 2, 18, 40, 30, 0xf2f0fa).r(x + 2, 18, 40, 5, r).r(x + 2, 18, 40, 1, lt(r, 1.7)).r(x + 2, 44, 40, 4, 0xb0a8c8).r(x + 26, 6, 13, 10, OUT).r(x + 27, 7, 11, 8, 0x5ac8f0).r(x + 31, 16, 3, 3, 0x6a6488); return g.line(); }), kx - 6, yer - 50);
@@ -109,7 +111,7 @@ function guvenlik(c: Ctx, q: Sahne, u: UcSahne): void {
   for (let x = o % 48; x < q.W; x += 48) boyali(c, "#bcc3d8", x, 0, 2, yer);
   for (let x = -10; x < q.W; x += 62) { boyali(c, "#ffffff", x, 24, 40, 5); isilti(c, x + 20, 28, 34, "#fffbe8", 0.5); }
   zemin(c, q, yer, "#c8c4d8");
-  c.drawImage(yazi(u.pl ? "KONTROLA BEZPIECZEŃSTWA" : "GÜVENLİK KONTROLÜ", "#ffffff", "#2a4a9a"), o - 62, yer - 128);
+  c.drawImage(yazi(u.pl ? "KONTROLA BEZPIECZEŃSTWA" : "GÜVENLİK KONTROLÜ", "#ffffff", "#2a4a9a"), Math.max(4, o - (q.H > q.W ? 92 : 128)), Math.max(yer - 128, sozAlti(q)));
   // what looks into the bags, and what it sees
   c.drawImage(pic("uc:xray", () => new Pix(96, 74).r(8, 14, 62, 50, 0xe8ecf6).r(8, 14, 62, 6, 0x3a5ab0).r(14, 30, 50, 24, 0x1a1830).r(0, 54, 96, 8, 0x3a3650).r(0, 54, 96, 1, 0x7a769a).r(6, 62, 4, 12, 0x5a5670).r(84, 62, 4, 12, 0x5a5670).r(44, 0, 34, 24, OUT).r(46, 2, 30, 20, 0x0e2440).line()), o - 108, yer - 66);
   for (let i = 0; i < 5; i++) boyali(c, i % 2 ? "#4a3a30" : "#2c2230", o - 94 + i * 10, yer - 36, 10, 22);
@@ -197,9 +199,10 @@ function kapida(c: Ctx, q: Sahne, u: UcSahne): void {
   boyali(c, "#d8dcea", o + 72, yer - 78, q.W, 30); boyali(c, "#9aa2ba", o + 72, yer - 78, q.W, 2); for (let x = o + 78; x < q.W; x += 12) boyali(c, "#5a6a94", x, yer - 70, 7, 9);
   zemin(c, q, yer - 22, "#cfcadd");
   const t = yazi(`${u.pl ? "BRAMKA" : "KAPI"} ${200 + (q.tohum % 30)}`, "#1a1424", "#ffd23f");
-  c.drawImage(t, o + 20, yer - 116);
+  const ty = Math.max(yer - 116, sozAlti(q));
+  c.drawImage(t, o + 20, ty);
   const n = yazi(u.rotar ? `${u.no} · +${u.rotar} DK` : u.no, u.rotar ? "#ff8a6a" : "#9ad8ff", "#14122a");
-  c.drawImage(n, Math.min(o + 20, q.W - n.width - 3), yer - 100);
+  c.drawImage(n, Math.min(o + 20, q.W - n.width - 3), ty + 16);
   // rows of seats; one of them is one's own
   const koltuk = pic(`uc:koltuk:${u.renk}`, () => { const g = new Pix(100, 30); for (let i = 0; i < 4; i++) g.r(2 + i * 24, 2, 21, 13, 0x3a4a80).r(2 + i * 24, 2, 21, 2, 0x7a8ac8).r(2 + i * 24, 15, 21, 5, 0x2a3460); g.r(0, 20, 100, 3, 0x9aa2ba).r(10, 22, 3, 8, 0x6a7290).r(87, 22, 3, 8, 0x6a7290); return g.line(); });
   for (const [x, y, k] of [[o - 96, yer - 16, 0], [o + 8, yer - 16, 1], [o - 60, yer + 22, 2]] as const) {
@@ -264,10 +267,10 @@ function gokte(c: Ctx, q: Sahne, u: UcSahne): void {
 const bulut = (n: number): HTMLCanvasElement => pic(`uc:bulut:${n}`, () => { const g = new Pix(96, 34); for (const [x, y, r] of [[18, 22, 12], [36, 15, 14], [56, 14 + n, 15], [76, 22, 12]]) g.e(x, y + 4, r + 3, r * 0.62, 0xc4ccec).e(x, y, r + 2, r * 0.62, 0xffffff); return g; });
 function bant(c: Ctx, q: Sahne, u: UcSahne): void {
   const yer = yerde(q), o = Math.round(q.W / 2), geldi = u.yap.includes("geldi") || u.yap.includes("tek"), aldi = u.yap.includes("aldi") && !u.yap.includes("tek");
-  boyali(c, "#dcd8e8", 0, 0, q.W, yer); boyali(c, "#c8c2da", 0, yer - 60, q.W, 60); boyali(c, "#3a3260", 0, yer - 112, q.W, 20);
+  boyali(c, "#dcd8e8", 0, 0, q.W, yer); boyali(c, "#c8c2da", 0, yer - 60, q.W, 60); const ys = Math.max(yer - 112, sozAlti(q)); boyali(c, "#3a3260", 0, ys, q.W, 20);
   for (let x = -14; x < q.W; x += 58) { boyali(c, "#ffffff", x, 22, 36, 5); isilti(c, x + 18, 26, 30, "#fffbe8", 0.5); }
   const t = yazi(`${u.pl ? "BAGAŻ" : "BAGAJ"} · ${u.no}`, "#ffe04a", "#1c1236");
-  c.drawImage(t, o - Math.round(t.width / 2), yer - 110);
+  c.drawImage(t, o - Math.round(t.width / 2), ys + 2);
   zemin(c, q, yer, "#cfcadd");
   // the belt: up through a curtain, round, and back into the wall
   const bw = Math.min(q.W - 16, 230), bx = o - Math.round(bw / 2), by = yer - 6;
@@ -290,7 +293,7 @@ export function ucakta(c: Ctx, q: Sahne): void {
   if (u.adim === "yol" || u.adim === "sehir") {
     // the ride out and in: by rail where there are rails, else on the airport bus
     const y = { ...q, t: u.p, hiz: hizi(u.p), son: 2600, yol: 2600 * gidilen(u.p), soz: undefined };
-    return u.hat ? metroda(c, { ...y, tur: "metro", hat: u.hat, nereden: u.hat.duraklar[0], nereye: u.hat.duraklar.at(-1)! }) : sokakta(c, { ...y, tur: "otobus", renk: "#e8eaf4", nereye: u.adim === "yol" ? q.nereden : "Merkez", son: 1150, yol: 1150 * gidilen(u.p) });
+    return u.hat ? metroda(c, { ...y, tur: "metro", hat: u.hat, nereden: u.hat.duraklar[0], nereye: u.hat.duraklar.at(-1)! }) : sokakta(c, { ...y, tur: "otobus", renk: "#e8eaf4", nereden: u.adim === "sehir" ? q.nereye : q.nereden, nereye: u.adim === "yol" ? q.nereden : "Merkez", son: 1150, yol: 1150 * gidilen(u.p) });
   }
   const f = { salon, guvenlik, pasaport: gise, giris: gise, kapi: kapida, ucus: gokte, bant }[u.adim];
   f(c, q, u);
