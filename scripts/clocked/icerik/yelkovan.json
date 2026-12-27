@@ -161,7 +161,7 @@
     { "id": "meydan_asansor", "saat": [420, 990], "soz": "Hastanede asansörün önüne iskemle dizmişler. En öndeki “Yerimi tutacak biri yok mu? Eve gidip üstümü değiştireyim” diyor.",
       "secenekler": [
         { "id": "bekle", "t": "Yerini ücretle tut", "etki": { "saat": "+cokaz" }, "cevap": "Döndüğünde yakası kolalıydı. Üst katın kapısında nikâh memuru bekliyormuş." },
-        { "id": "sira", "t": "Kuyruğu merdivene taşı", "etki": { "saat": "-az", "itibar": 1 }, "cevap": "Basamaklara oturdular. En üstteki aşağı bakıp hangi ara sırasının geldiğini sordu." }
+        { "id": "sira", "t": "Kuyruğu merdivene taşı", "etki": { "saat": "-az", "itibar": 1 }, "cevap": "Basamaklara oturdular. En üstteki aşağı eğilip sıranın kimde olduğunu sordu." }
       ] },
     { "id": "meydan_cicek", "saat": [600, 1200], "soz": "İdare’ye gelen çelenk yanlışlıkla karakola dikilmiş. “Bir ömür mutluluklar.” Çiçekçi geri almaya utanıyor.",
       "secenekler": [

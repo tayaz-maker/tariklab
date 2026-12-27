@@ -340,7 +340,7 @@ async function yeniGun(hapis) {
     G.hiz=1; G.sabahHapis=!!hapis;
     perdeSabahi(); if(hapis) Arka.hapis(); gunuAc(); Mahalle.sabah(); Dakka.guncelle();
     Gelisim.sabah();
-    $('gunOlay').textContent = [ajandaMetni(),sokakNotu(),Mahalle.ilan(),Gelisim.ilan()].filter(Boolean).join('\n');
+    $('gunOlay').textContent = [ajandaMetni(),sokakNotu(),Semt.ilan(),Mahalle.ilan(),Gelisim.ilan()].filter(Boolean).join('\n');
     if (ONERI_ELIF.izGunleri.includes(G.gun)) { perde(false); await hatira(); }
   }
   if (!SADE && !hapis) Object.assign(oy,{x:KAPI.ev.x,y:KAPI.ev.y+5,yon:0});
