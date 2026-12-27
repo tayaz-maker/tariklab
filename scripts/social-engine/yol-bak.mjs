@@ -17,6 +17,7 @@ page.on("pageerror", (e) => wrong.push(e.message));
 await page.setContent("<body style='margin:6px;background:#1a1624;color:#fff;font:600 13px sans-serif'></body>");
 await page.addScriptTag({ content: outputFiles[0].text });
 wrong.push(...(await page.evaluate((names) => {
+  const { metrobuste, ARKA, MB_HAT, gidilen, hizi } = window;
   const L = (i) => ({ skin: i % 4, hair: (i * 3) % 6, style: i % 6, top: (i * 5) % 12, bottom: i % 5, build: i % 3, extra: 0 }), bad = [], son = 2300;
   for (const ad of names.length ? names : Object.keys(ARKA)) {
     if (!MB_HAT.includes(ad)) { bad.push(`"${ad}" world/metrobus.ts içindeki listede yok`); continue; }

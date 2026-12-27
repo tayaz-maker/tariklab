@@ -1,1 +1,0 @@
-export{H as gec}from"./world-DypqofSW.js";

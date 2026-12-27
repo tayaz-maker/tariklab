@@ -45,7 +45,7 @@ iki cadde haritanın bir ucundan öbürüne, boş toprak en çok yüzde sekiz. K
 | `kisiler` | En az 28 komşu. `P(kimlik, ad, hitap, yaş, ev, görünüş, kalkış, yatış, sosyallik, uğraşlar, iş)` (`world/kisi.ts`) |
 | `kadinlar` | Kadın olanların kimlikleri (portre ve ses için) |
 | `kediler` | En az 2: `[kimlik, ad, renk 0–5]` |
-| `kapilar` | Nereden gelinip gidilir: `iskele` (yalnız denizi olan yerde), `durak`, `metro`, `otogar` (şehirler arası; her şehirde **bir** yerde, listede `otogar: true` yazanda), `yaya` (aynı ilçenin öbür semtine yürüyen yol). İlki boş ve açık bir yerde dursun |
+| `kapilar` | Nereden gelinip gidilir: `iskele` (yalnız denizi olan yerde), `durak`, `metro`, `metrobus` (yalnız `world/metrobus.ts: MB` içindeki semtlerde; oradaysa zorunlu), `otogar` (şehirler arası; her şehirde **bir** yerde, listede `otogar: true` yazanda), `yaya` (aynı ilçenin öbür semtine yürüyen yol). İlki boş ve açık bir yerde dursun |
 | `imza` | Semti kendisi yapan beş cümle: yer, ses, hava, yılda bir gün, başka yerde olmayan geçim. `yer` ilk gelişte ekranda okunur |
 | `own` | Her komşunun kendi gününe dair üçer cümlesi |
 | `bio` | Tanıştıkça anlattıkları: tam üç cümle, birbirinin devamı |

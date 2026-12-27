@@ -3583,6 +3583,7 @@ and saves are untouched. What was found and repaired:
 - Every quarter has one property of its own that is no flat: a shop in the covered bazaar, an old cinema, a boat, a racehorse, a wooden mansion on the island. It is bought at its door, put right in three steps, looked after by a neighbour, and sold for less than was put into it.
 - New rules hang on the places of a quarter: a table at which the street settles its affairs, haggling in the bazaar, boat trips with a book of sights, home matches, the paddock. Daramcık has all of them in a form of its own.
 - No engines on the Islands: horse carriages until the winter of 2019, quiet electric cars from the summer of 2020, as it was. Whoever misses the last boat, in any quarter, can take a room, sleep in a place of their own there or sit it out on a bench.
-- Saves keep version 11 and the existing keys. A special property, the state of a racon table, a match-day record and the counters of the trips are optional. No new permissions, media files or dependencies.
+- The metrobus runs where it really does: forty-four stations, day and night, with stairs up to it in Kadıköy, Karagümrük and Balat. One guesses where the door will stand, takes this one or the next, finds a seat, looks down from the bridge, moves to the door in time, and has the machine at the way out give back what has not been ridden.
+- Saves keep version 11 and the existing keys. A metrobus ticket, a special property, the state of a racon table, a match-day record and the counters of the trips are optional. No new permissions, media files or dependencies.
 - The checks of this game may run longer before they are cut off (`social-engine-quality.yml`: 60 and 120 minutes); none was removed or loosened.
 - Native follow-up: no.

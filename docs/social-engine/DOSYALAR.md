@@ -31,6 +31,7 @@ aynı adla durur. Örnek: fatura → `sim/money/bills.ts`, `world/money/bills.ts
 | Racon masası, iki tayfa | `sim/crime/racon.ts`, `world/crime/racon.ts` | `tests/racon.test.ts` |
 | Çarşıda pazarlık, Boğaz ve Haliç turu, ada vapuru, maç günü, padok | `sim/play/semtoyun.ts`, `world/play/semtoyun.ts` | `tests/semtoyun.test.ts` |
 | Fayton, elektrikli araç, geceyi başka yerde geçirmek | `sim/play/ada.ts`, `world/play/ada.ts`; sokaktaki araç `sim/street/akis.ts`, çizimi `render/wheels.ts` | `tests/ada.test.ts` |
+| Metrobüs: hat, durak, yolculuk, iade | `world/metrobus.ts`, `sim/street/metrobus.ts`, `world/street/metrobus.ts`; sahnesi `render/yol/metrobus.ts` ve `duraklar.ts`; sokaktaki kapısı `world/areas/istanbul/metrobus.yapilar.ts` | `tests/metrobus.test.ts` |
 | Metro ya da tramvay hattı, durak | `world/ulasim.ts`; yerin durağı `world/areas/index.ts: istasyon` | `tests/ulasim.test.ts` |
 | Yolculuk sahnesi | `render/yol/`, ekranı `ui/street/gecit.ts`, kulak misafiri sözler `world/street/laflar.ts` | `scripts/social-engine/gecit.mjs` |
 | Yerin arabaları | Yerin dosyasında `plan.trafik` | `tests/akis.test.ts` |

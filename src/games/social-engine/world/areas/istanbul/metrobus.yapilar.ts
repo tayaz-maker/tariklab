@@ -28,7 +28,7 @@ export const AYVANSARAY = giris(64, 40);
 /** Söğütlüçeşme: at the head of a lane two cells wide, and a board over the mouth of it for whoever comes along the avenue. */
 export const SOGUTLUCESME = giris(40, 32, false);
 export const TABELA: Resim = {
-  w: 60, h: 64, ox: 0, oy: -64,
-  ciz: [["r", 10, 6, 3, 57, CELIK], ["r", 47, 6, 3, 57, CELIK], ["levha", 30, 0, "METROBÜS", KIRMIZI, "#ffffff"], ["blok", 21, 14, 18, 13, "#1f58b8"], ...her([29], (x): Komut[] => [["r", x, 17, 2, 8, "#ffffff"], ["r", x - 2, 19, 6, 1, "#ffffff"], ["r", x - 1, 18, 4, 1, "#ffffff"], ["r", x - 3, 20, 2, 1, "#ffffff"], ["r", x + 3, 20, 2, 1, "#ffffff"]])],
+  w: 60, h: 51, ox: 0, oy: -51,
+  ciz: [["r", 10, 6, 3, 44, CELIK], ["r", 47, 6, 3, 44, CELIK], ["levha", 30, 0, "METROBÜS", KIRMIZI, "#ffffff"], ["blok", 21, 14, 18, 13, "#1f58b8"], ...her([29], (x): Komut[] => [["r", x, 17, 2, 8, "#ffffff"], ["r", x - 2, 19, 6, 1, "#ffffff"], ["r", x - 1, 18, 4, 1, "#ffffff"], ["r", x - 3, 20, 2, 1, "#ffffff"], ["r", x + 3, 20, 2, 1, "#ffffff"]])],
   parlak: [[2, 0, 56, 28]],
 };

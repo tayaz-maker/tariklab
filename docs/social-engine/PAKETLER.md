@@ -1467,6 +1467,26 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
    - İstanbul: Kadıköy Prova Stüdyosu; Eminönü Kapalıçarşı'da sedefli dolap; Sultanahmet teraslı pansiyon; Beyoğlu Leylak Sineması; Galata çatı atölyesi; Beşiktaş İki Yumurta; Ortaköy Köz Patates; Bebek Sedef gezi teknesi; Üsküdar Salacak'ta çay bahçesi; Kuzguncuk bostanlı ahşap ev; Balat Telve Antika; Karagümrük Pas Kahvesi; Adalar ada köşkü. İkinci dalganınkiler semtler geldikçe (yapının kimliği `<ön ek>mulk`).
    - Satın alınınca cephedeki SATILIK ya da DEVREN levhası iner (`render/resim.ts: tabelasiz`). Telefonda Mülk sayfası hem seninkileri hem gördüğün satılıkları yazar.
 
+## V3 Metrobüs
+
+**[Karar]** (sahibi, 27 Aralık 2026, 20:53): "Oyuna metrobüs de ekle ama sadece İstanbul’da var olan semtlerin gerçek metrobüs güzergahlarında olsun. Zaten çok yok. Metrobüs mekaniği eksik kalmış tamamlayalım."
+
+**Yazıldı.** Hat gerçektir (Aralık 2026): Beylikdüzü'nden Söğütlüçeşme'ye 44 durak, 85 dakika, gece de çalışır (00.00–06.00 arası on beş dakikada bir). Yalnız hattın gerçekten yanından geçtiği semtlerde kapısı olur: Kadıköy (Söğütlüçeşme), Karagümrük (Edirnekapı), Balat (Ayvansaray); A5 ile Mecidiyeköy ve Eyüpsultan. Daramcık'ta yoktur, çünkü orası gerçek bir semt değildir.
+
+- **Peron:** Kapının nerede açılacağını kestirirsin: önde, ortada, arkada. Yabancıya iki ipucu verilir, biri yanlıştır; bir kez binen o durağın kapısını bir daha unutmaz. Kalabalıksa sonrakini beklersin, çoğu zaman daha boştur.
+- **İçeride:** Doğru kapı koltuk demektir (iş çıkışında ancak ayakta iyi bir yer). Yer verilir, uyunur, tutunulur, çanta öne alınır. Tutunmayan ilk frende bir teyzenin poşetine gider. Altmış yolculukta bir araç bozulur, özel yoldan yürünür.
+- **Köprü:** Anadolu'dan Avrupa'ya geçen yolculukta Boğaz'a bakılır; günde bir kez içi açar.
+- **İnmek:** Kapıya yanaşmayan, uyuyan ya da kalabalıkta kalan durağını kaçırabilir; bir sonrakinde inip geri döner.
+- **İade:** Kart binişte en uzun yolun ücretini çeker. İnince kırk dakika içinde cihaza okutulursa gidilmeyen durakların farkı geri gelir (2026 tarifesinin oranları, oyunun kendi bilet fiyatıyla).
+- **Sahne:** Körüklü araç kendi yolunda gider, iki yanındaki trafik durur. Duraklar adlarıyla geçer; `duraklar.ts` içinde çizimi olan durağın arkasında kendi yapısı görünür (Edirnekapı'da surlar ve cami). Köprüde kuleler, halatlar, su, vapur; gece ışıklar.
+- **Sınav:** `tests/metrobus.test.ts`; sayfada `metrobus` denetimi.
+
+## U1 Boğaziçi
+
+**[Karar]** (sahibi, 27 Aralık 2026, 21:20): "boğaziçi'ni ekledim çünkü üniversiteden arkadaş edinir … okumaya boğaziçi'nden kabul alabiliyorsun (başlangıç seçeneklerinde eğer "galatasaray lisesi" mezunu olma tercihi ile başlarsan, üniversitede boğaziçi üniversite'sinden (bölümler sen ayarla (lisans)) başlama hakkın oluyor öğrenci olarak."
+
+Sırada. Üniversiteliler yetişkindir; açık sahne yazılmaz.
+
 ## W4–W8 Büyük dünya
 
 **Sahibinin eklediği satır [Karar] (24 Aralık 2026):** mini golf, yamaç paraşütü, ganimetli dalış (GTA 6) W4'te gelir.

@@ -207,7 +207,7 @@ export function mbDakika(w: World, m: number): void {
     if (v > 0.005) Object.assign(p.done, { mbiade: v, mbiadeM: y.at + SURE });
     return;
   }
-  if (m - q.sozM >= 6 && !q.uyku) soyle(q, m, pick2(w, q.dolu ? MBSOZ.yolda : geceMi(m) || todOf(m) >= hm(23) ? MBSOZ.gece : MBSOZ.sakin));
+  if (m - q.sozM >= 6 && !q.uyku) soyle(q, m, pick2(w, q.dolu ? (q.yer === "koltuk" ? MBSOZ.oturan : MBSOZ.yolda) : geceMi(m) || todOf(m) >= hm(23) ? MBSOZ.gece : MBSOZ.sakin));
 }
 /** How many minutes of the game go by in a second: the walk is short, the platform leaves time to choose, and so do the bridge and the last two stations. */
 export function mbHiz(w: World): number {

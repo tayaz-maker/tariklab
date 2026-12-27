@@ -101,7 +101,10 @@ test("the calendar is the real one: the stables are shut, the horses go, quiet c
 test("whoever does nothing for the horse is told that it is gone, once", () => {
   const w = gune(hayat(6), 2019, 12, 20, hm(10));
   w.player.done.boncuk = 4;
-  for (let i = 0; i < 200; i++) (adaMinute(w, minuteOf(w)), (w.tick += DAY * TPM));
+  for (let i = 0; i < 200; i++) {
+    adaMinute(w, minuteOf(w));
+    w.tick += DAY * TPM;
+  }
   assert.equal(w.player.phone.msgs.filter((q) => q.text === FAYTON.gitti).length, 1);
 });
 

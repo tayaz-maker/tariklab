@@ -17,7 +17,8 @@ Gerçek marka, dükkân, kulüp, parti, şirket kulesi ve alışveriş merkezi a
 | **A2** | Ankara'nın kalan yedisi, aşağıdaki sırayla | **Yazıldı ve denetlendi;** mekânları gelince tek yayınla çıkar |
 | **A3** | Ankara'nın yedisine mekân ve düzeltme, ardından İzmir'in sekizi | Yazıldı (Astra, 27 Aralık 2026); Claude denetliyor, yayınlıyor |
 | **A4** | **İstanbul, birinci dalga (12):** Eminönü, Sultanahmet, Beyoğlu, Galata, Beşiktaş, Ortaköy, Bebek, Üsküdar, Kuzguncuk, Balat, Karagümrük, Adalar | **Bitti, canlıda** |
-| A5 | **İstanbul, ikinci dalga (9):** Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye, Gaziosmanpaşa, Beykoz, Sarıyer, Bakırköy, Ataşehir | **Sırada (Astra yazıyor)** |
+| A5 | **İstanbul, ikinci dalga (5):** Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye, Sarıyer (Boğaziçi) | Yazıldı (Astra, 27 Aralık 2026); Claude denetliyor |
+| — | **Ertelendi [Karar]** (27 Aralık 2026, 21:21): Gaziosmanpaşa, Bakırköy, Ataşehir, Beykoz, Sarıyer'in kalanı. Limit yenilenince ya bunlar ya yeni semtler ya da eldekilere ayrıntı | |
 
 Her paket **tek PR**, her yer kendi kayıtlarıyla (commit). Bir yer bitmeden öbürüne geçilmez; yarım yer gönderilmez. Paket uzun sürerse bitenlerle ikiye bölünebilir. **[Öneri]**
 

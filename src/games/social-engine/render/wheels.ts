@@ -102,7 +102,10 @@ function fayton(load: boolean, step: number): Blocks {
       if (d < r + 0.45 && (d > r - 1.5 || kol || d < 1.6)) b.box(u + i, v, k + r, 1, 2, 1, d > r - 1.5 ? c.tyre : d < 1.6 ? altin : kir);
     }
   };
-  for (const v of [0, 19]) (teker(9, v, 8), teker(30, v, 6));
+  for (const v of [0, 19]) {
+    teker(9, v, 8);
+    teker(30, v, 6);
+  }
   b.box(3, 4, 9, 29, 13, 2, c.iron).box(3, 3, 11, 15, 15, 7, kir).box(3, 3, 14, 15, 15, 1, altin).box(18, 3, 11, 8, 15, 2, kir).box(24, 3, 11, 9, 15, 6, kir).box(24, 3, 14, 9, 15, 1, altin);
   // the bench behind, the box in front
   b.box(5, 5, 18, 8, 11, 2, hex("#6a2a3a")).box(3, 4, 18, 2, 13, 7, hex("#7d3446")).box(26, 5, 17, 6, 11, 2, hex("#6a2a3a"));
