@@ -2,7 +2,8 @@
 // them is. City and district names are real, and so are the places in them (world/areas), but for Daramcık; everybody who lives there is made up.
 // The figures are the game's own coefficients and not measurements: the seventeen first ones were turned from TC SIM (public/games/tc-sim/js), the
 // others set on the same scale; the roads and their minutes are Boardworld's (expansion-geography.mjs). A figure stands here and nowhere else.
-export type Il = { id: string; ad: string };
+/** `ulke`: left out for Turkey (world/ulke.ts). */
+export type Il = { id: string; ad: string; ulke?: "pl" };
 export const ILLER: Il[] = [{ id: "istanbul", ad: "İstanbul" }, { id: "ankara", ad: "Ankara" }, { id: "izmir", ad: "İzmir" }];
 
 /** What renting, buying and living cost there; Kadıköy is 1. `kiyi`: whether it lies on the water; `ada`: nothing on wheels goes there. */
@@ -56,11 +57,13 @@ const YOLLAR: [string, string, number][] = [
 ];
 /** Between two quarters of one district, and between two cities. */
 export const YAKIN = 12,
-  SEHIRLER_ARASI = 360;
+  SEHIRLER_ARASI = 360,
+  /** From door to door by air: two hours and forty minutes of it in the air (İstanbul–Varşova), the rest in queues. */
+  UCUS = 390;
 /** The road from one district to another: how many minutes, and how many times one pays. */
 export function yolu(a: string, b: string): { dk: number; bilet: number; uzak: boolean } {
   if (a === b) return { dk: YAKIN, bilet: 1, uzak: false };
-  if (ilceOf(a)?.il !== ilceOf(b)?.il) return { dk: SEHIRLER_ARASI, bilet: 1, uzak: true };
+  if (ilceOf(a)?.il !== ilceOf(b)?.il) return { dk: ilOf(a)?.ulke === ilOf(b)?.ulke ? SEHIRLER_ARASI : UCUS, bilet: 1, uzak: true };
   const best: Record<string, [dk: number, bilet: number]> = { [a]: [0, 0] },
     todo = new Set(ILCELER.filter((d) => d.il === ilceOf(a)!.il).map((d) => d.id));
   while (todo.size) {

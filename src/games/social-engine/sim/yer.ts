@@ -3,7 +3,10 @@
 import type { Npc, Wheels, World } from "../core/types.ts";
 import { clockText, minuteOf } from "../core/time.ts";
 import { FIRST, HERE, evKur, evYeri, homeOfTier, homeSpots, isKnown, lay, spotsOf, venueAt } from "../world/district.ts";
-import { semtOf, semtinden } from "../world/areas/index.ts";
+import { kayitOf, semtOf, semtinden } from "../world/areas/index.ts";
+import { ulkeOf } from "../world/ulke.ts";
+import { paraSec } from "../core/money.ts";
+import { zloty, zlotyde } from "../core/para.ts";
 
 /** What a clock says where one is: nothing, behind the seventh machine. */
 export const saati = (w: World): string => (venueAt(w.player.x, w.player.y)?.gizli ? "··:··" : clockText(minuteOf(w)));
@@ -50,6 +53,9 @@ export function yerles(w: World, restoring = false): boolean {
   if (!restoring && HERE.id === id && evYeri() === ev) return true;
   if (!isKnown(id) || !isKnown(ev)) return false;
   if (HERE.id !== id) lay(id);
+  // one pays in the money of the country one is in
+  const yabanci = ulkeOf(kayitOf(id)?.ilce ?? "") === "pl";
+  paraSec(yabanci ? (n) => zloty(n * zlotyde(minuteOf(w))) : null);
   evKur(ev);
   // Travel swaps the animals after laying the map. Wait until the destination's lists are in place.
   if (!w.areas?.[id]) evcilYerles(w);

@@ -1,0 +1,82 @@
+# Küreselleşme: Varşova ve sonrası
+
+Sahibinin sözü **[Karar]** (28 Aralık 2026, 00:16): "şimdi oyunu artık globalleştirmeye başlıyoruz yavaştan. polonya varşova’ya taşınma seçeneğini ekleyelim … istersen polak olarak varşovada doğ, türkiyeye taşın. istersen türk ol, varşova’ya taşın … vize’ye oturuma (okul olabilir (sgh warsaw school of economics’te management bölümünden kabul alıp. eğer lise mezunu isen (lise mezuniyeti kabul almak için yeterli) kabul alıyorsun direkt.) ve öğrenci ol veya vatandaşlığa (yatırım veya evlilik olabilir.) başvur (2017 yılına ait yasalarına göre seçenekleri ayarla. ekonomiyi de ona göre. tüm mekanikleri de ona göre ayarla. ama tüm transport 2027 yılına göre olsun … (Bunlar (globalleşme) gelecek planlarıdır. Henüz sadece altyapıyı hazırla diğer işleri beklerken."
+
+"İleride başka şehirleri de ekleyeceğiz farklı mekanikler ile. O yüzden her şey ona göre hazır olmalı planlanmış olmalı."
+
+**Durum:** altyapı (G0) yazıldı, oyunda görünmez. Varşova'nın ilk semti gelmeden hiçbir kapı oraya açılmaz.
+
+## Paketler
+
+| Paket | İş | Kim | Durum |
+|---|---|---|---|
+| **G0** | Ülke, para birimi, izin kuralları, uçak, şehre göre hava | Claude | **Bitti** |
+| **G1** | Varşova'nın ilk iki semti: Śródmieście ve Mokotów (SGH) | Astra yazar, Claude denetler | Yok |
+| **G2** | Taşınma: havalimanı, vize kuyruğu, oturum dairesi, kâğıtların telefonda sayfası, dil (Lehçe) | Claude | Yok |
+| **G3** | SGH Management: kabul, altı dönem, kampüs arkadaşları ve sevgili (hepsi yetişkin) | Claude | Yok |
+| **G4** | İş, ev, banka, vergi, kira: Varşova'nın 2017 ekonomisi zloty ile | Claude | Yok |
+| **G5** | Polonyalı doğmak: Varşova'da başlangıç, Lehçe adlar, Türkiye'ye taşınma ve oradaki ikamet | Claude | Yok |
+| **G6** | Varşova'nın kalan semtleri ve kendi oyunları | Astra, Claude | Yok |
+
+Sıra **[Öneri]**: ertelenen İstanbul semtleri bitmeden G1 başlamaz.
+
+## G0: altyapı nerede
+
+| Ne | Dosya |
+|---|---|
+| Ülkeler, saat farkı, acil numara, şehirlerin havası | `world/ulke.ts` |
+| Şehrin ülkesi (`Il.ulke`), uçakla kapıdan kapıya süre (`UCUS`) | `world/turkiye.ts` |
+| Zloty: kur, Polonya enflasyonu, etiket | `core/para.ts`; `tl()` bulunulan ülkenin parasını söyler (`core/money.ts: paraSec`) |
+| Vize, oturum, vatandaşlık satırları ve kuralı | `world/oturum.ts`, `sim/oturum.ts` |
+| Kapı türü `havalimani` | `world/areas/semt.ts`; semtin satırında `havalimani: true` |
+| Sınama | `tests/ulke.test.ts` |
+
+**Yeni bir şehir eklemek:** `ILLER` ve `ILCELER` satırı (yabancıysa `ulke`), `IKLIM` satırı, semt dosyası, `SEMTLER` satırı. Kendi oyunu olacak yerler `sim/play/semtoyun.ts` ve mekân türleriyle gelir. Yeni ülke için bir de `ULKELER`, para ve `IZINLER` satırları.
+
+**Para:** bütün tutarlar yine 2017 lirasıyla saklanır; kayıt biçimi değişmez. Polonya fiyatı kendi 2017 zlotysiyle yazılır (`zl(12, m)`) ve oranın enflasyonuyla büyür. 2017'de bir zloty bir liraya çok yakındır (yaklaşık 0,97 lira), sonra lira erir.
+
+## Yasa, 2017
+
+| İzin | Şart | Süre ve ücret | Kaynak |
+|---|---|---|---|
+| Ulusal vize (D) | Kabul yazısı, sigorta, geçim | En çok 1 yıl, 80 € | [AB göç portalı](https://home-affairs.ec.europa.eu/policies/migration-and-asylum/eu-immigration-portal/student-poland_en) |
+| Öğrenci oturumu | Kayıt, sigorta, geçim | İlki 15 ay, sonra en çok 3 yıl; 340 zł | [Yabancılar dairesi](https://mos.cudzoziemcy.gov.pl/en/question-and-answer-database/study-and-science/), [Mazovya valiliği arşivi](https://archiwum.mazowieckie.pl/) |
+| İş kurana oturum | Bölgenin yıllık ortalama maaşı kadar gelir **ya da** 12 ay iki çalışan | En çok 3 yıl, 340 zł | [Poznań valiliği](https://migrant.poznan.uw.gov.pl/en/procedury/business-activity) |
+| Sürekli oturum (evlilik) | 3 yıl evlilik, son 2 yılı eş oturumuyla kesintisiz | Süresiz | [Poznań valiliği](https://migrant.poznan.uw.gov.pl/en/procedury/spouse-polish-citizen) |
+| Vatandaşlık (evlilik) | 3 yıl evlilik, 2 yıl sürekli oturum, B1 Lehçe | 219 zł | [İçişleri](https://www.gov.pl/web/mswia-en/apply-to-be-recognised-as-a-polish-citizen), 2 Nisan 2009 yasası, madde 30 |
+| Vatandaşlık (ikamet) | 3 yıl sürekli oturum, gelir, ev, B1 Lehçe | 219 zł | [Avrupa'nız](https://www.gov.pl/web/your-europe/ask-to-be-recognised-as-a-polish-citizen) |
+| Türk vatandaşlığı (yatırım) | 12 Ocak 2017: 1 milyon $ ev (3 yıl satılmaz), 2 milyon $ sermaye, 3 milyon $ mevduat ya da 100 kişilik iş | Eylül 2018'de 250 bin $ ev, 500 bin $ sermaye, 50 kişi | [Resmî Gazete metni](https://www.alomaliye.com/2017/01/12/turk-vatandasligi-kanununun-uygulanmasi), [değişiklik](https://www.haberturk.com/konut-alana-vatandaslikta-limit-indi-2147569-ekonomi) |
+
+- **Polonya'da yatırımla vatandaşlık yoktur.** Yatırım yalnız şirket üzerinden oturuma götürür; oyunda da öyle olacak. Yatırımla vatandaşlık Türkiye tarafında vardır.
+- `teyit` işaretli satırlar (Türkiye ikamet harçları, 440 ve 640 zł, 2022 sınırı) G2'de resmî kaynaktan bir kez daha bakılmadan oyuncudan para istemez.
+
+## SGH Management
+
+- Lisans, İngilizce, altı dönem, tek alım yazın; lise diploması ve İngilizce belgesi istenir ([SGH](https://www.sgh.waw.pl/en/first-cycle-studies/bachelor-studies-management), [study.gov.pl](https://study.gov.pl/sgh-warsaw-school-economics-17)). Oyunda **[Karar]**: lise mezunu doğrudan kabul alır.
+- Ücret yayınlanan eski sayfalarda dönemi 2.000 €; oyunun 2017 fiyatı budur **[Öneri]**.
+- Kampüs Mokotów'da, Al. Niepodległości 162; metro M1 Pole Mokotowskie.
+- Kuralı hazır: başka semtte okul (`school.ts: okulYolu`), kabul, yan sıradakiler, kulüpler (Boğaziçi, U1) aynı kalıptır.
+
+## Varşova'nın semtleri **[Öneri]**
+
+| Semt | Kendine özgü |
+|---|---|
+| Śródmieście (Centrum) | Kültür Sarayı'nın terası, süt barı, gece kulüpleri, avlu barları, oturum dairesi |
+| Mokotów | SGH, Pole Mokotowskie'de çim, öğrenci evi, yabancıların ilk odası |
+| Stare Miasto | Meydan, kraliyet sarayı, turist fiyatı, Vistül bulvarı |
+| Praga-Północ | Eski avlular, pazar, atölyeler, Varşova'nın raconu |
+| Wola | Cam kuleler, ofis işi, sanayiden kalan salonlar |
+| Żoliborz ya da Wilanów | Park ve villa; aile hayatı |
+
+**Olur:** gece kulübü, süt barı, votka barı, Vistül kıyısı, bilet kontrolü, Mart 2018'den sonra pazar günleri kapalı dükkân, 13 zł saat ücreti. **Olmaz:** pavyon, meyhane, amhane, hamam, dolmuş, simitçi, vapur. Gerçek marka ve gerçek kişi yine yok.
+
+**Ekonomi 2017:** asgari ücret 2.000 zł brüt, 1.459 zł net ([infor.pl](https://kadry.infor.pl/kadry/wynagrodzenia/rozliczanie_wynagrodzen/749698,Minimalne-wynagrodzenie-2017-r-wplyw-na-swiadczenia-pracownicze.html)); ev metrekaresi 7–8 bin zł ([bankier.pl](https://www.bankier.pl/wiadomosc/Ceny-transakcyjne-mieszkan-IV-kw-2016-r-Raport-7502959,2.html)). Kiralar G4'te semt semt bakılacak.
+
+**Ulaşım 2027:** metro M1 ve M2 (M2'nin Bemowo'dan Karolin'e son üç durağı 2027'de; açılış günü G1'de yeniden bakılacak, [M2](https://en.wikipedia.org/wiki/M2_(Warsaw))), tramvay (Wilanów hattı dahil), banliyö treni, otobüs. İstanbul–Varşova uçakla.
+
+## İki yönlü hayat
+
+- **Türk doğ, Varşova'ya git:** okul, iş, eş ya da şirket. Her yolun kâğıdı, süresi, kuyruğu ayrı. İzin biterse gidilir; kaçak kalmanın bedeli vardır.
+- **Polonyalı doğ, Türkiye'ye gel:** ikamet (ev, okul, iş, aile), sonra vatandaşlık (evlilik, beş yıl ya da yatırım). Askerlik kâğıdı ona çıkmaz; Türk vatandaşı olursa ne olacağı G5'te yasadan bakılacak.
+- **Aşk:** okuldan, işten, komşudan. Herkes yetişkin; açık sahne yazılmaz. Evlenen eş taşınır (`esle`), oturum evlilikle değişir.
+- **Dil:** Lehçe 0'dan B2'ye; bilmeyen market dışında konuşamaz, B1 olmadan pasaport yok. Türkiye'ye gelen Polonyalı için aynısı Türkçe.

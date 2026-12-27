@@ -50,7 +50,7 @@ export function kapiAt(w: World): Kapi | undefined {
   const p = w.player;
   return kapilarOf(burasi(w)).map((k): [Kapi, number] => [k, Math.hypot(k.x - p.x, k.y - p.y)]).filter(([, d]) => d < 2.6).sort((a, b) => a[1] - b[1])[0]?.[0];
 }
-const ILE: Record<Kapi["tur"], string> = { iskele: "vapurla", durak: "otobüsle", metro: "metroyla", metrobus: "metrobüsle", otogar: "şehirlerarası otobüsle", yaya: "yürüyerek" };
+const ILE: Record<Kapi["tur"], string> = { iskele: "vapurla", durak: "otobüsle", metro: "metroyla", metrobus: "metrobüsle", otogar: "şehirlerarası otobüsle", havalimani: "uçakla", yaya: "yürüyerek" };
 /** When the next one leaves from here. */
 function kalkis(tur: Kapi["tur"], w: World, m: number): number {
   const tod = todOf(m);

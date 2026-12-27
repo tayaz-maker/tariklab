@@ -86,12 +86,15 @@ import { burasi, disarida, evdenUzak, semtiOf, yerles } from "./yer.ts";
 import { gunMinute } from "./semtgunu.ts";
 import { gec, semtHaberi, yoldaMinute } from "./gecis.ts";
 import { iadeDakika } from "./street/metrobus.ts";
+import { kayitOf } from "../world/areas/index.ts";
+import { iklim } from "../world/ulke.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
     day = dayOf(m) * 1440;
-  if (r < 0.58) w.weather = { kind: "clear", from: 0, to: 0 };
-  else if (r < 0.82) w.weather = { kind: "cloudy", from: 0, to: 0 };
+  const [acik, bulut] = iklim(kayitOf(burasi(w))?.ilce ?? "");
+  if (r < acik) w.weather = { kind: "clear", from: 0, to: 0 };
+  else if (r < bulut) w.weather = { kind: "cloudy", from: 0, to: 0 };
   else {
     const from = day + hm(rint(w, 8, 17), rint(w, 0, 59));
     w.weather = { kind: "rain", from, to: from + rint(w, 80, 220) };

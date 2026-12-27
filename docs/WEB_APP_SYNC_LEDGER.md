@@ -3649,3 +3649,10 @@ and saves are untouched. What was found and repaired:
 - A school may stand in another quarter: one leaves from the stop in time for the road. Clubs, the grass of the campus, three days of festival in May; its students, all of them grown up, may be courted and married as neighbours are.
 - Saves keep version 11 and the existing keys; no new fields, permissions, media files or dependencies.
 - Native follow-up: no.
+
+## 2026-12-28 — SOCIAL ENGINE: the ground for a second country
+
+- Nothing to be seen yet but the weather: Ankara and İzmir have skies of their own; Istanbul's is dealt as it always was.
+- Under it: countries, sums said in złoty where one pays in them, permits and citizenship of Poland and Turkey as in 2017, a gate that leads by air. Warsaw comes with its own streets; the plan is `docs/social-engine/KURESEL.md`.
+- Saves keep version 11 and the existing keys; no new fields.
+- Native follow-up: no.

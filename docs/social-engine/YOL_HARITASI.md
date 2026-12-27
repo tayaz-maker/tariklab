@@ -84,9 +84,11 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **M2** | **Her semtin kendi oyunu [Karar]:** her yerde yalnız orada olan bir mekanik; racon mahalleleri ve çeteleri, Adalar'da fayton ve köşk, çarşıda pazarlık, Boğaz turu, maç günü, hipodrom, her semtin özel mülkü; Daramcık'ta hepsi ([M2](PAKETLER.md#m2-semtin-kendi-oyunu)) | **Bitti, canlıda** | |
 | **V3** | **Metrobüs [Karar]** (27 Aralık 20:53): gerçek hat, 44 durak, 24 saat; yalnız hattın yanındaki semtlerde (Kadıköy, Karagümrük, Balat; Mecidiyeköy ve Eyüpsultan A5 ile) ([V3](PAKETLER.md#v3-metrobüs)) | **Bitti, canlıda** | 1 var |
 | **U1** | **Boğaziçi [Karar]** (27 Aralık 21:20): başlangıçta Galatasaray Lisesi mezunu olana Boğaziçi'nde lisans, sekiz bölüm; kulüpler, çim, bahar şenliği; üniversiteden arkadaş ve sevgili (hepsi yetişkin) ([U1](PAKETLER.md#u1-boğaziçi)) | **Bitti, canlıda** | 1 var |
+| **G0** | **Küreselleşme [Karar]** (28 Aralık 00:16): Varşova’nın altyapısı; ülke, zloty, vize ve oturum kuralları, uçak, şehre göre hava ([KURESEL.md](KURESEL.md)) | **Bitti** (oyunda görünmez) | 1 var |
+| **G1–G6** | Varşova: ilk iki semt, taşınma ve kâğıtlar, SGH Management, ekonomi, Polonyalı doğmak, kalan semtler ([KURESEL.md](KURESEL.md)) | Plan hazır; ertelenen İstanbul semtlerinden sonra **[Öneri]** | 3 yok |
 | W4–W8 | İlçelerin kendi düzeni ve ekonomisi, yolda yaşananlar, spor ve su, yeni şehirler | Sonra (Claude) | 2 yok |
 
-**Sayıyla:** 12. bölümdeki 162 satırın 158’i çalışıyor, dördü yok. Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** 12. bölümdeki 165 satırın 159’u çalışıyor, altısı yok (üçü Varşova, üçü doğa sporları, golf ve başka yıl). Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -170,7 +172,7 @@ D10 envanteri C1 ile karşılaştırıldı. "Eksik" sütununda yalnız başka se
 | Telefon ve ün | `phone.ts`, `fame.ts`, `share.ts`, `trade.ts`: arama, mesaj, akış, takipçi, reklam, Elden, ödünç, dolandırıcı | |
 | Mahalle | `meclis.ts`, `club.ts`, `kart.ts`, `kopek.ts`, `days.ts`: muhtarlık seçimi, meclis, dernek, gönüllülük, altı kulüp, kart, köpek ve kedi, bayram, düğün, cenaze | |
 | Uğraş ve eğlence | `hobi.ts`, `zanaat.ts`, `gezi.ts`, `ring.ts`, `oyun.ts`, `su.ts`, `yol.ts`: yedi uğraş, beş kurs, sinema ve sahne, kütüphane, bilek ve ring, bilardo, pota, masa tenisi, kupalar, deniz, lunapark, on dört yere yolculuk; on sekiz el oyunu | Mini golf, yamaç paraşütü (W4) |
-| Takvim ve dünya | `season.ts`, `donem.ts`, `olay.ts`: mevsim, dolu, sarsıntı, iki kapalı yıl, elektrik kesintisi, sokakta kendiliğinden olan on sekiz olay | Yerel hava (W4) |
+| Takvim ve dünya | `season.ts`, `donem.ts`, `olay.ts`: mevsim, dolu, sarsıntı, iki kapalı yıl, elektrik kesintisi, sokakta kendiliğinden olan on sekiz olay | |
 | Zamanı ilerletme, ajanda | `routine.ts`, `pass.ts`, `years.ts`, `agenda.ts`, `diary.ts`: günlük düzen, geçirme ve durma, "Seneye geç", söz, erteleme, çakışma | |
 | Harita | `world/district.ts` üzerinden okunur; `world/areas/` altında semtler, `world/turkiye.ts` içinde 31 ilçe. Daramcık: üç mahalle, yirmi sekiz bina, elli dört kapı, on dokuz yer adı, tramvay ve vapur | Başka ilçe ve şehir (W1–W8) |
 | Kayıt ve ölçüm | `save.ts`, `keep.ts` sürüm 9, 10 ve 11’i açar. İkinci sekme yeni kaydı korur. `stress.mjs` takılmayı, `replay.mjs` günlük kayıtları denetler | |
@@ -578,7 +580,7 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Her semtin özel mülkü: al, onar, işlet (ada köşkü, eski han, yarış atı, eski sinema…) | Sahibinin sözü, GTA 6, TC SIM | **Var** (`ozel.ts`) | M2 |
 | Geceyi başka semtte geçirmek: oda, kendi yerin, bank | Türkiye, GTA 6 | **Var** (`ada.ts`) | M2 |
 | Boğaziçi Üniversitesi: Galatasaray Lisesi mezunu olarak başlayana lisans, kampüs hayatı, üniversiteli arkadaş ve sevgili | Sahibinin sözü, Sims | **Var** (`bogazici.ts`) | U1 |
-| Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | Yok | W2, W4 |
+| Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | **Var** (`ulke.ts`, `turkiye.ts`) | W2, G0 |
 | Avcılık, kamp, dağ, tekne ve su sporları (Daramcık'a uymaz, gerçek yeri gelince) | GTA 6 | Yok | W4 ve sonrası |
 | Mini golf ve golf, yamaç paraşütü, ganimetli dalış, drone yarışı, gösteri atlayışı | GTA 6 | Yok | W4 |
 | Telefonda kamu uygulaması: kayıtlar, borç ve sicil, başvuru | TC SIM, Boardworld | **Var** | EV |
@@ -588,12 +590,16 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Semt dışında şube, müdür, kasa ve yerinde denetim | TC SIM, Boardworld, Sims, Sanalika | **Var** (`sube.ts`) | W3e |
 | Semtin kendi karakolu, gözaltı ve yediemin | Türkiye, ADDICTED, Racon | **Var** (`karakol.ts`) | W3e |
 | Başka yıldan başlama (1980'ler, 1999) | TC SIM | Yok | Dünya tamamlanınca |
+| Başka ülkeye taşınmak: vize, oturum, okul, iş, evlilik ya da şirketle; oranın parası ve dili | Sahibinin sözü | Yok (altyapısı hazır) | G1–G4 |
+| Başka ülkede doğmak, Türkiye’ye taşınmak ve vatandaş olmak | Sahibinin sözü | Yok (altyapısı hazır) | G5 |
+| SGH Management: lise diplomasıyla kabul, kampüs, arkadaş ve sevgili | Sahibinin sözü | Yok | G3 |
 
 Eski ilhamlar da geçerlidir: Sleeping Dogs'un sokak havası ve Bully'nin sosyal grupları. Karşılığı bugün tayfa, dedikodu ve hafıza
 sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e girer.
 
 ## 13. Günlük
 
+- **28 Aralık 2026, G0.** Sahibi oyunu dünyaya açmaya karar verdi: önce Varşova. Şimdilik yalnız altyapı ve plan. Yedi oyunun taraması yenilendi: on üç bağımlılığın hepsi (eroin, amfetamin, kristal dahil) var; şehre göre hava geldi.
 - **27 Aralık 2026, A5 ve U1.** Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye ve Sarıyer oyunda, her birinin kendi özel mülkü var. Boğaziçi Üniversitesi açıldı: Galatasaray Lisesi mezunu olarak başlayan bölümünü seçer. Kalan semtler Astra’nın limiti yenilenince.
 - **27 Aralık 2026, V3.** Metrobüs geldi: gerçek hat, yalnız hattın yanındaki semtler. İkinci dalgadan Gaziosmanpaşa, Bakırköy, Ataşehir, Beykoz ve Sarıyer’in kalanı ertelendi **[Karar]**; Boğaziçi plana girdi (U1).
 - **27 Aralık 2026, A4 ve M2.** Sahibinin sözü: "istanbul en detaylısı olanı", "her semtin kendi özel mekanikleri, özellikleri ve seçenekleri olacak", "her semte özel böyle bir özel mal mülk ekle", "daramcık'ta her şey olacak". Astra on iki semt yazdı; hepsi denetlendi, oyunları Claude yazdı. Düzeltilenler: bir okul flamasındaki kulüp arması söküldü (okulun adı, yılı ve renkleri durur), meydandaki küçük Galata Kulesi damların arkasına alındı, Balat'ta kırıcı bir eski çarşı adı değişti, ampul ipleri sokak levhalarının arkasından geçiyor, uzun levhaların önündeki direkler kaydırıldı, iki satılık yerin kapısını kapatan kasa ve saksı kalktı. Kadıköy İstanbul çıtasına çıktı. Maltepe, Kartal, Pendik ve Beylikdüzü listeden çıktı **[Karar]**.

@@ -5,6 +5,7 @@ import { WOMEN } from "../people.ts";
 import { mapOf } from "../plan.ts";
 import { mbYolu } from "../metrobus.ts";
 import { ilceOf } from "../turkiye.ts";
+import { yurtdisi } from "../ulke.ts";
 import { dative, dativeOf, locative, locativeOf } from "../../core/suffix.ts";
 import type { Post } from "../work/jobs.ts";
 import type { Moment } from "../work/moments.ts";
@@ -14,7 +15,7 @@ import type { Kapi, Semt } from "./semt.ts";
 import type { Mekan } from "./mekan.ts";
 import { KAPIDA } from "./kapida.ts";
 
-export type Kayit = { id: string; ad: string; ilce: string; /** Branch address on the phone, even before the map has been fetched. */ sube?: string; /** The coaches from other cities stop there: one place in each city. */ otogar?: true; /** What rooms cost there against the rest of its district: the middle of it is dearer. */ kat?: number; /** What every name in it begins with. */ on?: string; /** The station one takes the train from, as world/ulasim.ts writes it, and how many minutes it is on foot from where one asks. */ istasyon?: string; yuru?: number; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }>; /** What the paper of the street prints about it, once, to whoever has not been there. */ haber?: string };
+export type Kayit = { id: string; ad: string; ilce: string; /** Branch address on the phone, even before the map has been fetched. */ sube?: string; /** The coaches from other cities stop there: one place in each city. */ otogar?: true; /** The bus from the airport stops there, for whoever comes from another country: one place in a country, or two. */ havalimani?: true; /** What rooms cost there against the rest of its district: the middle of it is dearer. */ kat?: number; /** What every name in it begins with. */ on?: string; /** The station one takes the train from, as world/ulasim.ts writes it, and how many minutes it is on foot from where one asks. */ istasyon?: string; yuru?: number; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }>; /** What the paper of the street prints about it, once, to whoever has not been there. */ haber?: string };
 export const SEMTLER: Kayit[] = [
   { id: FIRST, ad: "Daramcık", ilce: "kadikoy", otogar: true, istasyon: "Ayrılık Çeşmesi", yuru: 8 },
   { id: "kadikoy", on: "kad.", ad: "Kadıköy", ilce: "kadikoy", sube: "Saatli Han", kat: 1.2, istasyon: "Kadıköy", yuru: 2, getir: () => import("./istanbul/kadikoy/kadikoy.ts"),
@@ -129,7 +130,9 @@ export function rayGunu(from: string, to: string): number | null {
 export const rayYolu = (from: string, to: string, gun: number): RayYolu | null => (rayGunu(from, to) === null ? null : rayla(ilceOf(kayitOf(from)!.ilce)!.il, kayitOf(from)!.istasyon!, kayitOf(to)!.istasyon!, gun));
 /** Whether a way out leads anywhere: a coach goes to another city, to where the coaches stop there (the rest of that city is reached from it), a boat to where there is water, the rest within the city. */
 export const gider = (from: string, k: Kapi, to: Kayit): boolean =>
-  to.id !== from && (ilceOf(to.ilce)?.il !== ilceOf(kayitOf(from)?.ilce ?? "")?.il) === (k.tur === "otogar") &&
+  to.id !== from && (ilceOf(to.ilce)?.il !== ilceOf(kayitOf(from)?.ilce ?? "")?.il) === (k.tur === "otogar" || k.tur === "havalimani") &&
+  // to another country one flies, and nothing else goes there
+  yurtdisi(to.ilce, kayitOf(from)?.ilce ?? "") === (k.tur === "havalimani") && (k.tur !== "havalimani" || !!to.havalimani) &&
   (k.tur !== "otogar" || !!to.otogar) &&
   // one comes to an island by boat, and leaves the car on the shore
   (k.tur !== "durak" || !(ilceOf(to.ilce)?.ada || ilceOf(kayitOf(from)?.ilce ?? "")?.ada)) &&
@@ -142,7 +145,7 @@ export const seferVar = (from: string, x: number, y: number): boolean => {
   const k = kapilarOf(from).find((q) => q.x === x && q.y === y);
   return !!k && SEMTLER.some((s) => gider(from, k, s));
 };
-const label = { iskele: "İskeleye in", durak: "Durakta bekle", metro: "Metroya in", metrobus: "Metrobüse çık", otogar: "Otogara gir", yaya: "Yürü" };
+const label = { iskele: "İskeleye in", durak: "Durakta bekle", metro: "Metroya in", metrobus: "Metrobüse çık", otogar: "Otogara gir", havalimani: "Havalimanı servisine bin", yaya: "Yürü" };
 const gates = (l: Kapi[]) => l.map((k) => ({ id: "kapi", label: `${label[k.tur]} · ${k.ad}`, x: k.x, y: k.y }));
 let open = false;
 /** Daramcık has had a pier and a stop all along; they lead somewhere as soon as there is somewhere else. */
