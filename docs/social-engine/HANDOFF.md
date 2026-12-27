@@ -13,6 +13,12 @@
 - Başka semtin işi, hikâyesi ve günü de veridir (`world/areas/semt.ts`); `areas/index.ts: ekle` onları `ISLER`, `ANLAR`, `HIKAYELER` içine koyar. İşi **her zaman `postOf(id)` ile oku**: bulunduğun semtten görünen kapıyı ve saatleri verir. `POSTS` yalnız Daramcık'ındır. Bir hayatın işi başka semtteyse `ui/app.ts: begin` o dosyayı bekler (`sim/yer.ts: bagliSemtler`).
 - Yeni semt: [SEMT_REHBERI.md](SEMT_REHBERI.md). Dosyaların yeri: [DOSYALAR.md](DOSYALAR.md).
 
+**V1 ve V2 bitti (27 Aralık 2026).** Araçlar ve yolculuk: [PAKETLER.md](PAKETLER.md) V1 ve V2.
+- `w.yolda.how`: `durak`, `dolmus`, `taksi`, `araba:<no>`, `misafir:<komşu>`, `metro`, `tramvay`, `iskele`, `otogar`, `yaya`, `kamyon`. Yeni bir gidiş yolu ekleyen `ui/street/gecit.ts: HOW` ve `render/yol/index.ts` içine sahnesini de yazar.
+- `gecit.ts` yalnız bakar: hangi sahne, ne kadar süre, saat ne hızla aksın (`gecitHizi`). Sahne açıkken sokak çizilmez, `#hud` ve `#sleep` gizlidir (`body.in-gecit`); konuşma, panel ve `ui/yolculuk.ts` üstte kalır. Yolculuğun adı (`simdi`) yol boyunca değişmemeli: değişirse sahne baştan başlar. `kapi` bu yüzden adın içinde yok, varışta değişir.
+- Sahneler `render/yol/{metro,disari,iceri}.ts`; ortak parçalar `kit.ts`. Bir sahne `Sahne` alır, `t` 0–1 arasıdır, durum tutmaz: aynı `t` aynı resmi verir. Kare başına 1–5 ms.
+- Yerin trafiği `HERE.trafik`’tir. `akis.ts: seritEngeli` bir şeridi baştan sona dener.
+
 **W3e bitti (27 Aralık 2026).** Yerel şube ve karakol aynı haritada iki ayrı hizmettir. Semt dosyası ve kurallar [SEMT_REHBERI.md](SEMT_REHBERI.md) 5. bölümde.
 - `Shop.subeler?` yalnız açılmış şubeleri semt kimliğiyle tutar. Sonuncu devredilince alan silinir. Eski kayıtta yoktur. Sürüm 11 ve anahtarlar aynı. `bagliSemtler` şubelerin dosyalarını da işlerin yanında yükler.
 - `sim/work/subeyeri.ts` içerideki tezgâhı bulur. `subesayfa.ts` teklif ve hesap, `sube.ts` açma, denetim, devir ve kapanış içindir. Oyuncu nerede olursa olsun `engine.ts` içindeki üç dakika yolu 23.55’te aynı hesabı yapar. `last` bir günü iki kere yazdırmaz. Komşu cebinden öder. Fiş farkı `eksik` alanındadır. Kasa tükenince `ref: sube:<semt>` mesajını `pass.ts` sessizde bile borç sayar ve Dükkân › Şube’ye götürür. Askerlik şubesinin mesajıyla karıştırılmaz.

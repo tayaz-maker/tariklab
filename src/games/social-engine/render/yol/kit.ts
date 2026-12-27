@@ -225,7 +225,7 @@ export function sokakIsik(c: Ctx, q: Sahne, yer: number, k = 0.62): void {
   if (l.dark < 0.12) return;
   c.globalAlpha = kelepce(l.dark * 1.6);
   serit(c, sokakSeridi(q, "gece"), q, q.yol * k, yer - 150 - 7);
-  for (const [, x] of sira(q, LAMBA, k + 0.1, 50)) isilti(c, x, yer - 60, 30, "#ffd890", l.dark), isilti(c, x, yer - 4, 26, "#ffb870", l.dark * 0.6);
+  for (const [, x] of sira(q, LAMBA, k + 0.1, 50)) { isilti(c, x, yer - 60, 30, "#ffd890", l.dark); isilti(c, x, yer - 4, 26, "#ffb870", l.dark * 0.6); }
   c.globalAlpha = 1;
 }
 /** Things that stand along the way, one every so often: their number, and where they are now. */

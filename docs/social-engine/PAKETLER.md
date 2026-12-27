@@ -21,7 +21,8 @@ kaynağı en alttadır.
 | D9 | Spor salonu, hobi, birlikte dışarı çıkma, turnuva | [D9](#d9-beden-ve-boş-zaman) |
 | D10 | "Daramcık tamam" kapısı | [D10](#d10-kusursuzluk) |
 | W1–W3 | Dünyanın iskeleti (**W1 bitti**), **Kadıköy (W2 bitti)**, taşınma, uzaktan mülk, şube, karakol (**W3 bitti**), A1–A5 diğer yerler (Astra) | [W1–W3](#w1w3-dünyanın-iskeleti) |
-| V1 | Araçlar, iki yönlü komşu yolculuğu ve yerel ulaşım | [V1](#v1-araçlar) |
+| V1 | Araçlar, iki yönlü komşu yolculuğu ve yerel ulaşım (**bitti**) | [V1](#v1-araçlar) |
+| V2 | Yolculuk: gerçek metro ve tramvay hatları, her aracın kendi geçiş sahnesi (**bitti**) | [V2](#v2-yolculuk) |
 | W4–W8 | İstanbul'un ilçeleri, Ankara, İzmir, diğer şehirler | [W4–W8](#w4w8-büyük-dünya) |
 
 ## 0. Her pakette aynı olan
@@ -1387,18 +1388,33 @@ dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
 
 ## V1 Araçlar
 
-27 Aralık 2026. Daramcık ve Kadıköy’de çalışır. İnceleme bekliyor.
+**Durum: bitti (27 Aralık 2026, Astra; denetim ve yayın Claude).** Daramcık, Kadıköy ve Çankaya’da çalışır.
 
 - **Sürüş.** Gövdenin uzunluğu, genişliği ve yönü çizimle aynı. Duvara, tezgâha, park eden ve hareketli araca çarpar. Eski kayıtta iç içe duran araçlar uzaklaşabilir. Çubuk yönü gösterir. Shift veya Fren ile durulur, basılı tutunca geri gidilir. Yağmur ve kar tutuşu azaltır.
 - **Yer.** Kamera kutuları Daramcık’ta. Postadaki ceza nereye gidersen gelir. Kadıköy’de Moda Caddesi’nde pompa ve usta var. Çekici bulunduğun semte bakar. Çalınma haberi aracın kaldığı semti söyler.
 - **Otobüs.** Seferin saati tohum ve duraktan gelir. On dakikada bir kalkar, iki dakika kapı açar. Kaçıran sonrakine biner. İki semt arasında yol 12 dakika ve tek bilet ₺2,30. 65 yaşından itibaren ücretsiz. Kart ücreti ikinci kez kesilmez. Yolcu koltuğunu verebilir. 07.00–09.30 ve 17.00–19.30 arasında ayakta kalır.
 - **Dolmuş ve taksi.** Dolmuş aynı duraktan 8 kişiyle kalkar. Ücret ₺3,50. Para üç el değiştirir. Son dört dakikada seslenince ilk fırsatta durur. Dama her iki semtten çağrılır. 2017 başlangıç tarifesinde mahalle içi ₺8,75, öbür semte ₺17,50.
-- **Trafik.** En çok üç sivil araç şeridini izler, yavaşlar, kaldırıma yanaşır ve yeniden kalkar. Yayaya, önündekine, tramvaya ve görevdeki araçlara yol verir. Beklemeler kayda yazılmaz.
+- **Trafik.** Şeritler yerin kendi dosyasındadır (`plan.trafik`; Daramcık’ınki `sim/street/akis.ts`). En çok üç sivil araç şeridini izler, yavaşlar, kaldırıma yanaşır ve yeniden kalkar. Yayaya, önündekine, tramvaya ve görevdeki araçlara yol verir. Beklemeler kayda yazılmaz.
 - **Kaza.** Hız farkı hasarı belirler. Tutanak kusuru ve sigortanın karşıladığı kısmı gösterir. Alkollü sürüşte sigorta ödemez, ceza kesilir ve araç çekilir. Kaçanın masrafına polis takibi eklenir. Çocuklar kaza sahnesine girmez.
 - **Bakım.** Lastik, fren ve akü kullanıldıkça eskir. Telefonda durumları görülür. Mevcut tamire bakım dahildir. Bisiklet ₺240, yakıtsız ve aküsüz. Telefon › Araç’tan sokakta teslim alınır. Yüz karo pedal 2,5 enerji götürür.
 - **Komşu.** Araba veya panelvandayken Telefon › Araç’tan tanıdığın bir yetişkini alıp bırakabilirsin. O da rica edebilir. Durakta arabası olan bir tanıdık bazen seni davet eder. İçmişse uyarı teklifin yanında görünür. Reddetmek serbest. Sohbet yolculukta, varış öteki durakta.
 - **V2 ile sınır.** `w.yolda.how` için V1 değerleri `durak`, `dolmus`, `taksi`, `araba:<araç no>`, `misafir:<komşu kimliği>`. Mevcut diğer ulaşım değerleri korunur. `ui/yolculuk.ts` yalnız yazı ve seçimleri gösterir. Karartma ekranı, geçiş çizimleri, metro ve semtler arası tramvay V2’ye aittir. V1 yalnız sokakta durağa yaklaşan otobüsü çizer.
 - **Sınama.** `tests/vehicle-*.test.ts`, `tests/akis.test.ts` ve `tests/taxi-places.test.ts`. Sayfa turunda `arac,misafir,taksiyol,akis,fren,kaza,bakim,yolcu,bisiklet` var. `arac-gor.mjs` iki semti sabit saatlerde gündüz, yağmur ve gece gösterir. Kayıt sürümü ve anahtarı değişmedi.
+
+## V2 Yolculuk
+
+**Durum: bitti (27 Aralık 2026, Claude).** Sahibinin sözü **[Karar]**: "ayrıca tramvay, metro seferlerini ekle … sadece gerçek hayattaki tramvay ve metro hatlarını ekleyin. metro durağını inşa etmeye gerek yok ama metro kullandığın zaman 'metro animasyonu geçişi' oynatsın oyun. tramvayda da … otobüste de … takside de … araba için de eğer sen araba kullanıyorsan farklı animasyon geçişi olsun, eğer sen birinin arabasına misafir olarak binersen farklı."
+
+- **Hatlar** (`world/ulasim.ts`). Yalnız gerçek olanlar, duraklarıyla, sırasıyla, açılış günüyle: İstanbul M1A, M2, M4, M5, M6, M7, M8, T1, T4, T5; Ankara Ankaray, M1, M2, M3, M4; İzmir M1, T1, T2. Oyunun bir yeri `istasyon` yazınca aralarındaki tren kendiliğinden çalışır; yol en kısa olandır, aktarma 6, iki durak arası 2,1 dakika sayılır.
+  2017’de açılmamış hat düğmede gününü söyler (Üsküdar–Ümraniye: 15 Aralık 2017). Tek bilet ₺2,30, her ek trene yarısı, 65 yaşından sonra ücretsiz. Gece sefer yok.
+- **Nereden binilir.** Haritada metro kapısı varsa oradan (Kadıköy, Kızılay). Yoksa otobüs durağından: Daramcık’tan sekiz dakika yürüyüp Ayrılık Çeşmesi’nden M4 **[Öneri]**.
+- **Sahneler** (`render/yol/`, ekranı `ui/street/gecit.ts`). Metro (peron, kapılar, tünel, hat şeridi), tramvay (eski ve yeni), otobüs, dolmuş, taksi (arka koltuktan, sayaç işler), kendi araban (direksiyon), motor (gidon), komşunun arabası (karşıdan, ikiniz konuşurken), vapur, şehirler arası otobüs, yürüyüş, taşınma kamyonu.
+  Saat, hava, mevsim, şehrin silüeti, senin görünüşün, aracının rengi ve yoldaki komşular gerçektir. Resim dosyası yok. Bir sahne 5–7 saniye; otobüs, dolmuş ve komşunun arabasında V1’in seçimleri üstte durur ve kendi hızında gider.
+- **Saat resme uyar.** Yolculuk kaç dakikaysa oyun saati sahne bitince oraya varacak hızda akar. **Geç** (dokun, boşluk, E, Enter) kalanı bir anda geçer. Hareketi azalt açıksa tek duran resim. Kural yazılmaz, kayda bir şey girmez; zar da atılmaz.
+- **Kayıt.** `World.yolda` isteğe bağlı `nerden`, `ray { hat, renk, d }` ve `tl` aldı. Sürüm 11 ve anahtarlar aynı.
+- **Düzelen hatalar.** İlk kez gidilen yere otobüsle ya da metroyla gelen iskeleye bırakılıyordu: kapı artık varışta, nasıl gelindiğine bakılarak seçilir (`gecis.ts: inilen`). Kadıköy’de motor park yeri trafik şeridine taşıyordu; şerit kısaldı, denetçi bunu artık her yerde sınar.
+- **Bırakılan [Öneri].** Marmaray ve İZBAN banliyö trenidir, sahibi metro ve tramvay istedi; istenirse aynı dosyaya eklenir. Boğaz’ın iki yakası Marmaray olmadan rayla bağlanmaz; vapur ve otobüs bağlar.
+- **Sınama.** `tests/ulasim.test.ts`, `tests/akis.test.ts` (üç yer), `tests/semt-kurallari.ts` (istasyon, şerit), sayfa turunda `gecit` (on iki sahnenin onu, dar telefon, yan telefon, masaüstü, hareketi azalt).
 
 ## W4–W8 Büyük dünya
 
