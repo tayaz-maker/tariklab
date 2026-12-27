@@ -17,6 +17,8 @@ export async function aracChecks(browser, base, out) {
       }, [to, time]);
       await page.waitForFunction(() => window.__se.target()?.id === "kapi");
       await page.keyboard.press("e");
+      const nereye = page.locator(`[data-svc="go:kapi:${to}"]`); // a gate with many places asks first where to
+      if (await nereye.count()) await nereye.tap();
       await page.locator(`[data-svc="git:${to}:${how}"]`).tap();
       await page.waitForSelector("#otobus");
     };

@@ -86,7 +86,10 @@ export async function schoolChecks(browser, base, out) {
   await se(() => Object.assign(window.__se.world().player.fin, { bank: 5000 }));
   await okul();
   await look("the schools", "okullar");
-  assert.equal(await page.locator('#panel [data-ph^="okul:"]').count(), SCHOOLS.length, "every school has a card");
+  // the university on the hill has one card of its own with eight departments on it, for whoever has a school-leaving certificate
+  const boun = await page.locator('#panel [data-ph^="okul:bgz."]').count(), level = await se(() => window.__se.world().player.school.level);
+  assert.equal(boun, level === 1 || level === 2 ? 8 : 0, "eight departments, or none");
+  assert.equal((await page.locator('#panel [data-ph^="okul:"]').count()) - boun, SCHOOLS.length, "every school has a card");
   const s = SCHOOLS.find((q) => q.id === "muhasebe");
   await page.locator('#panel [data-ph="okul:muhasebe"]').tap();
   await page.waitForTimeout(150);

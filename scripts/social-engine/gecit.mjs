@@ -25,6 +25,8 @@ export async function gecitChecks(browser, base, out) {
       gate = async (to, how) => {
         await page.waitForFunction(() => window.__se.target()?.id === "kapi", null, { timeout: 8000 });
         await page.keyboard.press("e");
+        const nereye = page.locator(`[data-svc="go:kapi:${to}"]`); // a gate with many places asks first where to
+        if (await nereye.count()) await nereye.click();
         await page.locator(`[data-svc="git:${to}:${how}"]`).click();
       },
       /** Look on until it is over: what was seen, and for how long. */
