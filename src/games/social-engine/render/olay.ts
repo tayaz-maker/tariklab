@@ -3,7 +3,6 @@
 // is pulled from bin to bin (sim/work/ufak.ts). It comes after the first screen (core/late.ts).
 import type { Look, World } from "../core/types.ts";
 import { minuteOf } from "../core/time.ts";
-import { isOpen } from "../world/district.ts";
 import { olayDef } from "../sim/people/olay.ts";
 import { matchLookOf } from "../sim/people/yuzsuz.ts";
 import { DESTE_YER, desteVar, yuk } from "../sim/work/ufak.ts";
@@ -203,24 +202,6 @@ export function olaydakiler(w: World, t: number): { ayakta: Ayakta[]; yatan: { l
 }
 
 // ---- what stands there -------------------------------------------------------------------------------------------------------------------------------------------------
-type Araba = { k: string; x: number; y: number; a: number; col: number };
-/** What there is on wheels: whoever has quarrelled over a scratch, whoever cannot start, whoever has just been married; and what has been called. */
-export function olayAraclar(w: World): Araba[] {
-  const o = w.olay,
-    q = o && olayDef(o.id),
-    out: Araba[] = [];
-  if (!o || !q) return out;
-  const e = q.esya ?? [];
-  if (e.includes("iki")) out.push({ k: "araba", x: o.x - 1.5, y: o.y + 0.95, a: 0, col: 3 }, { k: "araba", x: o.x + 1.5, y: o.y + 1.02, a: Math.PI, col: 2 });
-  if (e.includes("araba")) out.push({ k: "araba", x: o.x, y: o.y + 0.35, a: 0, col: 0 });
-  if (e.includes("gelin") && o.st !== "son") out.push({ k: "araba", x: o.x + 0.9, y: o.y + 0.35, a: Math.PI, col: 4 });
-  if (o.arac && o.until - minuteOf(w) >= 3) {
-    const low = o.y < 13 ? 12.15 : o.y + 1.1,
-      side = [3.3, -3.3, 4.6, -4.6].find((d) => [-1.2, 0, 1.2].every((u) => isOpen(Math.floor(o.x + d + u), Math.floor(low)))) ?? 3.3;
-    out.push({ k: o.arac === "polis" ? "ekip" : o.arac, x: o.x + side, y: low, a: side > 0 ? Math.PI : 0, col: o.arac === "itfaiye" ? 2 : 0 });
-  }
-  return out;
-}
 let lastKey = "",
   lastOut: Piece[] = [];
 /** The rest of it. `t`: milliseconds, for what drips, sways and spins. */

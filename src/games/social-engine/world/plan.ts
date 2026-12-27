@@ -133,7 +133,8 @@ export type AreaMap = {
   name(x: number, y: number, ground: number): string;
   shelter(x: number, y: number): boolean;
 };
-export type Park = { arabalar: [x: number, y: number, a: number][]; motorlar: [x: number, y: number, a: number][] };
+/** driveY is the opposite kerb at a bottleneck. The original bay remains unchanged for visits on foot. */
+export type Park = { arabalar: [x: number, y: number, a: number, driveY?: number][]; motorlar: [x: number, y: number, a: number][] };
 /** A tram line along the first street: its stops from west to east, and a sentence about it. */
 export type Hat = { duraklar: [x: number, ad: string][]; soz: string };
 /** Off every map. */

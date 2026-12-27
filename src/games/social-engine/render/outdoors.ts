@@ -1,11 +1,13 @@
 // Street decorations, festival lights, birds, boats and public transport.
 import { type Piece, strung } from "./feast.ts";
+import { allHere } from "../core/late.ts";
 import type { World } from "../core/types.ts";
 import { hash } from "../core/rng.ts";
 import { START_MIN, TPM } from "../core/time.ts";
 import { BINS, GANGWAY, HERE, TRAM_XS, W, isOpen, tileAt, T, isOpenAt } from "../world/district.ts";
 import { ferryAt } from "../sim/street/ferry.ts";
 import { tramCar } from "../sim/street/tram.ts";
+import { durakVar } from "../sim/street/otobus.ts";
 import { CH, CW } from "./buildings.ts";
 import { pigeon } from "./folk.ts";
 import { bunting, ferry, thing, tram } from "./things.ts";
@@ -88,7 +90,10 @@ function flock(w: World, f: Frame, dt: number, raining: boolean, dark: number, i
 }
 
 /** Also used by the shadow pass before the street is drawn. */
-export const createDecorations = () => about().decor.map((d) => ({ ...d, th: thing(d.k, d.a ?? 0) }));
+export const createDecorations = () => {
+  const active = allHere() && durakVar(HERE.id);
+  return about().decor.filter((d) => !active || (d.k !== "belediyeotobusu" && d.k !== "otobus")).map((d) => ({ ...d, th: thing(d.k, d.a ?? 0) }));
+};
 
 export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof createDecorations>, laid: Piece[]): void {
   const { w, f, t, dt, tod, now, day, season, dark, kesik, raining, pv, ix, iy, X, Y, c, seen, nodes, bright, glows } = scene;

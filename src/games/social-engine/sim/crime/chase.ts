@@ -23,7 +23,8 @@ import { bump } from "../stats.ts";
 import { chanceOf } from "../people/story.ts";
 import { hold } from "../body/vice.ts";
 import { changed } from "../body/wear.ts";
-import { KINDS, dismount, fits, leap, nameOf, rideOf, spec, wrap } from "../street/wheels.ts";
+import { VEHICLES, dismount, fits, leap, nameOf, push, rideOf, spec, wrap } from "../street/wheels.ts";
+import { canTurn, probe, touching, trafficNear } from "../street/body.ts";
 import { seized } from "./shade.ts";
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
@@ -131,17 +132,26 @@ export const hunted = (w: World): boolean => !!w.chase;
 /** Out of sight for this long and they give up: longer the more of them want one. */
 const needed = (w: World): number => (15 + (w.player.law.heat >= 70 ? 9 : w.player.law.heat >= 40 ? 5 : 0)) * SEC;
 /** They come from somewhere one can drive from, a street or so away, and not out of thin air in front of one. */
-function send(w: World, k: Legs, far: [number, number]): Unit | null {
+function send(w: World, k: Legs, far: [number, number], partner?: Unit): Unit | null {
   const p = w.player,
     [cx, cy] = nearest(k, p.x, p.y),
     f = field(k, cx, cy),
     list: number[] = [];
   for (let i = 0; i < f.length; i++) if (f[i] >= far[0] && f[i] <= far[1] && Math.hypot((i % W) + 0.5 - p.x, Math.floor(i / W) + 0.5 - p.y) > far[0] * 0.6) list.push(i);
   if (!list.length) return null;
-  const at = list[Math.floor(rnd2(w) * list.length)],
-    x = (at % W) + 0.5,
-    y = Math.floor(at / W) + 0.5;
-  return { k, x, y, a: Math.atan2(p.y - y, p.x - x), v: 0, to: null, stuck: 0 };
+  // One draw only. If the first place is taken, try the other streets in order.
+  const start = Math.floor(rnd2(w) * list.length);
+  for (let i = 0; i < list.length; i++) {
+    const at = list[(start + i) % list.length],
+      x = (at % W) + 0.5,
+      y = Math.floor(at / W) + 0.5,
+      u: Unit = { k, x, y, a: Math.atan2(p.y - y, p.x - x), v: 0, to: null, stuck: 0 };
+    if (k === "yaya") return u;
+    const near = trafficNear(w, u);
+    if (partner) near.push(partner);
+    if (!probe(u, near, false)(x, y)) return u;
+  }
+  return null;
 }
 /** After them. Says whether there was anybody to go after them. */
 export function pursue(w: World, why: string, near = false): boolean {
@@ -150,7 +160,7 @@ export function pursue(w: World, why: string, near = false): boolean {
   const one = send(w, "ekip", near ? [5, 8] : [9, 14]);
   if (!one) return false;
   // for whoever is known for blood they come two at a time
-  const two = kalabalik(w) ? send(w, "ekip", [12, 18]) : null;
+  const two = kalabalik(w) ? send(w, "ekip", [12, 18], one) : null;
   w.chase = { from: minuteOf(w), why, units: two ? [one, two] : [one], seen: true, lost: 0, need: needed(w), at: [p.x, p.y], near: 0, ticks: 0, read: 0 };
   p.done.kovalandi = (p.done.kovalandi ?? 0) + 1;
   w.toast = { text: WHY[why] ?? WHY.gaz, tick: w.tick };
@@ -233,22 +243,21 @@ function roll(w: World, u: Unit, to: [number, number], pace: number): void {
   }
   const off = wrap(want - u.a),
     rate = CAR.turn * dt * (u.v < 1.4 ? 2.6 : 1);
-  u.a = wrap(u.a + clamp(off, -rate, rate));
+  const a = wrap(u.a + clamp(off, -rate, rate));
+  if (canTurn(w, u, a)) u.a = a;
   const ahead = Math.cos(wrap(want - u.a)),
     goal = pace * (ahead > 0.2 ? ahead : 0.12) * Math.min(1, 0.35 + left / 2.6);
   u.v = goal > u.v ? Math.min(goal, u.v + CAR.acc * dt) : Math.max(goal, u.v - 12 * dt);
   const dx = Math.cos(u.a) * u.v * dt,
     dy = Math.sin(u.a) * u.v * dt,
     was = [u.x, u.y];
-  if (fits("araba", u.x + dx, u.y)) u.x += dx;
-  if (fits("araba", u.x, u.y + dy)) u.y += dy;
+  push(u, dx, dy, w);
   if (Math.hypot(u.x - was[0], u.y - was[1]) < u.v * dt * 0.3 && u.v > 0.2) {
     u.v *= 0.6;
-    // nose against a wall: it swings round on the spot, and after a second of that it is simply on its way again
+    // Back away from a dead end without jumping through the car in front.
     if (++u.stuck > SEC) {
-      [u.x, u.y] = [cx + 0.5, cy + 0.5];
-      u.a = want;
-      u.stuck = 0;
+      push(u, -Math.cos(u.a) * 0.12, -Math.sin(u.a) * 0.12, w);
+      if (u.stuck >= SEC + 8) u.stuck = 0;
     }
   } else u.stuck = Math.max(0, u.stuck - 1);
 }
@@ -277,7 +286,7 @@ export function chaseTick(w: World): void {
   if (w.convo || w.fight || p.career.at) return;
   c.ticks++;
   const ride = rideOf(w),
-    v = ride ? ride.v : p.moving ? (p.run ? 4.2 : 2.6) : 0,
+    v = ride ? Math.abs(ride.v) : p.moving ? (p.run ? 4.2 : 2.6) : 0,
     inside = roomAt(Math.floor(p.x), Math.floor(p.y)) !== 0;
   let seen = false;
   for (const u of c.units) if (sees(w, c, u)) {
@@ -322,7 +331,7 @@ export function chaseTick(w: World): void {
         leap(n, side >= 0 ? 1 : -1, ux, uy);
       }
     }
-    if (seen && (u.k === "yaya" ? d < 0.95 : d < (ride ? 1.9 : 1.7) && v < 1.5)) close = true;
+    if (seen && (u.k === "yaya" ? d < 0.95 : (ride ? d < 1.9 || touching(u, ride, 0.32) : d < 1.7) && v < 1.5)) close = true;
   }
   c.near = close ? c.near + (ride ? 1 : 2) : Math.max(0, c.near - 1);
   if (c.near >= 26) return caught(w);
@@ -464,7 +473,7 @@ export function pullOver(w: World): string {
 // ---- a nose for it ----------------------------------------------------------------------------------------------------------------------------------------
 /** The one time one's own nose may be asked: while none of them is looking. */
 export const canDuck = (w: World): boolean => !!w.chase && !w.chase.duck && !w.chase.seen && w.chase.lost > 0.6 * SEC;
-export const duckOdds = (w: World): number => clamp(chanceOf(w.player, { attr: "sokak", diff: 5 }) + (rideOf(w) ? (KINDS[rideOf(w)!.k].two ? 0.08 : -0.04) : 0.04 + ((w.player.govde?.kon ?? 12) - 12) * 0.0016), 0.05, 0.95);
+export const duckOdds = (w: World): number => clamp(chanceOf(w.player, { attr: "sokak", diff: 5 }) + (rideOf(w) ? (VEHICLES[rideOf(w)!.k].two ? 0.08 : -0.04) : 0.04 + ((w.player.govde?.kon ?? 12) - 12) * 0.0016), 0.05, 0.95);
 export function duck(w: World): string {
   if (!canDuck(w)) return "";
   const c = w.chase!,

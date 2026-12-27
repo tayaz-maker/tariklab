@@ -9,7 +9,7 @@ import { hash } from "../../core/rng.ts";
 import { bump } from "../stats.ts";
 import type { Group } from "../money/finance.ts";
 import { text as sms } from "../phone.ts";
-import { KINDS, dismount, holdsLicence, makeWheels, nameOf, park, rideOf } from "./wheels.ts";
+import { VEHICLES, dismount, holdsLicence, makeWheels, nameOf, park, rideOf } from "./wheels.ts";
 import { spend } from "../money/purse.ts";
 import { hold } from "../body/vice.ts";
 import { CEZA, GUNLUK, KUTU, KUTULAR, MUAYENE } from "../../world/street/trafik.ts";
@@ -62,7 +62,7 @@ function posta(w: World, m: number): void {
     if (!q.son) {
       if (m < q.m + (2 + (q.id % 3)) * DAY) continue;
       q.son = m + 15 * DAY;
-      sms(w, q.kira ? (q.arac === KINDS.araba.label ? "galeri" : "kiralik") : "trafik", on(q.kira ? KUTU.emanet : KUTU.gel, { ...say, foto: one(w, KUTU.foto, 9663) }));
+      sms(w, q.kira ? (q.arac === VEHICLES.araba.label ? "galeri" : "kiralik") : "trafik", on(q.kira ? KUTU.emanet : KUTU.gel, { ...say, foto: one(w, KUTU.foto, 9663) }));
       p.done.ceza = (p.done.ceza ?? 0) + 1;
       if (p.routine?.pays && p.routine.on) cezaOde(w, q.id);
       continue;
@@ -100,7 +100,7 @@ export function cezaOde(w: World, id: number): string {
 // ---- once in two years -------------------------------------------------------------------------------------------------------------------------------------------------------
 export const MUAYENE_TL = 198;
 /** Until when: a car that was bought used has some of its two years left. Two wheels are left alone here. */
-export const muayeneli = (c: Wheels): boolean => c.how === "own" && !KINDS[c.k].two;
+export const muayeneli = (c: Wheels): boolean => c.how === "own" && !VEHICLES[c.k].two;
 export const muayeneSon = (w: World, c: Wheels): number => (c.mua ??= minuteOf(w) + (90 + Math.floor(hash(w.seed, c.id, 9667) * 500)) * DAY);
 function muayene(w: World, c: Wheels): string {
   const m = minuteOf(w);
@@ -121,10 +121,10 @@ const cizik = (c: Wheels): number => (c.cond >= KIRA_COND - 8 ? 0 : Math.round((
 export function kiraBitti(w: World, c: Wheels, forced = false): string {
   const p = w.player,
     m = minuteOf(w);
-  if (forced && p.on === c.id && p.money >= KINDS.araba.hire) {
-    p.money = r2(p.money - KINDS.araba.hire);
+  if (forced && p.on === c.id && p.money >= VEHICLES.araba.hire) {
+    p.money = r2(p.money - VEHICLES.araba.hire);
     c.until = m + DAY;
-    sms(w, "galeri", on(GUNLUK.uzat, { tl: tl(KINDS.araba.hire) }));
+    sms(w, "galeri", on(GUNLUK.uzat, { tl: tl(VEHICLES.araba.hire) }));
     return "";
   }
   if (p.on === c.id) dismount(w, true);
@@ -145,7 +145,7 @@ export function trafikGrup(w: World, c: Wheels | null): Group[] {
   return [
     { title: GUNLUK.baslik, note: GUNLUK.not, actions: has?.k === "araba"
       ? [{ id: "arabageri", label: "Arabayı geri ver", ...(Math.hypot(has.x - p.x, has.y - p.y) < 7 ? {} : { off: "araba burada değil" }) }]
-      : [{ id: "arabakira", label: `${KINDS.araba.label} · günü ${tl(KINDS.araba.hire)} · ${tl(DEPOZITO)} depozito`, ...(has ? { off: "zaten kiraladın" } : p.money + p.fin.bank < KINDS.araba.hire + DEPOZITO ? { off: "yetmiyor" } : {}) }] },
+      : [{ id: "arabakira", label: `${VEHICLES.araba.label} · günü ${tl(VEHICLES.araba.hire)} · ${tl(DEPOZITO)} depozito`, ...(has ? { off: "zaten kiraladın" } : p.money + p.fin.bank < VEHICLES.araba.hire + DEPOZITO ? { off: "yetmiyor" } : {}) }] },
     ...(c && muayeneli(c) ? [{ title: MUAYENE.baslik, note: MUAYENE.not, lines: [["Geçerli", dateText(muayeneSon(w, c))] as [string, string]], actions: [{ id: "muayene", label: `Muayeneye götür · ${tl(MUAYENE_TL)} · 90 dk`, ...(muayeneSon(w, c) - minuteOf(w) > 60 * DAY ? { off: "daha vakti var" } : {}) }] }] : []),
   ];
 }
@@ -157,8 +157,10 @@ export function trafikAct(w: World, id: string, c: Wheels | null): string {
   if (id === "arabageri") return has?.k === "araba" && Math.hypot(has.x - p.x, has.y - p.y) < 7 ? kiraBitti(w, has) : "Araba burada değil.";
   if (has) return "Birini kiraladın zaten.";
   if (!holdsLicence(p)) return GUNLUK.ehliyet;
-  if (spend(p, KINDS.araba.hire + DEPOZITO, "araç", "cash") === null) return `Günü ${tl(KINDS.araba.hire)}, depozitosu ${tl(DEPOZITO)}.`;
-  const [x, y] = park("araba", 114.5, 12.3),
+  const spot = park(w, "araba", 114.5, 12.3);
+  if (!spot) return "Galerinin önünde boş yer kalmadı.";
+  if (spend(p, VEHICLES.araba.hire + DEPOZITO, "araç", "cash") === null) return `Günü ${tl(VEHICLES.araba.hire)}, depozitosu ${tl(DEPOZITO)}.`;
+  const [x, y] = spot,
     m = minuteOf(w);
   p.cars.push(makeWheels(w, "araba", x, y, "rent", { until: m + DAY, fuel: 1, cond: KIRA_COND, col: 4, tax: m + DAY }));
   p.done.hired = (p.done.hired ?? 0) + 1;
@@ -173,7 +175,8 @@ export function trafikMinute(w: World, m: number): void {
   const p = w.player,
     c = rideOf(w),
     tod = todOf(m);
-  if (c && c.v > 0) gecti(w, c, m);
+  // The poles stand in Daramcık. A letter already on its way follows the driver anywhere.
+  if (!w.place && c && c.v > 0) gecti(w, c, m);
   else if (p.trafik) delete p.trafik.f.x;
   if (tod === hm(10, 20) && p.trafik?.ceza.length) posta(w, m);
   if (tod !== hm(9, 10)) return;

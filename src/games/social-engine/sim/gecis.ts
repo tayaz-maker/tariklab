@@ -18,9 +18,11 @@ import type { View } from "./money/finance.ts";
 import { DOCK, nextFerry } from "./street/ferry.ts";
 import { release, say, stir, till } from "./people/npc.ts";
 import { TRAM_FARE } from "./street/tram.ts";
+import { asGuest, lift } from "./street/misafir.ts";
+import { bilet, sonraki } from "./street/otobus.ts";
 import { hold } from "./body/vice.ts";
 import { text } from "./phone.ts";
-import { fits, nameOf, roadNear, strangers } from "./street/wheels.ts";
+import { drivingBays, nameOf, park, roadNear, strangers } from "./street/wheels.ts";
 import { adAl, adVer } from "./street/yeradi.ts";
 import { burasi, evcilYerles, semtiOf, yerles } from "./yer.ts";
 
@@ -49,11 +51,12 @@ function kalkis(tur: Kapi["tur"], w: World, m: number): number {
     return f < 0 ? -1 : dayOf(m) * DAY + f + DOCK - 1;
   }
   if (tur === "yaya") return m;
+  if (tur === "durak") return sonraki(w, m);
   if (tur === "otogar") return Math.ceil((m + 1) / 60) * 60;
   if (tod < hm(6)) return -1;
   return m + 2 + Math.floor(hash(w.seed ^ 0x6a7, Math.floor(m / 10)) * (tur === "metro" ? 5 : 11));
 }
-type Sefer = { to: string; tur: Kapi["tur"] | "araba"; kapi: number; at: number; dk: number; tl: number; off?: string };
+type Sefer = { to: string; tur: Kapi["tur"] | "araba" | "dolmus"; kapi: number; at: number; dk: number; tl: number; off?: string };
 /** Where one can go from this gate, how, and why not just now. */
 export function seferler(w: World, k: Kapi): Sefer[] {
   const p = w.player,
@@ -70,6 +73,12 @@ export function seferler(w: World, k: Kapi): Sefer[] {
       yaya = k.tur === "yaya",
       fare = yaya ? 0 : y.uzak ? OTOBUS : free ? 0 : r2(y.bilet * TRAM_FARE);
     out.push({ to: s.id, tur: k.tur, kapi, at, dk: yaya ? Math.round(y.dk * YAYA) : y.dk, tl: fare, off: yaya && p.energy < 15 ? "bu yorgunlukla yürünmez" : at < 0 ? "sefer bitti" : p.money < fare ? "paran yetmiyor" : undefined });
+    if (k.tur === "durak" && !y.uzak) {
+      const fiyat = r2(y.bilet * 3.5), dk = Math.max(10, Math.round(y.dk * 0.9));
+      // A batch of passengers gathers at the stop. The last seat, never a timetable, starts the trip.
+      const full = m + 2 + (Math.abs(w.seed) + Math.floor(m / 6) + kapi) % 4;
+      out.push({ to: s.id, tur: "dolmus", kapi, at: full, dk, tl: fiyat, off: todOf(m) < hm(6) ? "şoför uyuyor" : p.money < fiyat ? "paran yetmiyor" : undefined });
+    }
     const c = arabam(w);
     if (c && k.tur !== "iskele" && !yaya) {
       const dk = Math.round(y.dk * 0.8);
@@ -79,7 +88,7 @@ export function seferler(w: World, k: Kapi): Sefer[] {
   return out;
 }
 /** One's own car or motorcycle, standing within a few steps. */
-const arabam = (w: World) => w.player.cars.find((c) => c.how === "own" && !c.towed && !c.garaj && !c.usta && !c.rehin && c.k !== "scooter" && Math.hypot(c.x - w.player.x, c.y - w.player.y) < 7);
+const arabam = (w: World) => w.player.cars.find((c) => c.how === "own" && !c.towed && !c.garaj && !c.usta && !c.rehin && c.k !== "scooter" && c.k !== "bisiklet" && Math.hypot(c.x - w.player.x, c.y - w.player.y) < 7);
 
 /** Why somebody cannot set out just now, whatever the timetable says; "" if they can. */
 export function engel(w: World): string {
@@ -87,6 +96,7 @@ export function engel(w: World): string {
   if (w.over) return "artık bir yere gidemezsin";
   if (w.chase) return "arkanda polis varken durakta beklenmez";
   if (w.fight || p.held || p.sleepUntil > 0) return "şu an olmaz";
+  if (w.yolcu?.bindi) return "önce yolcunu indir";
   if (p.house.yan) return "çocuk yanında; önce eve bırak";
   if (p.sok?.cek) return "elinde çekçek var; önce bırak";
   if (p.phone.gig) return "üstünde bir iş var; önce onu bitir";
@@ -105,27 +115,40 @@ export function kapiView(w: World): View {
     why = engel(w),
     l = k ? seferler(w, k) : [],
     m = minuteOf(w),
-    line = (s: Sefer): string => `${semtAdi(s.to)} · ${s.tur === "araba" ? "kendi aracınla" : ILE[s.tur]} · ${s.dk} dk${s.tl ? ` · ${tl(s.tl)}` : ""}${s.at > m ? ` · ${clockText(s.at)}` : ""}`,
+    line = (s: Sefer): string => `${semtAdi(s.to)} · ${s.tur === "araba" ? "kendi aracınla" : s.tur === "dolmus" ? "dolmuşla" : ILE[s.tur]} · ${s.dk} dk${s.tl ? ` · ${tl(s.tl)}` : ""}${s.tur === "dolmus" ? " · dolunca" : s.at > m ? ` · ${clockText(s.at)}` : ""}`,
+    ride = k?.tur === "durak" && !why ? lift(w) : undefined,
     iller = [...new Set(l.map((s) => ilceOf(kayitOf(s.to)!.ilce)!.ad))];
   return {
     title: k?.ad ?? "Yol",
     sub: k?.tur === "yaya" ? "Sokak burada bitmiyor, yalnız adı değişiyor. Yokuş var, bilet yok." : k?.tur === "iskele" ? "Vapur tarifesi camda asılı; martılar tarifesiz çalışıyor." : k?.tur === "otogar" ? "Peronda anons var; ne dediğini kimse anlamadı, herkes doğru otobüse bindi." : "Tabelada saatler yazıyor. Otobüs de kendi saatini yazıyor.",
     lines: [["Buradasın", yeri(burasi(w))], ["Cebindeki", tl(p.money)]],
-    groups: iller.map((ad) => ({
+    groups: [...iller.map((ad) => ({
       title: ad,
       actions: l.filter((s) => ilceOf(kayitOf(s.to)!.ilce)!.ad === ad).map((s) => ({ id: `git:${s.to}:${s.tur}`, label: line(s), off: why || s.off })),
-    })),
+    })), ...(ride && l.length ? [{
+      title: ride.n.title + " · “Bırakayım mı?”",
+      note: ride.drank ? "İçki kokusu geliyor. “İki kadeh içtim.”" : "“Yer var, çantanı da arkaya atarız.”",
+      actions: [...l.filter((s) => s.tur === "durak").map((s) => ({ id: `git:${s.to}:misafir:${ride.n.id}`, label: `${semtAdi(s.to)} · Arabaya bin` })),
+        { id: "binme:" + ride.n.id, label: ride.drank ? "İçmişsin. Ben binmem, sen de sürme." : "Sağ ol, burada bekleyeceğim." }],
+    }] : [])],
     closed: l.length ? undefined : "Buradan şimdilik bir yere sefer yok.",
   };
 }
 export function kapiAct(w: World, action: string): string {
-  const [verb, to, tur] = action.split(":"),
+  const [verb, to, tur, kim] = action.split(":"),
     k = kapiAt(w),
-    s = verb === "git" && k ? seferler(w, k).find((q) => q.to === to && q.tur === tur) : undefined,
+    ride = k?.tur === "durak" && (tur === "misafir" || verb === "binme") ? lift(w) : undefined,
+    guest = ride && ride.n.id === kim && tur === "misafir" ? ride : undefined,
+    s = verb === "git" && k ? seferler(w, k).find((q) => q.to === to && q.tur === (guest ? "durak" : tur)) : undefined,
     why = engel(w),
     p = w.player,
     m = minuteOf(w);
+  if (!why && ride && verb === "binme" && ride.n.id === to) {
+    p.done.birakayim = dayOf(m);
+    return ride.drank ? "Anahtarı cebine koydu. “Haklısın, birlikte bekleyelim.”" : "“Peki, görüşürüz.”";
+  }
   if (!s) return "Öyle bir sefer yok.";
+  if (guest) Object.assign(s, { at: m, dk: Math.round(s.dk * 0.8), tl: 0, off: undefined });
   if (why || s.off) return `Olmaz: ${why || s.off}.`;
   // it is asked for as one sets out, and is long here by the time one arrives
   if (!isKnown(to)) semtiGetir(to).catch(() => undefined);
@@ -136,8 +159,15 @@ export function kapiAct(w: World, action: string): string {
   if (s.tur === "yaya") p.energy = Math.max(3, p.energy - s.dk * YORAR);
   if (c) c.fuel = Math.max(0.02, c.fuel - s.dk * YAKIT);
   w.yolda = { to, how: c ? `araba:${c.id}` : s.tur, at: s.at + s.dk, kapi: s.kapi };
+  if (guest) {
+    p.done.birakayim = dayOf(m);
+    asGuest(w, guest);
+  } else if (s.tur === "durak") w.yolda.bus = bilet(w, s.at, s.tl);
+  if (s.tur === "dolmus") {
+    w.yolda.bus = { ...bilet(w, s.at, s.tl), yer: "koltuk", kalabalik: true, dolmus: { ilk: 8 - (s.at - m), basla: m } };
+  }
   p.done.yolda = (p.done.yolda ?? 0) + 1;
-  return `${semte(to)} gidiyorsun. Varış ${clockText(s.at + s.dk)}.`;
+  return `${semte(to)} gidiyorsun. Varış ${clockText(w.yolda.at)}.`;
 }
 /** What the dark screen says meanwhile. */
 export const yoldaSoz = (w: World): string => (w.yolda ? `${semtAdi(w.yolda.to)} yolunda` : "");
@@ -161,6 +191,15 @@ export function yoldaMinute(w: World, m: number): void {
     w.yolda = null;
     return;
   }
+  if (y.bus) {
+    if (m < y.bus.kalkis) return;
+    const d = y.bus.dolmus;
+    if (m >= y.bus.kalkis + 4) {
+      if (d) d.el ??= m;
+      else y.bus.basti = true;
+    }
+    if (d?.el !== undefined && m >= d.el + 3) y.bus.basti = true;
+  }
   if (burasi(w) !== y.to) {
     if (m < y.at - 35) return;
     if (!isKnown(y.to)) {
@@ -172,6 +211,7 @@ export function yoldaMinute(w: World, m: number): void {
       }
       return;
     }
+    if (y.how === "taksi") y.kapi = Math.max(0, kapilarOf(y.to).findIndex((q) => q.tur === "durak"));
     gec(w, y.to, y.kapi, y.how.startsWith("araba:") ? Number(y.how.slice(6)) : -1);
   }
   if (m < y.at) return;
@@ -236,9 +276,12 @@ export function gec(w: World, to: string, kapi = 0, car = -1): void {
   Object.assign(p, { x: k.x, y: k.y, fx: 0, fy: 1, mx: 0, my: 0 });
   const mine = p.cars.find((c) => c.id === car);
   if (mine) {
+    drivingBays(w);
     const [x, y] = roadNear(mine.k, k.x, k.y);
-    Object.assign(mine, { x, y, v: 0 });
-    if (!fits(mine.k, x, y)) say(w, m, `${nameOf(mine)} dar bir yere girdi.`);
+    const spot = park(w, mine, x, y, [mine.a, 0, Math.PI / 2], 14);
+    if (!spot) say(w, m, `${nameOf(mine)} dar bir yere girdi.`);
+    [mine.x, mine.y, mine.a] = spot ?? [x, y, mine.a];
+    mine.v = 0;
   }
   stir();
 }

@@ -5,7 +5,7 @@ import type { Gig, Meet, Msg, Wheels, World } from "../core/types.ts";
 import { yediemin } from "../sim/crime/karakol.ts";
 import { burasi } from "../sim/yer.ts";
 import { semtte } from "../world/areas/index.ts";
-import { cagir, damaWhy, kareliBirak, kareliOf, kareliler, saati, soforOf, ucret, vazgec, yerler } from "../sim/street/dama.ts";
+import { cagir, damaWhy, kareliBirak, kareliOf, kareliler, saati, soforOf, taksiSemtleri, ucret, vazgec, yerler } from "../sim/street/dama.ts";
 import { DAMA, KARELI } from "../world/street/dama.ts";
 import { clockText, dateText, dayOf, minuteOf, todOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
@@ -16,8 +16,11 @@ import { instalmentOf, loanLeft } from "../sim/money/finance.ts";
 import { OFFICES, PLAN, answer, callChoose, canDo, gigStop, hangUp, open, planOn, presence, quitGig, renewPlan, rentByPhone, repay, ring, sender, starsOf, takeGig, unread } from "../sim/phone.ts";
 import { groupChat } from "../sim/people/group.ts";
 import { bondWord } from "../sim/people/memory.ts";
-import { advertise, callTow, enrol, insure, KINDS, LICENCE, nameOf, WINCH, worthOf } from "../sim/street/wheels.ts";
+import { pedalAl } from "../sim/street/bisiklet.ts";
+import { VEHICLES, advertise, callTow, enrol, insure, KINDS, LICENCE, nameOf, parkedAway, pumpHere, WINCH, worthOf } from "../sim/street/wheels.ts";
 import { cezaOde, cezaSatir } from "../sim/street/trafik.ts";
+import { symptom, upkeep } from "../sim/street/bakim.ts";
+import { neighbours, passengerAct, seat } from "../sim/street/yolcu.ts";
 import { faceLook, portrait } from "../render/folk.ts";
 import { Pix, hex, blend, type Ink } from "../render/pix.ts";
 import { icon, iconUrl } from "./icons.ts";
@@ -205,19 +208,51 @@ function poundRoute(w: World, c: Wheels): string {
   const id = yediemin(w, c), door = SERVICES.find((s) => s.id === "karakol" && isHere(s));
   return door && id === burasi(w) ? act(`yol:${door.x}:${door.y}`, "Karakola git", "", "go") : act("karakol", "Karakola git", semtte(id), "go");
 }
+function vehicleRoute(w: World, c: Wheels): string {
+  if (c.usta || c.garaj || c.rehin) {
+    if (w.place) return act("uzak", "Yanına git", "Daramcık'ta", "go");
+    return c.usta ? act("yol:67.5:5.5", "Kaportacıya git", "", "go") : c.garaj ? act("yol:84.5:5.5", "Garaja git", "", "go") : act("yol:17.5:9.5", "Pasaja git", "", "go");
+  }
+  if (c.towed) return poundRoute(w, c);
+  if (!isHere(c) || w.player.on === c.id) return "";
+  return act(`yol:${c.x.toFixed(1)}:${c.y.toFixed(1)}`, "Yanına git", "", "go");
+}
+function motorServices(w: World): string {
+  const pump = pumpHere(),
+    gas = pump ? act(`yol:${pump.x}:${pump.y}`, w.place ? `Benzinci · ${pump.street}` : "Benzinci") : "";
+  if (w.place) return gas || `<p class="ph-none">Bu semtte benzinci yok.</p>`;
+  return `<div class="ph-two">${act("yol:34.9:25.4", "Kiralık scooter", "", "go")}${act("yol:117.5:9.6", "Oto galeri", "", "go")}${gas}${act("yol:67.5:5.5", "Kaportacı")}${act("yol:84.5:5.5", "Garajlar")}</div>`;
+}
 function garage(w: World): string {
   const p = w.player,
     m = minuteOf(w),
     st = p.licence.st;
   return `${head("Araç", ["Ehliyetin yok", `Kurstasın · ${dateText(p.licence.at, false)}`, "Sınav hakkın var", "Ehliyetin var"][st])}<div class="ph-body">
+    ${passengerCard(w)}
     ${damaCard(w)}
-    ${p.cars.filter((c) => !c.dk).map((c) => `<div class="ph-job">${carPic(c.k, c.col)}<b>${esc(nameOf(c))}</b><small>${c.usta ? `Tulumba Kaporta'da · ${dateText(c.usta.until, false)} ${clockText(c.usta.until)} gibi hazır` : c.garaj ? "garajında" : c.rehin ? "Emanetçi Münir'de" : c.towed ? "yediemin otoparkında" : `${esc(areaName(c.x, c.y))} · depo %${Math.round(c.fuel * 100)} · durumu ${Math.round(c.cond)}`}<br>${c.how === "rent" ? `kiralık · ${dateText(c.until!, false)} ${clockText(c.until!)}` : c.how === "stolen" ? "ruhsatı… uzun hikâye" : `sigorta ${c.tax > m ? dateText(c.tax, false) : "yok"}${c.lock ? " · kilitli" : ""}${c.sale ? ` · ilanda ${tl(c.sale.ask)}` : ""}`}</small>
-      <div class="ph-two">${c.usta ? act("yol:67.5:5.5", "Kaportacıya git", "", "go") : c.garaj ? act("yol:84.5:5.5", "Garaja git", "", "go") : c.rehin ? act("yol:17.5:9.5", "Pasaja git", "", "go") : c.towed ? poundRoute(w, c) : p.on === c.id ? "" : act(`yol:${c.x.toFixed(1)}:${c.y.toFixed(1)}`, "Yanına git", "", "go")}${c.how === "own" ? act(`sigorta:${c.id}`, `Sigorta · ${tl(KINDS[c.k].tax)}`) : ""}${!c.towed && c.how !== "stolen" && (c.fuel <= 0.02 || c.cond <= 8) ? act(`cekici:${c.id}`, `Çekici · ${tl(WINCH)}`) : ""}</div>
+    ${p.cars.filter((c) => !c.dk).map((c) => `<div class="ph-job">${carPic(c.k, c.col)}<b>${esc(nameOf(c))}</b><small>${c.usta ? `Tulumba Kaporta'da · ${dateText(c.usta.until, false)} ${clockText(c.usta.until)} gibi hazır` : c.garaj ? "garajında" : c.rehin ? "Emanetçi Münir'de" : c.towed ? "yediemin otoparkında" : `${esc(isHere(c) ? areaName(c.x, c.y) : parkedAway(w, c))}${c.k === "bisiklet" ? " · pedal" : ` · depo %${Math.round(c.fuel * 100)}`} · durumu ${Math.round(c.cond)}`}<br>${c.how === "rent" ? `kiralık · ${dateText(c.until!, false)} ${clockText(c.until!)}` : c.how === "stolen" ? "ruhsatı… uzun hikâye" : `${c.k === "bisiklet" ? "yakıtsız" : `sigorta ${c.tax > m ? dateText(c.tax, false) : "yok"}`}${c.lock ? " · kilitli" : ""}${c.sale ? ` · ilanda ${tl(c.sale.ask)}` : ""}`}</small>
+      <small>${upkeep(c)}${symptom(c) ? `<br>${symptom(c)}` : ""}</small>
+      <div class="ph-two">${vehicleRoute(w, c)}${c.how === "own" && c.k !== "bisiklet" ? act(`sigorta:${c.id}`, `Sigorta · ${tl(KINDS[c.k].tax)}`) : ""}${isHere(c) && !c.towed && c.how !== "stolen" && ((c.k !== "bisiklet" && c.fuel <= 0.02) || c.cond <= 8) ? act(`cekici:${c.id}`, `Çekici · ${tl(WINCH)}`) : ""}</div>
       ${c.how === "own" && !c.towed ? (c.sale ? act(`ilan:${c.id}:0`, "İlanı kaldır") : `<div class="ph-two three">${act(`ilan:${c.id}:0.85`, `Hızlı sat ${tl(Math.round((worthOf(c) * 0.85) / 50) * 50)}`)}${act(`ilan:${c.id}:1`, `Ederi ${tl(worthOf(c))}`)}${act(`ilan:${c.id}:1.2`, `Nazlan ${tl(Math.round((worthOf(c) * 1.2) / 50) * 50)}`)}</div>`) : ""}</div>`).join("")}
     ${((l) => (l.length ? `<h4>Trafik cezaları</h4>${l.map((q) => `<div class="ph-job"><b>${esc(q.t)}</b><small>${esc(q.alt)}</small>${act(`cezaode:${q.id}`, `Öde · ${q.tl}`)}</div>`).join("")}` : ""))(cezaSatir(w))}
-    ${p.cars.some((c) => !c.dk) ? "" : `<p class="ph-none">Aracın yok. Rıhtımda günlük scooter kiralanır, Yokuş Han'ın altındaki galeride satılık var.</p>`}
-    <div class="ph-two">${act("yol:34.9:25.4", "Kiralık scooter", "", "go")}${act("yol:117.5:9.6", "Oto galeri", "", "go")}${act("yol:66.7:9.6", "Benzinci")}${act("yol:67.5:5.5", "Kaportacı")}${act("yol:84.5:5.5", "Garajlar")}</div>
+    ${p.cars.some((c) => !c.dk) ? "" : `<p class="ph-none">Aracın yok. ${w.place ? "Daramcık rıhtımında" : "Rıhtımda"} günlük scooter kiralanır, Yokuş Han'ın altındaki galeride satılık var.</p>`}
+    ${motorServices(w)}
+    ${p.cars.some((c) => c.k === "bisiklet") ? "" : `<h4>İki teker</h4>${act("pedal", `Bisiklet al · ${tl(VEHICLES.bisiklet.price)}`)}<small>Sokakta teslim. Benzin istemez, biraz yorar.</small>`}
     <h4>Ehliyet</h4>${st === 3 ? `<p class="ph-none">Cebinde. Fotoğrafta gözün kapalı.</p>` : act("kurs", `Sürücü kursuna yazıl · ${tl(LICENCE.course)}`, st ? (st === 1 ? "kurs sürüyor" : "sınavını bekliyor") : "")}</div>`;
+}
+/** The passenger sits in the same car, with the same directions as the driver. */
+function passengerCard(w: World): string {
+  if (!seat(w)) return "";
+  const t = w.yolcu;
+  if (!t) {
+    const list = neighbours(w);
+    return `<div class="ph-job"><b>Komşunu bırak</b>${list.length ? `<div class="ph-two">${list.map((n) => act("yolcu:davet:" + n.id, n.title)).join("")}</div>` : "<small>Bu semtte şu an bırakabileceğin bir tanıdık yok.</small>"}</div>`;
+  }
+  const name = w.npcs.find((n) => n.id === t.kim)?.title ?? "Yolcu",
+    status = t.teklif ? "Senden rica ediyor" : t.bindi ? "Yan koltukta" : "Kaldırımda buluşacaksınız",
+    next = t.teklif ? act("yolcu:kabul", "Olur, geliyorum", "", "go") : act("yolcu:git", t.bindi ? "Durağa götür" : "Yanına git", "", "go");
+  return `<div class="ph-job on"><b>${esc(name)} · ${esc(t.ad)}</b><small>${status}${t.bindi ? "" : ` · ${esc(areaName(...t.bin))} · ${Math.max(0, t.son - minuteOf(w))} dk`}</small>
+    ${t.laf ? `<small>“${esc(t.laf)}”</small>` : ""}<div class="ph-two">${next}${act("yolcu:birak", t.teklif ? "Bugün olmaz" : t.bindi ? "Burada indir" : "Vazgeç")}</div></div>`;
 }
 /** "Dama": the yellow car, and the mopeds that are hired out by the minute. */
 function damaCard(w: World): string {
@@ -226,12 +261,13 @@ function damaCard(w: World): string {
     why = damaWhy(w, m),
     puan = (w.player.dama?.puan ?? 4.8).toFixed(1).replace(".", ","),
     out = kareliOf(w),
-    near = out ? null : kareliler(w).filter((q) => q.var).sort((a, b) => Math.hypot(a.x - w.player.x, a.y - w.player.y) - Math.hypot(b.x - w.player.x, b.y - w.player.y))[0],
+    near = out || w.place ? null : kareliler(w).filter((q) => q.var).sort((a, b) => Math.hypot(a.x - w.player.x, a.y - w.player.y) - Math.hypot(b.x - w.player.x, b.y - w.player.y))[0],
     s = t ? soforOf(t) : null;
   return `<div class="ph-job dama"><b>Dama</b><small>${t && s ? `${esc(s.ad)} · ${esc(s.plaka)}<br>${t.st === "yolda" ? `${Math.max(1, t.son - m)} dakikaya ${esc(areaName(t.at[0], t.at[1]))} önünde` : t.st === "bekler" ? `kapıda bekliyor · ${Math.max(0, t.son - m)} dk` : t.st === "tasir" ? "yoldasınız" : "durağa dönüyor"}` : `${esc(DAMA.slogan)}<br>Senin yıldızın ${puan} · mahalle içi ${tl(ucret(m))}`}</small>
       ${t && (t.st === "yolda" || t.st === "bekler") ? `<div class="ph-two">${act(`yol:${t.c.x.toFixed(1)}:${(t.st === "bekler" ? t.c.y : t.at[1]).toFixed(1)}`, "Yanına git", t.st === "bekler" ? "" : "daha gelmedi", "go")}${act("damadur", "Vazgeç")}</div>` : `<div class="ph-two three">${yerler(w).map((q) => act(`dama:${q.id}`, q.ad, why)).join("")}</div>`}
-      <small>${out ? `Kareli moped sende · ${saati(w, out).n} dk · ${tl(saati(w, out).sum)}` : `Kareli moped: ${tl(KARELI.acilis)} açılış, dakikası ${tl(KARELI.dakika)}. En yakını ${near ? esc(areaName(near.x, near.y)) : "bugün yok"}.`}</small>
-      <div class="ph-two">${out ? act("karelibirak", "Mopedi burada bırak", w.player.on === out.id ? "önce in" : "", "go") : near ? act(`yol:${near.x.toFixed(1)}:${near.y.toFixed(1)}`, "Mopede git", "", "go") : ""}</div></div>`;
+      ${t ? `<small>${esc(t.ad)} · ${tl(t.ucret)}</small>` : `<small>Semtler arası</small>${taksiSemtleri(w, m).map((q) => act(`dama:${q.id}`, `${q.ad} · ${tl(q.fare)}`, why || q.off, "go")).join("")}`}
+      ${w.place && !out ? "" : `<small>${out ? `Kareli moped sende · ${saati(w, out).n} dk · ${tl(saati(w, out).sum)}` : `Kareli moped: ${tl(KARELI.acilis)} açılış, dakikası ${tl(KARELI.dakika)}. En yakını ${near ? esc(areaName(near.x, near.y)) : "bugün yok"}.`}</small>
+      <div class="ph-two">${out ? act("karelibirak", "Mopedi burada bırak", w.player.on === out.id ? "önce in" : "", "go") : near ? act(`yol:${near.x.toFixed(1)}:${near.y.toFixed(1)}`, "Mopede git", "", "go") : ""}</div>`}</div>`;
 }
 /** The furniture shop, and what one has: everything for the flat. */
 function things(w: World): string {
@@ -301,6 +337,13 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
   if (verb === "devret") {
     Object.assign(desk, { i: Number(a), said: "", name: "" });
     return { panel: "miras" };
+  }
+  if (verb === "yolcu") {
+    const t = w.yolcu;
+    if (a === "git" && t && !t.teklif && seat(w)?.id === t.arac) return { walk: t.bindi ? t.hedef : t.bin };
+    tel.said = passengerAct(w, a, b);
+    tel.top = true;
+    return null;
   }
   if (verb === "dama" || verb === "damadur" || verb === "karelibirak") {
     tel.said = verb === "dama" ? cagir(w, a) : verb === "damadur" ? vazgec(w) : kareliBirak(w);
@@ -390,6 +433,7 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
   else if (verb === "paket") tel.said = renewPlan(w);
   else if (verb === "ode") tel.said = repay(w, a);
   else if (verb === "kurs") tel.said = enrol(w);
+  else if (verb === "pedal") tel.said = pedalAl(w);
   else if (verb === "sigorta") tel.said = insure(w, Number(a));
   else if (verb === "cezaode") tel.said = cezaOde(w, Number(a));
   else if (verb === "cekici") tel.said = callTow(w, Number(a));

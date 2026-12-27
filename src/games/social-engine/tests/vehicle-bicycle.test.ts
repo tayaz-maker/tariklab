@@ -1,0 +1,66 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createWorld } from "../sim/create.ts";
+import { decodeSave, encodeSave } from "../sim/save.ts";
+import { gec, seferler } from "../sim/gecis.ts";
+import { kapilarOf, semtiGetir } from "../world/areas/index.ts";
+import { pedalAl } from "../sim/street/bisiklet.ts";
+import { faults, fillPrice, insure, mount, rideTick, roadAct, VEHICLES } from "../sim/street/wheels.ts";
+import { upkeep } from "../sim/street/bakim.ts";
+import { garageAct } from "../sim/street/garage.ts";
+
+for (const place of ["daramcik", "kadikoy"]) test(place + " sells a pedal cycle with no fuel, policy, motor or battery", async () => {
+  await semtiGetir("kadikoy");
+  const w = createWorld(17);
+  if (place === "kadikoy") gec(w, place);
+  w.tick = 0;
+  w.street = [];
+  const p = w.player;
+  Object.assign(p, { x: 46, y: 11.4, energy: 80, money: 300, on: null });
+  p.licence.st = 0;
+  for (const n of w.npcs) n.hidden = "away";
+  assert.match(pedalAl(w), /Bisiklet yanında/);
+  const c = p.cars[0];
+  assert.equal(c.k, "bisiklet");
+  pedalAl(w);
+  assert.equal(p.cars.length, 1);
+  assert.equal(p.money, 60);
+  assert.equal(mount(w, c.id), "");
+  assert.equal(c.fuel, 0);
+  assert.equal(fillPrice(c), 0);
+  assert.deepEqual(faults(w, c), []);
+  assert.match(insure(w, c.id), /yok/);
+  assert.equal(c.tax, 0);
+  const x = p.x;
+  p.mx = 1;
+  for (let i = 0; i < 30; i++) {
+    rideTick(w);
+    w.tick++;
+  }
+  assert.ok(p.x > x + 1 && c.v <= VEHICLES.bisiklet.top && c.v < VEHICLES.scooter.top);
+  assert.ok(p.energy < 80 && p.energy > 79);
+  assert.doesNotMatch(upkeep(c), /Akü/);
+  const copy = decodeSave(encodeSave(w));
+  assert.equal(copy.player.cars[0].fuel, 0);
+  assert.equal(copy.player.on, c.id);
+  w.tick = 20 * 330;
+  const stop = kapilarOf(place).find((q) => q.tur === "durak")!;
+  Object.assign(p, { x: stop.x, y: stop.y });
+  Object.assign(c, { x: stop.x, y: stop.y });
+  assert.ok(!seferler(w, stop).some((q) => q.tur === "araba"));
+  roadAct(w, "benzin", "doldur");
+  garageAct(w, "kaporta", "tak:egzoz");
+  assert.equal(c.fuel, 0);
+  assert.equal(c.mod, undefined);
+});
+test("a bicycle costs nothing until handover and never waives an alcohol offence", () => {
+  const w = createWorld(43), p = w.player;
+  Object.assign(p, { x: 36, y: 11.4, money: 0 });
+  p.fin.bank = 0;
+  assert.match(pedalAl(w), /yetmedi/);
+  assert.equal(p.cars.length, 0);
+  p.money = 240;
+  pedalAl(w);
+  p.body.alkol = 40;
+  assert.deepEqual(faults(w, p.cars[0]), ["alkol"]);
+});

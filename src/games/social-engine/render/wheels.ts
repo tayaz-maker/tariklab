@@ -40,11 +40,58 @@ class Blocks {
   }
 }
 
-/** What has been done to a machine, as far as it can be seen: one letter each for bright rims, dark windows, a box of loudspeakers, short springs. */
-export const looksOf = (mod?: string[]): string => (mod?.length ? ["jant", "cam", "ses", "yay"].filter((q) => mod.includes(q)).map((q) => q[0]).join("") : "");
-function model(k: string, col: number, load: boolean, mod = ""): Blocks {
+/** One extra model per paint job and heading for dents, regardless of the exact repair bill. */
+export const looksOf = (mod?: string[], cond = 100): string => (mod?.length ? ["jant", "cam", "ses", "yay"].filter((q) => mod.includes(q)).map((q) => q[0]).join("") : "") + (cond < 70 ? "x" : "");
+function finish(b: Blocks, mod: string): Blocks {
+  if (!mod.includes("x")) return b;
+  if (b.w === 14) {
+    b.box(23, 0, 18, 3, 4, 3, CLEAR).box(23, 2, 16, 2, 2, 3, c.iron);
+    b.box(14, 6, 13, 6, 2, 2, c.iron);
+  } else if (b.w === 11) {
+    // A broken mirror and a scrape through the paint by the front fork.
+    const x = b.l === 36 ? 27 : 21;
+    b.box(19, 0, 19, 1, 2, 3, CLEAR).box(x, 3, 12, 2, 5, 3, c.iron).box(x, 3, 15, 2, 3, 2, CLEAR);
+    b.box(x, 4, 14, 2, 2, 1, c.steel).box(5, 3, 9, 4, 1, 2, c.iron);
+  } else {
+    // Fold the middle of the bonnet in, leaving its two lamps and a ridge of bare metal.
+    const x = b.l - 8;
+    b.box(x, 8, 10, 8, 8, 4, CLEAR).box(x + 1, 9, 9, 6, 5, 1, c.iron).box(x, 9, 10, 1, 5, 1, c.steel);
+    b.box(x + 5, 7, 5, 3, 8, 5, CLEAR).box(x + 4, 9, 7, 1, 5, 2, c.white);
+    // The tall van hides its entire bonnet when driving north. Its rear door has buckled too.
+    if (b.l === 54) b.box(1, 7, 11, 1, 5, 3, c.iron).box(1, 10, 13, 1, 4, 2, c.steel);
+    for (const edge of [0, b.w - 1]) b.box(x - 3, edge, 5, 5, 1, 5, CLEAR).box(x - 4, edge, 7, 2, 1, 2, c.steel);
+  }
+  return b;
+}
+/** Crank positions in the same four frames as the rider's shoes. Positive height is up. */
+export const CRANK = [[3, 0], [0, -3], [-3, 0], [0, 3]] as const;
+
+function bicycle(paint: Ink, step: number): Blocks {
+  const b = new Blocks(38, 14, 22);
+  // Narrow tyres, open spokes, then the two triangles of the frame.
+  for (const u of [7, 30]) for (let z = -7; z <= 7; z++) for (let x = -7; x <= 7; x++) {
+    const d = x * x + z * z;
+    if (d <= 54 && (d >= 36 || !x || !z)) b.box(u + x, 6, 7 + z, 1, 2, 1, d >= 36 ? c.tyre : c.steel);
+  }
+  for (let i = 0; i <= 8; i++) {
+    const z = 7 + i;
+    for (const u of [7 + i, 18 - (i >> 1), 18 + i, 30 - (i >> 1)]) b.box(u, 6, z, 2, 2, 1, paint);
+  }
+  b.box(7, 7, 7, 12, 1, 1, dk(paint)).box(14, 6, 15, 13, 2, 1, lt(paint));
+  b.box(11, 4, 16, 7, 6, 1, c.seat).box(26, 6, 15, 1, 2, 5, c.steel).box(24, 6, 19, 3, 2, 1, c.steel);
+  b.box(24, 0, 19, 1, 14, 1, c.steel).box(23, 0, 19, 2, 3, 1, c.dark).box(23, 11, 19, 2, 3, 1, c.dark);
+  b.box(27, 5, 17, 2, 3, 2, c.lamp).box(5, 5, 14, 2, 3, 1, c.rear);
+  const [dx, dz] = CRANK[step];
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 4; i++) b.box(18 + dx * s * i / 3, 6 + s * 2, 7 + dz * s * i / 3, 1, 1, 1, c.steel);
+    b.box(17 + s * dx, 5 + 3 * s, 7 + s * dz, 3, 3, 1, c.dark);
+  }
+  return b;
+}
+function model(k: string, col: number, load: boolean, mod = "", step = 0): Blocks {
   const yellow = hex("#ffc21f"),
     paint = k === "ekip" ? c.white : k === "taksi" || k === "kareli" ? yellow : k === "ambulans" ? hex("#ff5a2a") : k === "itfaiye" ? hex("#ffe27a") : PAINT[col % PAINT.length];
+  if (k === "bisiklet") return bicycle(paint, step);
   if (k === "scooter" || k === "kareli") {
     const b = new Blocks(32, 11, 24);
     b.wheel(6, 5, 4, 2).wheel(26, 5, 4, 2);
@@ -172,15 +219,15 @@ const kept = new Map<string, Sight>();
 /** Which of the headings is nearest to an angle. */
 export const turnOf = (a: number): number => ((Math.round((a / (Math.PI * 2)) * TURNS) % TURNS) + TURNS) % TURNS;
 /** Where the model is cut to seat a rider: the front part is in front of their knees. */
-const CUT: Record<string, number> = { scooter: 19, motor: 22 };
+const CUT: Record<string, number> = { scooter: 19, motor: 22, bisiklet: 23 };
 
 /** A vehicle seen from this heading: whole, in two halves for a rider to sit between, and a bright line to go round it. */
-export function sight(k: string, col: number, a: number, load = false, mod = ""): Sight {
+export function sight(k: string, col: number, a: number, load = false, mod = "", step = 0): Sight {
   const turn = turnOf(a),
-    key = `${k}${col}${turn}${load}${mod}`;
+    key = `${k}${col}${turn}${load}${mod}${step}`;
   let s = kept.get(key);
   if (!s) {
-    const b = model(k, col, load, mod),
+    const b = finish(model(k, col, load, mod, step), mod),
       at = (turn / TURNS) * Math.PI * 2,
       all = view(b, at, 0, b.l),
       cut = CUT[k] ?? b.l,
@@ -207,18 +254,18 @@ export function sight(k: string, col: number, a: number, load = false, mod = "")
   return s;
 }
 /** The same picture as a grid, for the stand that hires them out. */
-export function still(k: string, col: number, a: number): { g: Pix; ox: number; oy: number } {
-  const b = model(k, col, false),
+export function still(k: string, col: number, a: number, cond = 100, step = 0): { g: Pix; ox: number; oy: number } {
+  const b = finish(model(k, col, false, "", step), looksOf(undefined, cond)),
     v = view(b, a, 0, b.l);
   return { g: v.g.line(OUT), ox: v.ox, oy: v.oy };
 }
 
 /** How long and how wide it is on the ground, in picture pixels: for its shadow. */
-export const SIZE: Record<string, [number, number]> = { scooter: [16, 6], kareli: [16, 6], motor: [18, 6], araba: [25, 13], ekip: [25, 13], taksi: [25, 13], panelvan: [28, 13], ambulans: [28, 13], itfaiye: [28, 13] };
+export const SIZE: Record<string, [number, number]> = { bisiklet: [19, 4], scooter: [16, 6], kareli: [16, 6], motor: [18, 6], araba: [25, 13], ekip: [25, 13], taksi: [25, 13], panelvan: [28, 13], ambulans: [28, 13], itfaiye: [28, 13] };
 /** Where the rider sits, in pixels from the middle of the machine: along it, and up. */
-export const SEAT: Record<string, [number, number]> = { scooter: [-5, 9], kareli: [-5, 9], motor: [-5, 8] };
+export const SEAT: Record<string, [number, number]> = { bisiklet: [-5, 16], scooter: [-5, 9], kareli: [-5, 9], motor: [-5, 8] };
 /** The headlamps, in pixels from the middle: along, half the distance between them, up. */
-export const LAMPS: Record<string, [number, number, number]> = { scooter: [9, 0, 14], kareli: [9, 0, 14], motor: [12, 0, 14], araba: [23, 7, 8], ekip: [23, 7, 8], taksi: [23, 7, 8], panelvan: [26, 7, 9], ambulans: [26, 7, 9], itfaiye: [26, 7, 9] };
+export const LAMPS: Record<string, [number, number, number]> = { bisiklet: [9, 0, 17], scooter: [9, 0, 14], kareli: [9, 0, 14], motor: [12, 0, 14], araba: [23, 7, 8], ekip: [23, 7, 8], taksi: [23, 7, 8], panelvan: [26, 7, 9], ambulans: [26, 7, 9], itfaiye: [26, 7, 9] };
 
 const beams = new Map<string, HTMLCanvasElement>();
 /** What a headlamp throws on the road: a wedge of light in bands with ragged edges, brightest near the lamp. */

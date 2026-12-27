@@ -607,9 +607,12 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .ping.in { animation: drop var(--settle-ms, 320ms) ease-out; }
 @keyframes drop { from { opacity: 0; transform: translateX(-24px); } }
 /* at the wheel */
-.dash { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 0 8px; }
-.dash b { min-width: 62px; text-align: right; font: 800 38px/1.1 var(--num); letter-spacing: -0.03em; }
-.dash span { display: grid; gap: 4px; width: 84px; }
+.dash { position: absolute; right: calc(14px + var(--sar)); bottom: 84px; width: 232px; display: flex; align-items: center; gap: 6px; padding: 0 4px; }
+.dash b { min-width: 46px; text-align: right; font: 800 32px/1.1 var(--num); letter-spacing: -0.03em; }
+.dash span { display: grid; gap: 4px; flex: auto; }
+.dash kbd { font-size: 11px; }
+body:not([data-touch]) #hud:has(.dash:not([hidden])) .rightcol { bottom: 150px; }
+body:not([data-touch]) #hud:has(.dash:not([hidden])) .prompt { left: min(50%, 100% - 440px); max-width: 252px; white-space: normal; }
 .dash small { color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1; }
 .gauge { display: block; height: 8px; padding: 2px; background: var(--hole); overflow: hidden; }
 .gauge u { display: block; height: 100%; transform-origin: 0 50%; background: var(--gold); }
@@ -806,9 +809,27 @@ body[data-touch] .soz-ler { left: auto; right: calc(14px + var(--sar)); bottom: 
 body[data-touch] .soz-ler::before { display: none; }
 body[data-touch] .soz-ler > b { grid-column: 1 / -1; justify-self: end; }
 body[data-touch] .soz-ler button { min-height: 50px; line-height: 1.1; text-align: left; }
-body[data-touch] .dash { bottom: calc(202px + var(--sab)); left: auto; right: calc(14px + var(--sar)); transform: none; padding: 0 4px; gap: 6px; }
+body[data-touch] .dash { bottom: calc(202px + var(--sab)); width: auto; }
 body[data-touch] .dash b { min-width: 42px; font-size: 26px; }
 body[data-touch] .dash span { width: 56px; }
+body[data-touch] .dash kbd { display: none; }
+/* At the wheel the action sits above the two pedals. Allow the stick to travel past the edge of its pad. */
+#hud { --pedals: calc(76px + var(--sab)); }
+#brake, #horn { bottom: var(--pedals); height: 56px; }
+#brake { right: calc(14px + var(--sar)); width: 72px; border-image-source: var(--f-red); font-weight: 800; line-height: 1.15; }
+#brake:active { border-image-source: var(--f-pink); }
+#horn { right: calc(90px + var(--sar)); width: 56px; }
+#hud:has(#brake:not([hidden])) .stick { max-width: calc(100% - 182px - var(--sar)); }
+#hud:has(#brake:not([hidden])) .prompt {
+  bottom: calc(var(--pedals) + 60px); width: 132px; height: 60px;
+  display: grid; grid-template-columns: 32px minmax(0, 1fr); align-content: center; gap: 0 3px; padding: 0 3px;
+}
+#hud:has(#brake:not([hidden])) .prompt .ico { grid-row: span 2; width: 32px; height: 32px; }
+#hud:has(#brake:not([hidden])) .prompt b { font-size: 15px; }
+#hud:has(#brake:not([hidden])) .prompt b:has(+ span:empty) { grid-row: span 2; }
+@media (min-height: 481px) {
+  #hud:has(#brake:not([hidden])) .toast { bottom: calc(254px + var(--sab)); }
+}
 
 /* ---- time: the page the clock opens, and the days going by ---- */
 .sheet.zaman { width: min(620px, 100%); }
@@ -986,7 +1007,7 @@ body:has(#panel > .gecis) #hud { display: none; }
   .brand { position: relative; }
   .brand::before { content: ""; position: absolute; z-index: -1; inset: -60px calc(-16px - var(--sar)) -150px calc(-16px - var(--sal)); background: linear-gradient(180deg, rgba(10, 5, 22, 0.9) 0%, rgba(10, 5, 22, 0.82) calc(100% - 90px), rgba(10, 5, 22, 0) 100%); }
 }
-/* the narrowest phones: the horn stands above the dash instead of beside the button */
+/* the narrowest phones */
 @media (max-width: 359px) {
   .chase { column-gap: 4px; padding-inline: 3px; }
   .chase b { font-size: 14px; }
@@ -1033,7 +1054,9 @@ body:has(#panel > .gecis) #hud { display: none; }
   .ph-choice { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
   .ph-foot { grid-template-columns: 1fr 1fr; }
   .ph-nav { height: 44px; }
-  body[data-touch] .dash { bottom: calc(110px + var(--sab)); }
+  #hud { --pedals: calc(10px + var(--sab)); }
+  #hud:has(#brake:not([hidden])) .stick { max-width: calc(50% - 176px); }
+  body[data-touch] .dash { bottom: calc(136px + var(--sab)); }
   body[data-touch] .horn { right: calc(124px + var(--sar)); bottom: calc(10px + var(--sab)); }
   body[data-touch] .soz-ler { bottom: calc(108px + var(--sab)); }
   .talk { max-height: calc(100dvh - 12px); }

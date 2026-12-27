@@ -3,7 +3,7 @@
 import type { Wheels, World } from "../../core/types.ts";
 import { semtAdi, semtOf } from "../../world/areas/index.ts";
 import { FIRST } from "../../world/district.ts";
-import { burasi } from "../yer.ts";
+import { aracSemti } from "../yer.ts";
 
 export function karakol(id?: string) {
   if (!id || id === FIRST) return;
@@ -17,6 +17,6 @@ export function karakol(id?: string) {
 /** A car put to sleep by gec() has its coordinates in the quarter that kept it. Until that quarter has arrived
  *  we cannot promise its car to another pound. Only places without a station send their cars to Daramcık. */
 export function yediemin(w: World, c: Wheels): string {
-  const id = c.x > 0 ? burasi(w) : Object.entries(w.areas ?? {}).find(([, q]) => q.cars?.some(([n]) => n === c.id))?.[0];
+  const id = aracSemti(w, c);
   return !id || (semtOf(id) && !karakol(id)) ? FIRST : id;
 }

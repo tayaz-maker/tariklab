@@ -7,6 +7,7 @@ import { DAY, TPM, dayOf, dowOf, hm, inWindow, minuteOf, todOf } from "../../cor
 import { HERE, TRAM_XS, SPOTS, STROLL, ROUTES, buildingById, isOpenAt, roomAt, isSheltered } from "../../world/district.ts";
 import { findPath } from "../path.ts";
 import { nextFerry } from "../street/ferry.ts";
+import { courierWaits } from "../street/body.ts";
 import { marketOpen } from "../street/selvili.ts";
 import { pass } from "./gossip.ts";
 import { callShop, serve, street } from "../work/shop.ts";
@@ -621,6 +622,10 @@ export function npcTick(w: World, n: Npc, rain: boolean, winter = false): void {
     d = Math.sqrt(dx * dx + dy * dy),
     // on the pitch they run after the ball, not stroll
     step = n.speed * (rain && !isSheltered(n.x, n.y) ? 1.18 : 1) * (winter ? 1.07 : 1) * (n.goal?.type === "play" && n.x > 106 ? 2.3 : n.goal?.type === "kacis" ? 2.6 : 1) * (n.rides ? 2.1 : 1);
+  if (n.rides && (w.player.on !== null || w.taksi?.st === "tasir")) {
+    const s = d > step ? step / d : 1;
+    if (courierWaits(w, n, n.x + dx * s, n.y + dy * s, d > step ? Math.atan2(dy, dx) : Math.atan2(n.fy, n.fx))) return;
+  }
   if (d <= step) {
     n.x = tx;
     n.y = ty;

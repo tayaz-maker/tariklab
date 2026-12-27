@@ -21,6 +21,7 @@ kaynağı en alttadır.
 | D9 | Spor salonu, hobi, birlikte dışarı çıkma, turnuva | [D9](#d9-beden-ve-boş-zaman) |
 | D10 | "Daramcık tamam" kapısı | [D10](#d10-kusursuzluk) |
 | W1–W3 | Dünyanın iskeleti (**W1 bitti**), **Kadıköy (W2 bitti)**, taşınma, uzaktan mülk, şube, karakol (**W3 bitti**), A1–A5 diğer yerler (Astra) | [W1–W3](#w1w3-dünyanın-iskeleti) |
+| V1 | Araçlar, iki yönlü komşu yolculuğu ve yerel ulaşım | [V1](#v1-araçlar) |
 | W4–W8 | İstanbul'un ilçeleri, Ankara, İzmir, diğer şehirler | [W4–W8](#w4w8-büyük-dünya) |
 
 ## 0. Her pakette aynı olan
@@ -1383,6 +1384,21 @@ dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
 **Kanıt:** taşınıp bir ay yaşayan 45 türlü hayat; işi, davası, borcu, okulu, evcil hayvanı olan taşınınca hiçbir şey havada kalmaz; geri dönüş; eski kayıt; telefonda ve masaüstünde taşınma günü; denge: ucuz ilçede oturup pahalıda çalışmak yolu hesaba katınca Daramcık'tan en çok yüzde on kârlı.
 
 ---
+
+## V1 Araçlar
+
+27 Aralık 2026. Daramcık ve Kadıköy’de çalışır. İnceleme bekliyor.
+
+- **Sürüş.** Gövdenin uzunluğu, genişliği ve yönü çizimle aynı. Duvara, tezgâha, park eden ve hareketli araca çarpar. Eski kayıtta iç içe duran araçlar uzaklaşabilir. Çubuk yönü gösterir. Shift veya Fren ile durulur, basılı tutunca geri gidilir. Yağmur ve kar tutuşu azaltır.
+- **Yer.** Kamera kutuları Daramcık’ta. Postadaki ceza nereye gidersen gelir. Kadıköy’de Moda Caddesi’nde pompa ve usta var. Çekici bulunduğun semte bakar. Çalınma haberi aracın kaldığı semti söyler.
+- **Otobüs.** Seferin saati tohum ve duraktan gelir. On dakikada bir kalkar, iki dakika kapı açar. Kaçıran sonrakine biner. İki semt arasında yol 12 dakika ve tek bilet ₺2,30. 65 yaşından itibaren ücretsiz. Kart ücreti ikinci kez kesilmez. Yolcu koltuğunu verebilir. 07.00–09.30 ve 17.00–19.30 arasında ayakta kalır.
+- **Dolmuş ve taksi.** Dolmuş aynı duraktan 8 kişiyle kalkar. Ücret ₺3,50. Para üç el değiştirir. Son dört dakikada seslenince ilk fırsatta durur. Dama her iki semtten çağrılır. 2017 başlangıç tarifesinde mahalle içi ₺8,75, öbür semte ₺17,50.
+- **Trafik.** En çok üç sivil araç şeridini izler, yavaşlar, kaldırıma yanaşır ve yeniden kalkar. Yayaya, önündekine, tramvaya ve görevdeki araçlara yol verir. Beklemeler kayda yazılmaz.
+- **Kaza.** Hız farkı hasarı belirler. Tutanak kusuru ve sigortanın karşıladığı kısmı gösterir. Alkollü sürüşte sigorta ödemez, ceza kesilir ve araç çekilir. Kaçanın masrafına polis takibi eklenir. Çocuklar kaza sahnesine girmez.
+- **Bakım.** Lastik, fren ve akü kullanıldıkça eskir. Telefonda durumları görülür. Mevcut tamire bakım dahildir. Bisiklet ₺240, yakıtsız ve aküsüz. Telefon › Araç’tan sokakta teslim alınır. Yüz karo pedal 2,5 enerji götürür.
+- **Komşu.** Araba veya panelvandayken Telefon › Araç’tan tanıdığın bir yetişkini alıp bırakabilirsin. O da rica edebilir. Durakta arabası olan bir tanıdık bazen seni davet eder. İçmişse uyarı teklifin yanında görünür. Reddetmek serbest. Sohbet yolculukta, varış öteki durakta.
+- **V2 ile sınır.** `w.yolda.how` için V1 değerleri `durak`, `dolmus`, `taksi`, `araba:<araç no>`, `misafir:<komşu kimliği>`. Mevcut diğer ulaşım değerleri korunur. `ui/yolculuk.ts` yalnız yazı ve seçimleri gösterir. Karartma ekranı, geçiş çizimleri, metro ve semtler arası tramvay V2’ye aittir. V1 yalnız sokakta durağa yaklaşan otobüsü çizer.
+- **Sınama.** `tests/vehicle-*.test.ts`, `tests/akis.test.ts` ve `tests/taxi-places.test.ts`. Sayfa turunda `arac,misafir,taksiyol,akis,fren,kaza,bakim,yolcu,bisiklet` var. `arac-gor.mjs` iki semti sabit saatlerde gündüz, yağmur ve gece gösterir. Kayıt sürümü ve anahtarı değişmedi.
 
 ## W4–W8 Büyük dünya
 

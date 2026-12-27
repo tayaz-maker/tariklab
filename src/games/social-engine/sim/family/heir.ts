@@ -31,7 +31,7 @@ import { bump } from "../stats.ts";
 import { TRADES } from "./life.ts";
 import { ATTRS } from "../rpg.ts";
 import { topHealth } from "../body/age.ts";
-import { KINDS, worthOf } from "../street/wheels.ts";
+import { VEHICLES, worthOf } from "../street/wheels.ts";
 import { postOf } from "../../world/work/jobs.ts";
 import { besWorth, coinWorth } from "../money/nest.ts";
 import { owedOnCard } from "../money/purse.ts";
@@ -194,7 +194,7 @@ export function estateOf(w: World): Estate {
   if (f.coin) good("mangir", "Mangır", coinWorth(w));
   good("birikim", "Döviz, altın, kâğıt", f.usd * eco.usd + f.eur * eco.eur + f.altin * priceOf(eco, "altin") + Object.keys(f.stocks).reduce((s, k) => s + f.stocks[k] * eco.stocks[k], 0) + f.bonds.reduce((s, b) => s + b.amount, 0));
   for (const x of p.props) good(`mulk:${x.id}`, x.label, valueOf(w, x));
-  for (const c of p.cars) if (c.how === "own") good(`arac:${c.id}`, KINDS[c.k].label, worthOf(c));
+  for (const c of p.cars) if (c.how === "own") good(`arac:${c.id}`, VEHICLES[c.k].label, worthOf(c));
   if (p.shop) {
     const v = shopWorth(w);
     good("dukkan", shopName(p.shop), v);
