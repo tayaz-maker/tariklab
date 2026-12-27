@@ -238,7 +238,7 @@ export const semt: Semt = {
         { k: "levha", x: 30.2, y: 13, a: 2 }, { k: "levha", x: 45, y: 13, a: 3 }, { k: "levha", x: 56, y: 13, a: 4 },
         { k: "levha", x: 69, y: 13, a: 5 }, { k: "levha", x: 81.5, y: 13, a: 6 }, { k: "levha", x: 94.5, y: 13, a: 7 },
         { k: "levha", x: 108.5, y: 13, a: 8 }, { k: "levha", x: 17, y: 25.8, a: 9 }, { k: "levha", x: 42, y: 25.9, a: 10 },
-        { k: "levha", x: 93, y: 25.7, a: 11 }, { k: "flowers", x: 5, y: 25, a: 0 }, { k: "flowers", x: 38, y: 25, a: 1 },
+        { k: "levha", x: 98.4, y: 25.7, a: 11 }, { k: "flowers", x: 5, y: 25, a: 0 }, { k: "flowers", x: 38, y: 25, a: 1 },
         { k: "flowers", x: 90, y: 25, a: 2 }, { k: "flowers", x: 112, y: 25, a: 0 }, { k: "pot", x: 11.24, y: 9.64, a: 0 },
         { k: "notice", x: 26.24, y: 9.64, a: 1 }, { k: "board", x: 42.24, y: 9.64, a: 0 }, { k: "pot", x: 56.24, y: 9.64, a: 1 },
         { k: "pot", x: 69.24, y: 9.64, a: 0 }, { k: "notice", x: 95.24, y: 9.64, a: 1 }, { k: "board", x: 111.24, y: 9.64, a: 0 },

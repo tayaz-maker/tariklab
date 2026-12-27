@@ -15,10 +15,9 @@ Gerçek marka, dükkân, kulüp, parti, şirket kulesi ve alışveriş merkezi a
 | W2 | Kadıköy | **Bitti** |
 | **A1** | Ankara · Çankaya | **Bitti, canlıda** (PR #571) |
 | **A2** | Ankara'nın kalan yedisi, aşağıdaki sırayla | **Yazıldı ve denetlendi;** mekânları gelince tek yayınla çıkar |
-| **A3** | Ankara'nın yedisine mekân ve düzeltme, ardından İzmir'in sekizi | **Sırada (Astra yazıyor)** |
-| A4 | İstanbul: Üsküdar, Beşiktaş, Eminönü, Beyoğlu, Şişli, Ümraniye, Ataşehir | Sonra |
-| A5 | İstanbul: Bakırköy, Maltepe, Kartal, Pendik, Sarıyer, Eyüpsultan, Beylikdüzü | Sonra |
-| W8 | Bursa, Antalya, Adana, Trabzon, Gaziantep, Eskişehir | İlçeleri `world/turkiye.ts`e Claude ekleyince |
+| **A3** | Ankara'nın yedisine mekân ve düzeltme, ardından İzmir'in sekizi | Yazıldı (Astra, 27 Aralık 2026); Claude denetliyor, yayınlıyor |
+| **A4** | **İstanbul, birinci dalga:** Eminönü, Sultanahmet, Balat, Beyoğlu, Galata, Beşiktaş, Ortaköy, Üsküdar, Kuzguncuk, Adalar | **Sırada (Astra yazıyor)** |
+| A5 | **İstanbul, ikinci dalga:** Şişli, Eyüpsultan, Sarıyer, Bakırköy, Ataşehir, Ümraniye, Maltepe, Kartal, Pendik, Beylikdüzü | Sonra |
 
 Her paket **tek PR**, her yer kendi kayıtlarıyla (commit). Bir yer bitmeden öbürüne geçilmez; yarım yer gönderilmez. Paket uzun sürerse bitenlerle ikiye bölünebilir. **[Öneri]**
 
@@ -53,6 +52,24 @@ Mamak ve Gölbaşı'nda metro yok; durak yazma. Çankaya'nınki `Kızılay`.
 
 ## İstanbul
 
+> "istanbul en detaylısı olanı o yüzden diğer şehirler tamam olduktan sonra istanbul'a özel çalışmak lazım." (sahibi, 27 Aralık 2026, 18:18)
+
+**Çıta yüksektir, denetçi ister** (`tests/semt-kurallari.ts: ISTANBUL`): en az 28 bina (7'si girilir), 42 komşu, 90 pikselden büyük **8** yapı, 14 kendi resmi, 9 tanınan yer, 8 kaynak, 4 iş, 6 hikâye, 14 söylenti, 8 sohbet, **8 mekân**, boş toprak en çok yüzde altı.
+**Büyük ilçe tek haritaya sığmaz.** Fatih üç, Beyoğlu, Beşiktaş ve Üsküdar ikişer semttir; aynı ilçenin semtleri `yaya` kapısıyla birbirine yürünür (kapı, öbür semtin bulunduğu yöndeki harita ucuna konur).
+**İstanbul kalabalıktır:** aynı sokakta her saatin insanı başkadır (sabah vapurdan inen, öğlen turist, akşam iş çıkışı, gece eve dönen). Komşuların kalkış, yatış ve iş saatleri buna göre dağıtılır; hepsi aynı saatte aynı yerde durmaz.
+**Üç yeni mekân türü** yalnız İstanbul'dadır: `carsi` (kapalı çarşı, pazarlık), `vapurturu` (Boğaz turu, ada vapuru), `tribun` (maç günü; takım adı yazılmaz, "siyah beyaz", "sarı lacivert" denir, kavga oynanmaz). Astra sözlerini ve işlerini yazar, kendi oyunlarını Claude ekler.
+**Adalar** (`ada: true`): arabayla, otobüsle, taksiyle gidilmez, yalnız `iskele`. Fayton yoktur (2020'de kalktı). Bu semt en sona yazılır; araç ve park kuralının adaya uyan hâlini o zamana kadar Claude hazırlar.
+
+| İlçe | Kimlik · ön ek · ad | Deniz, ray | Tanınacak yerler (doğrula) | Yalnız orada olan |
+|---|---|---|---|---|
+| Fatih | `sultanahmet` · `sul` · Sultanahmet | T1 (`hat`, `yeni: true`) | Ayasofya, Sultanahmet Camii, At Meydanı ve Dikilitaş, Alman Çeşmesi, Yerebatan Sarnıcı, saray kapısı ve Gülhane, Soğukçeşme'nin ahşap evleri, Arasta | Sarnıçta su damlası, sabah ezanında boş meydan, turiste yol tarif eden halıcı, minyatür ustası |
+| Fatih | `balat` · `blt` · Balat | Haliç (`sea: true`), T5 (`hat`, `yeni: true`) | Renkli yokuş evleri, kırmızı mektep, Demir Kilise, Ahrida Sinagogu, çarşı, kıyıdaki park, merdivenli yokuş | Çamaşır ipi komşuluğu, eskici müzayedesi (`carsi`), kahve sırası, üç dinin bayramı |
+| Beyoğlu | `galata` · `gal` · Galata | deniz, T1 (`hat`, `yeni: true`), Tünel | Galata Kulesi, Kamondo Merdivenleri, Bankalar Caddesi, Arap Camii, Perşembe Pazarı'nın hırdavatçıları, Karaköy iskelesi, köprünün bu ucu, balıkçı pazarı | Kulede sıra, merdivende akşam konseri, hırdavatçıda olmayan vidayı aramak |
+| Beşiktaş | `ortakoy` · `ort` · Ortaköy | var | Büyük Mecidiye Camii ve üstünden geçen köprü, kumpirci sırası, sinagog ile kilisenin aynı sokağı, Arnavutköy'ün ahşap yalıları, Bebek koyu | Köprü ışıkları altında gece, akıntıda olta, pazar günü takı tezgâhları |
+| Üsküdar | `kuzguncuk` · `kzg` · Kuzguncuk | var | İcadiye Caddesi'nin ahşap evleri, bostan, yan yana kilise ile cami, sinagog, koru, saray kapısı, Çengelköy'ün çınarı, köprü ayağı | Bostanda parsel çekilişi, film ekibi basan sokak, çınar altında kahvaltı |
+| Adalar | `adalar` · `adl` · Büyükada | yalnız vapur | İskele binası, saatli meydan, ahşap köşkler, beyaz kubbeli eski otel, Aya Yorgi yokuşu, ahşap yetimhane, bisikletçiler, çamlık | Son vapuru kaçırmak, tepeye ip bağlayarak çıkmak (23 Nisan), kışın boşalan ada |
+
+Birinci dalganın öbür dördü ve ikinci dalga:
 | İlçe | Kimlik · ön ek · ad | Deniz | Tanınacak yerler (doğrula) | Hayat | 2017 |
 |---|---|---|---|---|---|
 | Üsküdar | `uskudar` · `usk` · Üsküdar | var | İskele ve meydan, Mihrimah Sultan Camii, III. Ahmed Çeşmesi, Şemsi Paşa Camii, Salacak, karşıda Kız Kulesi, Kuzguncuk | Vakıf, hastane, iskele esnafı | Marmaray var; Ümraniye metrosu 15 Aralık 2017'de açıldı |
@@ -99,6 +116,12 @@ Bir yer ne olduğu kadar ne olmadığıyla kendisidir. **Daramcık'ta her şey v
 | Üsküdar | Salacak'ta mehtap ve çekirdek (`manzara`); çay bahçesi; hamam; türbe ziyareti; iskelede balık ekmek; Kuzguncuk bostanı | hamam |
 | Beşiktaş | Çarşı barları; meyhane; gece kulübü (Ortaköy kıyısı); kumpir ve kahvaltı sokağı (`lezzet`); deniz müzesi; maç günü (`spor`) | |
 | Eminönü | Köprüde olta ve balık ekmek; hamam; Mısır Çarşısı'nda koku ustası (`atolye`); turşu suyu, tatlıcı (`lezzet`); nargile; türbe; saray bahçesi (`muze`) | hamam, pasaj |
+| Sultanahmet | Sarnıç ve saray (`muze`); meydanda ziyaret; hamam; minyatür ve ebru atölyesi; Arasta'da pazarlık (`carsi`); parkta çay; köfte ve boza (`lezzet`); çatıda manzara; nargile | hamam |
+| Balat | Müzayede (`carsi`); yokuşta fotoğraf (`manzara`); kahve; hamam; atölye; kıyıda kürek ve olta; ziyaret; pazar; lezzet | ibadet (sunni, hristiyan, yahudi) |
+| Galata | Kulede manzara; bar; meyhane; sahne; balık ekmek; lutiye (`atolye`); sergi (`muze`); lezzet; nargile | pasaj |
+| Ortaköy | Gece kulübü; kumpir (`lezzet`); meyhane; bar; kıyıda manzara; olta; Boğaz turu (`vapurturu`); koru; takı pazarı | |
+| Kuzguncuk | Bostan (`koru`); çınar altında çay; atölye; sahne; olta; saray (`muze`); manzara; ziyaret; lezzet | ibadet |
+| Adalar | Ada vapuru (`vapurturu`); bisiklet; Aya Yorgi (`ziyaret`); çamlık; meyhane; dondurma (`lezzet`); eski köşk (`muze`); çay bahçesi; manzara | ibadet |
 | Beyoğlu | Meyhane sokağı; canlı müzik barı; gece kulübü; eski sinema; sahne; kulede manzara; sergi | pasaj, kutup |
 | Şişli | Kulüp; bodrum tiyatrosu; terzi ve numune atölyesi; ıslak hamburger (`lezzet`); caz barı | |
 | Ümraniye | Sanayi; pazar; halı saha; çay bahçesi; dernek; gece çorbacısı | muhtar |

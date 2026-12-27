@@ -90,6 +90,8 @@ export const rayYolu = (from: string, to: string, gun: number): RayYolu | null =
 export const gider = (from: string, k: Kapi, to: Kayit): boolean =>
   to.id !== from && (ilceOf(to.ilce)?.il !== ilceOf(kayitOf(from)?.ilce ?? "")?.il) === (k.tur === "otogar") &&
   (k.tur !== "otogar" || !!to.otogar) &&
+  // one comes to an island by boat, and leaves the car on the shore
+  (k.tur !== "durak" || !(ilceOf(to.ilce)?.ada || ilceOf(kayitOf(from)?.ilce ?? "")?.ada)) &&
   (k.tur !== "yaya" || to.ilce === kayitOf(from)?.ilce) &&
   (k.tur !== "metro" || rayGunu(from, to.id) !== null) &&
   (k.tur !== "iskele" || (kapilarOf(to.id).length ? kapilarOf(to.id).some((q) => q.tur === "iskele") : !!ilceOf(to.ilce)?.kiyi));

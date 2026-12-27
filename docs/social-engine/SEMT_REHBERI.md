@@ -34,6 +34,7 @@ Hangi yerler yazılacak, adları, kimlikleri, ön ekleri ve tanınacak yapılar�
 
 Denetçinin gerçek yer için istediği en az: 22 bina (6'sı girilir), 28 komşu (hepsinin `own` ve `bio`su var), 90 pikselden büyük 5 yapı, 8 kendi resmi, 3 iş, 3 hikâye, 10 söylenti, 6 sohbet, 5 mekân, 4 yol sözü, yılda bir gün, üç araba ve iki motor yeri, iki trafik şeridi,
 iki cadde haritanın bir ucundan öbürüne, boş toprak en çok yüzde sekiz. Kadıköy'de 31 bina, 45 komşu, 4 iş, 5 hikâye var; ölçün odur.
+**İstanbul'un çıtası daha yüksektir** ve kendi bölümü vardır: [YERLER.md, İstanbul](YERLER.md#i̇stanbul).
 
 ## 2. Dosyanın içi
 
@@ -138,7 +139,7 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
 - **`look.flags`** sokağın üstündeki ipler: `[x, y, uzunluk]` bayrak, dördüncü değer `"isik"` ampul, `"fener"` kâğıt fener; son ikisi akşam yanar.
 - **`look.levhalar`** sokak levhalarının iki satırı (`decor` içinde `levha`, `a` sırası). Levha okunur: önünde (güneyinde) üç karo içinde ağaç durmaz, denetçi söyler. Bittiğinde sayfada harf harf
   baktır: `SE_OUT_DIR=/tmp/mk node scripts/social-engine/build.mjs && SE_ROOT=/tmp/mk node --experimental-strip-types --no-warnings scripts/social-engine/levha-bak.mjs <kimlik>`. Her levha "okunuyor" demeli. Gece levhaya küçük bir lamba vurur, sen bir şey ekleme.
-- **`hat`** (tramvay): durağın tabelası `x`'in iki karo sağında durur; dükkân tabelasının önüne gelmesin, denetçi söyler. Yeni, uzun araç geçiyorsa `yeni: true` (İzmir); kırmızı nostaljik araç yalnız Kadıköy'dedir.
+- **`hat`** (tramvay): durağın tabelası `x`'in iki karo sağında durur; dükkân tabelasının önüne gelmesin, denetçi söyler. Yeni, uzun araç geçiyorsa `yeni: true` (İzmir); kırmızı nostaljik araç yalnız Kadıköy ve İstiklal'dedir.
 - **`look.houses` içinde `arch: true`** camlı kubbedir, uzaktan cami sanılır: en çok bir binada, o da han, pasaj ya da hamamsa.
 - **`look.yazilar`** hazır çeşme, çiçekçi, büfe ve kulenin üstündeki söz.
 - **`look`**: her binanın rengi, çatısı, tabelası (tabela kısa olsun, sığmazsa denetçi söyler), oda zemini, zeminin renk tonları (`tones`; semtin havası en çok buradan gelir), süsler, güvercinlerin yeri, haritadaki kısa adlar.

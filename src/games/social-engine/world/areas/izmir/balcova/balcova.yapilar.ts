@@ -205,14 +205,14 @@ export const YAPILAR: Record<string, Resim> = {
         ...her([5, 26], (d) => [["kemer", x + d, 15, 17, 12, cream], ["cam", x + d, 33, 17, 8, steel]]),
         ["r", x, 29, 50, 3, teal], ["korkuluk", x + 1, 23, 47, "#738894"],
       ]),
-      ["cati", 54, 13, 67, 10, "#989691", 9, "arduvaz"], ["levha", 87, 28, "ÜÇKUYULAR", cream, ink],
+      ["cati", 54, 13, 67, 10, "#989691", 9, "arduvaz"], ["levha", 87, 22, "ÜÇKUYULAR", cream, ink],
       ["r", 74, 34, 27, 10, ink], ["r", 87, 34, 1, 10, steel],
       ...her([9, 37, 66, 99, 128, 153], (x) => [
         ["r", x, 45, 12, 6, ink], ["r", x + 3, 46, 6, 2, "#555155"], ["r", x + 4, 54, 9, 1, "#93d5d7"],
       ]),
     ],
     gece: [["r", 74, 34, 27, 1, mint], ...her([12, 116], (x) => [["r", x, 29, 46, 1, gold]])],
-    parlak: [[58, 23, 59, 11], [12, 29, 46, 1], [116, 29, 46, 1]], projektor: [[87, 31, 25, gold], [30, 34, 14, mint], [142, 34, 14, mint]],
+    parlak: [[58, 21, 59, 12], [12, 29, 46, 1], [116, 29, 46, 1]], projektor: [[87, 31, 25, gold], [30, 34, 14, mint], [142, 34, 14, mint]],
   },
   // The car ferry has two ramps, an open deck and a long blue sweep down each side.
   feribot: {

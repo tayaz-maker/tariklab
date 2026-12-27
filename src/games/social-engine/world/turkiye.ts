@@ -1,12 +1,12 @@
-// The country as the game knows it: three cities, thirty-one districts, what life costs in each against Kadıköy, and how long the road between two of
+// The country as the game knows it: three cities, thirty-two districts, what life costs in each against Kadıköy, and how long the road between two of
 // them is. City and district names are real, and so are the places in them (world/areas), but for Daramcık; everybody who lives there is made up.
 // The figures are the game's own coefficients and not measurements: the seventeen first ones were turned from TC SIM (public/games/tc-sim/js), the
 // others set on the same scale; the roads and their minutes are Boardworld's (expansion-geography.mjs). A figure stands here and nowhere else.
 export type Il = { id: string; ad: string };
 export const ILLER: Il[] = [{ id: "istanbul", ad: "İstanbul" }, { id: "ankara", ad: "Ankara" }, { id: "izmir", ad: "İzmir" }];
 
-/** What renting, buying and living cost there; Kadıköy is 1. `kiyi`: whether it lies on the water. */
-export type Ilce = { id: string; il: string; ad: string; kira: number; satis: number; gecim: number; kiyi?: true };
+/** What renting, buying and living cost there; Kadıköy is 1. `kiyi`: whether it lies on the water; `ada`: nothing on wheels goes there. */
+export type Ilce = { id: string; il: string; ad: string; kira: number; satis: number; gecim: number; kiyi?: true; ada?: true };
 const q = (il: string, id: string, ad: string, kira: number, satis: number, gecim: number, kiyi?: true): Ilce => ({ id, il, ad, kira, satis, gecim, ...(kiyi ? { kiyi } : {}) });
 export const ILCELER: Ilce[] = [
   q("istanbul", "kadikoy", "Kadıköy", 1, 1, 1, true),
@@ -40,6 +40,7 @@ export const ILCELER: Ilce[] = [
   q("izmir", "balcova", "Balçova", 0.78, 0.82, 0.9, true),
   q("izmir", "karabaglar", "Karabağlar", 0.61, 0.6, 0.82),
   q("izmir", "gaziemir", "Gaziemir", 0.66, 0.67, 0.84),
+  { ...q("istanbul", "adalar", "Adalar", 0.95, 1.14, 1.04, true), ada: true },
 ];
 export const ilceOf = (id: string): Ilce | undefined => ILCELER.find((d) => d.id === id);
 export const ilOf = (id: string): Il | undefined => ILLER.find((d) => d.id === ilceOf(id)?.il);
@@ -47,7 +48,7 @@ export const ilOf = (id: string): Il | undefined => ILLER.find((d) => d.id === i
 /** Which district is next to which, and how many minutes the bus or the boat between them takes. */
 const YOLLAR: [string, string, number][] = [
   ["kadikoy", "uskudar", 25], ["kadikoy", "atasehir", 30], ["kadikoy", "maltepe", 35], ["uskudar", "umraniye", 25], ["umraniye", "atasehir", 25], ["maltepe", "kartal", 25], ["kartal", "pendik", 25],
-  ["uskudar", "besiktas", 35], ["besiktas", "sisli", 20], ["besiktas", "beyoglu", 20], ["besiktas", "sariyer", 40], ["sisli", "eyupsultan", 35], ["beyoglu", "fatih", 20], ["fatih", "bakirkoy", 35], ["bakirkoy", "beylikduzu", 55],
+  ["uskudar", "besiktas", 35], ["besiktas", "sisli", 20], ["besiktas", "beyoglu", 20], ["besiktas", "sariyer", 40], ["sisli", "eyupsultan", 35], ["beyoglu", "fatih", 20], ["fatih", "bakirkoy", 35], ["bakirkoy", "beylikduzu", 55], ["kadikoy", "adalar", 50],
   ["cankaya", "altindag", 25], ["altindag", "kecioren", 25], ["altindag", "mamak", 25], ["cankaya", "yenimahalle", 30], ["yenimahalle", "etimesgut", 30], ["etimesgut", "sincan", 25], ["cankaya", "golbasi", 45],
   ["konak", "karsiyaka", 30], ["karsiyaka", "bayrakli", 20], ["bayrakli", "bornova", 20], ["konak", "buca", 30], ["konak", "balcova", 30], ["konak", "karabaglar", 25], ["karabaglar", "gaziemir", 25],
 ];

@@ -10,7 +10,7 @@ export const TURLER = {
   hamam: "Hamam", kaplica: "Kaplıca", muze: "Müze, ören yeri", manzara: "Manzara", teleferik: "Teleferik", sandal: "Sandal, pedal botu", bisiklet: "Bisiklet yolu",
   lunapark: "Lunapark", sahne: "Tiyatro, opera, konser", sinema: "Sinema", hipodrom: "Hipodrom", halisaha: "Halı saha", spor: "Spor alanı",
   pazar: "Semt pazarı", hal: "Toptancı hali", sanayi: "Sanayi sitesi", balik: "Balık ekmek, balık hali", lezzet: "Yerin lezzeti", atolye: "Usta atölyesi",
-  koru: "Koru, göl kıyısı, piknik", ziyaret: "Türbe, cemevi, kilise ziyareti", dugun: "Düğün salonu", okulbahcesi: "Kampüs", dernek: "Dernek, lokal", fuar: "Fuar",
+  koru: "Koru, göl kıyısı, piknik", ziyaret: "Türbe, cemevi, kilise ziyareti", dugun: "Düğün salonu", okulbahcesi: "Kampüs", dernek: "Dernek, lokal", carsi: "Kapalı çarşı, pazarlık", vapurturu: "Boğaz turu, ada vapuru", tribun: "Maç günü, tribün", fuar: "Fuar",
 } as const;
 export type Tur = keyof typeof TURLER;
 /** Where something is poured. */
@@ -96,11 +96,11 @@ export const UYGUN: Record<string, Uygun> = {
   karabaglar: { olur: ["atolye", "sanayi", "pazar", "halisaha", "manzara", "lezzet"], olmaz: ["pavyon", "kulup"], icki: true },
   gaziemir: { olur: ["fuar", "manzara", "pazar", "spor", "dugun", "lezzet"], olmaz: ["pavyon", "kulup"], icki: true },
   // İstanbul
-  kadikoy: { olur: ["kulup", "meyhane", "bar", "sahne", "caybahcesi", "balik", "lezzet"], olmaz: ["pavyon", "hal", "sanayi"], icki: true },
-  uskudar: { olur: ["manzara", "caybahcesi", "hamam", "ziyaret", "balik", "lezzet", "sahne"], olmaz: ["pavyon", "kulup", "meyhane", "bar"], icki: false },
-  besiktas: { olur: ["kulup", "bar", "meyhane", "lezzet", "muze", "balik", "spor"], olmaz: ["pavyon", "hal", "sanayi"], icki: true },
-  fatih: { olur: ["balik", "hamam", "ziyaret", "atolye", "muze", "lezzet", "nargile"], olmaz: ["pavyon", "kulup", "meyhane", "bar"], icki: false },
-  beyoglu: { olur: ["kulup", "meyhane", "bar", "sahne", "sinema", "manzara", "muze", "lezzet"], olmaz: ["pavyon", "hal", "sanayi"], icki: true },
+  kadikoy: { olur: ["kulup", "meyhane", "bar", "sahne", "caybahcesi", "balik", "lezzet", "tribun"], olmaz: ["pavyon", "hal", "sanayi"], icki: true },
+  uskudar: { olur: ["manzara", "caybahcesi", "hamam", "ziyaret", "balik", "lezzet", "sahne", "vapurturu", "atolye"], olmaz: ["pavyon", "kulup", "meyhane", "bar"], icki: false },
+  besiktas: { olur: ["tribun", "vapurturu", "kulup", "bar", "meyhane", "lezzet", "muze", "balik", "spor", "koru"], olmaz: ["pavyon", "hal", "sanayi"], icki: true },
+  fatih: { olur: ["carsi", "vapurturu", "balik", "hamam", "ziyaret", "atolye", "muze", "lezzet", "nargile"], olmaz: ["pavyon", "kulup", "meyhane", "bar"], icki: false },
+  beyoglu: { olur: ["kulup", "meyhane", "bar", "sahne", "sinema", "manzara", "muze", "lezzet", "atolye", "balik", "nargile"], olmaz: ["pavyon", "hal", "sanayi"], icki: true },
   sisli: { olur: ["kulup", "sahne", "bar", "atolye", "lezzet"], olmaz: ["pavyon", "hal"], icki: true },
   umraniye: { olur: ["sanayi", "pazar", "halisaha", "caybahcesi", "dernek", "lezzet"], olmaz: ["pavyon", "kulup", "meyhane", "bar"], icki: false },
   atasehir: { olur: ["spor", "gazoz", "koru", "sinema", "lezzet"], olmaz: ["pavyon", "hal"], icki: true },
@@ -108,8 +108,9 @@ export const UYGUN: Record<string, Uygun> = {
   maltepe: { olur: ["bisiklet", "koru", "balik", "spor", "caybahcesi", "manzara"], olmaz: ["pavyon", "kulup"], icki: true },
   kartal: { olur: ["pazar", "balik", "bisiklet", "caybahcesi", "manzara", "spor"], olmaz: ["pavyon", "kulup"], icki: true },
   pendik: { olur: ["balik", "pazar", "caybahcesi", "bisiklet", "lezzet"], olmaz: ["pavyon", "kulup"], icki: true },
-  sariyer: { olur: ["meyhane", "balik", "koru", "manzara", "lezzet", "muze"], olmaz: ["pavyon", "hal"], icki: true },
+  sariyer: { olur: ["meyhane", "balik", "koru", "manzara", "lezzet", "muze", "vapurturu"], olmaz: ["pavyon", "hal"], icki: true },
   eyupsultan: { olur: ["ziyaret", "teleferik", "caybahcesi", "atolye", "nargile", "lezzet"], olmaz: ["pavyon", "kulup", "meyhane", "bar"], icki: false },
+  adalar: { olur: ["vapurturu", "bisiklet", "manzara", "koru", "meyhane", "ziyaret", "caybahcesi", "lezzet", "muze"], olmaz: ["pavyon", "kulup", "hal", "sanayi"], icki: true },
   beylikduzu: { olur: ["koru", "fuar", "nargile", "spor", "gazoz", "lezzet"], olmaz: ["pavyon"], icki: true },
 };
 export const uygunMu = (ilce: string, tur: Tur): string => {
@@ -117,5 +118,5 @@ export const uygunMu = (ilce: string, tur: Tur): string => {
   if (!u) return "";
   if (u.olmaz.includes(tur)) return `burada ${TURLER[tur].toLocaleLowerCase("tr")} olmaz`;
   if (!u.icki && ICKILI.includes(tur)) return "burada içkili yer olmaz";
-  return u.olur.includes(tur) || gunduz.includes(tur) || !["pavyon", "kulup", "hipodrom", "teleferik", "kaplica", "hal", "sandal"].includes(tur) ? "" : `burada ${TURLER[tur].toLocaleLowerCase("tr")} yok`;
+  return u.olur.includes(tur) || gunduz.includes(tur) || !["pavyon", "kulup", "hipodrom", "teleferik", "kaplica", "hal", "sandal", "carsi", "vapurturu", "tribun"].includes(tur) ? "" : `burada ${TURLER[tur].toLocaleLowerCase("tr")} yok`;
 };

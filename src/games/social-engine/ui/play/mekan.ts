@@ -419,7 +419,7 @@ const DISARIDA = new Set<Tur>(["caybahcesi", "pazar", "hal", "balik", "muze", "d
 type Saat = "gun" | "aksam" | "gece";
 const saatOf = (tod: number): Saat => (tod < 360 || tod >= 1230 ? "gece" : tod < 470 || tod >= 1080 ? "aksam" : "gun");
 const GOK: Record<Saat, [string, string, string]> = { gun: ["#58b0ea", "#8cd0f4", "#d0eef6"], aksam: ["#4a2a80", "#c84a7a", "#ffb464"], gece: ["#120a2c", "#261850", "#44287a"] };
-const SUDA = new Set<Tur>(["sandal", "balik", "kaplica"]), CIMDE = new Set<Tur>(["koru", "bisiklet", "okulbahcesi", "halisaha", "spor", "teleferik"]);
+const SUDA = new Set<Tur>(["sandal", "balik", "kaplica", "vapurturu"]), CIMDE = new Set<Tur>(["koru", "bisiklet", "okulbahcesi", "halisaha", "spor", "teleferik"]);
 function disari(g: Pix, e: Ekip, q: Mekan, t: Saat): Sahne {
   const [a, b, d] = GOK[t].map(c), karart = (k: string): Ink => (t === "gece" ? blend(c(k), c("#1c1244"), 0.5) : t === "aksam" ? blend(c(k), c("#7a2f68"), 0.24) : c(k));
   for (let y = 0; y < 50; y++) for (let x = 0; x < W; x++) {
