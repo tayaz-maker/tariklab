@@ -35,7 +35,7 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 
 ## 1. Durakların binası
 
-Sahibi (28 Aralık 2026, 01:28): "oyunda ulaşım noktaları tam belli olmuyor duraklar istasyonlar falan. Haritada bulmakta zorlanıyor yürürken."
+Sahibi (28 Aralık 2026, 01:28): "oyunda ulaşım noktaları tam belli olmuyor duraklar istasyonlar falan. Haritada bulmakta zorlandır yürürken."
 
 **Claude'un yaptığı, senin çizmeyeceğin:** her durağın direği, renkli tabelası ve yerdeki halkası (`render/durak.ts`), haritadaki işareti, ekran kenarındaki ok. Oyun bunları her semtte kendisi koyar. **Kendi resmine ayrıca "OTOBÜS", "METRO", "VAPUR" tabelası yazma;** durağın adı (`KIZILAY`, `BEBEK İSKELESİ`) yazılabilir.
 

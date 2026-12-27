@@ -3662,3 +3662,11 @@ and saves are untouched. What was found and repaired:
 - Under it: countries, sums said in złoty where one pays in them, permits and citizenship of Poland and Turkey as in 2017, a gate that leads by air. Warsaw comes with its own streets; the plan is `docs/social-engine/KURESEL.md`.
 - Saves keep version 11 and the existing keys; no new fields.
 - Native follow-up: no.
+
+## 2026-12-28 — SOCIAL ENGINE: by air, and stops one can find
+
+- Four airports under their own names, four airlines that exist nowhere else: a ticket at any stop, the hall, the gate that whistles, the seats, the belt. An officer with a stamp stands at every border; none is crossed before Warsaw has a street.
+- Every stop has a sign in the colour of its kind, on the street and on both maps; the nearest two are pointed to while they are out of sight. "Başka semte ya da şehre git" on the map walks one to the right stop and opens its page.
+- Under it: Warsaw's districts, its metro as of 2027, Polish letters, and Astra's standing list of jobs (`docs/social-engine/ASTRA.md`).
+- Saves keep version 11 and the existing keys. `player.ucus` and the ticket of a flight are optional. No new permissions, media files or dependencies.
+- Native follow-up: no.

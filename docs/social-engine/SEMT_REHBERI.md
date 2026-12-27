@@ -3,7 +3,7 @@
 Bu belge, haritaya yeni bir yer ekleyecek olan herkes içindir (Astra, Claude ya da sahibi). Kod bilmek gerekmez: bir semt **tek dosya veridir**, büyük yapıların resmi yanında ikinci bir dosyada durabilir.
 **Yer gerçektir** (4. bölüm): Kadıköy yazıyorsan Kadıköy'ü, Çankaya yazıyorsan Kızılay'ı yazarsın. Uydurma semt adı yoktur.
 En iyi örnek oynanan bir semttir: `src/games/social-engine/world/areas/istanbul/kadikoy/kadikoy.ts` (**Kadıköy**), yapıları yanındaki `kadikoy.yapilar.ts`. Yazmadan önce ikisini baştan sona oku.
-Hangi yerler yazılacak, adları, kimlikleri, ön ekleri ve tanınacak yapıları: [YERLER.md](YERLER.md).
+Hangi yerler yazılacak, adları, kimlikleri, ön ekleri ve tanınacak yapıları: [YERLER.md](YERLER.md). Astra'nın sıradaki işi: [ASTRA.md](ASTRA.md).
 
 ## 1. Beş adım
 
@@ -45,7 +45,7 @@ iki cadde haritanın bir ucundan öbürüne, boş toprak en çok yüzde sekiz. K
 | `kisiler` | En az 28 komşu. `P(kimlik, ad, hitap, yaş, ev, görünüş, kalkış, yatış, sosyallik, uğraşlar, iş)` (`world/kisi.ts`) |
 | `kadinlar` | Kadın olanların kimlikleri (portre ve ses için) |
 | `kediler` | En az 2: `[kimlik, ad, renk 0–5]` |
-| `kapilar` | Nereden gelinip gidilir: `iskele` (yalnız denizi olan yerde), `durak`, `metro`, `metrobus` (yalnız `world/metrobus.ts: MB` içindeki semtlerde; oradaysa zorunlu), `otogar` (şehirler arası; her şehirde **bir** yerde, listede `otogar: true` yazanda), `yaya` (aynı ilçenin öbür semtine yürüyen yol). İlki boş ve açık bir yerde dursun |
+| `kapilar` | Nereden gelinip gidilir: `iskele` (yalnız denizi olan yerde), `durak`, `metro`, `metrobus` (yalnız `world/metrobus.ts: MB` içindeki semtlerde; oradaysa zorunlu), `otogar` (şehirler arası; her şehirde **bir** yerde, listede `otogar: true` yazanda), `yaya` (aynı ilçenin öbür semtine yürüyen yol). İlki boş ve açık bir yerde dursun. **Tabelayı oyun koyar** (direk, renk, halka, haritadaki işaret): her kapının hücresi ve iki yanındaki birer hücre boş kalsın, yapının üstüne ayrıca "METRO" ya da "OTOBÜS" yazma |
 | `imza` | Semti kendisi yapan beş cümle: yer, ses, hava, yılda bir gün, başka yerde olmayan geçim. `yer` ilk gelişte ekranda okunur |
 | `own` | Her komşunun kendi gününe dair üçer cümlesi |
 | `bio` | Tanıştıkça anlattıkları: tam üç cümle, birbirinin devamı |

@@ -85,10 +85,12 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **V3** | **Metrobüs [Karar]** (27 Aralık 20:53): gerçek hat, 44 durak, 24 saat; yalnız hattın yanındaki semtlerde (Kadıköy, Karagümrük, Balat; Mecidiyeköy ve Eyüpsultan A5 ile) ([V3](PAKETLER.md#v3-metrobüs)) | **Bitti, canlıda** | 1 var |
 | **U1** | **Boğaziçi [Karar]** (27 Aralık 21:20): başlangıçta Galatasaray Lisesi mezunu olana Boğaziçi'nde lisans, sekiz bölüm; kulüpler, çim, bahar şenliği; üniversiteden arkadaş ve sevgili (hepsi yetişkin) ([U1](PAKETLER.md#u1-boğaziçi)) | **Bitti, canlıda** | 1 var |
 | **G0** | **Küreselleşme [Karar]** (28 Aralık 00:16): Varşova’nın altyapısı; ülke, zloty, vize ve oturum kuralları, uçak, şehre göre hava ([KURESEL.md](KURESEL.md)) | **Bitti** (oyunda görünmez) | 1 var |
-| **G1–G6** | Varşova: ilk iki semt, taşınma ve kâğıtlar, SGH Management, ekonomi, Polonyalı doğmak, kalan semtler ([KURESEL.md](KURESEL.md)) | Plan hazır; ertelenen İstanbul semtlerinden sonra **[Öneri]** | 3 yok |
+| **V4** | **Uçak [Karar]** (28 Aralık 01:09): Sabiha Gökçen, İstanbul, Esenboğa, Adnan Menderes; Varşova gelince Chopin. Bilet, salon, güvenlik, pasaport memuru ve damgası, uçuş, bavul bandı ([V4](PAKETLER.md#v4-uçak)) | **Yazıldı, yayınlanmadı** | 1 var |
+| **V5** | **Duraklar bulunsun [Karar]** (28 Aralık 01:28): her durağa tabela, iki haritaya işaret, ekran kenarına ok, "Başka semte ya da şehre git" ([V5](PAKETLER.md#v5-duraklar)) | **Yazıldı, yayınlanmadı** | 1 var |
+| **G1–G6** | Varşova: ilk iki semt, taşınma ve kâğıtlar, SGH Management, ekonomi, Polonyalı doğmak, kalan semtler ([KURESEL.md](KURESEL.md)); çizimi Astra'nın listesinde ([ASTRA.md](ASTRA.md)) | Plan hazır, zemini yazıldı | 3 yok |
 | W4–W8 | İlçelerin kendi düzeni ve ekonomisi, yolda yaşananlar, spor ve su, yeni şehirler | Sonra (Claude) | 2 yok |
 
-**Sayıyla:** 12. bölümdeki 165 satırın 159’u çalışıyor, altısı yok (üçü Varşova, üçü doğa sporları, golf ve başka yıl). Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** 12. bölümdeki 166 satırın 161’i çalışıyor, beşi yok (üçü Varşova, ikisi doğa sporları ve golf). Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -589,7 +591,8 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Uzaktan mülk, müdür | TC SIM, Boardworld | **Var** (W3b: `uzak.ts`, `mudur.ts`) | |
 | Semt dışında şube, müdür, kasa ve yerinde denetim | TC SIM, Boardworld, Sims, Sanalika | **Var** (`sube.ts`) | W3e |
 | Semtin kendi karakolu, gözaltı ve yediemin | Türkiye, ADDICTED, Racon | **Var** (`karakol.ts`) | W3e |
-| Başka yıldan başlama (1980'ler, 1999) | TC SIM | Yok | Dünya tamamlanınca |
+| Uçak, havalimanı, pasaport kontrolü | Sahibinin sözü | **Var** (`ucus.ts`) | V4 |
+| Durak tabelaları, haritada ulaşım, "Başka semte git" | Sahibinin sözü | **Var** (`isaret.ts`, `semtler.ts`) | V5 |
 | Başka ülkeye taşınmak: vize, oturum, okul, iş, evlilik ya da şirketle; oranın parası ve dili | Sahibinin sözü | Yok (altyapısı hazır) | G1–G4 |
 | Başka ülkede doğmak, Türkiye’ye taşınmak ve vatandaş olmak | Sahibinin sözü | Yok (altyapısı hazır) | G5 |
 | SGH Management: lise diplomasıyla kabul, kampüs, arkadaş ve sevgili | Sahibinin sözü | Yok | G3 |
@@ -599,6 +602,8 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
+- **28 Aralık 2026, V4 ve V5.** Uçak yazıldı: dört havalimanı, uydurma dört şirket, pasaport memuru. Sahibi Daramcık'tan nasıl çıkılacağını bulamadı; haritadaki listede otobüs durağı hiç yokmuş. Her durağa tabela, iki haritaya işaret, kenara ok ve "Başka semte ya da şehre git" geldi. Astra'nın sırası ve kuralları [ASTRA.md](ASTRA.md)'de. **Yayınlanmadı [Karar]** (01:09, 01:28, 01:31).
+- **28 Aralık 2026 [Karar]** (01:12): başka yıldan başlama yapılmayacak: "başka yıldan başlama özelliğine gerek yok." Oyun 2017'de başlar.
 - **28 Aralık 2026, G0.** Sahibi oyunu dünyaya açmaya karar verdi: önce Varşova. Şimdilik yalnız altyapı ve plan. Yedi oyunun taraması yenilendi: on üç bağımlılığın hepsi (eroin, amfetamin, kristal dahil) var; şehre göre hava geldi.
 - **27 Aralık 2026, A5 ve U1.** Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye ve Sarıyer oyunda, her birinin kendi özel mülkü var. Boğaziçi Üniversitesi açıldı: Galatasaray Lisesi mezunu olarak başlayan bölümünü seçer. Kalan semtler Astra’nın limiti yenilenince.
 - **27 Aralık 2026, V3.** Metrobüs geldi: gerçek hat, yalnız hattın yanındaki semtler. İkinci dalgadan Gaziosmanpaşa, Bakırköy, Ataşehir, Beykoz ve Sarıyer’in kalanı ertelendi **[Karar]**; Boğaziçi plana girdi (U1).

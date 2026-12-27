@@ -48,6 +48,7 @@ The owner's own saves live on www.tariklab.com: never play there in his browser.
 
 - Static games are plain files in `public/games/<slug>/`, no build step. Change a file, reload.
 - SOCIAL ENGINE, ADDICTED and Irrevocable are built from `src/games/`; never edit their built files under `public/` by hand.
+- Asked to go on with SOCIAL ENGINE without being told what: Codex Astra takes the first waiting job in `docs/social-engine/ASTRA.md` and keeps to its rules.
 - CLOCKED is plain files in `public/games/clocked/`; its browser checks and bots are in Python in `scripts/clocked/test/`.
 - A 3D game prepares its shaders with `public/games/shared/three-hazirla.mjs` before the first picture, or the page freezes.
 - Texts of the static games are translated in `public/i18n/`; Polish packs are built by `node scripts/pl/build.mjs`.

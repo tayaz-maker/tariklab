@@ -77,7 +77,7 @@ function mount(w: World, trip: NonNullable<World["yolda"]>) {
     buttons = actions.map((verb) => {
       const el = document.createElement("button");
       el.type = "button";
-      el.textContent = verb in titles ? titles[verb as keyof typeof titles] : UC_AD[verb as UcVerb];
+      el.textContent = bus?.uc ? UC_AD[verb as UcVerb] : titles[verb as keyof typeof titles];
       el.dataset.yolcu = verb;
       el.onclick = () => {
         if (verb === "sor" || verb === "sagol" || verb === "dur") answerDriver(w, verb);

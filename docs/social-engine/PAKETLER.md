@@ -1494,6 +1494,37 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Sevgili:** Sarıyer'in on yetişkin öğrencisiyle Daramcık'takiler gibi flört, çıkma, nişan, evlilik (`Semt.bekar`; başka semt de bu listeyi yazabilir). Evlenen eşyasıyla gelir. Bir semt hikâyesi "sevgili" diye biterse artık hayatta da sevgilidir (Duru).
 - **Teknik:** `world/work/schools.ts` (`BOGAZICI`), sözler `world/work/bogazici.ts`, kural `sim/work/bogazici.ts` ve `sim/work/school.ts` (`okulYolu`). Kayıt biçimi 11, yeni alan yok; sayaçlar `done` ve `school.f` içinde. Sınama `tests/bogazici.test.ts`, sayfada `tour.mjs … bogazici`.
 
+## V4 Uçak
+
+**[Karar]** (sahibi, 28 Aralık 2026, 01:09): "Başka bir ülkeye Türkiye’den ancak uçakla gidilir … Mesela “Daramcık Airlines” ile uçuşlar. Ama airport isimleri orijinal olmalı nasıl olsa devletin. … Pasaport kontrolü animasyonu geçişi eklenmeli (paper’s please oyununda da vardı yani mesela)."
+
+**Yazıldı, yayınlanmadı.** Havalimanı semt değildir: herhangi bir otobüs durağından, metrodan ya da otogardan istenir, içinden geçilir, öbür şehirde çıkılır.
+
+- **Alanlar:** Sabiha Gökçen (M4), İstanbul (M11), Esenboğa (servis), Adnan Menderes (İZBAN); Varşova'nın ilk semti gelince Chopin kendiliğinden açılır. Yol 2026–2027'dir, fiyat 2017.
+- **Şirketler:** Daramcık Airlines (çayı ikram), Dalıyarak Jet (ucuz, geç kalır, bavulu paralı), Sikkale Air, Domalan Air (yalnız yurt dışı). Rötar ve bavul kaybı şirkete göredir.
+- **Bilet:** bugünkü uçuş ya da ilerisi için; erken alan ucuza alır, iptal edene yüzde kırkı döner, gelmeyenin bileti yanar. Akşamdan mesaj gelir.
+- **Yol:** salon (bavul, cam ya da koridor) → güvenlik (kemer, cep, su; unutan öter) → yurt dışıysa **pasaport** → kapı (rötar, simit, uyku; uyuyan uçağı kaçırabilir) → uçuş (ikram, pencere, sarsıntı) → bavul bandı (kendi rengini tanı) → şehir.
+- **Pasaport memuru:** kâğıtları sırayla ister, yanlış kâğıdı geri verir, yurt dışı çıkış harcının pulunu sorar, varışta tek soru sorar. Yeşil ya da kırmızı damga vurur; kırmızı eve döndürür. Harç yalnız Türk vatandaşından alınır.
+- **Seçmeyen de varır:** hiç dokunmadan yolculuk biter, biraz geç ve biraz sinirli.
+- **Teknik:** `world/havalimani.ts`, `world/street/ucus.ts`, `sim/street/ucus.ts`, sahnesi `render/yol/ucak.ts`. Hayatta isteğe bağlı `Player.ucus` ve `BusTicket.uc`; kayıt biçimi 11.
+- **Sınav:** `tests/ucus.test.ts` (yüz yolculuk dahil); sayfada `havalimani` denetimi; sahnelere bakmak için `ucak-bak.mjs`.
+- **Kalan (G2):** pasaport çıkarmak, vize başvurusu. O gelene kadar oyuncu yurt dışına çıkamaz.
+
+## V5 Duraklar
+
+**[Karar]** (sahibi, 28 Aralık 2026, 01:28): "oyunda ulaşım noktaları tam belli olmuyor duraklar istasyonlar falan. Haritada bulmakta zorlandır yürürken. Çöz." Ardından: "daramcık’tan başka semtlere ya da şehirlere gitmenin yolu yok mu?"
+
+**Eksik buydu:** çıkışlar vardı ama görünmüyordu. Köşedeki haritada ve büyük haritada durak işareti, Daramcık'ın yer listesinde otobüs durağı yoktu.
+
+- **Sokakta:** her durağın yanında direk, renkli tabela ve yerde dönen halka; ağacın, aracın arkasında kalmaz, gece ışır. Otobüs yeşil, metro kırmızı, metrobüs turuncu, vapur mavi, otogar mor, tramvay pembe, yürüyüş kahverengi; bütün şehirlerde aynı.
+- **Ekran kenarında:** görünmeyen en yakın iki durağın yönü ve uzaklığı. Kartların, düğmelerin ve sözlerin üstüne binmez. Mola menüsündeki "Yol işareti" kapatınca bunlar da kapanır.
+- **Köşedeki harita:** işaretler; dışarıda kalan durak kenarda bekler. Telefonda her sözde kaybolmaz, yalnız söz üstüne gelecekse çekilir.
+- **Büyük harita:** adıyla işaretler, üstte "Duraklar" listesi (en yakın önce, metresiyle). İşarete ya da listeye dokunan oraya yürür.
+- **"Başka semte ya da şehre git":** şehir seçilir, yer seçilir, karakter en yakın durağa yürür ve o yerin sayfası kendiliğinden açılır. Doğrudan gidilmeyen yerde önce nereye gidileceği yazar.
+- **Yan düzeltme:** Konak'ta Alsancak Gar tramvay durağının yerinde saksı duruyordu, kaldırıldı.
+- **Teknik:** `world/street/isaret.ts` (renk, söz, şekil), `sim/street/isaret.ts` (duraklar ve yol tarifi), `render/durak.ts`, `ui/street/semtler.ts`, `ui/citymap.ts`. Hayatta hiçbir şey değişmez. Yeni semt hiçbir şey yazmadan bunları alır.
+- **Sınav:** `tests/isaret.test.ts` (her yerden her yere yol var mı); sayfada `durak` denetimi.
+
 ## W4–W8 Büyük dünya
 
 **Sahibinin eklediği satır [Karar] (24 Aralık 2026):** mini golf, yamaç paraşütü, ganimetli dalış (GTA 6) W4'te gelir.

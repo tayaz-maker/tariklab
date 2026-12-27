@@ -4,21 +4,22 @@ Sahibinin sözü **[Karar]** (28 Aralık 2026, 00:16): "şimdi oyunu artık glob
 
 "İleride başka şehirleri de ekleyeceğiz farklı mekanikler ile. O yüzden her şey ona göre hazır olmalı planlanmış olmalı."
 
-**Durum:** altyapı (G0) yazıldı, oyunda görünmez. Varşova'nın ilk semti gelmeden hiçbir kapı oraya açılmaz.
+**Durum:** altyapı (G0) ve uçak (V4) yazıldı. Varşova oyunda görünmez; ilk semti haritaya girince Chopin Havalimanı kendiliğinden açılır. Astra'nın yapacakları: [ASTRA.md](ASTRA.md).
 
 ## Paketler
 
 | Paket | İş | Kim | Durum |
 |---|---|---|---|
 | **G0** | Ülke, para birimi, izin kuralları, uçak, şehre göre hava | Claude | **Bitti** |
+| **V4** | Uçak ve havalimanları, pasaport memuru ([PAKETLER.md](PAKETLER.md#v4-uçak)) | Claude | **Yazıldı, yayınlanmadı** |
 | **G1** | Varşova'nın ilk iki semti: Śródmieście ve Mokotów (SGH) | Astra yazar, Claude denetler | Yok |
-| **G2** | Taşınma: havalimanı, vize kuyruğu, oturum dairesi, kâğıtların telefonda sayfası, dil (Lehçe) | Claude | Yok |
+| **G2** | Taşınma: pasaport çıkarmak, vize başvurusu ve kuyruğu, oturum dairesi, kâğıtların telefonda sayfası, dil (Lehçe) | Claude | Yok |
 | **G3** | SGH Management: kabul, altı dönem, kampüs arkadaşları ve sevgili (hepsi yetişkin) | Claude | Yok |
 | **G4** | İş, ev, banka, vergi, kira: Varşova'nın 2017 ekonomisi zloty ile | Claude | Yok |
 | **G5** | Polonyalı doğmak: Varşova'da başlangıç, Lehçe adlar, Türkiye'ye taşınma ve oradaki ikamet | Claude | Yok |
 | **G6** | Varşova'nın kalan semtleri ve kendi oyunları | Astra, Claude | Yok |
 
-Sıra **[Öneri]**: ertelenen İstanbul semtleri bitmeden G1 başlamaz.
+Sıra **[Öneri]**: Astra G1'i çizerken Claude G2'yi yazar; ikisi birlikte yayınlanır. Ertelenen İstanbul semtleri sahibinin sözünü bekler.
 
 ## G0: altyapı nerede
 
@@ -28,7 +29,9 @@ Sıra **[Öneri]**: ertelenen İstanbul semtleri bitmeden G1 başlamaz.
 | Şehrin ülkesi (`Il.ulke`), uçakla kapıdan kapıya süre (`UCUS`) | `world/turkiye.ts` |
 | Zloty: kur, Polonya enflasyonu, etiket | `core/para.ts`; `tl()` bulunulan ülkenin parasını söyler (`core/money.ts: paraSec`) |
 | Vize, oturum, vatandaşlık satırları ve kuralı | `world/oturum.ts`, `sim/oturum.ts` |
-| Kapı türü `havalimani` | `world/areas/semt.ts`; semtin satırında `havalimani: true` |
+| Havalimanları, şirketler, uçuşlar | `world/havalimani.ts`; semt ayrıca bir şey yazmaz |
+| Varşova'nın altı ilçesi, aralarındaki yol, M1 ve M2 (2027), hangi mekân olur | `world/turkiye.ts`, `world/ulasim.ts`, `world/areas/mekan.ts: UYGUN` |
+| Lehçe harfler, ülkesine göre büyük harf | `render/font.ts`, `world/ulke.ts: buyukHarf` |
 | Sınama | `tests/ulke.test.ts` |
 
 **Yeni bir şehir eklemek:** `ILLER` ve `ILCELER` satırı (yabancıysa `ulke`), `IKLIM` satırı, semt dosyası, `SEMTLER` satırı. Kendi oyunu olacak yerler `sim/play/semtoyun.ts` ve mekân türleriyle gelir. Yeni ülke için bir de `ULKELER`, para ve `IZINLER` satırları.
@@ -72,7 +75,7 @@ Sıra **[Öneri]**: ertelenen İstanbul semtleri bitmeden G1 başlamaz.
 
 **Ekonomi 2017:** asgari ücret 2.000 zł brüt, 1.459 zł net ([infor.pl](https://kadry.infor.pl/kadry/wynagrodzenia/rozliczanie_wynagrodzen/749698,Minimalne-wynagrodzenie-2017-r-wplyw-na-swiadczenia-pracownicze.html)); ev metrekaresi 7–8 bin zł ([bankier.pl](https://www.bankier.pl/wiadomosc/Ceny-transakcyjne-mieszkan-IV-kw-2016-r-Raport-7502959,2.html)). Kiralar G4'te semt semt bakılacak.
 
-**Ulaşım 2027:** metro M1 ve M2 (M2'nin Bemowo'dan Karolin'e son üç durağı 2027'de; açılış günü G1'de yeniden bakılacak, [M2](https://en.wikipedia.org/wiki/M2_(Warsaw))), tramvay (Wilanów hattı dahil), banliyö treni, otobüs. İstanbul–Varşova uçakla.
+**Ulaşım 2027:** metro M1 ve M2 (M2'nin Karolin'e uzanan son üç durağının inşaatı Kasım 2026'da bitti, açılışı 2027 başında bekleniyor; oyunda açıktır, [Super Express](https://www.se.pl/warszawa/koniec-budowy-metra-kiedy-otwarcie-stacji-na-bemowie-aa-c5pE-q1mT-u8KR.html)), tramvay (Wilanów hattı dahil), banliyö treni, otobüs. İstanbul–Varşova uçakla.
 
 ## İki yönlü hayat
 
@@ -80,3 +83,21 @@ Sıra **[Öneri]**: ertelenen İstanbul semtleri bitmeden G1 başlamaz.
 - **Polonyalı doğ, Türkiye'ye gel:** ikamet (ev, okul, iş, aile), sonra vatandaşlık (evlilik, beş yıl ya da yatırım). Askerlik kâğıdı ona çıkmaz; Türk vatandaşı olursa ne olacağı G5'te yasadan bakılacak.
 - **Aşk:** okuldan, işten, komşudan. Herkes yetişkin; açık sahne yazılmaz. Evlenen eş taşınır (`esle`), oturum evlilikle değişir.
 - **Dil:** Lehçe 0'dan B2'ye; bilmeyen market dışında konuşamaz, B1 olmadan pasaport yok. Türkiye'ye gelen Polonyalı için aynısı Türkçe.
+
+## Sahibinin Varşova karakterleri
+
+**[Karar]** (28 Aralık 2026): sahibi kendi karakterlerini liste olarak verecek; o gelene kadar yerleri boş bırakılır (Mokotów ve Śródmieście'de onar kişilik). Bir kişi için yeten bilgi:
+
+| Alan | Örnek |
+|---|---|
+| Ad, yaş (18+), kadın ya da erkek | Uydurma ad; gerçek kişi olmaz |
+| Uyruğu, nereden | Polonyalı, Łódź'dan gelmiş |
+| İşi ya da bölümü | SGH Management, üçüncü sınıf |
+| Nerede oturur, nerede takılır | Mokotów, öğrenci evi; akşam avlu barı |
+| Huyu, iki üç kelime | Dakik, alaycı, çabuk küser |
+| Neyi sever, neye kızar | Kedi; bekletilmek |
+| Dili | Lehçe ve İngilizce, üç kelime Türkçe |
+| Bekâr mı, sevgili olabilir mi | Evet |
+| Sırrı ya da hikâyesi, bir cümle | Okulu bırakmış, evdekiler bilmiyor |
+
+Boş kalanı Claude tamamlar ve **[Öneri]** diye işaretler. Kişiler `world/areas/varsova/<ilçe>/<semt>.ts` içinde, diğerleri gibi `P(...)` ile yazılır; kimlikleri semtin ön ekiyle başlar.
