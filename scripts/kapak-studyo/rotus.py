@@ -79,6 +79,13 @@ def rings(picture, outline, centre, stops):
     return np.clip(picture * (1 - a) + np.clip(colour * light, 0, 255) * a, 0, 255).astype(np.uint8)
 
 
+def lift(picture, outline, by):
+    """Move the whole print up on its black ground, so that it stands in the middle of its place."""
+    moved = np.zeros_like(picture)
+    moved[:-by] = picture[by:]
+    return moved
+
+
 if __name__ == "__main__":
     source, target = Path(sys.argv[1]), Path(sys.argv[2])
     steps = json.loads((Path(__file__).resolve().parent / "rotus.json").read_text())
@@ -86,6 +93,6 @@ if __name__ == "__main__":
     for slug in only:
         picture = cv2.imread(str(source / steps[slug]["print"]))
         for name, outline, *rest in steps[slug].get("steps", []):
-            picture = {"ink": ink, "turn": turn, "black": black, "flat": flat, "copy": copy, "rings": rings}[name](picture, outline, *[tuple(r) if isinstance(r, list) and r and not isinstance(r[0], list) else r for r in rest])
+            picture = {"ink": ink, "turn": turn, "black": black, "flat": flat, "copy": copy, "rings": rings, "lift": lift}[name](picture, outline, *[tuple(r) if isinstance(r, list) and r and not isinstance(r[0], list) else r for r in rest])
         cv2.imwrite(str(target / f"{slug}.png"), picture)
         print(slug, len(steps[slug].get("steps", [])), "corrections")

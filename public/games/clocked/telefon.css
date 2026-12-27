@@ -1,0 +1,244 @@
+/* Tuş takımından ayrı olduğu için sürüklemeyi veya basılı koşuyu devralmaz. */
+#telefonAc {
+  position:fixed;
+  left:14px;
+  bottom:calc(44 * var(--k) + 8px);
+  display:grid;
+  place-items:center;
+  width:52px;
+  height:56px;
+  color:#beffcf;
+  background:#153347ed;
+  border:3px solid #74e9ae;
+  box-shadow:0 4px #154753,inset 0 0 0 3px #0b1731;
+  pointer-events:auto;
+  font-size:0;
+}
+#telefonAc::before {
+  content:"";
+  width:15px;
+  height:24px;
+  border:3px solid currentColor;
+  background:
+    linear-gradient(currentColor,currentColor) center bottom / 5px 3px no-repeat,
+    linear-gradient(#4ce7cb,#4ce7cb) center 3px / 11px 14px no-repeat;
+}
+#telefonAc:active {background:#2d5b70}
+.solEl:not(.uzun) #telefonAc {bottom:calc(44 * var(--k) + 94px)}
+.uzun #telefonAc {--ara:182px;bottom:28px;left:auto;right:var(--ara)}
+.uzun:has(#bQ:not([hidden])) #telefonAc {--ara:266px}
+.uzun.solEl #telefonAc {left:var(--ara);right:auto}
+@media(max-width:600px) {
+  .uzun:has(#bQ:not([hidden])) #telefonAc {--ara:218px}
+  body.uzun.oyunda.dokunmatik:has(#telefonAc:not([hidden]))::after {display:none}
+}
+@media(max-width:600px) and (max-height:715px) {
+  .uzun #telefonAc {--ara:162px;bottom:16px}
+}
+
+/* Tek kasa. Defter ve uygulama aynı orta sırada birbirine yer verir. */
+body:has(.dakkafon[open]) #durak {visibility:hidden}
+body:has(.dakkafon[open]) :is(#telefonAc,#dok,#istem,#bildirim) {display:none}
+#defterPencere.dakkafon {
+  --fosfor:#6dfedc;
+  --isik:#ffbc4f;
+  --camUst:#11405a;
+  --camAlt:#161438;
+  --taban:#101433;
+  --iz:#606598;
+  --bosluk:14px;
+  --harf:22px;
+  isolation:isolate;
+  width:min(502px,calc(100vw - 20px));
+  height:min(608px,calc(100dvh - 36px));
+  border:4px solid #373253;
+  border-top-color:#8b809e;
+  border-left-color:#6d6488;
+  border-radius:16px;
+  padding:17px 7px 9px;
+  background:
+    repeating-linear-gradient(to right,#10102b 0 4px,#545171 4px 6px) center 4px / 56px 5px no-repeat,
+    linear-gradient(#211e35,#211e35) center 3px / 60px 8px no-repeat,
+    linear-gradient(#ffac5f,#ff5d70) 94% 5px / 6px 5px no-repeat,
+    linear-gradient(112deg,#47425d 9%,#252342 41%,#14142a 70%);
+  color:#f7efff;
+  box-shadow:0 0 0 3px #0a081a,0 7px #221d36,0 10px #090617,inset 0 0 0 2px #16112d;
+  overflow:hidden;
+  font:calc(var(--harf) * var(--punto,1))/1.12 VT,monospace;
+}
+#defterPencere.dakkafon[open] {grid-template-rows:auto auto minmax(0,1fr) auto auto}
+#defterPencere.dakkafon [hidden] {display:none!important}
+#defterPencere.dakkafon::backdrop {background:#05051bc9}
+#defterPencere.dakkafon[data-sehir="ebediye"] {
+  --fosfor:#a1fff7;--isik:#ffe2a5;--camUst:#295362;--camAlt:#092736;--taban:#112435;--iz:#428394;
+}
+#defterPencere.dakkafon[data-sehir="kule"] {--fosfor:#ff9997;--camUst:#602a49;--camAlt:#2d1535}
+.dakkafon>canvas {position:absolute;pointer-events:none;image-rendering:pixelated}
+#telUfuk {display:none;z-index:-1;bottom:44px;left:7px;width:calc(100% - 14px)}
+.dakkafon:is([data-sayfa="ana"],:has(#telIcerik>:only-child)) #telUfuk {display:block}
+.dakkafon[data-sehir="ebediye"] #telUfuk {filter:hue-rotate(-56deg)}
+#telCatlak {z-index:2;top:17px;right:7px;width:112px;opacity:.37;filter:drop-shadow(1px 2px #07112d)}
+#defterPencere.dakkafon::before {
+  content:"";
+  z-index:-2;
+  position:absolute;
+  inset:16px 6px 8px;
+  border:2px solid #100a26;
+  background:
+    repeating-linear-gradient(transparent 0 3px,#0c18302e 3px 4px),
+    linear-gradient(var(--camAlt),var(--camUst) 62%,#a44f80);
+}
+#defterPencere.dakkafon button {
+  font:inherit;line-height:1.02;cursor:pointer;padding:5px 9px;min-height:44px;
+  color:#effbff;background:var(--taban);
+  touch-action:manipulation;overflow-wrap:anywhere;
+}
+#defterPencere.dakkafon button:disabled {color:#b0a7c7;cursor:default}
+#defterPencere.dakkafon button:focus-visible {outline:2px solid var(--fosfor);outline-offset:-3px}
+#defterPencere.dakkafon button:enabled:is(:hover,:active) {background:#254967}
+#defterPencere.dakkafon header {
+  grid-row:1;
+  padding:8px 12px;
+  background:linear-gradient(to bottom,var(--camUst),var(--camAlt));
+  border-bottom:2px solid var(--iz);
+  box-shadow:inset 0 2px #75c4e455;
+}
+#defterPencere.dakkafon header>div {gap:1px 12px;flex:1}
+.dakkafon #defterAd {font:400 39px/1 Jersey,VT;color:var(--fosfor);text-shadow:0 3px #001420}
+body[data-boy] .dakkafon #defterTarih {font-size:.93em;color:#d8e3ff}
+#defterPencere.dakkafon #defterKapat {
+  flex:none;padding-inline:10px;
+  border-color:#86779c;background:#191535;color:#ffd6df;
+}
+/* Sol tarafta dört çubuk, yanında iki bölmeli pil. */
+.dakkafon header::before {
+  content:"";width:37px;height:14px;flex:none;
+  background:
+    linear-gradient(currentColor,currentColor) 0 100% / 2px 4px no-repeat,
+    linear-gradient(currentColor,currentColor) 4px 100% / 2px 7px no-repeat,
+    linear-gradient(currentColor,currentColor) 8px 100% / 2px 10px no-repeat,
+    linear-gradient(currentColor,currentColor) 12px 100% / 2px 14px no-repeat,
+    repeating-linear-gradient(to right,var(--fosfor) 0 4px,transparent 4px 5px) 21px 6px / 9px 5px no-repeat,
+    linear-gradient(#152641,#152641) 20px 4px / 13px 8px no-repeat,
+    linear-gradient(currentColor,currentColor) 18px 2px / 17px 12px no-repeat,
+    linear-gradient(currentColor,currentColor) 35px 5px / 2px 5px no-repeat;
+}
+.dakkafon[data-sehir="kule"] header::before {
+  background:
+    linear-gradient(45deg,transparent 43%,#ff8e9c 44% 55%,transparent 56%) 0 0 / 14px 14px no-repeat,
+    linear-gradient(-45deg,transparent 43%,#ff8e9c 44% 55%,transparent 56%) 0 0 / 14px 14px no-repeat,
+    linear-gradient(#152641,#152641) 20px 4px / 13px 8px no-repeat,
+    linear-gradient(currentColor,currentColor) 18px 2px / 17px 12px no-repeat,
+    linear-gradient(currentColor,currentColor) 35px 5px / 2px 5px no-repeat;
+}
+#defterPencere.dakkafon nav {grid-row:2;gap:2px}
+#defterPencere.dakkafon nav button {padding:3px 1px;font-size:.94em}
+#defterPencere.dakkafon nav button[aria-current="location"] {
+  background:var(--camUst);color:var(--fosfor);box-shadow:inset 0 -3px var(--fosfor);
+}
+.dakkafon #defterSayfa,#telIcerik {
+  grid-row:3;
+  overflow:auto;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
+  scrollbar-color:var(--iz) var(--camAlt);
+  scrollbar-width:thin;
+  overflow-wrap:anywhere;
+  background:var(--taban);
+}
+.dakkafon #defterSayfa section {padding:var(--bosluk)}
+.dakkafon #defterSayfa h3 {color:var(--isik)}
+#telIcerik {padding:var(--bosluk)}
+.dakkafon[data-sayfa="ana"] #telIcerik,#telIcerik:has(>:only-child) {background:transparent}
+#telMenu {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 2px} /* 12 uygulama, artık satır kalmaz */
+#defterPencere #telMenu button {
+  display:flex;
+  align-items:center;
+  flex-direction:column;
+  gap:7px;
+  padding:10px 0;
+  background:transparent;
+  font-size:calc(20px * var(--punto,1));line-height:1;
+  text-shadow:2px 2px #091128;
+}
+#telMenu button canvas {width:48px;height:48px;image-rendering:pixelated;filter:drop-shadow(0 3px #060822)}
+#telMenu button span {color:#fff;max-width:100%}
+#defterPencere.dakkafon #telMenu button:is(:hover,:focus-visible) {background:#26769088}
+#telMenu button:active canvas {transform:translateY(2px)}
+.telKart {background:var(--camAlt);border-left:3px solid var(--iz);padding:10px 13px;margin-bottom:8px}
+.telKart h3 {margin:0 0 4px;font:400 29px/1 Jersey,VT;color:var(--isik)}
+.telKart p {margin:0;color:#e2def8;white-space:pre-line}
+.dakkafon[data-sayfa="ana"] .telKart {
+  margin:18px 0 0;padding:10px 14px;
+  border-left-color:var(--isik);background:#131431dc;
+}
+#defterPencere.dakkafon button.telIslem {
+  display:flex;flex-wrap:wrap;justify-content:space-between;text-align:left;
+  align-items:center;gap:3px 10px;width:100%;margin-bottom:6px;
+  background:var(--camAlt);border:2px solid var(--iz);padding:9px 11px;
+}
+.telIslem small {color:var(--fosfor);font:inherit;font-size:.96em}
+.telIslem:disabled small {color:#b7adcc}
+#defterPencere.dakkafon button[data-onay] {border-color:#ff628b}
+#telSonuc {
+  grid-row:4;margin:0;padding:6px 10px;
+  max-height:18dvh;overflow:auto;touch-action:pan-y;
+  color:#fff0af;background:#392543;border-top:2px solid #c38862;
+}
+#telAlt {
+  grid-row:5;display:grid;align-items:center;
+  grid-template-columns:auto auto 1fr;gap:6px;
+  padding:6px 5px 2px;background:#201d39;
+  border-top:2px solid var(--iz);
+}
+#defterPencere.dakkafon #telAlt button {
+  padding:6px 14px;
+  border:2px solid #090b25;border-bottom-width:4px;
+  border-radius:6px;
+  background:#393453;box-shadow:inset 0 2px #686285;
+}
+#defterPencere.dakkafon #telAlt button:active:enabled {background:#324d68;box-shadow:inset 0 3px #121929}
+#telSaat {text-align:right;color:#91ff99;padding-right:5px;font-variant-numeric:tabular-nums}
+#telSaat.cizgiAlti {color:#ffb35c}
+#telSaat.cizgiAlti::after {content:' !';content:' !' / ' sabah çizgisinin altında'}
+.kolSerit {display:block;width:100%;height:auto;image-rendering:pixelated;margin:4px 0 6px;border:1px solid #2b3b7a}
+.dakkafon:has([data-onay]) #telSaat {color:#ff8c9f}
+@media(max-height:520px) and (min-width:601px) {
+  #defterPencere.dakkafon {width:min(644px,calc(100vw - 28px));height:calc(100dvh - 20px)}
+}
+@media(max-width:600px) and (orientation:portrait) {
+  #defterPencere.dakkafon {
+    margin:auto auto 8px;inset:0;
+    height:min(calc(100dvh - 18px),max(350px,47dvh,calc(100dvh - var(--alt) - 12px)));
+    width:calc(100vw - 12px);
+  }
+  #defterPencere.dakkafon::backdrop {background:linear-gradient(#08091d22,#07061c66 42%,#08051d)}
+}
+@media(max-width:600px),(max-height:520px) {
+  #defterPencere.dakkafon {--bosluk:7px;--harf:19px;padding:12px 4px 5px;border-width:3px}
+  #defterPencere.dakkafon header {padding:3px 6px;gap:6px}
+  #defterPencere.dakkafon header>div {gap:0 8px}
+  #defterPencere.dakkafon button {min-height:40px}
+  #defterPencere.dakkafon #defterKapat {padding:3px 7px}
+  .dakkafon #defterAd {font-size:29px}
+  #telCatlak {width:76px;right:4px;top:12px}
+  #telUfuk {left:4px;width:calc(100% - 8px)}
+  #telMenu {gap:4px 1px}
+  #defterPencere #telMenu button {gap:3px;padding:3px 0;font-size:calc(17px * var(--punto,1))}
+  #telMenu button canvas {width:36px;height:36px}
+  .telKart,.dakkafon[data-sayfa="ana"] .telKart {padding:6px 9px}
+  .dakkafon[data-sayfa="ana"] .telKart {margin-top:9px}
+  .telKart h3 {font-size:24px}
+  #telAlt {gap:4px;padding:3px 2px 1px}
+  #defterPencere.dakkafon #telAlt button {padding:4px 7px}
+  #telSaat {padding-right:2px}
+}
+@media(max-width:365px) {
+  #defterPencere.dakkafon {--bosluk:4px}
+  #telMenu button canvas {width:30px;height:30px}
+  #defterPencere #telMenu button {font-size:calc(15px * var(--punto,1));letter-spacing:-.04em;padding-block:1px}
+  #defterPencere.dakkafon #telAlt button {padding-inline:4px}
+  body[data-boy] .dakkafon #defterTarih {font-size:.86em;letter-spacing:-.025em}
+  .dakkafon[data-sayfa="ana"] .telKart {font-size:.92em;line-height:1.02;margin-top:5px;padding:4px 7px}
+}
+@media(max-height:520px) and (min-width:480px) {#telMenu {grid-template-columns:repeat(6,minmax(0,1fr))}}

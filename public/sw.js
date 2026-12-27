@@ -63,6 +63,7 @@ const MODULE_GAME_PATHS = [
   "/games/tc-sim-boardworld/",
   "/games/son-100-gun/",
   "/games/irrevocable/",
+  "/games/clocked/",
   "/games/social-engine/",
   "/games/next-wave.js",
   "/games/next-wave/",

@@ -1,0 +1,13 @@
+#panel.belge {
+  background:repeating-linear-gradient(#f5e6c7 0 3px,#efdfbd 3px 4px);
+  color:#231a33;
+  border:3px solid #643946;
+  box-shadow:0 0 0 4px #1d142d, 5px 8px 0 #0007;
+}
+#panel.belge #pYuz {display:none}
+#panel.belge #pAd {color:#8b2036;border-bottom:2px dashed #a57568;padding-bottom:5px}
+#panel.belge #pMetin {text-shadow:none;color:#261936}
+#panel.belge #pSec button:not(.sec) {background:#3c2949}
+#panel.belge #pSec button {color:#fff6db}
+#panel.belge #pSec small {color:#ded5ff}
+body.kulede #dok, body.kulede::after {display:none!important}

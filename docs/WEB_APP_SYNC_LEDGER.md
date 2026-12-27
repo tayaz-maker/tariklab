@@ -3543,3 +3543,14 @@ and saves are untouched. What was found and repaired:
 - Saves keep version 11 and the existing keys. The optional branch list lives on the parent shop. No new media or dependencies.
 - Coverage includes the shopkeeper bot, old saves, ordinary and narrated days, succession, local reputation, vehicle recovery and touch and desktop trips through both doors.
 - No native changes are required.
+
+## 2026-12-27 — CLOCKED: a thirteenth game and a thirteenth book
+
+- **Why:** the owner's own game, made from his idea of a street where time is money; he asked for everything the site needs and kept its sound and its vibration.
+- **What:** `/oyna/clocked`, plain files in `public/games/clocked/`, Turkish. A wine-red book: a man in a clock whose hands close on him like scissors; under a hand the rim lights up and a second hand ticks, and one enters through the clock.
+- **For the site:** a question for the age before the title, a way back to TarikLab, a page "Nasıl oynanır", licence texts of both typefaces, every button of the title within reach on a phone held sideways.
+- **Sound and vibration:** a second exception to the silence of the site (owner, 27 December 2026). Synthesised, only once a life starts, switched off for good if asked; vibration is off until switched on. `scripts/silence.test.mjs` names the files and has a test of its own.
+- **Shelf:** Life & City holds seven books. A spine is 38 px or wider on phones from 360 px on; on a 320 px phone it is 34 px (38 before). The check says so.
+- **Saves:** new keys `clocked-*`; nothing of another game is touched.
+- **Proof:** `scripts/clocked-oyun.test.mjs`, the browser checks in `scripts/clocked/`, the shared checks of the home page and Sources with thirteen books, the built site looked at on phones and a desktop.
+- Native follow-up: no.

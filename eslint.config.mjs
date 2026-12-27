@@ -28,6 +28,9 @@ export default tseslint.config(
       "public/games/irrevocable/**",
       "scripts/irrevocable/{cesit,denetle,denge,dil}.mjs",
       "scripts/irrevocable-browser.mjs",
+      // CLOCKED is plain scripts that share one page; scripts/clocked-oyun.test.mjs and scripts/clocked/ check it.
+      "public/games/clocked/**",
+      "scripts/clocked/**",
     ],
   },
   js.configs.recommended,

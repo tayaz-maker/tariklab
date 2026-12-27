@@ -42,6 +42,7 @@ export const BOOKS: Record<string, Book> = {
   addicted: { engraving: PLAIN, kind: "eye", light: "#c79bff", gate: round(388, 430, 98) },
   "son-100-gun": { engraving: { x: 20.43, y: 75.7, scale: 0.15826 }, kind: "light", light: "#fff0c0", gate: [[464, 98], [544, 86], [544, 367], [468, 367]] },
   irrevocable: { engraving: PLAIN, kind: "light", light: "#ffd987", gate: round(386, 252, 112, 134, 406, 36) },
+  clocked: { engraving: PLAIN, kind: "light", light: "#c9ffe6", gate: round(386, 409, 306) },
   "son-kasaba": { engraving: PLAIN, kind: "light", light: "#ffd37a", gate: [...round(442, 300, 156, 214, 328, 22), [450, 312]] },
 };
 

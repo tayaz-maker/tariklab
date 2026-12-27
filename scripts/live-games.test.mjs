@@ -6,7 +6,7 @@ import { GAMES, HTML5_SLUGS } from "../src/lib/games.ts";
 
 test("every playable game ships a visible way out of itself", () => {
   // Read the live HTML5 list so a rename or new game cannot silently escape this gate.
-  assert.equal(HTML5_SLUGS.length, 11, "all current HTML5 games must be checked");
+  assert.equal(HTML5_SLUGS.length, 12, "all current HTML5 games must be checked");
   for (const slug of HTML5_SLUGS) {
     const sources = [`public/games/${slug}/index.html`, ...extraSources(slug)].filter((file) => existsSync(file));
     // Either a plain link home, or one the game writes itself.
@@ -34,12 +34,13 @@ function extraSources(slug) {
     fetret: ["public/games/fetret/arayuz/uygulama.js"],
     "son-100-gun": ["public/games/son-100-gun/uygulama.js"],
     irrevocable: ["public/games/irrevocable/oyun.js"],
+    clocked: ["public/games/clocked/index.html"],
   }[slug] || [];
 }
 
 test("every playable catalog game ships teaching content", () => {
   const slugs = GAMES.filter((game) => game.status === "live").map((game) => game.slug);
-  assert.ok(slugs.length === 12, `catalog holds ${slugs.length} live games`);
+  assert.ok(slugs.length === 13, `catalog holds ${slugs.length} live games`);
 
   // Where each game's player-facing teaching content lives.
   const sources = {
@@ -56,6 +57,7 @@ test("every playable catalog game ships teaching content", () => {
     addicted: ["public/games/addicted/index.html"],
     "son-100-gun": ["public/games/son-100-gun/dil.js"],
     irrevocable: ["public/games/irrevocable/oyun.js"],
+    clocked: ["public/games/clocked/nasil.js"],
   };
 
   for (const slug of slugs) {

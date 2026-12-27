@@ -49,13 +49,13 @@
   --text: #d5c9b4;
   --quiet: #a99c86;
   --brass: #cfb07a;
-  --side: max(16px, (100vw - var(--cm) * 69.4) / 2);
+  --side: max(16px, (100vw - var(--cm) * 73.2) / 2);
   --bar: 64px;
   --say: 142px; /* the drawer with the words under a shelf */
   --display: "Tlab Kapi", "Palatino Linotype", Palatino, Georgia, serif;
   --read: "EB Garamond", Georgia, "Times New Roman", serif;
   --hand: "Ysabeau", "Gill Sans", "Segoe UI", system-ui, sans-serif;
-  --cm: min((100vw - 24px) / 73.4, max(8.4px, (100svh - var(--bar) - var(--say)) / 39.2));
+  --cm: min((100vw - 24px) / 77.2, max(8.4px, (100svh - var(--bar) - var(--say)) / 39.2));
   --book: calc(var(--cm) * 17.952);
   min-height: 100dvh;
   background: var(--ink);
@@ -418,7 +418,7 @@ html:not([lang="tr"]) .home[lang="tr"] {
 @media (orientation: portrait) {
   .home {
     --say: 160px;
-    --cm: min(100vw / 34.3, max(12.4px, (100svh - var(--bar) - 2 * var(--say)) / 60));
+    --cm: min(100vw / 38.1, max(12.4px, (100svh - var(--bar) - 2 * var(--say)) / 60));
   }
   .cabinet {
     display: block;
@@ -430,10 +430,10 @@ html:not([lang="tr"]) .home[lang="tr"] {
       url("/brand/kitap/raf.webp") 50% calc(var(--cm) * -1 * var(--up)) / calc(var(--cm) * 39.1) auto repeat-x;
   }
 }
-/* The smallest phones: the book that is out leans over its neighbour a little, so that every spine stays wide enough for a finger. */
-@media (orientation: portrait) and (max-width: 349px) {
+/* Narrow phones: the book that is out leans over its neighbour a little, so that every spine stays wide enough for a finger. */
+@media (orientation: portrait) and (max-width: 389px) {
   .home {
-    --cm: min(100vw / 31.8, max(12.4px, (100svh - var(--bar) - 2 * var(--say)) / 60));
+    --cm: min(100vw / 35.6, max(12.4px, (100svh - var(--bar) - 2 * var(--say)) / 60));
   }
   .shelf {
     --cover: 12.7;

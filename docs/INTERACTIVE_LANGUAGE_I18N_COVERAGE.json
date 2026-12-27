@@ -73,6 +73,14 @@
       "plNote": "PL: interface and every story text in the game's own Polish dictionary (src/games/irrevocable/sozluk/pl.json). Names, songs and stations stay as written."
     },
     {
+      "id": "clocked",
+      "tr": "complete",
+      "en": "turkish-only",
+      "model": "a clock that is both life and money, thirty days, neighbours who remember what was done",
+      "pl": "turkish-only",
+      "plNote": "The Polish catalog and Resources say that CLOCKED has Turkish game text."
+    },
+    {
       "id": "tc-sim",
       "tr": "complete",
       "en": "complete",

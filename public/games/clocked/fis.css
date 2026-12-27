@@ -1,0 +1,42 @@
+#sonAlt.fisAracli {
+  display:grid;grid-template-columns:1.25fr 1fr;gap:12px 10px;
+  margin-top:14px;
+}
+#sonAlt.fisAracli .dugme {padding:6px 4px;min-height:44px}
+#sonAlt.fisAracli #haftaya,#sonAlt.fisAracli #kuleye {grid-column:1/-1}
+#sonAlt.fisAracli #kuleye:not([hidden]) ~ #yeni {background:#322272;color:var(--yazi);box-shadow:0 5px #150d38}
+#sonAlt.fisAracli #resimKaydet,#sonAlt.fisAracli #metinKopyala {
+  font-size:clamp(19px,5.9vw,25px);background:#100e30;color:#a6f8ff;
+  border:2px solid #3989a5;box-shadow:0 3px #06132d;
+}
+#sonAlt.fisAracli #resimKaydet:active,#sonAlt.fisAracli #metinKopyala:active {
+  background:#194660;transform:translateY(2px);box-shadow:none;
+}
+#fisPencere {
+  width:min(490px,96vw);height:min(96vh,920px);height:min(96dvh,920px);
+  max-height:none;max-width:none;padding:12px;
+  background:#120c2e;color:var(--yazi);border:3px solid #6752aa;
+  box-shadow:0 0 0 4px #05030f;
+}
+#fisPencere[open] {display:flex;flex-direction:column}
+#fisPencere:has(#fisMetin[hidden]) {height:fit-content;max-height:96vh;max-height:96dvh}
+#fisPencere::backdrop {background:#030116dc}
+#fisPencere header {display:flex;align-items:center;justify-content:space-between}
+#fisPencere h2 {margin:0;color:var(--cam);font:400 31px/1 Jersey,VT}
+#fisKapat {background:#352572;border:2px solid #896bcf;color:white;min-height:44px;padding:4px 14px}
+#fisBilgi {font:20px/1 VT,monospace;margin:8px 0 10px}
+#fisRulo,#fisMetin {
+  overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+  min-height:0;scrollbar-color:#7667b5 #100c28;scrollbar-width:thin;
+}
+#fisResim {display:block;width:100%;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#fisMetin {
+  flex:1;resize:none;background:#f1ead5;color:#221832;border:none;
+  font:22px/1.12 VT,monospace;padding:12px;-webkit-user-select:text;user-select:text;
+}
+@media(max-height:510px) {
+  #sonAlt.fisAracli {margin-top:9px;gap:8px 10px}
+  #sonAlt.fisAracli #resimKaydet,#sonAlt.fisAracli #metinKopyala {font-size:21px}
+  #fisPencere {padding:8px 12px}
+  #fisBilgi {margin:3px 0 6px}
+}

@@ -46,6 +46,7 @@ const LIVE = [
   "addicted",
   "son-100-gun",
   "irrevocable",
+  "clocked",
   "tc-sim",
   "tc-sim-boardworld",
   "apartman",
@@ -76,7 +77,7 @@ test("required EN keys missing = 0", () => {
 });
 
 test("catalog EN covers every live game, the old Hanedan name and İhtilâl", () => {
-  assert.equal(LIVE.length, 14);
+  assert.equal(LIVE.length, 15);
   for (const slug of LIVE) {
     assert.ok(I.CATALOG_EN[slug], slug);
     assert.ok(I.CATALOG_EN[slug].subtitle.length > 8, slug);

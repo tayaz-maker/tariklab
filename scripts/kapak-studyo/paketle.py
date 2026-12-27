@@ -40,8 +40,8 @@ def small(colour, alpha, wide):
     return c, a[..., 0]
 
 
-# a light leather shows every pore and weighs more: a little less quality keeps the shelf as light as it was
-LIGHT_LEATHER = {"irrevocable-480": 73, "irrevocable-on": 76, "irrevocable-sirt": 85}
+# a light leather, or many pores, weighs more: a little less quality keeps every book within its share of the shelf
+LIGHT_LEATHER = {"irrevocable-480": 73, "irrevocable-on": 76, "irrevocable-sirt": 85, "clocked-sirt": 84}
 
 
 def save(name, colour, alpha, quality):

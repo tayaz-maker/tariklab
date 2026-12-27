@@ -134,6 +134,17 @@
    "seed": 31,
    "from": "irrevocable-11",
    "text": "the huge sun is blazing pale golden yellow, its rays are orange, the mountains are deep terracotta red and violet, the motorhome is cream white with a broad brick red stripe along its lower wall, its tail lamps glow red, the suitcases are brown and teal, the curtains are teal, the dog is golden brown, the cacti and bushes are sage green, the road stays black with pale yellow stripes, the ground is burnt orange."
+  },
+  "clocked-kapan-11": {
+   "style": "gold",
+   "seed": 11,
+   "text": "One huge round clock face seen straight from the front fills the picture. A young man in work clothes and a cap stands inside the clock on its lower rim and pushes with both arms and one foot against the two giant sharp clock hands, which close on him from the left and the right like a pair of scissors. His muscles are tense, his face is turned up. Behind him big toothed wheels turn, and fine rays burst from the rim of the clock. The clock face has only plain strokes for the hours. No letters, no numbers, no signs anywhere. The picture stands free in the black, with no rectangle and no outline around it."
+  },
+  "renk-clocked-31": {
+   "style": "colour",
+   "seed": 31,
+   "from": "clocked-kapan-11",
+   "text": "the rim of the clock and all hour strokes are glowing mint green, the fine rays behind the man are turquoise and mint green, the two giant sharp clock hands are hot magenta pink, the toothed wheels are deep violet, the man's cap and shirt are amber yellow, his trousers are indigo blue, his boots are dark brown, his skin is warm brown, the light behind his head is pale mint green."
   }
  }
 }

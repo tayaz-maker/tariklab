@@ -10,5 +10,6 @@
  "apartman": {"baslik": ["Apartman"], "alt": "No. 16", "boy": 24.6, "deri": "08341e", "yazi": ["f1e3c0", "bd9552"], "altyazi": "cdae74", "cerceve": "b08a4c"},
  "addicted": {"baslik": ["ADDICTED"], "alt": "18+", "boy": 23.4, "deri": "1f0e48", "yazi": ["ece4f2", "a793cc"], "altyazi": "c78aac", "cerceve": "8877b4"},
  "son-100-gun": {"baslik": ["SON", "100 GÜN"], "alt": "18+", "boy": 25, "sirtBoy": 11.6, "deri": "1a1d22", "yazi": ["f4e6c2", "c8913f"], "altyazi": "d89a4c", "cerceve": "9a7a4a"},
- "irrevocable": {"baslik": ["Irrevocable"], "alt": "Dönüş yok", "boy": 21.6, "deri": "7d4a00", "yazi": ["fbf0d0", "ecc070"], "altyazi": "f3d9a0", "cerceve": "e0b96c"}
+ "irrevocable": {"baslik": ["Irrevocable"], "alt": "Dönüş yok", "boy": 21.6, "deri": "7d4a00", "yazi": ["fbf0d0", "ecc070"], "altyazi": "f3d9a0", "cerceve": "e0b96c"},
+ "clocked": {"baslik": ["CLOCKED"], "alt": "18+", "boy": 25, "deri": "540b36", "yazi": ["e6f7ea", "8fd4b0"], "altyazi": "f0a3bd", "cerceve": "86c2a4"}
 }

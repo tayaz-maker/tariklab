@@ -10,7 +10,7 @@ test("interactive-language coverage names every public game, the archive include
   assert.deepEqual(report.games.map((game) => game.id).sort(), GAMES.map((game) => game.slug).sort());
   assert.equal(report.games.find(game => game.id === "ihtilal").status, "archived");
   assert.ok(report.games.every((game) => game.tr === "complete"));
-  const turkish = ["addicted", "social-engine"];
+  const turkish = ["addicted", "clocked", "social-engine"];
   for (const game of report.games) assert.equal(game.en, turkish.includes(game.id) ? "turkish-only" : "complete", game.id);
   // What the record says about a game is what its card says, in both languages.
   const i18n = await read("src/lib/i18n.ts");
