@@ -68,13 +68,36 @@ const until = (w: World, ok: () => boolean, most = 3 * 60): void => {
   for (let i = 0; i < most * TPM && !ok(); i++) step(w);
   assert.ok(ok());
 };
-test("one asks at the stop, pays, and gets off at the other end; and back again, to the people one left", () => {
+test("one asks at the stop, pays, and gets off at the other end; and back again, to the people one left", (t) => {
   const w = createWorld(7);
   stepMany(w, 60 * TPM);
   toStop(w);
   assert.equal(findTarget(w)?.id, "kapi");
+  const listed = SEMTLER.slice();
+  t.after(() => { SEMTLER.splice(0, SEMTLER.length, ...listed); });
+  // A short menu lists the vehicles by district. Keep that case as Istanbul grows.
+  SEMTLER.splice(0, SEMTLER.length, ...listed.filter((s) => [FIRST, "kadikoy", "ornek"].includes(s.id)));
   const page = kapiView(w);
   assert.deepEqual(page.groups.map((g) => g.title), ["Kadıköy", "Üsküdar"]);
+  const bus = page.groups[1].actions.find((a) => a.id === "git:ornek:durak")!;
+  assert.match(bus.label, /^Örnek · otobüsle · .*₺2,30/);
+
+  // The fourth destination moves the vehicles onto a separate page, with the same fares and departures.
+  SEMTLER.splice(0, SEMTLER.length, ...listed);
+  SEMTLER.push({ id: "dorduncu", ad: "Dördüncü", ilce: "sisli" });
+  const full = kapiView(w).groups[0];
+  assert.equal(full.title, "Nereye?");
+  const stops = listed.filter((s) => s.id !== FIRST && ilceOf(s.ilce)!.il === "istanbul" && !ilceOf(s.ilce)!.ada);
+  assert.deepEqual(full.actions.map((a) => a.id), [...stops.map((s) => "go:kapi:" + s.id), "go:kapi:dorduncu"]);
+  for (const id of ["kadikoy", "ornek"]) {
+    const detail = kapiView(w, id);
+    assert.equal(detail.groups[0].title, id === "kadikoy" ? "Kadıköy" : "Üsküdar");
+    assert.ok(detail.groups[0].actions.some((a) => a.id === "git:" + id + ":durak"));
+  }
+  const next = kapiView(w, "ornek").groups[0].actions.find((a) => a.id === bus.id)!;
+  assert.equal(next.label, bus.label.replace(/^Örnek · o/, "O"));
+  assert.equal(next.off, bus.off);
+  SEMTLER.splice(0, SEMTLER.length, ...listed);
   const names = w.npcs.map((n) => [n.id, n.rel.player, n.money, JSON.stringify(n.look)]);
   w.player.cars.push(makeWheels(w, "scooter", 30.5, 24.5, "own"));
   assert.match(kapiAct(w, "git:ornek:durak"), /Örnek'e gidiyorsun/);
