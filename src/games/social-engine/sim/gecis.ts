@@ -4,15 +4,15 @@
 // Whoever lives in another quarter has a luck of their own (n.rg), so that a journey changes nobody's day at home; and every number of a journey
 // comes from the life's own seed and the clock.
 import type { Cat, Npc, World } from "../core/types.ts";
-import { DAY, clockText, dateText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, clockText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
 import { CAT_NAPS, FIRST, isKnown } from "../world/district.ts";
-import { SEMTLER, gider, kapilarOf, kayitOf, rayGunu, rayYolu, semtAdi, semtOf, semte, semtte, semtiGetir } from "../world/areas/index.ts";
+import { SEMTLER, gider, kapilarOf, kayitOf, semtAdi, semtOf, semte, semtte, semtiGetir } from "../world/areas/index.ts";
 import type { Kapi } from "../world/areas/semt.ts";
 import { ELSEWHERE } from "../world/crime/turf.ts";
 import { ilOf, ilceOf, yolu } from "../world/turkiye.ts";
-import { type RayYolu, durakAdi } from "../world/ulasim.ts";
+import { type RayYolu, durakAdi, semtRayi } from "../world/ulasim.ts";
 import { ageOf } from "./work/career.ts";
 import { makeNpc } from "./create.ts";
 import type { View } from "./money/finance.ts";
@@ -61,16 +61,22 @@ function kalkis(tur: Kapi["tur"], w: World, m: number): number {
   return m + 2 + Math.floor(hash(w.seed ^ 0x6a7, Math.floor(m / 10)) * (tur === "metro" ? 5 : 11));
 }
 type Sefer = { to: string; tur: Kapi["tur"] | "araba" | "dolmus" | "tramvay"; kapi: number; at: number; dk: number; tl: number; off?: string; ray?: RayYolu };
-/** By rail: the lines that are really there (world/ulasim.ts), from the station of one quarter to that of the other, with the walk at both ends. A line that
- *  has not been opened yet is told of with its day. */
+/** The transport year is independent of the calendar of a life. A suburban train currently uses the metro scene. */
 function trenle(w: World, m: number, to: string): Sefer | null {
-  const here = burasi(w), gun = rayGunu(here, to);
-  if (gun === null) return null;
-  const y = rayYolu(here, to, dayOf(m)) ?? rayYolu(here, to, gun)!, there = kapilarOf(to), g = there.findIndex((q) => q.tur === "metro"), at = kalkis("metro", w, m),
-    // every further train of one journey is half a fare
+  const a = kayitOf(burasi(w))!, b = kayitOf(to)!, il = ilceOf(a.ilce)!.il;
+  if (il !== ilceOf(b.ilce)!.il) return null;
+  const y = semtRayi(il, a, b);
+  if (!y) return null;
+  const there = kapilarOf(to), g = there.findIndex((q) => q.tur === "metro"), at = kalkis("metro", w, m),
     tl = ageOf(w) >= 65 ? 0 : r2(TRAM_FARE * (1 + 0.5 * (y.bin - 1)));
   return { to, tur: y.hatlar.every((h) => h.tur === "tramvay") ? "tramvay" : "metro", kapi: Math.max(0, g < 0 ? there.findIndex((q) => q.tur === "durak") : g), at, tl, ray: y,
-    dk: Math.round((kayitOf(here)!.yuru ?? 4) + (kayitOf(to)!.yuru ?? 4) + y.dk), off: dayOf(m) < gun ? `${dateText(gun * DAY)} günü açılıyor` : at < 0 ? "sefer bitti" : w.player.money < tl ? "paran yetmiyor" : undefined };
+    dk: Math.round(y.dk), off: at < 0 ? "sefer bitti" : w.player.money < tl ? "paran yetmiyor" : undefined };
+}
+
+function rayAdi(y: RayYolu): string {
+  const t = y.hatlar[0].tur;
+  if (y.hatlar.some((h) => h.tur !== t)) return "aktarmalı";
+  return { tramvay: "tramvayla", metro: "metroyla", banliyo: "banliyöyle", funikuler: "fünikülerle" }[t];
 }
 /** Where one can go from this gate, how, and why not just now. */
 export function seferler(w: World, k: Kapi): Sefer[] {
@@ -81,6 +87,13 @@ export function seferler(w: World, k: Kapi): Sefer[] {
     out: Sefer[] = [];
   for (const s of SEMTLER) {
     if (!gider(burasi(w), k, s)) continue;
+    // İzdeniz: both northern piers serve Konak. The crossing to Üçkuyular leaves from Bostanlı only.
+    if (k.tur === "iskele" && ilceOf(from)?.il === "izmir") {
+      const north = from === "karsiyaka";
+      const south = north ? s.ilce : from;
+      if ((!north && s.ilce !== "karsiyaka") || (south !== "konak" && south !== "balcova")) continue;
+      if (north && south === "balcova" && k.ad !== "Bostanlı İskelesi") continue;
+    }
     // where there is no way down to the trains on the map, one asks for them at the stop
     const ray = k.tur === "metro" || (k.tur === "durak" && !kapilarOf(burasi(w)).some((q) => q.tur === "metro")) ? trenle(w, m, s.id) : null;
     if (k.tur === "metro") {
@@ -141,7 +154,7 @@ export function kapiView(w: World, yer = ""): View {
     cok = !yer && yerler.length > COK,
     l = yer ? all.filter((s) => s.to === yer) : all,
     m = minuteOf(w),
-    line = (s: Sefer): string => `${yer ? "" : `${semtAdi(s.to)} · `}${s.tur === "araba" ? "kendi aracınla" : s.tur === "dolmus" ? "dolmuşla" : s.ray ? `${s.tur === "tramvay" ? "tramvayla" : "metroyla"} (${s.ray.hatlar.map((h) => h.ad).join(", ")})` : ILE[s.tur as Kapi["tur"]]} · ${s.dk} dk${s.tl ? ` · ${tl(s.tl)}` : ""}${s.tur === "dolmus" ? " · dolunca" : s.at > m ? ` · ${clockText(s.at)}` : ""}`,
+    line = (s: Sefer): string => `${yer ? "" : `${semtAdi(s.to)} · `}${s.tur === "araba" ? "kendi aracınla" : s.tur === "dolmus" ? "dolmuşla" : s.ray ? `${rayAdi(s.ray)} (${s.ray.hatlar.map((h) => h.ad).join(", ")})` : ILE[s.tur as Kapi["tur"]]} · ${s.dk} dk${s.tl ? ` · ${tl(s.tl)}` : ""}${s.tur === "dolmus" ? " · dolunca" : s.at > m ? ` · ${clockText(s.at)}` : ""}`,
     ride = k?.tur === "durak" && !why ? lift(w) : undefined,
     iller = [...new Set(l.map((s) => ilceOf(kayitOf(s.to)!.ilce)!.ad))];
   return {
@@ -262,7 +275,9 @@ function inilen(y: NonNullable<World["yolda"]>): number {
   const l = kapilarOf(y.to), at = (tur: Kapi["tur"]): number => l.findIndex((q) => q.tur === tur), h = y.how,
     uzak = !!y.nerden && ilceOf(kayitOf(y.nerden)!.ilce)?.il !== ilceOf(kayitOf(y.to)!.ilce)?.il,
     tur = h === "metro" || h === "tramvay" ? "metro" : h === "iskele" || h === "yaya" || h === "otogar" ? h : uzak ? "otogar" : "durak",
-    g = h === "kamyon" ? y.kapi : at(tur);
+    g = h === "kamyon" ? y.kapi : y.to === "etimesgut" && y.ray?.d.at(-1) === "Etimesgut" ? at("durak")
+      : h === "iskele" && y.to === "karsiyaka" && y.nerden === "balcova"
+      ? l.findIndex((q) => q.tur === "iskele" && q.ad === "Bostanlı İskelesi") : at(tur);
   return g >= 0 ? g : Math.max(0, tur === "metro" ? at("durak") : y.kapi);
 }
 /** Be in another quarter from this minute on: the one that is left is put to sleep, the other is woken. `car`: the vehicle one comes in. */

@@ -69,9 +69,9 @@ export const semt: Semt = {
     ],
     odalar: [
       daire("bor.efe", 8, 3),
-      dukkan("kopya", 23, 3, 6, "shelf"),
+      dukkan("kopya", 23, 3, 6, "kagit"),
       bakkal(35, 3),
-      dukkan("sube", 41, 3, 7, "rack"),
+      dukkan("sube", 41, 3, 7, "kutu"),
       dukkan("nota", 109, 3, 6, "books"),
       lokanta(17, 14),
       cayOcagi(42, 14),
