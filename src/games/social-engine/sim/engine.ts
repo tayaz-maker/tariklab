@@ -85,6 +85,7 @@ import { secretStep } from "./people/secret.ts";
 import { burasi, disarida, evdenUzak, semtiOf, yerles } from "./yer.ts";
 import { gunMinute } from "./semtgunu.ts";
 import { gec, semtHaberi, yoldaMinute } from "./gecis.ts";
+import { iadeDakika } from "./street/metrobus.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
@@ -159,6 +160,7 @@ function minute(w: World, m: number): void {
   for (let i = 0; i < w.cats.length; i++) catMinute(w, w.cats[i], i, m);
   if (!allHere()) return wheelsMinute(w, m); // the street behind the title is nobody's life yet
   if (w.yolda) yoldaMinute(w, m);
+  else if (w.player.done.mbiade) iadeDakika(w, m);
   if (away) return elsewhere(w, m);
   pricesMinute(w, m);
   const seen = haber(w, m);

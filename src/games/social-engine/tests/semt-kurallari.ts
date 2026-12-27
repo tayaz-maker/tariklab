@@ -11,6 +11,7 @@ import type { OzelMulk } from "../world/areas/mulk.ts";
 import { HARFLER, ICKILI, TURLER, uygunMu, uygunluk } from "../world/areas/mekan.ts";
 import { ilceOf } from "../world/turkiye.ts";
 import { istasyonVar } from "../world/ulasim.ts";
+import { MB } from "../world/metrobus.ts";
 import { T, mapOf } from "../world/plan.ts";
 import { createWorld } from "../sim/create.ts";
 import { gec } from "../sim/gecis.ts";
@@ -34,7 +35,7 @@ export const GERCEK = { bina: 22, mekan: 6, komsu: 28, bosluk: 0.08, yapi: 5, re
 export const ISTANBUL = { bina: 28, mekan: 7, komsu: 42, bosluk: 0.06, yapi: 8, resim: 14, taninan: 9, kaynak: 8, is: 4, hikaye: 6, soylenti: 14, sohbet: 8 } as const;
 const cita = (ilce: string, id: string): Record<keyof typeof ISTANBUL, number> => (ilceOf(ilce)?.il === "istanbul" && id !== "karagumruk" ? ISTANBUL : GERCEK);
 /** What a quarter's file may take from elsewhere, and what never stands in one. */
-const ICERI = /^(\.\.\/)+(core\/time|world\/(kisi|oda|areas\/semt|areas\/ortak\.yapilar|areas\/mekan|areas\/mulk|plan)|kisi|oda|plan|semt|mekan|mulk|ortak\.yapilar)\.ts$|^\.\/[a-z-]+(\.yapilar|\.mekanlar|\.mulk)?\.ts$/,
+const ICERI = /^(\.\.\/)+(core\/time|world\/(kisi|oda|areas\/semt|areas\/ortak\.yapilar|areas\/istanbul\/metrobus\.yapilar|areas\/mekan|areas\/mulk|plan)|kisi|oda|plan|semt|mekan|mulk|ortak\.yapilar|metrobus\.yapilar)\.ts$|^\.\/[a-z-]+(\.yapilar|\.mekanlar|\.mulk)?\.ts$/,
   DISARI = /\b(document|window|fetch|localStorage|Math\.random|Date\.now|new Date|Image|Audio|eval)\b|url\(|data:|\.(png|jpe?g|webp|gif|svg|mp3|ogg|wav|ttf|woff2?)\b/;
 function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: string) => void, GERCEK: Record<keyof typeof ISTANBUL, number>, ada = false): void {
   const q = s.plan,
@@ -290,6 +291,7 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
   const kayit = kayitOf(id);
   if (kayit && kayit.id !== "bakilan" && s.on !== "orn.") {
     no(!!kayit.otogar === s.kapilar.some((k) => k.tur === "otogar"), `otogar: listede "otogar: true" yazan yerin otogar kapısı olur, yazmayanın olmaz`);
+    no(!!MB[id] === s.kapilar.some((k) => k.tur === "metrobus"), `metrobus: yalnız gerçek hattın yanındaki semtlerin kapısı olur (world/metrobus.ts: MB); ${MB[id] ? `bu semtin durağı "${MB[id].durak}", kapısı eksik` : "bu semt listede yok"}`);
     no(!s.kapilar.some((k) => k.tur === "metro") || kayit.istasyon, "metro: kapısı olan yer, listede (world/areas/index.ts) durağının adını da yazar: istasyon");
     no(!kayit.istasyon || istasyonVar(ilceOf(ilce)!.il, kayit.istasyon), `istasyon: "${kayit.istasyon}" world/ulasim.ts içinde bu şehrin hiçbir hattında yok`);
     no(!s.kapilar.some((k) => k.tur === "iskele") || ilceOf(ilce)?.kiyi, "iskele: bu ilçe world/turkiye.ts içinde deniz kıyısında değil");

@@ -294,9 +294,12 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
     c.fillStyle = fg;
     c.fillText(text, X, Y + 0.5 * dpr);
   };
-  BUILDINGS.forEach((bl: Building, i) => tag((bl.x0 + bl.x1) / 2, styleOf(bl.id).anit ? bl.y1 + 0.35 : bl.y0 + (bl.y1 - bl.y0) * (i % 2 ? 0.62 : 0.3), bl.id === own ? `Evin` : (HERE.look?.short?.[bl.id] ?? SHORT[bl.id] ?? bl.name), bl.id === own ? "#ffc93f" : "#2b1d52", bl.id === own ? "#2a1604" : "#f6efff"));
+  const kisaAd = (bl: Building): string => HERE.look?.short?.[bl.id] ?? SHORT[bl.id] ?? bl.name;
+  BUILDINGS.forEach((bl: Building, i) => tag((bl.x0 + bl.x1) / 2, styleOf(bl.id).anit ? bl.y1 + 0.35 : bl.y0 + (bl.y1 - bl.y0) * (i % 2 ? 0.62 : 0.3), bl.id === own ? `Evin` : kisaAd(bl), bl.id === own ? "#ffc93f" : "#2b1d52", bl.id === own ? "#2a1604" : "#f6efff"));
   for (const [x, y, t] of HERE.look?.labels ?? [[25, 21.5, "İskele Meydanı"], [12.3, 18.2, "Çay Bahçesi"], [65.5, 17, "Park"], [96, 21.2, "Pazaryeri"], [112, 18, "Halı Saha"], [25, 31.5, "İskele"], [30, 11.9, "Çarşı Sokağı"], [70, 11.9, "Değirmen Caddesi"], [100, 11.9, "Pazar Caddesi"], [60, 25.6, "Rıhtım"],
     [43.6, 6, "Sokkum|Sokak"], [49.6, 6, "Amvere|Çıkmazı"], [118.6, 17.6, "Amcıklı|Yokuşu"], [53.3, 21.6, "Amısulu|Parkı"], [111, 23.4, "Amağacı"], [99, 34, "Kangele"], [117.4, 31, "Sikkale"], [41, 15.4, "Amgülü"], [11, 24.6, "Ampınar"], [118.4, 22.4, "Amıvar"]] as [number, number, string][]) {
+    // a house that has its name on it is not told again beside it
+    if (BUILDINGS.some((bl) => kisaAd(bl) === t && x > bl.x0 - 3 && x < bl.x1 + 3)) continue;
     const lines = t.split("|"), size = lines.length > 1 || /^(Am|Kan|Sik)/.test(t) ? 10 : 11;
     c.font = `800 ${size * dpr}px system-ui, sans-serif`;
     const [X, Y] = label(x, y, Math.max(...lines.map((s) => c.measureText(s).width)), lines.length * 11 * dpr);

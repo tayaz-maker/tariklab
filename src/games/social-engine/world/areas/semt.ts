@@ -13,7 +13,7 @@ import type { OzelMulk } from "./mulk.ts";
 
 /** Where one comes in and goes out: a pier, a bus stop, a station under the ground, a coach station, or the
  *  end of a street from where one goes on foot to the next quarter of the same district (yaya). `x`, `y`: where one stands. */
-export type Kapi = { tur: "iskele" | "durak" | "metro" | "otogar" | "yaya"; ad: string; x: number; y: number };
+export type Kapi = { tur: "iskele" | "durak" | "metro" | "metrobus" | "otogar" | "yaya"; ad: string; x: number; y: number };
 /** A post that can be had there, and what comes up in it; written as those of Daramcık are (world/work/jobs.ts, moments.ts). */
 export type Is = Omit<Post, "semt" | "place"> & { anlar: Moment[] };
 /** A day in the year that is the quarter's own: from when to when, what it is like on the way in, and what it leaves. */

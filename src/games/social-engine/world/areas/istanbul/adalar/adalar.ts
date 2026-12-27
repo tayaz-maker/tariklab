@@ -21,6 +21,7 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./adalar.mekanlar.ts";
+import { MULK } from "./adalar.mulk.ts";
 import { YAPILAR } from "./adalar.yapilar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [57, 28], "adl.disarida", s, e, days);
@@ -230,7 +231,7 @@ export const semt: Semt = {
         "adl.nal": "Nalbant", "adl.mine": "Mine", "adl.eczane": "Eczane", "adl.sinagog": "Sinagog",
         "adl.cami": "Cami", "adl.yasemin": "Yasemin", "adl.terzi": "Terzi", "adl.kilise": "Panayia",
         "adl.latin": "Kilise", "adl.bakkal": "Bakkal", "adl.yetim": "İsa Tepe", "adl.yorgi": "Yücetepe",
-        "adl.kosk": "Satılık", "adl.muze": "Müze", "adl.karakol": "Polis", "adl.kitap": "Kıyı",
+        "adl.kosk": "Köşk", "adl.muze": "Müze", "adl.karakol": "Polis", "adl.kitap": "Kıyı",
         "adl.saglik": "Sağlık", "adl.sube": "Mercan", "adl.berber": "Berber", "adl.bisiklet": "Pedal",
         "adl.dal": "Dal", "adl.firin": "Fırın", "adl.dondurma": "Külah", "adl.cay": "Çay",
         "adl.otel": "Otel", "adl.lokanta": "Sofra", "adl.yelken": "Yelken", "adl.meyhane": "Kuzey",
@@ -243,6 +244,7 @@ export const semt: Semt = {
   },
   kediler: [["adl.kirpi", "Kirpi", 2], ["adl.maya", "Maya", 1], ["adl.pala", "Pala", 3], ["adl.pilav", "Pilav", 0], ["adl.sis", "Sis", 4], ["adl.midye", "Midye", 1], ["adl.pudra", "Pudra", 2]],
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Yazın kaçta açıyor?", "İkinci vapurda. Kışın ilkinde."],
     ["Sahilde kime el salladın?", "Kışa kalana."],
@@ -647,21 +649,21 @@ export const semt: Semt = {
       ],
     },
     {
-      kim: "adl.gonca", ad: "Satılık köşkün son yazı", nerede: "Gonca Saatli Meydan’da ikiden akşam dokuza kadar gitar çalıyor.",
+      kim: "adl.gonca", ad: "Pembe köşkün son yazı", nerede: "Gonca Saatli Meydan’da ikiden akşam dokuza kadar gitar çalıyor.",
       sonlar: {
-        bahce: "Köşkün bahçesinde ilk sandalyeyi Suavi Bey açtı. Gonca son notayı çaldıktan sonra herkesi uğurladı. Bahçe boşalınca bir parçayı da ikisi için çaldı.",
+        bahce: "Pembe köşkün bahçesinde ilk sandalyeyi Suavi Bey açtı. Gonca son notayı çaldıktan sonra herkesi uğurladı. Bahçe boşalınca bir parçayı da ikisi için çaldı.",
         kaset: "O yaz vapura binenlere Gonca’nın kaydı gitti. Parçanın ortasında bahçe kapısı gıcırdıyor. Hayatta duymadıkları kadar güzel bir ses olduğunu yazdılar.",
         yeni: "Yeni ev sahipleri taşınır taşınmaz Gonca’yı çağırdılar. İlk akşam bahçede söylenen şarkının nakaratını ertesi sabah eski ev sahipleri telefonda tamamladı.",
       },
       sahneler: [
         { id: "adl.nota", ac: "Çalmadan niye bıraktın?", saat: [hm(14, 30), hm(20, 30)], bekle: "Gonca’yı Saatli Meydan’da iki buçukla akşam sekiz buçuk arası bul.",
-          anlat: "“Şu köşke satılık asmışlar. Benim her yaz ilk çaldığım yer. Son vapurla yazlıkçılar giderken de bahçede ben çalarım. Bu sene kapıyı kime çalacağım?”",
+          anlat: "“Nizam’daki pembe köşke satılık asmışlar. Benim her yaz ilk çaldığım yer. Son vapurla yazlıkçılar giderken de bahçede ben çalarım. Bu sene kapıyı kime çalacağım?”",
           yollar: [
-            { id: "bak", soz: "Köşke bakan kimdi?", olur: "“Suavi Bey. Boş bahçeye bile sandalye dizer. Yine de ilk sandalyeye hiç oturmaz.”", etki: { bag: 8, iz: "sandal" }, sonra: "adl.ilan", gun: 1 },
+            { id: "bak", soz: "Köşke bakan kimdi?", olur: "“Suavi Bey, Kapanık’ın bahçıvanı. Boş bahçeye bile sandalye dizer, ilkine hiç oturmaz.”", etki: { bag: 8, iz: "sandal" }, sonra: "adl.ilan", gun: 1 },
             { id: "yaz", soz: "Kışın kim dinler seni?", olur: "“Şu meydandaki herkes. Onlar benden her defasında başka parça ister. Yazlıkçılar hep aynısını.”", etki: { bag: 8, iz: "fark" }, sonra: "adl.ilan", gun: 1 },
           ] },
         { id: "adl.ilan", ac: "Satıldı mı köşk?", saat: [hm(14, 30), hm(20, 30)], bekle: "Gonca’yı Saatli Meydan’da iki buçukla akşam sekiz buçuk arası bul.",
-          anlat: "“Kapıdaki levha inmiş. Suavi Bey’i buldum. Anahtarı iki gün sonra teslim edecekmiş. Elinden aldılar sanma, kendisi emekliye ayrılacak.”",
+          anlat: "“Kapıdaki levha inmiş. Suavi Bey’i buldum. Anahtarı iki gün sonra teslim edecekmiş. Elinden aldılar sanma, iki bahçe çok gelmiş, Kapanık ona yetiyor.”",
           ek: { sandal: "Girişte tek bir sandalye açık.", fark: "Gonca bu kez başka bir şey çalıyor." },
           yollar: [
             { id: "sor", soz: "Alacak olanlara şimdiden bir merhaba diyelim.", zar: ["karizma", 4], olur: "Görüştüğünüz çiftin birinin elinde kılıf vardı. “Ben de biraz çalarım.”", etki: { bag: 10, iz: "kili" }, olmaz: "Randevularını kaçırmışsınız. Kapıda yalnız bir yığın sandık kalmış.", olmazEtki: { bag: 6, iz: "gec" }, sonra: "adl.vedasi", gun: 1 },

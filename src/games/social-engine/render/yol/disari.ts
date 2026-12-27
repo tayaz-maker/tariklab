@@ -6,7 +6,7 @@ import { type Ctx, type Ink, type Sahne, OUT, Pix, ara, balon, camdan, dk, geceC
 import { gull } from "../sprites.ts";
 
 type Yolcu = { cam: number; dx?: number; poz: "ayakta" | "oturan"; ters?: boolean; kim: "ben" | number };
-type Arac = {
+export type Arac = {
   w: number; h: number;
   /** Where one gets in, where the picture is centred on a narrow screen, the floor inside, the wheels. */
   kapi: number; odak: number; taban: number; teker: number[]; r: number;
@@ -21,13 +21,13 @@ type Arac = {
   tabela?: [number, number];
   tutamak?: boolean;
 };
-const kose = (g: Pix, x: number, y: number, w: number, h: number, r: number): void => {
+export const kose = (g: Pix, x: number, y: number, w: number, h: number, r: number): void => {
   for (let j = 0; j < r; j++) for (let i = 0; i < r; i++) if ((r - i - 0.5) ** 2 + (r - j - 0.5) ** 2 > r * r) for (const [a, b] of [[x + i, y + j], [x + w - 1 - i, y + j], [x + i, y + h - 1 - j], [x + w - 1 - i, y + h - 1 - j]]) g.p(a, b, -1);
 };
 const delik = (g: Pix, [x, y, w, h]: [number, number, number, number], cerceve: Ink): void => {
   g.r(x - 2, y - 2, w + 4, h + 4, cerceve).r(x, y, w, h, 0x24304e);
 };
-const kanat = (g: Pix, x: number, y: number, w: number, h: number, ink: Ink): void => {
+export const kanat = (g: Pix, x: number, y: number, w: number, h: number, ink: Ink): void => {
   g.r(x - 1, y - 1, w + 2, h + 2, OUT).r(x, y, w, h, ink);
   const k = Math.floor(w / 2);
   for (const a of [x + 1, x + k + 1]) g.r(a + 1, y + 2, k - 4, h - 8, 0x3a6a9c).r(a + 2, y + 4, 2, h - 16, 0xa8e0f8);
@@ -177,7 +177,7 @@ const otur = (c: Ctx, a: Arac, x: number, y: number, k: [number, number, number,
   c.fillStyle = "#ffffff40"; c.fillRect(Math.round(sx - 11), sy + 1, 1, 20);
 };
 /** The inside of a vehicle, as much of it as its windows let one see. `binmis`: whether one is in it already. */
-function icini(c: Ctx, q: Sahne, a: Arac, x: number, y: number, binmis: boolean): void {
+export function icini(c: Ctx, q: Sahne, a: Arac, x: number, y: number, binmis: boolean): void {
   const gece = isik(q).dark, sal = sallan(q);
   a.cam.forEach((k, i) => camdan(c, x + k[0], y + k[1], k[2], k[3], () => {
     c.fillStyle = a.ic[0];
@@ -220,7 +220,7 @@ function binis(c: Ctx, q: Sahne, kx: number, bekle: number, esik: number): void 
 }
 const DEVRE = 0.115;
 /** Where the vehicle stands on the screen: it comes in from the left, and is met half way. */
-const gelis = (q: Sahne, a: { w: number; odak: number }): number => {
+export const gelis = (q: Sahne, a: { w: number; odak: number }): number => {
   const x = q.W >= a.w + 20 ? Math.round((q.W - a.w) / 2) : Math.round(q.W / 2 - a.odak), k = 1 - ara(q.t, 0, DEVRE);
   return Math.round(x - (a.w + x + 30) * k * k);
 };
@@ -288,7 +288,7 @@ export function sokakta(c: Ctx, q: Sahne): void {
   hatSeridi(c, q);
 }
 /** Whoever has something to say while it goes. */
-function soz(c: Ctx, q: Sahne, a: Arac, x: number, y: number): void {
+export function soz(c: Ctx, q: Sahne, a: Arac, x: number, y: number): void {
   const n = q.soz?.length ?? 0;
   if (!n) return;
   const k = ara(q.t, 0.34, 0.8), i = Math.min(n - 1, Math.floor(k * n)), ic = k * n - i, p = a.yolcu.filter((v) => (i % 2 ? v.kim === "ben" : v.kim !== "ben"))[i % 2 ? 0 : Math.min(2, a.yolcu.length - 2)] ?? a.yolcu[0], w = a.cam[p.cam];

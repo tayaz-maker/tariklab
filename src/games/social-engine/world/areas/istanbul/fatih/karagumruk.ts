@@ -25,6 +25,7 @@ import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./karagumruk.mekanlar.ts";
 import { MULK } from "./karagumruk.mulk.ts";
 import { YAPILAR } from "./karagumruk.yapilar.ts";
+import { EDIRNEKAPI } from "../metrobus.yapilar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [47, 23], "kgm.disarida", s, e, days);
 
@@ -97,7 +98,7 @@ export const semt: Semt = {
       ["meet3", "meet", 50.5, 12.5, -1, 0], ["meet4", "meet", 57.5, 19.5, 1, 0], ["meet5", "meet", 69.5, 12.5, -1, 0],
       ["meet6", "meet", 85.5, 12.5, 1, 0], ["meet7", "meet", 97.5, 16.5, -1, 0], ["meet8", "meet", 110.5, 12.5, 1, 0],
     ],
-    solid: [[3, 17, 9, 18], [10, 17, 13, 18], [51, 15, 56, 16], [59, 15, 63, 16]],
+    solid: [[8, 24, 11, 25], [3, 17, 9, 18], [10, 17, 13, 18], [51, 15, 56, 16], [59, 15, 63, 16]],
     lamps: [
       [3, 12.9], [12, 12.9], [21, 12.9], [29, 12.9], [42, 12.9], [49, 12.9], [61, 12.9], [71, 12.9],
       [80, 12.9], [90, 12.9], [102, 12.9], [114, 12.9], [3, 23.9], [12, 23.9], [22, 23.9], [29, 23.9],
@@ -147,7 +148,7 @@ export const semt: Semt = {
       [33, 20, 71, 27, "Fevzi Paşa Caddesi"], [71, 20, 95, 27, "Çukurbostan"], [95, 20, 120, 27, "Fatih yolu"],
       [0, 0, 120, 36, "Karagümrük"],
     ],
-    park: { arabalar: [[8, 23.1, 0], [18, 23.2, 0], [76, 23.2, 0], [113, 23.1, 0]], motorlar: [[24, 12.5, 0], [92, 12.4, 0.1], [65, 12.3, 0]] },
+    park: { arabalar: [[27, 23.1, 0], [18, 23.2, 0], [76, 23.2, 0], [113, 23.1, 0]], motorlar: [[24, 12.5, 0], [92, 12.4, 0.1], [65, 12.3, 0]] },
     trafik: [[85, 9, 22, 1], [99, 9, 22, 1]],
     look: {
       houses: {
@@ -195,7 +196,7 @@ export const semt: Semt = {
         grass: ["#60ab78", "#5aa179", "#85b463"], alley: ["#dea584", "#caa28d", "#e6b998"], alleyJ: "#9b756a",
       },
       resimler: {
-        ...YAPILAR,
+        ...YAPILAR, metrobus: EDIRNEKAPI,
         sundurma: {
           w: 66, h: 42, ox: 0, oy: -42, sh: [33, 39, 32, 3],
           ciz: [
@@ -226,7 +227,7 @@ export const semt: Semt = {
         ["VEFA", "STADI"], ["ÇUKURBOSTAN", "YOLU"], ["SALMA", "TOMRUK"], ["FATİH", "YOLU"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
-        { k: "sundurma", x: 46, y: 25 }, { k: "merdiven", x: 10, y: 18 }, { k: "bostan", x: 2.5, y: 18 },
+        { k: "metrobus", x: 8, y: 25 }, { k: "sundurma", x: 46, y: 25 }, { k: "merdiven", x: 10, y: 18 }, { k: "bostan", x: 2.5, y: 18 },
         { k: "yazi", x: 51, y: 16 }, { k: "kepenk", x: 59, y: 16 }, { k: "bekci", x: 52.5, y: 18.5 },
         { k: "tel", x: 43, y: 10 }, { k: "bayrak", x: 116, y: 9.6 }, { k: "dolmus", x: 105, y: 25 },
         { k: "levha", x: 5, y: 25, a: 0 }, { k: "levha", x: 15, y: 25, a: 1 }, { k: "levha", x: 24, y: 25, a: 2 },
@@ -238,7 +239,7 @@ export const semt: Semt = {
         { k: "board", x: 91.24, y: 9.64, a: 0 }, { k: "pot", x: 106.24, y: 9.64, a: 1 }, { k: "pot", x: 32.24, y: 20.64, a: 0 },
         { k: "notice", x: 44.24, y: 20.64, a: 1 }, { k: "board", x: 83.24, y: 20.64, a: 0 }, { k: "pot", x: 106.24, y: 20.64, a: 1 },
       ],
-      flags: [[8, 25, 4, "isik"], [89.5, 25, 6, "isik"]],
+      flags: [[34.6, 25, 5, "isik"], [89.5, 25, 6, "isik"]],
       birds: [56, 18],
       short: {
         "kgm.sur": "Surlar", "kgm.tekfur": "Tekfur", "kgm.kariye": "Kariye", "kgm.bakkal": "Bakkal",
@@ -271,6 +272,7 @@ export const semt: Semt = {
     { tur: "yaya", ad: "Tekfur Sarayı’ndan Balat’a", x: 2.5, y: 11.5 },
     { tur: "durak", ad: "Karagümrük durağı", x: 47.5, y: 23.55 },
     { tur: "metro", ad: "Edirnekapı · T4", x: 13.5, y: 18.5 },
+    { tur: "metrobus", ad: "Edirnekapı Metrobüs", x: 9.6, y: 25.5 },
   ],
   imza: {
     yer: "Stat aşağıda. Bir top çizgiyi geçince üst kattaki çay kaşıkları da oynuyor.",

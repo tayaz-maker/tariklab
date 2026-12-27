@@ -19,6 +19,7 @@ import { YAPILAR } from "./kadikoy.yapilar.ts";
 import { MEKANLAR } from "./kadikoy.mekanlar.ts";
 import { MULK } from "./kadikoy.mulk.ts";
 import { KULUP } from "./kulup.ts";
+import { SOGUTLUCESME, TABELA } from "../metrobus.yapilar.ts";
 
 /** Away by day: out by the stop, back by the stop. */
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [28, 10], "kad.disarida", s, e, days);
@@ -93,7 +94,7 @@ export const semt: Semt = {
       ["w.busk", "work", 56.5, 16.5, 0, 1], ["w.simit", "work", 17.5, 21.5, 0, 1], ["w.cicek", "work", 21.5, 15.5, 0, 1], ["w.iskele", "work", 19.4, 28.45, -1, 0], ["w.midye", "work", 75.4, 18.5, -1, 0], ["w.tren", "work", 7.5, 26.3, 0, 1], ["aud0", "aud", 54.5, 18.5, 0, -1], ["aud1", "aud", 56.5, 18.7, 0, -1], ["aud2", "aud", 58.5, 17.5, -1, 0],
       ["feed", "feed", 90.5, 18.5, 1, 0], ["meet0", "meet", 51.5, 17.5, 1, 0], ["meet1", "meet", 52.5, 17.5, -1, 0], ["meet2", "meet", 20.5, 14.5, 0, 1], ["meet3", "meet", 74.5, 15.5, 0, 1], ["meet4", "meet", 73.5, 18.5, 0, 1], ["meet5", "meet", 98.5, 25.5, 0, 1],
     ],
-    solid: [[64, 24, 70, 25], [113, 14, 115, 15], [115, 15, 117, 16], [113, 17, 114, 18], [52, 15, 55, 16], [31, 22, 37, 23], [49, 22, 56, 23], [22, 13, 30, 14]],
+    solid: [[42, 3, 44, 5], [64, 24, 70, 25], [113, 14, 115, 15], [115, 15, 117, 16], [113, 17, 114, 18], [52, 15, 55, 16], [31, 22, 37, 23], [49, 22, 56, 23], [22, 13, 30, 14]],
     lamps: [[7, 12.85], [19, 12.85], [31, 12.85], [43, 12.85], [55, 12.85], [67, 12.85], [82, 12.85], [94, 12.85], [106, 12.85], [117, 12.85], [33, 23.7], [46, 23.7], [62, 23.7], [72, 23.7], [84, 23.7], [96, 23.7], [110, 23.7], [4, 26.4], [14, 26.4], [24, 26.4], [34, 26.4], [44, 26.4], [54, 26.4], [64, 26.4], [74, 26.4], [86, 26.4], [102, 26.4], [114, 26.4], [10, 19], [22, 14], [28, 22], [73.6, 14.4]],
     services: [
       { id: "karakol", label: "Kadıköy Polis Merkezi'ne gir", x: 2.5, y: 9.5 },
@@ -125,7 +126,7 @@ export const semt: Semt = {
       [36, 13, 39, 20, "Güneşlibahçe Sokak"], [72, 13, 76, 20, "Kadife Sokak"], [88, 13, 106, 20, "Moda Parkı"], [30, 20, 60, 24, "Mühürdar Caddesi"], [60, 20, 118, 24, "Moda Caddesi"], [106, 24, 114, 27, "Tek Pota"], [0, 24, 84, 27, "Rıhtım"], [84, 24, 120, 27, "Moda Sahili"],
       [42, 3, 44, 9, "Kuşdili Caddesi"], [111, 13, 113, 20, "Şifa Sokak"], [0, 0, 120, 36, "Kadıköy"],
     ],
-    park: { arabalar: [[42.9, 5.6, 1.57], [65, 23.2, 0], [76, 23.2, 0], [80.5, 23.2, 0], [90, 23.2, 0], [106.6, 23.2, 0, 20.8]], motorlar: [[34.6, 12.5, 1.2], [68.6, 12.5, 1.9], [91.6, 12.5, 1.2], [58.6, 21.2, 1.9]] },
+    park: { arabalar: [[100, 23.2, 0], [65, 23.2, 0], [76, 23.2, 0], [80.5, 23.2, 0], [90, 23.2, 0], [106.6, 23.2, 0, 20.8]], motorlar: [[34.6, 12.5, 1.2], [68.6, 12.5, 1.9], [91.6, 12.5, 1.2], [58.6, 21.2, 1.9]] },
     trafik: [[71.5, 17, 11, 1], [96, 18, 11, 1], [71.5, 17, 11, 1]],
     look: {
       houses: {
@@ -170,7 +171,7 @@ export const semt: Semt = {
       mozaik: [53.5, 16.6, 3.4],
       tasIskele: true,
       resimler: {
-        ...YAPILAR,
+        ...YAPILAR, metrobus: SOGUTLUCESME, metrobusyolu: TABELA,
         // the bull of Altıyol, head down: everybody in the district meets there
         boga: {
           w: 70, h: 58, ox: -25, oy: -43, sh: [35, 50, 34, 6],
@@ -248,7 +249,7 @@ export const semt: Semt = {
       levhalar: [["ALTIYOL", "MEYDANI"], ["BAHARİYE", "CADDESİ"], ["KADİFE", "SOKAK"], ["GÜNEŞLİ", "BAHÇE SK"], ["MODA", "CADDESİ"]],
       yazilar: { cicekci: "ÇİÇEK", bufe: "SİMİT" },
       decor: [
-        { k: "haydarpasa", x: -4.2, y: 39.6 }, { k: "bayrak", x: 13.6, y: 24.2 }, { k: "vapuriskelesi", x: 10.5, y: 33.6 }, { k: "modaiskelesi", x: 96.3, y: 37.7 }, { k: "kayalar", x: 85.6, y: 27.9 }, { k: "kayalar", x: 91.4, y: 28.1 }, { k: "kayalar", x: 103.4, y: 28 }, { k: "kayalar", x: 109.6, y: 27.9 }, { k: "kayalar", x: 114.8, y: 28.1 },
+        { k: "metrobus", x: 42, y: 5 }, { k: "metrobusyolu", x: 41.5, y: 9.2 }, { k: "haydarpasa", x: -4.2, y: 39.6 }, { k: "bayrak", x: 13.6, y: 24.2 }, { k: "vapuriskelesi", x: 10.5, y: 33.6 }, { k: "modaiskelesi", x: 96.3, y: 37.7 }, { k: "kayalar", x: 85.6, y: 27.9 }, { k: "kayalar", x: 91.4, y: 28.1 }, { k: "kayalar", x: 103.4, y: 28 }, { k: "kayalar", x: 109.6, y: 27.9 }, { k: "kayalar", x: 114.8, y: 28.1 },
         { k: "levha", x: 46.6, y: 13.4, a: 0 }, { k: "levha", x: 61, y: 12.6, a: 1 }, { k: "levha", x: 73.6, y: 20.8, a: 2 }, { k: "levha", x: 37.6, y: 20.8, a: 3 }, { k: "levha", x: 90, y: 20.9, a: 4 }, { k: "saat", x: 48, y: 9.05 }, { k: "metro", x: 14, y: 15.4 }, { k: "falso", x: 66.6, y: 9.05 }, { k: "kupeste", x: 67, y: 25.2 }, { k: "kasa", x: 71.4, y: 9.6 },
         { k: "afisler", x: 80, y: 20.9 }, { k: "afisler", x: 57, y: 12.6 }, { k: "atkilar", x: 97.6, y: 9.7 }, { k: "atkilar", x: 65, y: 20.6 }, { k: "notice", x: 41.4, y: 9.5 }, { k: "board", x: 15.4, y: 9.8, a: 1 }, { k: "board", x: 19, y: 9.9, a: 0 }, { k: "baliktezgahi", x: 31, y: 20.9 }, { k: "stall", x: 34.6, y: 20.7 }, { k: "kavanozlar", x: 39.6, y: 20.8 }, { k: "dolmus", x: 49.2, y: 22.9 }, { k: "dolmus", x: 52.8, y: 22.9 }, { k: "belediyeotobusu", x: 22.5, y: 13.95 }, { k: "duvarresmi", x: 83.35, y: 20.04 }, { k: "ortu", x: 92, y: 24.5 }, { k: "ortu", x: 115.4, y: 24.6 }, { k: "bollard", x: 3.4, y: 26.5 }, { k: "bollard", x: 9, y: 26.5 }, { k: "bollard", x: 30, y: 26.5 }, { k: "bollard", x: 44, y: 26.5 },
         { k: "flowers", x: 91, y: 13.6, a: 0 }, { k: "flowers", x: 101, y: 13.4, a: 2 }, { k: "flowers", x: 103.4, y: 19.2, a: 1 }, { k: "flowers", x: 89, y: 19.2, a: 0 }, { k: "flowers", x: 91, y: 24.3, a: 1 }, { k: "flowers", x: 102.6, y: 24.3, a: 2 }, { k: "pot", x: 63.6, y: 9.45, a: 3 }, { k: "pot", x: 60.4, y: 9.45, a: 5 }, { k: "pot", x: 107.6, y: 9.45, a: 2 }, { k: "pot", x: 113.6, y: 9.45, a: 4 },
@@ -319,7 +320,7 @@ export const semt: Semt = {
   ],
   kadinlar: ["kad.melis", "kad.gonca", "kad.huriye", "kad.tulin", "kad.asli", "kad.nilay", "kad.sevgi", "kad.zubeyde", "kad.gizem", "kad.pelin", "kad.nimet", "kad.gulten", "kad.evdokya", "kad.derin", "kad.nevra"],
   kediler: [["kad.cizik", "Çizik", 2], ["kad.plakci", "Kırkbeşlik", 4], ["kad.bes", "Doksan Beş", 1], ["kad.finaller", "Bütünleme", 3], ["kad.hamsi", "Hamsi", 0]],
-  kapilar: [{ tur: "iskele", ad: "Kadıköy İskelesi", x: 18.5, y: 28.5 }, { tur: "durak", ad: "Rıhtım durakları", x: 25.5, y: 14.5 }, { tur: "metro", ad: "Kadıköy Metro", x: 15.5, y: 16.5 }, { tur: "yaya", ad: "Rıhtım yolu", x: 1.5, y: 25.5 }],
+  kapilar: [{ tur: "iskele", ad: "Kadıköy İskelesi", x: 18.5, y: 28.5 }, { tur: "durak", ad: "Rıhtım durakları", x: 25.5, y: 14.5 }, { tur: "metro", ad: "Kadıköy Metro", x: 15.5, y: 16.5 }, { tur: "yaya", ad: "Rıhtım yolu", x: 1.5, y: 25.5 }, { tur: "metrobus", ad: "Söğütlüçeşme Metrobüs", x: 43, y: 5.6 }],
   imza: {
     yer: "Vapur boşalıyor, herkes Boğa'ya doğru yürüyor. Boğa'nın kimseyi beklediği yok.",
     ses: "martı, vapur düdüğü, tramvay zili, bodrumdan gelen davul",
@@ -517,39 +518,6 @@ export const semt: Semt = {
   ],
   hikayeler: [
     {
-      kim: "kad.evdokya", ad: "İki fincan", nerede: "Gündüzleri Moda'da, denize bakan bir bankta oturur.",
-      sonlar: {
-        katina: "Her gün saat beşte iki telefon çalıyor, biri Moda'da, biri Selanik'te. İkisi de önce kahveyi soruyor.",
-        torun: "Katina'nın torunu yazın geldi. Bankın iki ucunda oturdular, ortada iki fincan. Fincanlardan biri artık boş kalmıyor.",
-        fincan: "İkinci fincan senin. Beşte gelmezsen Madam Evdokya soğutmuyor, üstüne tabak kapatıyor.",
-      },
-      sahneler: [
-        { id: "kad.fincan1", ac: "Biri mi gelecek, Madam Evdokya? İki fincan var.", saat: [hm(9), hm(19, 30)], bekle: "Madam Evdokya'yı gündüz Moda'da bul.",
-          anlat: "\"Katina gelecek\" dedi. \"Elli üç yıldır gelecek.\" Fincanlardan birini denize doğru çevirdi. \"Selanik'e giderken söz verdik: her gün saat beşte, o orada içecek, ben burada. Son on yıldır yalnız içiyor muyum, bilmiyorum.\"",
-          yollar: [
-            { id: "otur", soz: "Beşe kadar ben de beklerim.", olur: "Beşi vapur haber verdi. Fincanını kaldırdı, karşıya doğru, azıcık. Sen de kaldırdın, çay bardağıyla. Güldü.", etki: { bag: 10, maneviyat: 2, iz: "bes" }, sonra: "kad.fincan2", gun: 2 },
-            { id: "mektup", soz: "Hiç yazdınız mı son yıllarda?", zar: ["karizma", 4], olur: "Çantasından bir zarf çıkardı. Üstünde üç pul, bir damga: adres bulunamadı. \"Sokak duruyordur\" dedi, \"adı gitmiştir.\"", etki: { bag: 9, iz: "zarf" }, olmaz: "\"Yazılır mı her gün söylenen şey\" dedi. Zarfı çantasının dibine itti, köşesini gördün.", olmazEtki: { bag: 4 }, sonra: "kad.fincan2", gun: 2 },
-            { id: "ic", soz: "Öbürü soğuyor, ben içeyim bari.", olur: "Eline hafifçe vurdu. \"Sahibi var.\" Sonra bir şeker uzattı, gönlün kalmasın diye.", etki: { bag: 2, moral: 1 }, sonra: "kad.fincan2", gun: 3 },
-          ] },
-        { id: "kad.fincan2", ac: "Bu resimdeki siz misiniz, Madam?", saat: [hm(9), hm(19, 30)], bekle: "Madam Evdokya'yı gündüz Moda'da bul.",
-          anlat: "İki kız, aynı kumaştan iki elbise, arkada Moda İskelesi. \"Kumaşı bir top aldı annelerimiz, ucuza geldi. On iki yıl ikiz sandılar bizi.\" Resmin arkasını çevirdi: bir sokak adı, bir kapı numarası, yarım bir telefon.",
-          ek: { bes: "\"Sen dün de beşte geçtin buradan\" dedi. \"Gördüm. Saate baktın.\"", zarf: "Geri dönen zarf resmin altında duruyor. İkisini aynı kurdeleyle bağlamış." },
-          yollar: [
-            { id: "ara", soz: "Şu yarım numarayı tamamlayalım.", zar: ["zihin", 5], olur: "On bir numara denediniz. Yedincisinde bir fırın çıktı. Fırıncı sokağı biliyordu, sokağın yeni adını da. Madam yeni adı üç kere yazdı.", etki: { bag: 12, enerji: -6, iz: "sokak" }, olmaz: "On bir numara, on bir yanlış kapı. Dokuzuncusu saatin kaç olduğunu sordu. Beşe geliyordu.", olmazEtki: { bag: 7, iz: "sokak" }, sonra: "kad.fincan3", gun: 3 },
-            { id: "resim", soz: "Resmi çoğaltalım, oradaki bir derneğe yollarız.", olur: "Kopyacı Emin resmi üç kere çekti, parasını almadı. \"İkiz mi bunlar?\" dedi. Madam \"Evet\" dedi, hiç düşünmeden.", etki: { bag: 11, iz: "dernek" }, sonra: "kad.fincan3", gun: 4 },
-            { id: "anlat", soz: "Aramayalım. Siz bana Katina'yı anlatın.", olur: "İki saat anlattı. Katina ıslık çalarmış, yüzmeyi bilmezmiş, bilir gibi yaparmış. Kalkarken Moda'da bir kişi daha oturuyordu sanki.", etki: { bag: 13, maneviyat: 3, iz: "tanidi" }, sonra: "kad.fincan3", gun: 3 },
-          ] },
-        { id: "kad.fincan3", ac: "Bugün üç fincan var, Madam Evdokya.", saat: [hm(9), hm(19, 30)], bag: 8, bekle: "Madam Evdokya seni biraz daha tanımak istiyor.",
-          anlat: "\"Biri benim, biri onun, biri senin\" dedi. Eli titremiyordu, tabağı titriyordu. \"Elli üç yıl uzun bir kahve. Dibi görünsün artık. Ne dersin evladım, falına bakalım mı, yoksa kapısını mı çalalım?\"",
-          ek: { sokak: "Masada yeni sokak adı, altında bu sefer tam bir numara. Çevirmemiş, senin gelmeni beklemiş.", dernek: "Yanında bir zarf: Selanik damgalı, açılmış, çok katlanmış." },
-          yollar: [
-            { id: "cevir", varsa: "sokak", soz: "Numarayı ben çeviririm, siz konuşun.", olur: "Dört kere çaldı. Biri açtı, konuşmadı. Madam da konuşmadı. Sonra telefondan ince bir ıslık geldi. \"Hâlâ yüzemiyor musun?\" dedi Madam Evdokya.", etki: { bag: 18, moral: 9, maneviyat: 3 }, son: "katina" },
-            { id: "oku", varsa: "dernek", soz: "Mektubu birlikte okuyalım.", olur: "Katina'nın torunu yazmış. Ninesi iki kış önce gitmiş, saat beşte. Son güne kadar iki fincan koyarmış. \"Yazın gelmek istiyorum\" diyordu, \"yeri soğumasın.\"", etki: { bag: 17, maneviyat: 6, moral: 3 }, son: "torun" },
-            { id: "kal", soz: "Kapı kalsın. İkinci fincanı ben alayım, sahibi gelene kadar.", olur: "Uzun baktı. Sonra fincanı sana çevirdi, kulpunu eline getirdi. \"Şekersiz\" dedi. \"Katina şekersiz içer.\" Şekersiz içtin.", etki: { bag: 16, moral: 6, maneviyat: 4 }, son: "fincan" },
-          ] },
-      ],
-    },
-    {
       kim: "kad.muammer", ad: "Yedi buçuk", nerede: "Gündüzleri çay bahçesinde, saate sırtı dönük oturur.",
       sonlar: {
         kurdu: "Altıyol'daki saat işliyor. Dört dakika geri; Muammer Bey düzeltmiyor, \"alışsınlar\" diyor.",
@@ -712,6 +680,39 @@ export const semt: Semt = {
             { id: "as", varsa: "!kapandi", soz: "Defteri kaldırın, anlaşmayı camlara asalım.", olur: "Nazif Abi bandı verdi. İki imza, bir çay lekesi. Lekeyi mühür saydılar.", etki: { bag: 12, itibar: 3 }, son: "baris" },
             { id: "hurda", varsa: "kapandi", soz: "Verin gitsin.", olur: "Hurdacı tarttı: altı kilo iki yüz. Huriye Hanım parayı saymadı, terazinin başında biraz durdu.", etki: { bag: 2, moral: -4 }, son: "yalniz" },
             { id: "sakla", varsa: "kapandi", soz: "Birini saklayın. Birincisini.", olur: "Birinci cildi göğsüne bastırdı. İçinde bir tek ses var, ilk sayfada: \"Kapı. 18.10. Oydu sandım.\"", etki: { bag: 10, maneviyat: 4 }, son: "yalniz" },
+          ] },
+      ],
+    },
+    {
+      kim: "kad.evdokya", ad: "İki fincan", nerede: "Gündüzleri Moda'da, denize bakan bir bankta oturur.",
+      sonlar: {
+        katina: "Her gün saat beşte iki telefon çalıyor, biri Moda'da, biri Selanik'te. İkisi de önce kahveyi soruyor.",
+        torun: "Katina'nın torunu yazın geldi. Bankın iki ucunda oturdular, ortada iki fincan. Fincanlardan biri artık boş kalmıyor.",
+        fincan: "İkinci fincan senin. Beşte gelmezsen Madam Evdokya soğutmuyor, üstüne tabak kapatıyor.",
+      },
+      sahneler: [
+        { id: "kad.fincan1", ac: "Biri mi gelecek, Madam Evdokya? İki fincan var.", saat: [hm(9), hm(19, 30)], bekle: "Madam Evdokya'yı gündüz Moda'da bul.",
+          anlat: "\"Katina gelecek\" dedi. \"Elli üç yıldır gelecek.\" Fincanlardan birini denize doğru çevirdi. \"Selanik'e giderken söz verdik: her gün saat beşte, o orada içecek, ben burada. Son on yıldır yalnız içiyor muyum, bilmiyorum.\"",
+          yollar: [
+            { id: "otur", soz: "Beşe kadar ben de beklerim.", olur: "Beşi vapur haber verdi. Fincanını kaldırdı, karşıya doğru, azıcık. Sen de kaldırdın, çay bardağıyla. Güldü.", etki: { bag: 10, maneviyat: 2, iz: "bes" }, sonra: "kad.fincan2", gun: 2 },
+            { id: "mektup", soz: "Hiç yazdınız mı son yıllarda?", zar: ["karizma", 4], olur: "Çantasından bir zarf çıkardı. Üstünde üç pul, bir damga: adres bulunamadı. \"Sokak duruyordur\" dedi, \"adı gitmiştir.\"", etki: { bag: 9, iz: "zarf" }, olmaz: "\"Yazılır mı her gün söylenen şey\" dedi. Zarfı çantasının dibine itti, köşesini gördün.", olmazEtki: { bag: 4 }, sonra: "kad.fincan2", gun: 2 },
+            { id: "ic", soz: "Öbürü soğuyor, ben içeyim bari.", olur: "Eline hafifçe vurdu. \"Sahibi var.\" Sonra bir şeker uzattı, gönlün kalmasın diye.", etki: { bag: 2, moral: 1 }, sonra: "kad.fincan2", gun: 3 },
+          ] },
+        { id: "kad.fincan2", ac: "Bu resimdeki siz misiniz, Madam?", saat: [hm(9), hm(19, 30)], bekle: "Madam Evdokya'yı gündüz Moda'da bul.",
+          anlat: "İki kız, aynı kumaştan iki elbise, arkada Moda İskelesi. \"Kumaşı bir top aldı annelerimiz, ucuza geldi. On iki yıl ikiz sandılar bizi.\" Resmin arkasını çevirdi: bir sokak adı, bir kapı numarası, yarım bir telefon.",
+          ek: { bes: "\"Sen dün de beşte geçtin buradan\" dedi. \"Gördüm. Saate baktın.\"", zarf: "Geri dönen zarf resmin altında duruyor. İkisini aynı kurdeleyle bağlamış." },
+          yollar: [
+            { id: "ara", soz: "Şu yarım numarayı tamamlayalım.", zar: ["zihin", 5], olur: "On bir numara denediniz. Yedincisinde bir fırın çıktı. Fırıncı sokağı biliyordu, sokağın yeni adını da. Madam yeni adı üç kere yazdı.", etki: { bag: 12, enerji: -6, iz: "sokak" }, olmaz: "On bir numara, on bir yanlış kapı. Dokuzuncusu saatin kaç olduğunu sordu. Beşe geliyordu.", olmazEtki: { bag: 7, iz: "sokak" }, sonra: "kad.fincan3", gun: 3 },
+            { id: "resim", soz: "Resmi çoğaltalım, oradaki bir derneğe yollarız.", olur: "Kopyacı Emin resmi üç kere çekti, parasını almadı. \"İkiz mi bunlar?\" dedi. Madam \"Evet\" dedi, hiç düşünmeden.", etki: { bag: 11, iz: "dernek" }, sonra: "kad.fincan3", gun: 4 },
+            { id: "anlat", soz: "Aramayalım. Siz bana Katina'yı anlatın.", olur: "İki saat anlattı. Katina ıslık çalarmış, yüzmeyi bilmezmiş, bilir gibi yaparmış. Kalkarken Moda'da bir kişi daha oturuyordu sanki.", etki: { bag: 13, maneviyat: 3, iz: "tanidi" }, sonra: "kad.fincan3", gun: 3 },
+          ] },
+        { id: "kad.fincan3", ac: "Bugün üç fincan var, Madam Evdokya.", saat: [hm(9), hm(19, 30)], bag: 8, bekle: "Madam Evdokya seni biraz daha tanımak istiyor.",
+          anlat: "\"Biri benim, biri onun, biri senin\" dedi. Eli titremiyordu, tabağı titriyordu. \"Elli üç yıl uzun bir kahve. Dibi görünsün artık. Ne dersin evladım, falına bakalım mı, yoksa kapısını mı çalalım?\"",
+          ek: { sokak: "Masada yeni sokak adı, altında bu sefer tam bir numara. Çevirmemiş, senin gelmeni beklemiş.", dernek: "Yanında bir zarf: Selanik damgalı, açılmış, çok katlanmış." },
+          yollar: [
+            { id: "cevir", varsa: "sokak", soz: "Numarayı ben çeviririm, siz konuşun.", olur: "Dört kere çaldı. Biri açtı, konuşmadı. Madam da konuşmadı. Sonra telefondan ince bir ıslık geldi. \"Hâlâ yüzemiyor musun?\" dedi Madam Evdokya.", etki: { bag: 18, moral: 9, maneviyat: 3 }, son: "katina" },
+            { id: "oku", varsa: "dernek", soz: "Mektubu birlikte okuyalım.", olur: "Katina'nın torunu yazmış. Ninesi iki kış önce gitmiş, saat beşte. Son güne kadar iki fincan koyarmış. \"Yazın gelmek istiyorum\" diyordu, \"yeri soğumasın.\"", etki: { bag: 17, maneviyat: 6, moral: 3 }, son: "torun" },
+            { id: "kal", soz: "Kapı kalsın. İkinci fincanı ben alayım, sahibi gelene kadar.", olur: "Uzun baktı. Sonra fincanı sana çevirdi, kulpunu eline getirdi. \"Şekersiz\" dedi. \"Katina şekersiz içer.\" Şekersiz içtin.", etki: { bag: 16, moral: 6, maneviyat: 4 }, son: "fincan" },
           ] },
       ],
     },

@@ -100,4 +100,14 @@ export const MEKANLAR: Mekan[] = [
         olur: ["“Kışın bir eksik çıksa kimin gelmediğini bilirim.” Nazif elindeki listeyi katladı.", "Son bavul da içeri girdi. İskelede yalnızca uğurlayanlar kaldı."] },
     ],
   },
+  {
+    id: "adl.fayton", tur: "fayton", ad: "Fayton durağı", x: 50.5, y: 18.5, yer: "fayton", saat: [hm(8), hm(19)],
+    karsila: ["Tahtada tarife, altında tekir bir kedi. Kedi de tarifeye dâhilmiş gibi oturuyor.", "Haydar Abi iskemleden kalkmadan selam verdi. “Ada küçük, acele büyük. Buyur.”"],
+    isler: [
+      { id: "dinle", ad: "Durakta otur, dinle", dk: 20, etki: "m4",
+        olur: ["Saat kulesi bir şey söyledi, vapur başka bir şey. Durak ikisine de hak verdi.", "Bir aile yarım saat hesap yaptı, sonunda yürüdü. Yokuşun başında hesabı yeniden yaptılar."] },
+      { id: "cay", ad: "Haydar Abi’yle çay iç", dk: 25, biri: "adl.arabaci", etki: "b5 m3",
+        olur: ["Haydar Abi iki şeker attı, üçüncüyü cebine koydu. Kimin için olduğunu sormadın.", "“Buraya herkes acelesiz gelir, aceleyle gider,” dedi. Kendi çayını da bir dikişte bitirdi."] },
+    ],
+  },
 ];

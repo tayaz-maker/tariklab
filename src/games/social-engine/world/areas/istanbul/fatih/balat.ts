@@ -23,6 +23,7 @@ import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./balat.mekanlar.ts";
 import { MULK } from "./balat.mulk.ts";
 import { YAPILAR } from "./balat.yapilar.ts";
+import { AYVANSARAY } from "../metrobus.yapilar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [64, 23], "blt.disarida", s, e, days);
 
@@ -98,12 +99,12 @@ export const semt: Semt = {
       ["meet4", "meet", 55.5, 19.5, 1, 0], ["meet5", "meet", 69.5, 12.5, -1, 0], ["meet6", "meet", 85.5, 12.5, 1, 0],
       ["meet7", "meet", 94.5, 16.5, -1, 0],
     ],
-    solid: [[63, 24, 66, 25], [32, 17, 36, 18], [57, 18, 61, 19], [38, 18, 41, 19]],
+    solid: [[7, 24, 10, 25], [63, 24, 66, 25], [32, 17, 36, 18], [57, 18, 61, 19], [38, 18, 41, 19]],
     lamps: [
       [3, 12.9], [12, 12.9], [21, 12.9], [29, 12.9], [42, 12.9], [49, 12.9], [61, 12.9], [71, 12.9],
       [80, 12.9], [90, 12.9], [102, 12.9], [114, 12.9], [3, 23.9], [12, 23.9], [22, 23.9], [29, 23.9],
       [40, 23.9], [50, 23.9], [60, 23.9], [69, 23.9], [81, 23.9], [92, 23.9], [105, 23.9], [116, 23.9],
-      [8, 26.2], [17, 26.2], [31, 26.2], [41, 26.2], [51, 26.2], [60, 26.2], [73, 26.2], [81, 26.2],
+      [1.8, 26.2], [17, 26.2], [31, 26.2], [41, 26.2], [51, 26.2], [60, 26.2], [73, 26.2], [81, 26.2],
       [89, 26.2], [100, 26.2], [108, 26.2], [118, 26.2],
     ],
     services: [
@@ -202,7 +203,7 @@ export const semt: Semt = {
         grass: ["#60ab78", "#5aa179", "#85b463"], alley: ["#dea584", "#caa28d", "#e6b998"], alleyJ: "#9b756a",
       },
       resimler: {
-        ...YAPILAR,
+        ...YAPILAR, metrobus: AYVANSARAY,
         sundurma: {
           w: 66, h: 42, ox: 0, oy: -42, sh: [33, 39, 32, 3],
           ciz: [
@@ -236,7 +237,7 @@ export const semt: Semt = {
         ["FENER", "YOLU"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
-        { k: "sundurma", x: 63, y: 25 }, { k: "merdiven", x: 38, y: 19 }, { k: "mezat", x: 32, y: 18 },
+        { k: "metrobus", x: 7, y: 25 }, { k: "sundurma", x: 63, y: 25 }, { k: "merdiven", x: 38, y: 19 }, { k: "mezat", x: 32, y: 18 },
         { k: "ip", x: 58, y: 16 }, { k: "basamak", x: 57, y: 19 }, { k: "iskele", x: 31, y: 30 },
         { k: "karsi", x: 73, y: 35 }, { k: "bayrak", x: 5.5, y: 9.7 }, { k: "dolmus", x: 107, y: 25.1 },
         { k: "levha", x: 4, y: 25, a: 0 }, { k: "levha", x: 12, y: 25, a: 1 }, { k: "levha", x: 21, y: 25, a: 2 },
@@ -249,7 +250,7 @@ export const semt: Semt = {
         { k: "pot", x: 99.24, y: 9.64, a: 0 }, { k: "notice", x: 111.24, y: 9.64, a: 1 }, { k: "board", x: 7.24, y: 20.64, a: 0 },
         { k: "pot", x: 42.24, y: 20.64, a: 1 }, { k: "pot", x: 68.24, y: 20.64, a: 0 },
       ],
-      flags: [[6.5, 26.2, 3, "isik"], [48.5, 26, 4, "isik"], [87, 26.2, 4.6, "fener"]],
+      flags: [[13.8, 26.2, 2.8, "isik"], [48.5, 26, 4, "isik"], [87, 26.2, 4.6, "fener"]],
       birds: [93, 18],
       short: {
         "blt.karakol": "Polis", "blt.cami": "Cami", "blt.nar": "Nar", "blt.sinagog": "Ahrida",
@@ -284,6 +285,7 @@ export const semt: Semt = {
     { tur: "yaya", ad: "Fener yolu", x: 117.5, y: 22.5 },
     { tur: "durak", ad: "Balat durağı", x: 64.5, y: 23.55 },
     { tur: "metro", ad: "Balat · T5", x: 41.5, y: 19.5 },
+    { tur: "metrobus", ad: "Ayvansaray Metrobüs", x: 8.6, y: 25.5 },
   ],
   imza: {
     yer: "Çamaşır ipi iki evi bağlıyor. Sepeti çekince yanında kahve fincanı da geliyor.",
