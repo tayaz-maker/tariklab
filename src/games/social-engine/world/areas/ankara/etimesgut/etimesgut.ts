@@ -75,7 +75,7 @@ export const semt: Semt = {
       bakkal(34, 3),
       cayOcagi(53, 3),
       dukkan("kuru", 64, 3, 6, "rack"),
-      dukkan("karton", 76, 3, 6, "shelf"),
+      dukkan("karton", 76, 3, 6, "kagit"),
       daire("eti.selvi", 95, 3),
       dukkan("sube", 14, 14, 7, "rack"),
       lokanta(33, 14),

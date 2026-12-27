@@ -424,6 +424,87 @@ const MAKE: Record<string, Make> = {
     return { g: v.g, ox: v.ox, oy: v.oy, sh: [2, 2, 26, 7] };
   },
   /** Two scooters for hire under a bit of striped canvas. */
+  /** What a shop of one trade has along its wall (world/oda.ts: MALLAR): ten variants to each trade. */
+  mal: (a) => {
+    const g = new Pix(22, 32), k = Math.floor(a / 10), n = a % 10, h = (i: number, j = 0): number => hash(i + n * 7, j, a + 5), sec = (l: string[], i: number, j = 0): Ink => hex(l[Math.floor(h(i, j) * l.length)]);
+    if (k === 0 || k === 1) {
+      // clothes on a rail; or bolts of cloth, standing
+      g.r(1, 1, 20, 30, dk(hex("#e8dcc8"), 0.6)).r(1, 1, 20, 2, c.wood).r(1, 29, 20, 2, c.woodD);
+      const l = ["#d8433a", "#2f6fae", "#f4ece0", "#3f7a4a", "#e8b84a", "#7a4d9a", "#3a4258", "#e88aa8"];
+      if (k === 0) {
+        g.r(2, 6, 18, 1, c.steel);
+        for (let i = 0; i < 5; i++) {
+          const q = sec(l, i), x = 2 + i * 4, u = 13 + Math.floor(h(i, 2) * 6);
+          g.p(x + 1, 5, c.steel).r(x, 7, 3, 2, q).r(x - (i ? 0 : 0), 8, 4, u, q).r(x, 8, 1, u, lt(q, 1)).r(x + 3, 8, 1, u, dk(q, 1)).r(x + 1, 11, 1, u - 5, dk(q, 0.5));
+        }
+      } else for (let i = 0; i < 6; i++) {
+        const q = sec(l, i, 3), x = 2 + i * 3, y = 5 + Math.floor(h(i, 4) * 6);
+        g.r(x, y, 3, 29 - y, q).r(x, y, 1, 29 - y, lt(q, 1)).e(x + 1.5, y, 1.5, 1, lt(q, 1.6)).p(x + 1, y, c.woodD);
+        for (let j = y + 4; j < 28; j += 5) g.p(x + 1, j, lt(q, 2));
+      }
+      return { g: g.line(), ox: -1, oy: -17, sh: [12, 13, 11, 4] };
+    }
+    if (k === 2 || k === 3) {
+      // clocks on a wall, every one at another hour; or tools and parts on a board
+      const duvar = hex(k === 2 ? "#6a4a5a" : "#4a5a6a");
+      g.r(1, 1, 20, 30, duvar).r(1, 1, 20, 1, lt(duvar, 1.4)).r(1, 21, 20, 10, c.woodD).r(1, 20, 20, 2, lt(c.wood, 0.6));
+      if (k === 2) {
+        for (const [i, [x, y, r]] of ([[6, 7, 4], [16, 6, 3.4], [15, 14.5, 3.6], [5.5, 15.5, 3]] as const).entries()) {
+          const t = h(i) * 6.28, q = sec(["#c9a05a", "#8a5a3a", "#d8433a", "#3f7a8a", "#e8e0d0"], i, 1);
+          g.e(x, y, r, r, q).e(x, y, r - 1, r - 1, c.white).l(x - 0.5, y - 0.5, x - 0.5 + Math.cos(t) * (r - 1.4), y - 0.5 + Math.sin(t) * (r - 1.4), c.dark).l(x - 0.5, y - 0.5, x - 0.5 + Math.cos(t * 3) * (r - 2), y - 0.5 + Math.sin(t * 3) * (r - 2), c.dark);
+        }
+        for (let i = 0; i < 4; i++) g.r(3 + i * 5, 23, 3, 5, sec(["#c9a05a", "#c8c8d8"], i, 6)).e(4.5 + i * 5, 25.5, 1.4, 1.4, c.white);
+      } else {
+        for (let i = 0; i < 5; i++) {
+          const x = 3 + i * 4, u = 7 + Math.floor(h(i) * 7);
+          g.r(x, 3, 1, u, sec(["#d8b04a", "#c8433a", "#c8a070"], i)).r(x - 1, 2 + u, 3, 3, c.steel).p(x - 1, 2 + u, lt(c.steel, 2));
+        }
+        for (let i = 0; i < 3; i++) g.r(2 + i * 6, 23, 6, 6, sec(["#c8433a", "#2f6fae", "#e8b84a"], i, 2)).r(3 + i * 6, 25, 4, 2, c.cream);
+      }
+      return { g: g.line(), ox: -1, oy: -17, sh: [12, 13, 11, 4] };
+    }
+    // boards with something on them
+    g.r(1, 1, 20, 30, dk(c.woodD, 1.6));
+    for (const y of [10, 20, 30]) g.r(1, y, 20, 1, lt(c.wood, 0.8));
+    g.r(1, 1, 1, 30, c.wood).r(20, 1, 1, 30, c.wood).r(1, 1, 20, 1, lt(c.wood, 1.4));
+    for (let s = 0; s < 3; s++) {
+      const y = 10 + s * 10;
+      if (k === 4) for (let i = 0; i < 3; i++) {
+        // copper: pots, a jug, a tray on its edge
+        const x = 5 + i * 6, q = sec(["#c8763a", "#d88a4a", "#b8602f", "#d8b04a"], i, s);
+        if (h(i, s + 9) < 0.35) g.e(x, y - 4.5, 3, 4, q).e(x, y - 4.5, 1.6, 2.4, dk(q, 0.8)).p(x - 2, y - 7, c.white);
+        else g.e(x, y - 3, 2.8, 3, q).r(x - 3, y - 6, 6, 1, lt(q, 1.4)).p(x - 2, y - 4, c.white).p(x + 2, y - 7, q);
+      } else if (k === 5) for (let i = 0; i < 3; i++) {
+        // green things in pots
+        const x = 5 + i * 6, q = sec(["#4a9a4a", "#6ab84a", "#3f7a4a"], i, s), f = sec(["#ff6f8f", "#ffd23f", "#ffffff", "#c87ae0"], i, s + 3);
+        g.r(x - 2, y - 3, 4, 3, hex("#c8683a")).r(x - 2, y - 3, 4, 1, hex("#e88a5a")).e(x, y - 5, 3, 2.6, q).e(x - 1, y - 6, 1.6, 1.2, lt(q, 1)).p(x + 1, y - 7, f).p(x - 2, y - 5, f);
+      } else if (k === 6) for (let i = 0; i < 4; i++) {
+        // rolls and boxes of paper and card
+        const x = 2 + i * 5, q = sec(["#d8b88a", "#c89a64", "#f4ece0", "#e8c8a0"], i, s);
+        if (h(i, s) < 0.45) g.r(x, y - 7, 2, 7, q).r(x + 2, y - 6, 2, 6, dk(q, 0.6)).e(x + 1, y - 7, 1, 1, c.woodD);
+        else g.r(x, y - 5, 5, 5, q).r(x, y - 5, 5, 1, lt(q, 1.2)).r(x + 2, y - 5, 1, 5, hex("#c8433a"));
+      } else if (k === 7) for (let i = 0; i < 3; i++) {
+        // coils of wire
+        const x = 5 + i * 6, q = sec(["#c8763a", "#e8a050", "#8a2f2a", "#d8b04a"], i, s);
+        g.e(x, y - 4, 3, 3.6, q).e(x, y - 4, 2, 2.6, dk(q, 0.9)).e(x, y - 4, 1, 1.2, c.dark).l(x - 2, y - 6, x + 2, y - 6, lt(q, 1.6));
+      } else if (k === 8) for (let i = 0; i < 2; i++) {
+        // wheels, saddles, bells
+        const x = 6 + i * 9;
+        if (s === 1) g.r(x - 3, y - 4, 7, 2, sec(["#8a4a2a", "#2a2430"], i)).r(x, y - 2, 1, 2, c.steel).e(x + 3, y - 2, 1.4, 1.4, c.gold);
+        else g.e(x, y - 4.5, 4, 4.4, c.dark).e(x, y - 4.5, 3, 3.4, dk(c.woodD, 1.6)).l(x - 3, y - 5, x + 2, y - 5, c.steel).l(x - 0.5, y - 8, x - 0.5, y - 2, c.steel).p(x - 1, y - 5, c.gold);
+      } else if (k === 9) for (let i = 0; i < 4; i++) {
+        // bulbs and coils of flex
+        const x = 4 + i * 5;
+        if (h(i, s) < 0.6) g.e(x, y - 5, 2, 2.2, hex("#ffe9a0")).p(x - 1, y - 6, c.white).r(x - 1, y - 3, 2, 3, c.steel);
+        else g.e(x, y - 3, 2.6, 2.8, sec(["#3a3a4a", "#c8433a", "#2f6fae"], i, s)).e(x, y - 3, 1, 1.2, c.cream);
+      } else for (let i = 0; i < 2; i++) {
+        // cardboard boxes that have not been opened yet
+        const x = 2 + i * 9, u = 5 + Math.floor(h(i, s) * 4);
+        g.r(x, y - u, 9, u, hex("#c89a64")).r(x, y - u, 9, 1, hex("#e8c08a")).r(x + 4, y - u, 1, u, hex("#f0dcb8")).r(x + 8, y - u, 1, u, hex("#a87a48")).r(x + 1, y - 3, 2, 1, hex("#7a5230"));
+      }
+    }
+    return { g: g.line(), ox: -1, oy: -17, sh: [12, 13, 11, 4] };
+  },
   rack: () => {
     const g = new Pix(62, 58);
     for (const [x, col, a] of [[20, 1, 1.15], [41, 2, 1.15]]) {
