@@ -1520,9 +1520,11 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Ekran kenarında:** görünmeyen en yakın iki durağın yönü ve uzaklığı. Kartların, düğmelerin ve sözlerin üstüne binmez. Mola menüsündeki "Yol işareti" kapatınca bunlar da kapanır.
 - **Köşedeki harita:** işaretler; dışarıda kalan durak kenarda bekler. Telefonda her sözde kaybolmaz, yalnız söz üstüne gelecekse çekilir.
 - **Büyük harita:** adıyla işaretler, üstte "Duraklar" listesi (en yakın önce, metresiyle). İşarete ya da listeye dokunan oraya yürür.
-- **"Başka semte ya da şehre git":** şehir seçilir, yer seçilir, karakter en yakın durağa yürür ve o yerin sayfası kendiliğinden açılır. Doğrudan gidilmeyen yerde önce nereye gidileceği yazar.
+- **Rota** (haritanın üstündeki düğme; adını Claude koydu, sahibinin isteği 02:02: "daha cool ve elit bir isim bul"): şehir seçilir, yer seçilir, karakter en çabuk gidilecek durağa yürür ve o yerin sayfası kendiliğinden açılır. Doğrudan gidilmeyen yerde önce nereye gidileceği yazar.
+- **Daramcık, Kadıköy'ün mahallesidir [Karar]** (28 Aralık 2026, 02:02): "Daramcıktan vapur değil, tramvay ile Kadıköy’e gidilir. Daramcık, Kadıköy’ün bir mahallesi gibi düşün tasarla." Aynı tramvay iki mahalleden geçer: Daramcık'ın yedi durağının her birinden Altıyol'a on dakika, dönüşte İskele Meydanı. Bilet aynı, abonman geçer. Daramcık İskelesi'nden vapur karşıya gider: Eminönü ve Beşiktaş **[Öneri]**. Vapurların süresi tarifeye yakındır (Kadıköy–Eminönü yirmi dakika; eskiden kara yolunun süresi yazıyordu).
+- **Binaların rengi [Karar]** ("haritada neyin ne olduğu iyi anlaşılsın"): büyük haritada her bina ne olduğunu simgesi ve rengiyle söyler (ev, yeme içme, dükkân, sağlık, resmî ve okul, kültür ve ibadet, park ve spor, gece); anahtarı haritanın üstünde, "Yerler" listesi aynı başlıklarla. Oyun bunu binanın adından ve tezgâhından kendisi çıkarır (`world/street/neresi.ts`).
 - **Yan düzeltme:** Konak'ta Alsancak Gar tramvay durağının yerinde saksı duruyordu, kaldırıldı.
-- **Teknik:** `world/street/isaret.ts` (renk, söz, şekil), `sim/street/isaret.ts` (duraklar ve yol tarifi), `render/durak.ts`, `ui/street/semtler.ts`, `ui/citymap.ts`. Hayatta hiçbir şey değişmez. Yeni semt hiçbir şey yazmadan bunları alır.
+- **Teknik:** `world/street/isaret.ts` (renk, söz, şekil), `sim/street/isaret.ts` (duraklar ve yol tarifi), `render/durak.ts`, `world/street/neresi.ts`, `ui/street/semtler.ts`, `ui/citymap.ts`; iki mahallenin tramvayı `world/areas/index.ts: TRAMLA`, `sim/gecis.ts: tramKapilari`. Kayıt biçimi değişmez. Yeni semt hiçbir şey yazmadan bunları alır.
 - **Sınav:** `tests/isaret.test.ts` (her yerden her yere yol var mı); sayfada `durak` denetimi.
 
 ## W4–W8 Büyük dünya

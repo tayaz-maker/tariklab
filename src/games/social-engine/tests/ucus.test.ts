@@ -6,6 +6,7 @@ import { stepMany } from "../sim/engine.ts";
 import { gec, kapiAct, kapiView, yoldaMinute } from "../sim/gecis.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { type Adim, type Uc, type UcVerb, cikisHarci, fiyat, ucDakika, ucHiz, ucSec, ucSecenek, ucakVar, ucakView, ucusMinute, ucuslar, yolaCik } from "../sim/street/ucus.ts";
+import { agenda } from "../sim/time/agenda.ts";
 import { burasi } from "../sim/yer.ts";
 import { SEMTLER, kapilarOf, kayitOf, semtiGetir } from "../world/areas/index.ts";
 import { ALANLAR, HATLAR, HAVALAR, alanOf } from "../world/havalimani.ts";
@@ -108,6 +109,7 @@ test("a ticket for a day to come waits, is spoken of the evening before, and bur
   const b = p.ucus!.bilet!;
   assert.equal(dayOf(b.kalkis), 5);
   assert.match(kapiAct(w, "ub:ankara:7"), /Önce elindeki/);
+  assert.ok(agenda(w).some((q) => q.id === "ucus" && q.m === b.kalkis && q.title.includes(b.no) && /yola çık$/.test(q.note)), "it stands in the diary");
   assert.ok(ucakView(w).groups[0].actions[0].off, "it is not time yet");
   saatte(w, 4 * DAY + hm(19));
   ucusMinute(w, minuteOf(w));

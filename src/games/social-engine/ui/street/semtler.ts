@@ -1,7 +1,7 @@
-// The way out of a quarter, from both ends: the page on which one says where one wants to be ("Başka semte git"), and the small signs at the edge of the
+// The way out of a quarter, from both ends: the page on which one says where one wants to be ("Rota"), and the small signs at the edge of the
 // picture that say where the nearest stops are while they are out of sight.
 import type { World } from "../../core/types.ts";
-import { semtAdi } from "../../world/areas/index.ts";
+import { tamAdi } from "../../world/areas/index.ts";
 import { ISARET } from "../../world/street/isaret.ts";
 import { type Nokta, type Tarif, cikis, noktalar, tarifSoz, tarifler, ucakKapisi, uzaklik } from "../../sim/street/isaret.ts";
 import { burasi } from "../../sim/yer.ts";
@@ -15,7 +15,7 @@ let il = "";
 export function semtlerPage(w: World): string {
   const l = tarifler(w), d = l.find((q) => q.il === il) ?? l[0], ucak = d?.ucak ? ucakKapisi(w) : undefined,
     dugme = (t: Tarif): string => `<button data-semt="${t.to}"><span>${esc(t.ad)}<small>${esc(tarifSoz(t))} · durak ${Math.round(uzaklik(w, t.yol[0]))}\u00a0m</small></span><span class="isaretler">${[...new Set(t.yol.map((y) => y.tur))].map((k) => `<img class="ico isaret" alt="${ISARET[k].yazi}" src="${isaretUrl(k)}" />`).join("")}</span></button>`;
-  return `<div class="sheet card semtler"><h2>Nereye? <span>${esc(semtAdi(burasi(w)))}</span></h2><p>Yeri seç: seni en yakın durağa yürütürüm. Neyle gideceğini ve ücretini orada seçersin.</p>
+  return `<div class="sheet card semtler"><h2>Rota <span>${esc(tamAdi(burasi(w)))}</span></h2><p>Nereye? Seç, durağa kadar yürüyelim. Neyle gideceğini ve ücretini orada seçersin.</p>
     ${l.length > 1 ? `<div class="menu even three" role="group" aria-label="Şehir">${l.map((q) => `<button data-il="${q.il}" class="${q === d ? "on" : ""}" aria-pressed="${q === d}">${esc(q.ad)}</button>`).join("")}</div>` : ""}
     ${d ? `<div class="place-row duraklar">${ucak ? `<button data-semt="ucak:${d.il}"><span>Uçakla ${esc(d.ad)}<small>bilet durakta · ${Math.round(uzaklik(w, ucak))} m</small></span><span class="isaretler"><img class="ico isaret" alt="" src="${isaretUrl("havalimani")}" /></span></button>` : ""}${d.semtler.map(dugme).join("")}</div>` : `<p class="note">Buradan şimdilik bir yere sefer yok.</p>`}
     <div class="menu"><button data-a="map">${icon("geri", 1)} Haritaya dön</button></div></div>`;

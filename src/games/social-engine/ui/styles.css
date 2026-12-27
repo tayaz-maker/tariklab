@@ -455,6 +455,13 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .duraklar .isaret { width: 26px; height: 23px; }
 .isaretler { display: flex; gap: 3px; }
 .sheet.semtler .duraklar button { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 3px; padding: 2px 6px 5px; }
+.sheet.city .menu .primary { display: flex; flex: 1 1 100%; align-items: center; justify-content: center; gap: 10px; }
+.sheet.city .menu .primary > span:last-child { font-size: 18px; font-weight: 850; letter-spacing: 0.02em; text-align: left; line-height: 1.1; }
+.sheet.city .menu .primary small { display: block; font-size: 12px; font-weight: 650; letter-spacing: 0; opacity: 0.8; }
+.harita-anahtar { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0 4px; color: var(--muted); font-size: 12.5px; }
+.harita-anahtar span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.harita-anahtar i { display: grid; place-items: center; width: 22px; height: 22px; box-shadow: 0 0 0 1px #130b1b, inset 0 1px 0 #ffffff47; }
+.harita-anahtar .ico { width: 16px; height: 16px; }
 .sheet.semtler h2 span { color: var(--gold); font-size: 14px; margin-left: 6px; }
 .sheet.semtler .duraklar { margin: 8px 0; }
 .sheet.city h3 { margin: 10px 0 4px; }

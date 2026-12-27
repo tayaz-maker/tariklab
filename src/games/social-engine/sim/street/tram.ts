@@ -7,6 +7,8 @@ import { ageOf } from "../work/career.ts";
 import type { View } from "../money/finance.ts";
 import { FIRST, HERE } from "../../world/district.ts";
 import { NOWHERE } from "../../world/plan.ts";
+import { TRAMLA, semtAdi, semte } from "../../world/areas/index.ts";
+import { burasi } from "../yer.ts";
 
 // The tram on Çarşı Sokağı and Değirmen Caddesi. It is the quick way from one end of the district to the
 // other: pay the fare (or show a pass, or sneak on) at a stop, wait for the car, step off at another.
@@ -146,7 +148,8 @@ export function tramView(w: World): View {
       ["Vagon", late ? "sefer bitti" : car.stop === here ? "durakta, kalkmak üzere" : soonest < 1e9 ? `${soonest} dakikaya burada` : "yolda"],
     ],
     groups: [
-      { title: pass ? "Nereye? · abonmanla" : "Nereye?", actions: duraklar().map((s, i) => ({ id: `git${i}`, label: `${s.name}${wait[i] ? ` · ${wait[i]!.m1 - m} dk` : ""}`, off: wait[i] ? off : "sefer yok" })).filter((_, i) => i !== here) },
+      ...(TRAMLA[burasi(w)] ? [{ title: semtAdi(TRAMLA[burasi(w)]), note: "Vagondan inme, hat oraya kadar gidiyor.", actions: [{ id: `go:kapi:${TRAMLA[burasi(w)]}`, label: `${semte(TRAMLA[burasi(w)])} git · 10 dk` }] }] : []),
+      { title: pass ? "Mahallede nereye? · abonmanla" : "Mahallede nereye?", actions: duraklar().map((s, i) => ({ id: `git${i}`, label: `${s.name}${wait[i] ? ` · ${wait[i]!.m1 - m} dk` : ""}`, off: wait[i] ? off : "sefer yok" })).filter((_, i) => i !== here) },
       ...(pass || free
         ? []
         : [

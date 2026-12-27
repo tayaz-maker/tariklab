@@ -3666,7 +3666,8 @@ and saves are untouched. What was found and repaired:
 ## 2026-12-28 — SOCIAL ENGINE: by air, and stops one can find
 
 - Four airports under their own names, four airlines that exist nowhere else: a ticket at any stop, the hall, the gate that whistles, the seats, the belt. An officer with a stamp stands at every border; none is crossed before Warsaw has a street.
-- Every stop has a sign in the colour of its kind, on the street and on both maps; the nearest two are pointed to while they are out of sight. "Başka semte ya da şehre git" on the map walks one to the right stop and opens its page.
+- Every stop has a sign in the colour of its kind, on the street and on both maps; the nearest two are pointed to while they are out of sight. "Rota" on the map asks where one wants to be, walks one to the right stop and opens its page. Every house on the big map has the colour and the picture of what it is.
+- Daramcık is a part of Kadıköy: the tram runs through both, from any stop of the one to the middle of the other. The boat from its pier goes across the water.
 - Under it: Warsaw's districts, its metro as of 2027, Polish letters, and Astra's standing list of jobs (`docs/social-engine/ASTRA.md`).
 - Saves keep version 11 and the existing keys. `player.ucus` and the ticket of a flight are optional. No new permissions, media files or dependencies.
 - Native follow-up: no.

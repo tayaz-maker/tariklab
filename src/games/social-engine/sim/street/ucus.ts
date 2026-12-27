@@ -90,6 +90,11 @@ function olmaz(w: World, b: Bilet, m = b.kalkis): string {
   if (v.ulke !== (u.yurt ?? "tr") && (!u.vize || u.vize.ulke !== v.ulke || u.vize.bit < m)) return "vizen yok";
   return "";
 }
+/** The seat that has been bought, for the diary: when one has to set out at the latest, and when it leaves. */
+export function ucusDates(w: World): { m: number; title: string; note: string }[] {
+  const b = w.player.ucus?.bilet;
+  return b ? [{ m: b.kalkis, title: `Uçuş · ${b.no}`, note: `${alanOf(b.a).ad} – ${alanOf(b.b).ad} · en geç ${atText(minuteOf(w), Math.floor(yetisir(w, b) / 5) * 5)} yola çık` }] : [];
+}
 export const ucakVar = (w: World): boolean => ucakIlleri(w).length > 0;
 /** The cities one can fly to from here. */
 export function ucakIlleri(w: World): string[] {

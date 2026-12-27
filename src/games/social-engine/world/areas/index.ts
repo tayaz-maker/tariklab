@@ -4,7 +4,7 @@ import { FIRST, addServices, isKnown, know } from "../district.ts";
 import { WOMEN } from "../people.ts";
 import { mapOf } from "../plan.ts";
 import { mbYolu } from "../metrobus.ts";
-import { ilceOf } from "../turkiye.ts";
+import { ilOf, ilceOf } from "../turkiye.ts";
 import { yurtdisi } from "../ulke.ts";
 import { dative, dativeOf, locative, locativeOf } from "../../core/suffix.ts";
 import type { Post } from "../work/jobs.ts";
@@ -19,7 +19,7 @@ export type Kayit = { id: string; ad: string; ilce: string; /** Branch address o
 export const SEMTLER: Kayit[] = [
   { id: FIRST, ad: "Daramcık", ilce: "kadikoy", otogar: true, istasyon: "Ayrılık Çeşmesi", yuru: 8 },
   { id: "kadikoy", on: "kad.", ad: "Kadıköy", ilce: "kadikoy", sube: "Saatli Han", kat: 1.2, istasyon: "Kadıköy", yuru: 2, getir: () => import("./istanbul/kadikoy/kadikoy.ts"),
-    haber: "Kadıköy'e artık her yerden yol var: iskeleden vapur, Kanal durağından otobüs, rıhtımdan yürüyerek on sekiz dakika. Boğa yerinde duruyor, plakçı eleman arıyor." },
+    haber: "Kadıköy'e artık her duraktan yol var: tramvaydan inme, Altıyol'a kadar gider. Kanal durağından otobüs, rıhtımdan yürüyerek on sekiz dakika. Boğa yerinde duruyor, plakçı eleman arıyor." },
   { id: "cankaya", on: "cnk.", ad: "Çankaya", ilce: "cankaya", sube: "İlik Han", otogar: true, istasyon: "Kızılay", yuru: 2, getir: () => import("./ankara/cankaya/cankaya.ts"),
     haber: "Yokuş Han’dan Ankara otobüsüne bin, AŞTİ servisiyle Kızılay’a çık. Güvenpark’ta dolmuşçular sesleniyor, Hiza Cilt eleman arıyor." },
   { id: "ulus", on: "uls.", ad: "Ulus", ilce: "altindag", sube: "Kantarcı Han", istasyon: "Ulus", yuru: 3, getir: () => import("./ankara/altindag/ulus.ts"),
@@ -128,6 +128,13 @@ export function rayGunu(from: string, to: string): number | null {
   return (raylar[`${il}|${a.istasyon}|${b.istasyon}`] ??= ilkGun(il, a.istasyon, b.istasyon));
 }
 export const rayYolu = (from: string, to: string, gun: number): RayYolu | null => (rayGunu(from, to) === null ? null : rayla(ilceOf(kayitOf(from)!.ilce)!.il, kayitOf(from)!.istasyon!, kayitOf(to)!.istasyon!, gun));
+/** Daramcık is a part of Kadıköy, and one tram runs through both (the owner's word, 28 December 2026): from any of its stops one can stay on it to the other. */
+export const TRAMLA: Record<string, string> = { [FIRST]: "kadikoy", kadikoy: FIRST };
+/** "Daramcık · Kadıköy, İstanbul"; and where a quarter is the middle of its district, "Kadıköy · İstanbul". */
+export const tamAdi = (id: string): string => {
+  const d = ilceOf(kayitOf(id)?.ilce ?? ""), il = d && ilOf(d.id)?.ad;
+  return d ? `${semtAdi(id)} · ${d.ad === semtAdi(id) ? il : `${d.ad}, ${il}`}` : semtAdi(id);
+};
 /** Whether a way out leads anywhere: a coach goes to another city, to where the coaches stop there (the rest of that city is reached from it), a boat to where there is water, the rest within the city. */
 export const gider = (from: string, k: Kapi, to: Kayit): boolean =>
   to.id !== from && (ilceOf(to.ilce)?.il !== ilceOf(kayitOf(from)?.ilce ?? "")?.il) === (k.tur === "otogar" || k.tur === "havalimani") &&
@@ -139,13 +146,14 @@ export const gider = (from: string, k: Kapi, to: Kayit): boolean =>
   (k.tur !== "yaya" || to.ilce === kayitOf(from)?.ilce) &&
   (k.tur !== "metro" || rayGunu(from, to.id) !== null) &&
   (k.tur !== "metrobus" || !!mbYolu(from, to.id)) &&
+  (k.tur !== "tramvay" || TRAMLA[from] === to.id) &&
   (k.tur !== "iskele" || (kapilarOf(to.id).length ? kapilarOf(to.id).some((q) => q.tur === "iskele") : !!ilceOf(to.ilce)?.kiyi));
 /** The same for the way out that stands at a place. */
 export const seferVar = (from: string, x: number, y: number): boolean => {
   const k = kapilarOf(from).find((q) => q.x === x && q.y === y);
   return !!k && SEMTLER.some((s) => gider(from, k, s));
 };
-const label = { iskele: "İskeleye in", durak: "Durakta bekle", metro: "Metroya in", metrobus: "Metrobüse çık", otogar: "Otogara gir", havalimani: "Havalimanı servisine bin", yaya: "Yürü" };
+const label = { iskele: "İskeleye in", durak: "Durakta bekle", metro: "Metroya in", metrobus: "Metrobüse çık", tramvay: "Tramvayı bekle", otogar: "Otogara gir", havalimani: "Havalimanı servisine bin", yaya: "Yürü" };
 const gates = (l: Kapi[]) => l.map((k) => ({ id: "kapi", label: `${label[k.tur]} · ${k.ad}`, x: k.x, y: k.y }));
 let open = false;
 /** Daramcık has had a pier and a stop all along; they lead somewhere as soon as there is somewhere else. */

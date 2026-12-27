@@ -7,7 +7,7 @@ import type { Kapi } from "../../world/areas/semt.ts";
 import type { Isaret } from "../../world/street/isaret.ts";
 import { ILLER, ilceOf } from "../../world/turkiye.ts";
 import { yurtdisi } from "../../world/ulke.ts";
-import { istanbulVapuru, seferler } from "../gecis.ts";
+import { istanbulVapuru, seferler, tramKapilari } from "../gecis.ts";
 import { burasi } from "../yer.ts";
 import { duraklar } from "./tram.ts";
 import { ucakIlleri } from "./ucus.ts";
@@ -28,21 +28,23 @@ function say(yer: string): Nokta[] {
     ...SERVICES.flatMap((s, i): Nokta[] => (s.id === "kiralik" && isHere(s) ? [{ id: `kira-${i}`, tur: "scooter", ad: "Kiralık scooter", x: s.x, y: s.y }] : [])),
   ];
 }
+/** How many cells one walks in a minute. */
+const ADIM = 14;
 export const uzaklik = (w: World, q: { x: number; y: number }): number => Math.hypot(q.x - w.player.x, q.y - w.player.y);
 /** Whether it takes one out of the quarter. */
 export const cikis = (q: Nokta): boolean => q.tur !== "tramvay" && q.tur !== "scooter";
 
-/** How to get to a quarter: the stops of this street from which one goes there, the nearest first; and, where nothing goes there from here, the quarter one
+/** How to get to a quarter: the stops of this street from which one goes there, the quickest first; and, where nothing goes there from here, the quarter one
  *  has to go to first. `sayfa`: what is opened on getting to the stop. */
 export type Tarif = { to: string; ad: string; yol: { tur: Isaret; ad: string; x: number; y: number; dk: number }[]; once?: string; sayfa: string };
 export function tarifler(w: World): { il: string; ad: string; semtler: Tarif[]; ucak: boolean }[] {
   const yer = burasi(w), ben = kayitOf(yer), ilim = ilceOf(ben?.ilce ?? "")?.il,
-    kapilar = kapilarOf(yer).map((k) => ({ k, sefer: seferler(w, k) })),
-    /** The gates that lead to a quarter without a change, nearest first. */
+    kapilar = [...kapilarOf(yer), ...tramKapilari(w)].map((k) => ({ k, sefer: seferler(w, k) })),
+    /** The gates that lead to a quarter without a change, the quickest first, the steps to it counted in. */
     dogru = (id: string): Tarif["yol"] => kapilar.flatMap(({ k, sefer }) => {
       const l = sefer.filter((s) => s.to === id && s.tur !== "araba");
       return l.length ? [{ tur: k.tur as Isaret, ad: k.ad, x: k.x, y: k.y, dk: Math.min(...l.map((s) => s.dk)) }] : [];
-    }).sort((a, b) => uzaklik(w, a) - uzaklik(w, b)),
+    }).sort((a, b) => a.dk + uzaklik(w, a) / ADIM - b.dk - uzaklik(w, b) / ADIM),
     /** Which quarters one can be in after one ride. */
     ilk = SEMTLER.filter((s) => s.id !== yer && dogru(s.id).length),
     /** Where one changes for a quarter that nothing goes to from here. */
@@ -64,7 +66,7 @@ export function tarifler(w: World): { il: string; ad: string; semtler: Tarif[]; 
       const yol = dogru(s.id), once = yol.length ? undefined : aktarma(s.id);
       if (!yol.length && !once) return [];
       return [{ to: s.id, ad: s.ad, yol: yol.length ? yol : dogru(once!), once, sayfa: `kapi:${once ?? s.id}` }];
-    }),
+    }).sort((a, b) => Number(kayitOf(b.to)!.ilce === ben?.ilce) - Number(kayitOf(a.to)!.ilce === ben?.ilce)),
   })).filter((q) => q.semtler.length || q.ucak).sort((a, b) => Number(b.il === ilim) - Number(a.il === ilim));
 }
 const ucakta = (k: Kapi): boolean => ["durak", "metro", "otogar"].includes(k.tur);

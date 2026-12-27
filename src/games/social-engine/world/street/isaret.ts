@@ -2,7 +2,7 @@
 // maps (ui/citymap.ts), the arrows at the edge of the picture and the page of the quarters (ui/street/semtler.ts) all take them from here.
 import type { Kapi } from "../areas/semt.ts";
 
-export type Isaret = Kapi["tur"] | "tramvay" | "scooter";
+export type Isaret = Kapi["tur"] | "scooter";
 /** The word on the sign, its colour, and how it is said of a journey ("otobüsle"). */
 export const ISARET: Record<Isaret, { yazi: string; renk: string; ile: string }> = {
   durak: { yazi: "OTOBÜS", renk: "#159a5b", ile: "otobüsle" },

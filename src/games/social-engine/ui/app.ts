@@ -33,7 +33,7 @@ import { disBench } from "../sim/play/dis.ts";
 import { mekanBench } from "../sim/play/mekan.ts";
 import { mikCal, resimYap } from "../sim/play/hobi.ts";
 import { KADRAJ, albume } from "../sim/play/zanaat.ts";
-import { cityAt, cityX, closet, closetPage, closetPress, desk, drawCity, drawMini, durakAt, durakDugme, durakOklari, type Kutu, elDurum, elKendi, elKey, elOyna, elOynuyor, gorulen, helpPage, kol, kolBakildi, kolDugme, kolPage, kolPress, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, placeIcon, places, ringPic, runPress, semtYolu, semtlerIl, semtlerPage, sendLife, sendPage, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, yuzDurum, yuzles, yuzlesKey, yuzlesiyor, zaman } from "./pages.ts";
+import { cityAt, cityX, closet, closetPage, closetPress, desk, drawCity, drawMini, durakAt, durakDugme, durakOklari, haritaAnahtar, type Kutu, yerDugme, elDurum, elKendi, elKey, elOyna, elOynuyor, gorulen, helpPage, kol, kolBakildi, kolDugme, kolPage, kolPress, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, places, ringPic, runPress, semtYolu, semtlerIl, semtlerPage, sendLife, sendPage, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, yuzDurum, yuzles, yuzlesKey, yuzlesiyor, zaman } from "./pages.ts";
 import { VEHICLES, horn, rideOf, roadNear } from "../sim/street/wheels.ts";
 import { decor, decorBar, decorFrame, decorPress, decorTap } from "./family/decor.ts";
 import { dukkan } from "./work/shop.ts";
@@ -65,7 +65,7 @@ import { busPace } from "../sim/street/otobus.ts";
 import { yolculuk } from "./yolculuk.ts";
 import { gecit, gecitAtla, gecitHali, gecitHizi, gecitOrter, gecitSesi } from "./street/gecit.ts";
 import { bagliSemtler, beklenen, burasi, saati, yerles } from "../sim/yer.ts";
-import { OZEL_KAPI, SEMTLER, kapilarOf, kayitOf, seferVar, semtAdi, semtOf, semtiGetir } from "../world/areas/index.ts";
+import { OZEL_KAPI, SEMTLER, kapilarOf, kayitOf, seferVar, semtAdi, semtOf, semtiGetir, tamAdi } from "../world/areas/index.ts";
 import { buyukHarf } from "../world/ulke.ts";
 import { sozBas, sozCiz, sozTus } from "./people/soz.ts";
 import { book } from "./book.ts";
@@ -1507,12 +1507,11 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Ömür</h3><p class="note">${onlyOld(w) ? "Kimse yaşlanmadan ölmez; kaza ve hastalık hastanede biter." : "Kendine bakan uzun yaşar; bakmayana beden, yol ve sokak önce haber verir, sonra hesap sorar."}</p><div class="menu even" role="group" aria-label="Ömür"><button data-a="omur:gercek" class="${onlyOld(w) ? "" : "on"}" aria-pressed="${!onlyOld(w)}">Gerçekçi</button><button data-a="omur:yasli" class="${onlyOld(w) ? "on" : ""}" aria-pressed="${onlyOld(w)}">Yalnız yaşlılıktan</button></div>
       <h3>Görüntünün boyu</h3><div class="menu even three"><button data-z="out" aria-label="Uzaklaş">−</button><button data-z="reset">Eski boyu</button><button data-z="in" aria-label="Yaklaş">+</button></div></div>`;
   } else if (name === "map") {
-    el.innerHTML = `<div class="sheet card city"><h2>Harita <span>${esc(semtAdi(burasi(w)))}</span></h2><div class="menu"><button class="primary wide" data-a="semtler">${icon("bin", 1.5)} Başka semte ya da şehre git</button></div>
+    el.innerHTML = `<div class="sheet card city"><h2>Harita <span>${esc(tamAdi(burasi(w)))}</span></h2><div class="menu"><button class="primary wide" data-a="semtler"><span class="rota-ikon">${icon("harita", 1.5)}</span><span>Rota<small>Semt ya da şehir seç</small></span></button></div>
       <h3>Duraklar</h3><div class="place-row duraklar">${durakDugme(w)}</div>
-      <p>Gitmek istediğin yere dokun, oraya yürü.</p>
+      <h3>Sokaklar</h3>${haritaAnahtar()}
       <div class="city-scroll"><canvas id="city" aria-label="${esc(semtAdi(burasi(w)))} sokakları"></canvas></div>
-      <h3>Yerler</h3>
-      <div class="place-row">${places(w).map((q) => `<button data-place="${q.id}">${placeIcon(q)}${esc(q.name)}</button>`).join("")}</div></div>`;
+      <p>Dokunduğun yere yürürsün.</p>${yerDugme(w)}</div>`;
     const cv = $<HTMLCanvasElement>("city"),
       box = cv.parentElement!;
     mapK = Math.max(12, Math.min(16, Math.floor(box.clientWidth / (W + 12))));

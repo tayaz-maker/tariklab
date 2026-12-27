@@ -88,7 +88,7 @@ function kur(w: World, key: string): Yol {
   // the suburban lines run under the open sky, past the town
   const ustte = !!y.ray && BANLIYO.has(y.ray.hat);
   if (y.bus?.mb) Object.assign(q, { soz: MBLAF[Math.floor(hash(w.seed, m, 83) * MBLAF.length)], yon: y.bus.mb.yon, dolu: y.bus.mb.dolu, kopru: y.bus.mb.kopru === undefined ? undefined : (y.bus.mb.kopru - y.bus.kalkis + MB_ARA / 2) / (y.bus.mb.in - y.bus.kalkis) });
-  if (y.ray) Object.assign(q, { ...(ustte ? { banliyo: true } : {}), hat: { ad: y.ray.hat, renk: y.ray.renk, duraklar: y.bus?.mb ? taninan(y.ray.d) : seyrek(y.ray.d) }, nereden: y.ray.d[0], nereye: y.ray.d.at(-1), renk: y.ray.renk });
+  if (y.ray) Object.assign(q, { ...(ustte ? { banliyo: true } : {}), ...(y.ray.hat === "TRAMVAY" ? { eski: true } : {}), hat: { ad: y.ray.hat, renk: y.ray.renk, duraklar: y.bus?.mb ? taninan(y.ray.d) : seyrek(y.ray.d) }, nereden: y.ray.d[0], nereye: y.ray.d.at(-1), renk: y.ray.renk });
   // those that have something to choose on the way keep their own pace; the others take as long as their picture does
   if (y.bus?.uc) {
     const a = alanOf(y.bus.uc.a), b = alanOf(y.bus.uc.b), hv = HAVALAR[y.bus.uc.hava];

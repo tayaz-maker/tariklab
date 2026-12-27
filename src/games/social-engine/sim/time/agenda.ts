@@ -30,6 +30,7 @@ import { kidDates } from "../family/child.ts";
 import { visits } from "../body/clinic.ts";
 import { roofDates } from "../money/dues.ts";
 import { wheelDates } from "../street/garage.ts";
+import { ucusDates } from "../street/ucus.ts";
 import { caperDates } from "../crime/caper.ts";
 import { fateDates } from "../body/fate.ts";
 import { shadeDates } from "../crime/shade.ts";
@@ -322,6 +323,7 @@ export function agenda(w: World, days = 31): Entry[] {
   if (allHere()) for (const q of halDates(w)) add(`hal:${q.id}`, q.m, "davet", q.title, q.note, { heavy: q.heavy });
   if (allHere()) for (const q of [...aksDates(w), ...disDates(w)]) add(`aks:${q.id}`, q.m, "davet", q.title, q.note);
   if (allHere()) for (const q of wheelDates(w)) add(q.id, q.m, q.id === "bulusma" ? "yildiz" : "arac", q.title, q.note);
+  if (allHere()) for (const q of ucusDates(w)) add("ucus", q.m, "bavul", q.title, q.note, { heavy: true });
   if (p.licence.st === 1) add("kurs", p.licence.at, "arac", "Sürücü kursu bitiyor", "sonra sınav");
   if (p.law.trial) add("dava", p.law.trial, "polis", "Duruşma", p.law.lawyer === 2 ? "Av. Selim Bey hazır" : p.law.lawyer ? "baro avukatı bakacak" : "avukatın yok", { heavy: true });
   if (p.crew.raid?.come) add("baskin", p.crew.raid.m, "tayfa", `Baskın · ${turfDef(p.crew.raid.turf).name}`, "köşede olacağına söz verdin", { heavy: true });
