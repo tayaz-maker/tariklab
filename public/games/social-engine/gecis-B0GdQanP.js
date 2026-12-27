@@ -1,0 +1,1 @@
+export{H as gec}from"./world-BA0tgog0.js";

@@ -203,7 +203,7 @@ export function kapiView(w: World, yer = ""): View {
       actions: l.filter((s) => ilceOf(kayitOf(s.to)!.ilce)!.ad === ad).map((s) => ({ id: `git:${s.to}:${s.tur}`, label: line(s).replace(/^./, (c) => c.toLocaleUpperCase("tr")), off: why || s.off })),
     }))), ...(ride && l.length ? [{
       title: ride.n.title + " · “Bırakayım mı?”",
-      note: ride.drank ? "İçki kokusu geliyor. “İki kadeh içtim.”" : "“Yer var, çantanı da arkaya atarız.”",
+      note: ride.drank ? "İçki kokusu geliyor. “İki kadeh içtim.”" : `“Yer var, çantanı da arkaya atarız.”${cok ? " Yukarıdan gideceğin semti seç, teklif orada." : ""}`,
       actions: [...(cok ? [] : l.filter((s) => s.tur === "durak")).map((s) => ({ id: `git:${s.to}:misafir:${ride.n.id}`, label: `${semtAdi(s.to)} · Arabaya bin` })),
         { id: "binme:" + ride.n.id, label: ride.drank ? "İçmişsin. Ben binmem, sen de sürme." : "Sağ ol, burada bekleyeceğim." }],
     }] : []), ...(!yer && k?.tur === "metrobus" && !iadeVar(w) ? iadeGrup(w) : []), ...(!yer && k && !why ? yatiGrup(w) : []), ...(!yer && !why && k?.tur === "iskele" && burasi(w) === FIRST ? iskeleGrup(w) : [])],

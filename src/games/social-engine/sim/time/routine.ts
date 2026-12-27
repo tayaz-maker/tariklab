@@ -204,6 +204,8 @@ function beside(w: World, x: number, y: number, skip = 0): [number, number] | nu
   return null;
 }
 const service = (p: Player, id: string): { x: number; y: number } | undefined => near(p, SERVICES.filter((s) => s.id === id));
+/** Whether this quarter has such a door: what it has not is kept off the map. */
+const varMi = (p: Player, id: string): boolean => (service(p, id)?.x ?? -1) >= 0;
 /** What can be eaten now, and from whom: the dearest dish that fits the purse for one who eats out, the most for the money otherwise. */
 function table(w: World, fine: boolean): { n: Npc; id: string } | null {
   const p = w.player;
@@ -430,9 +432,9 @@ function work(w: World, r: Routine, m: number): Chore | null {
 const libraryOpen = (w: World, m: number): boolean => kutupAcik(m) && !kapida(w, "kutup", m);
 const canDrill = (w: World, m: number): boolean => {
   const tod = todOf(m), p = w.player;
-  return tod >= DRILL.from && tod < DRILL.to - DRILL.minutes && p.done.idmanDay !== dayOf(m) && p.energy >= DRILL.minEnergy && !(isWinter(m) && isRaining(w, m)) && !kapida(w, "halisaha", m);
+  return varMi(w.player, "halisaha") && tod >= DRILL.from && tod < DRILL.to - DRILL.minutes && p.done.idmanDay !== dayOf(m) && p.energy >= DRILL.minEnergy && !(isWinter(m) && isRaining(w, m)) && !kapida(w, "halisaha", m);
 };
-const canPlay = (w: World, m: number): boolean => pitchOpen(w, m) && w.player.energy >= PITCH.minEnergy && w.player.money >= PITCH.price + 10 && !kapida(w, "halisaha", m);
+const canPlay = (w: World, m: number): boolean => varMi(w.player, "halisaha") && pitchOpen(w, m) && w.player.energy >= PITCH.minEnergy && w.player.money >= PITCH.price + 10 && !kapida(w, "halisaha", m);
 const gymPass = (p: Player, m: number): boolean => !!p.govde && (p.govde.uye > m || p.govde.f.gunluk === dayOf(m));
 const gymOpen = (w: World, m: number): boolean => salonAcik(m) && !kapida(w, "salon", m) && (w.player.govde?.f.kov ?? 0) <= m;
 function train(w: World, r: Routine, m: number): Chore | null {
@@ -479,7 +481,7 @@ function leisure(w: World, r: Routine, m: number): Chore {
       return n ? chore("dost", m, 45, { who: n.id }) : null;
     },
     idle = freeUntil(w) - m,
-    tea = (): Chore | null => (idle > 95 && tod >= KAHVE.open && tod < KAHVE.close - 60 && !kapida(w, "kahve", m) && !evdeKal(m + 130) && p.money >= 8 && !daily(r, "kahve", day) && again(r, "kahve", m) ? chore("kahve", m, 120) : null),
+    tea = (): Chore | null => (idle > 95 && varMi(p, "kahve") && tod >= KAHVE.open && tod < KAHVE.close - 60 && !kapida(w, "kahve", m) && !evdeKal(m + 130) && p.money >= 8 && !daily(r, "kahve", day) && again(r, "kahve", m) ? chore("kahve", m, 120) : null),
     shore = (): Chore | null => (!isRaining(w, m) && !isWinter(m) && !late && again(r, "bank", m) ? chore("bank", m, 60, { n: 25 + (turn % 25) }) : null),
     thing = (): Chore | null => {
       const list = p.house.items.filter((i) => FURN[i.k].use && i.k !== "halter" && !daily(r, `yok:${i.id}`, day) && (own(i.k) ? (i.k === "saksi" || again(r, "el", m)) && !elWhy(w, i.k) : FURN[i.k].use![1] > 0 && (i.k === "masa" || !(i.k in CRAFT_TOOLS)) && p.house.used[i.k] !== day && !(i.k === "camasir" && p.closet.kir < 35)));
