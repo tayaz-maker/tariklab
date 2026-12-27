@@ -260,7 +260,10 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
     for (const [x, y] of q.naps ?? []) clear(x, y, "kedi uykusu");
     const duran = [...(q.park?.arabalar ?? []).map(([x, y, a, sur]) => ({ k: "araba", x, y: sur ?? y, a })), ...(q.park?.motorlar ?? []).map(([x, y, a]) => ({ k: "motor", x, y, a })), ...(q.look.araclar ?? [])];
     no((q.trafik ?? []).length <= 3, "trafik: en çok üç şerit");
+    // the bus comes along the street of its stop from three dozen cells away, and goes on as far
+    const durak = s.kapilar.find((k) => k.tur === "durak");
     for (const l of q.trafik ?? []) {
+      no(!durak || durak.y < 17 !== l[2] < 17 || l[0] + l[1] + 2 < durak.x - 34 || l[0] - 2 > durak.x + 34, `trafik [${l}]: otobüsün yolunda; öbür caddeye al ya da duraktan 36 karo uzağa koy`);
       const at = seritEngeli(l, duran);
       no(l[1] >= 7 && !at, `trafik [${l}]: ${at ? `araba (${at}) noktasında bir şeye çarpıyor; şeridi kısalt ya da kaydır` : "en az 7 karo olmalı"}`);
     }

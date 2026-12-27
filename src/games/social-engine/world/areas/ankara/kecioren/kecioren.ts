@@ -163,7 +163,7 @@ export const semt: Semt = {
       [62, 20, 85, 25, "Kütükçü Alibey Caddesi"], [85, 20, 118, 25, "Sanatoryum Caddesi"], [0, 0, 120, 36, "Keçiören"],
     ],
     park: { arabalar: [[12.8, 23.2, 0], [21, 23, 0], [44, 23.25, 0], [81.5, 23, 0], [112.5, 23, 0]], motorlar: [[4.4, 12.2, 1], [34, 12.2, 0], [89, 23, 0.5]] },
-    trafik: [[9, 12, 11, 1], [27, 10, 22, 1], [103, 12, 11, 1]],
+    trafik: [[92, 24, 11, 1], [9, 12, 11, 1], [92, 24, 11, 1]],
     look: {
       houses: {
         "kec.tele": { wall: "#e6a697", trim: "#f7f4ee", roof: "tile", top: "#8f5167", anit: "tele" },

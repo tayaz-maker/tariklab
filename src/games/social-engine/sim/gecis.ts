@@ -27,7 +27,10 @@ import { drivingBays, nameOf, park, roadNear, strangers } from "./street/wheels.
 import { adAl, adVer } from "./street/yeradi.ts";
 import { burasi, evcilYerles, semtiOf, yerles } from "./yer.ts";
 
-export const KAPI = new Set(["kapi"]);
+/** The gate one stands at; and, where it leads to many places, the page of one of them: `kapi:ulus`. */
+export const kapiMi = (id: string): boolean => id === "kapi" || id.startsWith("kapi:");
+/** More places than this are chosen from first, and only then the way of going there. */
+const COK = 3;
 /** Asleep with the rest of their quarter: until somebody comes. */
 export const UYKU = 1e12;
 /** The seat on a coach from one city to another, in the lira of 2017 (the game's own figure). */
@@ -128,26 +131,35 @@ const yeri = (id: string): string => {
   const d = ilceOf(kayitOf(id)!.ilce)!;
   return `${semtAdi(id)}, ${d.ad === semtAdi(id) ? ilOf(d.id)!.ad : d.ad}`;
 };
-export function kapiView(w: World): View {
+export function kapiView(w: World, yer = ""): View {
   const k = kapiAt(w),
     p = w.player,
     why = engel(w),
-    l = k ? seferler(w, k) : [],
+    all = k ? seferler(w, k) : [],
+    yerler = [...new Set(all.map((s) => s.to))],
+    // a city with many places: first where to, on a page of its own how
+    cok = !yer && yerler.length > COK,
+    l = yer ? all.filter((s) => s.to === yer) : all,
     m = minuteOf(w),
-    line = (s: Sefer): string => `${semtAdi(s.to)} · ${s.tur === "araba" ? "kendi aracınla" : s.tur === "dolmus" ? "dolmuşla" : s.ray ? `${s.tur === "tramvay" ? "tramvayla" : "metroyla"} (${s.ray.hatlar.map((h) => h.ad).join(", ")})` : ILE[s.tur as Kapi["tur"]]} · ${s.dk} dk${s.tl ? ` · ${tl(s.tl)}` : ""}${s.tur === "dolmus" ? " · dolunca" : s.at > m ? ` · ${clockText(s.at)}` : ""}`,
+    line = (s: Sefer): string => `${yer ? "" : `${semtAdi(s.to)} · `}${s.tur === "araba" ? "kendi aracınla" : s.tur === "dolmus" ? "dolmuşla" : s.ray ? `${s.tur === "tramvay" ? "tramvayla" : "metroyla"} (${s.ray.hatlar.map((h) => h.ad).join(", ")})` : ILE[s.tur as Kapi["tur"]]} · ${s.dk} dk${s.tl ? ` · ${tl(s.tl)}` : ""}${s.tur === "dolmus" ? " · dolunca" : s.at > m ? ` · ${clockText(s.at)}` : ""}`,
     ride = k?.tur === "durak" && !why ? lift(w) : undefined,
     iller = [...new Set(l.map((s) => ilceOf(kayitOf(s.to)!.ilce)!.ad))];
   return {
-    title: k?.ad ?? "Yol",
-    sub: k?.tur === "yaya" ? "Sokak burada bitmiyor, yalnız adı değişiyor. Yokuş var, bilet yok." : k?.tur === "iskele" ? "Vapur tarifesi camda asılı; martılar tarifesiz çalışıyor." : k?.tur === "otogar" ? "Peronda anons var; ne dediğini kimse anlamadı, herkes doğru otobüse bindi." : "Tabelada saatler yazıyor. Otobüs de kendi saatini yazıyor.",
+    title: yer ? semtAdi(yer) : (k?.ad ?? "Yol"),
+    sub: yer ? `${k?.ad ?? "Yol"} · neyle gideceğini seç.` : k?.tur === "metro" ? "Yürüyen merdiven bugün çalışıyor. Sağda dur, solda acelesi olan var." : k?.tur === "yaya" ? "Sokak burada bitmiyor, yalnız adı değişiyor. Yokuş var, bilet yok." : k?.tur === "iskele" ? "Vapur tarifesi camda asılı; martılar tarifesiz çalışıyor." : k?.tur === "otogar" ? "Peronda anons var; ne dediğini kimse anlamadı, herkes doğru otobüse bindi." : "Tabelada saatler yazıyor. Otobüs de kendi saatini yazıyor.",
     lines: [["Buradasın", yeri(burasi(w))], ["Cebindeki", tl(p.money)]],
-    groups: [...iller.map((ad) => ({
+    groups: [...(cok ? [{ title: "Nereye?", actions: yerler.map((id) => {
+      const q = all.filter((s) => s.to === id), dk = q.map((s) => s.dk), en = Math.min(...q.map((s) => s.tl));
+      // one way of going there is no choice: it is taken at once
+      if (q.length === 1) return { id: `git:${id}:${q[0].tur}`, label: `${semtAdi(id)}${q[0].ray ? ` · ${q[0].ray.hatlar.map((h) => h.ad).join(", ")}` : ""} · ${q[0].dk} dk · ${en ? tl(en) : "ücretsiz"} · ${clockText(q[0].at)}`, off: why || q[0].off };
+      return { id: `go:kapi:${id}`, label: `${semtAdi(id)} · ${Math.min(...dk)}–${Math.max(...dk)} dk · ${en ? `en az ${tl(en)}` : "ücretsiz de var"}`, off: why || undefined };
+    }) }] : iller.map((ad) => ({
       title: ad,
-      actions: l.filter((s) => ilceOf(kayitOf(s.to)!.ilce)!.ad === ad).map((s) => ({ id: `git:${s.to}:${s.tur}`, label: line(s), off: why || s.off })),
-    })), ...(ride && l.length ? [{
+      actions: l.filter((s) => ilceOf(kayitOf(s.to)!.ilce)!.ad === ad).map((s) => ({ id: `git:${s.to}:${s.tur}`, label: line(s).replace(/^./, (c) => c.toLocaleUpperCase("tr")), off: why || s.off })),
+    }))), ...(ride && l.length ? [{
       title: ride.n.title + " · “Bırakayım mı?”",
       note: ride.drank ? "İçki kokusu geliyor. “İki kadeh içtim.”" : "“Yer var, çantanı da arkaya atarız.”",
-      actions: [...l.filter((s) => s.tur === "durak").map((s) => ({ id: `git:${s.to}:misafir:${ride.n.id}`, label: `${semtAdi(s.to)} · Arabaya bin` })),
+      actions: [...(cok ? [] : l.filter((s) => s.tur === "durak")).map((s) => ({ id: `git:${s.to}:misafir:${ride.n.id}`, label: `${semtAdi(s.to)} · Arabaya bin` })),
         { id: "binme:" + ride.n.id, label: ride.drank ? "İçmişsin. Ben binmem, sen de sürme." : "Sağ ol, burada bekleyeceğim." }],
     }] : [])],
     closed: l.length ? undefined : "Buradan şimdilik bir yere sefer yok.",

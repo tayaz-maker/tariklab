@@ -163,7 +163,7 @@ export const semt: Semt = {
       [76, 20, 118, 26, "Natoyolu Caddesi"], [0, 0, 120, 36, "Mamak"],
     ],
     park: { arabalar: [[13, 23.3, 0], [29, 23, 0], [62, 23.3, 0], [82, 23, 0], [111, 23, 0]], motorlar: [[7, 12, 0], [33, 12, 0], [96, 23.3, 0.6]] },
-    trafik: [[19, 8, 11, 1], [67, 10, 22, 1], [101, 11, 11, 1]],
+    trafik: [[99, 17, 11, 1], [19, 8, 11, 1], [99, 8.5, 22, 1]],
     look: {
       houses: {
         "mam.mektep": { wall: "#d98655", trim: "#f9deba", roof: "tile", top: "#b34331", anit: "mektep" },

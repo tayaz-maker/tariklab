@@ -160,7 +160,7 @@ export const semt: Semt = {
       [77, 13, 81, 20, "Akay"], [2, 20, 118, 24, "Atatürk Bulvarı"], [36, 24, 81, 26, "Bakanlıklar"], [81, 24, 118, 26, "Kavaklıdere"], [0, 0, 120, 36, "Çankaya"],
     ],
     park: { arabalar: [[16, 22.6, 0], [21, 23.3, 0], [63.5, 23.3, 0], [85.5, 23.3, 0], [96.5, 23.3, 0]], motorlar: [[28.5, 12.2, 1.4], [87, 12.4, 1.57], [97, 23.3, 0.4]] },
-    trafik: [[68, 12, 22, 1], [100, 10, 22, 1], [106, 10, 11, 1]],
+    trafik: [[106, 10, 11, 1], [100, 10, 22, 1]],
     look: {
       houses: {
         "cnk.kehribar": { wall: "#f2c27e", trim: "#fff3e4", roof: "flat", top: "#ab5637", sign: ["KEHRİBAR APT", "#53314a", "#fff1ba"], balcony: true, shutter: "#ab5637" },

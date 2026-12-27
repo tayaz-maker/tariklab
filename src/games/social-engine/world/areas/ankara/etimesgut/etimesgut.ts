@@ -161,7 +161,7 @@ export const semt: Semt = {
       [74, 20, 87, 26, "Ankara Şeker Fabrikası"], [87, 20, 118, 26, "İstasyon Caddesi"], [0, 0, 120, 36, "Etimesgut"],
     ],
     park: { arabalar: [[11.7, 23.4, 0], [38, 23, 0], [67, 23, 0], [89, 23.2, 0], [110, 23.3, 0]], motorlar: [[18, 12.4, 0], [57, 23, 0], [85, 23.2, 0]] },
-    trafik: [[4, 7, 11, 1], [19, 12, 22, 1], [82, 12, 11, 1]],
+    trafik: [[78, 19, 11, 1], [4, 7, 11, 1], [97, 9.5, 22, 1]],
     look: {
       houses: {
         "eti.eryaman": { wall: "#cfdae1", trim: "#f5f5ff", roof: "tile", top: "#526881", anit: "eryaman" },

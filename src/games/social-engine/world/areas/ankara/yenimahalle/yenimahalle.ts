@@ -166,7 +166,7 @@ export const semt: Semt = {
       [0, 0, 120, 36, "Yenimahalle"],
     ],
     park: { arabalar: [[6, 23.2, 0], [22, 23, 0], [53, 23.3, 0], [89, 23.4, 0], [112, 23, 0]], motorlar: [[7, 12, 1], [32, 23, 0], [101, 12, 0.25]] },
-    trafik: [[21, 11, 11, 1], [48, 11, 11, 1], [61, 10, 22, 1]],
+    trafik: [[20, 30, 11, 1], [92, 7, 22, 1], [20, 30, 11, 1]],
     look: {
       houses: {
         "yen.batikent": { wall: "#8da9be", trim: "#fff7df", roof: "tile", top: "#495374", anit: "batikent" },
