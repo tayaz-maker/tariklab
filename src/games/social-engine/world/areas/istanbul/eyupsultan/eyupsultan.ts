@@ -23,7 +23,9 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./eyupsultan.mekanlar.ts";
+import { MULK } from "./eyupsultan.mulk.ts";
 import { YAPILAR } from "./eyupsultan.yapilar.ts";
+import { AYVANSARAY } from "../metrobus.yapilar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [56, 23], "eyp.disarida", s, e, days);
 
@@ -99,12 +101,12 @@ export const semt: Semt = {
       ["meet4", "meet", 63.5, 19.5, 1, 0], ["meet5", "meet", 69.5, 12.5, -1, 0], ["meet6", "meet", 85.5, 12.5, 1, 0],
       ["meet7", "meet", 97.5, 18.5, -1, 0],
     ],
-    solid: [[50, 16, 55, 17], [89, 16, 100, 17], [98, 17, 101, 18]],
+    solid: [[7, 24, 10, 25], [50, 16, 55, 17], [89, 16, 100, 17], [98, 17, 101, 18]],
     lamps: [
       [3, 12.9], [12, 12.9], [21, 12.9], [29, 12.9], [42, 12.9], [49, 12.9], [61, 12.9], [71, 12.9],
       [80, 12.9], [90, 12.9], [102, 12.9], [114, 12.9], [3, 23.9], [12, 23.9], [22, 23.9], [29, 23.9],
       [40, 23.9], [50, 23.9], [60, 23.9], [69, 23.9], [81, 23.9], [92, 23.9], [105, 23.9], [116, 23.9],
-      [8, 26.2], [17, 26.2], [27, 26.2], [39, 26.2], [48, 26.2], [55, 26.2], [66, 26.2], [73, 26.2],
+      [1.8, 26.2], [17, 26.2], [27, 26.2], [39, 26.2], [48, 26.2], [55, 26.2], [66, 26.2], [73, 26.2],
       [81, 26.2], [90, 26.2], [100, 26.2], [109, 26.2], [118, 26.2],
     ],
     services: [
@@ -201,7 +203,7 @@ export const semt: Semt = {
         grass: ["#60ab78", "#5aa179", "#85b463"], alley: ["#dea584", "#caa28d", "#e6b998"], alleyJ: "#9b756a",
       },
       resimler: {
-        ...YAPILAR,
+        ...YAPILAR, metrobus: AYVANSARAY,
         sundurma: {
           w: 66, h: 42, ox: 0, oy: -42, sh: [33, 39, 32, 3],
           ciz: [
@@ -235,7 +237,7 @@ export const semt: Semt = {
         ["ALİBEYKÖY", "YOLU"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
-        { k: "sundurma", x: 55, y: 25 }, { k: "merdiven", x: 98, y: 18 }, { k: "sadirvan", x: 50, y: 17 },
+        { k: "metrobus", x: 7, y: 25 }, { k: "sundurma", x: 55, y: 25 }, { k: "merdiven", x: 98, y: 18 }, { k: "sadirvan", x: 50, y: 17 },
         { k: "guvercin", x: 55, y: 19 }, { k: "lokma", x: 62, y: 19 }, { k: "teleferik", x: 88.5, y: 17 },
         { k: "iskele", x: 55, y: 30 }, { k: "karsi", x: 30, y: 35 }, { k: "bayrak", x: 4, y: 9.6 },
         { k: "dolmus", x: 37, y: 25 }, { k: "levha", x: 4, y: 25, a: 0 }, { k: "levha", x: 13, y: 25, a: 1 },
@@ -248,7 +250,7 @@ export const semt: Semt = {
         { k: "pot", x: 19.24, y: 20.64, a: 1 }, { k: "pot", x: 31.24, y: 20.64, a: 0 }, { k: "notice", x: 44.24, y: 20.64, a: 1 },
         { k: "board", x: 72.24, y: 20.64, a: 0 }, { k: "pot", x: 83.24, y: 20.64, a: 1 }, { k: "pot", x: 108.24, y: 20.64, a: 0 },
       ],
-      flags: [[6, 26.2, 4, "isik"], [72.5, 26.2, 3, "isik"]],
+      flags: [[34.6, 26.2, 4, "isik"], [72.5, 26.2, 3, "isik"]],
       birds: [54, 18],
       short: {
         "eyp.karakol": "Polis", "eyp.zal": "Zal", "eyp.terzi": "Sırma", "eyp.han": "Çarşı",
@@ -267,6 +269,7 @@ export const semt: Semt = {
   },
   kediler: [["eyp.kece", "Keçe", 1], ["eyp.servi", "Servi", 2], ["eyp.masal", "Masal", 0], ["eyp.lale", "Lale", 4], ["eyp.gumus", "Gümüş", 3]],
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Kaç kişi gelecekti?", "Meydana varınca sayarız."],
     ["Yem kimde kaldı?", "Ceplerimi güvercinler daha iyi bilir."],
@@ -280,6 +283,7 @@ export const semt: Semt = {
     { tur: "iskele", ad: "Eyüpsultan İskelesi", x: 58.5, y: 28.5 },
     { tur: "durak", ad: "Eyüpsultan Meydanı", x: 56.5, y: 23.55 },
     { tur: "metro", ad: "Eyüpsultan Teleferik · T5", x: 101.5, y: 18.5 },
+    { tur: "metrobus", ad: "Ayvansaray Metrobüs", x: 8.6, y: 25.5 },
   ],
   imza: {
     yer: "İskeleye inen sokakta lokmanın kokusu önce geliyor, kâğıttaki sıcaklığı sonra.",

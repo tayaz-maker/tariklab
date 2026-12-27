@@ -19,6 +19,7 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./mecidiyekoy.mekanlar.ts";
+import { MULK } from "./mecidiyekoy.mulk.ts";
 import { YAPILAR } from "./mecidiyekoy.yapilar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [62, 23], "mcd.disarida", s, e, days);
@@ -257,6 +258,7 @@ export const semt: Semt = {
   },
   kediler: [["mcd.telsiz", "Telsiz", 2], ["mcd.fotokopi", "Fotokopi", 0], ["mcd.asansor", "Asansör", 4], ["mcd.poset", "Poşet", 1], ["mcd.dugme", "Düğme", 3]],
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Altgeçit nerede?", "Şu herkesin kaybolduğu yerde."],
     ["Sen kaçıncı kattasın?", "Asansör bozuksa girişteyim."],
@@ -270,6 +272,7 @@ export const semt: Semt = {
     { tur: "yaya", ad: "Şişli yolu", x: 2.5, y: 22.5 },
     { tur: "durak", ad: "Mecidiyeköy Meydanı", x: 62.5, y: 23.55 },
     { tur: "metro", ad: "Şişli–Mecidiyeköy · M2 M7", x: 65.5, y: 18.5 },
+    { tur: "metrobus", ad: "Mecidiyeköy Metrobüs", x: 55.5, y: 17.5 },
   ],
   imza: {
     yer: "Üstte yol, altta bir başka yol. Arada kalan meydanda herkes saatine bakıyor.",
