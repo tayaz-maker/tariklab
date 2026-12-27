@@ -159,6 +159,7 @@ export class Life {
         res.onTime = this.m <= due + 2 * DAY;
       }
     }
+    if (this.w.kaza) this.book("araç", () => serviceAct(this.w, "kaza", "tutanak", 0));
     if (this.w.fight) this.fight();
     // a word about one's own life is answered there and then, the way anybody with a head would
     if (this.p.career.at?.k === "can") this.book("sağlık", () => momentAct(this.w, bestWay(this.w)));

@@ -98,20 +98,22 @@ export const gull = (up: boolean): HTMLCanvasElement =>
 export const HX = 38,
   HY = 62;
 const riders = new Map<string, { cv: HTMLCanvasElement; ring: HTMLCanvasElement | null }>();
-export function riding(look: Look, k: string, col: number, a: number, winter: boolean, load: boolean, me: boolean): { cv: HTMLCanvasElement; ring: HTMLCanvasElement | null } {
+export function riding(look: Look, k: string, col: number, a: number, winter: boolean, load: boolean, me: boolean, mod = "", step = 0): { cv: HTMLCanvasElement; ring: HTMLCanvasElement | null } {
   const turn = turnOf(a),
-    key = `${Object.values(look).join()}|${k}${col}|${turn}|${winter}${load}${me}`;
+    key = `${Object.values(look).join()}|${k}${col}|${turn}|${winter}${load}${me}${mod}${step}`;
   let r = riders.get(key);
   if (r) return r;
   if (riders.size > 160) riders.clear();
   const cv = document.createElement("canvas"),
-    s = sight(k, col, a, load),
+    s = sight(k, col, a, load, mod, step),
     at = (turn / 24) * Math.PI * 2,
     cos = Math.cos(at),
     sin = Math.sin(at),
     [along] = SEAT[k],
     dir: Dir = Math.abs(cos) > 0.55 ? 2 : sin > 0 ? 0 : 1,
-    who = person(look, { dir, pose: "ride", step: 0, winter }, dir === 2 && cos < 0);
+    pedalling = k === "bisiklet",
+    phase = pedalling && (dir === 0 || (dir === 2 && cos < 0)) ? (step + 2) % 4 : step,
+    who = person(look, { dir, pose: pedalling ? "pedal" : "ride", step: phase, winter }, dir === 2 && cos < 0);
   cv.width = HX * 2;
   cv.height = HY + 26;
   const g = cv.getContext("2d")!,

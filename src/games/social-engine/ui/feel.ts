@@ -6,7 +6,7 @@ import type { World } from "../core/types.ts";
 import { dateOf, minuteOf } from "../core/time.ts";
 import { seasonShown } from "../core/season.ts";
 import { homeOfTier, isSheltered, T, tileAt, venueAt } from "../world/district.ts";
-import { KINDS, rideOf } from "../sim/street/wheels.ts";
+import { KINDS, VEHICLES, rideOf } from "../sim/street/wheels.ts";
 import { word } from "../render/font.ts";
 import { Pix, OUT, hex, lt } from "../render/pix.ts";
 import type { Fx, Ground } from "../render/fx.ts";
@@ -115,18 +115,19 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
     const c = rideOf(w);
     if (p.on !== was.on) {
       const k = c?.k ?? "";
-      if (p.on !== null) o.audio.ui.start(k !== "" && KINDS[k].two);
-      else o.audio.ui.getoff();
+      if (p.on === null) o.audio.ui.getoff();
+      else if (KINDS[k]) o.audio.ui.start(KINDS[k].two);
       was.on = p.on;
       was.a = c?.a ?? 0;
     }
     if (c && now - trackAt > 46) {
       const g = ground(w, c.x, c.y),
         swing = Math.abs(Math.atan2(Math.sin(c.a - was.a), Math.cos(c.a - was.a))) / Math.max(0.016, (now - trackAt) / 1000),
-        slide = c.v > 2.6 && swing > 2.4;
+        speed = Math.abs(c.v), direction = Math.sign(c.v),
+        slide = speed > 2.6 && (swing > 2.4 || !!p.brake);
       trackAt = now;
       was.a = c.a;
-      if (c.v > 0.4) o.fx.wheel(c.x, c.y, Math.cos(c.a), Math.sin(c.a), c.v, g, slide, KINDS[c.k].two ? 0 : 0.3);
+      if (speed > 0.4) o.fx.wheel(c.x, c.y, Math.cos(c.a) * direction, Math.sin(c.a) * direction, speed, g, slide, VEHICLES[c.k].two ? 0 : 0.3);
       if (slide && g !== "grass" && g !== "snow" && now - screechAt > MOTION.skid) {
         screechAt = now;
         o.audio.ui.skid(g === "wet");

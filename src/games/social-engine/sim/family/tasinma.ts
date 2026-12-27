@@ -212,12 +212,13 @@ function yola(w: World): void {
   const p = w.player,
     t = p.tasin!,
     m = minuteOf(w),
-    dk = yol(evSemti(w), t.to).dk + 25;
+    nerden = evSemti(w),
+    dk = yol(nerden, t.to).dk + 25;
   evDegis(w);
   t.adim = 1;
   p.routine.on = false;
   hold(w, "yolda", dk);
-  w.yolda = { to: t.to, how: "kamyon", at: m + dk, kapi: 0 };
+  w.yolda = { to: t.to, how: "kamyon", at: m + dk, kapi: 0, nerden };
 }
 export function tasinAct(w: World, id: string, ok: boolean): string {
   const p = w.player,

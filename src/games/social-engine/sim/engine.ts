@@ -71,6 +71,7 @@ import { gorusMinute } from "./crime/gorus.ts";
 import { semtMinute } from "./street/semt.ts";
 import { fameMinute } from "./street/fame.ts";
 import { damaMinute, damaPaper, damaTick } from "./street/dama.ts";
+import { passengerTick } from "./street/yolcu.ts";
 import { quarterMinute } from "./street/quarter.ts";
 import { halMinute } from "./body/hal.ts";
 import { aksMinute } from "./play/aksam.ts";
@@ -122,6 +123,7 @@ export function step(w: World): void {
   if (w.player.house.folk?.length && !evdenUzak(w)) folkTick(w);
   if (w.player.house.sokak || w.player.house.yan) kidTick(w);
   if (w.tick % TPM === 0) minute(w, m);
+  if ((w.yolcu || (w.player.on !== null && w.tick % TPM === 0)) && allHere()) passengerTick(w, m);
 }
 /** What happens once a minute. It stands on its own because a tick is small and always the same, and this is neither: kept
  * together, the browser's compiler threw away its work on both every time something new happened in the street. */
@@ -265,7 +267,8 @@ function elsewhere(w: World, m: number): void {
   adMinute(w, m);
   habitMinute(w, m);
   fameMinute(w, m);
-  damaPaper(w);
+  if (w.taksi) damaMinute(w, m);
+  else damaPaper(w); // any moped left behind in Daramcık still goes back to Rasim
   quarterMinute(w, m);
   halMinute(w, m);
   aksMinute(w, m);

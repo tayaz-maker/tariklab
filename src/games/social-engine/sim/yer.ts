@@ -1,6 +1,6 @@
 // Where somebody is. A life says which quarter (w.place, left out for Daramcık); the map everybody reads follows it (world/map.ts: lay). This much
 // is needed before the first screen; going from one to another is in sim/gecis.ts.
-import type { Npc, World } from "../core/types.ts";
+import type { Npc, Wheels, World } from "../core/types.ts";
 import { clockText, minuteOf } from "../core/time.ts";
 import { FIRST, HERE, evKur, evYeri, homeOfTier, homeSpots, isKnown, lay, spotsOf, venueAt } from "../world/district.ts";
 import { semtinden } from "../world/areas/index.ts";
@@ -10,6 +10,9 @@ export const saati = (w: World): string => (venueAt(w.player.x, w.player.y)?.giz
 /** Whether there is a broadcast from the closed house at this minute of the day (over midnight). */
 export const kulupAcik = (k: { from: number; to: number }, tod: number): boolean => tod >= k.from || tod < k.to;
 export const burasi = (w: World): string => w.place ?? FIRST;
+/** Cars left behind share a single off-map coordinate. Their parking records stay with their quarter. */
+export const aracSemti = (w: World, c: Wheels): string | undefined =>
+  c.x > 0 ? burasi(w) : Object.entries(w.areas ?? {}).find(([, q]) => q.cars?.some(([id]) => id === c.id))?.[0];
 /** The quarter one's home is in. */
 export const evSemti = (w: World): string => w.player.home.semt ?? FIRST;
 /** In another quarter than one's own bed is. */
@@ -32,7 +35,9 @@ export function bagliSemtler(w: World): { is: string[]; gidilen: string[] } {
     not = (l: string[]): string[] => [...new Set(l)].filter((id) => id !== FIRST && !isKnown(id)),
     posts = [c.job?.post, c.seek?.post, w.player.service.job?.post, ...c.past.map((q) => q.post)].flatMap((id) => (id ? [semtinden(id)] : [])),
     is = not(posts.concat(w.player.shop?.subeler?.map((q) => q.semt) ?? []));
-  return { is, gidilen: not(Object.keys(w.player.done).flatMap((k) => (k.startsWith("semt:") ? [k.slice(5)] : []))).filter((id) => !is.includes(id)) };
+  const visited = Object.keys(w.player.done).flatMap((k) => (k.startsWith("semt:") ? [k.slice(5)] : []));
+  if (w.yolda) visited.push(w.yolda.to); // the first visit can be saved before the map has arrived
+  return { is, gidilen: not(visited).filter((id) => !is.includes(id)) };
 }
 /** What has to be fetched before this life can go on: where one is, and where one lives. */
 export const beklenen = (w: World): string[] => [...new Set([burasi(w), evSemti(w)])].filter((id) => !isKnown(id));

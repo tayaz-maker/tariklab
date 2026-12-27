@@ -18,7 +18,7 @@ import { text } from "../phone.ts";
 import { loadText, room } from "../rpg.ts";
 import { bump } from "../stats.ts";
 import { DRUGS, STUFF, has } from "../body/vice.ts";
-import { KINDS, nameOf } from "../street/wheels.ts";
+import { VEHICLES, nameOf } from "../street/wheels.ts";
 
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 const r3 = (v: number): number => Math.round(v * 1000) / 1000;
@@ -175,7 +175,7 @@ export const evde = (w: World): boolean => venueAt(w.player.x, w.player.y)?.id =
 export function bagaj(w: World): number | null {
   const p = w.player,
     c = p.on !== null ? p.cars.find((q) => q.id === p.on) : p.cars.find((q) => q.how === "own" && !q.towed && Math.hypot(q.x - p.x, q.y - p.y) < 2.4);
-  return c && c.how === "own" && !KINDS[c.k].two ? c.id : null;
+  return c && c.how === "own" && !VEHICLES[c.k].two ? c.id : null;
 }
 const kitap = (w: World, where: "ev" | "car", id = 0): Record<string, number> => {
   const z = (w.player.zula ??= {});
@@ -193,7 +193,7 @@ export function ustView(w: World): View {
       title: where === "ev" ? "Dolabın arkası" : "Bagaj", note: `${note} Şu an: ${says(store)}.`,
       actions: at ? [...mine.map((k): Action => ({ id: `koy:${where}:${k}`, label: `${ad(k)}: ${where === "ev" ? "arkasına koy" : "bagaja koy"}` })), ...Object.keys(store ?? {}).map((k): Action => ({ id: `al:${where}:${k}`, label: `${ad(k)}: üstüne al`, ...(fazla(p, k) ? { off: "üstünde iki alet var" } : {}) }))] : [{ id: "uzak", label: off, off: " " }],
     }),
-    own = p.cars.find((c) => c.how === "own" && !KINDS[c.k].two);
+    own = p.cars.find((c) => c.how === "own" && !VEHICLES[c.k].two);
   return {
     title: UST.title, sub: UST.not, lines: [["Elinin altında", aletler(p).map(ad).join(", ") || "bir şey yok"], ["Ceketin altında", has(p, "celik") ? "çelik yelek" : "gömlek"], ["Yük", loadText(p)]],
     groups: [

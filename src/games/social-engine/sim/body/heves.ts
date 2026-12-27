@@ -17,7 +17,7 @@ import { bump } from "../stats.ts";
 import { visible } from "../people/npc.ts";
 import { present } from "../family/household.ts";
 import { hasNumber } from "../phone.ts";
-import { KINDS, rideOf } from "../street/wheels.ts";
+import { VEHICLES, rideOf } from "../street/wheels.ts";
 
 type At = NonNullable<Career["at"]>;
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
@@ -375,7 +375,7 @@ export function hevesMinute(w: World, m: number, ask: (id: string, what: string,
   for (const [why, [id, g]] of Object.entries(BIRAKIR)) if (p.duygu?.f[`b:${why}`] === m) korkut(w, id, g);
   // ten minutes of it at a stretch are a ride
   const on = p.on === null ? null : rideOf(w);
-  if (on && KINDS[on.k]?.two && Math.abs(on.v) > 2) {
+  if (on && VEHICLES[on.k]?.two && Math.abs(on.v) > 2) {
     h.f.surus = (h.f.surus ?? 0) + 5;
     if (h.f.surus === 10) h.f.motor = (h.f.motor ?? 0) + 1;
   } else if (!on) delete h.f.surus;

@@ -109,6 +109,7 @@ export function bringForward(w: World): World {
   moveIn(w);
   for (const q of p.props) q.label = SALES[q.id]?.label ?? q.label; // every deed has a door now, and the door a name
   settleIn(w);
+  delete w.player.brake;
   w.v = SAVE_VERSION;
   return w;
 }

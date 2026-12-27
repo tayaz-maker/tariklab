@@ -71,6 +71,7 @@ export const semt: Semt = {
       dukkan("sube", 44, 3, 9), dukkan("plak", 65, 3, 9, "books"), dukkan("kitapci", 84, 3, 6, "books"),
     ],
     props: [
+      ["pump", 118, 19], // On the solid end of the block, clear of the pavement.
       ["duvar", 115, 14], ["kayiprafi", 113, 14], ["yayinmasasi", 115, 15], ["pikapdolabi", 113, 17], ["koltuk", 113, 16], ["koltuk", 113, 18], ["koltuksol", 117, 18], ["stool", 115, 16], ["stool", 116, 16], ["rug", 114, 17],
       ["crate", 44, 6, 2], ["crate", 45, 6, 0], ["planter", 52, 8, 1], ["rug", 48, 6],
       ["books", 66, 6, 2], ["books", 67, 6, 3], ["books", 84, 6, 1],
@@ -94,6 +95,7 @@ export const semt: Semt = {
     services: [
       { id: "karakol", label: "Kadıköy Polis Merkezi'ne gir", x: 2.5, y: 9.5 },
       { id: "sube", label: "Şube · Saatli Han", x: 51.5, y: 6.5 },
+      { id: "benzin", label: "Pompaya yanaş · Moda Caddesi", x: 117.5, y: 20.5 },
       { id: "atm", label: "ATM'yi kullan · Söğütlüçeşme", x: 31.5, y: 9.5 }, { id: "eczane", label: "Aydın Eczanesi'ne gir", x: 92.5, y: 9.5 }, { id: "berber", label: "Kuaför İbo'nun koltuğuna otur", x: 45.5, y: 20.5 },
       { id: "atm", label: "ATM'yi kullan · Moda Caddesi", x: 64.5, y: 20.5 }, { id: "ibadet", label: "İskele Camii'ne gir", x: 7.5, y: 23.5 }, { id: "ibadet", label: "Aya Triada'ya gir", x: 103.5, y: 9.5 }, { id: "kopuk", label: "Köpük Çamaşırhane'ye gir", x: 115.5, y: 20.5 },
     ],
@@ -120,7 +122,8 @@ export const semt: Semt = {
       [36, 13, 39, 20, "Güneşlibahçe Sokak"], [72, 13, 76, 20, "Kadife Sokak"], [88, 13, 106, 20, "Moda Parkı"], [30, 20, 60, 24, "Mühürdar Caddesi"], [60, 20, 118, 24, "Moda Caddesi"], [106, 24, 114, 27, "Tek Pota"], [0, 24, 84, 27, "Rıhtım"], [84, 24, 120, 27, "Moda Sahili"],
       [42, 3, 44, 9, "Kuşdili Caddesi"], [111, 13, 113, 20, "Şifa Sokak"], [0, 0, 120, 36, "Kadıköy"],
     ],
-    park: { arabalar: [[42.9, 5.6, 1.57], [65, 23.2, 0], [76, 23.2, 0], [80.5, 23.2, 0], [90, 23.2, 0], [106.6, 23.2, 0]], motorlar: [[34.6, 12.5, 1.2], [68.6, 12.5, 1.9], [91.6, 12.5, 1.2], [58.6, 21.2, 1.9]] },
+    park: { arabalar: [[42.9, 5.6, 1.57], [65, 23.2, 0], [76, 23.2, 0], [80.5, 23.2, 0], [90, 23.2, 0], [106.6, 23.2, 0, 20.8]], motorlar: [[34.6, 12.5, 1.2], [68.6, 12.5, 1.9], [91.6, 12.5, 1.2], [58.6, 21.2, 1.9]] },
+    trafik: [[71.5, 17, 11, 1], [96, 18, 11, 1], [71.5, 17, 11, 1]],
     look: {
       houses: {
         "kad.menekse": { wall: "#c8a8e8", trim: "#fff2ff", roof: "flat", top: "#6a4a9a", balcony: true, shutter: "#5a3a8a", sign: ["MENEKŞE APT", "#3f2270", "#ffe08a"] },

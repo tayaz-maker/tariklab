@@ -26,6 +26,9 @@ aynı adla durur. Örnek: fatura → `sim/money/bills.ts`, `world/money/bills.ts
 | Yeni semt | `scripts/social-engine/semt-yeni.mjs` dosyalarını kurar (`world/areas/…`, listede bir satır), `semt-bak.mjs` denetler ve resimlerini çıkarır: [SEMT_REHBERI.md](SEMT_REHBERI.md); hangileri: [YERLER.md](YERLER.md) | `tests/semt-kurallari.ts`, `tests/gecis.test.ts`, `tests/semtler.test.ts`, sayfada `semtler.mjs` |
 | Bir yerin yapısı, cami, heykel, otobüs | Yerin kendi `….yapilar.ts` dosyası; herkesin kullandığı `world/areas/ortak.yapilar.ts`; yeni çizim komutu `world/plan.ts: Komut` ve `render/resim.ts` | `tests/semt-kurallari.ts` |
 | Bir ilçenin kira, satış, geçim katsayısı, yol süresi | `world/turkiye.ts` | `tests/gecis.test.ts` |
+| Metro ya da tramvay hattı, durak | `world/ulasim.ts`; yerin durağı `world/areas/index.ts: istasyon` | `tests/ulasim.test.ts` |
+| Yolculuk sahnesi | `render/yol/`, ekranı `ui/street/gecit.ts`, kulak misafiri sözler `world/street/laflar.ts` | `scripts/social-engine/gecit.mjs` |
+| Yerin arabaları | Yerin dosyasında `plan.trafik` | `tests/akis.test.ts` |
 | Yeni iş | `world/work/jobs.ts` bir satır, anları `world/work/moments.ts` | `tests/career.test.ts` |
 | Yeni kurs, okul | `world/work/schools.ts` | `tests/school.test.ts` |
 | Yeni dükkân türü | `world/work/shops.ts` | `tests/shop.test.ts` |
