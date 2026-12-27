@@ -72,7 +72,7 @@ export const YAPILAR: Record<string, Resim> = {
       ["blok", 64, 88, 72, 41, "#c6cec9"], ["r", 76, 108, 48, 22, ink],
       ...pencereler(81, 119, 3, [110], 11, 18, steel), ["r", 80, 117, 40, 1, red],
       ["blok", 58, 96, 84, 13, "#3a606f"], ["harf", 73, 99, "YEŞİLYURT", white],
-      ["levha", 165, 104, "ACİL", red, white], ["r", 154, 110, 22, 20, ink], ["r", 164, 110, 2, 19, steel],
+      ["levha", 165, 96, "ACİL", red, white], ["r", 154, 110, 22, 20, ink], ["r", 164, 110, 2, 19, steel],
       ...steps(80, 129, 40), ...olive(26, 134), ...bush(140, 131), ...bush(185, 131),
     ],
     gece: [

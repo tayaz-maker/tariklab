@@ -19,7 +19,9 @@ import { seritEngeli } from "../sim/street/akis.ts";
 import { serviceView } from "../sim/services.ts";
 import { CH, CW, paintRoom, signSpot } from "../render/buildings.ts";
 import { TONES } from "../render/ground.ts";
-import { resim } from "../render/resim.ts";
+import { write, wordWidth } from "../render/font.ts";
+import { CLEAR, Pix, hex } from "../render/pix.ts";
+import { resim, strokes } from "../render/resim.ts";
 import { isThing } from "../render/things.ts";
 
 /** At least so many of each. */
@@ -81,6 +83,22 @@ function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: st
     const ip = (q.look.flags ?? []).find(([x, y, l, tur]) => tur !== "isik" && Math.abs(y - d.y) < 1.6 && d.x + 1.5 > x && d.x - 1.5 < x + l);
     no(!ip, `${ad} asılı ${ip?.[3] === "fener" ? "fenerlerin" : "bayrakların"} arkasında (${ip?.slice(0, 3)}); birini kaydır`);
     no(!q.lamps.some(([x, y]) => onunde(y, 2.2) && Math.abs(x - d.x) < 1.1), `${ad} bir lambanın arkasında; birini kaydır`);
+  }
+  // what is written on a drawing is not painted over by what comes after it
+  for (const [k, g] of Object.entries(r)) {
+    const son = strokes(g, "ciz");
+    for (const c of g.ciz) if (c[0] === "levha" || c[0] === "harf") {
+      const yaz = new Pix(g.w, g.h), ink = hex(c[0] === "levha" ? c[5] : c[4]);
+      write(yaz, c[0] === "levha" ? c[1] - ((wordWidth(c[3]) + 8) >> 1) + 4 : c[1], c[0] === "levha" ? c[2] + 1 : c[2], c[3], ink);
+      const harf: number[][] = [[]];
+      for (let x = 0; x < g.w; x++) {
+        const col: number[] = [];
+        for (let y = 0; y < g.h; y++) if (yaz.at(x, y) !== CLEAR) col.push(y * g.w + x);
+        if (col.length) harf.at(-1)!.push(...col);
+        else if (harf.at(-1)!.length) harf.push([]);
+      }
+      no(harf.every((l) => l.filter((i) => son.d[i] === ink).length >= l.length * 0.65), `resimler.${k}: "${c[3]}" yazısının üstüne başka bir şey çizilmiş; yazıyı sona al ya da kaydır`);
+    }
   }
   // the sign at a tram stop stands two cells to the east of it, and not before the name of a shop
   for (const [x, ad] of q.hat?.duraklar ?? []) {

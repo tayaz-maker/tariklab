@@ -128,7 +128,7 @@ export const YAPILAR: Record<string, Resim> = {
     w: 180, h: 105, ox: 0, oy: 0,
     ciz: [
       ...olive(26, 85), ["blok", 9, 54, 74, 42, "#d9d8d2"], ["r", 10, 57, 68, 2, milk],
-      ["levha", 53, 64, "ANI EVİ", "#d9d8d2", ink], ["e", 54, 76, 12, 6, cream], ["r", 42, 76, 24, 20, cream],
+      ["levha", 53, 56, "ANI EVİ", "#d9d8d2", ink], ["e", 54, 76, 12, 6, cream], ["r", 42, 76, 24, 20, cream],
       ["r", 53, 71, 2, 24, wood], ["p", 50, 84, wood], ["p", 56, 84, wood],
       ["tas", 81, 28, 85, 69, "#a3866d"], ["alinlik", 77, 6, 93, 24, "#b49677"],
       ...her([-1, 1], (s) => her([0, 1, 2], (j) => [["l", 123, 5 + j, 123 + s * 48, 27 + j, j === 2 ? milk : wood]])),
