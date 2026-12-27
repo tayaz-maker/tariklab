@@ -24,6 +24,7 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { YAPILAR } from "./sincan.yapilar.ts";
+import { MEKANLAR } from "./sincan.mekanlar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [61, 23], "sin.disarida", s, e, days);
 
@@ -118,6 +119,7 @@ export const semt: Semt = {
       [19, 17], [54, 18], [57, 16], [62, 15.5], [66, 18], [105, 18], [109, 16],
     ],
     services: [
+      { id: "muhtar", label: "Beşdal’da muhtara uğra", x: 33.5, y: 20.5 },
       { id: "karakol", label: "Sincan Polis Merkezi'ne gir", x: 29, y: 20.5 },
       { id: "sube", label: "Şube · Mola Han", x: 68.5, y: 6.5 },
       { id: "benzin", label: "Pompaya yanaş · Ankara Caddesi", x: 117.5, y: 20.5 },
@@ -163,7 +165,7 @@ export const semt: Semt = {
       [0, 0, 120, 36, "Sincan"],
     ],
     park: { arabalar: [[11, 23.3, 0], [25, 23.2, 0], [50, 23.4, 0], [71.5, 23.3, 0], [108, 23.2, 0]], motorlar: [[16, 12, 0], [42.5, 23.2, 0], [79, 23.2, 0]] },
-    trafik: [[19, 26, 11, 1], [83, 20, 11.1, 1], [19, 26, 11, 1]],
+    trafik: [[19, 26, 11, 1], [83, 20, 11.1, 1]],
     look: {
       houses: {
         "sin.osb": { wall: "#d6b1a0", trim: "#fff4dc", roof: "tile", top: "#80504b", anit: "osb" },
@@ -172,7 +174,7 @@ export const semt: Semt = {
         "sin.torekent": { wall: "#d79d68", trim: "#fff4dc", roof: "flat", top: "#944637", anit: "torekent" },
         "sin.ekin": { wall: "#8dc2bc", trim: "#fff4dc", roof: "tile", top: "#315968", sign: ["EKİN", "#222953", "#87ffdf"], balcony: true, shutter: "#315968" },
         "sin.servis": { wall: "#edc67d", trim: "#fff4dc", roof: "flat", top: "#b05432", sign: ["BEŞ KALA", "#873d2c", "#fff5b2"], goods: "plain" },
-        "sin.cay": { wall: "#d68c85", trim: "#fff4dc", roof: "tile", top: "#873854", sign: ["SON DEM", "#461849", "#ffb7c4"], awning: ["#873854", "#fff4dc"], goods: "tea", chimney: true, arch: true },
+        "sin.cay": { wall: "#d68c85", trim: "#fff4dc", roof: "tile", top: "#873854", sign: ["SON DEM", "#461849", "#ffb7c4"], awning: ["#873854", "#fff4dc"], goods: "tea", chimney: true },
         "sin.cami": { wall: "#b3b9c8", trim: "#fff4dc", roof: "flat", top: "#485873", anit: "cami" },
         "sin.sube": { wall: "#f1d9bc", trim: "#fff4dc", roof: "tile", top: "#aa5942", sign: ["MOLA HAN", "#72331f", "#ffedb9"], goods: "cloth" },
         "sin.cadde": { wall: "#89b18d", trim: "#fff4dc", roof: "flat", top: "#2c6a5b", anit: "cadde" },
@@ -190,8 +192,8 @@ export const semt: Semt = {
         "sin.berber": { wall: "#f1d9bc", trim: "#fff4dc", roof: "flat", top: "#aa5942", sign: ["KESKİN", "#72331f", "#ffedb9"], awning: ["#aa5942", "#fff4dc"], goods: "hair" },
         "sin.cicek": { wall: "#89b18d", trim: "#fff4dc", roof: "flat", top: "#2c6a5b", sign: ["ÇİY", "#19483b", "#ffed8a"], awning: ["#2c6a5b", "#fff4dc"], goods: "plain" },
         "sin.terzi": { wall: "#d1a381", trim: "#fff4dc", roof: "flat", top: "#8c4540", sign: ["RENKLİ İPLİK", "#43162d", "#ffb775"], goods: "cloth" },
-        "sin.kahve": { wall: "#d2c69d", trim: "#fff4dc", roof: "tile", top: "#65524e", sign: ["ZARALTI", "#232340", "#ffba72"], awning: ["#65524e", "#fff4dc"], goods: "tea", chimney: true, arch: true },
-        "sin.saat": { wall: "#d98655", trim: "#fff4dc", roof: "flat", top: "#b34331", sign: ["İLERİ", "#842538", "#fff9d2"], awning: ["#b34331", "#fff4dc"], goods: "plain", arch: true },
+        "sin.kahve": { wall: "#d2c69d", trim: "#fff4dc", roof: "tile", top: "#65524e", sign: ["ZARALTI", "#232340", "#ffba72"], awning: ["#65524e", "#fff4dc"], goods: "tea", chimney: true },
+        "sin.saat": { wall: "#d98655", trim: "#fff4dc", roof: "flat", top: "#b34331", sign: ["İLERİ", "#842538", "#fff9d2"], awning: ["#b34331", "#fff4dc"], goods: "plain" },
         "sin.saglik": { wall: "#d6b1a0", trim: "#fff4dc", roof: "flat", top: "#80504b", sign: ["SEDİR", "#513356", "#ffffba"], goods: "plain" },
         "sin.perde": { wall: "#f3cb8d", trim: "#fff4dc", roof: "flat", top: "#9e6641", sign: ["GÜNIŞIĞI", "#3e2b44", "#ffcd5e"], goods: "cloth" },
         "sin.sen": { wall: "#86aba8", trim: "#fff4dc", roof: "tile", top: "#35606a", sign: ["ÜÇGEN", "#153550", "#d3feca"], balcony: true, shutter: "#35606a" },
@@ -213,6 +215,26 @@ export const semt: Semt = {
       },
       resimler: {
         ...YAPILAR,
+        muhtarlik: {
+          w: 44, h: 31, ox: 0, oy: -31,
+          ciz: [
+            ["r", 2, 8, 40, 20, "#796265"], ["blok", 13, 10, 18, 18, "#493446"],
+            ["r", 15, 12, 6, 14, "#487683"], ["r", 23, 12, 6, 14, "#436174"],
+            ["l", 16, 17, 19, 14, "#a5d5da"], ["r", 23, 19, 1, 3, "#ffd277"],
+            ["r", 11, 27, 22, 2, "#c4ac97"], ["levha", 22, 0, "MUHTAR", "#75334f", "#fff7c9"],
+          ],
+          gece: [["r", 15, 12, 5, 6, "#ffca81"]], parlak: [[1, 0, 42, 10]],
+        },
+        dugun: {
+          w: 44, h: 31, ox: 0, oy: -31,
+          ciz: [
+            ["r", 2, 8, 40, 20, "#796265"], ["blok", 13, 10, 18, 18, "#493446"],
+            ["r", 15, 12, 6, 14, "#487683"], ["r", 23, 12, 6, 14, "#436174"],
+            ["l", 16, 17, 19, 14, "#a5d5da"], ["r", 23, 19, 1, 3, "#ffd277"],
+            ["r", 11, 27, 22, 2, "#c4ac97"], ["levha", 22, 0, "DÜĞÜN", "#aa2764", "#fff7c9"],
+          ],
+          gece: [["r", 15, 12, 5, 6, "#ffca81"]], parlak: [[1, 0, 42, 10]], projektor: [[22, 17, 42, "#f677af"]],
+        },
         sundurma: {
           w: 66, h: 42, ox: 0, oy: -42, sh: [33, 39, 32, 3],
           ciz: [
@@ -246,17 +268,17 @@ export const semt: Semt = {
           ],
         },
       },
-      mozaik: [61, 16.9, 4.4],
+      mozaik: [61, 16.5, 4, "isin"],
       levhalar: [["AHİ EVRAN", "OSB"], ["SANAYİ", "CADDESİ"], ["TÖREKENT", "MAHALLESİ"], ["SİNCAN", "İSTASYONU"],
         ["BOSNA", "CADDESİ"], ["LALE", "MEYDANI"], ["ÇARŞI", "SOKAK"], ["ANKARA", "CADDESİ"],
         ["AYAŞ ANKARA", "YOLU"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
-        { k: "sundurma", x: 54, y: 25 }, { k: "lale", x: 58.25, y: 15 }, { k: "servis", x: 16.2, y: 24.7 },
-        { k: "demet", x: 74.2, y: 25 }, { k: "pedal", x: 106.2, y: 15 }, { k: "levha", x: 8.5, y: 9.8, a: 0 },
-        { k: "levha", x: 19, y: 13, a: 1 }, { k: "levha", x: 31, y: 12.8, a: 2 }, { k: "levha", x: 45.5, y: 20.6, a: 3 },
-        { k: "levha", x: 55.9, y: 12.9, a: 4 }, { k: "levha", x: 64.7, y: 14.3, a: 5 }, { k: "levha", x: 74, y: 9.7, a: 6 },
-        { k: "levha", x: 97.5, y: 24.7, a: 7 }, { k: "levha", x: 111.5, y: 12.95, a: 8 }, { k: "flowers", x: 16, y: 14, a: 0 },
+        { k: "dugun", x: 112.5, y: 21.1 }, { k: "muhtarlik", x: 32.3, y: 21 }, { k: "sundurma",  x: 54, y: 25 }, { k: "lale", x: 58.25, y: 15 }, { k: "servis", x: 16.2, y: 24.7 },
+        { k: "demet", x: 74.2, y: 25 }, { k: "pedal", x: 106.2, y: 15 }, { k: "levha", x: 8, y: 12.7, a: 0 },
+        { k: "levha", x: 17.7, y: 15.25, a: 1 }, { k: "levha", x: 32.5, y: 12.8, a: 2 }, { k: "levha", x: 45.5, y: 20.6, a: 3 },
+        { k: "levha", x: 56.1, y: 16.4, a: 4 }, { k: "levha", x: 64.8, y: 16.5, a: 5 }, { k: "levha", x: 74, y: 12.6, a: 6 },
+        { k: "levha", x: 97.5, y: 24.7, a: 7 }, { k: "levha", x: 112.6, y: 13.1, a: 8 }, { k: "flowers", x: 16, y: 14, a: 0 },
         { k: "flowers", x: 20, y: 19, a: 1 }, { k: "flowers", x: 27, y: 24, a: 2 }, { k: "flowers", x: 33, y: 25, a: 0 },
         { k: "flowers", x: 53, y: 16, a: 1 }, { k: "flowers", x: 55, y: 15, a: 2 }, { k: "flowers", x: 57, y: 14, a: 0 },
         { k: "flowers", x: 58, y: 15, a: 1 }, { k: "flowers", x: 61, y: 15, a: 2 }, { k: "flowers", x: 63, y: 15, a: 0 },
@@ -265,7 +287,7 @@ export const semt: Semt = {
         { k: "flowers", x: 107, y: 18, a: 1 }, { k: "flowers", x: 109, y: 15, a: 2 }, { k: "flowers", x: 115, y: 25, a: 0 },
         { k: "pot", x: 14.24, y: 9.64, a: 0 }, { k: "notice", x: 42.24, y: 9.64, a: 1 }, { k: "board", x: 86.24, y: 9.64, a: 0 },
         { k: "pot", x: 98.24, y: 9.64, a: 1 }, { k: "pot", x: 2.24, y: 20.64, a: 0 }, { k: "notice", x: 21.24, y: 20.64, a: 1 },
-        { k: "board", x: 32.24, y: 20.64, a: 0 }, { k: "pot", x: 48.24, y: 20.64, a: 1 }, { k: "pot", x: 74.24, y: 20.64, a: 0 },
+        { k: "pot", x: 48.24, y: 20.64, a: 1 }, { k: "pot", x: 74.24, y: 20.64, a: 0 },
         { k: "notice", x: 86.24, y: 20.64, a: 1 }, { k: "board", x: 98.24, y: 20.64, a: 0 },
       ],
       flags: [[15.1, 15, 5.7, "isik"], [53.3, 13, 14.8, "isik"], [53.4, 19.6, 15.2, "fener"], [69.3, 13.3, 10, "isik"],
@@ -328,6 +350,14 @@ export const semt: Semt = {
       aldi: "Teoman ilk sayfayı yırttı, kendi adını en üste yazdı.",
     },
   },
+  mekanlar: MEKANLAR,
+  yolda: [
+    ["Sincan’a kadar ayaktayım desenize.", "Organizede inerim, yerim senin."],
+    ["Daha servis geçmedi, değil mi?", "Geçmese ben burada olur muydum?"],
+    ["Meydanda hangi lalede bekliyorsun?", "Sarı montlunun elindekinde."],
+    ["Harikalar Diyarı’na ilk gidişin mi?", "Torunum götürüyor, ben de misafirim."],
+    ["Şu önlüğün cebinden ne düştü?", "Somun. Sabah beri arıyorum."],
+  ],
   kisiler: [
     P("sin.salman", "Salman Örsal", "Salman Usta", 48, "sin.pres", [3, 0, 1, 1, 0, 2, 33], hm(5, 15), hm(21, 30), 0.7, "tea bench watch home", hiddenJob("pres ustası", [17, 9], "sin.pres", hm(7), hm(16), SIX)),
     P("sin.serpil", "Serpil Elveren", "Serpil", 35, "sin.pres", [2, 1, 8, 5, 1, 1, 36], hm(5, 40), hm(22, 45), 0.8, "meet shop tea cats", hiddenJob("pres operatörü", [17, 9], "sin.pres", hm(7), hm(16), SIX)),
