@@ -107,12 +107,19 @@ test("one asks at the stop, pays, and gets off at the other end; and back again,
   assert.ok(!w.npcs.some((n) => !n.area && n.act.until > 1e11), "nobody is left asleep");
   assert.equal(Object.keys(w.areas!).join(), "ornek");
 });
-test("a coach goes to another city from its own gate, and from no other", () => {
-  SEMTLER.push({ id: "bozkir", ad: "Bozkır", ilce: "cankaya", otogar: true, getir: async () => ({ semt: ornek }) });
+test("a coach goes to another city from its own gate, and from no other", (t) => {
+  const listed = SEMTLER.slice();
+  t.after(() => { SEMTLER.splice(0, SEMTLER.length, ...listed); });
   const w = createWorld(7);
   stepMany(w, 60 * TPM);
-  w.player.money = 200;
-  Object.assign(w.player, { x: 118.6, y: 12.5 });
+  Object.assign(w.player, { x: 118.6, y: 12.5, money: 200 });
+  assert.equal(findTarget(w)?.id, "kapi");
+  const ankara = kapiView(w).groups.find((g) => g.title === "Çankaya");
+  assert.match(ankara!.actions.find((a) => a.id === "git:cankaya:otogar")!.label, /Çankaya · şehirlerarası otobüsle · 360 dk · ₺65/);
+
+  // Give the fixture its own timetable, so taking away its last coach really leaves an empty gate.
+  SEMTLER.splice(0, SEMTLER.length, ...listed.filter((s) => [FIRST, "kadikoy", "ornek"].includes(s.id)));
+  SEMTLER.push({ id: "bozkir", ad: "Bozkır", ilce: "cankaya", otogar: true, getir: async () => ({ semt: ornek }) });
   SEMTLER.push({ id: "yamac", ad: "Yamaç", ilce: "mamak", getir: async () => ({ semt: ornek }) });
   assert.deepEqual(kapiView(w).groups.map((g) => g.title), ["Çankaya"], "the rest of that city is reached from where the coach stops");
   SEMTLER.pop();
@@ -121,6 +128,7 @@ test("a coach goes to another city from its own gate, and from no other", () => 
   assert.deepEqual(kapiView(w).groups.map((g) => g.title), ["Kadıköy", "Üsküdar"]);
   SEMTLER.pop();
   Object.assign(w.player, { x: 118.6, y: 12.5 });
+  assert.deepEqual(kapiView(w).groups, []);
   assert.notEqual(findTarget(w)?.id, "kapi", "a gate that leads nowhere is not there");
 });
 test("with one's own car: no fare, a little petrol, and it stands at the other end", () => {
