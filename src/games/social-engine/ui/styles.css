@@ -438,8 +438,8 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .sheet.city h2 span { color: var(--gold); font-size: 14px; margin-left: 6px; }
 .city-scroll { box-shadow: 0 0 0 2px #0f0920; scrollbar-color: #ab89e9 #211633; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; margin: 8px 0; background: var(--hole); touch-action: pan-x pan-y; }
 .city-scroll canvas { display: block; image-rendering: pixelated; cursor: pointer; }
-.place-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; }
-.place-row button { display: flex; align-items: center; gap: 6px; padding: 0 4px; text-align: left; font-size: 14px; line-height: 1.2; }
+.place-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(166px, 1fr)); gap: 4px; }
+.place-row button { display: flex; align-items: center; gap: 6px; padding: 0 4px; text-align: left; font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
 .place-row .ico { width: 24px; height: 24px; }
 
 /* ---- the telephone: a frame like everything else, with a lit screen inside ---- */

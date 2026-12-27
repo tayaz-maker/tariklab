@@ -1,11 +1,11 @@
 {
   "game": "social-engine",
-  "sourceDigest": "365c5298bd269abc723f26d8f8eeba06803cf245b1df3cf229f2e7a0b3fb1650",
+  "sourceDigest": "d611206186598651074c40c67de56776769b0780740e10e7d4d93faf261b7f78",
   "files": [
     {
       "file": "index.html",
       "bytes": 13358,
-      "sha256": "05d11b1e5eeb7a798cd05c909275363382d22fdd94e8dc3344d44446d19f27e8"
+      "sha256": "c11f6d4cea85a02e3ceb9d61ade92d04f0e2e7426b9feadad6d71120ee6639d7"
     },
     {
       "file": "app-1863b9d92830.js",
@@ -13,9 +13,9 @@
       "sha256": "1863b9d9283044bfb094bf8a493d011345fbdc0f3e2680f14a1140bf1e0ddf07"
     },
     {
-      "file": "styles-540633acf425.css",
-      "bytes": 108678,
-      "sha256": "540633acf425a0962152cb863c7470955b2ffa2ee9f8b8a8c05b02ba91b34c21"
+      "file": "styles-8bc5c8643320.css",
+      "bytes": 108701,
+      "sha256": "8bc5c864332009ca3a208db04d61606336af75a591876afd17ffc541ba90a518"
     },
     {
       "file": "gecis-CEIxPRFj.js",
