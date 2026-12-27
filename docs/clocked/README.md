@@ -57,4 +57,4 @@ What comes next, quarter by quarter, and who does it: [GENISLEME.md](GENISLEME.m
 
 ## Rights
 
-Pictures: `docs/ip/ASSET_REGISTER.csv`, A078. Typefaces Jersey 10 and VT323 (A079, SIL OFL 1.1) travel with their licence texts.
+Pictures: `docs/ip/ASSET_REGISTER.csv`, A078 and A080–A119. The [forty written prompts](../../scripts/clocked/icerik/gorsel-tarifleri.md) cover arrivals, interiors and pairs of expressions. Typefaces Jersey 10 and VT323 (A079, SIL OFL 1.1) travel with their licence texts.

@@ -91,3 +91,45 @@ test("the game carries the packed content of the quarters, and asks only for pic
   const pictures = JSON.parse(read(GAME + "icerik.js").match(/ICERIK_RESIM = (\[.*\]);/)[1]);
   for (const name of pictures) assert.ok(existsSync(`${GAME}assets/${name}.webp`), name);
 });
+
+test("four complete quarters, distinct events and a real trade-off at every new choice", () => {
+  assert.deepEqual(run({ whole: true }).bad, []);
+  const seen = new Set();
+  const values = (e) => [
+    (e.saat?.startsWith("-") ? -1 : 1) * (["cokaz", "az", "orta", "cok"].indexOf(e.saat?.slice(1)) + 1),
+    e.itibar || 0, e.guven || 0, -(e.aranma || 0),
+  ];
+  for (const id of ["rakkas", "zemberek", "kumsaati", "yelkovan"]) {
+    const q = JSON.parse(read(`scripts/clocked/icerik/${id}.json`));
+    for (const item of [...q.yerler, ...q.kisiler, ...q.olaylar]) {
+      assert.ok(!seen.has(item.id), item.id);
+      seen.add(item.id);
+    }
+    for (const key of ["iyi", "kotu"]) assert.ok(q.meslek[key].length >= 3);
+    if (id === "rakkas") continue;
+    for (const step of [...q.olaylar, ...q.kisiler.flatMap((k) => k.adimlar)]) {
+      for (const a of step.secenekler) for (const b of step.secenekler) {
+        if (a !== b) assert.ok(values(a.etki).some((v, i) => v > values(b.etki)[i]), `${id}/${step.id}/${a.id}`);
+      }
+    }
+  }
+});
+
+test("the forty WebP pictures have the right pixel grid, written prompts and identical game copies", () => {
+  const src = "scripts/clocked/icerik/";
+  const prompts = read(src + "gorsel-tarifleri.md");
+  const pictures = readdirSync(at(src + "gorsel")).filter((f) => f.endsWith(".webp"));
+  assert.equal(pictures.length, 40);
+  for (const file of pictures) {
+    const data = readFileSync(at(src + "gorsel/" + file));
+    assert.deepEqual(data, readFileSync(at(GAME + "assets/" + file)), file);
+    assert.ok(prompts.includes("## " + file), file);
+    assert.equal(data.toString("ascii", 8, 12), "WEBP");
+    const chunk = data.toString("ascii", 12, 16);
+    const bits = data.readUInt32LE(21);
+    const size = chunk === "VP8L" ? [(bits & 16383) + 1, ((bits >>> 14) & 16383) + 1]
+      : chunk === "VP8X" ? [data.readUIntLE(24, 3) + 1, data.readUIntLE(27, 3) + 1]
+      : [data.readUInt16LE(26) & 16383, data.readUInt16LE(28) & 16383];
+    assert.deepEqual(size, file.startsWith("p_") ? [256, 256] : [640, 360], file);
+  }
+});

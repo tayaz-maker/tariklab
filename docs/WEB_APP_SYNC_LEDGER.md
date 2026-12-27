@@ -3585,3 +3585,9 @@ and saves are untouched. What was found and repaired:
 - **Balance:** an average day at the counter pays what an average day at the depot pays (31.7 against 31.5 hours). A whole month in the bazaar is not measured yet.
 - **Next:** Astra Codex writes the other three quarters and draws the pictures; see `docs/clocked/GENISLEME.md`.
 - Native follow-up: no.
+
+## 2026-12-27 — CLOCKED quarter stories and artwork (A1)
+
+- Added three districts of dialogue, daily jobs, messages and street encounters to the content pack on `clocked/genisleme`. Street access follows in A2.
+- Four arrival views, twelve interiors and twenty-four portrait frames are stored with their prompts. The game copies come from `icerik-yap.mjs`. The register tracks them as A080–A119.
+- The full content check and the browser asset, silence and registry checks passed. Native apps need no changes.
