@@ -20,6 +20,8 @@
       ONERI_SEMT.acilis.kumsaati + '. gün Kum Saati Sahili açılır. Balık halinde sandığı dengede bırak. Ağır kasa daha çok yatırır.',
       ONERI_SEMT.acilis.yelkovan + '. gün Yelkovan Meydanı açılır. Vakit İdaresi’nde dilekçeye uygun mühür gelince bas.',
       'Üç işte de tek dokunuş ya da bir tuş yeter. Günde tek mesai hakkın var. Başladıktan sonra çıkarsan o gün yevmiye alamazsın.',
+      'Semtlerde çalıştıkça dört becerin artar: Kol, El, Dil, Ayak. Aynı işte ' + ONERI_GELISIM.kidem.join(', ') + '. günlerde çırak, kalfa, usta olur, prim alırsın.',
+      'Soba, kilit, radyo ve şilte semtlerde satılır; çantanda ' + ONERI_GELISIM.goz + ' göz var, eve götürünce kurulur. Üç taraftan yalnız birine yazılabilirsin. Hepsi telefonda, İşler sayfasında.',
       'Taksit, kira ve ev Akrep Sokağı’nda. Gece bitmeden dön.']],
     ['Kapına gelenler', [
       'Cuma babandan kalan borcun taksiti: ' + s(DENGE.INSTALL) + '. Pazar evin kirası.',

@@ -37,7 +37,7 @@ const Tezgah = SADE ? undefined : Meslek.ekle((() => {
   }
   function adimAt(dt) {
     if (!o) return;
-    const m = o.m, z = Ayar.zaman(dt);
+    const m = o.m, z = Gelisim.el(Ayar.zaman(dt));
     if (m.sonuc) {
       if (G.dk >= o.hedef) G.hiz = 1;
       if ((m.bek -= dt) > 0 || G.dk < o.hedef) return;
@@ -78,7 +78,7 @@ const Tezgah = SADE ? undefined : Meslek.ekle((() => {
 
   const anlat = () => 'Müşteriye bak, sonra tuşa basılı tut. Fiyat yürür. Yüzü kızarınca bırak. Bir nefes geç kalırsan kapı çalar, o çıkarken.';
   async function mesai() {
-    const g = G, t = Semt.durum().tezgah, gec = G.dk > 540, crp = isCarpan();
+    const g = G, t = Semt.durum().tezgah, gec = G.dk > 540, crp = Gelisim.carpan(isCarpan());
     if (!t.kez) { Panel.tur++; await de2('riza', anlat(), 'Anladım'); }
     Panel.kapat(); if (G !== g || G.bitti) return;
     // Tezgâhı yarıda bırakıp sayfayı yenileyen o günün işini kaybeder.
@@ -87,20 +87,20 @@ const Tezgah = SADE ? undefined : Meslek.ekle((() => {
     const l = await new Promise(coz => { o = {coz, sira, liste:[], hedef:0, bas:G.dk}; yeni(); });
     if (G !== g || G.bitti) return;
     delete t.acik; t.kez++; const s = oran(l), n = l.filter(m => m.sonuc !== 'kacti').length; t.puan = Math.round(s * 100);
-    const para = (DENGE.WAGE_BASE * (gec ? 1 - EK.LATE_PEN : 1) + DENGE.WAGE_BONUS * performans(s)) * crp, ks = [];
-    al(para, VW / 2, VH * .4); const once = G.ist.kaz; Takvim.zamOde(ks); kesintiYap(para + G.ist.kaz - once, ks);
+    const para = (DENGE.WAGE_BASE * (gec ? 1 - EK.LATE_PEN : 1) + DENGE.WAGE_BONUS * Gelisim.perf(performans(s))) * crp, ks = [];
+    al(para, VW / 2, VH * .4); const once = G.ist.kaz; Takvim.zamOde(ks); const terfi = Gelisim.vardiya('tezgah', ks); kesintiYap(para + G.ist.kaz - once, ks);
     if (crp < 1) ks.push('açlık ya da yorgunluk kesildi'); if (gec) ks.push('geç kaldığın kesildi');
-    kaydet(); const m = ICERIK.rakkas.meslek, soz = t.kez === 5 ? m.terfi[0] : t.kez === 12 ? m.terfi[1] : (s >= a.orta ? m.iyi : m.kotu)[t.kez % 3];
+    kaydet(); const m = ICERIK.rakkas.meslek, soz = terfi || (s >= a.orta ? m.iyi : m.kotu)[t.kez % 3];
     await de2('riza', `${n}/${a.musteri} satış. ${soz} Al: ${fmt(para)}.${ks.length ? ' (' + ks.join(', ') + '.)' : ''}`, 'Eyvallah'); Panel.kapat();
   }
   // Akşam bulaşığı: üç durulama. Depodaki ek işle aynı saat, aynı ücret, aynı yorgunluk.
   async function bulasik() {
-    const g = G, crp = isCarpan(), bas2 = G.dk; Panel.kapat(); G.ek = true; kaydet(); let n = 0;
+    const g = G, crp = Gelisim.carpan(isCarpan()), bas2 = G.dk; Panel.kapat(); G.ek = true; kaydet(); let n = 0;
     for (let i = 0; i < 3; i++) {
       const r = await Cubuk.oyna(['TENCERE', 'TEPSİ', 'ÜÇ YÜZ KAŞIK'][i], 1.05 + i * .2); if (G !== g || G.bitti) return; n += r === 'tam' ? 1 : r === 'iyi' ? .8 : .3;
       const h = bas2 + Semt_ek * (i + 1) / 3; G.hiz = Math.max(1, (h - G.dk) / .9); while (G === g && !G.bitti && G.dk < h) await bekle(.05); if (G !== g || G.bitti) return; G.hiz = 1;
     }
-    G.yorgunYarin = true; const para = DENGE.EXTRA_PAY * (.4 + .6 * n / 3) * crp, ks = []; al(para, VW / 2, VH * .4); kaydet();
+    G.yorgunYarin = true; Gelisim.xp('el'); const para = DENGE.EXTRA_PAY * (.4 + .6 * n / 3) * crp, ks = []; al(para, VW / 2, VH * .4); kaydet();
     return (n > 2.3 ? 'Kaşıkta kendimi gördüm. Yaşlanmışım.' : n > 1.4 ? 'Kaşıkların yarısı parlıyor. Öbür yarısı da niyetli.' : 'Bunları sen yıkamadın, üzdün.') + ` Al: ${fmt(para)}.${ks.length ? ' (' + ks.join(', ') + '.)' : ''}`;
   }
   const Semt_ek = ONERI_SEMT.bulasik;

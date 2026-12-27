@@ -2,7 +2,7 @@
 
 const ONERI_HAT = {
   adet:10, tam:.12, yakin:.28, pay:.43, son:.54,
-  bisiklet:3, aidat:2, fark:.25, revir:2
+  bisiklet:3, aidat:2, fark:.25, revir:3 // Revir ek işin yorgunluğunu siler; 2 saatken her akşam ek iş ayda %9 öne geçiyordu.
 };
 const Hat = SADE ? undefined : Meslek.ekle(Meslek.vardiya({
   id:'hat', semt:'zemberek', kim:'suna', ad:'Hat', adet:ONERI_HAT.adet, renk:'#83ffaa',

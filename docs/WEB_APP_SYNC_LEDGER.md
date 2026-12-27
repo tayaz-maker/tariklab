@@ -3598,3 +3598,12 @@ and saves are untouched. What was found and repaired:
 - All jobs share one daily shift. A saved unfinished shift costs the day. The new ledgers are optional and validated. Storage keys and the original balance tables stay unchanged.
 - Chromium covered travel, all 232 choices, services, shifts, saved games and phone layouts. The plain edition matched 60 recorded weeks. The 29 seed-one months matched commit `0460461`. The requested `ay_son.jsonl` reference was absent.
 - Branch only. No release or native changes.
+
+## 2026-12-27 — CLOCKED F1: skills, ranks, a bag, home goods and three sides, measured by commuting bots
+
+- **Why:** the plan's next package after the four quarters. Branch `clocked/genisleme` only; nothing is released.
+- **What:** four skills that grow by use (Kol, El, Dil, Ayak), ranks after 4, 9 and 15 days in one job, a bag of six, four home goods bought in the quarters and installed at home, pawning, gifts, evidence, and three sides of which only one can be joined, each with one door in the last week.
+- **Where:** `gelisim.js`, loaded after the quarters. It uses no dice and only reads the locked tables, so a player who never leaves the home street has the same month: the 29 recorded months and the 60 weeks of the first edition are identical.
+- **Balance:** `test/semt-ay.py`, twelve seeds a bot. The four jobs pay 2.8 to 5.3 percent more than the depot before 9 to 11 hours of fares. Three prices changed after the first run (infirmary 2 to 3 hours, insurance 1.5 to 2.5, Kol 15 to 8 percent a step) because evening work with a daily rest was 9 percent ahead; it is 5 to 6 now.
+- **Not measured:** home goods and the three sides over a month, Firefox and WebKit for the new checks, a real phone. `docs/clocked/GENISLEME.md` section 8 lists them for the next package.
+- Native follow-up: no.

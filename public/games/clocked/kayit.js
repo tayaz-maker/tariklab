@@ -120,6 +120,15 @@ const Kayit = (() => {
     if(k.kol!=null) denetle(nesne(k.kol));
     if(k.kart!=null) denetle(yazi(k.kart));
     if(k.donus!=null) denetle(sinir(k.donus,9));
+    if(k.gelisim!=null) {
+      const g=k.gelisim, ev=['soba','kilit','radyo','yatak'], taraf=['oda','sendika','idare'];
+      denetle(nesne(g));
+      tamamla(g,{xp:{kol:0,el:0,dil:0,ayak:0},ev:{},taraf:{uye:null,gun:0,eski:[],kapi:null},rehin:null,son:{paket:0,cal:0},hediye:[],yol:{gun:0,n:0},soba:0});
+      denetle(Object.values(g.xp).every(v=>sinir(v,999)) && Object.entries(g.ev).every(([ad,v])=>ev.includes(ad) && gun(v)) &&
+        (g.taraf.uye==null||taraf.includes(g.taraf.uye)) && (g.taraf.kapi==null||taraf.includes(g.taraf.kapi)) && liste(g.taraf.eski,t=>taraf.includes(t)) &&
+        sinir(g.taraf.gun,P1.gun) && liste(g.hediye,yazi) && sayi(g.son.paket) && sayi(g.son.cal) && sinir(g.yol.n,99) && sinir(g.soba,9) &&
+        (g.rehin==null || nesne(g.rehin) && ev.includes(g.rehin.id) && sayi(g.rehin.m) && g.rehin.m>0 && gun(g.rehin.gun)));
+    }
     if(k.semt!=null) denetle(EK_AD.semt.includes(k.semt) && !k.ebediye && !k.kule);
     if(k.semtler!=null) {
       const s=k.semtler, tutar=(v,uygun)=>nesne(v) && Object.values(v).every(uygun);

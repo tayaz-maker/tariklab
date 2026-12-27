@@ -52,8 +52,8 @@ Küçük harita bulunduğun semti, Atlas beşini birden gösterir.
 | G1 | Semt motoru, Dakkabüs, Atlas, kayıt; oynanan ilk semt Rakkas Çarşısı ve tezgâh mesleği | Opus 5.6 | bitti |
 | **A1** | Öteki üç semtin içeriği, dört semtin görselleri (6. bölüm) | **Astra Codex** | dalda tamam |
 | **A2** | Sanayi, Sahil ve Meydan'ın sokağı, dükkân işleri ve üç mesleğin oyunu (7. bölüm) | **Astra Codex** | [dalda oynanır, ölçüm raporu](../../scripts/clocked/icerik/RAPOR.md) |
-| F1 | Beceri, eşya, ev ve üç tarafın kuralları; bütün ekonominin robotlarla yeniden ölçülmesi | Fable 5.2 | A2'yi bekler |
-| O1 | Birleştirme, telefon ekranları, üç tarayıcı, kayıt sınaması | Opus 5.6 | F1'i bekler |
+| F1 | Beceri, kıdem, çanta, ev ve üç tarafın kuralları; dört mesleğin robotlarla ay ölçümü | Fable 5.2 | bitti ([TASARIM 25](TASARIM.md)) |
+| **O1** | Birleştirme, telefon ekranları, üç tarayıcı, kayıt sınaması (8. bölüm) | **Opus 5.6** | sırada |
 | F2 | Son cila: konuşmalar, yan sonlar, ilk saatin akışı | Fable 5.2 | O1'i bekler |
 
 **Hepsi tek dalda birikir: `clocked/genisleme`.** Tarık'ın sözü (27 Aralık): "Her şey yayına hazır olana dek yayınlamayacağız."
@@ -127,3 +127,16 @@ sokak olayları, küçük harita, Atlas, kayıt ve ölüm kendiliğinden çalı�
 - Tek tuşla, dokunuşla ve basılı tutamayan biri için de oynanır. Yarıda sayfayı yenileyen o günün işini kaybeder.
 - Her meslek `test/semt.py` içindeki tezgâh ölçümünün eşini alır: usta, orta, sakar, açgözlü.
 - Ölçü: semte giriş en çok 400 ms, toplam ağırlık en çok 14 MB, ilk açılış bugünkünü geçmez.
+
+## 8. O1: birleştirme (Opus 5.6)
+
+F1'den kalanlar ve yayından önce bakılacaklar:
+
+1. **Üç tarayıcı.** `test/semt.py` ve `test/gelisim.py` Firefox ve WebKit'te (`test/motorla.py`); A2 ve F1 yalnız Chromium'da koşuldu.
+2. **Telefon ekranları.** `test/arayuz.py` içine gelişim ekranları: İşler sayfasındaki beş satır, üyelik ve rehin seçenekleri olan uzun dükkân menüleri (320×523, 750×295).
+   Kumaşçı'da altı, Emanetçi'de yedi seçeneğe kadar çıkıyor; küçük ekranda son seçenek görünmeli.
+3. **Gelişim için kendi sayfası.** Şimdilik İşler sayfasının sonunda beş yazı. Çanta ve beceriler dokunulur bir ekran ister.
+4. **Ev ve taraf ölçümü.** Sıra bilen bir robot: önce birikim, sonra soba ya da üyelik. `test/semt-ay.py` içindeki `rakkas-oda` ilk gün alıp evsiz kalıyor.
+5. **Bir saatlik gerçek zamanlı oyun** (`test/dayaniklilik.py`) semtlerle; bellek ve kare hızı.
+6. **Gerçek telefon.** Kimse denemedi.
+7. Yayın yok: hepsi bittiğinde tek PR, Tarık'ın sözüyle.

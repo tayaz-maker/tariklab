@@ -501,8 +501,6 @@ Genişlemenin ilk oynanan parçası. Yayında değil; `clocked/genisleme` dalın
 - **Test:** `test/semt.py`. `test/arayuz.py` yedi semt ekranını da ölçer: 180 ekran, 0 bulgu. 29 robotun birer ayı eski kayıtla bire bir aynı, `?sade=1` 60/60.
 - **Ölçülmedi:** bütün ayı çarşıda geçiren robot yok. Saat sınıfları (`ONERI_SEMT.saat`) yer tutucudur, F1'de ölçülecek.
 
-Genişleme planı: [GENISLEME.md](GENISLEME.md).
-
 ## 24. Dört semtte dolaşmak ve çalışmak (27 Aralık 2026)
 
 A1 ve A2, `clocked/genisleme` dalında. [İçerik, görseller ve ölçüm raporu](../../scripts/clocked/icerik/RAPOR.md).
@@ -520,3 +518,46 @@ A1 ve A2, `clocked/genisleme` dalında. [İçerik, görseller ve ölçüm raporu
   Bir kişinin o gün anlattığı hikâye tekrar etmez. Önceki seçime bağlı adımlar kayıttaki izleri kullanır.
 - İlk yolculuğun son bölümünde semtin görünümü açılır. İç mekânlar kapıdan girince, ikinci yüzler konuşmada gelir.
   Başlıkta yeni resimler istenmez. Akrep'teki hedef yalnız eski Rakkas davetini korur.
+
+## 25. Gelişim: beceri, kıdem, çanta, ev, üç taraf (27 Aralık 2026, F1)
+
+Hepsi `gelisim.js` içinde, sayıları `ONERI_GELISIM`. Semte hiç gitmeyenin ayı eskisiyle bire bir aynıdır: etkilerin hepsi semt kurallarına dokunur,
+Akrep'in hesabı yalnız evine eşya koyan ya da bir tarafa yazılan için değişir.
+
+- **Dört beceri (0-5).** Kullandıkça artar, satın alınmaz. Kol: aç ve yorgunken semt işlerinde kesinti azalır (basamak başına %8). El: semt işlerinde zaman ağırlaşır (%3,5).
+  Dil: konuşmalarda ödenen bedel iner (%6). Ayak: yaya ve bisiklet yolu kısalır (%8). Aynı işte on vardiya en üst basamağa çıkarır.
+- **Kıdem.** Aynı işte 4, 9 ve 15. gün: çırak, kalfa, usta. Vardiya başına prim 15, 30 ve 60 dakika. Bir işte usta olan öteki işlere çırak başlar.
+- **Çanta.** Altı göz. Çark ve kumaş satılır ya da hikâyesi olan birine hediye edilir (güven +1, kişi başına bir kere). Kavanozdaki toz kanıttır:
+  Gazete'ye giderse itibar +2 ve aranma +1, Karakol'a giderse +3 saat ve Cemile küser.
+- **Ev.** Soba (Hurdalık, 5 sa): haftada bir yorgun sabahı siler. Kilit (Tamirhane, 4 sa): evde yakalanan borçludan Vadeci 3 saat az alır. Radyo (Gazete, 3 sa):
+  sabah kartında seni kimin sorduğunu söyler. Şilte (Kumaşçı, 6 sa): beş saatten kısa uyku yormaz. Çantada taşınır, eve girince kurulur; evsizken işlemez.
+- **Rehin.** Emanetçi taşıdığın ev eşyasına fiyatının %60'ını verir, yedi gün içinde %75'ine geri alırsın. Tek rehin.
+- **Üç taraf.** Esnaf Odası (Rıza): çarşıda sattığın %25 fazla eder, lokanta bakkal fiyatına. Hat Sendikası (Lokal): indirimli tabak, kötü günde ücret tabanı.
+  Vakit İdaresi: Dakkabüs pasosu, aranma −1. Aidat 2 saat. Yalnız biri; ayrılan silinir, geri yazılmaz, itibarı bir düşer.
+  24. günden sonra, beş günlük üyeye bir kapı açılır: Oda sandığı ya da grev fonu 8 saat, İdare'de köprü harcı %10 eksik.
+- **Görünür yer.** Telefonda İşler sayfası, dekontta "Hüner" satırı, "Nasıl oynanır".
+
+### Ölçüm (`test/semt-ay.py`, 12 tohum, robot başına tam ay)
+
+| Robot | Sağ kalan | Aylık kazanç | Depoya göre | Yol gideri |
+| --- | ---: | ---: | ---: | ---: |
+| depo, orta | 8/12 | 929 sa | | |
+| Tezgâh, orta | 12/12 | 979 | +%5,3 | 11 sa |
+| Hat, orta | 12/12 | 961 | +%3,4 | 10 |
+| Hal, orta | 12/12 | 960 | +%3,3 | 10 |
+| Kâtip, orta | 12/12 | 956 | +%2,8 | 9 |
+| depo, usta | 12/12 | 1002 | +%7,9 | |
+| Tezgâh, usta | 12/12 | 1060 | +%14,0 | 11 |
+| Kâtip, sakar | 2/12 | 868 | −%6,5 | 8 |
+| depo + her akşam ek iş | 12/12 | 960 | +%3,3 | |
+| Hal + ek iş | 12/12 | 1022 | +%9,9 | 10 |
+| Hat + ek iş + revir | 10/12 | 1105 | +%18,9 | 10, revir 75 |
+| Kâtip + ek iş + sigorta | 12/12 | 1074 | +%15,6 | 9, sigorta 55 |
+
+- Dört meslek birbirinin üç puan içinde; hedef yüzde 25'ti. Fark kıdem priminden ve ücretin oynamamasından gelir.
+- Bu turda değişen üç sayı: revir 2 → 3 saat, sigorta 1,5 → 2,5 saat, Kol basamağı %15 → %8. Öncesinde "ek iş + revir" giderler düşünce depodaki aynı düzenden %9 iyiydi,
+  şimdi üç semtte de %5-6. Kol %15 iken aç çalışmak erzaktan ucuza geliyordu.
+- İçerikteki saat sınıfları (`ONERI_SEMT.saat`) aynı kaldı: bütün hikâye ve olaylarda en açgözlü seçimler ayda en çok 40 saat kadar getirir, en cömertleri 35 saat kadar götürür.
+- **Ölçülmedi:** ev eşyalarının ve üç tarafın ay boyu etkisi (robotlar ilk gün alıp batıyor, sıra bilmiyorlar), insan elinin El becerisinden gördüğü fayda, bisiklet.
+
+Genişleme planı: [GENISLEME.md](GENISLEME.md).

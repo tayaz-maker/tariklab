@@ -136,3 +136,13 @@ test("the forty WebP pictures have the right pixel grid, written prompts and ide
     assert.deepEqual(size, file.startsWith("p_") ? [256, 256] : [640, 360], file);
   }
 });
+
+test("skills, home goods and the three sides load last and leave alone who never leaves the home street", () => {
+  const page = read(GAME + "index.html"), rules = read(GAME + "gelisim.js");
+  assert.ok(page.indexOf('src="gelisim.js"') > page.indexOf('src="yelkovan.js"') && page.indexOf('src="gelisim.js"') < page.indexOf('src="ekran.js"'));
+  assert.match(rules, /if \(SADE\) return;/);
+  assert.doesNotMatch(rules, /Math\.random|\bR\(\)|\brnd\(|\bri\(/, "no dice: recorded months stay the same");
+  assert.doesNotMatch(rules, /DENGE\.[A-Z_]+\s*[-+*/]?=(?!=)|\bEK\.[A-Z_]+\s*[-+*/]?=(?!=)/, "the locked tables are only read");
+  assert.match(read(GAME + "tarife.js"), /G\.gelisim\?\.taraf\.kapi === 'idare' \? ONERI_GELISIM\.harc : 1/);
+  assert.ok(existsSync("scripts/clocked/test/ay_son.jsonl"), "the recorded months travel with the checks");
+});

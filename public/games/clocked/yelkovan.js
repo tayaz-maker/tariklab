@@ -3,7 +3,7 @@
 const ONERI_KATIP = {
   sure:1.1, son:.76, adet:10,
   evrak:[['KİRA','#ffff98'],['İZİN','#80edff'],['BORÇ','#ff8ab6'],['DEVİR','#b4ff9a'],['İADE','#dab4ff']],
-  prim:1.5, ilan:3, itiraz:2, ihbar:.75
+  prim:2.5, ilan:3, itiraz:2, ihbar:.75
 };
 
 // Each file has two chances. The stamps travel in the same order on the second circuit.

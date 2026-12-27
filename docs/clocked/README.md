@@ -32,6 +32,7 @@
 | Phone, atlas, notebook, circle, inheritance | `telefon*.js`, `atlas.js`, `conk.js`, `gun.js`, `miras*.js` |
 | On the screen: small map, key strip, guided tour, pace | `ekran.js`, `tanit.js`, `tempo.js`, `ekran.css` |
 | Travel, Rakkas, stories and shared shift rules | `semt.js`, `semt-dunya.js`, `tezgah.js`, `icerik.js` (made from `scripts/clocked/icerik`) |
+| Skills, ranks, bag, home goods, the three sides | `gelisim.js` (after `yelkovan.js`); numbers in `ONERI_GELISIM` |
 | Other streets, services and jobs | `zemberek`, `kumsaati`, `yelkovan` each have a `-dunya.js` before `semt.js` and a `.js` after `tezgah.js` |
 | Site: age gate, way back, guide | `yas.js`, `nasil.js`, `kapi.css` |
 | Pictures | `assets/`, WebP on the pixel grid of the game |

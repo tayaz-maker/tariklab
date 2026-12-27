@@ -49,7 +49,7 @@ function semtVardiyasi(is) {
   function adim(dt) {
     if (!o) return;
     if (!o.m.sonuc) {
-      o.m.t += Ayar.zaman(dt);
+      o.m.t += Gelisim.el(Ayar.zaman(dt));
       return kontrol(false);
     }
     const kalan = o.hedef - G.dk;
@@ -84,7 +84,7 @@ function semtVardiyasi(is) {
   }
   async function mesai() {
     if (G.semt !== is.semt || Semt.isSarti() || Meslek.acik) return;
-    const g = G, t = sicil(), gec = G.dk > 540, crp = isCarpan();
+    const g = G, t = sicil(), gec = G.dk > 540, crp = Gelisim.carpan(isCarpan());
     G.calisti = G.yediIs = true;
     t.acik = G.gun;
     kaydet();
@@ -100,17 +100,18 @@ function semtVardiyasi(is) {
     t.kez++;
     t.puan = Math.round(puan * 100);
     const taban = DENGE.WAGE_BASE * (gec ? 1 - EK.LATE_PEN : 1);
-    const para = Math.min((DENGE.WAGE_BASE + DENGE.WAGE_BONUS) * a.sinir, (taban + DENGE.WAGE_BONUS * performans(puan)) * crp);
+    const para = Math.min((DENGE.WAGE_BASE + DENGE.WAGE_BONUS) * a.sinir, (taban + DENGE.WAGE_BONUS * Gelisim.perf(performans(puan))) * crp);
     const ks = [];
     al(para, VW / 2, VH * .4);
     const once = G.ist.kaz;
     Takvim.zamOde(ks);
+    const terfi = Gelisim.vardiya(is.id, ks);
     kesintiYap(para + G.ist.kaz - once, ks);
     if (crp < 1) ks.push('açlık ya da yorgunluk');
     if (gec) ks.push('gecikme');
     kaydet();
     const m = ICERIK[is.semt].meslek;
-    const soz = t.kez === 5 ? m.terfi[0] : t.kez === 12 ? m.terfi[1] : (t.puan >= a.orta * 100 ? m.iyi : m.kotu)[(t.kez - 1) % 3];
+    const soz = terfi || (t.puan >= a.orta * 100 ? m.iyi : m.kotu)[(t.kez - 1) % 3];
     await de2(is.kim, t.puan + ' puan. ' + soz + ' Brüt ' + fmt(para) + '.' + (ks.length ? ' ' + ks.join(', ') + '.' : ''), 'Eyvallah');
     Panel.kapat();
   }
@@ -258,12 +259,12 @@ const Semt = (() => {
   ];
   const yayaSozu = ['Otobüs parası cebinde kaldı. Pabucun tabanı kalmadı.', 'Yürümek sağlık dediler. Sağlık da yürüyüp gitmiş.', 'Kestirme diye girdin. Kestirme de seni kestirmiş.', 'Yolda iki köpek eşlik etti. Üçüncüsü yol sordu.'];
   async function git(hedef, nasil) {
-    const g = G, dk = a.dk[nasil][uzak(hedef, G.semt)], son = G.dk + dk, bus = nasil === 'otobus';
+    const g = G, dk = Gelisim.yol(nasil, a.dk[nasil][uzak(hedef, G.semt)]), son = G.dk + dk, bus = nasil === 'otobus';
     const varis = hedef && !G.semtler?.tanitim.includes(hedef) && 'semt_' + hedef;
     if (varis && ICERIK_RESIM.includes(varis)) { resmiEkle(varis); Yukle.iste(varis); }
     Panel.kapat();
     if (bus) {
-      ver(enf(a.bilet), 'Yol'); if (G.bitti) return;
+      ver(Gelisim.bilet(), 'Yol'); if (G.bitti) return;
       otobus = {x:oy.x - 300, h:oy.x + 6}; await bekle(1.15); Ses.kapi(); await bekle(.25);
     }
     iris.h = 0; await bekle(.36); if (G !== g || G.bitti) return;
@@ -277,7 +278,7 @@ const Semt = (() => {
     G.hiz = 1; iris.h = 0; await bekle(.36); if (G !== g || G.bitti) return;
     if (G.semt) birak({x:durakAkrep.x, y:durakAkrep.y - 6, yon:0});
     if (hedef) gir(hedef);
-    yol = null; sahne = null; $('balonlar').hidden = false; iris.h = 1; Ses.kapi(); await bekle(.2);
+    Gelisim.yuru(nasil); yol = null; sahne = null; $('balonlar').hidden = false; iris.h = 1; Ses.kapi(); await bekle(.2);
     if (hedef) {
       const ilk = !durum().tanitim.includes(hedef); ekle(durum().tanitim, hedef);
       bildir(ilk ? ICERIK[hedef].ad + ' · ' + ICERIK[hedef].tanitim : ICERIK[hedef].ad + ' · ' + saatYaz(G.dk));
@@ -298,10 +299,10 @@ const Semt = (() => {
     const u = uzak(hedef, buradan), id = hedef || '', bus = otobusVar();
     const bedava = dk => dk + ' dk, bedava' + (dk / 60 >= G.t ? ' · ÖMRÜN YETMEZ' : '');
     const sc = [
-      {id:'o' + id, t:'Dakkabüs', h:enf(a.bilet), alt:a.dk.otobus[u] + ' dk yol', kapali:bus ? 0 : 'son sefer ' + saatYaz(a.sefer[1])},
-      {id:'y' + id, t:'Yaya', alt:bedava(a.dk.yaya[u])}
+      {id:'o' + id, t:'Dakkabüs', h:Gelisim.bilet(), alt:a.dk.otobus[u] + ' dk yol' + (Gelisim.uye('idare') ? ' · paso' : ''), kapali:bus ? 0 : 'son sefer ' + saatYaz(a.sefer[1])},
+      {id:'y' + id, t:'Yaya', alt:bedava(Gelisim.yol('yaya', a.dk.yaya[u]))}
     ];
-    if (buradan && durum().iz.includes('z_bisiklet')) sc.push({id:'b' + id, t:'Bisiklet', alt:bedava(a.dk.bisiklet[u])});
+    if (buradan && durum().iz.includes('z_bisiklet')) sc.push({id:'b' + id, t:'Bisiklet', alt:bedava(Gelisim.yol('bisiklet', a.dk.bisiklet[u]))});
     sc.push({id:'x', t:'Vazgeç'});
     const c = await sor(sofor, ad(hedef) + (bus ? ' · Kapıdan binen öder, camdan binen dua eder.' : ' · Seferler bitti. Ayakların çalışıyor mu?'), sc);
     Panel.kapat(); if (c === 'x') return;
@@ -373,16 +374,16 @@ const Semt = (() => {
   }
   function uygula(e, kisi) {
     const s = durum();
-    if (e.saat) { const h = a.saat[e.saat.slice(1)]; e.saat[0] === '+' ? al(h) : ver(h, veri().ad); }
+    if (e.saat) { const h = a.saat[e.saat.slice(1)]; e.saat[0] === '+' ? al(h) : ver(Gelisim.bedel(h), veri().ad); }
     if (G.bitti) return;
     if (e.itibar) G.itibar = clamp(G.itibar + e.itibar, 0, DENGE.REP_CAP);
     if (e.aranma) G.aranma += e.aranma;
-    if (e.esya) { const id = e.esya.slice(1); if (e.esya[0] === '+') { ekle(s.esya, id); if (id === 'kutu') s.kutu = G.gun; } else s.esya = s.esya.filter(x => x !== id); }
+    if (e.esya) { const id = e.esya.slice(1); if (e.esya[0] === '+') { if (Gelisim.tak(id) && id === 'kutu') s.kutu = G.gun; } else s.esya = s.esya.filter(x => x !== id); }
     if (e.guven && kisi) s.guven[kisi] = clamp((s.guven[kisi] || 0) + e.guven, -3, 8);
     ekle(s.iz, e.iz);
   }
   async function sec(kim, soz, secenekler, kisi, adim) {
-    const tuslar = secenekler.map(o => { const e = o.etki || {}, h = e.saat?.[0] === '-' ? a.saat[e.saat.slice(1)] : 0; return {id:o.id, t:o.t, h, alt:[o.alt, ...etiket(e)].filter(Boolean).join(' · ')}; });
+    const tuslar = secenekler.map(o => { const e = o.etki || {}, h = e.saat?.[0] === '-' ? Gelisim.bedel(a.saat[e.saat.slice(1)]) : 0; return {id:o.id, t:o.t, h, alt:[o.alt, ...etiket(e)].filter(Boolean).join(' · ')}; });
     // Even the cheapest option can become unaffordable while the player reads.
     if (tuslar.every(t => t.h)) tuslar.push({id:'vazgec', t:'Vazgeç'});
     const c = await sor(kim, soz, tuslar);
@@ -410,6 +411,7 @@ const Semt = (() => {
     if (!cevap) return false;
     s.konusma[k.id] = G.gun;
     s.adim[k.id] = n[1]+1;
+    Gelisim.xp('dil');
     return true;
   }
 
@@ -432,31 +434,31 @@ const Semt = (() => {
   const hizmet = {
     kumasci: {
       sc: () => [{id:'is', t:'Tezgâha geç (10 saat)', alt:(G.dk > 540 ? 'geç kaldın: taban −%20' : 'ortalama 31 saat kazanç') + bordro(), kapali:isSarti()},
-        {id:'nasil', t:'Pazarlık nasıl yapılır?'}, ...(durum().esya.includes('kumas') ? [{id:'kumas', t:'Kaçak kumaşı sat', alt:'+' + fmt(a.esya.kumas[1])}] : [])],
+        {id:'nasil', t:'Pazarlık nasıl yapılır?'}, ...(durum().esya.includes('kumas') ? [{id:'kumas', t:'Kaçak kumaşı sat', alt:'+' + fmt(Gelisim.satis(a.esya.kumas[1]))}] : [])],
       async yap(c) {
         if (c === 'nasil') return Tezgah.anlat();
-        if (c === 'kumas') { al(a.esya.kumas[1]); durum().esya = durum().esya.filter(x => x !== 'kumas'); return 'Bunun vergisi yok, sohbeti çok. Ver, astar yaparım.'; }
+        if (c === 'kumas') { al(Gelisim.satis(a.esya.kumas[1])); durum().esya = durum().esya.filter(x => x !== 'kumas'); return 'Bunun vergisi yok, sohbeti çok. Ver, astar yaparım.'; }
         if (G.t < 10.5) { const e = await sor('riza', `Kolunda ${fmt(G.t)} var, iş on saat. Tezgâhın arkasında ölürsen müşteri indirim ister.`, [{t:'Haklısın', id:'h'}, {t:'Yine de geçeceğim', id:'e', alt:'iş bitmeden saatin biter'}]); if (e === 'h') return 'Akıllı satıcı önce kendini saymaz, saatini sayar.'; }
         await Tezgah.mesai(); return null;
       }
     },
     emanetci: {
       sc: () => { const s = durum(), l = [];
-        for (const id of s.esya) if (id === 'cark') l.push({id, t:'Saat çarkını sat', alt:'+' + fmt(a.esya.cark[1])});
+        for (const id of s.esya) if (id === 'cark') l.push({id, t:'Saat çarkını sat', alt:'+' + fmt(Gelisim.satis(a.esya.cark[1]))});
         if (s.esya.includes('kutu')) { const k = a.kutu.gun - (G.gun - (s.kutu ?? G.gun)); l.push({id:'kutu', t:'Kutuyu geri ver', alt:'+' + fmt(a.kutu.odul), kapali:k > 0 ? k + ' gün daha sende dursun' : 0}); }
         l.push({id:'raf', t:'Raflara bak'}); return l; },
       yap(c) {
         const s = durum(), sil = id => { s.esya = s.esya.filter(x => x !== id); };
-        if (c === 'cark') { sil(c); al(a.esya.cark[1]); return 'Dişleri tamam. Benim dişlerimden iyi durumda.'; }
+        if (c === 'cark') { sil(c); al(Gelisim.satis(a.esya.cark[1])); return 'Dişleri tamam. Benim dişlerimden iyi durumda.'; }
         if (c === 'kutu') { sil(c); s.kutu = null; al(a.kutu.odul); s.guven.sidika = clamp((s.guven.sidika || 0) + 1, -3, 8); return 'Açmamışsın. İpin düğümü benim düğümüm. Al, saklama ücreti.'; }
         return ['Üçüncü rafta bir takma diş var. Sahibi her hafta gelip gülümsüyor, geri almıyor.', 'Şu keman on iki yıldır burada. Her cuma bir teli kendi kendine kopuyor.', 'Bir çift bebek ayakkabısı. Fişinde “az giyildi” yazmıyor, sen de sorma.', 'Boş çerçeve bırakan oldu. “Resmi sonra getiririm” dedi. Dokuz yıl.'][G.gun % 4];
       }
     },
     lokanta: {
-      sc: () => { const f = enf(DENGE.FOOD + a.yemek); return [{id:'ye', t:'Sıcak yemek, Elif’e de paket', h:f, alt:'bugün tok, nefesin iki kat dayanır', kapali:G.yedi ? 'bugün yedin' : 0},
+      sc: () => { const f = enf(DENGE.FOOD + Gelisim.sofra(a.yemek)); return [{id:'ye', t:'Sıcak yemek, Elif’e de paket', h:f, alt:'bugün tok, nefesin iki kat dayanır', kapali:G.yedi ? 'bugün yedin' : 0},
         {id:'bulasik', t:'Akşam bulaşığı (2 saat)', alt:'yaklaşık 5,5 saat, yarın yorgun kalkarsın', kapali:G.ek ? 'yaptın' : !G.calisti ? 'önce gündüz işi' : G.dk < 960 ? '16:00’dan sonra' : 0}]; },
       async yap(c) {
-        if (c === 'ye') { ver(enf(DENGE.FOOD + a.yemek), 'Yemek'); G.yedi = true; G.icecek = true; return 'Kaşığı bırak, ekmekle devam et. Elif’inkini kapaklı kaba koydum.'; }
+        if (c === 'ye') { ver(enf(DENGE.FOOD + Gelisim.sofra(a.yemek)), 'Yemek'); G.yedi = true; G.icecek = true; return 'Kaşığı bırak, ekmekle devam et. Elif’inkini kapaklı kaba koydum.'; }
         return Tezgah.bulasik();
       }
     },
@@ -490,9 +492,9 @@ const Semt = (() => {
     let s = y.sozler[(G.gun + (durum().guven[y.kim] || 0) + 9) % y.sozler.length];
     const h = hizmet[y.id];
     for (; ;) {
-      const c = await sor(kim, s, [...(h?.sc() || []), cik()]); Panel.tur++;
+      const c = await sor(kim, s, [...(h?.sc() || []), ...Gelisim.hediye(y), cik()]); Panel.tur++;
       if (c === 'x') break;
-      s = await h.yap(c); if (G !== g || G.bitti) return; if (s === null) break;
+      s = c === 'g_hediye' ? Gelisim.hediyeVer(y) : await h.yap(c); if (G !== g || G.bitti) return; if (s === null) break;
     }
     if (icerde) await sahnedenCik();
   }
