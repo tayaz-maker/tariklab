@@ -5,6 +5,7 @@ import { HERE, BUILDINGS, CANAL, W, type Building, isOpenAt, isHome, homeOfTier,
 import { CH, CW, DOORS, type Front, type House, frontOfShop, mat, paintHouse, plate, beyond, styleOf } from "./buildings.ts";
 import { DEEDS, DOOR_OF } from "../world/money/lease.ts";
 import { isOpenNow, shopName } from "../sim/work/shop.ts";
+import { satildiMi } from "../sim/yer.ts";
 import type { Scene } from "./frame.ts";
 import { pic, pool } from "./sprites.ts";
 
@@ -55,8 +56,9 @@ export function createFacades() {
         return kept;
       }
     }
-    let h = houses.get(b.id);
-    if (!h) houses.set(b.id, (h = paintHouse(b, stranger ? beyond(b, hashStr(b.id)) : styleOf(b.id), snow)));
+    const benim = !!w && !stranger && satildiMi(w, b.id), key = benim ? `${b.id}|benim` : b.id;
+    let h = houses.get(key);
+    if (!h) houses.set(key, (h = paintHouse(b, stranger ? beyond(b, hashStr(b.id)) : styleOf(b.id), snow, benim)));
     return h;
   }
 

@@ -6,7 +6,7 @@ export const MULK: OzelMulk = {
   id: "kzg.mulk", ad: "Bostanlı Ahşap Ev", kisa: "ahşap ev", x: 60.4, y: 9.5, yer: "kzg.mulk", fiyat: 540000, gelir: 2250,
   aylar: [0.6, 0.7, 0.95, 1.25, 1.3, 1.15, 1, 1, 1.2, 1.2, 0.95, 0.7], bakan: "kzg.baha", yatak: true,
   satilik: [
-    "Üç katlı, ahşap, mor. Baha Bey “Eflatun,” diye düzeltti. Komşusu “Mürdüm,” dedi. Bu iş üç kuşaktır sürüyormuş.",
+    "İki katlı, ahşap, vişneçürüğü. Baha Bey “Tarçın,” diye düzeltti. Komşusu “Kiremit,” dedi. Üç kuşaktır sürüyormuş.",
     "Merdiven her basamakta ayrı bir ses veriyor. Dördüncüsü adını söyledi sandın.",
     "Arkada iki karıklık bostan var. Satıcı evden az, marulun köşesinden çok bahsetti.",
   ],
@@ -17,7 +17,7 @@ export const MULK: OzelMulk = {
   ],
   hafta: [
     "Bir dizi çekildi. Aynı kapıdan on dört kere girildi, on beşincide sen girdin, onu yayınladılar.",
-    "Reklam ekibi salonu beyaza boyadı, çekti, geri mora boyadı. Duvar hatırlamıyor bile.",
+    "Reklam ekibi salonu beyaza boyadı, çekti, geri tarçına boyadı. Duvar hatırlamıyor bile.",
     "Çekim yoktu. İki yazar kiraladı, biri yazdı, öbürü domates suladı. Domates iyi oldu.",
   ],
   dertler: [

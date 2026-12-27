@@ -9,7 +9,8 @@ import { HERE, buildingById } from "../../world/district.ts";
 import type { Mekan, Tur } from "../../world/areas/mekan.ts";
 import { LADY } from "../../render/folk.ts";
 import { CLEAR, Pix, blend, dk, hex, lt, type Ink } from "../../render/pix.ts";
-import { resim } from "../../render/resim.ts";
+import { resim, tabelasiz } from "../../render/resim.ts";
+import { satildiMi } from "../../sim/yer.ts";
 import { PH as H, PW as W, backdrop, keep, stamp } from "../scene.ts";
 import { faytonDevri } from "../../sim/street/akis.ts";
 
@@ -579,7 +580,7 @@ type Saat = "gun" | "aksam" | "gece";
 export const saatOf = (tod: number): Saat => (tod < 360 || tod >= 1230 ? "gece" : tod < 470 || tod >= 1080 ? "aksam" : "gun");
 const GOK: Record<Saat, [string, string, string]> = { gun: ["#58b0ea", "#8cd0f4", "#d0eef6"], aksam: ["#4a2a80", "#c84a7a", "#ffb464"], gece: ["#120a2c", "#261850", "#44287a"] };
 const SUDA = new Set<Tur>(["sandal", "balik", "kaplica", "vapurturu"]), CIMDE = new Set<Tur>(["koru", "bisiklet", "okulbahcesi", "halisaha", "spor", "teleferik"]);
-export function disari(g: Pix, e: Ekip, q: Pick<Mekan, "tur" | "yer"> & { yakin?: true }, t: Saat): Sahne {
+export function disari(g: Pix, e: Ekip, q: Pick<Mekan, "tur" | "yer"> & { yakin?: true; benim?: boolean }, t: Saat): Sahne {
   const [a, b, d] = GOK[t].map(c), karart = (k: string): Ink => (t === "gece" ? blend(c(k), c("#1c1244"), 0.5) : t === "aksam" ? blend(c(k), c("#7a2f68"), 0.24) : c(k));
   for (let y = 0; y < 50; y++) for (let x = 0; x < W; x++) {
     const v = (y / 50) * 2, i = v < 1 ? a : b, j = v < 1 ? b : d;
@@ -602,7 +603,7 @@ export function disari(g: Pix, e: Ekip, q: Pick<Mekan, "tur" | "yer"> & { yakin?
     g.r(0, 62, W, 8, karart("#c8b8a8")).r(0, 62, W, 1, karart("#fff2e0"));
   }
   // what stands there on the street, seen from close by
-  const L = HERE.look, bina = L?.houses[q.yer], ad = bina?.anit ?? q.yer, res = L?.resimler?.[ad];
+  const L = HERE.look, bina = L?.houses[q.yer], ad = bina?.anit ?? q.yer, ilk = L?.resimler?.[ad], res = ilk && q.benim ? tabelasiz(ilk) : ilk;
   if (res) {
     // (what is small is gone up to: twice as large)
     const s = resim(res), r = t === "gun" ? s.g : (s.lit ?? s.g), z = q.yakin && r.w <= 92 && r.h <= 42 ? 2 : 1, x0 = Math.round(W / 2 - (r.w * z) / 2) + (z > 1 ? 8 : 0), y0 = 61 - r.h * z;
@@ -632,10 +633,10 @@ function ev(g: Pix, _ad: string, h: NonNullable<NonNullable<typeof HERE.look>["h
 export function mekanPic(w: World, id: string): string {
   const q = mekanOf(w, id), m = minuteOf(w);
   if (!q) return "";
-  const p = w.player, ben = p.look, l = icerdekiler(w, q), t = saatOf(todOf(m)), kapi = !!kapali(w, q), masasi = p.masa?.y === q.id ? p.masa : undefined,
+  const p = w.player, ben = p.look, l = icerdekiler(w, q), t = saatOf(todOf(m)), kapi = !!kapali(w, q), masasi = p.masa?.y === q.id ? p.masa : undefined, benim = satildiMi(w, q.yer),
     e: Ekip = { ben, halk: l.map((n) => n.look), sise: masasi?.sise ?? 0, konuk: !!masasi?.konuk, tohum: hashStr(q.id) % 997, devir: faytonDevri(m) };
-  return `<img class="masa" alt="" src="${keep(`mk|${q.id}|${q.tur === "fayton" ? e.devir : ""}${t}|${kapi}|${e.sise}|${e.konuk}|${l.map((n) => n.id).join()}|${Object.values(ben).join()}`, () => {
-    const g = new Pix(W, H), ic = kapi || (q.tur === "fayton" && e.devir === "dur") || (DISARIDA.has(q.tur) && HERE.look?.resimler?.[HERE.look.houses[q.yer]?.anit ?? q.yer]) ? undefined : IC[q.tur], s = ic ? ic(g, e) : disari(g, e, q, t), cv = backdrop(g), x = cv.getContext("2d")!;
+  return `<img class="masa" alt="" src="${keep(`mk|${q.id}|${benim ? "b" : ""}${q.tur === "fayton" ? e.devir : ""}${t}|${kapi}|${e.sise}|${e.konuk}|${l.map((n) => n.id).join()}|${Object.values(ben).join()}`, () => {
+    const g = new Pix(W, H), ic = kapi || (q.tur === "fayton" && e.devir === "dur") || (DISARIDA.has(q.tur) && HERE.look?.resimler?.[HERE.look.houses[q.yer]?.anit ?? q.yer]) ? undefined : IC[q.tur], s = ic ? ic(g, e) : disari(g, e, { ...q, benim }, t), cv = backdrop(g), x = cv.getContext("2d")!;
     for (const [look, kx, ayak, o] of s.kisiler) stamp(x, look, kx, ayak, o);
     if (s.on) {
       const f = new Pix(W, H);

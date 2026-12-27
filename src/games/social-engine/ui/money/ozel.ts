@@ -62,9 +62,9 @@ function onunde(g: Pix, hal: 0 | 1 | 2, t: string): void {
     for (let y = 24; y < 66; y += 7) g.r(122, y, 16, 1, c("#c89a6a"));
     for (const x of [106, 146]) g.r(x - 2, 66, 12, 2, c("#4a3040")).r(x, 60, 8, 6, c("#ff8a3a")).r(x + 1, 57, 6, 3, c("#fff6e4")).r(x + 2, 52, 4, 5, c("#ff8a3a"));
   } else {
-    for (let x = 4; x < W - 4; x++) g.p(x, 5 + Math.round(Math.sin((x / W) * Math.PI * 3) ** 2 * 5), c("#2b2036"));
+    for (let x = 4; x < W - 4; x++) g.p(x, 1 + Math.round(Math.sin((x / W) * Math.PI * 3) ** 2 * 3), c("#2b2036"));
     for (let i = 0; i < 15; i++) {
-      const x = 9 + i * 11, y = 6 + Math.round(Math.sin((x / W) * Math.PI * 3) ** 2 * 5), k = c(["#ffe08a", "#ff9ad5", "#9ae8ff"][i % 3]);
+      const x = 9 + i * 11, y = 2 + Math.round(Math.sin((x / W) * Math.PI * 3) ** 2 * 3), k = c(["#ffe08a", "#ff9ad5", "#9ae8ff"][i % 3]);
       g.r(x - 1, y, 3, 3, k);
       if (t !== "gun") hale(g, x, y + 1, 9, k, 0.34);
     }
@@ -76,7 +76,7 @@ export function ozelPic(w: World, id: string): string {
   const x = benimki(w, q.id), t = saatOf(todOf(m)), hal = !x ? 0 : x.is || !x.usta ? 1 : 2, n = w.npcs.find((k) => k.id === q.bakan && !k.hidden), ben = w.player.look,
     e: Ekip = { ben, halk: x && n ? [n.look] : [], sise: 0, konuk: false, tohum: hashStr(q.id) % 997 };
   return `<img class="masa" alt="" src="${keep(`oz|${q.id}|${t}|${hal}|${x?.usta ?? 0}|${e.halk.length}|${Object.values(ben).join()}`, () => {
-    const g = new Pix(W, H), s = semt === FIRST ? kubbe(g, e, x?.usta ?? 0, t === "gece") : disari(g, e, { tur: "atolye", yer: q.yer, yakin: true }, t);
+    const g = new Pix(W, H), s = semt === FIRST ? kubbe(g, e, x?.usta ?? 0, t === "gece") : disari(g, e, { tur: "atolye", yer: q.yer, yakin: true, benim: !!x }, t);
     if (semt !== FIRST || hal < 2) onunde(g, hal, t);
     const cv = backdrop(g), k = cv.getContext("2d")!;
     for (const [look, kx, ayak, o] of s.kisiler) stamp(k, look, kx, ayak, o);
