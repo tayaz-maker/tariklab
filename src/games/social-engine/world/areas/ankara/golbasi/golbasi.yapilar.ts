@@ -168,7 +168,7 @@ export const YAPILAR: Record<string, Resim> = {
       ]),
       ...her([76, 126], (x) => [...flowers(x, 89), ...flowers(x, 104)]),
     ],
-    gece: [["e", 101, 9, 3, 3, gold]], parlak: [[7, 7, 65, 24], [130, 7, 65, 24], [98, 6, 6, 6]],
+    gece: [["e", 101, 9, 3, 3, gold], ...her([12, 134], (x) => her([0, 1, 2, 3, 4, 5, 6], (j) => [["e", x + j * 9, 28 - Math.abs(3 - j) * 5, 2, 2, gold]]))], isiyan: true,
     projektor: [[101, 31, 43, "#ff9f99"], [39, 73, 31, gold], [161, 73, 31, gold]],
   },
   // A low, open-sided pavilion with the park's green roof, benches and lifebuoy.

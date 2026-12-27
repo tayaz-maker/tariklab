@@ -7,7 +7,7 @@ import { SHOPS } from "../world/work/shops.ts";
 import { LINE, wordWidth, write } from "./font.ts";
 import { CLEAR, OUT, Pix, blend, css, dk, hex, lt, rgb, type Ink } from "./pix.ts";
 import type { Resim } from "../world/plan.ts";
-import { type Kutu, camlar, doluya, snowed, strokes, yanan } from "./resim.ts";
+import { type Kutu, camlar, doluya, isiklar, snowed, strokes, yanan } from "./resim.ts";
 
 /** A cell of the map in picture pixels. */
 export const CW = 20,
@@ -296,7 +296,7 @@ function paintLandmark(b: Building, q: Resim, snow: number): House {
     smoke: null,
     door: null,
     front: q.h,
-    parlak: q.parlak?.flatMap((k) => doluya(g, k)),
+    parlak: [...(q.parlak ?? []).flatMap((k) => doluya(g, k)), ...isiklar(q)],
     projektor: q.projektor,
   };
 }

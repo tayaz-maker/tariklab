@@ -118,7 +118,8 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
 - **`names`**: sokakların ve meydanların adı; ilk uyan geçerlidir, sonuncusu semtin adıdır. Büyük haritaya da bunlar yazılır.
 - **`look.resimler`**: yerin **kendi yapıları ve eşyası**. Resim de veridir: `w` (en çok 280), `h` (en çok 200), `ox`, `oy` ve çizim komutları. Küçük şeyler için: `r` kutu, `e` elips, `l` çizgi, `p` nokta, `blok` ışıklı kutu, `tugla`, `harf`,
   `levha` (x yazının ortasıdır), `satir`. **Yapılar için:** `tas` kesme taş, `almasik` taşla tuğla sıra sıra, `cam` ve `kemer` pencere, `govde` yuvarlak kule, `kubbe` kurşun kubbe, `kulah` sivri külah (`kavis` 0 düz, 1 çan gibi), `cati` eğik çatı
-  (`arduvaz` ya da `kiremit`), `alinlik` üçgen, `sutun`, `korkuluk` (`world/plan.ts: Komut`). Akşam pencerelerin üçte ikisi kendiliğinden yanar; `gece` akşam üstüne çizilen, `parlak` karanlıkta sönmeyen yer, `projektor` taşa vuran ışıktır.
+  (`arduvaz` ya da `kiremit`), `alinlik` üçgen, `sutun`, `korkuluk` (`world/plan.ts: Komut`). Akşam pencerelerin üçte ikisi kendiliğinden yanar; `gece` akşam üstüne çizilen, `parlak` karanlıkta sönmeyen yer, `projektor` taşa vuran ışıktır. `parlak` yalnız yazılı tabela gibi dolu ve küçük yerler içindir; büyük bir dikdörtgen gece
+  gündüz gibi parlar. Işıklı su, ampul dizisi, göldeki yansıma için `isiyan: true` yaz: o zaman `gece` ne çiziyorsa yalnız o parlar, `parlak` gerekmez.
   Dış çizgi kendiliğinden gelir, çevrede bir piksel pay bırak. Bir karo 20 × 15 pikseldir; `ox`, `oy` resmin sol üst köşesinin karonun köşesine göre yeridir.
 - **`kose`** (isteğe bağlı): yerin akşam köşesi ve onu tutanlar. Biçimi `world/areas/kose.ts`, örneği Kadıköy'ün `kose`si: yeri, tayfası, reisi, rengi, iki kişinin görünüşü, reisin kuvveti (3–9), sözleri. Levhanın ya da ağacın arkasına koyma; semtin komşusu reis olmaz; ne iş yaptıkları anlatılmaz.
 - **Kullanma:** `gizli`, `ic`, `kulup` yalnız Kadıköy'ündür (sahibinin sözü, 26 Aralık 2026). Bir odada oturulan koltuk ya da duvardaki resim için `Resim.arka: true` serbesttir; oturan önde kalır.
@@ -135,7 +136,9 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
   Durağın girişi haritadaysa `kapilar` içine `metro` kapısı koy; değilse trene otobüs durağından binilir. Durağı olmayan yere uydurma durak yazma. Hat 2017'den sonra açıldıysa oyun gününü kendisi söyler. Yanlış ya da eksik durak görürsen PR notuna yaz.
 - **Otobüs ve dolmuş.** Aynı şehirde geçerli hedefi olan `durak` kapısından çalışır. Yatay caddenin yanında altı karoluk bir yanaşma yeri bırak. Sabit otobüs resmi gerekmez. Taksi hedeflerini yerel duraklar sağlar.
 - **`look.flags`** sokağın üstündeki ipler: `[x, y, uzunluk]` bayrak, dördüncü değer `"isik"` ampul, `"fener"` kâğıt fener; son ikisi akşam yanar.
-- **`look.levhalar`** sokak levhalarının iki satırı (`decor` içinde `levha`, `a` sırası). Levha okunur: önünde (güneyinde) üç karo içinde ağaç durmaz, denetçi söyler.
+- **`look.levhalar`** sokak levhalarının iki satırı (`decor` içinde `levha`, `a` sırası). Levha okunur: önünde (güneyinde) üç karo içinde ağaç durmaz, denetçi söyler. Bittiğinde sayfada harf harf
+  baktır: `SE_OUT_DIR=/tmp/mk node scripts/social-engine/build.mjs && SE_ROOT=/tmp/mk node --experimental-strip-types --no-warnings scripts/social-engine/levha-bak.mjs <kimlik>`. Her levha "okunuyor" demeli. Gece levhaya küçük bir lamba vurur, sen bir şey ekleme.
+- **`hat`** (tramvay): durağın tabelası `x`'in iki karo sağında durur; dükkân tabelasının önüne gelmesin, denetçi söyler. Yeni, uzun araç geçiyorsa `yeni: true` (İzmir); kırmızı nostaljik araç yalnız Kadıköy'dedir.
 - **`look.houses` içinde `arch: true`** camlı kubbedir, uzaktan cami sanılır: en çok bir binada, o da han, pasaj ya da hamamsa.
 - **`look.yazilar`** hazır çeşme, çiçekçi, büfe ve kulenin üstündeki söz.
 - **`look`**: her binanın rengi, çatısı, tabelası (tabela kısa olsun, sığmazsa denetçi söyler), oda zemini, zeminin renk tonları (`tones`; semtin havası en çok buradan gelir), süsler, güvercinlerin yeri, haritadaki kısa adlar.

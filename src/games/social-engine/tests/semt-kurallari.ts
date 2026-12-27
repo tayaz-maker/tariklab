@@ -76,6 +76,14 @@ function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: st
     no(!b, `${ad} "${b?.name}" tabelasının önünde duruyor; yana kaydır`);
     no(!q.lamps.some(([x, y]) => onunde(y, 2.2) && Math.abs(x - d.x) < 1.1), `${ad} bir lambanın arkasında; birini kaydır`);
   }
+  // the sign at a tram stop stands two cells to the east of it, and not before the name of a shop
+  for (const [x, ad] of q.hat?.duraklar ?? []) {
+    const b = q.buildings.find((h) => {
+      const st = q.look.houses[h.id], at = h.y1 <= 10 && st?.sign ? signSpot(h, st) : null;
+      return at && x + 2.7 > at.x / CW && x + 1.6 < (at.x + at.w) / CW;
+    });
+    no(!b, `hat: "${ad}" durağının tabelası "${b?.name}" tabelasını örtüyor; durağı yana kaydır`);
+  }
   // a pattern laid in the middle of a square needs the whole square
   if (q.look.mozaik) {
     const [x, y, r] = q.look.mozaik;

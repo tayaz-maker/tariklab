@@ -83,7 +83,7 @@ export const YAPILAR: Record<string, Resim> = {
       ]),
     ],
     gece: [...spray(true), ...her(lamps, (x) => [["e", x, 36, 4, 5, gold], ["r", x - 1, 32, 2, 6, snow]])],
-    parlak: [[36, 33, 108, 74]],
+    isiyan: true,
     projektor: [[33, 36, 27, gold], [147, 36, 27, gold], [65, 92, 28, "#ff70a7"], [90, 87, 33, pool], [115, 92, 28, "#ffbc45"]],
   },
   // Rose plaster, a tiled roof and the white spokes of the glazed arcade.
@@ -184,8 +184,8 @@ export const YAPILAR: Record<string, Resim> = {
       ["r", 99, 21, 2, 24, "#b7c9d2"], ["e", 100, 22, 9, 3, "#a9a8a2"], ["e", 100, 20, 7, 2, brown],
       ["e", 100, 15, 5, 6, "#fb8030"], ["l", 98, 15, 102, 5, poppy], ["e", 101, 15, 2, 4, gold],
     ],
-    gece: [["harf", 52, 49, "EGE ÜNİVERSİTESİ", pool], ["r", 36, 61, 128, 1, "#88b6ff"], ["e", 100, 15, 3, 5, gold]],
-    parlak: [[52, 49, 96, 8], [36, 61, 128, 1], [94, 5, 12, 16]],
+    gece: [["harf", 52, 49, "EGE ÜNİVERSİTESİ", snow], ["r", 36, 61, 128, 1, "#88b6ff"], ["e", 100, 15, 3, 5, gold]],
+    parlak: [[94, 5, 12, 16]], isiyan: true,
     projektor: [[100, 15, 27, "#ff912a"], [66, 61, 29, "#7cc6ff"], [134, 61, 29, "#7cc6ff"]],
   },
   // Sirkehane's tall paired shutters and the light over the museum door.

@@ -75,6 +75,8 @@ export type Komut =
 export type Resim = {
   w: number; h: number; ox: number; oy: number; sh?: [number, number, number, number]; ciz: Komut[]; gece?: Komut[];
   parlak?: [x: number, y: number, w: number, h: number][];
+  /** Whatever `gece` draws shines by itself, dot for dot: jets of coloured water, bulbs on a string, lights on a lake. No `parlak` over them, then. */
+  isiyan?: true;
   projektor?: [x: number, y: number, r: number, renk: string][];
   /** Indoors: it is behind whoever stands or sits on its cell (an armchair, something on the wall). */
   arka?: true;

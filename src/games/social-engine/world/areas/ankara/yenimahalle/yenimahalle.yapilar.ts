@@ -155,7 +155,7 @@ export const YAPILAR: Record<string, Resim> = {
       ["p", 126, 22, red], ["p", 160, 8, red], ["p", 179, 20, red], ["p", 198, 15, red],
       ["r", 97, 48, 18, 1, amber], ["r", 168, 26, 18, 1, amber], ["r", 8, 88, 76, 1, cyan],
     ],
-    parlak: [[97, 48, 18, 1], [168, 26, 18, 1], [8, 88, 76, 1], [20, 48, 52, 13], [119, 5, 85, 18]],
+    parlak: [[97, 48, 18, 1], [168, 26, 18, 1], [8, 88, 76, 1], [20, 48, 52, 13]], isiyan: true,
     projektor: [[44, 92, 46, cyan], [139, 120, 33, "#8ca3ff"], [177, 39, 26, amber]],
   },
   // A pair of garden houses. The shared fence stops at each path.

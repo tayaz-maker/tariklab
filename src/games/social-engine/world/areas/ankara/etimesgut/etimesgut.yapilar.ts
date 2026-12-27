@@ -148,7 +148,7 @@ export const YAPILAR: Record<string, Resim> = {
       ]),
       ["r", 147, 31, 2, 47, "#d8ffff"], ...gleam(148, "#5df7df"),
     ],
-    parlak: [[20, 51, 105, 11], [188, 51, 40, 11], [143, 31, 10, 48], [16, 78, 221, 31]],
+    isiyan: true,
     projektor: [[43, 63, 32, amber], [102, 62, 38, "#ffad54"], [148, 75, 31, "#5bffe1"], [208, 63, 30, "#ffbb5d"]],
   },
   // Static outdoor exhibit. Landing gear, canopy framing, a swept wing and the information stand.

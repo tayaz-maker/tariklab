@@ -210,6 +210,8 @@ export function doluya(g: Pix, [x, y, w, h]: Kutu): Kutu[] {
   }
   return out;
 }
+/** What its night strokes light up by themselves. */
+export const isiklar = (q: Resim): Kutu[] => (q.isiyan ? doluya(strokes(q, "gece"), [0, 0, q.w, q.h]) : []);
 export type Cizim = { g: Pix; ox: number; oy: number; sh?: [number, number, number, number]; lit?: Pix; parlak?: Resim["parlak"]; projektor?: Resim["projektor"] };
 export function resim(q: Resim, snow = 0): Cizim {
   // behind two windows out of three somebody is still up
@@ -230,7 +232,7 @@ export function resim(q: Resim, snow = 0): Cizim {
     // (it is written from the corner of the picture, and laid from the corner of the cell)
     ...(q.sh ? { sh: [q.sh[0] + q.ox, q.sh[1] + q.oy, q.sh[2], q.sh[3]] } : {}),
     ...(gece ? { lit: gece } : {}),
-    ...(q.parlak || up.length ? { parlak: [...(q.parlak ?? []).flatMap((k) => doluya(gece ?? gunduz, k)), ...up.flatMap((c) => (yanan(cam!, c)?.parca ?? []).map(([x, y, w, h]): Kutu => [c.x + x, c.y + y, w, h]))] } : {}),
+    ...(q.parlak || q.isiyan || up.length ? { parlak: [...(q.parlak ?? []).flatMap((k) => doluya(gece ?? gunduz, k)), ...isiklar(q), ...up.flatMap((c) => (yanan(cam!, c)?.parca ?? []).map(([x, y, w, h]): Kutu => [c.x + x, c.y + y, w, h]))] } : {}),
     ...(q.projektor ? { projektor: q.projektor } : {}),
   };
 }
