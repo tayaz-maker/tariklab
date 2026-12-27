@@ -2,7 +2,10 @@
 import { maskeli } from "../core/genelge.ts";
 import type { Npc, World } from "../core/types.ts";
 import { BIT } from "../sim/body/wear.ts";
-import { otobus } from "../sim/street/otobus.ts";
+import { EVERY, otobus } from "../sim/street/otobus.ts";
+import { burasi } from "../sim/yer.ts";
+import { SEMTLER, gider, kapilarOf, kayitOf } from "../world/areas/index.ts";
+import { ilOf } from "../world/turkiye.ts";
 import { CH } from "./buildings.ts";
 import { FEET, FW, person } from "./folk.ts";
 import { wordWidth, write } from "./font.ts";
@@ -12,15 +15,24 @@ import { OUT, Pix, dk, hex, lt } from "./pix.ts";
 import { pic } from "./sprites.ts";
 
 const CX = 63, CY = 46, DOORS = [CX, CX + 42];
-const navy = hex("#242044"), sea = hex("#139ca3"), pink = hex("#f83e8f"), ice = hex("#e6f5ff"), amber = hex("#ffbf52");
+const navy = hex("#242044"), pink = hex("#f83e8f"), ice = hex("#e6f5ff"), amber = hex("#ffbf52");
+
+/** Each city's buses have a colour of their own; the journey (ui/street/gecit.ts) is made in the same one. */
+export const RENK: Record<string, string> = { istanbul: "#139ca3", ankara: "#c42f48", izmir: "#2f7ad0" };
+/** What stands on the board: the stop where the ride ends, or the quarter; where a stop has several lines they take turns. */
+const TABELA: Record<string, string> = { daramcik: "KANAL", kadikoy: "RIHTIM" };
+function hat(w: World, at: number): [route: string, colour: string] {
+  const here = burasi(w), stop = kapilarOf(here).find((k) => k.tur === "durak"), to = stop ? SEMTLER.filter((s) => gider(here, stop, s)) : [],
+    next = to[Math.floor(at / EVERY) % Math.max(1, to.length)];
+  return [next ? (TABELA[next.id] ?? next.ad.toLocaleUpperCase("tr")) : "", RENK[ilOf(kayitOf(here)?.ilce ?? "")?.id ?? "istanbul"] ?? RENK.istanbul];
+}
 
 // The route board, roof vents and people behind the glass travel as a single cached picture.
-function coach(upper: boolean, lit: boolean, snow: boolean, crowded: boolean): HTMLCanvasElement {
-  return pic(`bus${+upper}${+lit}${+snow}${+crowded}`, () => {
-    const g = new Pix(128, 57),
+function coach(route: string, colour: string, lit: boolean, snow: boolean, crowded: boolean): HTMLCanvasElement {
+  return pic(`bus${route}${colour}${+lit}${+snow}${+crowded}`, () => {
+    const g = new Pix(128, 57), sea = hex(colour), board = Math.max(41, wordWidth(route) + 6),
       glass = lit ? hex("#ffd791") : hex("#5299c6"),
-      roof = snow ? ice : hex("#ffedcb"),
-      route = upper ? "RIHTIM" : "KANAL";
+      roof = snow ? ice : hex("#ffedcb");
     // A pale roof, a band of dark glass, the two colours of the quay running up the flanks.
     g.r(3, 7, 120, 40, sea).r(5, 4, 116, 45, dk(sea)).r(4, 4, 115, 16, roof).r(7, 2, 108, 2, ink.white);
     g.r(5, 16, 114, 3, dk(roof)).r(3, 19, 119, 17, navy).r(4, 36, 117, 10, sea);
@@ -28,11 +40,11 @@ function coach(upper: boolean, lit: boolean, snow: boolean, crowded: boolean): H
     for (const x of [29, 35, 41]) g.l(x, 44, x + 4, 40, ice).l(x + 1, 44, x + 5, 40, ice);
     for (const y of [41, 43, 45]) g.r(6, y, 8, 1, dk(sea, 2));
     // The letters are painted once even at a crowded stop.
-    g.r(7, 4, 41, 12, dk(sea)).r(8, 4, 39, 11, OUT);
-    write(g, 27 - (wordWidth(route) >> 1), 5, route, amber);
+    g.r(7, 4, board, 12, dk(sea)).r(8, 4, board - 2, 11, OUT);
+    write(g, 7 + (board >> 1) - (wordWidth(route) >> 1), 5, route, amber);
     g.r(75, 6, 18, 10, dk(roof, 2)).r(74, 4, 18, 10, ink.white).r(76, 6, 14, 6, ink.steel);
     for (let x = 77; x < 90; x += 2) g.r(x, 6, 1, 5, ink.iron);
-    for (const x of [52, 97]) {
+    for (const x of board > 44 ? [97] : [52, 97]) {
       g.r(x, 7, 16, 6, dk(roof)).r(x + 1, 6, 14, 5, ink.white).r(x + 2, 7, 12, 3, ink.steel);
       g.r(x + 3, 8, 10, 1, ink.iron);
     }
@@ -101,7 +113,8 @@ export function drawBus(scene: Scene, w: World, alpha: number): void {
   if (!seen(x, y - 52, lit ? 278 : 128, 126)) return;
   const { upper, door, progress, yolcular } = bus,
     opening = door ? Math.round(7 * Math.min(1, progress * 8, (1 - progress) * 8)) : 0,
-    body = coach(upper, lit, season[3] > 0.5, bus.kalabalik),
+    [route, colour] = hat(w, bus.at),
+    body = coach(route, colour, lit, season[3] > 0.5, bus.kalabalik),
     panels = entrance(upper, opening, lit),
     // At the far kerb a person waiting for the doors can be hidden from head to toe.
     dy = bus.y - w.player.y,
@@ -131,7 +144,7 @@ export function drawBus(scene: Scene, w: World, alpha: number): void {
   if (!lit) return;
   const power = Math.max(0.35, dark);
   headlamps.push([x + 123, y + CY, bus.a, 150, power]);
-  bright.push([x + 8, y + 4, 39, 11], [x + 119, y + 37, 4, 4], [x + 3, y + 36, 2, 7]);
+  bright.push([x + 8, y + 4, Math.max(39, wordWidth(route) + 4), 11], [x + 119, y + 37, 4, 4], [x + 3, y + 36, 2, 7]);
   glows.push([x + 123, y + 38, 28, "#fff0bd", power], [x + 3, y + 40, 16, "#ff4054", power], [x + 29, y + 10, 23, "#ffc04c", power * 0.7]);
   for (const u of [19, 43, 82]) glows.push([x + u, y + 27, 23, "#ffda96", power * 0.7]);
   if (opening) for (const u of DOORS) glows.push([x + u, y + (upper ? 3 : 52), 22, "#ffeab6", power * opening / 7]);

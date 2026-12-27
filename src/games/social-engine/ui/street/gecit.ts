@@ -5,6 +5,7 @@ import { hash } from "../../core/rng.ts";
 import { TPM, minuteOf, todOf } from "../../core/time.ts";
 import { r2 } from "../../core/money.ts";
 import { isWinter } from "../../core/season.ts";
+import { RENK } from "../../render/otobus.ts";
 import { PAINT } from "../../render/wheels.ts";
 import { css } from "../../render/pix.ts";
 import { SURE, YOLU, ciz } from "../../render/yol/index.ts";
@@ -31,7 +32,6 @@ const buyuk = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.sli
 /** At most six stops are shown: the first, the last, and some between. */
 const seyrek = (d: string[]): string[] => (d.length <= 6 ? d : Array.from({ length: 6 }, (_, i) => d[Math.round((i * (d.length - 1)) / 5)]));
 const HOW: Record<string, Tur> = { durak: "otobus", dolmus: "dolmus", taksi: "taksi", metro: "metro", tramvay: "tramvay", iskele: "vapur", otogar: "otogar", yaya: "yaya", kamyon: "tasima" };
-const OTOBUS: Record<string, string> = { istanbul: "#d8323f", ankara: "#c02a4a", izmir: "#2f7ad0" };
 
 /** Seconds a journey with choices in it takes at its own pace (sim/street/otobus.ts), from one minute to another. */
 function sureler(w: World, a: number, b: number): number {
@@ -68,7 +68,7 @@ function kur(w: World, key: string): Yol {
     tur: Tur = y.how.startsWith("araba:") ? (benim && KINDS[benim.k]?.two ? "motor" : "araba") : y.how.startsWith("misafir:") ? "misafir" : (HOW[y.how] ?? "otobus"),
     ad = semtAdi(y.to), sehir = (id: string): string => ilOf(kayitOf(id)?.ilce ?? "")?.ad ?? id,
     q: Partial<Sahne> = { ...ortak, nereden: kapilarOf(nerden).find((k) => k.tur === y.how)?.ad ?? semtAdi(nerden), nereye: ad };
-  if (tur === "otobus") q.renk = OTOBUS[il];
+  if (tur === "otobus") q.renk = RENK[il] ?? RENK.istanbul;
   if (tur === "dolmus") q.renk = il === "istanbul" ? "#ffc21f" : "#3a7ad0";
   if (tur === "vapur") q.nereden = semtAdi(nerden);
   if (tur === "otogar") Object.assign(q, { nereden: sehir(nerden), nereye: sehir(y.to), soz: laf("otogar") });
