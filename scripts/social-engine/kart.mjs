@@ -90,11 +90,24 @@ export async function kartChecks(browser, base, out) {
 
   // ---- stone, paper, scissors ----
   await put(21 * DAY + 12 * 60);
+  // In life 915609560 Sarman walks between the hand and Burak. Pet him, then walk up to Burak.
+  const pets = await se(() => {
+    const s = window.__se, w = s.world(), cat = w.cats.find((c) => c.id === "sarman");
+    Object.assign(cat, { x: w.player.x, y: w.player.y, act: "nap", path: [], pi: 0, until: s.minute() + 10 });
+    return w.player.pets;
+  });
+  await page.waitForFunction(() => window.__se.target()?.id === "sarman" && document.querySelector("#prompt").innerText.includes("Sarman"));
+  await page.tap("#prompt");
+  await page.waitForFunction((n) => window.__se.world().player.pets === n + 1, pets);
+  await se(() => window.__se.goto(31.6, 15.5));
+  await page.waitForFunction(() => window.__se.arrived());
   // (on a slow machine the button may still be the last place's when a fifth of a second is over)
   await page.waitForFunction(() => window.__se.target()?.id === "burak" && !document.querySelector("#prompt").hidden && document.querySelector("#panel").hidden, null, { timeout: 30000 });
   await page.waitForTimeout(200);
+  assert.match(await page.innerText("#prompt"), /Burak/);
   await page.tap("#prompt");
   await page.waitForSelector("#talk .opts button");
+  assert.equal(await se(() => window.__se.world().convo?.npc), "burak");
   for (let i = 0; i < 3 && !(await page.locator('#talk [data-opt="tkm"]').count()); i++) {
     await page.locator("#talk .opts button").first().tap();
     await page.waitForTimeout(300);
