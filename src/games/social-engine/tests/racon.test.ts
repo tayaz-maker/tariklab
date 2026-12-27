@@ -13,7 +13,7 @@ import { serviceAct, serviceView } from "../sim/services.ts";
 import { semtOf, semtiGetir } from "../world/areas/index.ts";
 import { ALACAK, BORCLU, HABER, HABER_YOL, MESELE, RACON, RAKIP, YOL } from "../world/crime/racon.ts";
 
-for (const id of ["ulus", "mamak", "karabaglar", "cankaya"]) await semtiGetir(id);
+for (const id of ["ulus", "mamak", "karabaglar", "cankaya", "kadikoy"]) await semtiGetir(id);
 function aksam(seed = 4, semt = "ulus", tod = hm(20, 30)): World {
   const w = createWorld(seed);
   while (todOf(minuteOf(w)) !== tod) w.tick += TPM;
@@ -36,8 +36,10 @@ test("it is said well: no word twice, none too long, nothing that teaches anythi
 test("only where the street is like that, and only as far as one's name goes", () => {
   const w = aksam(4, "cankaya");
   assert.deepEqual(raconGrup(w), []);
-  gec(w, "daramcik");
+  gec(w, "kadikoy");
   assert.deepEqual(raconGrup(w), []);
+  gec(w, "daramcik"); // (at home there is everything: its two crews have a table in the coffee house)
+  assert.ok(raconGrup(w).length > 0);
   const u = aksam();
   u.player.law.racon = 0;
   assert.ok(ids(u).includes("rc:dinle") && !ids(u).some((k) => k.startsWith("rc:yol")));
@@ -156,4 +158,21 @@ test("by itself: it drifts, it comes to a head now and then, and it passes; and 
   assert.ok(!uzakta(w) && ids(w).length > 0);
   assert.deepEqual(decodeSave(encodeSave(w)).player.racon, w.player.racon);
   assert.ok(!createWorld(1).player.racon);
+});
+
+test("Daramcık has a table of its own, in the coffee house of an evening, between the two crews it has always had", () => {
+  const w = createWorld(9);
+  while (todOf(minuteOf(w)) !== hm(12)) w.tick += TPM;
+  Object.assign(w.player, { energy: 90, money: 4000 });
+  const kahve = (): string[] => serviceView(w, "kahve").groups.flatMap((g) => g.actions.map((a) => a.id)).filter((id) => id.startsWith("rc:"));
+  assert.deepEqual(kahve(), [], "not at noon");
+  while (todOf(minuteOf(w)) !== hm(20)) w.tick += TPM;
+  assert.ok(kahve().includes("rc:dinle"));
+  assert.ok(RACON.dinle.includes(serviceAct(w, "kahve", "rc:dinle", 0)));
+  w.player.law.racon = 30;
+  Object.assign(w.player, { held: null, sleepUntil: 0 });
+  const once = raconu(w)!.n;
+  assert.match(serviceAct(w, "kahve", "rc:yol:cay", 0), /^🎲/);
+  assert.equal(raconu(w)!.n, once + 1);
+  assert.ok(raconGrup(w)[0].lines!.some(([, v]) => v.includes("Ketenciler") && v.includes("Bulutlar")));
 });

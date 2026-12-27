@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { DAY, dateOf, dayOf, dowOf, hm, minuteOf, todOf, TPM } from "../core/time.ts";
 import type { World } from "../core/types.ts";
 import { createWorld } from "../sim/create.ts";
-import { gec } from "../sim/gecis.ts";
+import { gec, kapiAct, kapiView } from "../sim/gecis.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { fromPurse } from "../sim/money/estate.ts";
 import { askFor, worth } from "../sim/money/trade.ts";
@@ -12,7 +12,7 @@ import { lodos } from "../sim/body/fate.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { macOf, oyunAct, oyunGrup, siradaki, tezgah, tribunAct, tribunGrup, ugur } from "../sim/play/semtoyun.ts";
 import { GOODS } from "../world/money/goods.ts";
-import { semtiGetir } from "../world/areas/index.ts";
+import { kapilarOf, semtiGetir } from "../world/areas/index.ts";
 import type { Mekan } from "../world/areas/mekan.ts";
 import { BOGAZ, CARSI, ESYA, HATLAR, MAC, MAHALLELER, PADOK, RAKIPLER, TAKIM, TUR } from "../world/play/semtoyun.ts";
 
@@ -195,4 +195,26 @@ test("the paddock: whoever knows how to look sees the likeliest one; one's own h
   git(w, dayOf(minuteOf(w)), hm(14));
   assert.equal(oyunAct(w, q, "padok", null), PADOK.gec);
   assert.ok(fromPurse(w, 1));
+});
+
+test("Daramcık has all of it as well: the boat at its own pier, a blanket of antiques on Sundays, the table in the coffee house", () => {
+  const w = hayat(11), gun = (n: number, tod: number): void => {
+    let g = dayOf(minuteOf(w)) + 1;
+    while (dowOf(g * DAY) !== n) g++;
+    git(w, g, tod);
+    Object.assign(w.player, { held: null, sleepUntil: 0, energy: 90 });
+  };
+  gun(6, hm(13));
+  assert.ok(serviceView(w, "hurda").groups.flatMap((g) => g.actions.map((a) => a.id)).includes("bit:seca"));
+  assert.ok(Object.values(ESYA).includes(serviceAct(w, "hurda", "bit:seca", 0)));
+  assert.ok(serviceView(w, "hurda").groups.flatMap((g) => g.actions.map((a) => a.id)).includes("bit:yuru"));
+  gun(2, hm(13));
+  assert.ok(!serviceView(w, "hurda").groups.some((g) => g.actions.some((a) => a.id.startsWith("bit:"))), "only on Sundays");
+  for (let i = 0; i < 9 && lodos(w, dayOf(minuteOf(w))); i++) gun(i % 7, hm(13));
+  const k = kapilarOf("daramcik").find((q) => q.tur === "iskele")!;
+  Object.assign(w.player, { x: k.x, y: k.y });
+  assert.ok(kapiView(w).groups.flatMap((g) => g.actions.map((a) => a.id)).includes("tur:avrupa"));
+  const soz = kapiAct(w, "tur:avrupa");
+  assert.ok(BOGAZ.avrupa.some((b) => soz.includes(b[1])), soz);
+  assert.equal(w.player.held, "semt");
 });

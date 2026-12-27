@@ -1,6 +1,6 @@
 // What is brought to the table in a quarter where the street settles its own affairs (sim/crime/racon.ts). Small things, mostly: a chair on the pavement,
 // a pigeon that likes the other roof better. Nobody learns how anything is done from this; what one learns is what it costs.
-import type { Attr } from "../../core/types.ts";
+import type { Attr, Look } from "../../core/types.ts";
 
 /** The other side: the first is the quarter's own corner (areas/kose.ts). `taban`: how tense it is there on an ordinary day, out of a hundred. */
 export type Rakip = { tayfa: string; reis: string; yer: string; taban: number };
@@ -10,6 +10,13 @@ export const RAKIP: Record<string, Rakip> = {
   ulus: { tayfa: "Kantarcılar", reis: "Dirhem Şaban", yer: "hanın kahvesi", taban: 24 },
   mamak: { tayfa: "Kırk Basamak", reis: "Soba Cevat", yer: "istasyonun kahvesi", taban: 28 },
   karabaglar: { tayfa: "Talaşlılar", reis: "Rende Osman", yer: "sanayinin kahvesi", taban: 26 },
+  // at home it is the two crews of the street (turf.ts), over a table in the coffee house instead of a corner
+  daramcik: { tayfa: "Bulutlar", reis: "Bulut Ferdi", yer: "Selvili köşesi", taban: 34 },
+};
+/** The other side of that table, since Daramcık has no corner of the kind the others have. */
+export const DARAMCIK_TARAF: { tayfa: string; reis: string; yer: string; kuvvet: number; look: [Look, Look] } = {
+  tayfa: "Ketenciler", reis: "Keten Necmi", yer: "arka masa", kuvvet: 6,
+  look: [{ skin: 2, hair: 0, style: 1, top: 13, bottom: 1, build: 2, extra: 2 }, { skin: 3, hair: 1, style: 0, top: 4, bottom: 5, build: 1, extra: 0 }],
 };
 
 /** The three ways to settle a thing: with one's head, with a glass of tea, with the flat of one's hand. */

@@ -3,7 +3,7 @@
 // is laid out here; it has counters of its own (`DIS`), and adds a few lines to counters that were there before it (`EK`: the steps on the quay, the tower,
 // the coffee house, the pitch, the meeting on the quay, the clinic, the police and the registry). It comes after the first screen (core/late.ts).
 import type { Career, Look, Npc, World } from "../../core/types.ts";
-import { DAY, dateOf, dateText, dayOf, hm, minuteOf } from "../../core/time.ts";
+import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { priced } from "../../core/money.ts";
 import { isWinter } from "../../core/season.ts";
 import type { Tale } from "../../world/crime/nizam.ts";
@@ -32,7 +32,8 @@ import { EDEB_LABELS, edebAct, edebBaslik, edebCall, edebDates, edebDo, edebKim,
 import { asiGrup, asiPress, daskGrup, daskPress, donemAct, donemBaslik, donemDates, donemLines, donemMinute, donemTale, kapida, nalburPress, nalburSheet } from "../time/donem.ts";
 import { rnd2 } from "../../core/rng.ts";
 import { FIRST } from "../../world/district.ts";
-import { tribunAct, tribunGrup } from "./semtoyun.ts";
+import { carsiAct, carsiGrup, tribunAct, tribunGrup } from "./semtoyun.ts";
+import { raconAct, raconGrup } from "../crime/racon.ts";
 import { who } from "../people/told.ts";
 import { kinName } from "../family/family.ts";
 
@@ -303,7 +304,7 @@ export function disBench(w: World, page: string, id: string): DisBench | null {
 export const DIS = new Set(["jeton", "konsol", "pota", "sandal", "luna", "kar", "deste", "hurda", "acente", "nalbur", "radyo", "conk"]);
 export function disSheets(w: World, id: string): Sheet {
   if (id === "deste") return desteSheet(w);
-  if (id === "hurda") return cekSheet(w);
+  if (id === "hurda") return tezgahli(w, cekSheet(w));
   if (id === "acente") return acenteSheet(w);
   if (id === "nalbur") return nalburSheet(w);
   if (id === "radyo") return radyoSheet(w);
@@ -314,7 +315,7 @@ export function disPress(w: World, svc: string, id: string): string {
   const [k, v] = id.split(":"),
     el = v === undefined ? null : Number(v);
   if (svc === "deste") return destePress(w, id);
-  if (svc === "hurda") return cekPress(w, id);
+  if (svc === "hurda") return id.startsWith("bit:") ? carsiAct(w, BIT, id.slice(4)) : cekPress(w, id);
   if (svc === "acente") return acentePress(w, id);
   if (svc === "nalbur") return nalburPress(w, id);
   if (svc === "radyo") return radyoPress(w, id);
@@ -331,6 +332,10 @@ export function disPress(w: World, svc: string, id: string): string {
   if (k === "vapur" || k === "tirtil") return makine(w, k, el);
   return k === "net" ? net(w, v) : "";
 }
+/** On Sundays the scrap dealer lays out what is too good to be melted: the bazaar's own rules (semtoyun.ts), on a blanket. */
+const BIT = { id: "dar.bit" };
+const tezgahli = (w: World, v: Sheet): Sheet =>
+  v.closed || dowOf(minuteOf(w)) !== 6 ? v : { ...v, groups: [...v.groups, ...carsiGrup(w, BIT).map((g) => ({ ...g, title: g.title === "Tezgâh" || g.title === "Tezgâhta üç şey" ? "Pazar tezgâhı" : g.title, actions: g.actions.map((a) => ({ ...a, id: `bit:${a.id}` })) }))] };
 /** What stands on counters that were there before: above what they had, and below it. */
 const EK = new Set(["deniz", "sikkale", "kahve", "halisaha", "bulusma", "saglik", "karakol", "muhtar", "banka", "mobilya"]);
 export function disEk(w: World, id: string, v: Sheet): Sheet {
@@ -339,7 +344,7 @@ export function disEk(w: World, id: string, v: Sheet): Sheet {
   if (shut) return { ...v, closed: shut, lines: [], groups: [] };
   if (!EK.has(id) || v.closed) return v;
   const once: Group[] = id === "kahve" ? kupaGrup(w, "tavla") : id === "halisaha" ? kupaGrup(w, "saha") : [],
-    sonra: Group[] = id === "halisaha" ? tribunGrup(w, FIRST) : id === "deniz" ? suGrup(w) : id === "sikkale" ? dalisGrup(w) : id === "bulusma" ? [yarisGrup(w)] : id === "saglik" ? [...asiGrup(w), kursGrup(w)] : id === "banka" ? [...kefilGrup(w), ...daskGrup(w)] : id === "mobilya" ? senetGrup(w) : [...(id === pasaportYeri(minuteOf(w)) ? [pasaportGrup(w)] : []), ...(id === "muhtar" ? [...yas65Grup(w), ...yuvaGrup(w), ...vasiyetGrup(w)] : [])];
+    sonra: Group[] = id === "halisaha" ? tribunGrup(w, FIRST) : id === "kahve" ? (todOf(minuteOf(w)) >= hm(17) ? raconGrup(w) : []) : id === "deniz" ? suGrup(w) : id === "sikkale" ? dalisGrup(w) : id === "bulusma" ? [yarisGrup(w)] : id === "saglik" ? [...asiGrup(w), kursGrup(w)] : id === "banka" ? [...kefilGrup(w), ...daskGrup(w)] : id === "mobilya" ? senetGrup(w) : [...(id === pasaportYeri(minuteOf(w)) ? [pasaportGrup(w)] : []), ...(id === "muhtar" ? [...yas65Grup(w), ...yuvaGrup(w), ...vasiyetGrup(w)] : [])];
   return once.length || sonra.length ? { ...v, groups: [...once, ...v.groups, ...sonra] } : v;
 }
 /** `closed`: the counter behind it is shut at this hour, and nothing on it can be had either. */
@@ -350,6 +355,7 @@ export function disEkPress(w: World, svc: string, id: string, closed = false): s
   const [k, v] = id.split(":");
   if (k === "kupayaz" || k === "kupacekil") return kupaPress(w, k);
   if (svc === "halisaha") return k === "tk" ? tribunAct(w, v, null, FIRST) : null;
+  if (svc === "kahve") return k === "rc" ? raconAct(w, id) : null;
   if (svc === "saglik") return k === "kurs112" ? kursPress(w) : k === "asi" ? asiPress(w) : null;
   if (svc === "banka") return k === "dask" ? daskPress(w) : k === "kefil" ? kefilPress(w, v) : null;
   if (svc === "mobilya") return k === "senet" ? senetPress(w, v) : null;

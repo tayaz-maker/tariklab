@@ -35,16 +35,16 @@ const buyuk = (t: string): string => t.replace(/^./, (c) => c.toLocaleUpperCase(
 // ---- the covered bazaar ----------------------------------------------------------------------------------------------------------------------------------
 type Tezgah = { k: string; cond: number; flaw: boolean; ilk: number; dip: number };
 /** The three things on the counter today. */
-export function tezgah(w: World, q: Mekan): Tezgah[] {
+export function tezgah(w: World, q: Pick<Mekan, "id">): Tezgah[] {
   const g = gunu(w), key = hashStr(q.id), mal = Object.keys(ESYA);
   return [0, 1, 2].map((i) => {
     const k = mal[(Math.floor(hash(w.seed ^ key, g, 3) * mal.length) + i * 5) % mal.length], h = (n: number): number => hash(w.seed ^ key, g * 7 + i, n), cond = 42 + Math.floor(h(5) * 54), flaw = h(6) < 0.4;
     return { k, cond, flaw, ilk: r5(worth(k, cond, false) * (1.55 + h(7) * 0.7)), dip: r5(worth(k, cond, flaw) * (0.8 + h(8) * 0.2)) };
   });
 }
-const pazar = (w: World, q: Mekan) => (w.player.pazarlik?.y === q.id && w.player.pazarlik.g === gunu(w) ? w.player.pazarlik : undefined);
+const pazar = (w: World, q: Pick<Mekan, "id">) => (w.player.pazarlik?.y === q.id && w.player.pazarlik.g === gunu(w) ? w.player.pazarlik : undefined);
 const elSans = (w: World): number => chanceOf(w.player, { attr: "zihin", diff: 4 }), dilSans = (w: World, sabir: number): number => clamp(chanceOf(w.player, { attr: "karizma", diff: 5 }) - (3 - sabir) * 0.06, 0.05, 0.95);
-function carsiGrup(w: World, q: Mekan): Group[] {
+export function carsiGrup(w: World, q: Pick<Mekan, "id">): Group[] {
   const t = pazar(w, q);
   if (bugun(w, `cr:${q.id}`)) return [{ title: "Tezgâh", note: "Bugün bir tezgâhta yeterince konuştun. Çarşı yarın da kapalı çarşı.", actions: [] }];
   if (!t) return [{ title: "Tezgâhta üç şey", note: CARSI.not, actions: tezgah(w, q).map((m, i) => ({ id: `sec${"abc"[i]}`, label: `${GOODS[m.k].name} · ${tl(m.ilk)}` })) }];
@@ -59,7 +59,7 @@ function carsiGrup(w: World, q: Mekan): Group[] {
     ],
   }];
 }
-function carsiAct(w: World, q: Mekan, id: string): string {
+export function carsiAct(w: World, q: Pick<Mekan, "id">, id: string): string {
   const p = w.player, t = pazar(w, q), son = (): void => {
     delete p.pazarlik;
     p.done[`cr:${q.id}`] = gunu(w);
@@ -321,6 +321,10 @@ function padokAct(w: World): string {
   }
   return `🎲 ${ok ? "Tuttu" : "Tutmadı"}. ${pick2(w, ok ? PADOK.tuttu : PADOK.tutmadi).replace("{at}", at.name)}`;
 }
+
+/** Daramcık has a pier of its own: the boat calls there too, and is asked for at the gate (gecis.ts). */
+export const iskeleGrup = (w: World): Group[] => turGrup(w).map((g) => ({ ...g, actions: g.actions.map((a) => ({ ...a, id: `tur:${a.id}` })) }));
+export const iskeleAct = (w: World, id: string): string => (id === "avrupa" || id === "anadolu") && !turGrup(w)[0].actions.find((a) => a.id === id)?.off ? turAct(w, id) : "";
 
 // ---- where they hang --------------------------------------------------------------------------------------------------------------------------------------
 export const oyunGrup = (w: World, q: Mekan): Group[] =>

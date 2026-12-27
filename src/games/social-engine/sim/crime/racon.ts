@@ -7,7 +7,8 @@ import { dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { hash, hashStr, pick2, rnd2 } from "../../core/rng.ts";
 import { r2, tl } from "../../core/money.ts";
 import { semtAdi, semtOf } from "../../world/areas/index.ts";
-import { ALACAK, BORCLU, HABER, HABER_YOL, MESELE, RACON, RAKIP, YOL, type Rakip } from "../../world/crime/racon.ts";
+import { ALACAK, BORCLU, DARAMCIK_TARAF, HABER, HABER_YOL, MESELE, RACON, RAKIP, YOL, type Rakip } from "../../world/crime/racon.ts";
+import { FIRST } from "../../world/district.ts";
 import { hold } from "../body/vice.ts";
 import type { Action, Group } from "../money/finance.ts";
 import { fromPurse } from "../money/estate.ts";
@@ -21,6 +22,8 @@ import { startFight } from "./fight.ts";
 const clamp = (v: number, lo = 0, hi = 100): number => Math.max(lo, Math.min(hi, v));
 /** An evening is one evening until four in the morning. */
 const gece = (m: number): number => dayOf(m - hm(4));
+/** This side of the table: whoever holds the quarter's own corner. */
+const tarafi = (semt: string): typeof DARAMCIK_TARAF | undefined => (semt === FIRST ? DARAMCIK_TARAF : semtOf(semt)?.kose);
 export const rakibi = (semt: string): Rakip | undefined => RAKIP[semt];
 /** From this name on one's word is asked for at the table; how many days between one matter and the next. */
 const SOZ = 8, ARA = 2, GERGIN = 64, UZAK = 30;
@@ -56,7 +59,7 @@ const arayaSans = (w: World): number => clamp(sans(w, "karizma", 6) + w.player.l
 
 /** What there is to do about it, for the page of the coffee house or of the corner. */
 export function raconGrup(w: World): Group[] {
-  const semt = burasi(w), r = RAKIP[semt], k = semtOf(semt)?.kose, p = w.player, q = raconu(w);
+  const semt = burasi(w), r = RAKIP[semt], k = tarafi(semt), p = w.player, q = raconu(w);
   if (!r || !k) return [];
   const g = gerilim(w), durum: [string, string][] = [["İki taraf", `${k.tayfa} · ${r.tayfa}`], ["Sokak", halSozu(g)]];
   if (uzakta(w)) return [{ title: "Masa", note: RACON.cikti, lines: durum, actions: [] }];
@@ -98,7 +101,7 @@ function ek(ad: string): string {
 }
 
 export function raconAct(w: World, action: string): string {
-  const [, verb, arg] = action.split(":"), p = w.player, semt = burasi(w), r = RAKIP[semt], k = semtOf(semt)?.kose, izin = raconGrup(w).flatMap((g) => g.actions).find((a) => a.id === action);
+  const [, verb, arg] = action.split(":"), p = w.player, semt = burasi(w), r = RAKIP[semt], k = tarafi(semt), izin = raconGrup(w).flatMap((g) => g.actions).find((a) => a.id === action);
   if (!r || !k || !izin) return "";
   if (izin.off) return `${izin.off.replace(/^./, (c) => c.toLocaleUpperCase("tr"))}.`;
   const q = yaz(w), n = gece(minuteOf(w));
