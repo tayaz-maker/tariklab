@@ -158,7 +158,8 @@ export function gecit(w: World | null, dt: number, dur: boolean, sabit: boolean)
   const y = w.over ? null : simdi(w);
   if (hal && hal.bitti < 0 && y?.key !== hal.key) {
     // arrived, or something came in between
-    const vardi = !y && !w.player.held && !w.over && !w.fight;
+    // (long before the picture could be over: then the clock has been put on, and there is nothing left to look at)
+    const vardi = !y && !w.player.held && !w.over && !w.fight && hal.t > 0.5;
     if (vardi && !hal.atla && !sabit) {
       hal.bitti = 0;
       hal.el.querySelector("button")!.hidden = true;

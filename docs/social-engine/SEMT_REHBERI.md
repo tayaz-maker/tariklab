@@ -17,6 +17,7 @@ Hangi yerler yazılacak, adları, kimlikleri, ön ekleri ve tanınacak yapılar�
 4. **Bak.** Aynı komut `--yalniz-denetim` olmadan sekiz büyük resim çıkarır (`/tmp/semt/cankaya`): yapılar gündüz ve gece, sokak sabah, akşam, gece, karda, telefonda, harita, bütün odaların içi.
    Hepsini aç, gerçek fotoğrafla yan yana koy, beğenmediğini düzelt, yeniden bak. **Resme bakılmadan yer bitmiş sayılmaz.** Tarayıcıda gezmek: `node scripts/social-engine/build.mjs`, sonra `node scripts/social-engine/serve.mjs`.
    Başka şehre Daramcık'ta Yokuş Han'ın önündeki **Rüzgâr Turizm servisinden** gidilir.
+   Çalışma dalın main'den başka bir daldan başladıysa denetçiye söyle: `SE_TABAN=origin/<dal> node … semt-bak.mjs <kimlik>`.
 5. `node scripts/social-engine/build.mjs`, sonra `node --test --experimental-strip-types --no-warnings src/games/social-engine/tests/{gecis,semtler,sim}.test.ts`. PR aç.
 
 `semt-bak` üç satırda "tamam" demeli: **1. DENETİM** (tablolar tam mı), **2. BİÇİM** (yalnız kendi dosyaların mı), **3. HAYAT** (işlerin her anı, hikâyelerin her yolu, iki gün sohbet, her tezgâh).
@@ -31,7 +32,7 @@ Hangi yerler yazılacak, adları, kimlikleri, ön ekleri ve tanınacak yapılar�
 - **Yeni sistem yok:** yeni alan, yeni düğme türü, yeni hizmet kimliği, yeni mini oyun yazılmaz. Biçimle anlatılamayan bir fikir **koda dönüşmez**, PR'a "eksik altyapı" diye yazılır; Claude yapar.
 - **Denetçi gevşetilmez.** Denetçinin yanlış olduğunu düşünüyorsan PR'a yaz.
 
-Denetçinin gerçek yer için istediği en az: 22 bina (6'sı girilir), 28 komşu (hepsinin `own` ve `bio`su var), 90 pikselden büyük 5 yapı, 8 kendi resmi, 3 iş, 3 hikâye, 10 söylenti, 6 sohbet, yılda bir gün, üç araba ve iki motor yeri,
+Denetçinin gerçek yer için istediği en az: 22 bina (6'sı girilir), 28 komşu (hepsinin `own` ve `bio`su var), 90 pikselden büyük 5 yapı, 8 kendi resmi, 3 iş, 3 hikâye, 10 söylenti, 6 sohbet, yılda bir gün, üç araba ve iki motor yeri, iki trafik şeridi,
 iki cadde haritanın bir ucundan öbürüne, boş toprak en çok yüzde sekiz. Kadıköy'de 31 bina, 45 komşu, 4 iş, 5 hikâye var; ölçün odur.
 
 ## 2. Dosyanın içi
@@ -109,6 +110,9 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
 - **`look.araclar`** bütün gün orada duran araç (taksi durağı, motor); altındaki hücreler `solid`a yazılır. **`park`** dışarıdan gelenlerin bıraktığı araba ve motor yerleri: `{ arabalar: [[x, y, yön]…], motorlar: […] }`, yön 0 cadde boyunca, 1.57 aşağı doğru.
 - **V1’de park.** Bir cep sürerken yolu kesiyorsa yalnız o satıra dördüncü bir sayı, karşı kenardaki y konumunu ekle. Kadıköy örneği `[106.6, 23.2, 0, 20.8]`. Yaya geçerken aynı kalır. Sürücü için karşı taraf doluysa araç yerinden oynamaz.
 - **Pompa ve çekici.** Kadıköy’deki gibi `services` içine `{ id: "benzin", label: "Pompaya yanaş · Moda Caddesi", x: 117.5, y: 20.5 }` ekle ve yolun yanındaki sabit hücreye `["pump", 118, 19]` koy. Sokağın adını ve konumları semte göre değiştir. Pompanın yanında tamir ve çekici için birkaç boş yol karosu bırak. Pompa yoksa çekici durak veya otogar arar.
+- **`trafik` (zorunlu, 2–3 şerit).** Yerin kendi arabaları burada gidip gelir: `[sol, boy, y, dönüş]`. Örnek `[68, 12, 22, 1]`: 68. karodan başlar, 12 karo gider, ortası 22. satırdadır, uçta 1 karoluk yarım daire ile döner. Boy en az 7. Geniş ve boş bir yol seç: lamba, park cebi, bank, tramvay yolu değmesin. Yayaya kapalı sokağa koyma. Denetçi şeridi baştan sona sürer, çarpan yeri söyler.
+- **Metro ve tramvay.** Hatlar gerçektir ve hazırdır: `world/ulasim.ts`, **dokunma**. Yerin yanında gerçekten bir durak varsa listedeki kendi satırına `istasyon: "Ulus", yuru: 3` yaz (durağın adı o dosyadaki gibi, `yuru` haritadan durağa kaç dakika yüründüğü).
+  Durağın girişi haritadaysa `kapilar` içine `metro` kapısı koy; değilse trene otobüs durağından binilir. Durağı olmayan yere uydurma durak yazma. Hat 2017'den sonra açıldıysa oyun gününü kendisi söyler. Yanlış ya da eksik durak görürsen PR notuna yaz.
 - **Otobüs ve dolmuş.** Aynı şehirde geçerli hedefi olan `durak` kapısından çalışır. Yatay caddenin yanında altı karoluk bir yanaşma yeri bırak. Sabit otobüs resmi gerekmez. Taksi hedeflerini yerel duraklar sağlar.
 - **`look.flags`** sokağın üstündeki ipler: `[x, y, uzunluk]` bayrak, dördüncü değer `"isik"` ampul, `"fener"` kâğıt fener; son ikisi akşam yanar.
 - **`look.levhalar`** sokak levhalarının iki satırı (`decor` içinde `levha`, `a` sırası), **`look.yazilar`** hazır çeşme, çiçekçi, büfe ve kulenin üstündeki söz.
@@ -151,7 +155,7 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
 | Kendi tramvayı, büyük yapıları, gece ışıkları (W2) | |
 | Uzaktan mülk ve müdür, yerel itibar, köşe ve tayfa (W3b–d) | |
 | Şube ve karakol (W3e), ikisi de isteğe bağlı | |
-| Vapur, otobüs, metro, şehirler arası otobüs (6 saat), yürüyerek (aynı ilçe), kendi aracınla gidiş dönüş; kayıt orada da alınır | Yolda yaşananlar (W4) |
+| Vapur, otobüs, dolmuş, taksi, gerçek metro ve tramvay hatları, şehirler arası otobüs (6 saat), yürüyerek (aynı ilçe), kendi aracınla ya da komşunun arabasıyla; her birinin kendi geçiş sahnesi var, şehrin silüetini kendisi seçer (V1, V2) | Yolda yaşananlar (W4) |
 | Daramcık'taki kira, borç, dava, telefon işlemeye devam eder | |
 
 Kiralık ve satılık evler `homes`tan gelir. Satılık evi ayrıca yazma.

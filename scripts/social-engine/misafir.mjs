@@ -17,7 +17,8 @@ export async function misafirChecks(browser, base, out) {
         window.__sus();
         const n = w.npcs.find((q) => q.area === w.place && q.age >= 18 && !q.rides && !q.tram && !q.job?.route);
         const spot = night ? { x: 25.5, y: 14.5 } : { x: 42.5, y: 9.5 };
-        Object.assign(p, spot, { on: null, seat: null, hunger: 5, energy: 85, money: 0 });
+        // (whoever was put on past a night may still be asleep, and a sleeper's hours fly)
+        Object.assign(p, spot, { on: null, seat: null, held: null, sleepUntil: 0, hunger: 5, energy: 85, money: 0 });
         w.convo = null;
         p.phone.who = [n.id];
         Object.assign(n, { x: spot.x + 3, y: spot.y, hidden: null, path: [], pi: 0, act: { type: "idle", until: 1e9 }, goal: null, hurt: 0, flu: 0 });

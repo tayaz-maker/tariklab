@@ -93,7 +93,9 @@ export async function damaChecks(browser, base, out) {
   await look("the street goes by", "surus", SMALL, true);
   assert.equal(await se(() => window.__se.world().taksi?.st), "tasir");
   assert.equal(await se(() => window.__se.world().player.held), "taksi");
-  assert.ok(await page.locator("#sleep-label").isVisible());
+  // since V2 one sits in the back seat meanwhile: the picture stands where the dark screen stood, and the label is still kept behind it
+  assert.ok(await page.locator("#gecit canvas").isVisible());
+  assert.equal(await se(() => window.__se.gecit()?.tur), "taksi");
   assert.match(await page.textContent("#sleep-label"), /Taksidesin/);
   await page.clock.resume();
   await page.waitForFunction(() => window.__se.world().player.held !== "taksi", null, { timeout: 60000 });

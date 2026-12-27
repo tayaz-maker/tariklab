@@ -13,8 +13,8 @@ Gerçek marka, dükkân, kulüp, parti, şirket kulesi ve alışveriş merkezi a
 | Paket | Yerler | Durum |
 |---|---|---|
 | W2 | Kadıköy | **Bitti** |
-| **A1** | Ankara · Çankaya. Tek başına; Claude bakar, öğrenileni rehbere yazar | **Sırada** |
-| A2 | Ankara'nın kalan yedisi | Sonra |
+| **A1** | Ankara · Çankaya | **Bitti, canlıda** (PR #571) |
+| **A2** | Ankara'nın kalan yedisi, aşağıdaki sırayla | **Sırada (Astra yazıyor)** |
 | A3 | İzmir'in sekizi | Sonra |
 | A4 | İstanbul: Üsküdar, Beşiktaş, Eminönü, Beyoğlu, Şişli, Ümraniye, Ataşehir | Sonra |
 | A5 | İstanbul: Bakırköy, Maltepe, Kartal, Pendik, Sarıyer, Eyüpsultan, Beylikdüzü | Sonra |
@@ -34,6 +34,9 @@ Her paket **tek PR**, her yer kendi kayıtlarıyla (commit). Bir yer bitmeden ö
 | Etimesgut | `etimesgut` · `eti` · Etimesgut | Etimesgut istasyonu, şeker fabrikası, Eryaman blokları, Göksu Parkı | Genç aile, asker ailesi, uzun yol | Metro var, banliyö treni yok |
 | Sincan | `sincan` · `sin` · Sincan | Lale Meydanı, istasyon, Harikalar Diyarı, organize sanayi | Fabrika vardiyası, servis, çarşı | Metro var, banliyö treni yok |
 | Gölbaşı | `golbasi` · `gol` · Gölbaşı | Mogan Gölü ve parkı, Eymir'e giden yol, sevgi çiçeği, kıyıdaki balıkçılar | Bahçe, düğün salonu, hafta sonu gelen şehir | Göl suyu haritada `sea: true` ile çizilebilir; iskele kapısı **konmaz** |
+
+**Durakları (yazan doğrular, `world/ulasim.ts` içindeki adla yazar):** Ulus `Ulus`; Yenimahalle `Yenimahalle`; Keçiören `Belediye` ya da `Dutluk`, haritanın ortasına hangisi yakınsa; Sincan `OSB–Törekent` (merkeze uzak, `yuru` büyük); Etimesgut yalnız harita Eryaman'ı gösteriyorsa `Eryaman 1-2`, yoksa durak yok.
+Mamak ve Gölbaşı'nda metro yok; durak yazma. Çankaya'nınki `Kızılay`.
 
 ## İzmir
 
