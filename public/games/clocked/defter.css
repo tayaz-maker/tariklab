@@ -1,0 +1,123 @@
+/* Duraklatmada ses, defter ve ayarlar aynı sırayı paylaşır. */
+#durak:has(#defterAc) {
+  grid-template-columns:repeat(2,minmax(0,176px));
+  place-content:safe center;
+  padding:14px;
+  gap:14px 12px;
+}
+#durak:has(#ayarlarAc) {grid-template-columns:repeat(3,minmax(0,114px))}
+#durak:has(#defterAc)>* {grid-column:1/-1}
+#durak:has(#defterAc) #sesAyar {width:100%;max-width:348px}
+#durak:has(#defterAc) button {width:100%;padding-inline:6px}
+#durak:has(#defterAc) :is(#defterAc,.sesB,#ayarlarAc) {grid-column:auto;font-size:24px}
+#durak #defterAc {color:#bff8ff;background:#11465f;box-shadow:0 5px #082239}
+#durak:has(#defterAc) p:last-of-type {color:#c6bde9;font-size:19px}
+@media(max-height:660px),(max-width:385px) {
+  #durak:has(#defterAc) {gap:10px 8px;padding:10px}
+  #durak:has(#defterAc) :is(#defterAc,.sesB,#ayarlarAc) {font-size:21px;padding:6px 3px}
+  #durak:has(#defterAc) button {min-height:44px;padding-block:7px}
+}
+@media(max-height:520px) and (min-width:601px) {
+  #durak:has(#defterAc) {grid-template-columns:min(49vw,348px) min(32vw,238px);gap:10px 5vw}
+  #durak:has(#defterAc) :is(h2,p,#sesAyar) {grid-column:1}
+  #durak:has(#defterAc) p:last-of-type {grid-row:5}
+  #durak:has(#defterAc) #sesAyar {grid-row:3/5}
+  #durak:has(#defterAc) button,#durak:has(#defterAc) :is(#defterAc,.sesB,#ayarlarAc) {grid-column:2}
+  #durak #defterAc {grid-row:2}
+  #durak:has(#defterAc) .sesB {grid-row:3}
+  #durak:has(#defterAc) #birak {grid-row:4}
+  #durak:has(#defterAc) #ayarlarAc {grid-row:4}
+  #durak:has(#ayarlarAc) #birak {grid-row:5}
+}
+
+/* Karton kapak, kumaş sırt ve delikli sayfa. */
+#defterPencere {
+  width:min(712px,calc(100% - 30px));
+  height:min(736px,calc(100dvh - 32px));
+  max-width:none;
+  max-height:none;
+  padding:0;
+  background:#100d2b;
+  color:#eeeaff;
+  border:3px solid #67529c;
+  box-shadow:0 0 0 4px #060519,0 6px 0 #48377a,0 9px 0 #191236;
+  font:22px/1.14 VT,monospace;
+}
+#defterPencere[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+#defterPencere::backdrop {background:#06041ce6}
+#defterPencere header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:14px 20px;
+  background:linear-gradient(100deg,#2b1b55,#141238);
+}
+#defterPencere header>div {display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+#defterAd {font:400 46px/.9 Jersey,VT;color:#ffd174;margin:0;text-shadow:0 3px #4b1e3a}
+#defterTarih {color:#cbc4f6}
+#defterPencere button {border:0;background:#201a45;min-height:44px;line-height:1}
+#defterPencere button:focus-visible {outline-offset:-3px}
+#defterPencere #defterKapat {padding:6px 16px;flex:none;border:2px solid #8470b6;background:#19143d}
+#defterPencere nav {display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:#090724}
+#defterPencere nav button {color:#c9bfe8}
+#defterPencere button[aria-current="location"] {background:#203b59;color:#97f8ff;box-shadow:inset 0 -4px var(--cam)}
+#defterSayfa {
+  position:relative;
+  overflow:auto;
+  touch-action:pan-y;
+  overscroll-behavior:contain;
+  scrollbar-color:#7061aa #100e29;
+  font-variant-numeric:tabular-nums;
+  background:
+    repeating-linear-gradient(#08071e 0 7px,#584782 7px 9px,transparent 9px 35px) 9px 15px / 8px 100% no-repeat,
+    linear-gradient(to right,#2b214e 24px,#5c427c 24px 26px,transparent 26px),
+    repeating-linear-gradient(#11102d 0 29px,#18173a 29px 30px);
+}
+#defterSayfa section {padding:20px 22px 12px 46px;overflow-wrap:anywhere}
+#defterSayfa section:last-child {min-height:100%;padding-bottom:28px}
+#defterSayfa p {color:#c5bde4;margin:4px 0 10px}
+#defterSayfa h3 {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  font:400 32px/1 Jersey,VT;
+  margin:0 0 10px;
+  color:#ff78b1;
+}
+#defterSayfa h3::after {content:"";flex:1;height:3px;background:repeating-linear-gradient(90deg,#934778 0 6px,transparent 6px 10px)}
+#defterHesap h3 {margin-top:22px}
+.dSaat {display:flex;gap:10px;margin-bottom:8px}
+.dSaat>div {flex:1;background:#0b202b;border-left:4px solid #70fc79;padding:8px 12px}
+.dSaat>div+div {background:#0b2037;border-color:var(--cam)}
+.dSaat span {display:block}
+.dSaat strong {color:#70fc79;font:400 32px/1 Jersey,VT}
+.dSaat>div+div strong {color:var(--cam)}
+.dSatir {display:grid;grid-template-columns:1fr auto;gap:2px 9px;align-items:baseline;border-bottom:1px solid #514371;padding:8px 0}
+.dSatir b {font-weight:400;color:#ffe3a5;text-align:right}
+.dSatir b.dAz {color:#ff939f}
+.dSatir b.dBol {color:#7bff99}
+.dSatir small {grid-column:1/-1;color:#c5bde4;font-size:.92em}
+#defterSayfa ul {list-style:none;margin:0;padding:0}
+.dKisiler {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px 14px}
+.dKisiler li {display:flex;gap:10px;align-items:center}
+.dKisiler img,.dKisiler b {flex:none;width:46px;height:46px;border:2px solid #605387;background:#1f1749}
+.dKisiler b {display:grid;place-items:center;color:var(--cam);font:400 30px/1 Jersey,VT}
+.dNotlar li {position:relative;padding:5px 0 5px 18px}
+.dNotlar li::before {content:"";position:absolute;left:0;top:.65em;width:7px;height:7px;background:var(--cam)}
+#defterIzler li::before {background:var(--keh)}
+@media(max-width:500px),(max-height:520px) {
+  #defterPencere {width:min(720px,calc(100% - 20px));height:calc(100dvh - 28px);font-size:19px}
+  #defterPencere header {padding:9px 10px}
+  #defterAd {font-size:34px}
+  #defterTarih {font-size:17px}
+  #defterPencere button {padding:4px 1px;font-size:18px}
+  #defterPencere #defterKapat {padding-inline:10px}
+  #defterSayfa section {padding:14px 10px 10px 36px}
+  #defterSayfa h3 {font-size:26px}
+  .dSatir {padding:6px 0}
+  .dSaat {gap:6px}
+  .dSaat>div {padding:6px;border-width:3px}
+  .dSaat strong {font-size:23px}
+  .dSaat span {font-size:16px}
+}

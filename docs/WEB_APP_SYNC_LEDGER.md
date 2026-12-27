@@ -3556,3 +3556,14 @@ and saves are untouched. What was found and repaired:
 - Every way of travelling now has a scene of its own, drawn by code: metro, tram, bus, shared van, taxi, one's own car or motorbike, a neighbour's car, ferry, coach, on foot and the moving lorry. The clock runs as fast as the scene does. A button, Space, E or Enter skips it; reduced motion shows one still picture.
 - The first arrival in a quarter by bus or train used to end at the pier. One now gets off where the vehicle stops. Çankaya has its own traffic, and each quarter's file says where its cars run.
 - Saves keep version 11 and the existing keys. An open journey may carry where it began, its line and the taxi fare, all optional. No new permissions, media files or dependencies. No native changes are required.
+
+## 2026-12-27 — CLOCKED: a thirteenth game and a thirteenth book
+
+- **Why:** the owner's own game, made from his idea of a street where time is money; he asked for everything the site needs and kept its sound and its vibration.
+- **What:** `/oyna/clocked`, plain files in `public/games/clocked/`, Turkish. A wine-red book: a man in a clock whose hands close on him like scissors; under a hand the rim lights up and a second hand ticks, and one enters through the clock.
+- **For the site:** a question for the age before the title, a way back to TarikLab, a page "Nasıl oynanır", licence texts of both typefaces, every button of the title within reach on a phone held sideways.
+- **Sound and vibration:** a second exception to the silence of the site (owner, 27 December 2026). Synthesised, only once a life starts, switched off for good if asked; vibration is off until switched on. `scripts/silence.test.mjs` names the files and has a test of its own.
+- **Shelf:** Life & City holds seven books. A spine is 38 px or wider on phones from 360 px on; on a 320 px phone it is 34 px (38 before). The check says so.
+- **Saves:** new keys `clocked-*`; nothing of another game is touched.
+- **Proof:** `scripts/clocked-oyun.test.mjs`, the browser checks in `scripts/clocked/`, the shared checks of the home page and Sources with thirteen books, the built site looked at on phones and a desktop.
+- Native follow-up: no.

@@ -1,0 +1,9 @@
+#ders {display:flex;flex-wrap:wrap;gap:4px}
+#ders button {pointer-events:auto;min-height:40px;padding:4px 10px;margin-top:5px;background:#100c31ed;border:2px solid #8276b3;color:#d6cfff;font-size:19px}
+#ders #saatOku {background:#103725;color:#adff96;border-color:var(--yes)}
+body.panelde #ders {display:none}
+.ilkKural {margin:0;padding:4px 9px;background:#10283e;border-left:3px solid var(--cam);font-size:19px;line-height:1.05;color:#b9faff}
+.dar .ilkKural,.alcak .ilkKural {font-size:16px}
+/* Yatay telefonda altı zarf ve çıkış aynı anda görünür. */
+:is(.alcak,body:not(.dar)) #pSec:has(button:nth-of-type(7)) {display:grid;grid-template-columns:1fr 1fr}
+:is(.alcak,body:not(.dar)) #pSec:has(button:nth-of-type(7)) button:last-child {grid-column:1/-1}

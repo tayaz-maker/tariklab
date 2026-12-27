@@ -2,8 +2,8 @@
 
 [![TarikLab'ın ana sayfasındaki raf ve oyunların deri ciltleri](public/og.jpg)](https://www.tariklab.com)
 
-**[www.tariklab.com](https://www.tariklab.com)**: tarayıcıda oynanan on iki oyun. Üyelik gerekmez, kayıtlar oyuncunun kendi
-cihazında durur. Site sessizdir (yalnız SOCIAL ENGINE'in kapatılabilen kendi sesi var), reklam ve izleme yoktur. Türkçe, İngilizce ve Lehçe.
+**[www.tariklab.com](https://www.tariklab.com)**: tarayıcıda oynanan on üç oyun. Üyelik gerekmez, kayıtlar oyuncunun kendi
+cihazında durur. Site sessizdir (yalnız SOCIAL ENGINE ve CLOCKED'ın kapatılabilen kendi sesi var; CLOCKED'ta istenirse titreşim de açılır), reklam ve izleme yoktur. Türkçe, İngilizce ve Lehçe.
 
 | Oyun | Adres | Kod | Belge |
 | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ cihazında durur. Site sessizdir (yalnız SOCIAL ENGINE'in kapatılabilen kendi 
 | Son 100 Gün (18+) | `/oyna/son-100-gun` | `public/games/son-100-gun/` | [docs/son-100-gun](docs/son-100-gun/README.md) |
 | ADDICTED (18+) | `/oyna/addicted` | `src/games/addicted/` | [docs/addicted](docs/addicted/README.md) |
 | Irrevocable (18+) | `/oyna/irrevocable` | `src/games/irrevocable/` | [docs/irrevocable](docs/irrevocable/README.md) |
+| CLOCKED (18+) | `/oyna/clocked` | `public/games/clocked/` | [docs/clocked](docs/clocked/README.md) |
 | TC SIM | `/oyna/tc-sim` | `public/games/tc-sim/` | [docs/tc-sim](docs/tc-sim/README.md) |
 | TC SIM: Boardworld | `/oyna/tc-sim-boardworld` | `public/games/tc-sim-boardworld/` | [docs/tc-sim-boardworld](docs/tc-sim-boardworld/README.md) |
 | Apartman | `/oyna/apartman` | `public/games/apartman/` | [docs/apartman](docs/apartman/README.md) |

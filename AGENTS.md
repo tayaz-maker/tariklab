@@ -9,7 +9,8 @@ Commits, pull requests and code comments are in English, sentences a player can 
   storage. A change of format needs a migration and a test with a real older save (`scripts/fixtures/`).
 - **Pictures and texts.** Never make them worse to make them smaller. No picture, text, music, name or likeness that belongs to
   somebody else. Every new asset gets a row in `docs/ip/ASSET_REGISTER.csv`.
-- **Silence.** No sound and no vibration anywhere (`scripts/silence.test.mjs`).
+- **Silence.** No sound and no vibration anywhere (`scripts/silence.test.mjs`), but for two exceptions the owner made: the sound of
+  SOCIAL ENGINE, and the sound and the vibration of CLOCKED. All synthesised, all with a switch. Do not add a third.
 - **The mark.** The golden T is the owner's drawing (`scripts/brand/logo.mjs` writes every file of it) and stays as it is.
 - **Tests.** Do not skip, disable or loosen one. When a design changes on purpose, rewrite the check so that it guards the new
   one just as strictly.
@@ -47,6 +48,7 @@ The owner's own saves live on www.tariklab.com: never play there in his browser.
 
 - Static games are plain files in `public/games/<slug>/`, no build step. Change a file, reload.
 - SOCIAL ENGINE, ADDICTED and Irrevocable are built from `src/games/`; never edit their built files under `public/` by hand.
+- CLOCKED is plain files in `public/games/clocked/`; its browser checks and bots are in Python in `scripts/clocked/test/`.
 - A 3D game prepares its shaders with `public/games/shared/three-hazirla.mjs` before the first picture, or the page freezes.
 - Texts of the static games are translated in `public/i18n/`; Polish packs are built by `node scripts/pl/build.mjs`.
 

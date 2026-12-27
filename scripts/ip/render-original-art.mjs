@@ -33,9 +33,9 @@ const spine = (slug, left, cm) => `<img src="${data(`brand/kitap/${slug}-sirt.we
 /** The two shelves with one book out on each; places as in portal.css. */
 const OUT = ["fetret", "addicted"];
 const site = () => {
-  const cm = 16.4, books = [];
+  const cm = 15.7, books = [];
   GAME_CATEGORIES.map(({ slugs }) => slugs.filter((slug) => live.some((entry) => entry.slug === slug))).filter((slugs) => slugs.length).forEach((slugs, shelf) => {
-    let left = WIDTH / 2 + (shelf - 0.5) * 34.2 * cm - (((slugs.length - 1) * 3.8 + 15.1) / 2) * cm;
+    let left = WIDTH / 2 - 0.95 * cm + (shelf - 0.5) * 36.7 * cm - (((slugs.length - 1) * 3.8 + 15.1) / 2) * cm;
     for (const slug of slugs) {
       const out = OUT.includes(slug);
       books.push(out ? book(slug, left - 1.43 * cm) : spine(slug, left, cm));
@@ -46,7 +46,7 @@ const site = () => {
     .case { background-position-x: calc(50% + ${19.55 * cm}px) }
     .top { position: absolute; inset: 0 0 auto; height: 176px; background: linear-gradient(#0b0705 72%, rgba(11, 7, 5, 0)); display: flex; flex-direction: column; align-items: center; justify-content: center }
     .logo { font-size: 78px } p { margin-top: 8px; font-size: 30px }`,
-    `<div class="case">${books.join("")}</div><div class="top">${logo}<p>On iki oyun, hepsi tarayıcıda.</p></div>`);
+    `<div class="case">${books.join("")}</div><div class="top">${logo}<p>On üç oyun, hepsi tarayıcıda.</p></div>`);
 };
 
 const game = ({ slug, title, subtitle }) => {

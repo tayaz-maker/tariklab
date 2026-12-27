@@ -7,7 +7,12 @@
 // sound, synthesised in the browser by its own audio module. The exception is as
 // narrow as it can be: that one source file and the game's built script may use
 // the Web Audio synthesis APIs and nothing else on the list; no media files, no
-// voice, no vibration, no autoplay. The last test in this file holds it to that.
+// voice, no vibration, no autoplay. A test at the end of this file holds it to that.
+//
+// A second one, approved by the owner on 27 December 2026: CLOCKED keeps its own
+// synthesised sound (public/games/clocked/ses.js) and a short vibration on touch
+// (ayar.js, with its switch in ayar-panel.js) that is off until the player turns it on.
+// Again only those files and only those APIs, and the last test holds them to it.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -38,6 +43,9 @@ const NOISE = [
 // The Web Audio synthesis APIs, and the only places allowed to use them.
 const SYNTHESIS = new Set([/\bAudioContext\b/.source, /\bwebkitAudioContext\b/.source, /\bcreateOscillator\s*\(/.source]);
 const SOCIAL_ENGINE_SOUND = /(^|[/\\])(src[/\\]games[/\\]social-engine[/\\]ui[/\\]audio\.ts|games[/\\]social-engine[/\\]app-[0-9a-f]+\.js)$/;
+const CLOCKED_SOUND = /(^|[/\\])games[/\\]clocked[/\\]ses\.js$/;
+const VIBRATION = new Set([/\bnavigator\s*\??\.\s*vibrate\b/.source, /\.vibrate\?*\.?\s*\(/.source]);
+const CLOCKED_VIBRATION = /(^|[/\\])games[/\\]clocked[/\\]ayar(-panel)?\.js$/;
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -89,7 +97,8 @@ test("no sound, voice, vibration or autoplay code in shipped source", () => {
           : 0;
       const text = readFileSync(file, "utf8");
       for (const re of NOISE) {
-        if (SYNTHESIS.has(re.source) && SOCIAL_ENGINE_SOUND.test(file)) continue;
+        if (SYNTHESIS.has(re.source) && (SOCIAL_ENGINE_SOUND.test(file) || CLOCKED_SOUND.test(file))) continue;
+        if (VIBRATION.has(re.source) && CLOCKED_VIBRATION.test(file)) continue;
         const isAutoplayPattern = re.source === /\bautoplay\b/.source;
         if (known && isAutoplayPattern) {
           const count = (text.match(new RegExp(re.source, "g")) || []).length;
@@ -150,4 +159,31 @@ test("SOCIAL ENGINE's sound is synthesised, starts only after the player acts, a
     if (!TEXT.test(file) || SOCIAL_ENGINE_SOUND.test(file)) continue;
     assert.doesNotMatch(readFileSync(file, "utf8"), /AudioContext|createOscillator|createBufferSource/, relative(root, file));
   }
+});
+
+test("CLOCKED's sound is synthesised, starts only when a life starts, stays off when switched off; its vibration is off until asked for", () => {
+  const game = (file) => readFileSync(join(root, "public/games/clocked", file), "utf8");
+  const sound = game("ses.js"), flow = game("akis.js"), music = game("muzik.js"), settings = game("ayar.js"), panel = game("ayar-panel.js");
+  assert.doesNotMatch(sound + music, /fetch\(|decodeAudioData|getUserMedia|https?:\/\/|import\(|new\s+Audio\s*\(|speechSynthesis/);
+  // the context is created inside basla(), never while the sound is off, and basla() is called when the player starts a life or switches the sound on
+  assert.equal((sound.match(/new A\(\)/g) || []).length, 1);
+  assert.match(sound, /basla\(\) \{\s*if \(!SADE && !this\.acik\) return;/);
+  assert.match(flow, /async function oyunuAc\(k\) \{\s*if \(!SADE && !Kayit\.izin\(\)\) return;\s*Ses\.basla\(\);/);
+  assert.match(flow, /function sesDugme\(\) \{ Ses\.sus\(Ses\.acik\); if \(!SADE\) \{ Miks\.hatirla\(\); if \(Ses\.acik && G\) Ses\.basla\(\); \}/);
+  // the switch is remembered on the device
+  assert.match(music, /localStorage\.setItem\(key,JSON\.stringify\(\{\.\.\.secenek,acik:Ses\.acik\}\)\)/);
+  assert.match(music, /once\?\.acik===false\) \{\s*Ses\.acik=false;/);
+  // vibration: one call, off by default, asked for in the settings
+  assert.match(settings, /titresim:false/);
+  assert.match(settings, /if\(!deger\.titresim \|\| !navigator\.vibrate\) return;\s*try \{ navigator\.vibrate\(ONERI_AYAR\.titresim\); \}/);
+  assert.equal((settings.match(/navigator\.vibrate\(/g) || []).length, 1);
+  assert.doesNotMatch(panel, /vibrate\(/, "the panel only asks whether the device can");
+  let starts = 0;
+  for (const file of walk(join(root, "public/games/clocked"))) {
+    if (!TEXT.test(file)) continue;
+    const text = readFileSync(file, "utf8");
+    starts += (text.match(/Ses\.basla\(/g) || []).length;
+    if (!CLOCKED_SOUND.test(file)) assert.doesNotMatch(text, /AudioContext|new\s+Audio\b/, relative(root, file));
+  }
+  assert.equal(starts, 2, "nothing else starts the sound");
 });

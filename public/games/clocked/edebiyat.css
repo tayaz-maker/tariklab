@@ -1,0 +1,102 @@
+/* Kenarı ciltli defter yaprağı. Uzun sözler portrenin altından devam eder. */
+.dakkafon[data-sayfa="edebiyat"] {
+  --cilt:#ff8094;
+  --kagit:#292046;
+  --satir:#3b2a55;
+  --tel-yuz:70px;
+}
+.dakkafon[data-sayfa="edebiyat"][data-sehir="ebediye"] {
+  --cilt:#8ee3df;
+  --kagit:#16313f;
+  --satir:#164556;
+}
+.dakkafon .edebiKart {
+  display:flow-root;
+  border:1px solid var(--iz);
+  border-left:4px solid var(--cilt);
+  background:
+    linear-gradient(var(--isik),var(--isik)) right top / 12px 3px no-repeat,
+    linear-gradient(var(--isik),var(--isik)) right top / 3px 12px no-repeat,
+    linear-gradient(120deg,var(--kagit),var(--camAlt));
+  padding:12px 14px;
+  box-shadow:0 3px #060a24;
+}
+.edebiKart>canvas {
+  display:block;
+  float:left;
+  width:var(--tel-yuz);
+  height:var(--tel-yuz);
+  image-rendering:pixelated;
+  margin:2px 14px 6px 1px;
+  background:
+    linear-gradient(90deg,#842749,transparent 23%,transparent 77%,#114e64),
+    repeating-linear-gradient(0deg,#17132b 0 3px,#26193c 3px 5px);
+  box-shadow:0 0 0 2px #0b0925,-3px -3px 0 var(--cilt),3px 3px 0 var(--fosfor);
+}
+.edebiKart h3 {
+  color:var(--isik);
+  font-size:calc(28px * var(--punto,1));
+  line-height:1.02;
+  text-shadow:0 2px #170a1b;
+}
+.edebiKart p {color:#fff2ea;line-height:1.12}
+#defterPencere.dakkafon[data-sayfa="edebiyat"] .telIslem {
+  overflow-wrap:anywhere;
+  font-size:inherit;
+  line-height:1.06;
+}
+#defterPencere.dakkafon[data-sayfa="edebiyat"] .telIslem span {
+  flex:1 1 11ch;
+  min-width:0;
+}
+#defterPencere.dakkafon[data-sayfa="edebiyat"] .telIslem small {
+  flex:0 1 auto;
+  font-size:.96em;
+}
+#defterPencere.dakkafon button.edebiSatir {
+  position:relative;
+  padding:9px 25px 9px 29px;
+  background:linear-gradient(to right,var(--kagit),var(--camAlt));
+}
+/* Ayraç ve üç basamaklı ok, satırın metin alanı dışında kalır. */
+button.edebiSatir::before {
+  content:"";
+  position:absolute;
+  top:0;
+  left:9px;
+  width:10px;
+  height:19px;
+  background:
+    linear-gradient(var(--isik),var(--isik)) 0 0 / 10px 14px no-repeat,
+    linear-gradient(var(--isik),var(--isik)) 0 0 / 3px 100% no-repeat,
+    linear-gradient(var(--isik),var(--isik)) 100% 0 / 3px 100% no-repeat;
+}
+button.edebiSatir::after {
+  content:"";
+  position:absolute;
+  top:calc(50% - 2px);
+  right:9px;
+  width:3px;
+  height:4px;
+  color:var(--fosfor);
+  background:currentColor;
+  box-shadow:-3px -3px,-6px -6px,-3px 3px,-6px 6px;
+}
+#defterPencere.dakkafon[data-sayfa="edebiyat"] .telIslem:enabled:is(:focus-visible,:hover) {
+  background:var(--satir);
+  border-color:var(--fosfor);
+}
+#defterPencere.dakkafon[data-sayfa="edebiyat"] .telIslem[data-islem^="tanis_"]:enabled {
+  background:var(--camUst);
+  border-color:var(--fosfor);
+}
+@media(max-width:600px),(max-height:520px) {
+  .dakkafon[data-sayfa="edebiyat"] {--tel-yuz:56px}
+  .dakkafon .edebiKart {padding:8px 10px}
+  .edebiKart>canvas {margin-right:11px}
+  .edebiKart h3 {font-size:calc(24px * var(--punto,1))}
+  #defterPencere.dakkafon[data-sayfa="edebiyat"] button.telIslem {padding-block:6px}
+}
+@media(max-width:355px) {
+  .dakkafon[data-sayfa="edebiyat"] {--tel-yuz:42px}
+}
