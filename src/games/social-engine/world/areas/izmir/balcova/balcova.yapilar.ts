@@ -32,6 +32,18 @@ const cabin = (x: number, y: number, paint: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // Two mandarin trees by the wire, a crate of what they gave (balcova.mulk.ts).
+  mandalina: {
+    w: 62, h: 38, ox: 0, oy: -36, sh: [30, 35, 27, 2],
+    ciz: [
+      ...her([14, 42], (x) => [
+        ["r", x - 1, 22, 3, 13, "#7a4e34"], ["e", x, 14, 13, 12, "#2f6a3a"], ["e", x - 3, 10, 9, 8, "#3f8246"], ["e", x + 5, 15, 6, 6, "#3f8246"], ["e", x - 4, 8, 4, 3, "#58a054"],
+        ...([[-8, 14], [-3, 18], [2, 11], [7, 17], [4, 6], [-5, 7], [9, 11], [0, 22]] as const).flatMap(([a, b]): Komut[] => [["r", x + a, b, 3, 3, "#ff9a2a"], ["p", x + a, b, "#ffd08a"]]),
+      ]),
+      ["blok", 22, 27, 13, 8, "#c08a4e"], ["r", 22, 30, 13, 1, "#8a5a34"], ...her([23, 26, 29, 32], (x) => [["r", x, 25, 3, 3, "#ff9a2a"], ["p", x, 25, "#ffd08a"]]), ["r", 56, 24, 1, 12, "#8a5a3a"], ["r", 52, 25, 9, 6, "#fff6e4"], ["r", 54, 27, 3, 3, "#ff9a2a"],
+    ],
+    gece: [["r", 54, 27, 3, 3, "#ffc46a"]], projektor: [[28, 14, 26, "#ffcf7a"]],
+  },
   bayrak: bayrakDiregi(),
   hastane: {
     w: 200, h: 123, ox: 0, oy: 0,

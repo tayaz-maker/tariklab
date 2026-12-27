@@ -25,6 +25,23 @@ const tulip = (x: number, y: number, color: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // The little train of the park: an engine with a face of brass and two carriages (sincan.mulk.ts).
+  tren: {
+    w: 79, h: 33, ox: 0, oy: -31, sh: [39, 30, 36, 2],
+    ciz: [
+      ["r", 1, 30, 77, 1, "#6a5a60"], ...her([4, 14, 24, 34, 44, 54, 64, 74], (x) => [["r", x, 31, 3, 1, "#8a5a3a"]]),
+      // the engine
+      ["blok", 4, 14, 14, 11, "#c8344a"], ["blok", 17, 8, 9, 17, "#a82840"], ["r", 19, 10, 5, 6, "#a8e0ea"], ["r", 15, 6, 13, 2, "#ffd86a"], ["blok", 6, 7, 5, 8, "#3a3a56"], ["r", 5, 5, 7, 2, "#ffd86a"],
+      ["e", 3, 19, 2, 4, "#ffd86a"], ["p", 3, 18, "#fff6e4"], ["r", 1, 24, 6, 3, "#3a3a56"], ["r", 4, 20, 14, 1, "#ffd86a"],
+      // the carriages, each under its striped roof
+      ...her([30, 55], (x) => [
+        ["blok", x, 17, 21, 8, x === 30 ? "#2f8f94" : "#e0a030"], ["r", x + 1, 19, 19, 1, "#fff6e4"], ["r", x + 1, 8, 1, 9, "#5a3a2c"], ["r", x + 19, 8, 1, 9, "#5a3a2c"], ["r", x + 10, 8, 1, 9, "#5a3a2c"],
+        ...[0, 1, 2, 3, 4, 5, 6].map((i): Komut => ["r", x - 1 + i * 3, 5, 3, 3, i % 2 ? "#fff6e4" : "#ff5fa8"]), ["r", x + 4, 14, 4, 3, "#8a5a3a"], ["r", x + 13, 14, 4, 3, "#8a5a3a"], ["r", x - 4, 23, 4, 1, "#3a3a56"],
+      ]),
+      ...her([7, 14, 22, 34, 46, 59, 71], (x) => [["e", x, 27, 3, 3, "#2b2436"], ["p", x, 27, "#ffd86a"]]),
+    ],
+    gece: [["r", 1, 17, 3, 4, "#fff2b0"], ...[33, 40, 47, 58, 65, 72].map((x): Komut => ["r", x, 9, 2, 2, "#ffe08a"])], parlak: [[1, 16, 4, 6], [30, 5, 46, 6], [19, 10, 5, 6]], projektor: [[2, 19, 20, "#ffe08a"], [40, 12, 20, "#ff9ad5"], [66, 12, 20, "#ffd27a"]],
+  },
   // Long low canopies and a double track with a yellow safety line.
   gar: {
     w: 199, h: 98, ox: 0, oy: 0,

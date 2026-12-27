@@ -63,6 +63,12 @@ const gelen: Record<string, Semt> = {};
 export const semtOf = (id: string): Semt | undefined => gelen[id];
 /** The place behind a door that is called `mekan:<id>`, wherever it is. */
 export const mekanBul = (id: string): Mekan | undefined => (id.startsWith("mekan:") ? gelen[semtinden(id.slice(6))]?.mekanlar?.find((q) => q.id === id.slice(6)) : undefined);
+/** The one property of a quarter that is no flat (areas/mulk.ts): what the map and the prompt have to know of it. Daramcık's stands with the words that
+ *  come later (world/money/ozel.ts); its door is here. */
+export const OZEL_KAPI = { id: "dar.mulk", kisa: "kapalı hamam", x: 92.5, y: 9.5 };
+export const ozelBul = (id: string): { id: string; kisa: string } | undefined =>
+  id.startsWith("ozel:") ? (id.slice(5) === OZEL_KAPI.id ? OZEL_KAPI : gelen[semtinden(id.slice(5))]?.mulk) : undefined;
+const ozelKapi = (q: { id: string; kisa: string; x: number; y: number }) => ({ id: `ozel:${q.id}`, label: `Kapıya bak · ${q.kisa}`, x: q.x, y: q.y });
 /** What somebody who lives elsewhere tells about themselves, and says of their own days. */
 export const BIOLAR: Record<string, [string, string, string]> = {};
 export const OWNLAR: Record<string, string[]> = {};
@@ -105,7 +111,7 @@ const gates = (l: Kapi[]) => l.map((k) => ({ id: "kapi", label: `${label[k.tur]}
 let open = false;
 /** Daramcık has had a pier and a stop all along; they lead somewhere as soon as there is somewhere else. */
 function openUp(): void {
-  if (!open) addServices(FIRST, gates(ILK));
+  if (!open) addServices(FIRST, [...gates(ILK), ozelKapi(OZEL_KAPI)]);
   open = true;
 }
 if (SEMTLER.length > 1) openUp();
@@ -127,7 +133,7 @@ export function ekle(id: string, s: Semt): void {
   // a paper on the door of the cheapest house: rooms to let
   const ev = s.plan.buildings.find((b) => b.id === s.plan.homes[0])?.res;
   const mekanlar = (s.mekanlar ?? []).map((q) => ({ id: `mekan:${q.id}`, label: `${KAPIDA[q.tur]} · ${q.ad}`, x: q.x, y: q.y }));
-  addServices(id, [...gates(s.kapilar), ...mekanlar, ...(ev && !s.plan.services.some((v) => v.id === "emlak") ? [{ id: "emlak", label: "Camdaki ilanı oku", x: ev[0] + 0.5, y: ev[1] + 0.5 }] : [])]);
+  addServices(id, [...gates(s.kapilar), ...mekanlar, ...(s.mulk ? [ozelKapi(s.mulk)] : []), ...(ev && !s.plan.services.some((v) => v.id === "emlak") ? [{ id: "emlak", label: "Camdaki ilanı oku", x: ev[0] + 0.5, y: ev[1] + 0.5 }] : [])]);
 }
 const yolda: Record<string, Promise<void>> = {};
 /** Fetch it, once; whoever asks again while it is on its way waits for the same one, and a road that was closed is tried again. */

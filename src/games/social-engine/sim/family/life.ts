@@ -34,6 +34,7 @@ import { allHere } from "../../core/late.ts";
 import { semtAdi, semtOf } from "../../world/areas/index.ts";
 import { burasi, disarida, evSemti } from "../yer.ts";
 import { ayniSemt, burada, kontrat, tasinmaGruplari } from "./tasinma.ts";
+import { ozelAdi, ozelGrubu } from "../money/ozel.ts";
 import { baskaYerler, ilanOf, nerede, satilik, uzakMi, yeri } from "../money/uzak.ts";
 import { ODA } from "../../world/money/uzak.ts";
 import { sozAt } from "../people/ses.ts";
@@ -667,7 +668,7 @@ export function lifeView(w: World, svc: string): View {
     const spouse = l.who ? w.npcs.find((x) => x.id === l.who)!.title : "",
       list = (label: string, pic: string, items: string[]): Row => items.length ? [label, items.join(", "), { pic, items }] : [label, "yok"],
       deeds = new Map<string, number>();
-    for (const { label } of p.props) deeds.set(label, (deeds.get(label) ?? 0) + 1);
+    for (const label of [...p.props.map((q) => q.label), ...(p.ozel ?? []).map(ozelAdi)]) deeds.set(label, (deeds.get(label) ?? 0) + 1);
     return {
       title: "Hayat", sub: "Uzun işler: inanç, nikâh, ev, iş.",
       lines: [
@@ -691,7 +692,7 @@ export function lifeView(w: World, svc: string): View {
     // a paper on a door elsewhere: the rooms of that quarter, and the way back to one's own
     if (disarida(w)) return {
       title: "Kapıdaki ilan", sub: `${semtAdi(burasi(w))} Emlak. Kâğıdın altına telefon yazmışlar; üç şeridi koparılmış.`, lines: cash, closed: open ? undefined : "Telefon açılmıyor · pazartesi–cumartesi 09:30–19:00",
-      groups: open ? [...burada(w), ...tasinmaGruplari(w, burasi(w)), ...satilik(w, burasi(w)), ...baskaYerler(w)] : [],
+      groups: open ? [...burada(w), ...tasinmaGruplari(w, burasi(w)), ...satilik(w, burasi(w)), ...ozelGrubu(w), ...baskaYerler(w)] : [],
     };
     const groups: Group[] = [
       ...(evSemti(w) === FIRST ? [] : tasinmaGruplari(w, FIRST)),
@@ -702,7 +703,7 @@ export function lifeView(w: World, svc: string): View {
         actions: Object.keys(SALES).filter((k) => !p.props.some((x) => x.id === k)).flatMap((k) => [{ id: `al:${k}`, label: `${SALES[k].label} · peşin` }, ...(SALES[k].kind === "arsa" ? [] : [{ id: `kredi:${k}`, label: `${SALES[k].label} · krediyle`, off: p.fin.mortgage ? "kredin var" : undefined }])]),
       },
     ];
-    groups.push(...baskaYerler(w));
+    groups.push(...ozelGrubu(w), ...baskaYerler(w));
     if (p.props.length)
       groups.unshift({
         title: "Mülklerin", lines: p.props.map((x): [string, string] => [`${x.label}${x.let ? " · kirada" : p.home.prop === x.id ? " · oturuyorsun" : x.work ? " · tadilatta" : x.ask ? " · ilanda" : ""}`, `${tl(valueOf(w, x))} (alış ${tl(x.paid)})`]),

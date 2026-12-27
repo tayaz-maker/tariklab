@@ -9,6 +9,7 @@ import type { Hikaye } from "./hikaye.ts";
 import type { Kulup } from "./kulup.ts";
 import type { Kose } from "./kose.ts";
 import type { Mekan } from "./mekan.ts";
+import type { OzelMulk } from "./mulk.ts";
 
 /** Where one comes in and goes out: a pier, a bus stop, a station under the ground, a coach station, or the
  *  end of a street from where one goes on foot to the next quarter of the same district (yaya). `x`, `y`: where one stands. */
@@ -50,6 +51,8 @@ export type Semt = {
   ibadet?: Partial<Record<string, string>>;
   /** What one can do there over and above its shops, by day and by night: at least five, each of a kind that belongs there (areas/mekan.ts). */
   mekanlar?: Mekan[];
+  /** The one property that belongs to this quarter and no other. */
+  mulk?: OzelMulk;
   /** What is overheard in the bus, the minibus, the train and on the boat that go there: somebody says the first, somebody answers with the second. */
   yolda?: [string, string][];
   /** What is said of the place when there is nothing new. */

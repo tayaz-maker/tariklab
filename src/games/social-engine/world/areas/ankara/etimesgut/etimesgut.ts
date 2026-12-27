@@ -29,6 +29,7 @@ import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { YAPILAR } from "./etimesgut.yapilar.ts";
 import { MEKANLAR } from "./etimesgut.mekanlar.ts";
+import { MULK } from "./etimesgut.mulk.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [48, 23], "eti.disarida", s, e, days);
 
@@ -289,6 +290,7 @@ export const semt: Semt = {
         ["HİKMET ÖZER", "CADDESİ"], ["ŞEKER", "FABRİKASI"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
+        { k: "vagon", x: 74.7, y: 20.1 },
         { k: "merdiven", x: 28.1, y: 14 }, { k: "sundurma", x: 41.9, y: 25 }, { k: "bavul", x: 54.2, y: 25 },
         { k: "carsi", x: 99.8, y: 16 }, { k: "salon", x: 87.9, y: 21 }, { k: "tente", x: 21.1, y: 25 },
         { k: "semsiye", x: 47.15, y: 15 }, { k: "ucurtma", x: 29.1, y: 25 }, { k: "levha", x: 7.6, y: 12.95, a: 0 },
@@ -367,6 +369,7 @@ export const semt: Semt = {
   },
   ibadet: { sunni: "Etimesgut Çarşı Camii" },
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Eryaman’da kaçıncı etap?", "Vallahi kapı şifresini bile yeni bildim."],
     ["Şeker kokusu geliyor, yaklaştık mı?", "Yaklaştık da yol açılmadı."],

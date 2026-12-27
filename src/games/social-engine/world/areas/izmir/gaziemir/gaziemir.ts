@@ -18,6 +18,7 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./gaziemir.mekanlar.ts";
+import { MULK } from "./gaziemir.mulk.ts";
 import { YAPILAR } from "./gaziemir.yapilar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [59, 23], "gaz.disarida", s, e, days);
@@ -97,7 +98,7 @@ export const semt: Semt = {
       ["meet6", "meet", 59.5, 15.5, 1, 0], ["meet7", "meet", 62.5, 19.5, -1, 0], ["meet8", "meet", 88.5, 18.5, 1, 0],
       ["meet9", "meet", 93.5, 18.5, -1, 0],
     ],
-    solid: [[53, 14, 58, 15], [90, 16, 94, 17], [63, 24, 67, 25], [88, 24, 95, 25]],
+    solid: [[53, 14, 58, 15], [90, 16, 94, 17], [63, 24, 67, 25], [88, 24, 95, 25], [104, 25, 112, 26]],
     lamps: [
       [3, 12.9], [12, 12.9], [21, 12.9], [29, 12.9], [42, 12.9], [49, 12.9], [61, 12.9], [71, 12.9],
       [80, 12.9], [90, 12.9], [102, 12.9], [114, 12.9], [3, 23.9], [12, 23.9], [22, 23.9], [29, 23.9],
@@ -216,7 +217,7 @@ export const semt: Semt = {
       yazilar: { bufe: "GEVREK" },
       decor: [
         { k: "pazar", x: 52.5, y: 15.1 }, { k: "spor", x: 89, y: 17.1 }, { k: "sundurma", x: 63.1, y: 25 },
-        { k: "dolmus", x: 50, y: 25.7 }, { k: "ucak", x: 87.2, y: 25.3 }, { k: "davul", x: 69, y: 24.9 },
+        { k: "dolmus", x: 50, y: 25.7 }, { k: "ucak", x: 87.2, y: 25.3 }, { k: "emekli", x: 104, y: 26 }, { k: "davul", x: 69, y: 24.9 },
         { k: "zeytin", x: 2, y: 25 }, { k: "zeytin", x: 17, y: 25 }, { k: "zeytin", x: 22, y: 25 },
         { k: "zeytin", x: 43, y: 25.5 }, { k: "zeytin", x: 57, y: 25.3 }, { k: "zeytin", x: 83, y: 25.3 },
         { k: "zeytin", x: 98, y: 25.1 }, { k: "zeytin", x: 114, y: 25.4 }, { k: "levha", x: 6.5, y: 13, a: 0 },
@@ -225,7 +226,7 @@ export const semt: Semt = {
         { k: "levha", x: 83.9, y: 13, a: 7 }, { k: "levha", x: 91, y: 13, a: 8 }, { k: "levha", x: 99, y: 13, a: 9 },
         { k: "levha", x: 114, y: 13, a: 10 }, { k: "levha", x: 8, y: 25.5, a: 11 }, { k: "levha", x: 32, y: 25.6, a: 12 },
         { k: "levha", x: 102, y: 25.6, a: 13 }, { k: "levha", x: 44, y: 13, a: 14 }, { k: "flowers", x: 5, y: 25, a: 0 },
-        { k: "flowers", x: 33, y: 25, a: 1 }, { k: "flowers", x: 58, y: 25, a: 2 }, { k: "flowers", x: 112, y: 25, a: 0 },
+        { k: "flowers", x: 33, y: 25, a: 1 }, { k: "flowers", x: 58, y: 25, a: 2 }, { k: "flowers", x: 113.4, y: 26.3, a: 0 },
         { k: "pot", x: 13.24, y: 9.64, a: 0 }, { k: "notice", x: 29.24, y: 9.64, a: 1 }, { k: "board", x: 41.24, y: 9.64, a: 0 },
         { k: "pot", x: 88.24, y: 9.64, a: 1 }, { k: "pot", x: 100.24, y: 9.64, a: 0 }, { k: "notice", x: 18.24, y: 20.64, a: 1 },
         { k: "board", x: 30.24, y: 20.64, a: 0 }, { k: "pot", x: 43.24, y: 20.64, a: 1 }, { k: "pot", x: 97.24, y: 20.64, a: 0 },
@@ -249,6 +250,7 @@ export const semt: Semt = {
   },
   kediler: [["gaz.rozet", "Rozet", 2], ["gaz.cokel", "Çökelek", 3], ["gaz.vagon", "Vagon", 0], ["gaz.makara", "Makara", 1]],
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Trene mi uçağa mı yetişeceksin?", "Önce trene, sonra mesaiye."],
     ["Gaziemir’de kalabalık indi.", "Fuar açıldı. Yarın bir de sen gör."],

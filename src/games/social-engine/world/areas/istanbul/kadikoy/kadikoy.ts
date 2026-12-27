@@ -16,6 +16,7 @@ import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { YAPILAR } from "./kadikoy.yapilar.ts";
 import { MEKANLAR } from "./kadikoy.mekanlar.ts";
+import { MULK } from "./kadikoy.mulk.ts";
 import { KULUP } from "./kulup.ts";
 
 /** Away by day: out by the stop, back by the stop. */
@@ -260,6 +261,7 @@ export const semt: Semt = {
     },
   },
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Boğa’da mı buluşuyoruz?", "Başka yer mi var?"],
     ["Karşıya mı geçiyorsun?", "Karşısı neresi, ona bağlı."],

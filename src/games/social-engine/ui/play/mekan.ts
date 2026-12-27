@@ -12,10 +12,10 @@ import { CLEAR, Pix, blend, dk, hex, lt, type Ink } from "../../render/pix.ts";
 import { resim } from "../../render/resim.ts";
 import { PH as H, PW as W, backdrop, keep, stamp } from "../scene.ts";
 
-type Ekip = { ben: Look; halk: Look[]; sise: number; konuk: boolean; tohum: number };
+export type Ekip = { ben: Look; halk: Look[]; sise: number; konuk: boolean; tohum: number };
 type Kisi = [look: Look, x: number, ayak: number, o?: Parameters<typeof stamp>[4]];
 /** The scenery, whoever stands in it (the further back the sooner), and what is in front of them. */
-type Sahne = { kisiler: Kisi[]; on?: (g: Pix) => void };
+export type Sahne = { kisiler: Kisi[]; on?: (g: Pix) => void };
 const kisi = (a: [number, number, number, number, number, number, number], kadin = false): Look => ({ skin: a[0], hair: a[1], style: a[2], top: a[3], bottom: a[4], build: a[5], extra: a[6] | (kadin ? LADY : 0) }) as Look;
 const ASSOLIST = kisi([1, 4, 8, 6, 5, 1, 8], true), SAZCI = kisi([2, 5, 1, 1, 1, 2, 1]), KLARNET = kisi([2, 0, 0, 1, 1, 1, 0]), GARSON = kisi([2, 0, 0, 0, 1, 1, 0]), YONCA = kisi([1, 0, 8, 9, 5, 0, 8], true);
 const c = hex;
@@ -27,7 +27,7 @@ function huzme(g: Pix, x: number, y0: number, y1: number, r0: number, r1: number
     isik(g, Math.round(m - r), y, Math.round(r * 2), 1, ink, k * (1 - f * 0.45));
   }
 }
-const hale = (g: Pix, x: number, y: number, r: number, ink: Ink, k: number): void => void g.over(Math.floor(x - r), Math.floor(y - r * 0.8), Math.ceil(r * 2), Math.ceil(r * 1.6), (q, i, j) => {
+export const hale = (g: Pix, x: number, y: number, r: number, ink: Ink, k: number): void => void g.over(Math.floor(x - r), Math.floor(y - r * 0.8), Math.ceil(r * 2), Math.ceil(r * 1.6), (q, i, j) => {
   const d = Math.hypot(i - x, (j - y) / 0.8) / r;
   return d < 1 ? blend(q, ink, k * (d < 0.45 ? 1 : d < 0.75 ? 0.55 : 0.25)) : q;
 });
@@ -417,10 +417,10 @@ const DISARIDA = new Set<Tur>(["caybahcesi", "pazar", "hal", "balik", "muze", "d
 
 // ---- out of doors ---------------------------------------------------------------------------------------------------------------------------------------
 type Saat = "gun" | "aksam" | "gece";
-const saatOf = (tod: number): Saat => (tod < 360 || tod >= 1230 ? "gece" : tod < 470 || tod >= 1080 ? "aksam" : "gun");
+export const saatOf = (tod: number): Saat => (tod < 360 || tod >= 1230 ? "gece" : tod < 470 || tod >= 1080 ? "aksam" : "gun");
 const GOK: Record<Saat, [string, string, string]> = { gun: ["#58b0ea", "#8cd0f4", "#d0eef6"], aksam: ["#4a2a80", "#c84a7a", "#ffb464"], gece: ["#120a2c", "#261850", "#44287a"] };
 const SUDA = new Set<Tur>(["sandal", "balik", "kaplica", "vapurturu"]), CIMDE = new Set<Tur>(["koru", "bisiklet", "okulbahcesi", "halisaha", "spor", "teleferik"]);
-function disari(g: Pix, e: Ekip, q: Mekan, t: Saat): Sahne {
+export function disari(g: Pix, e: Ekip, q: Pick<Mekan, "tur" | "yer"> & { yakin?: true }, t: Saat): Sahne {
   const [a, b, d] = GOK[t].map(c), karart = (k: string): Ink => (t === "gece" ? blend(c(k), c("#1c1244"), 0.5) : t === "aksam" ? blend(c(k), c("#7a2f68"), 0.24) : c(k));
   for (let y = 0; y < 50; y++) for (let x = 0; x < W; x++) {
     const v = (y / 50) * 2, i = v < 1 ? a : b, j = v < 1 ? b : d;
@@ -445,12 +445,13 @@ function disari(g: Pix, e: Ekip, q: Mekan, t: Saat): Sahne {
   // what stands there on the street, seen from close by
   const L = HERE.look, bina = L?.houses[q.yer], ad = bina?.anit ?? q.yer, res = L?.resimler?.[ad];
   if (res) {
-    const s = resim(res), r = t === "gun" ? s.g : (s.lit ?? s.g), x0 = Math.round(W / 2 - r.w / 2), y0 = 61 - r.h;
+    // (what is small is gone up to: twice as large)
+    const s = resim(res), r = t === "gun" ? s.g : (s.lit ?? s.g), z = q.yakin && r.w <= 92 && r.h <= 42 ? 2 : 1, x0 = Math.round(W / 2 - (r.w * z) / 2) + (z > 1 ? 8 : 0), y0 = 61 - r.h * z;
     for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) {
       const ink = r.d[y * r.w + x];
-      if (ink !== CLEAR && y0 + y >= 0) g.p(x0 + x, y0 + y, t === "gece" && !(s.parlak ?? []).some(([px, py, pw, ph]) => x >= px && x < px + pw && y >= py && y < py + ph) ? blend(ink, c("#1c1244"), 0.3) : ink);
+      if (ink !== CLEAR && y0 + y * z + z > 0) g.r(x0 + x * z, y0 + y * z, z, z, t === "gece" && !(s.parlak ?? []).some(([px, py, pw, ph]) => x >= px && x < px + pw && y >= py && y < py + ph) ? blend(ink, c("#1c1244"), 0.3) : ink);
     }
-    if (t !== "gun") for (const [x, y, rad, renk] of s.projektor ?? []) hale(g, x0 + x, y0 + y, rad, c(renk), 0.2);
+    if (t !== "gun") for (const [x, y, rad, renk] of s.projektor ?? []) hale(g, x0 + x * z, y0 + y * z, rad * z, c(renk), 0.2);
   } else if (bina) ev(g, buildingById(q.yer).name, bina, t);
   const l = e.halk;
   return { kisiler: [...(l[0] ? [[l[0], 150, 64, { dir: 2, pose: "talk", flip: true }] as Kisi] : []), ...(l[1] ? [[l[1], 20, 63, { pose: "idle" }] as Kisi] : []), [e.ben, res && res.w > 110 ? 32 : 40, 68, { dir: 2, pose: "idle" }]] };

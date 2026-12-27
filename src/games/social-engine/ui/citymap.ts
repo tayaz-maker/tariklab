@@ -5,7 +5,7 @@ import { CANAL, HERE, TRAM_XS, isHere, isHome, BUILDINGS, H, PROPS, SERVICES, T,
 import { hash } from "../core/rng.ts";
 import { CW, styleOf } from "../render/buildings.ts";
 import { thing } from "../render/things.ts";
-import { kapilarOf, mekanBul, seferVar } from "../world/areas/index.ts";
+import { OZEL_KAPI, kapilarOf, mekanBul, ozelBul, seferVar } from "../world/areas/index.ts";
 import { KISA, SIMGE } from "../world/areas/kapida.ts";
 import { burasi, disarida, evdenUzak } from "../sim/yer.ts";
 import { duraklar } from "../sim/street/tram.ts";
@@ -330,7 +330,7 @@ export function places(w: World): Place[] {
     ...(ev ? [{ id: "ev", name: "Evin", icon: "hayat", x: ev[0] + 0.5, y: ev[1] + 0.5 }] : []),
     ...kapilarOf(burasi(w)).filter((k) => seferVar(burasi(w), k.x, k.y)).map((k, i): Place => ({ id: `kapi-${i}`, name: k.ad, icon: "bin", x: k.x, y: k.y, act: true })),
     ...BUILDINGS.filter((b) => b.door && !isHome(b.id)).map((b): Place => ({ id: b.id, name: b.name, icon: "saat", x: b.door!.in[0] + 0.5, y: b.door!.in[1] + 0.5 })),
-    ...SERVICES.filter((s) => isHere(s) && s.id !== "kapi").map((s, i): Place => { const q = mekanBul(s.id); return { id: `s${i}-${s.id}`, name: q ? `${q.ad} · ${KISA[q.tur]}` : s.label, icon: q ? SIMGE[q.tur] : "git", x: s.x, y: s.y, act: true }; }),
+    ...SERVICES.filter((s) => isHere(s) && s.id !== "kapi").map((s, i): Place => { const q = mekanBul(s.id), z = ozelBul(s.id); return { id: `s${i}-${s.id}`, name: q ? `${q.ad} · ${KISA[q.tur]}` : z ? `Özel mülk · ${z.kisa}` : s.label, icon: q ? SIMGE[q.tur] : z ? "anahtar" : "git", x: s.x, y: s.y, act: true }; }),
   ];
   const door = (id: string): [number, number] => {
     const b = buildingById(id);
@@ -401,6 +401,7 @@ export function places(w: World): Place[] {
     s("kangele", "Kangele İskelesi", "olta"),
     s("motor", "Kangele Motoru", "bin"),
     s("hamam", "Çifte Hamam", "yagmur"),
+    { id: "ozel", name: `Özel mülk · ${OZEL_KAPI.kisa}`, icon: "anahtar", x: OZEL_KAPI.x, y: OZEL_KAPI.y, act: true },
     s("muhtar", "Muhtarlık", "haber"),
     s("ibadet", "Cami", "yildiz"),
     s("halisaha", "Halı saha", "hedef"),

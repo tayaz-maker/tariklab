@@ -9,6 +9,7 @@ import { bump } from "../stats.ts";
 import { onPayroll } from "../work/career.ts";
 import { profitOf, shopWorth } from "../work/shop.ts";
 import { valueOf } from "./estate.ts";
+import { ozelServeti } from "./ozel.ts";
 import { kirasi } from "../family/tasinma.ts";
 import { TRADES, rentalNow } from "../family/life.ts";
 import { coinOf, sellCoin } from "../family/family.ts";
@@ -71,6 +72,7 @@ export function netWorth(w: World): number {
   for (const k in f.stocks) v += f.stocks[k] * eco.stocks[k];
   for (const b of f.bonds) v += b.amount;
   for (const x of w.player.props) v += valueOf(w, x);
+  if (w.player.ozel) v += ozelServeti(w);
   if (w.player.shop) v += shopWorth(w);
   if (w.player.biz) v += TRADES[w.player.biz.kind].cost * 0.55 + w.player.biz.cash;
   if (f.bes || f.coin) v += nestWorth(w);

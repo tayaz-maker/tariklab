@@ -277,6 +277,43 @@ export const YAPILAR: Record<string, Resim> = {
     parlak: [[148, 37, 6, 1], [38, 52, 8, 2], [20, 5, 5, 2], [7, 62, 155, 2]],
     projektor: [[150, 37, 18, gold], [39, 54, 10, "#fa6178"]],
   },
+  // An airliner that is not going anywhere: chocks under its wheels, stairs at its door, a string of bulbs from nose to tail (gaziemir.mulk.ts).
+  emekli: {
+    w: 164, h: 72, ox: 0, oy: -69, sh: [80, 68, 66, 4],
+    ciz: [
+      // the fin, the tailplane
+      ...her([0, 1, 2, 3, 4, 5, 6, 7], (j) => [["r", 141 - 2 * j, 8 + 3 * j, 13 + j, 3, j < 3 ? "#ff5fa8" : teal]]),
+      ["r", 146, 12, 4, 8, milk], ["r", 128, 31, 33, 3, steel], ["r", 128, 33, 33, 1, slate],
+      // the body, tapering to the tail
+      ["e", 20, 40, 17, 10, milk], ["r", 20, 30, 108, 20, milk],
+      ...her([0, 1, 2, 3, 4, 5], (j) => [["r", 128 + 5 * j, 30, 5, 17 - 2 * j, milk], ["r", 128 + 5 * j, 44 - 2 * j, 5, 3, "#a0bdcf"]]),
+      ["r", 13, 46, 115, 4, "#a0bdcf"], ["r", 20, 31, 106, 1, "#ffffff"], ["r", 5, 41, 137, 2, teal], ["r", 5, 43, 130, 1, "#ff5fa8"],
+      // the windscreen, forty seats' worth of windows
+      ["r", 6, 35, 8, 4, ink], ["r", 7, 35, 3, 2, sky], ["r", 10, 34, 4, 1, steel],
+      ...Array.from({ length: 13 }, (_, i): Komut[] => [["r", 48 + i * 6, 35, 4, 5, slate], ["r", 49 + i * 6, 36, 2, 3, "#315476"]]).flat(),
+      // the door and its stairs
+      ["r", 32, 32, 10, 18, ink], ["r", 33, 33, 8, 17, "#8a4a2f"], ["r", 35, 35, 4, 5, gold], ["r", 26, 32, 5, 17, steel], ["r", 27, 34, 3, 4, "#315476"],
+      ...her([0, 1, 2, 3, 4, 5], (j) => [["r", 32 - 3 * j, 50 + 3 * j, 13, 2, "#d5d8d3"], ["r", 32 - 3 * j, 52 + 3 * j, 13, 1, slate]]),
+      ["l", 30, 44, 14, 61, red], ["l", 45, 44, 30, 61, red], ["r", 14, 61, 1, 6, slate], ["r", 30, 61, 1, 6, slate],
+      // the wing and its engine, the wheels and what keeps them there
+      ...her([0, 1, 2, 3, 4, 5, 6], (j) => [["r", 84 - 5 * j, 46 + j * 2, 30 - j * 2, 2, j > 4 ? slate : steel]]),
+      ["r", 54, 59, 6, 2, red], ["blok", 88, 52, 20, 9, teal], ["e", 108, 56, 3, 4, ink], ["r", 90, 54, 9, 1, mint],
+      ...her([52, 116], (x) => [["r", x, 50, 2, 13, slate], ["e", x - 2, 64, 3, 3, ink], ["e", x + 4, 64, 3, 3, ink], ["p", x - 2, 64, steel], ["p", x + 4, 64, steel], ["r", x + 8, 65, 4, 3, gold]]),
+      // two tables outside, under the tail
+      ["r", 140, 58, 14, 2, wood], ["r", 146, 60, 2, 8, wood], ["r", 146, 44, 1, 15, slate],
+      ...her([0, 1, 2, 3], (j) => [["r", 146 - 3 * j, 42 + j, 1 + 6 * j, 1, j % 2 ? milk : "#ff5fa8"]]), ["r", 143, 55, 3, 3, "#fff2e0"], ["r", 149, 55, 3, 3, red],
+      ["blok", 134, 62, 5, 6, "#c57a48"], ["blok", 156, 62, 5, 6, "#c57a48"],
+      // bulbs, from the nose to the fin
+      ["l", 14, 28, 50, 20, ink], ["l", 50, 20, 96, 21, ink], ["l", 96, 21, 143, 9, ink],
+      ...[20, 32, 44, 56, 68, 80, 92, 104, 116, 128, 140].map((x, i): Komut => ["r", x, Math.floor(x < 50 ? 28 - (x - 14) * 0.22 : x < 96 ? 20 : 21 - (x - 96) * 0.25), 3, 3, ["#ffe08a", "#ff9ad5", "#9ae8ff"][i % 3]]),
+    ],
+    gece: [
+      ...Array.from({ length: 13 }, (_, i): Komut => ["r", 49 + i * 6, 36, 2, 3, i % 4 === 2 ? "#ff9ad5" : gold]), ["r", 33, 33, 8, 17, gold], ["r", 7, 35, 6, 3, mint],
+      ["r", 146, 9, 3, 2, "#ff5757"],
+    ],
+    parlak: [[48, 35, 78, 5], [33, 33, 8, 17], [6, 35, 8, 4], [144, 8, 6, 3], [14, 9, 130, 20]],
+    projektor: [[37, 44, 22, gold], [86, 38, 34, "#ffb76a"], [147, 10, 10, "#fa6178"], [60, 24, 24, "#ff9ad5"], [116, 20, 22, "#9ae8ff"]],
+  },
   davul: {
     w: 65, h: 46, ox: 0, oy: -43, sh: [32, 42, 27, 2],
     ciz: [

@@ -48,6 +48,7 @@ import { schoolMinute } from "./work/school.ts";
 import { serviceMinute } from "./work/service.ts";
 import { fitShop, shopMinute, streetMinute } from "./work/shop.ts";
 import { estateMinute } from "./money/estate.ts";
+import { ozelMinute } from "./money/ozel.ts";
 import { doorMinute, ordersMinute } from "./work/orders.ts";
 import { familyMinute } from "./family/family.ts";
 import { folkTick, householdMinute } from "./family/household.ts";
@@ -181,6 +182,7 @@ function minute(w: World, m: number): void {
   streetMinute(w, m);
   semtHaberi(w, m);
   estateMinute(w, m);
+  if (w.player.ozel) ozelMinute(w, m);
   ordersMinute(w, m);
   if (!evdenUzak(w)) doorMinute(w, m);
   familyMinute(w, m);
@@ -253,6 +255,7 @@ function elsewhere(w: World, m: number): void {
   schoolMinute(w, m);
   serviceMinute(w, m);
   estateMinute(w, m);
+  if (w.player.ozel) ozelMinute(w, m);
   familyMinute(w, m);
   householdMinute(w, m);
   duesMinute(w, m);
@@ -323,6 +326,7 @@ export function paperMinute(w: World, m: number): void {
   schoolMinute(w, m);
   serviceMinute(w, m);
   estateMinute(w, m);
+  if (w.player.ozel) ozelMinute(w, m);
   familyMinute(w, m);
   householdMinute(w, m);
   duesMinute(w, m);

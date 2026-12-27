@@ -18,6 +18,7 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./balcova.mekanlar.ts";
+import { MULK } from "./balcova.mulk.ts";
 import { YAPILAR } from "./balcova.yapilar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [71, 23], "bal.disarida", s, e, days);
@@ -228,6 +229,7 @@ export const semt: Semt = {
         ["ÜÇKUYULAR", "AKTARMA"], ["İNCİRALTI", "KENT ORMANI"], ["ÇAY", "BAHÇESİ"], ["ARABALI", "VAPUR"]],
       yazilar: { bufe: "GEVREK" },
       decor: [
+        { k: "mandalina", x: 10.6, y: 20.1 },
         { k: "iskele", x: 99.2, y: 31.5 }, { k: "feribot", x: 86, y: 34.4 }, { k: "bisiklet", x: 8, y: 25.8 },
         { k: "piknik", x: 34, y: 16.1 }, { k: "bahce", x: 31, y: 26 }, { k: "merdiven", x: 52.8, y: 18 },
         { k: "sundurma", x: 75.3, y: 25 }, { k: "dolmus", x: 65, y: 26.7 }, { k: "bayrak", x: 63.2, y: 20.2 },
@@ -263,6 +265,7 @@ export const semt: Semt = {
   },
   kediler: [["bal.kese", "Kese", 2], ["bal.cam", "Cam", 1], ["bal.ceyiz", "Çeyiz", 3], ["bal.rampa", "Rampa", 0]],
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Kabin sallanıyor mu?", "Sen bakma, benim dizim o."],
     ["Hangi durakta inecektik?", "Sıcak su kokunca kalk."],

@@ -27,6 +27,7 @@ import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { YAPILAR } from "./golbasi.yapilar.ts";
 import { MEKANLAR } from "./golbasi.mekanlar.ts";
+import { MULK } from "./golbasi.mulk.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [53, 23], "gol.disarida", s, e, days);
 
@@ -275,6 +276,7 @@ export const semt: Semt = {
         ["EYMİR", "YOLU"], ["KONYA", "YOLU"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
+        { k: "sera", x: 18.7, y: 9.1 },
         { k: "sazlik", x: 4.2, y: 26 }, { k: "gol", x: 19.2, y: 26 }, { k: "kule", x: 31.5, y: 26 },
         { k: "kopru", x: 51.25, y: 26 }, { k: "kayik", x: 27.4, y: 27.6 }, { k: "muhtarlik", x: 82.2, y: 10.1 },
         { k: "sundurma", x: 46.4, y: 25 }, { k: "sevgi", x: 14.1, y: 15 }, { k: "olta", x: 17.15, y: 26 },
@@ -358,6 +360,7 @@ export const semt: Semt = {
   },
   ibadet: { sunni: "Gölbaşı Merkez Camii" },
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Gölbaşı’nda hangi göle gidiyoruz?", "Eymir demiştik, sen Mogan’a bakıyorsun."],
     ["Oltanın ucu bende kaldı!", "Sen de in bari, iki kişi tutarız."],

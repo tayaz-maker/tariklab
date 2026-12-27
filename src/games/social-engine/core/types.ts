@@ -598,6 +598,8 @@ export type Player = {
   /** A table that is open in a pavyon (sim/play/mekan.ts): which, on which night, what has been put on it so far, and what is asked for it when one gets up. */
   masa?: { y: string; g: number; tl: number; sise: number; istek: number; konuk?: 1; sor?: 1; ode?: number; dedi?: 1 };
   mudur?: Mudurun;
+  /** The one property of a quarter that is no flat: an old han, a yacht, a house on the island (sim/money/ozel.ts). */
+  ozel?: Ozel[];
   kose?: Record<string, YerKose>;
   tasin?: { to: string; tier: number; rent: number; at: number; adim?: 1; mulk?: string; soz?: string };
   props: Property[];
@@ -1100,6 +1102,14 @@ export type Property = {
   cond?: number; faults?: Broken[]; tenant?: Tenant | null; ask?: number; offers?: string[]; work?: Works | null; done?: Record<string, number>; look?: { wall?: string; floor?: string }; f?: Record<string, number>;
   /** Away from Daramcık: which size it is, since its price does not say. And whether the manager sees to it. */
   tier?: number; mud?: 1;
+};
+/** The one property of a quarter, once it is the player's (sim/money/ozel.ts): since when, what was paid and spent on it, its state out of a hundred, how many of
+ *  its three repairs are done and the one going on, what lies in the till, the last week that was reckoned, how much one has worked there oneself, what is wrong. */
+export type Ozel = {
+  id: string; semt: string; al: number; odendi: number; hal: number; usta: number; kasa: number; hafta: number; emek: number;
+  is?: number; dert?: { id: string; m: number }; yolla?: 1; dost?: 1; toplam: number;
+  /** What is still owed on it, and when the next part is due. */
+  borc?: { kalan: number; ay: number; gun: number };
 };
 /** Whoever sees to one's places (sim/money/mudur.ts): how far one has not offended him, this month's account and the last, what he has kept, when he was last asked. */
 export type Mudurun = {

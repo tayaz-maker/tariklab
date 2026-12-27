@@ -40,6 +40,7 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./konak.mekanlar.ts";
+import { MULK } from "./konak.mulk.ts";
 import { neonKapi } from "../../ortak.yapilar.ts";
 import { YAPILAR } from "./konak.yapilar.ts";
 
@@ -321,6 +322,7 @@ export const semt: Semt = {
   },
   kediler: [["kon.inci", "İnci", 2], ["kon.sumak", "Sumak", 0], ["kon.kepenk", "Kepenk", 3], ["kon.takoz", "Takoz", 1]],
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["Kemeraltı’nda buluşuruz dedim.", "Hangi giriş? Üç gündür ararsın."],
     ["Vapurdan inince gevrek alalım.", "İnerken al. Binerken kuşa gidiyor."],

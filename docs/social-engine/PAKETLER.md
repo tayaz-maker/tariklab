@@ -1457,11 +1457,13 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 4. **Boğaz turu** (`vapurturu`), yalılar iki yanda.
 5. **Maç günü** (`tribun`: Beşiktaş, Karagümrük): bilet, tribün, tezahürat, çıkışta kalabalık.
 6. **Hipodrom** (Buca): Ganyan'ın kuralıyla; kazanan hep kasadır.
-7. **Semtin özel mülkü [Karar]** (18:40): "manyak iyi fikir. her semte özel böyle bir özel mal mülk ekle mekaniğe uygun." Sıradan daire değildir (onlar her yerde zaten satılır, `sim/money/uzak.ts`); o yerin oyununa bağlıdır: alınır, onarılır, işletilir ya da kiraya verilir, kendi derdi vardır. Yapının kimliği `<ön ek>mulk`. Liste **[Öneri]**:
-   - Daramcık: eski değirmen (içine ne istenirse kurulur).
-   - Ankara: Çankaya saz barı; Ulus eski han; Keçiören bağ evi; Yenimahalle halde dükkân; Mamak bahçeli gecekondu (müteahhidin teklifi); Etimesgut sandal iskelesi; Sincan lale serası; Gölbaşı kır düğünü bahçesi.
-   - İzmir: Konak cumbalı ev (otel olur); Karşıyaka yelkenli; Bornova Levanten köşkü; Buca yarış atı; Bayraklı ofis katı; Balçova kaplıca pansiyonu; Karabağlar mobilya atölyesi; Gaziemir hangar.
-   - İstanbul: Kadıköy bodrum sahne; Eminönü Kapalıçarşı dolabı; Sultanahmet teraslı pansiyon; Beyoğlu eski sinema; Galata çatı atölyesi; Beşiktaş kahvaltıcı; Ortaköy kumpir tezgâhı; Bebek tekne; Üsküdar çay bahçesi; Kuzguncuk ahşap ev ve bostanı; Balat antikacı; Karagümrük racon kahvesi; Adalar köşk (`adl.kosk`); Beykoz yalı; Eyüpsultan tepe kahvesi; kalanı sırası gelince.
+7. **Semtin özel mülkü [Karar]** (18:40): "manyak iyi fikir. her semte özel böyle bir özel mal mülk ekle mekaniğe uygun." **Motoru ve ilk on sekizi yazıldı.** Sıradan daire değildir (onlar her yerde zaten satılır, `sim/money/uzak.ts`): her semtte bir tanedir ve o yere benzer.
+   - **Nasıl işler** (`sim/money/ozel.ts`): kapısında anahtarlı bir levha durur; peşin ya da yüzde 40 peşinat ve on iki ayla alınır. Üç iş ister, ilki bitmeden para getirmez, üçüncüsünde tam kazanır. Semtten biri bakar (yüzde 20; dostunsa 15), para kasada bekler ya da yüzde 5'e bankaya yatar. Haftada yaklaşık yüzde 13 ihtimalle kendine özgü bir derdi çıkar, haberi telefona gelir; iki hafta bakılmazsa mülk yıpranır. İçinde üç iş vardır, yapan o hafta fazla kazanır. Satınca her zaman konandan azı döner: para döngüsü yok. Yılda koyduğunun yüzde 5–17'si döner (sınav: `tests/ozel.test.ts`). Mirasa ve servete girer.
+   - **Verisi** semtin yanında durur: `<semt>.mulk.ts` (`MULK`); kuralı `tests/semt-kurallari.ts: mulkHatalari`. Kapının önündeki levha satılıkken anahtar, iş sürerken merdiven, çalışınca fener olur (`render/ozel.ts`).
+   - Daramcık: Çifte Hamam'ın otuz yıldır kilitli yarısı (sokağın ortasında zaten duran yapı; eski değirmenin yerine geçti).
+   - Ankara: Çankaya Gökdelen'in son katı (kapalı lokanta); Ulus Yazma Han; Keçiören bağ evi; Yenimahalle halde soğuk depo; Mamak yamaçtaki son bahçe; Etimesgut şeker fabrikasının vagonu; Sincan parkın küçük treni; Gölbaşı yanardöner serası.
+   - İzmir: Konak cumbalı ev; Karşıyaka "Kör Talih" yelkenlisi; Bornova köşkün arabalığı; Buca "Geç Kalan" adlı yarış atı; Bayraklı kulenin neon tabelası; Balçova mandalina bahçesi; Karabağlar mobilya atölyesi; Gaziemir emekli yolcu uçağı.
+   - İstanbul: Kadıköy Prova Stüdyosu; ötekiler Astra'nın semtleri geldikçe (yapının kimliği `<ön ek>mulk`, Adalar'da `adl.kosk`).
 
 ## W4–W8 Büyük dünya
 
