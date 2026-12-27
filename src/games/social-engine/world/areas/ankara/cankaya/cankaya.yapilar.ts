@@ -1,40 +1,32 @@
 // The square in 2017. Stone, green bronze and pale Ankara concrete in daylight, cobalt glass and amber lamps after work.
 import type { Komut, Resim } from "../../../plan.ts";
-import { bayrakDiregi, dolmus, her, minare, otobus, pencereler, ton } from "../../ortak.yapilar.ts";
+import { bayrakDiregi, dolmus, her, minare, pencereler, ton } from "../../ortak.yapilar.ts";
 
 const ink = "#18203c", steel = "#52617b", sun = "#ffe7a2", blue = "#57dafa", milk = "#fff4dc";
 
-// The two bronze figures pass a baton in front of the pierced stone screen.
-const bronze = { d: "#1b3037", s: "#385452", m: "#58746a", l: "#94a88a", h: "#c1c89d" };
-const runners = [
-  "........llll.............................lll...........",
-  ".......hmmsmd...........................hmlms..........",
-  ".......lmsssd...........................lmmss.......ll.",
-  ".......lmmsd............................lmsd......lmms.",
-  "........mms..lllllll.....................sm......lmsd..",
-  ".......lmmmmlmmmmmssllll............lllllmmml...lmsd...",
-  ".....llmlmmmsd....ssmmsmmll...llllllmmmlmmmlml.lmsd....",
-  "....lhmmlmmms...........sssssssssdddd.mmmmlmmllmsd.....",
-  "...lmssllmssd.........................msmmlssmmsd......",
-  "...lms.smmsd..........................dsmmlssddd.......",
-  "...msd.mmmms...........................dsmlmd..........",
-  "..lms..lmmsmd..........................dsmmsd..........",
-  "..msd..lmsssd.........................dsssssd..........",
-  "..ss...mssmmms.......................dmmmmmmd..........",
-  ".......dmsmmmmmll..................ldlmmssmmmd.........",
-  ".......dmsd.smmlmmll.............llmmlmsddmsmms........",
-  ".......dmsd...dsmmms............lmmsssd...dsmlms.......",
-  "......lmsd.......lmsd..........lmmsdd......dsmlsd......",
-  "......msd.........lmsd.......lmmsdd.........dmmsd......",
-  ".....lmsd..........lmsd.....lmmsd............dmmsd.....",
-  ".....msd............lmsd...lmsd...............dmms.....",
-  "....lmsd.............lmssllmsd.................dmsd....",
-  "....msd...............dsmmmsd...................dms....",
-  "...lms..................dssd....................lmsd...",
-  "...msd...........................................msd...",
-  "..lmmsll........................................lmmmsl.",
-  ".dssssssd......................................dssssssd",
-];
+// The two men of green bronze stand side by side before the stone, an older one with his staff and a younger one with his hand on his shoulder: broad,
+// facing whoever comes, the light on their chests from the left.
+const bronze = { d: "#1b3037", s: "#385452", m: "#58746a", l: "#94a88a", h: "#c9cfa6" };
+const adam = (cx: number, y: number, yasli: boolean): Komut[] => {
+  const { d, s, m, l, h } = bronze, y0 = yasli ? 1 : -1; // which side the free arm is on
+  return [
+    // legs, apart, the weight on one of them
+    ["r", cx - 8, y + 27, 7, 10, m], ["r", cx + 2, y + 27, 7, 10, s], ["r", cx - 8, y + 27, 2, 9, l], ["r", cx + 2, y + 27, 1, 9, m],
+    ["r", cx - 8, y + 37, 5, 8, m], ["r", cx + 4, y + 37, 5, 8, s], ["p", cx - 7, y + 37, h], ["r", cx - 8, y + 38, 1, 6, l], ["l", cx - 1, y + 29, cx - 1, y + 36, d], ["l", cx + 1, y + 29, cx + 1, y + 36, d],
+    ["r", cx - 10, y + 44, 8, 2, s], ["r", cx + 3, y + 44, 8, 2, d], ["r", cx - 10, y + 44, 4, 1, l],
+    // the cloth round the hips
+    ["r", cx - 8, y + 24, 17, 5, s], ["r", cx - 8, y + 24, 17, 1, l], ["l", cx - 4, y + 25, cx - 6, y + 28, d], ["l", cx + 1, y + 25, cx, y + 28, d], ["l", cx + 5, y + 25, cx + 6, y + 28, d],
+    // the chest and what lies under it
+    ["r", cx - 10, y + 10, 21, 4, m], ["r", cx - 9, y + 14, 19, 4, m], ["r", cx - 7, y + 18, 15, 6, m], ["r", cx + 5, y + 14, 5, 5, s], ["r", cx + 4, y + 18, 4, 6, s],
+    ["r", cx - 9, y + 10, 8, 2, l], ["r", cx - 8, y + 12, 7, 3, l], ["r", cx + 1, y + 12, 6, 2, l], ["r", cx - 7, y + 11, 4, 1, h], ["l", cx - 8, y + 16, cx - 2, y + 16, d], ["l", cx + 1, y + 16, cx + 7, y + 16, d],
+    ["l", cx, y + 12, cx, y + 23, s], ["l", cx - 4, y + 19, cx + 3, y + 19, s], ["l", cx - 4, y + 21, cx + 3, y + 21, s],
+    // neck and head: short hair, and a beard on the older one
+    ["r", cx - 2, y + 8, 5, 3, s], ["e", cx + 0.5, y + 4, 4, 5, m], ["r", cx - 3, y + 2, 2, 5, l], ["r", cx - 3, y - 1, 7, 2, d], ["p", cx - 1, y + 4, d], ["p", cx + 2, y + 4, d], ["r", cx, y + 5, 1, 2, h],
+    ...(yasli ? ([["r", cx - 2, y + 7, 6, 3, d], ["r", cx - 1, y + 10, 4, 1, d]] as Komut[]) : ([["l", cx - 1, y + 8, cx + 2, y + 8, d]] as Komut[])),
+    // the arm that hangs down, and the hand
+    ["r", cx + (y0 > 0 ? -13 : 10), y + 11, 4, 8, m], ["r", cx + (y0 > 0 ? -14 : 11), y + 18, 4, 8, s], ["r", cx + (y0 > 0 ? -13 : 10), y + 11, 1, 7, l], ["r", cx + (y0 > 0 ? -14 : 11), y + 25, 4, 3, m],
+  ];
+};
 
 // One paired reflection in the pond. The neck and the tiny orange bill are single pixels at the far bank.
 const swan = (x: number, y: number, dark: boolean): Komut[] => [
@@ -95,7 +87,9 @@ export const YAPILAR: Record<string, Resim> = {
         ...her([1, 7, 13, 19], (a) => [["e", x + a + 3, 68, 2, 2, "#bc9476"], ["l", x + a + 3, 70, x + a + 1, 79, "#c89d7c"], ["l", x + a + 4, 71, x + a + 6, 78, "#af8467"]]),
       ]),
       ["r", 36, 59, 74, 6, "#e0b990"], ["r", 36, 65, 74, 1, "#876656"],
-      ["satir", 45, 10, runners.flatMap((row) => [row, row]), bronze],
+      ["l", 43, 9, 43, 59, "#1b3037"], ["l", 44, 9, 44, 59, "#94a88a"], ...adam(57, 14, true), ...adam(84, 14, false),
+      // the arm between them, over the older one's shoulder
+      ["r", 68, 24, 8, 4, bronze.m], ["r", 68, 24, 8, 1, bronze.l], ["r", 65, 23, 4, 4, bronze.l], ["r", 72, 27, 4, 1, bronze.d],
       ["harf", 43, 71, "GÜVEN ANITI", "#433735"],
       ["r", 3, 84, 140, 3, "#856759"], ["r", 1, 87, 144, 3, "#cfafa0"],
     ],
@@ -373,5 +367,5 @@ export const YAPILAR: Record<string, Resim> = {
     ],
     parlak: [[15, 1, 27, 10]], projektor: [[39, 25, 20, blue]],
   },
-  bayrak: bayrakDiregi(), otobus: otobus("#ce3549", "#418ac8"), dolmus: dolmus("#508ddc"),
+  bayrak: bayrakDiregi(), dolmus: dolmus("#508ddc"),
 };
