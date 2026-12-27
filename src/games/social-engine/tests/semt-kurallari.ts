@@ -8,11 +8,13 @@ import { FIRST, H, HERE, SERVICES, SPOTS, W, VENUES, isGround, isOpen, lay, room
 import { SEMTLER, ekle, kayitOf } from "../world/areas/index.ts";
 import { FAITHS, PEOPLE } from "../world/people.ts";
 import { ilceOf } from "../world/turkiye.ts";
+import { istasyonVar } from "../world/ulasim.ts";
 import { T, mapOf } from "../world/plan.ts";
 import { createWorld } from "../sim/create.ts";
 import { gec } from "../sim/gecis.ts";
 import { findPath } from "../sim/path.ts";
 import { YER } from "../sim/people/yerel.ts";
+import { seritEngeli } from "../sim/street/akis.ts";
 import { serviceView } from "../sim/services.ts";
 import { CH, CW, paintRoom, signSpot } from "../render/buildings.ts";
 import { TONES } from "../render/ground.ts";
@@ -48,6 +50,7 @@ function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: st
   no((s.hikayeler ?? []).length >= GERCEK.hikaye, `hikayeler: en az ${GERCEK.hikaye}`);
   no((s.soylenti ?? []).length >= GERCEK.soylenti, `soylenti: en az ${GERCEK.soylenti}`);
   no((s.sohbet ?? []).length >= GERCEK.sohbet, `sohbet: en az ${GERCEK.sohbet}`);
+  no((q.trafik ?? []).length >= 2, "trafik: yerin kendi arabalarının gidip geleceği en az iki şerit (Taslak.trafik)");
   no((q.park?.arabalar ?? []).length >= 3 && (q.park?.motorlar ?? []).length >= 2, "park: dışarıdan gelenlerin bırakacağı en az üç araba, iki motor yeri (Taslak.park)");
   no(q.homes.length === 5, "homes: gerçek yerde beş boy ev olur (bodrum, 1+1, 2+1, 3+1, arka sokakta 2+1); oyuncu bunlara taşınır");
   no(s.evSahibi, "evSahibi: kirayı kim alacak");
@@ -126,6 +129,8 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
   const kayit = kayitOf(id);
   if (kayit && kayit.id !== "bakilan" && s.on !== "orn.") {
     no(!!kayit.otogar === s.kapilar.some((k) => k.tur === "otogar"), `otogar: listede "otogar: true" yazan yerin otogar kapısı olur, yazmayanın olmaz`);
+    no(!s.kapilar.some((k) => k.tur === "metro") || kayit.istasyon, "metro: kapısı olan yer, listede (world/areas/index.ts) durağının adını da yazar: istasyon");
+    no(!kayit.istasyon || istasyonVar(ilceOf(ilce)!.il, kayit.istasyon), `istasyon: "${kayit.istasyon}" world/ulasim.ts içinde bu şehrin hiçbir hattında yok`);
     no(!s.kapilar.some((k) => k.tur === "iskele") || ilceOf(ilce)?.kiyi, "iskele: bu ilçe world/turkiye.ts içinde deniz kıyısında değil");
   }
 
@@ -253,6 +258,12 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
     for (const [x, y] of q.stroll) reach(x + 0.5, y + 0.5, "stroll");
     for (const k in q.routes ?? {}) for (const [x, y] of q.routes![k]) reach(x + 0.5, y + 0.5, `yol "${k}"`);
     for (const [x, y] of q.naps ?? []) clear(x, y, "kedi uykusu");
+    const duran = [...(q.park?.arabalar ?? []).map(([x, y, a, sur]) => ({ k: "araba", x, y: sur ?? y, a })), ...(q.park?.motorlar ?? []).map(([x, y, a]) => ({ k: "scooter", x, y, a })), ...(q.look.araclar ?? [])];
+    no((q.trafik ?? []).length <= 3, "trafik: en çok üç şerit");
+    for (const l of q.trafik ?? []) {
+      const at = seritEngeli(l, duran);
+      no(l[1] >= 7 && !at, `trafik [${l}]: ${at ? `araba (${at}) noktasında bir şeye çarpıyor; şeridi kısalt ya da kaydır` : "en az 7 karo olmalı"}`);
+    }
     for (const [k, l] of Object.entries(q.park ?? {})) for (const [x, y, a] of l) {
       const r = k === "arabalar" ? [-1, -0.4, 0.4, 1] : [0];
       no(r.every((t) => isGround(x + Math.cos(a) * t, y + Math.sin(a) * t) && !roomAt(Math.floor(x + Math.cos(a) * t), Math.floor(y + Math.sin(a) * t))), `park.${k} (${x},${y}): altı dolu ya da bir binanın içi`);

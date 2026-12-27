@@ -129,11 +129,15 @@ export type AreaMap = {
   look?: Look;
   /** Where people from elsewhere leave their cars and their scooters, and which way those point (1.57 down the street, 0 along it). Daramcık's are in sim/street/wheels.ts. */
   park?: Park;
+  /** Where its own cars go to and fro: from which column, how far, on which line, how wide they turn. Daramcık's are in sim/street/akis.ts. */
+  trafik?: Serit[];
   /** What a place out of doors is called, and what keeps the rain off. */
   name(x: number, y: number, ground: number): string;
   shelter(x: number, y: number): boolean;
 };
 /** driveY is the opposite kerb at a bottleneck. The original bay remains unchanged for visits on foot. */
+/** left, length, y of the middle, radius of the turn. */
+export type Serit = [sol: number, boy: number, y: number, donus: number];
 export type Park = { arabalar: [x: number, y: number, a: number, driveY?: number][]; motorlar: [x: number, y: number, a: number][] };
 /** A tram line along the first street: its stops from west to east, and a sentence about it. */
 export type Hat = { duraklar: [x: number, ad: string][]; soz: string };
@@ -250,6 +254,8 @@ export type Taslak = {
   /** Awnings and arcades; every interior is dry by itself. */
   shelter?: Rect[];
   park?: Park;
+  /** At most three: a wide road of its own, clear of poles, parked cars and whatever a tram runs on (`semt-bak.mjs` says what is in the way). */
+  trafik?: Serit[];
   look: Look;
 };
 export function mapOf(q: Taslak): AreaMap {
@@ -272,7 +278,7 @@ export function mapOf(q: Taslak): AreaMap {
   for (const [x0, y0, x1, y1] of q.solid ?? []) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) p.blocked[cell(x, y)] = 1;
   return p.done({
     services: [...q.services, ...(q.hat?.duraklar ?? []).map(([x, ad]) => ({ id: "tramvay", label: `Tramvaya bin · ${ad}`, x, y: 9.5 }))], homes: q.homes, shopRooms: q.shopRooms ?? {}, rear: q.rear ?? {}, bins: q.bins, stroll: q.stroll, routes: q.routes ?? {}, naps: q.naps ?? [],
-    hours: q.hours ?? {}, boxes: q.boxes ?? [], tram: (q.hat?.duraklar ?? []).map(([x]) => x), hat: q.hat, canal: q.canal ?? [NOWHERE, NOWHERE], gangway: q.gangway ?? [NOWHERE, NOWHERE], sea: !!q.sea, park: q.park,
+    hours: q.hours ?? {}, boxes: q.boxes ?? [], tram: (q.hat?.duraklar ?? []).map(([x]) => x), hat: q.hat, canal: q.canal ?? [NOWHERE, NOWHERE], gangway: q.gangway ?? [NOWHERE, NOWHERE], sea: !!q.sea, park: q.park, trafik: q.trafik,
     look: { ...q.look, labels: q.look.labels ?? q.names.slice(0, -1).map(([x0, y0, x1, y1, name]) => [(x0 + x1) / 2, (y0 + y1) / 2, name]) },
     name: (x, y) => (q.names.find((r) => inside(r, x, y)) ?? q.names.at(-1)!)[4],
     shelter: (x, y) => (q.shelter ?? []).some((r) => inside(r, x, y)),

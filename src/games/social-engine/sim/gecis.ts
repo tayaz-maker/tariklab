@@ -80,8 +80,10 @@ export function seferler(w: World, k: Kapi): Sefer[] {
     if (!gider(burasi(w), k, s)) continue;
     // where there is no way down to the trains on the map, one asks for them at the stop
     const ray = k.tur === "metro" || (k.tur === "durak" && !kapilarOf(burasi(w)).some((q) => q.tur === "metro")) ? trenle(w, m, s.id) : null;
-    if (ray) out.push(ray);
-    if (k.tur === "metro") continue;
+    if (k.tur === "metro") {
+      if (ray) out.push(ray);
+      continue;
+    }
     const y = yolu(from, s.ilce);
     const there = kapilarOf(s.id),
       kapi = Math.max(0, there.findIndex((q) => q.tur === k.tur));
@@ -95,6 +97,7 @@ export function seferler(w: World, k: Kapi): Sefer[] {
       const full = m + 2 + (Math.abs(w.seed) + Math.floor(m / 6) + kapi) % 4;
       out.push({ to: s.id, tur: "dolmus", kapi, at: full, dk, tl: fiyat, off: todOf(m) < hm(6) ? "şoför uyuyor" : p.money < fiyat ? "paran yetmiyor" : undefined });
     }
+    if (ray) out.push(ray);
     const c = arabam(w);
     if (c && k.tur !== "iskele" && !yaya) {
       const dk = Math.round(y.dk * 0.8);

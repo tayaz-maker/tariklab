@@ -3,6 +3,8 @@
 import { hash } from "../../core/rng.ts";
 import { TPM, hm, minuteOf, todOf } from "../../core/time.ts";
 import type { World } from "../../core/types.ts";
+import { HERE } from "../../world/district.ts";
+import type { Serit } from "../../world/plan.ts";
 import { probe, roadside, type Vehicle } from "./body.ts";
 import { tramCar, tramRuns } from "./tram.ts";
 
@@ -12,8 +14,9 @@ type Driver = { car: Car; lane: Lane; distance: number; stop: number; wait: numb
 type Frame = { tick: number; place?: string; drivers: Driver[]; cars: Car[] };
 const frames = new WeakMap<World, Frame>();
 const home = { left: 80, span: 14, y: 11, r: 1 }, quay = { left: 24, span: 7, y: 22, r: 0.46 },
-  market = { left: 100.5, span: 5.5, y: 11, r: 1 },
-  avenue = { left: 61, span: 25, y: 11, r: 1 }, hill = { left: 96, span: 18, y: 11, r: 1 };
+  market = { left: 100.5, span: 5.5, y: 11, r: 1 };
+/** The lanes of the place one is in: Daramcık's own, or what the plan of the quarter says (world/plan.ts: `trafik`). */
+const lanesOf = (w: World): Lane[] => (w.place ? (HERE.id === w.place && HERE.trafik ? HERE.trafik : []).map(([left, span, y, r]) => ({ left, span, y, r })) : [home, quay, market]);
 
 /** The two lanes of a short run, joined by a semicircle at either end. Stop against the kerb halfway along. */
 function pose(lane: Lane, s: number) {
@@ -25,6 +28,16 @@ function pose(lane: Lane, s: number) {
   }
   const a = (east ? 0 : Math.PI) - (d - span) / r;
   return { x: left + (east ? span : 0) - r * Math.sin(a), y: y + r * Math.cos(a), a };
+}
+
+/** Where a lane cannot be driven for something that stands there for good; null when all of it is clear. For whoever writes a quarter (tests/semt-kurallari.ts). */
+export function seritEngeli([left, span, y, r]: Serit, parked: Vehicle[]): [number, number] | null {
+  const lane = { left, span, y, r }, leg = span + Math.PI * r;
+  for (let s = 0; s < 2 * leg; s += 0.2) {
+    const c = { ...pose(lane, s), k: r < 1 ? "scooter" : "araba" };
+    if (probe(c, parked, false)(c.x, c.y)) return [Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10];
+  }
+  return null;
 }
 
 type Foot = { x: number; y: number };
@@ -48,9 +61,8 @@ function occupied(c: Vehicle, foot: Foot[], extra = 0): boolean {
 
 function start(w: World, roads: Vehicle[], foot: Foot[]): Frame {
   const frame: Frame = { tick: w.tick, place: w.place, cars: [], drivers: [] };
-  const lanes = w.place ? [avenue, hill, avenue] : [home, quay, market];
-  for (const [i, lane] of lanes.entries()) {
-    const leg = lane.span + Math.PI * lane.r, k = lane === quay ? "scooter" : "araba",
+  for (const [i, lane] of lanesOf(w).entries()) {
+    const leg = lane.span + Math.PI * lane.r, k = lane.r < 1 ? "scooter" : "araba",
       phase = (w.tick / TPM * 3 + lane.span * hash(w.seed, lane.left) + (i === 2 ? leg : 0)) % (2 * leg);
     // A location is also checked when opening an old life with a driver already on the road.
     for (let by = 0; by < 2 * leg; by += 2) {
@@ -105,7 +117,7 @@ function advance(w: World, d: Driver, cars: Car[], roads: Vehicle[], foot: Foot[
 
 /** One list for drawing, collision, and all the intermediate probes of the same turn. */
 export function akis(w: World): Car[] {
-  if ((w.place && w.place !== "kadikoy") || todOf(minuteOf(w)) < hm(6)) return [];
+  if ((w.place && !(HERE.id === w.place && HERE.trafik)) || todOf(minuteOf(w)) < hm(6)) return [];
   let frame = frames.get(w);
   if (frame?.tick === w.tick && frame.place === w.place) return frame.cars;
   const roads = roadside(w, { k: "araba", x: 60, y: 11, a: 0 }, 64), foot = people(w);

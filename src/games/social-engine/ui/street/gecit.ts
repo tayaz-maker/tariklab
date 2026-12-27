@@ -46,7 +46,7 @@ function simdi(w: World): { key: string; son: number } | null {
   // a taxi to another quarter drives off in this one: the same passenger, the same picture
   if (p.held === "yolda" && y?.how === "taksi") return { key: `taksi|${(p.done.taksi ?? 1) - 1}|${y.to}`, son: y.at };
   if (p.held === "taksi" && w.taksi) return { key: `taksi|${p.done.taksi ?? 0}|${w.taksi.semt ?? w.taksi.ad}`, son: taksiVaris(w) };
-  if (p.held === "yolda") return y && !(y.bus && saat(w) < y.bus.kalkis) ? { key: `${y.to}|${y.how}|${y.kapi}|${p.done.yolda ?? 0}`, son: y.at } : null;
+  if (p.held === "yolda") return y && !(y.bus && saat(w) < y.bus.kalkis) ? { key: `${y.to}|${y.how}|${p.done.yolda ?? 0}`, son: y.at } : null;
   if (p.held === "tramvay") return p.ride && rideX(w) !== null ? { key: `tram|${p.ride.m0}`, son: p.ride.m1 } : null;
   return null;
 }
@@ -83,7 +83,7 @@ function kur(w: World, key: string): Yol {
 }
 const STIL = `#gecit{position:absolute;inset:0;padding-top:var(--sat);overflow:hidden;background:#0d0820;animation:gecit-gel .28s steps(5)}
 #gecit canvas{position:absolute;inset:0;display:block;width:100%;height:100%;image-rendering:pixelated}
-#gecit.son{opacity:0;transition:opacity .26s steps(5)}
+#gecit.son{opacity:0;pointer-events:none;transition:opacity .26s steps(5)}
 #gecit p{position:absolute;left:calc(12px + var(--sal));right:calc(112px + var(--sar));bottom:calc(14px + var(--sab));margin:0;width:fit-content;max-width:min(420px,100% - 124px - var(--sal) - var(--sar));padding:5px 10px;background:#110a24ec;border-left:4px solid var(--gold);font:600 14px/1.35 var(--sans)}
 #gecit p:empty{display:none}
 #gecit p b{color:var(--gold)}

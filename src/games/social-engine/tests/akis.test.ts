@@ -29,9 +29,9 @@ test("reading the traffic consumes no random numbers, saves no cars and cannot a
   assert.equal(encodeSave(w), before);
 });
 
-for (const district of ["daramcik", "kadikoy"]) test(`cars keep to a lane, park and pull away in ${district}`, async () => {
+for (const district of ["daramcik", "kadikoy", "cankaya"]) test(`cars keep to a lane, park and pull away in ${district}`, async () => {
   const w = street();
-  if (district === "kadikoy") {
+  if (district !== "daramcik") {
     await semtiGetir(district);
     gec(w, district);
   }
@@ -57,7 +57,7 @@ for (const district of ["daramcik", "kadikoy"]) test(`cars keep to a lane, park 
     }
     assert.ok(left.size >= 2);
   } finally {
-    if (district === "kadikoy") gec(w, "daramcik");
+    if (district !== "daramcik") gec(w, "daramcik");
   }
 });
 
