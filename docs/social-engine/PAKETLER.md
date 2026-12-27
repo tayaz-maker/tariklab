@@ -23,6 +23,7 @@ kaynağı en alttadır.
 | W1–W3 | Dünyanın iskeleti (**W1 bitti**), **Kadıköy (W2 bitti)**, taşınma, uzaktan mülk, şube, karakol (**W3 bitti**), A1–A5 diğer yerler (Astra) | [W1–W3](#w1w3-dünyanın-iskeleti) |
 | V1 | Araçlar, iki yönlü komşu yolculuğu ve yerel ulaşım (**bitti**) | [V1](#v1-araçlar) |
 | V2 | Yolculuk: gerçek metro ve tramvay hatları, her aracın kendi geçiş sahnesi (**bitti**) | [V2](#v2-yolculuk) |
+| M1 | Yerin mekânları: her semte yakışan gündüz, akşam, gece; ne olduğu kadar ne olmadığı | [M1](#m1-yerin-mekânları) |
 | W4–W8 | İstanbul'un ilçeleri, Ankara, İzmir, diğer şehirler | [W4–W8](#w4w8-büyük-dünya) |
 
 ## 0. Her pakette aynı olan
@@ -1415,6 +1416,25 @@ dosya her yerde aynıdır. Arsa burada yerini bulur: Şile.
 - **Düzelen hatalar.** İlk kez gidilen yere otobüsle ya da metroyla gelen iskeleye bırakılıyordu: kapı artık varışta, nasıl gelindiğine bakılarak seçilir (`gecis.ts: inilen`). Kadıköy’de motor park yeri trafik şeridine taşıyordu; şerit kısaldı, denetçi bunu artık her yerde sınar.
 - **Bırakılan [Öneri].** Marmaray ve İZBAN banliyö trenidir, sahibi metro ve tramvay istedi; istenirse aynı dosyaya eklenir. Boğaz’ın iki yakası Marmaray olmadan rayla bağlanmaz; vapur ve otobüs bağlar.
 - **Sınama.** `tests/ulasim.test.ts`, `tests/akis.test.ts` (üç yer), `tests/semt-kurallari.ts` (istasyon, şerit), sayfa turunda `gecit` (on iki sahnenin onu, dar telefon, yan telefon, masaüstü, hareketi azalt).
+
+## M1 Yerin mekânları
+
+Sahibinin sözü **[Karar]** (27 Aralık 2026, 16:23): "her şehir ve semte uygun olarak oyun mekaniklerini yerleştir. social engine çok seçenekleri olan bir oyun. daramcık'ta her şey var. diğer semtlerde her şey olmak zorunda değil. her semt ve şehre uygun seçenekleri yerleştir. … mesela fatih'te amhane olmaz … pavyon var ankarada önemli detaylardan. istanbul ve izmir pavyon bulundurmaz sevilmez daha çok gece kulubu olur."
+
+- **Ne nerede olur** (`world/areas/mekan.ts: UYGUN`). Otuz bir ilçenin her biri için olanlar, asla olmayanlar ve içki olup olmadığı. Denetçi zorunlu tutar. Pavyon yalnız Çankaya ve Altındağ'da; Fatih, Eyüpsultan, Üsküdar, Ümraniye, Keçiören ve Sincan'da içkili yer yok. Fikirler: [YERLER.md](YERLER.md), "Her yerin hayatı".
+- **Biçim.** Otuz bir tür. Bir mekân semtin kendi `<kimlik>.mekanlar.ts` dosyasında veridir: kapısı, saati, günleri, giriş parası, karşılama sözleri, iki-altı işi (süre, para, enerji, zar, yanındaki komşu, ne oldu, ne bıraktı), ertesi günün dedikodusu. Kapı `services` içine `mekan:<kimlik>` diye kendiliğinden girer; haritada adı ve simgesi vardır.
+- **Kural** (`sim/play/mekan.ts`). Açık mı, paran, gücün, yanındaki orada mı; içeride o akşam kimler var (yaşına göre), onlarla tanışılır. Altı ayrı akşamdan sonra müdavimsin, hesap onda bir iner. Yeni şans `rng2`'den.
+  Türün kendisi ekler: kulüpte pist (elle oynanır), içkili yerde kadeh, hamam ve kaplıcada temizlenmek, sandalda kürek (elle), bisiklette tur, lunaparkta balon (elle), sahada pota (elle), pazarda erzak (17.30'dan sonra yarı fiyatına), halde gece kasa taşımak, sanayide dörtte bir ucuz tamir.
+- **Pavyon.** Masa açılır; şişe, peçeteyle istenen şarkı ve masaya oturan hesaba yazılır, kimse rakam söylemez. Hesabı fısıldatabilirsin. Kalkarken şişmiş gelir (çok içtiysen daha çok, sorduysan ve müdavimsen daha az): öde, itiraz et, bir isim söyle, deftere yazdır ya da merdivene koş. Masayı bırakıp gitmek de deftere yazar.
+  Defterdeki borç üç günde bir onda bir artar, kapıdaki adam görünür, itibar iner; borç kapanmadan masa açılmaz. Masaya oturan yetişkindir ve işindedir; her gece biraz daha anlatır, bir gün kendi bürosunu açar. Evde biri varsa kulağına gidebilir. Açık sahne yok.
+- **İçerisi görünür** (`ui/play/mekan.ts`). On sekiz iç mekân kodla çizilir; dışarıdaysa sokaktaki kendi çizimi, o saatin göğüyle. İçindeki insanlar o akşam orada olan komşulardır.
+- **Gün planı.** Günlük düzeni açık olan, boş vaktinde günde bir kez ucuz bir mekâna kendi yürür. Pavyona ve kulübe kendiliğinden gitmez.
+- **Yazılanlar.** Çankaya (altı), Kadıköy (altı). Ankara'nın yedisi ve İzmir'in sekizi Astra'da (A3).
+- **Yol sözü.** Yerin `yolda` sözleri, oraya giden otobüste, dolmuşta, trende ve vapurda duyulur.
+- **Denetçiye eklenen.** Ağacın, çizimin, tabelanın ya da lambanın örttüğü sokak levhası; birden çok camlı kubbe; meydana sığmayan taş deseni; ibadet tezgâhı olmayan yer. Meydan için beş desen.
+- **Kayıt.** `Player.masa?` ve `done` içinde `mk…` sayaçları. Sürüm 11 ve anahtarlar aynı.
+- **Bırakılan [Öneri].** Hipodromda bahis (Buca gelince Ganyan'ın kuralıyla), kulübe ve meyhaneye biriyle sözleşip gitmek, mekânda çalışmak.
+- **Sınama.** `tests/mekan.test.ts` (her yerde her kapı, her iş), sayfa turunda `mekan`.
 
 ## W4–W8 Büyük dünya
 

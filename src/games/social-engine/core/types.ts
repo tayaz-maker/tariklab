@@ -595,6 +595,8 @@ export type Player = {
   /** A move to another quarter that has been signed for (sim/family/tasinma.ts): where to, what size of rooms, for how much, when the lorry is at the door;
    *  `adim` 1: on the way; `mulk`: a flat of one's own; `soz`: who was promised a visit. */
   kayip?: Kayip;
+  /** A table that is open in a pavyon (sim/play/mekan.ts): which, on which night, what has been put on it so far, and what is asked for it when one gets up. */
+  masa?: { y: string; g: number; tl: number; sise: number; istek: number; konuk?: 1; sor?: 1; ode?: number; dedi?: 1 };
   mudur?: Mudurun;
   kose?: Record<string, YerKose>;
   tasin?: { to: string; tier: number; rent: number; at: number; adim?: 1; mulk?: string; soz?: string };

@@ -150,7 +150,7 @@ export const pairKey = (a: number, b: number): number => a * 65536 + b;
 /** What cannot be stood on (1), and what can only be sat on (2). */
 const BLOCK: Record<string, number> = {
   stall: 1, goal: 1, fence: 1, oven: 1,
-  tree: 1, statue: 1, cart: 1, crate: 1, books: 1, table: 1, ttable: 1, counter: 1, shelf: 1, fridge: 1,
+  tree: 1, statue: 1, cart: 1, crate: 1, books: 1, table: 1, ttable: 1, counter: 1, shelf: 1, mal: 1, fridge: 1,
   bed: 1, sofa: 1, wardrobe: 1, stove: 1, booth: 1, barrier: 1, cathouse: 1, trays: 1, samovar: 1, planter: 1,
   bikes: 1, kitchen: 1, atm: 1, pump: 1, rack: 1, chair: 2, stool: 2, bench: 2, cicekci: 1, bufe: 1, cesme: 1, havuz: 1, hoop: 1, kofte: 1, koltuk: 2, koltuksol: 2,
 };

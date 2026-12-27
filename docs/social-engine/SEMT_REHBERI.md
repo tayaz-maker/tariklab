@@ -108,7 +108,7 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
 - **`ground`**: `[x0, y0, x1, y1, tür]`; sonraki öncekinin üstüne yazılır. Türler: `COBBLE` sokak, `PLAZA` meydan, `GRASS` park, `ALLEY` aralık, `QUAY` rıhtım, `PIER` iskele, `BRIDGE` köprü.
 - **`buildings`**: en az 22. Kapı güneye bakar: `res` ev sahiplerinin kapısı (evin hemen altındaki hücre). Girilen yer (en az 6) `venue: true` ve
   `door: { out, in }` ister. Oda en az 6 × 6 olsun.
-- **`odalar`**: hazır odalar (`world/oda.ts`): `daire(ev, x0, y0)`, `bakkal`, `lokanta`, `cayOcagi`, `dukkan(ad, x0, y0, genişlik, "shelf" | "books" | "rack")`. Kuralların adıyla aradığı yerleri kendileri koyar. Kendi odanı elle de yazabilirsin.
+- **`odalar`**: hazır odalar (`world/oda.ts`): `daire(ev, x0, y0)`, `bakkal`, `lokanta`, `cayOcagi`, `dukkan(ad, x0, y0, genişlik, mal)`. `mal` dükkânın duvarında duran şeydir, **işine uysun**: `"shelf"` bakkaliye, `"books"` kitap, `"giysi"`, `"kumas"`, `"saat"`, `"alet"` alet ve parça, `"bakir"`, `"cicek"`, `"kagit"`, `"tel"` bobin, `"bisiklet"`, `"elektrik"`, `"kutu"`. Saatçide konserve, çiçekçide gazoz durmasın. Kuralların adıyla aradığı yerleri kendileri koyar. Kendi odanı elle de yazabilirsin.
 - **`props`, `benches`, `tables`, `spots`, `lamps`**: eşya, bank, masa, durulacak ve oturulacak yer, lamba. Yer adları **aynı kalır**, çünkü kural onları adıyla arar: `w.cay`, `w.bakkal`, `c.bakkal`,
   `w.lokanta`, `c.lokanta`, `w.garson0`–`4`, `feed` (kedi mamasının döküldüğü yer), masa türleri `teaIn`, `teaOut`, `lok`. `w.` çalışan, `c.` müşteri yeridir.
 - **`hours`**: `cay`, `bakkal`, `lokanta` ve girilen her binanın kendi kimliği; gece yarısından sayılan **dakika** olarak açılış ve kapanış (`[420, 1410]`: 07.00–23.30).
@@ -153,7 +153,8 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
 3. **Tanınacak yapılar çizilir.** Orayı bilen biri ekrana bakınca adını söyleyebilmeli. En az **altı** yapı ya da köşe: ne varsa o. Birebir kopya değil; onu o yapan iki-üç şey (külahlı iki kule ve saat, üç kemerli pencere ve sundurma, tek kubbe ve bir minare).
 4. **Gerçek olan:** şehir, ilçe, semt, cadde, sokak, meydan, park, iskele, durak, anıt, ibadethane, gar, müze, opera gibi herkesin olan yerlerin adı. **Uydurma olan:** bütün dükkânlar, apartmanlar, okullar, işyerleri ve **herkes**.
    Gerçek marka, dükkân, kulüp, parti, yaşayan ya da yaşamış bir kişi konuşmaz, anlatılmaz; bir yerin adında geçiyorsa yalnız yer adıdır.
-5. **Yılı 2017.** O yıl ne vardıysa o: Haydarpaşa'da tren yoktu, o yüzden Makinist Şakir rıhtımda bekler. Tarih ve olay yazıyorsan kaynağını PR'a koy; emin olmadığını yazma.
+5. **Toplu taşıma 2026–2027'nindir [Karar]** (sahibi, 27 Aralık 2026: "Tüm şehirler ve semtler için Toplu taşımayı 2026-2027'ye göre inşa et baba detayları ona göre düzenle."). Metro, tramvay, banliyö treni, vapur ve durakları bugün nasılsa öyledir ve oyunun ilk gününden açıktır; "daha açılmadı", "tren çalışmıyor" yazılmaz.
+   Oyunun takvimi, fiyatları ve hayatın kalanı yine 2017'de başlar. **Geri kalanın yılı 2017.** O yıl ne vardıysa o: Haydarpaşa'da tren yoktu, o yüzden Makinist Şakir rıhtımda bekler. Tarih ve olay yazıyorsan kaynağını PR'a koy; emin olmadığını yazma.
 6. **Oraya yakışan hayat.** İşler, hikâyeler, yılda bir gün, söylentiler oranın kendisinden çıksın. Klişe ve karikatür değil; orada yaşayan okuyunca gülümsesin.
 7. **Bizim oyunumuz:** piksel, düz üstten, neon. Renkler `look.tones` ile yerin havasını alır, biçim aynı kalır.
 

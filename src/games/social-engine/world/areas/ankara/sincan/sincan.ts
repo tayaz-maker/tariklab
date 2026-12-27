@@ -74,7 +74,7 @@ export const semt: Semt = {
       { id: "sin.sen", name: "Üçgen Apartmanı", x0: 111, y0: 14, x1: 117, y1: 20, floors: 5, res: [114, 20] },
     ],
     odalar: [
-      dukkan("bobin", 20, 3, 6, "shelf"),
+      dukkan("bobin", 20, 3, 6, "tel"),
       daire("sin.ekin", 36, 3),
       cayOcagi(48, 3),
       dukkan("sube", 63, 3, 7, "rack"),

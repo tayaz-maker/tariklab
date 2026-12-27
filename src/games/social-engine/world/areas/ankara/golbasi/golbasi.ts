@@ -75,13 +75,13 @@ export const semt: Semt = {
       { id: "gol.cayir", name: "Çayır Apartmanı", x0: 106, y0: 14, x1: 111, y1: 20, floors: 3, res: [108, 20] },
     ],
     odalar: [
-      dukkan("fidan", 1, 3, 6, "shelf"),
+      dukkan("fidan", 1, 3, 6, "cicek"),
       daire("gol.ayaz", 23, 3),
       bakkal(34, 3),
       cayOcagi(46, 3),
       dukkan("sube", 52, 3, 7, "rack"),
       daire("gol.serin", 70, 3),
-      dukkan("bisiklet", 87, 3, 6, "shelf"),
+      dukkan("bisiklet", 87, 3, 6, "bisiklet"),
       lokanta(40, 14),
     ],
     props: [

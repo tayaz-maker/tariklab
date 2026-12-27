@@ -13,6 +13,11 @@
 - Başka semtin işi, hikâyesi ve günü de veridir (`world/areas/semt.ts`); `areas/index.ts: ekle` onları `ISLER`, `ANLAR`, `HIKAYELER` içine koyar. İşi **her zaman `postOf(id)` ile oku**: bulunduğun semtten görünen kapıyı ve saatleri verir. `POSTS` yalnız Daramcık'ındır. Bir hayatın işi başka semtteyse `ui/app.ts: begin` o dosyayı bekler (`sim/yer.ts: bagliSemtler`).
 - Yeni semt: [SEMT_REHBERI.md](SEMT_REHBERI.md). Dosyaların yeri: [DOSYALAR.md](DOSYALAR.md).
 
+**M1 bitti (27 Aralık 2026).** Yerin mekânları: [PAKETLER.md](PAKETLER.md) M1, nasıl yazılır [SEMT_REHBERI.md](SEMT_REHBERI.md).
+- Mekân veridir (`<yer>.mekanlar.ts`), kapısı `mekan:<kimlik>` hizmetidir (`areas/index.ts: ekle`). Yeni bir türe kendi kuralı `sim/play/mekan.ts: turGrup` ve `turAct` içinde yazılır; içinin resmi `ui/play/mekan.ts: IC`. Türün kapıdaki sözü, simgesi ve kısa adı `areas/kapida.ts`.
+- Ne nerede olur, `UYGUN` söyler; değiştirmek sahibinin kararıdır. Pavyon masası `player.masa`, defterdeki borç `done["mkb:<kimlik>"]`, vadesi `done["mkv:<kimlik>"]`. Sayaçlar `mk:` (bu gece), `mk#` (toplam), `mk@` (son gelinen gece).
+- Toplu taşıma 2026–2027'nindir ve baştan açıktır **[Karar]**; takvim ve fiyatlar 2017'de başlar.
+
 **V1 ve V2 bitti (27 Aralık 2026).** Araçlar ve yolculuk: [PAKETLER.md](PAKETLER.md) V1 ve V2.
 - `w.yolda.how`: `durak`, `dolmus`, `taksi`, `araba:<no>`, `misafir:<komşu>`, `metro`, `tramvay`, `iskele`, `otogar`, `yaya`, `kamyon`. Yeni bir gidiş yolu ekleyen `ui/street/gecit.ts: HOW` ve `render/yol/index.ts` içine sahnesini de yazar.
 - `gecit.ts` yalnız bakar: hangi sahne, ne kadar süre, saat ne hızla aksın (`gecitHizi`). Sahne açıkken sokak çizilmez, `#hud` ve `#sleep` gizlidir (`body.in-gecit`); konuşma, panel ve `ui/yolculuk.ts` üstte kalır. Yolculuğun adı (`simdi`) yol boyunca değişmemeli: değişirse sahne baştan başlar. `kapi` bu yüzden adın içinde yok, varışta değişir.

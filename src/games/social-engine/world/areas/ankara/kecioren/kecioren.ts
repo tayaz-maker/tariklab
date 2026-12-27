@@ -77,11 +77,11 @@ export const semt: Semt = {
       daire("kec.sedef", 12, 3),
       dukkan("sube", 56, 3, 7, "shelf"),
       cayOcagi(63, 3),
-      dukkan("file", 84, 3, 6, "rack"),
+      dukkan("file", 84, 3, 6, "kumas"),
       daire("kec.karanfil", 90, 3),
       bakkal(12, 14),
       lokanta(23, 14),
-      dukkan("tamir", 30, 14, 6, "shelf"),
+      dukkan("tamir", 30, 14, 6, "alet"),
     ],
       props: [
       ["pump", 118, 19], ["cart", 60, 19], ["bikes", 11, 19], ["crate", 29, 24, 1], ["crate", 74, 20, 2],
