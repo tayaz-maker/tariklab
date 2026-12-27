@@ -31,6 +31,7 @@ DURUM = [
  ('depo-panel', "await gec();G.dk=460;oy.x=KAPI.depo.x;oy.y=132;void isYap(depo);await ilerle(.4);Panel.n=1e6"),
  ('mesai', "await gec();G.dk=460;oy.x=KAPI.depo.x;oy.y=132;void isYap(depo);await ilerle(.4);await panelSec('mesai');await ilerle(3)"),
  ('yeni-gun', "await gec();G.t=40;G.dk=1330;G.zipla=1;void isYap(gece);await ilerle(7.2)"),
+ ('yeni-gun-durak', "await gec();G.gun=3;G.t=40;G.dk=1330;G.zipla=1;void isYap(gece);await ilerle(7.2)"),
  ('kapisma', "await gec();void isYap(()=>Duel.oyna('recep',6,.5));await ilerle(3)"),
  ('cubuk', "await gec();const k=new Kisi({x:oy.x+8,y:oy.y});halk.push(k);void isYap(()=>cepYokla(k));await ilerle(1)"),
  ('durak', "await gec();duraklat(true)"),

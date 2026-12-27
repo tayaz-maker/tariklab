@@ -571,4 +571,13 @@ Akrep'in hesabı yalnız evine eşya koyan ya da bir tarafa yazılan için deği
 - **Dayanıklılık.** `test/dayaniklilik.py` her hayatın ikinci gününde Rakkas'a gidip döner.
 - **Denenmedi:** gerçek telefon.
 
+## 27. Son cila (28 Aralık 2026, F2)
+
+Yayındaki genişlemenin üstüne küçük bir tur. Kural ve sayı değişmedi.
+
+- **Sabah kartı.** Bir semtin açıldığı gün (2, 4, 6, 8) kart haber verir: "Dakkabüs'ün yeni durağı: Zemberek Sanayi." İlk gün durağın yerini de söyler.
+- **Hüner'in yeri.** İlk beceri basamağında bildirim, sayfanın telefonda nerede olduğunu bir kere söyler.
+- **Yazılar.** Üç semtin bütün konuşmaları, sokak olayları ve mesajları baştan okundu. Sonucu anlaşılmayan beş cevap yeniden yazıldı; gerisi yerinde.
+- **Sınama.** `test/arayuz.py` açılış sabahının kartını da ölçer (`yeni-gun-durak`); `test/gelisim.py` dört açılış gününü ve Hüner notunu dener.
+
 Genişleme planı: [GENISLEME.md](GENISLEME.md).

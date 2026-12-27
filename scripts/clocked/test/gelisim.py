@@ -36,7 +36,8 @@ async def main():
           bak(Gelisim.el(1)===1&&Gelisim.carpan(.76)===.76&&Gelisim.bedel(3)===3&&Gelisim.yol('yaya',40)===40&&Gelisim.tahsil()===DENGE.COLLECT_FORCE&&Gelisim.bilet()===enf(ONERI_SEMT.bilet)&&kopruUcreti()===DENGE.BRIDGE*G.fiyat**P1.kopruEnflasyon,'başlangıç');
           for(const [xp,b] of [[1,0],[2,1],[5,2],[9,3],[14,4],[20,5],[99,5]]){kur().xp={kol:xp,el:xp,dil:xp,ayak:xp};bak(['kol','el','dil','ayak'].every(k=>Gelisim.basamak(k)===b),'eşik '+xp)}
           bak(Math.abs(Gelisim.el(1)-(1-5*a.el))<1e-9&&Math.abs(Gelisim.carpan(.76)-(1-.24*(1-5*a.kol)))<1e-9&&Math.abs(Gelisim.bedel(3)-2.1)<1e-9&&Gelisim.yol('yaya',40)===24&&Gelisim.yol('otobus',12)===12,'etkiler');
-          G.gelisim.xp={kol:0,el:0,dil:0,ayak:1};$('bildirim').textContent='';Gelisim.xp('ayak');bak($('bildirim').textContent.includes('Ayak 1. basamak'),'bildirim');
+          G.gelisim.xp={kol:0,el:0,dil:0,ayak:1};$('bildirim').textContent='';Gelisim.xp('ayak');bak($('bildirim').textContent.includes('Ayak 1. basamak')&&$('bildirim').textContent.includes('sonra Hüner'),'bildirim');Gelisim.xp('dil',2);bak(($('bildirim').textContent.match(/sonra Hüner/g)||[]).length===1,'yer bir kere söylenir');
+          for(const [g,s] of [[2,'Rakkas Çarşısı'],[4,'Zemberek Sanayi'],[6,'Kum Saati Sahili'],[8,'Yelkovan Meydanı']]){G.gun=g;bak(Semt.ilan().includes(s),'sabah kartı '+g)}G.gun=5;bak(Semt.ilan()==='','boş gün');G.gun=9;
           // Yaya yol kısalır, günde en çok iki yürüyüş yazılır, otobüs yazılmaz.
           G.gelisim.xp.ayak=5;const d=G.dk;await git('rakkas',true);c.push(Math.round(G.dk-d));bak(G.gelisim.xp.ayak===6,'yürüyüş');await git(null,true);await git('rakkas',true);bak(G.gelisim.xp.ayak===7,'günde iki');
           await git(null);bak(G.gelisim.xp.ayak===7,'otobüs');return c}""")

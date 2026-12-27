@@ -54,7 +54,7 @@ Küçük harita bulunduğun semti, Atlas beşini birden gösterir.
 | **A2** | Sanayi, Sahil ve Meydan'ın sokağı, dükkân işleri ve üç mesleğin oyunu (7. bölüm) | **Astra Codex** | [dalda oynanır, ölçüm raporu](../../scripts/clocked/icerik/RAPOR.md) |
 | F1 | Beceri, kıdem, çanta, ev ve üç tarafın kuralları; dört mesleğin robotlarla ay ölçümü | Fable 5.2 | bitti ([TASARIM 25](TASARIM.md)) |
 | O1 | Birleştirme, telefon ekranları, üç tarayıcı, Hüner sayfası, dört yan son, ev ve taraf ölçümü | Opus 5.6 | bitti ([TASARIM 26](TASARIM.md)) |
-| F2 | Son cila: konuşmalar, ilk saatin akışı | Fable 5.2 | isteğe bağlı, yayından sonra |
+| F2 | Son cila: konuşmalar, sabah kartı, Hüner'in yeri | Fable 5.2 | bitti ([TASARIM 27](TASARIM.md)) |
 
 Hepsi `clocked/genisleme` dalında birikti ve Tarık'ın "yayınla bitir" sözüyle (27 Aralık) tek seferde yayına çıktı. Sonraki işler yine kendi dalında, yayın yine onun sözüyle.
 
@@ -130,5 +130,4 @@ sokak olayları, küçük harita, Atlas, kayıt ve ölüm kendiliğinden çalı�
 ## 8. Kalanlar
 
 1. **Gerçek telefon.** Ölçüler tarayıcıda taklit edildi, elde denenmedi.
-2. **F2 cilası.** Yayındaki oyunun üstüne: konuşmalar, ilk saatin akışı, oyuncudan gelen sözler.
-3. **İnsan eli.** El becerisinin faydasını ve üç yeni işin zorluğunu robot değil oyuncu söyler.
+2. **İnsan eli.** El becerisinin faydasını ve üç yeni işin zorluğunu robot değil oyuncu söyler. Oyuncudan gelen her söz yeni bir küçük tur demektir.

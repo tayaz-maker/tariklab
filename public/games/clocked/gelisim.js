@@ -31,7 +31,7 @@ const Gelisim = (() => {
   const basamak = ad => a.esik.filter(e => (G.gelisim?.xp[ad] || 0) >= e).length;
   function xp(ad, n = 1) {
     const g = d(), once = basamak(ad); g.xp[ad] += n;
-    if (basamak(ad) > once) bildir(BECERI[ad][0] + ' ' + basamak(ad) + '. basamak: ' + BECERI[ad][1] + '.', 'iyi');
+    if (basamak(ad) > once) bildir(BECERI[ad][0] + ' ' + basamak(ad) + '. basamak: ' + BECERI[ad][1] + '.' + (Object.keys(BECERI).reduce((n, k) => n + basamak(k), 0) === 1 ? ' Hepsi telefonda: İşler, sonra Hüner.' : ''), 'iyi');
   }
   const el = dt => dt * (1 - a.el * basamak('el'));
   const carpan = c => 1 - (1 - c) * (1 - a.kol * basamak('kol'));

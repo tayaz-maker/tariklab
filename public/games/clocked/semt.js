@@ -355,6 +355,11 @@ const Semt = (() => {
     if (G.gun < a.ilk || G.semtler || !serbest() || G.is || G.dk > 1200) return;
     durum(); bildir('Dakkabüs artık Akrep Sokağı’na da uğruyor. Durak kahvehanenin sağında, geçidin başında.', 'iyi');
   }
+  // Sabah kartı: bir semtin açıldığı gün haber verir.
+  function ilan() {
+    const id = Object.keys(ICERIK).find(x => var_(x) && a.acilis[x] === G.gun); if (!id) return '';
+    return id === 'rakkas' ? 'Dakkabüs’ün ilk durağı açıldı: ' + ICERIK[id].ad + '. Durak kahvehanenin sağında.' : 'Dakkabüs’ün yeni durağı: ' + ICERIK[id].ad + '. Depodan başka iş arayana kapısı açık.';
+  }
   // Açılan ama hiç görülmeyen semti, işini bitirmiş oyuncuya bir kere gösterir.
   function akrepHedef() {
     if (!G.semtler || G.dk > 1140 || G.evsiz) return null;
@@ -608,6 +613,6 @@ const Semt = (() => {
     const l = []; for (const [id, d] of Object.entries(ICERIK)) for (const m of d.mesajlar) if (m.gun <= G.gun && G.gun - m.gun < 4 && G.semtler.adim[m.kim]) l.push([m, d.ad]);
     for (const [m, ad] of l.sort((x, y) => y[0].gun - x[0].gun).slice(0, 3)) api.yazi(KIM[m.kim].ad + ' · ' + ad + ' · ' + m.gun + '. gün', m.soz);
   });
-  return {kisi, hizmet, isSarti, bir, birYap, var:var_, acik, liste, veri, durum, yer, kapali, gir, birak, sifirla, adim:adimAt, akrepAdim, akrepHedef, akrepNokta, durakVar, durakAkrep, sabahaKaldin, hedef:hedef2, atlasListe, kisiler, arka, on, yolCiz, siradaki, git, dunyasi,
+  return {kisi, hizmet, isSarti, bir, birYap, var:var_, acik, liste, veri, durum, yer, kapali, gir, birak, sifirla, adim:adimAt, akrepAdim, akrepHedef, ilan, akrepNokta, durakVar, durakAkrep, sabahaKaldin, hedef:hedef2, atlasListe, kisiler, arka, on, yolCiz, siradaki, git, dunyasi,
     ad:id => ICERIK[id]?.ad, isaret:id => ({...SEMT_YER[id].harf, durak:['O','#ff8a9a','Dakkabüs durağı']}), halk:() => akrep ? akrep.halk : halk, get yolda() { return !!yol; }, get akrepte() { return akrep; }};
 })();
