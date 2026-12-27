@@ -103,6 +103,16 @@ async def main():
         assert await pg.evaluate("typeof Ekran==='undefined'||Ekran===undefined") and not await pg.locator('#mini,#serit,#tanit').count()
         assert not hata, hata
         await b.close()
+    # Elle sınıf vermeden: yaş kapısına dokunan telefonda dokunma düğmeleri hazırdır.
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); pg = await (await b.new_context(viewport={'width': 390, 'height': 700}, has_touch=True, is_mobile=True)).new_page()
+        await pg.goto(URL); await pg.evaluate("localStorage.setItem('clocked-tanit','1')"); await pg.locator('#yasEvet').tap(); await pg.locator('#basla').tap()
+        for _ in range(80):
+            if await pg.evaluate('serbest() && iris.r>.98'): break
+            await pg.evaluate("Panel.acik&&$('pSec').querySelector('button')?.click()"); await pg.wait_for_timeout(200)
+        await pg.wait_for_timeout(300)
+        assert await pg.locator('#bE').is_visible() and not await pg.locator('#serit').is_visible(), 'Telefonda klavye tuşları göründü'
+        await b.close()
     print(f'GEÇTİ · harita, şerit, P/K/M, tur, akış {n:.2f} / okurken {o:.2f} / hızlı {h:.2f} dk/sn, beş dokunmatik ekran')
 
 asyncio.run(main())
