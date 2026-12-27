@@ -72,8 +72,8 @@ export const semt: Semt = {
     odalar: [
       daire("buc.gunes", 17, 3),
       bakkal(31, 3),
-      dukkan("sube", 37, 3, 7, "rack"),
-      dukkan("uydu", 53, 3, 6, "shelf"),
+      dukkan("sube", 37, 3, 7, "kutu"),
+      dukkan("uydu", 53, 3, 6, "elektrik"),
       dukkan("kitap", 88, 3, 6, "books"),
       daire("buc.yaka", 110, 3),
       cayOcagi(18, 14),
