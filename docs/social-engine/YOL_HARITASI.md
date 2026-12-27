@@ -2,7 +2,7 @@
 
 **Yeni sohbet önce bunu okur.** Oyunun nereye gittiği, bugün ne olduğu, ne eksik olduğu ve sıradaki iş burada yazar.
 Her işin ayrıntısı [PAKETLER.md](PAKETLER.md)'de, kodun nasıl çalıştığı [HANDOFF.md](HANDOFF.md)'dedir. Çelişirlerse: yön için bu
-belge, teknik gerçek için kod ve HANDOFF geçerlidir. Son güncelleme: 25 Aralık 2026.
+belge, teknik gerçek için kod ve HANDOFF geçerlidir. Son güncelleme 27 Aralık 2026.
 
 İşaretler: **[Karar]** sahibinin sözüdür, değiştirilmez. **[Öneri]** geliştiricinin tasarımıdır; daha iyisi varsa
 gerekçesiyle değiştirilir ve buraya yazılır.
@@ -13,16 +13,17 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
 **Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün kendisi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.
 
-> **Şu an neredeyiz (26 Aralık 2026):** **D1–D10, E1 ve E2 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536, #539, #541, #542, #545, #546, #547, #548, #549, #550, #553, #555, #556, #557, #561): günlük düzen, zaman geçirme, ajanda; on işyeri,
+> **Şu an neredeyiz (27 Aralık 2026):** **D1–D10, E1 ve E2 bitti, canlıda** (PR #511, #512, #515, #517, #518, #521, #523, #524, #525, #526, #531, #536, #539, #541, #542, #545, #546, #547, #548, #549, #550, #553, #555, #556, #557, #561): günlük düzen, zaman geçirme, ajanda; on işyeri,
 > maaş, terfi, emeklilik; on okul, askerlik; dükkân; mülk, kiracı, tadilat, evden iş; memleketteki aile, ev arkadaşı, eşin kendi hayatı, düğün; çocuk; yaşlanma, uzun hastalık, "Seneye geç"; ömrün
-> sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik; kovalamaca, kaporta, garaj, araç buluşması; hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat; cezaevinde yaşanan günler, kara para, rehinci, tefeci, köprü altı deposu; her yaşta ölüm ve onun haberi, kolda bir saat, on iki yer adı, bulaşıcı hastalıklar. polisin seni neyle tanıdığı, içeridekinin evi; unvan, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, sokağın taktığı ad; on üç alışkanlık, iç ses, perşembe, poliklinik; akış, sır, tanışma, gazete, yankı, taksi; kedi, köpek, kulüp, seçim, meclis, apartman, ev partisi, sokakta söz, kart; duygu hâli, istek ve korku, mutfak, tamirat, hobi; salon, dövme, sinema, kütüphane, dövüş gecesi; bilardo, pota, kupa, gece yarışı, deniz, lunapark, kar; gazete, çekçek, on dört yer, pasaport, sokakta olanlar; takvimin kendi günleri, kesintiler; kefil, senet, evde bakılan anne, koruyucu aile, vasiyet; on iki edebiyat komşusu, cönk, gece radyosu; ikinci raf, kiler, tahtalar, dizi seti, masa tenisi, karaoke, yolun cezaları. Sıradaki iş **D10 Daramcık tamam**
-> (PAKETLER.md, D10). **C1 bitti** (ChatGPT Codex Astra, PR #562): kayıt, para, düzen ve telefon hataları, görünüm ve hız ([C1 bölümü](PAKETLER.md)).
+> sonu, miras, çocukla devam, değişen komşular; yıldan yıla artan fiyat, maaş ve kira; faturalar, kredi kartı, birikim; bayramlar, özel günler, yılın hedefi, şenlik; kovalamaca, kaporta, garaj, araç buluşması; hazırlıklı büyük iş, gündüz soygunu, tanık, komiserle hat; cezaevinde yaşanan günler, kara para, rehinci, tefeci, köprü altı deposu; her yaşta ölüm ve onun haberi, kolda bir saat, on iki yer adı, bulaşıcı hastalıklar. polisin seni neyle tanıdığı, içeridekinin evi; unvan, ekip düzeni, rakiple masa, husumet, kapıya gelen rica, sokağın taktığı ad; on üç alışkanlık, iç ses, perşembe, poliklinik; akış, sır, tanışma, gazete, yankı, taksi; kedi, köpek, kulüp, seçim, meclis, apartman, ev partisi, sokakta söz, kart; duygu hâli, istek ve korku, mutfak, tamirat, hobi; salon, dövme, sinema, kütüphane, dövüş gecesi; bilardo, pota, kupa, gece yarışı, deniz, lunapark, kar; gazete, çekçek, on dört yer, pasaport, sokakta olanlar; takvimin kendi günleri, kesintiler; kefil, senet, evde bakılan anne, koruyucu aile, vasiyet; on iki edebiyat komşusu, cönk, gece radyosu; ikinci raf, kiler, tahtalar, dizi seti, masa tenisi, karaoke, yolun cezaları. **D10 Daramcık tamam** bitti.
+> **C1 bitti** (PR #562’deki çalışma #566 ile birleşti): kayıt, para, düzen ve telefon hataları, görünüm ve hız ([C1 bölümü](PAKETLER.md)).
 > **W1 bitti:** harita artık tek değil. Semt tek dosya veridir, gidilince iner; oraya vapurla, otobüsle, kendi aracınla gidilir, kayıt orada da alınır. Daramcık'ta hiçbir şey değişmedi: 620 kayıt bayt bayt, 20 noktadan görüntü piksel piksel aynı.
-> **W2 bitti: Kadıköy oynanıyor.** Uydurma bir mahalle değil, Kadıköy'ün kendisi: iskele ve meydan, Altıyol'da Boğa, Çarşı, Bahariye ve tramvayı, Süreyya Operası, Kadife Sokak, Moda; suyun ötesinde Haydarpaşa. 30 bina, 45 komşu, dört kadrolu iş, beş hikâye, kendi günü (3 Haziran).
+> **W2 bitti: Kadıköy oynanıyor.** Uydurma bir mahalle değil, Kadıköy'ün kendisi: iskele ve meydan, Altıyol'da Boğa, Çarşı, Bahariye ve tramvayı, Süreyya Operası, Kadife Sokak, Moda; suyun ötesinde Haydarpaşa. 31 bina, 45 komşu, dört kadrolu iş, beş hikâye, kendi günü (3 Haziran).
 > Otobüsle, vapurla, metroyla ya da rıhtımdan yürüyerek gidilir; orada çalışıp Daramcık'ta oturulur. İş, hikâye, gün, tramvay ve büyük yapılar da artık **veridir** ([W2](PAKETLER.md)).
 > Telefona **e-Vatandaş** geldi. Kod konu klasörlerine ayrıldı ([DOSYALAR.md](DOSYALAR.md)).
 > **K1 ve W3a–d bitti:** Kadıköy'de Kaybolanlar Kulübü (yalnız orada); başka semte taşınma; uzakta daire, kiracı ve müdür; her yerde ayrı itibar, tanınırlık ve aranma; Kadife Sokak'ta bir köşe ve onu tutanlar. Köşe dışındakileri yeni yazılan her yer kendiliğinden alır.
-> **Sırada:** Astra, Ankara · **Çankaya**'dan başlayarak otuz ilçenin haritasını, yapılarını ve insanlarını yazar ([YERLER.md](YERLER.md), [SEMT_REHBERI.md](SEMT_REHBERI.md)). Claude onun her PR'ını denetler, cilalar, yayınlar; arada W3e'yi yapar (başka semtte şube, yerin kendi karakolu).
+> **W3e bitti.** Daramcık’taki dükkânın şubesini Kadıköy’de Saatli Han’da açabilirsin. Müdür tezgâha bakar. Fiş saymak için oraya gidersin. Kadıköy’de gözaltı, tahliye ve çekilen araçlar semtin kendi polis merkezinde.
+> **Sırada:** Astra, Ankara · **Çankaya**'dan başlayarak otuz ilçenin haritasını, yapılarını ve insanlarını yazar ([YERLER.md](YERLER.md), [SEMT_REHBERI.md](SEMT_REHBERI.md)). Yeni bir semte geçmeden önce açık Astra PR’ı denetlenir, cilalanır ve yayınlanır.
 
 | Paket | Ne | Durum | 12. bölümdeki satırları |
 |---|---|---|---|
@@ -66,12 +67,12 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **W3b** | Uzaktan mülk: her yerde beş boy satılık daire, kiracısı ve ustası telefondan, bir de müdür | **Bitti, canlıda** | 1 var |
 | **W3c** | Her yerde ayrı itibar, tanınırlık ve aranma | **Bitti, canlıda** | 1 var |
 | **W3d** | Yerin kendi köşesi ve tayfası: tanışılır, istenir, tutulur, kaybedilir | **Bitti, canlıda** | |
-| W3e | Başka semtte şube, yerin kendi karakolu | **Sırada (Claude)** | |
+| **W3e** | Başka semtte şube, yerin kendi karakolu | **Bitti** | 2 var |
 | **A1** | Ankara · Çankaya (Kızılay): harita, yapılar, komşular, sözler, işler, hikâyeler | **Sırada (Astra)** | |
 | **A2–A5** | Ankara'nın kalan yedisi; İzmir'in sekizi; İstanbul'un on dördü ([YERLER.md](YERLER.md)) | A1 onaylanınca (Astra) | |
 | W4–W8 | İlçelerin kendi düzeni ve ekonomisi, yolda yaşananlar, spor ve su, yeni şehirler | Sonra (Claude) | 2 yok |
 
-**Sayıyla:** listedeki 197 mekaniğin 190'ı çalışıyor, yarım kalan yok, 7'si yok. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** 12. bölümdeki 149 satırın 144’ü çalışıyor, biri kısmen var, dördü yok. Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -141,16 +142,16 @@ D10 envanteri C1 ile karşılaştırıldı. "Eksik" sütununda yalnız başka se
 | Konuşma, ilişki, hafıza, dedikodu | `memory.ts`, `gossip.ts`, `aims.ts`, `secret.ts`, `sokak.ts`, `edebiyat.ts`, `ses.ts`: selam, sataşma, sır, tanıklık, arkadaş grupları; on iki edebiyat komşusu; gençle yaşlının ayrı konuştuğu, hemen geri gelmeyen sözler | |
 | Hikâyeler | `story.ts`, `tales.ts`, `world/` altındaki sahneler | Daramcık dışına uzanan hikâye |
 | Aşk, evlilik, çocuk, kuşak | `life.ts`, `match.ts`, `wedding.ts`, `household.ts`, `child.ts`, `family.ts`, `heir.ts`, `vefa.ts`: tanışma, düğün, eşin işi, çocuğun büyümesi ve okulu, anne babaya bakmak, koruyucu aile, miras, çocukla devam | |
-| Çalışma | `career.ts`, `world/work/jobs.ts`: on işyeri, meslek yolları, görüşme, terfi, kovulma, işsizlik, emeklilik; gazete, çekçek, kurye, nakliye | Başka semtin işleri (W2) |
-| İşletme | `shop.ts`, `orders.ts`, `life.ts`: üç dükkân yeri, sekiz iş, stok, veresiye, eleman, denetim, batma; seyyar tezgâh, ithalat ofisi | Şube (W3) |
+| Çalışma | `career.ts`, `world/work/jobs.ts`: on işyeri, meslek yolları, görüşme, terfi, kovulma, işsizlik, emeklilik; gazete, çekçek, kurye, nakliye | |
+| İşletme | `shop.ts`, `orders.ts`, `life.ts`: üç dükkân yeri, sekiz iş, stok, veresiye, eleman, denetim, batma; seyyar tezgâh, ithalat ofisi, `sube.ts` ile başka semtte müdürlü şube | |
 | Eğitim, askerlik | `school.ts`, `service.ts`: açık lise, kurslar, ustalık, kamu sınavı, üniversite; yoklama, tecil, sevk, bedelli | |
 | Banka, piyasa, borç, fatura | `finance.ts`, `market.ts`, `card.ts`, `bills.ts`, `nest.ts`, `dues.ts`, `prices.ts`: kredi, kart, birikim, altın günü, icra, elektrik ve su, kefil, senet, enflasyon | |
 | Ev | `house.ts`, `ev.ts`, `quarter.ts`, `bina.ts`: yirmi altı eşya, yirmi dört yemek, arıza ve yangın, ev arkadaşı, aidat, apartman kavgası, oda yarışması, ev toplanması | |
-| Kiralık ve satılık | `life.ts`, `estate.ts`: daireler, ofis, konut kredisi, kiracı, tadilat, vergi | Arsa, uzaktan mülk (W3) |
+| Kiralık ve satılık | `life.ts`, `estate.ts`: daireler, ofis, konut kredisi, kiracı, tadilat, vergi, uzaktan mülk ve müdür | Şile’de arsa |
 | Kıyafet, tarz, dövme | `wear.ts`, `govde.ts`: on altı parça, terzi, kılık değiştirme, dövme ve sakal | |
 | Araç | `wheels.ts`, `garage.ts`, `chase.ts`, `trafik.ts`, `dama.ts`: dört araç, modifiye, garaj, kovalamaca, yarış, taksi, kareli moped, ceza ve muayene | Uzun yol (W4) |
-| Suç, polis, adalet | `crime.ts`, `caper.ts`, `chase.ts`, `witness.ts`, `jail.ts`: on dokuz suç türü, planlı işler, maske ve kamera, tanık, delil, dava, cezaevi günleri, avukatla dosya | Bölgeye göre ayrı aranma (W3) |
-| Tayfa ve bölge | `crew.ts`, `nizam.ts`, `shade.ts`: dört bölge, iki rakip, on bir kişi, karşı masa, arabulucu, faizci, emanetçi | Başka semtin tayfası (W3) |
+| Suç, polis, adalet | `crime.ts`, `caper.ts`, `chase.ts`, `witness.ts`, `jail.ts`: on dokuz suç türü, planlı işler, maske ve kamera, tanık, delil, dava, cezaevi günleri, avukatla dosya, semte göre aranma ve yerel karakol (`karakol.ts`) | |
+| Tayfa ve bölge | `crew.ts`, `nizam.ts`, `shade.ts`: dört bölge, iki rakip, on bir kişi, karşı masa, arabulucu, faizci, emanetçi, Kadife köşesi ve Listeciler | |
 | Gece, kumar, alışkanlık | `night.ts`, `vice.ts`, `gamble.ts`, `habit.ts`, `sabah.ts`, `yuzles.ts`, `gorus.ts`: Sokhane, Yıldız Pavyon, Amhane, on madde, iç ses, sabah niyeti, polikliniğe başvuru, perşembe halkası | |
 | Telefon ve ün | `phone.ts`, `fame.ts`, `share.ts`, `trade.ts`: arama, mesaj, akış, takipçi, reklam, Elden, ödünç, dolandırıcı | |
 | Mahalle | `meclis.ts`, `club.ts`, `kart.ts`, `kopek.ts`, `days.ts`: muhtarlık seçimi, meclis, dernek, gönüllülük, altı kulüp, kart, köpek ve kedi, bayram, düğün, cenaze | |
@@ -416,7 +417,7 @@ Başlamadan bana en fazla 8 satır yaz: sırada ne var, ne yapacaksın, nasıl k
 
 ## 12. Mekanik envanteri
 
-EV bir satır ekledi (e-Vatandaş). C1 bu listeye mekanik eklemedi. Daramcık sınırları ve W1 sonrasına bırakılan işler aynı kaldı.
+W3e, şube ve karakol için iki satır ekledi. EV bir satır ekledi (e-Vatandaş). C1 bu listeye mekanik eklemedi. Daramcık sınırları ve W1 sonrasına bırakılan işler aynı kaldı.
 
 "Bütün mekanikler" derken neyin kastedildiği burada tek tek yazar. Her satır bir pakete bağlıdır; **paket, kendi satırlarının
 hepsi "Var" olmadan bitmiş sayılmaz.** Durumlar 23 Aralık 2026'da kod taramasıyla çıkarıldı: "Yok", izi bulunamadı demektir.
@@ -569,7 +570,7 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Radar, postayla gelen ceza, muayene; günlük kiralık araba | Türkiye, TC SIM | **Var** | D9g |
 | Altmış beş aylığı | Türkiye | **Var** | D9g |
 | Bölgeye göre ayrı aranma ve ün | GTA 6, Boardworld | **Var** (W3c: `yeradi.ts`) | |
-| Taksi, dolmuş, vapurla karşıya geçme | GTA 6, Türkiye | Kısmen: otobüs, metro, yürüyüş ve kendi aracın var; semtler arası taksi, dolmuş ve vapur yok | W4 |
+| Taksi, dolmuş, vapurla karşıya geçme | GTA 6, Türkiye | Kısmen: vapur, otobüs, metro, yürüyüş ve kendi aracın var. Semtler arası taksi ve dolmuş yok | W4 |
 | Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | Yok | W2, W4 |
 | Avcılık, kamp, dağ, tekne ve su sporları (Daramcık'a uymaz, gerçek yeri gelince) | GTA 6 | Yok | W4 ve sonrası |
 | Mini golf ve golf, yamaç paraşütü, ganimetli dalış, drone yarışı, gösteri atlayışı | GTA 6 | Yok | W4 |
@@ -577,12 +578,17 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Başka ilçeye ve şehre taşınma | TC SIM, Boardworld | **Var** (W3a: `tasinma.ts`) | |
 | Gizli kulüp, gece yayını, arayanlar, kayıp rafı (yalnız Kadıköy) | Sahibinin sözü | **Var** (K1: `kayip.ts`) | |
 | Uzaktan mülk, müdür | TC SIM, Boardworld | **Var** (W3b: `uzak.ts`, `mudur.ts`) | |
+| Semt dışında şube, müdür, kasa ve yerinde denetim | TC SIM, Boardworld, Sims, Sanalika | **Var** (`sube.ts`) | W3e |
+| Semtin kendi karakolu, gözaltı ve yediemin | Türkiye, ADDICTED, Racon | **Var** (`karakol.ts`) | W3e |
 | Başka yıldan başlama (1980'ler, 1999) | TC SIM | Yok | Dünya tamamlanınca |
 
 Eski ilhamlar da geçerlidir: Sleeping Dogs'un sokak havası ve Bully'nin sosyal grupları. Karşılığı bugün tayfa, dedikodu ve hafıza
 sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e girer.
 
 ## 13. Günlük
+
+- **27 Aralık 2026, W3e.** Kadıköy’de Saatli Han’ın giriş katı kiraya çıktı. Müdürün satışları, giderleri ve çaktırmadan eklediği fişler ayrı bir kasada tutulur. İskeleye yakın polis merkezi açıldı. Gözaltından çıkan kişi aracını da o semtte bulur. Yeni semtlerin bu ikisini nasıl alacağı SEMT_REHBERI.md’de.
+- **27 Aralık 2026.** #568 ile taşınma, uzaktan mülk, yerel itibar, Kadife köşesi ve Kaybolanlar Kulübü yayına girdi.
 
 - **26 Aralık 2026, W2.** Kadıköy. İlk yazılan uydurma mahalle, sahibinin sözüyle yayınlanmadan bırakıldı; yerine Kadıköy'ün kendisi geldi: Boğa, Süreyya Operası, Aya Triada, İskele Camii, Moda İskelesi, Haydarpaşa. Yedi buçukta durmuş bir saat, on bir cilt gürültü defteri, üç metrelik bir raf,
   sigara almaya çıkmış bir dayı ve treni bekleyen bir makinist. Orada çalışılır, burada oturulur; işler, hikâyeler, günü, tramvay ve yapılar artık veridir.

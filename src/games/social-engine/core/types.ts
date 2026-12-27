@@ -460,10 +460,33 @@ export type Batch = [n: number, day: number];
 export type ShopHand = { who: string; pay: number; ins: boolean; note: number; since: number; off: number; old: { job: Job | null; wake: number; bed: number }; /** How high prices stood when it was agreed on. */ lev?: number };
 /** Something left to be mended: what it is, for how much, how much work is still in it, and the day it was promised for. */
 export type Repair = { id: number; who: string; k: string; price: number; parts: number; left: number; due: number; st: "bekliyor" | "hazir" };
+/** A branch shares the main shop's trade and decisions. The quarter, not a particular floor plan, identifies it. */
+export type Sube = {
+  semt: string;
+  mudur: string;
+  /** First morning after fitting out or replenishing an empty till, in minutes. */
+  ready: number;
+  /** Last day accounted for and last day the owner checked the books. -1 until the first time. */
+  last: number;
+  denetim: number;
+  /** A non-positive till means the shutters are down. Excess charges can be reclaimed once, in person. */
+  kasa: number;
+  eksik: number;
+  /** Last day's turnover, expenses, paying customers and items wanted but not on hand. */
+  ciro: number;
+  gider: number;
+  musteri: number;
+  yok: number;
+  /** The neighbour who made the first purchase. */
+  ilk?: string;
+  /** Last narrated midnight on which the local customers were paid. */
+  yevmiye?: number;
+};
 /** A shop of the player's own (sim/work/shop.ts): where it is, what it sells, what stands in it and how it goes. */
 export type Shop = {
   at: string;
   kind: string;
+  subeler?: Sube[];
   name: string;
   since: number;
   /** The minute from which it can open. */

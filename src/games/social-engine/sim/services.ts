@@ -33,6 +33,7 @@ import { HAL, halPress, halSheets } from "./body/hal.ts";
 import { AKS, aksPress, aksSheets } from "./play/aksam.ts";
 import { KAPI, kapiAct, kapiView } from "./gecis.ts";
 import { semtEvView } from "./money/uzak.ts";
+import { subePress, subeView } from "./work/subesayfa.ts";
 import { YERKOSE, yerkoseAct, yerkoseView } from "./crime/yerkose.ts";
 import { KAYIP, kayipAct, kayipView } from "./play/kayip.ts";
 import { DIS, disEk, disEkPress, disPress, disSheets } from "./play/dis.ts";
@@ -49,11 +50,12 @@ const SEMTLER = new Set(["sokhane", "amhane", "cicekci", "cesme", "agac", "amiva
 export const PARENT: Record<string, string> = { huy: "canta", sir: "canta", hal: "hayat", mutfak: "hayat", tamirat: "hayat", hobi: "hayat", zanaat: "hobi", konsol: "hayat", conk: "hayat", program: "hayat", kitap: "hayat", dovme: "pasaj", armagan: "pasaj", kedi: "hayat", kopek: "hayat", emek: "hayat", bina: "hayat", kulup: "hayat", parti: "hayat", secim: "hayat", masa: "suc", kutu: "suc", zula: "suc", rehin: "pasaj", saatci: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
 
 /** The same for a page of which there are as many as there are quarters. */
-export const parentOf = (id: string): string | undefined => (id.startsWith("semtev:") ? "emlak" : PARENT[id]);
+export const parentOf = (id: string): string | undefined => (id.startsWith("semtev:") ? "emlak" : id.startsWith("sube:") ? "sube" : PARENT[id]);
 
 /** A counter as it is, and what has come to stand on it since (sim/play/dis.ts). */
 export const serviceView = (w: World, id: string): View => (allHere() ? disEk(w, id, sheetOf(w, id)) : sheetOf(w, id));
 function sheetOf(w: World, id: string): View {
+  if (id === "sube" || id.startsWith("sube:")) return subeView(w, id.slice(5));
   if (id === "tramvay") return tramView(w);
   if (KAPI.has(id)) return kapiView(w);
   if (id.startsWith("yer:")) return yerView(w, id.slice(4));
@@ -109,6 +111,7 @@ export function serviceAct(w: World, id: string, action: string, amount: number)
 function act(w: World, id: string, action: string, amount: number): string {
   if (w.over) return "Artık yapılacak bir şey yok.";
   if (w.player.sleepUntil > 0) return "Şu an hiçbir şey yapacak hâlde değilsin.";
+  if (id === "sube" || id.startsWith("sube:")) return subePress(w, id.slice(5), action);
   if (id === "tramvay") return tramAct(w, action);
   if (KAPI.has(id)) return kapiAct(w, action);
   const more = allHere() ? disEkPress(w, id, action, !!sheetOf(w, id).closed) : null;

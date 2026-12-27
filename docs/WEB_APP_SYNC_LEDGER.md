@@ -3533,3 +3533,13 @@ and saves are untouched. What was found and repaired:
 - **Proof:** `scripts/release-files.test.mjs` (same release, new release, silent line, no line, wrong bytes, old stores), `scripts/tc-sim-responsive.test.mjs`; all twelve games and the home page opened in WebKit and Chromium on a line that went silent.
 - **Saves:** no key renamed, no field dropped.
 - Native follow-up: the listener on the frame of the room, if the native TC SIM shares that screen.
+
+## 2026-12-27 — SOCIAL ENGINE • Kadıköy shop branch and local police station (W3e)
+
+- Players can lease the ground floor of Saatli Han, choose a manager, check receipts in person and move money remotely. Local customers pay from their own pockets. A low till stops time and links to the branch book.
+- Kadıköy handles custody, release and impounded vehicles at its own station. Charges follow the player. A quarter without a station still uses Daramcık.
+- A move takes adopted pets to the new home. Loading an older save reunites a pet left on the previous map with its household.
+- Map destinations give long names more room and wrap within the button. The browser audit checks each destination as well as the map panel.
+- Saves keep version 11 and the existing keys. The optional branch list lives on the parent shop. No new media or dependencies.
+- Coverage includes the shopkeeper bot, old saves, ordinary and narrated days, succession, local reputation, vehicle recovery and touch and desktop trips through both doors.
+- No native changes are required.

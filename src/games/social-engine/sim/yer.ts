@@ -2,7 +2,7 @@
 // is needed before the first screen; going from one to another is in sim/gecis.ts.
 import type { Npc, World } from "../core/types.ts";
 import { clockText, minuteOf } from "../core/time.ts";
-import { FIRST, HERE, evKur, evYeri, isKnown, lay, venueAt } from "../world/district.ts";
+import { FIRST, HERE, evKur, evYeri, homeOfTier, homeSpots, isKnown, lay, spotsOf, venueAt } from "../world/district.ts";
 import { semtinden } from "../world/areas/index.ts";
 
 /** What a clock says where one is: nothing, behind the seventh machine. */
@@ -30,18 +30,46 @@ export const semtiOf = (n: Npc): string => n.area ?? FIRST;
 export function bagliSemtler(w: World): { is: string[]; gidilen: string[] } {
   const c = w.player.career,
     not = (l: string[]): string[] => [...new Set(l)].filter((id) => id !== FIRST && !isKnown(id)),
-    is = not([c.job?.post, c.seek?.post, w.player.service.job?.post, ...c.past.map((q) => q.post)].flatMap((id) => (id ? [semtinden(id)] : [])));
+    posts = [c.job?.post, c.seek?.post, w.player.service.job?.post, ...c.past.map((q) => q.post)].flatMap((id) => (id ? [semtinden(id)] : [])),
+    is = not(posts.concat(w.player.shop?.subeler?.map((q) => q.semt) ?? []));
   return { is, gidilen: not(Object.keys(w.player.done).flatMap((k) => (k.startsWith("semt:") ? [k.slice(5)] : []))).filter((id) => !is.includes(id)) };
 }
 /** What has to be fetched before this life can go on: where one is, and where one lives. */
 export const beklenen = (w: World): string[] => [...new Set([burasi(w), evSemti(w)])].filter((id) => !isKnown(id));
 /** See to it that the map is the one this life is lived on, and the home the one it has; false while either is still on its way here. */
-export function yerles(w: World): boolean {
+export function yerles(w: World, restoring = false): boolean {
   const id = burasi(w),
     ev = evSemti(w);
-  if (HERE.id === id && evYeri() === ev) return true;
+  if (!restoring && HERE.id === id && evYeri() === ev) return true;
   if (!isKnown(id) || !isKnown(ev)) return false;
   if (HERE.id !== id) lay(id);
   evKur(ev);
+  // Travel swaps the animals after laying the map. Wait until the destination's lists are in place.
+  if (!w.areas?.[id]) evcilYerles(w);
   return true;
+}
+
+/** The home changes when the lorry leaves, not when its owner arrives. Repair old saves the same way, without
+ * touching an animal already in the right quarter, including a walk or a stay with a sitter. */
+export function evcilYerles(w: World): void {
+  const q = w.player.mah;
+  if (!w.areas || (!q?.kedi && !q?.kopek)) return;
+  const ev = evSemti(w), home = evdenUzak(w) ? w.areas[ev] : w;
+  if (!home) return;
+  const seat = spotsOf(ev)[homeSpots(homeOfTier(w.player.home.tier)).seat];
+  for (const kind of ["cats", "dogs"] as const) {
+    const dog = kind === "dogs", pet = dog ? q.kopek : q.kedi;
+    if (!pet || home[kind]?.some((c) => c.id === pet.id)) continue;
+    for (const area of [w, ...Object.values(w.areas)]) {
+      const list = area[kind], i = list?.findIndex((c) => c.id === pet.id) ?? -1;
+      if (!list || i < 0) continue;
+      const [c] = list.splice(i, 1), x = seat.x + (dog ? 0.4 : 0), y = seat.y + (dog ? 0.7 : 0.6);
+      Object.assign(c, { x, y, hx: x, hy: y, path: [], pi: 0, act: "nap", until: minuteOf(w) + (dog ? 40 : 30) });
+      if (dog) {
+        delete q.kopek!.bek;
+        (home.dogs ??= []).push(Object.assign(c, { iz: [] }));
+      } else home.cats.push(c);
+      break;
+    }
+  }
 }

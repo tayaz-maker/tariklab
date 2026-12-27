@@ -1,6 +1,8 @@
 // Pictures of what is for sale: the vehicle, the garment on the one who would wear it, the chair, the haircut. Each is
 // the same picture the street draws, at twice its own size.
 import type { Garment, Look, World } from "../../core/types.ts";
+import { MUDURLER } from "../../world/money/mudur.ts";
+import { L } from "../../world/kisi.ts";
 import { ROAD } from "../../sim/street/wheels.ts";
 import { BETTER, FURN } from "../../sim/family/house.ts";
 import { CLOTHES, WEAR, lookIn } from "../../sim/body/wear.ts";
@@ -43,6 +45,10 @@ export function clothPic(w: World, g: Pick<Garment, "k" | "col">, size = 2): str
 export function ware(w: World, svc: string, id: string): string {
   const [verb, a, b] = id.split(":"),
     p = w.player;
+  if ((svc === "sube" && verb === "go" && a === "sube") || (svc.startsWith("sube:") && verb === "ac")) {
+    const manager = MUDURLER.find((m) => m.id === (verb === "ac" ? a : b));
+    if (manager) return img("sube." + manager.id, "face", () => portrait(L(manager.look)).canvas());
+  }
   if (ROAD.has(svc)) return verb === "al" || verb === "kirala" ? carPic(a, 1) : "";
   if (svc === "mobilya") return verb === "esya" ? thingPic(a) : "";
   if (!WEAR.has(svc)) return "";

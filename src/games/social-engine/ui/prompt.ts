@@ -1,5 +1,6 @@
 // The wording and pictures on the action button and the clock that takes its place.
 import { yoldaSoz } from "../sim/gecis.ts";
+import { karakol } from "../sim/crime/karakol.ts";
 import type { World } from "../core/types.ts";
 import { tl } from "../core/money.ts";
 import type { Target } from "../sim/player.ts";
@@ -8,6 +9,7 @@ import { duraklar } from "../sim/street/tram.ts";
 
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
+  denetim: "Şubenin fişlerini sayıyorsun…",
   nobet: "Koridordasın, saat ilerlemiyor…", gorus: "Görüş günü…", dans: "Pisttesin…", semt: "Daramcık, bir süre sensiz…", nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar kürüyorsun…", yemek: "Yemek pişiyor…",
   sokakta: "Kaldırımda kalabalık…", cekcek: "Kapağı açtın, ayırıyorsun…",
   oyun: "Bir el daha…", pota: "Top sende, güneş yüzünde…", mac: "Düdük çaldı…", kar: "Kar, eldiven, kahkaha…",
@@ -50,6 +52,7 @@ export function deed(t: Target, touch: boolean): { icon: string; verb: string; o
   if (t.id.startsWith("yer:")) return { icon: "dukkan", verb: "Bak", of: touch ? "boş dükkân" : t.label };
   if (t.id.startsWith("hane:")) return { icon: "zil", verb: "Çal", of: touch ? "kapıyı" : t.label };
   if (t.id.startsWith("mulk:")) return { icon: "hayat", verb: "Oku", of: touch ? "satılık, kiralık" : t.label };
+  if (t.id === "sube") return { icon: "dukkan", verb: "Şube", of: touch ? "tezgâha bak" : t.label };
   if (t.id === "dukkan") return { icon: "defter", verb: "Defter", of: touch ? "dükkânın" : t.label };
   const svcDeed: Record<string, [string, string]> = { kayip: ["koltuk", "Masaya geç"], yerkose: ["tayfa", "Köşe"], kapi: ["bin", "Yola çık"], benzin: ["benzin", "Benzin"], kiralik: ["arac", "Kirala"], galeri: ["arac", "Gir"], kaporta: ["arac", "Gir"], garaj: ["kilit", "Garaj"], sandik: ["kilit", "Aç"], bulusma: ["arac", "Karış"], giyim: ["dolap", "Gir"], mobilya: ["koltuk", "Gir"], terzi: ["dolap", "Gir"], berber: ["otur", "Otur"], atm: ["atm", "ATM"], tramvay: ["bin", "Bin"], keten: ["cal", "Çal"], halisaha: ["hedef", "Git"], kose: ["tayfa", "Köşe"], cicekci: ["cicek", "Çiçek"], cesme: ["damla", "İç"], agac: ["otur", "Otur"], sikkale: ["git", "Çık"], kangele: ["otur", "Dur"], motor: ["bin", "Bin"], deniz: ["git", "Yüz"], amivar: ["dukkan", "Bak"], gorus: ["bin", "Bin"], salon: ["demir", "İn"], program: ["afis", "Bak"], kutup: ["kitap", "Çık"], jeton: ["istaka", "İn"], pota: ["top", "Geç"], sandal: ["kurek", "Bak"], luna: ["cark", "Gir"], kar: ["kar", "Oyna"], deste: ["haber", "Al"], hurda: ["cekcek", "Uğra"], acente: ["bavul", "Gir"], nalbur: ["kilit", "Gir"] };
   const [ic, verb] = svcDeed[t.id] ?? ["gir", "Gir"];
@@ -67,5 +70,9 @@ export function goWhere(w: World, lead: Lead): string {
 export function waitLabel(w: World, m: number, far: { ad: string; alt: string } | null): string {
   const p = w.player;
   if (p.held === "yolda") return yoldaSoz(w);
+  if (p.held === "nezaret" && w.place) {
+    const station = karakol(w.place);
+    if (station) return `${station.ad} · Nezaret`;
+  }
   return p.held === "tramvay" ? (p.ride && m < p.ride.m0 ? `Durakta tramvayı bekliyorsun · ${p.ride.m0 - m} dk` : `Tramvaydasın · Sonraki durak: ${p.ride ? duraklar()[p.ride.b].name : ""}`) : p.held === "taksi" && w.taksi ? `Taksidesin · ${w.taksi.ad} · ${tl(w.taksi.ucret)}` : far ? `${far.ad} · ${far.alt}` : (AWAY[p.held ?? ""] ?? "Uyuyorsun…");
 }

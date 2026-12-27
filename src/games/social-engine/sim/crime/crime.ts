@@ -6,7 +6,7 @@
 import type { Law, Npc, World } from "../../core/types.ts";
 import { DAY, dateText, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { r2, tl } from "../../core/money.ts";
-import { accusative, genitive } from "../../core/suffix.ts";
+import { accusative, dativeOf, genitive, locativeOf } from "../../core/suffix.ts";
 import { changed, described } from "../body/wear.ts";
 import { rint, rnd, rnd2 } from "../../core/rng.ts";
 import { bump } from "../stats.ts";
@@ -21,7 +21,8 @@ import { brawn, coolRate, foundRate, noticeRate, proofRate, sleight } from "../r
 import { remember } from "../people/memory.ts";
 import { rumour } from "../people/gossip.ts";
 import { turfAt } from "../../world/crime/turf.ts";
-import { nameOf, reclaim, takeWheels, theftOdds, wheelsNear, TOW, pound } from "../street/wheels.ts";
+import { nameOf, reclaim, takeWheels, theftOdds, wheelsNear, TOW, inPound } from "../street/wheels.ts";
+import { karakol } from "./karakol.ts";
 import { withChild } from "../family/child.ts";
 import { NAME, holdUp, prep, tillWhy } from "./caper.ts";
 import { covered, lookedOn, shelve, witnessLines } from "./witness.ts";
@@ -363,8 +364,16 @@ export function arrest(w: World, how: string): string {
   l.trial = day * DAY + hm(10);
   l.remand = heavy;
   hold(w, heavy ? "tutuklu" : "nezaret", heavy ? l.trial - m : DAY);
-  w.feed.push({ m, text: `${p.name} gözaltına alınmış; ekip otosu çarşıdan geçerken herkes baktı.` });
-  rumour(w, "gozalti", "sen", `${accusative(p.name)} ekip otosuyla götürmüşler.`, -5, ["kenan", "derya", "ismet", "cemil"]);
+  const station = karakol(w.place);
+  if (station) {
+    w.feed.push({ m, text: l.surrendered ? `${p.name} ${dativeOf(station.ad)} gidip teslim olmuş.` : `${accusative(p.name)} ${dativeOf(station.ad)} götürmüşler.` });
+    // Whoever saw it here tells it here, without waking a street in another quarter.
+    rumour(w, "gozalti", "sen", l.surrendered ? `${p.name} karakola gidip teslim olmuş.` : `${accusative(p.name)} ekip otosuyla götürmüşler.`, -5);
+    how += ` İfaden ${locativeOf(station.ad)} alınıyor.`;
+  } else {
+    w.feed.push({ m, text: `${p.name} gözaltına alınmış; ekip otosu çarşıdan geçerken herkes baktı.` });
+    rumour(w, "gozalti", "sen", `${accusative(p.name)} ekip otosuyla götürmüşler.`, -5, ["kenan", "derya", "ismet", "cemil"]);
+  }
   return `${how}${tin ? ` ${tin}` : ""}${found.map((q) => (q.k.length ? ` ${q.said}` : "")).join("")} ${heavy ? `Savcılık tutuklama istedi: duruşmaya kadar içeridesin (${dateText(l.trial)}).` : `Bir gece nezarettesin; duruşman ${dateText(l.trial)} günü saat 10:00'da.`}`;
 }
 
@@ -531,15 +540,17 @@ export function crimeView(w: World, svc: string): View {
     l = p.law,
     m = minuteOf(w);
   const file: [string, string][] = l.charges.map((c): [string, string] => [CRIMES[c.k].label, c.proof >= 0.8 ? "delil güçlü" : c.proof >= 0.5 ? (c.who ? `tanık: ${w.npcs.find((q) => q.id === c.who)?.title ?? "biri"}` : "tanık var") : "şüphe"]).map(([a, b], i): [string, string] => [a, `${b}${l.charges[i].saat ? ` · saatin de oradaymış, nabız ${l.charges[i].saat}` : ""}`]);
-  if (svc === "karakol")
+  if (svc === "karakol") {
+    const station = karakol(w.place);
     return {
-      title: "Daramcık Polis Merkezi", sub: "Karakol Meydanı, Değirmenaltı. Nöbetçi memur yirmi dört saat masada.",
+      title: station?.ad ?? "Daramcık Polis Merkezi", sub: station ? station.masa ?? "Gece gündüz açık." : "Karakol Meydanı, Değirmenaltı. Nöbetçi memur yirmi dört saat masada.",
       lines: [["Durum", `${heatWord(l.heat)} ${heatStars(l.heat)}`.trim()], ["Sabıka", String(l.sabika)], ["Gözaltı sayısı", String(l.arrests)], ["İçeride geçen gün", String(l.served)], ["Duruşma", l.trial ? `${dateText(l.trial)} · 10:00` : "yok"], ...file],
       groups: [
         { title: "Danışma", note: "Aranıyorsan kapıdan girmen yeter; kendi gelen, getirilenden iyi karşılanır ve bu dosyana iyi hal olarak geçer.", actions: [{ id: "teslim", label: "Teslim ol", off: l.heat >= 20 && !l.trial ? undefined : "aranmıyorsun" }, { id: "belge", label: `Adli sicil belgesi al · ${tl(STAMP)}` }] },
-        ...(p.cars.some(pound) ? [{ title: "Yediemin otoparkı", note: "Çekilen araç burada bekler; bekledikçe sessizleşir.", actions: [{ id: "cekilen", label: `Aracını teslim al · ${tl(TOW)}` }] }] : []),
+        ...(inPound(w) ? [{ title: "Yediemin otoparkı", note: "Çekilen araç burada bekler; bekledikçe sessizleşir.", actions: [{ id: "cekilen", label: `Aracını teslim al · ${tl(TOW)}` }] }] : []),
       ],
     };
+  }
   if (svc === "avukat") {
     const cost = 2000 * l.charges.reduce((s, c) => s + CRIMES[c.k].weight, 0);
     return {

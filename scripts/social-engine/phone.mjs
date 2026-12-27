@@ -78,7 +78,8 @@ export const audit = async () => {
     const r = e.getBoundingClientRect();
     if (r.left < -1 || r.right > innerWidth + 1) bad.push(`${name(e)} runs off the side (${Math.round(r.left)}…${Math.round(r.right)} of ${innerWidth})`);
   }
-  for (const box of document.querySelectorAll(".sheet, .creator-body, .talk")) if (seen(box) && box.scrollWidth > box.clientWidth + 1) {
+  // A long stop name can run into the next button even when the map sheet still fits.
+  for (const box of document.querySelectorAll(".sheet, .creator-body, .talk, .place-row button")) if (seen(box) && box.scrollWidth > box.clientWidth + 1) {
     // and what it is that pushes
     const far = [...box.querySelectorAll("*")].filter((e) => e.getBoundingClientRect().right > box.getBoundingClientRect().left + box.clientWidth + 1).slice(-1)[0];
     bad.push(`${name(box)} scrolls sideways (${box.scrollWidth} of ${box.clientWidth}${far ? `, because of ${name(far)}` : ""})`);

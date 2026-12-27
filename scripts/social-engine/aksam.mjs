@@ -203,7 +203,13 @@ export async function aksamChecks(browser, base, out) {
   assert.match(await counter("salon"), /Dövüş gecesi[\s\S]*İpin arasına gir: Nail/);
   await look("the cellar, that night", "gece");
   await press("ring:gir");
-  if (await page.locator("#panel .an-yol").count()) {
+  // A bout closes the counter first. On a busy browser the corner is painted on a later frame.
+  // Read the actual decision, then require the corresponding visible screen.
+  await page.waitForFunction((d) => window.__se.world().player.ring?.f.gece === d, night, { timeout: 8000 });
+  const raid = await se((d) => window.__se.world().player.ring.f.baskin === d, night);
+  report.ring = raid ? "raid" : "bout";
+  if (!raid) {
+    await page.locator("#panel .an-yol").first().waitFor({ state: "visible", timeout: 8000 });
     await page.locator("#panel .an-yol [data-w^='yol:']").first().tap();
     await page.waitForTimeout(200);
     if (await page.locator("#panel [data-w='kapat']").count()) await page.locator("#panel [data-w='kapat']").tap();
@@ -236,7 +242,10 @@ export async function aksamChecks(browser, base, out) {
     await look("and the towel", "havlu", SMALL);
     await page.locator('#panel [data-a="fightclose"]').tap();
     await page.waitForTimeout(150);
-  } else assert.match(await page.textContent("#panel"), /Polis/); // somebody else has read the calendar too
+  } else {
+    await page.locator("#panel").getByText(/Polis!/).first().waitFor({ state: "visible", timeout: 8000 });
+    assert.match(await page.textContent("#panel"), /Polis/);
+  }
 
   // ---- the second floor: a needle and a shop ----
   await to(noon(57), STREET); // a Wednesday: the needles sleep on Sundays and Mondays

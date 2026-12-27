@@ -7,6 +7,8 @@ import { thing } from "./things.ts";
 import { FURN, catOn, cellsOf } from "../sim/family/house.ts";
 import { BOYALAR, boy } from "../sim/play/hobi.ts";
 import { TUVALDE } from "./furniture.ts";
+import { subeYeri } from "../sim/work/subeyeri.ts";
+import { subeOf } from "../sim/work/sube.ts";
 import { shopFills } from "../sim/work/shop.ts";
 import { FIX, SHOPS, kindOf } from "../world/work/shops.ts";
 import type { Frame, Scene } from "./frame.ts";
@@ -16,7 +18,13 @@ import { pool } from "./sprites.ts";
 export const shopBoards = (w: World, b: Building): Board[] => {
   const s = w.player.shop,
     mid = (b.x1 - b.x0) / 2;
-  if (!isShopRoom(b.id)) return [];
+  if (!isShopRoom(b.id)) {
+    if (!allHere() || !w.place || subeYeri(w.place)?.han.id !== b.id) return [];
+    const branch = subeOf(w, w.place);
+    if (!s || !branch) return [{ x: mid, y: -2.45, d: 1e4, text: () => "KİRALIK", bg: "#572345", fg: "#ffcf62" }];
+    const t = kindOf(s.kind);
+    return [{ x: mid, y: -2.45, d: 1e4, text: () => s.name || t.board, bg: t.ink[0], fg: t.ink[1] }];
+  }
   if (s?.at !== b.id) return [{ x: mid, y: -1.05, d: 8, text: () => "KİRALIK", bg: "#c22a2a", fg: "#fff2d0" }];
   // over the shelves, which stand taller than the wall
   const t = kindOf(s.kind);

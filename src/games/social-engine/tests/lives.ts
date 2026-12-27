@@ -27,6 +27,8 @@ import { TURFS } from "../world/crime/turf.ts";
 import { handValue, racesOf, RACE_TIMES } from "../sim/play/gamble.ts";
 import { BIO } from "../world/lines.ts";
 import { SERVICES, SPOTS, VENUES, buildingById, homeSpots, isHome, isOpenAt } from "../world/map.ts";
+import { subeYeri } from "../sim/work/subeyeri.ts";
+import { subeEngeli, subeOf } from "../sim/work/sube.ts";
 import { advertise, buyFix, freeRoom, placeFor, setUpCost, shelfRoom, shopWhy } from "../sim/work/shop.ts";
 import { postOf } from "../world/work/jobs.ts";
 import { FIX } from "../world/work/shops.ts";
@@ -1081,6 +1083,15 @@ export class Keeper extends Clerk {
     super(path, seed, days);
     const all: [string, string][] = [["bakkal", "selvi"], ["kafe", "cinar"], ["bufe", "kosk"], ["lokanta", "cinar"], ["kirtasiye", "selvi"], ["tamir", "selvi"], ["internet", "cinar"]];
     this.want = all[seed % all.length];
+  }
+  /** A keeper who has made the trip can take a second lease. The ordinary Daramcık route never leaves town. */
+  branch(manager: string): boolean {
+    const { w } = this, place = w.place, desk = place && subeYeri(place);
+    if (!place || !desk || !this.p.shop || subeOf(w, place) || this.tod < hm(8) || this.tod >= hm(20)) return false;
+    this.getOff();
+    if (!this.goTo(desk.x, desk.y) || subeEngeli(w, place, `ac:${manager}`)) return false;
+    this.book("şube", () => serviceAct(w, `sube:${manager}`, `ac:${manager}:evet`, 0));
+    return !!subeOf(w, place);
   }
   /** To the empty room with the money, by day. */
   settle(): boolean {

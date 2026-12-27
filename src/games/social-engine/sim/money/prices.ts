@@ -140,6 +140,7 @@ export function fade(w: World, k: number): void {
   less(p.career, "pension");
   if (s) {
     less(s, "till", "owe", "tab");
+    s.subeler?.forEach((q) => less(q, "kasa", "eksik", "ciro", "gider"));
     less(s.month, "sales", "cost", "out");
     s.log.forEach((q) => less(q, "sales", "cost"));
     s.hands.forEach((h) => less(h, "pay"));

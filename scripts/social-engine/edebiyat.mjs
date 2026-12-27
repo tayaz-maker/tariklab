@@ -206,6 +206,14 @@ export async function edebChecks(browser, base, out) {
   // ---- two of them, and whoever stands there ----
   await to(noon + 8 * 60, [61.07, 11.95], { f: { "iki:pertan|sahin": -1, "ikn:pertan|sahin": -1 } }, { pertan: [60.6, 11.2], sahin: [61.55, 11.2] });
   await page.waitForFunction(() => window.__se.world().chats.some((c) => c.iki !== undefined), null, { timeout: 15000 });
+  // A street dog can be closer than the two speakers. Reproduce that competing prompt, then step up to Pertan.
+  await se(() => {
+    const s = window.__se, w = s.world(), dog = w.dogs.find((c) => c.id === "komur");
+    Object.assign(dog, { x: w.player.x, y: w.player.y, act: "nap", path: [], pi: 0, until: s.minute() + 10 });
+  });
+  await page.waitForFunction(() => window.__se.target()?.id === "kopek:komur", null, { timeout: 9000 });
+  await se(() => window.__se.goto(60.6, 11.2));
+  await page.waitForFunction(() => window.__se.arrived(), null, { timeout: 9000 });
   await page.waitForTimeout(900);
   await page.screenshot({ path: join(out, "edeb-ikili.png") });
   await page.waitForFunction(() => ["pertan", "sahin"].includes(window.__se.target()?.id), null, { timeout: 9000 });

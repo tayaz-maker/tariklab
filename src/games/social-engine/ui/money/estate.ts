@@ -82,7 +82,7 @@ function mudurKutu(w: World, act: Act, rows: Rows): string {
   const s = w.player.mudur,
     x = mudur(w);
   if (!w.player.props.some((q) => q.kind !== "arsa")) return "";
-  if (!s || !x) return `<h4>Müdür tut</h4><p class="ph-none">Kiranın yüzde ${PAY}'ini alır; kiracıya, ustaya, geciken kiraya o bakar. Tadilat ve satış sende kalır.</p>${MUDURLER.map((q) => `<div class="ph-job"><b>${esc(q.ad)}</b><small>${esc(q.is)}</small><q>${esc(q.say)}</q><small>Nevzat: ${esc(q.clue)}</small>${act(`mudurtut:${q.id}`, `${q.ad} baksın`, w.player.done[`mudur:yok:${q.id}`] ? "telefonu açmıyor" : "")}</div>`).join("")}`;
+  if (!s || !x) return `<h4>Müdür tut</h4><p class="ph-none">Kiranın yüzde ${PAY}'ini alır; kiracıya, ustaya, geciken kiraya o bakar. Tadilat ve satış sende kalır.</p>${MUDURLER.map((q) => `<div class="ph-job"><b>${esc(q.ad)}</b><small>${esc(q.is)}</small><q>${esc(q.say)}</q><small>Nevzat: ${esc(q.clue)}</small>${act(`mudurtut:${q.id}`, `${q.ad} baksın`, w.player.shop?.subeler?.some((b) => b.mudur === q.id) ? "şubede çalışıyor" : w.player.done[`mudur:yok:${q.id}`] ? "telefonu açmıyor" : "")}</div>`).join("")}`;
   const a = s.ay,
     n = w.player.props.filter((q) => q.mud).length;
   return `<h4>Müdürün</h4><div class="ph-job on"><b>${esc(x.ad)}</b><small>${esc(x.is)} · ${n} yere bakıyor</small>${rows([["Bu ay kira", tl(a.gelir)], ["Masraf", tl(a.gider)], ["Payı", tl(a.pay)], ...(s.son ? ([["Geçen ay sana kalan", tl(r2(s.son.gelir - s.son.gider - s.son.pay))]] as [string, string][]) : [])])}

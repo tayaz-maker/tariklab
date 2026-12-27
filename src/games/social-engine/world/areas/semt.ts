@@ -41,6 +41,8 @@ export type Semt = {
   kulup?: Kulup;
   /** The corner somebody stands at of an evening, and who they are (sim/crime/yerkose.ts). */
   kose?: Kose;
+  /** A line at the desk and another on release. The station itself is the "karakol" service in the plan. */
+  karakol?: { masa: string; cikis: string };
   /** Who the rooms to let belong to; left out: the eldest of them. */
   evSahibi?: string;
   /** Where one prays here, by faith (sunni, alevi, hristiyan, yahudi). Goes with a service called `ibadet` at the door. */

@@ -1,5 +1,6 @@
 import { fightMinute } from "./crime/fight.ts";
 import { storyMinute, talesMinute } from "./people/story.ts";
+import { subeMinute } from "./work/sube.ts";
 import { pricesMinute } from "./money/prices.ts";
 import { duesMinute } from "./money/dues.ts";
 import { billsMinute } from "./money/bills.ts";
@@ -183,6 +184,7 @@ function minute(w: World, m: number): void {
   householdMinute(w, m);
   weddingMinute(w, m);
   duesMinute(w, m);
+  if (w.player.shop?.subeler?.length) subeMinute(w, m);
   billsMinute(w, m);
   cardMinute(w, m);
   nestMinute(w, m);
@@ -226,13 +228,15 @@ function minute(w: World, m: number): void {
 }
 
 /** A minute in another quarter. What is about the player goes on wherever they are: hunger, money, papers, the telephone, a conversation. What is
- *  about Daramcık's own streets waits there. Whatever takes the player by the arm and stands them before a door of Daramcık (a ward, a cell, a
- *  court) has taken them back there, and the quarter follows. */
+ *  about Daramcık's own streets waits there. A local station can let somebody out a long way from where they were taken in. Only the
+ *  moves after that release still need to be checked for a return to Daramcık. */
 function elsewhere(w: World, m: number): void {
-  const p = w.player,
-    { x, y } = p;
+  const p = w.player;
+  let { x, y } = p;
   pricesMinute(w, m);
-  playerMinute(w, m);
+  const out = playerMinute(w, m);
+  if (out === "karakol") ({ x, y } = p);
+  if (w.dogs?.length) dogMinute(w, m);
   fightMinute(w, m);
   marketMinute(w, m);
   financeMinute(w, m);
@@ -249,6 +253,7 @@ function elsewhere(w: World, m: number): void {
   familyMinute(w, m);
   householdMinute(w, m);
   duesMinute(w, m);
+  if (w.player.shop?.subeler?.length) subeMinute(w, m);
   billsMinute(w, m);
   cardMinute(w, m);
   nestMinute(w, m);
@@ -285,7 +290,7 @@ function elsewhere(w: World, m: number): void {
     weddingMinute(w, m);
     houseMinute(w, m);
   }
-  if (disarida(w) && Math.abs(p.x - x) + Math.abs(p.y - y) > 3) {
+  if (disarida(w) && (out === FIRST || Math.abs(p.x - x) + Math.abs(p.y - y) > 3)) {
     const at = { x: p.x, y: p.y };
     gec(w, FIRST);
     Object.assign(p, at);
@@ -316,6 +321,7 @@ export function paperMinute(w: World, m: number): void {
   familyMinute(w, m);
   householdMinute(w, m);
   duesMinute(w, m);
+  if (w.player.shop?.subeler?.length) subeMinute(w, m, true);
   billsMinute(w, m);
   cardMinute(w, m);
   nestMinute(w, m);

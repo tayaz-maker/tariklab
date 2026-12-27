@@ -22,7 +22,7 @@ import { hold } from "./body/vice.ts";
 import { text } from "./phone.ts";
 import { fits, nameOf, roadNear, strangers } from "./street/wheels.ts";
 import { adAl, adVer } from "./street/yeradi.ts";
-import { burasi, semtiOf, yerles } from "./yer.ts";
+import { burasi, evcilYerles, semtiOf, yerles } from "./yer.ts";
 
 export const KAPI = new Set(["kapi"]);
 /** Asleep with the rest of their quarter: until somebody comes. */
@@ -222,6 +222,7 @@ export function gec(w: World, to: string, kapi = 0, car = -1): void {
   w.cats = back?.cats ?? catsOf(w, to, m);
   w.dogs = back?.dogs ?? (to === FIRST ? undefined : []); // the three of the street are Daramcık's
   if (!w.dogs) delete w.dogs;
+  evcilYerles(w);
   w.street = back?.street ?? [];
   if (!back && to !== FIRST) strangers(w, w.street, dayOf(m));
   w.kareli = back?.kareli;

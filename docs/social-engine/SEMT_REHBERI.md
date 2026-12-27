@@ -32,7 +32,7 @@ Hangi yerler yazılacak, adları, kimlikleri, ön ekleri ve tanınacak yapılar�
 - **Denetçi gevşetilmez.** Denetçinin yanlış olduğunu düşünüyorsan PR'a yaz.
 
 Denetçinin gerçek yer için istediği en az: 22 bina (6'sı girilir), 28 komşu (hepsinin `own` ve `bio`su var), 90 pikselden büyük 5 yapı, 8 kendi resmi, 3 iş, 3 hikâye, 10 söylenti, 6 sohbet, yılda bir gün, üç araba ve iki motor yeri,
-iki cadde haritanın bir ucundan öbürüne, boş toprak en çok yüzde sekiz. Kadıköy'de 30 bina, 45 komşu, 4 iş, 5 hikâye var; ölçün odur.
+iki cadde haritanın bir ucundan öbürüne, boş toprak en çok yüzde sekiz. Kadıköy'de 31 bina, 45 komşu, 4 iş, 5 hikâye var; ölçün odur.
 
 ## 2. Dosyanın içi
 
@@ -140,13 +140,20 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
 
 ## 5. Bugün çalışan ve sonra gelecek olan
 
-| Çalışıyor (W1) | Sonraki paketlerde |
+| Çalışıyor | Sonraki paketlerde |
 |---|---|
-| Yürümek, girmek, oturmak, konuşmak, tanışmak, telefon numarası, alışveriş, garson, çay, yemek, kedi | Orada şuben (W3e) |
-| Semtin kendi işleri, hikâyeleri, yılda bir günü, söylentisi (W2) | Yerin kendi karakolu (W3e) |
-| Semtin kendi gündüzü ve gecesi, yağmur, kar, ışıklar, köşe haritası, büyük harita; oraya taşınmak, orada kirada oturmak (W3a) | Orada dükkân (W3e) |
+| Yürümek, girmek, oturmak, konuşmak, tanışmak, telefon numarası, alışveriş, garson, çay, yemek, kedi | |
+| Semtin kendi işleri, hikâyeleri, yılda bir günü, söylentisi (W2) | |
+| Semtin kendi gündüzü ve gecesi, yağmur, kar, ışıklar, köşe haritası, büyük harita; oraya taşınmak, orada kirada oturmak (W3a) | |
 | Kendi tramvayı, büyük yapıları, gece ışıkları (W2) | |
+| Uzaktan mülk ve müdür, yerel itibar, köşe ve tayfa (W3b–d) | |
+| Şube ve karakol (W3e), ikisi de isteğe bağlı | |
 | Vapur, otobüs, metro, şehirler arası otobüs (6 saat), yürüyerek (aynı ilçe), kendi aracınla gidiş dönüş; kayıt orada da alınır | Yolda yaşananlar (W4) |
 | Daramcık'taki kira, borç, dava, telefon işlemeye devam eder | |
 
-Kiralık evler `homes`tan kendiliğinden gelir. Satılık ev **yazma**; fikrini PR'a not et. Altyapısı gelince aynı dosyaya eklenir, haritaya dokunulmaz.
+Kiralık ve satılık evler `homes`tan gelir. Satılık evi ayrıca yazma.
+
+### Şube ve karakol nasıl yerleştirilir
+
+- Şube için sokaktan girilen bir binaya `venue: true` ve `door` ver. `odalar` içine `dukkan("sube", x0, y0, genişlik)` koy. `services` içinde bir `sube` hizmeti tezgâhın müşteri tarafında (`c.sube`) durur. Müdür için `w.sube` aynı odada kalır. Henüz gidilmemiş semtin adresini telefonda göstermek için `world/areas/index.ts` içindeki kendi satırına `sube` alanında binanın adını yaz. Örneği Kadıköy’deki Saatli Han.
+- Polis merkezi için kimliği semtin ön ekiyle başlayan bir bina kullan. Kadıköy’de `kad.karakol` ve `look.houses` içinde POLİS tabelası var. `services` içine bir `karakol` ekle. Sokaktaki kapının ortası x = (x0 + x1) / 2, y = y1 + 0.5 olmalı. Önünü boş bırak. Semte özgü karşılama ve çıkış sözleri için isteğe bağlı `karakol: { masa, cikis }` kullan. Çekilen aracı ve gözaltı kaydını oyun izler.

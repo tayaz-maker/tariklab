@@ -35,6 +35,7 @@ import { KADRAJ, albume } from "../sim/play/zanaat.ts";
 import { cityAt, cityX, closet, closetPage, closetPress, desk, drawCity, drawMini, elDurum, elKendi, elKey, elOyna, elOynuyor, gorulen, helpPage, kol, kolBakildi, kolDugme, kolPage, kolPress, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, placeIcon, places, ringPic, runPress, sendLife, sendPage, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, yuzDurum, yuzles, yuzlesKey, yuzlesiyor, zaman } from "./pages.ts";
 import { KINDS, horn, rideOf, roadNear } from "../sim/street/wheels.ts";
 import { decor, decorBar, decorFrame, decorPress, decorTap } from "./family/decor.ts";
+import { dukkan } from "./work/shop.ts";
 import { atShop, handsOn, shopName, stepOut, tend } from "../sim/work/shop.ts";
 import { atHome, stepClear } from "../sim/family/house.ts";
 import { omurOf } from "../sim/body/fate.ts";
@@ -875,7 +876,8 @@ function hud(w: World, now: number): void {
     $("toast").innerHTML = rich(w.toast.text);
     cards.at = -1e9; // it may be one line or three
   }
-  const quiet = now > toastUntil || !!w.convo;
+  // The last street hint can arrive on the very frame the phone opens.
+  const quiet = now > toastUntil || !!w.convo || panel === "phone" || panel === "svc";
   if ($("toast").hidden !== quiet) {
     $("toast").hidden = quiet;
     cards.at = -1e9; // the arrow makes room at once, not with the next look at the cards
@@ -1186,6 +1188,7 @@ function goSee(w: World, go: Go): void {
     if (spot && PARENT[go.svc ?? ""] !== "hayat") return walk(w, spot[0], spot[1], go.svc ? { kind: "at", x: spot[0], y: spot[1] } : null);
   }
   if (go.tab || go.svc) return openPanel("journal", go.tab ?? "life");
+  if (go.app === "dukkan" && go.arg === "sube") dukkan.leaf = "sube";
   tel.app = go.app ?? "home";
   tel.arg = go.arg ?? "";
   openPanel("phone");
@@ -1632,7 +1635,7 @@ $("panel").addEventListener("click", (e) => {
       else if (world.player.held && world.player.held !== away) {
         world.toast = { text: said, tick: world.tick };
         closePanel();
-      } else openService(svc.id, said);
+      } else openService(svc.id.startsWith("sube:") && id.endsWith(":evet") ? "sube" : svc.id, said);
     }
   } else if (b.dataset.posta) {
     postaPress(world, b.dataset.posta);
