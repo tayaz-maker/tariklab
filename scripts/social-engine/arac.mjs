@@ -77,6 +77,7 @@ export async function yaziChecks(browser, base) {
       Object.assign(window.__se.world().player, { x: 42.5, y: 9.5, money: 50 });
     });
     await page.keyboard.press("e");
+    if (await page.locator('[data-svc="go:kapi:kadikoy"]').count()) await page.locator('[data-svc="go:kapi:kadikoy"]').tap();
     await page.locator('[data-svc="git:kadikoy:dolmus"]').tap();
     await page.waitForSelector("#otobus p");
     await page.waitForTimeout(240);

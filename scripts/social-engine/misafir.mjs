@@ -33,6 +33,7 @@ export async function misafirChecks(browser, base, out) {
       return id;
     };
     const driver = await offer(false);
+    if (await page.locator('[data-svc="go:kapi:kadikoy"]').count()) await page.locator('[data-svc="go:kapi:kadikoy"]').tap();
     await page.locator(`[data-svc="git:kadikoy:misafir:${driver}"]`).tap();
     await page.locator('[data-yolcu="sor"]').tap({ timeout: 8000 });
     assert.equal(await se(() => window.__se.world().yolda.how), "misafir:" + driver);

@@ -1485,7 +1485,14 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 
 **[Karar]** (sahibi, 27 Aralık 2026, 21:20): "boğaziçi'ni ekledim çünkü üniversiteden arkadaş edinir … okumaya boğaziçi'nden kabul alabiliyorsun (başlangıç seçeneklerinde eğer "galatasaray lisesi" mezunu olma tercihi ile başlarsan, üniversitede boğaziçi üniversite'sinden (bölümler sen ayarla (lisans)) başlama hakkın oluyor öğrenci olarak."
 
-Sırada. Üniversiteliler yetişkindir; açık sahne yazılmaz.
+**Yazıldı.** Üniversiteliler yetişkindir (en küçüğü 21); açık sahne yazılmaz.
+
+- **Başlangıç:** yeni geçmiş "Galatasaray Lisesi mezunu". Yalnız seçilir; "Rastgele" eskisi gibi ilk altıdan çeker, böylece tohumlar değişmez. Altında bölüm sorulur, "Şimdi değil" de denebilir; hak durur.
+- **Sekiz bölüm [Öneri]:** İşletme, Ekonomi, Tarih, Türk Dili ve Edebiyatı, Çeviribilim (Güney); Bilgisayar Mühendisliği, Fizik, Psikoloji (Kuzey). Sekiz dönem, harç yok, her birinin dersi başka söz söyler. Liseden gelmeyene kapı zihin 8 ile açılır **[Öneri]**.
+- **Yol:** okul başka semttedir. Durağa yol kadar erken varılır, eve o kadar geç dönülür (Daramcık'tan 100 dakika). Kampüsteyken kapıdan girilir. Başka şehirden gidilmez.
+- **Arkadaş:** yan sırada üç öğrenci. Derslerde yakınlaşır, numarasını kendi yollar. Orta Saha'da çay, ortak ders; Güney Kapı'da dört kulüp (dağcılık, tiyatro, caz korosu, münazara), her dördüncü toplantı bir gece; 18–20 Mayıs bahar şenliği.
+- **Sevgili:** Sarıyer'in on yetişkin öğrencisiyle Daramcık'takiler gibi flört, çıkma, nişan, evlilik (`Semt.bekar`; başka semt de bu listeyi yazabilir). Evlenen eşyasıyla gelir. Bir semt hikâyesi "sevgili" diye biterse artık hayatta da sevgilidir (Duru).
+- **Teknik:** `world/work/schools.ts` (`BOGAZICI`), sözler `world/work/bogazici.ts`, kural `sim/work/bogazici.ts` ve `sim/work/school.ts` (`okulYolu`). Kayıt biçimi 11, yeni alan yok; sayaçlar `done` ve `school.f` içinde. Sınama `tests/bogazici.test.ts`, sayfada `tour.mjs … bogazici`.
 
 ## W4–W8 Büyük dünya
 

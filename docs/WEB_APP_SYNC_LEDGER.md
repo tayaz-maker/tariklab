@@ -3587,3 +3587,11 @@ and saves are untouched. What was found and repaired:
 - Saves keep version 11 and the existing keys. A metrobus ticket, a special property, the state of a racon table, a match-day record and the counters of the trips are optional. No new permissions, media files or dependencies.
 - The checks of this game may run longer before they are cut off (`social-engine-quality.yml`: 60 and 120 minutes); none was removed or loosened.
 - Native follow-up: no.
+
+## 2026-12-27 — SOCIAL ENGINE: Istanbul's next five, and Boğaziçi University
+
+- Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye and Sarıyer can be visited, lived and worked in, each with a property of its own; the metrobus stops at Mecidiyeköy and Eyüpsultan as well.
+- A new past, by choice only: a graduate of Galatasaray Lisesi, who may start as a student of Boğaziçi in one of eight departments. Chance still deals the six it always dealt, so a seed gives the life it gave.
+- A school may stand in another quarter: one leaves from the stop in time for the road. Clubs, the grass of the campus, three days of festival in May; its students, all of them grown up, may be courted and married as neighbours are.
+- Saves keep version 11 and the existing keys; no new fields, permissions, media files or dependencies.
+- Native follow-up: no.

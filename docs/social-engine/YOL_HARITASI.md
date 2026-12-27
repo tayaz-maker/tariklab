@@ -80,13 +80,13 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **M1** | Yerin mekânları: her semte yakışan gündüz, akşam ve gece (Claude; metinlerin çoğu Astra) | **Bitti, canlıda** | 1 var |
 | **A3** | İzmir'in sekizi: Konak, Karşıyaka, Bornova, Buca, Bayraklı, Balçova, Karabağlar, Gaziemir; toplu taşıma 2026–2027'ye göre (Astra) | **Bitti, canlıda** | |
 | **A4** | İstanbul, birinci dalga (12): Eminönü, Sultanahmet, Beyoğlu, Galata, Beşiktaş, Ortaköy, Bebek, Üsküdar, Kuzguncuk, Balat, Karagümrük, Adalar ([YERLER.md](YERLER.md#i̇stanbul)) | **Bitti, canlıda** | |
-| **A5** | İstanbul, ikinci dalga (5): Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye, Sarıyer (Boğaziçi Üniversitesi'nin iki yerleşkesi). **Ertelendi [Karar]** (27 Aralık 21:21): Gaziosmanpaşa, Bakırköy, Ataşehir, Beykoz, Sarıyer'in kalanı; "belki daha çok semt ekleyebiliriz istanbula veya daha çok detay ile". Yapılmıyor **[Karar]**: Maltepe, Kartal, Pendik, Beylikdüzü | **Yazıldı (Astra); Claude denetliyor** | |
+| **A5** | İstanbul, ikinci dalga (5): Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye, Sarıyer (Boğaziçi Üniversitesi'nin iki yerleşkesi). **Ertelendi [Karar]** (27 Aralık 21:21): Gaziosmanpaşa, Bakırköy, Ataşehir, Beykoz, Sarıyer'in kalanı; "belki daha çok semt ekleyebiliriz istanbula veya daha çok detay ile". Yapılmıyor **[Karar]**: Maltepe, Kartal, Pendik, Beylikdüzü | **Bitti, canlıda** (kalan semtler ertelendi) | |
 | **M2** | **Her semtin kendi oyunu [Karar]:** her yerde yalnız orada olan bir mekanik; racon mahalleleri ve çeteleri, Adalar'da fayton ve köşk, çarşıda pazarlık, Boğaz turu, maç günü, hipodrom, her semtin özel mülkü; Daramcık'ta hepsi ([M2](PAKETLER.md#m2-semtin-kendi-oyunu)) | **Bitti, canlıda** | |
 | **V3** | **Metrobüs [Karar]** (27 Aralık 20:53): gerçek hat, 44 durak, 24 saat; yalnız hattın yanındaki semtlerde (Kadıköy, Karagümrük, Balat; Mecidiyeköy ve Eyüpsultan A5 ile) ([V3](PAKETLER.md#v3-metrobüs)) | **Bitti, canlıda** | 1 var |
-| **U1** | **Boğaziçi [Karar]** (27 Aralık 21:20): başlangıçta Galatasaray Lisesi mezunu olana Boğaziçi'nde lisans; üniversiteden arkadaş ve sevgili (hepsi yetişkin) | **Sırada (Claude)** | 1 yok |
+| **U1** | **Boğaziçi [Karar]** (27 Aralık 21:20): başlangıçta Galatasaray Lisesi mezunu olana Boğaziçi'nde lisans, sekiz bölüm; kulüpler, çim, bahar şenliği; üniversiteden arkadaş ve sevgili (hepsi yetişkin) ([U1](PAKETLER.md#u1-boğaziçi)) | **Bitti, canlıda** | 1 var |
 | W4–W8 | İlçelerin kendi düzeni ve ekonomisi, yolda yaşananlar, spor ve su, yeni şehirler | Sonra (Claude) | 2 yok |
 
-**Sayıyla:** 12. bölümdeki 162 satırın 157’si çalışıyor, beşi yok. Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** 12. bölümdeki 162 satırın 158’i çalışıyor, dördü yok. Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -577,7 +577,7 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Hipodromda yarış ve ganyan | Sahibinin sözü, GTA 6 | **Var** (Buca) | M2 |
 | Her semtin özel mülkü: al, onar, işlet (ada köşkü, eski han, yarış atı, eski sinema…) | Sahibinin sözü, GTA 6, TC SIM | **Var** (`ozel.ts`) | M2 |
 | Geceyi başka semtte geçirmek: oda, kendi yerin, bank | Türkiye, GTA 6 | **Var** (`ada.ts`) | M2 |
-| Boğaziçi Üniversitesi: Galatasaray Lisesi mezunu olarak başlayana lisans, kampüs hayatı, üniversiteli arkadaş ve sevgili | Sahibinin sözü, Sims | Yok | U1 |
+| Boğaziçi Üniversitesi: Galatasaray Lisesi mezunu olarak başlayana lisans, kampüs hayatı, üniversiteli arkadaş ve sevgili | Sahibinin sözü, Sims | **Var** (`bogazici.ts`) | U1 |
 | Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | Yok | W2, W4 |
 | Avcılık, kamp, dağ, tekne ve su sporları (Daramcık'a uymaz, gerçek yeri gelince) | GTA 6 | Yok | W4 ve sonrası |
 | Mini golf ve golf, yamaç paraşütü, ganimetli dalış, drone yarışı, gösteri atlayışı | GTA 6 | Yok | W4 |
@@ -594,6 +594,7 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
+- **27 Aralık 2026, A5 ve U1.** Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye ve Sarıyer oyunda, her birinin kendi özel mülkü var. Boğaziçi Üniversitesi açıldı: Galatasaray Lisesi mezunu olarak başlayan bölümünü seçer. Kalan semtler Astra’nın limiti yenilenince.
 - **27 Aralık 2026, V3.** Metrobüs geldi: gerçek hat, yalnız hattın yanındaki semtler. İkinci dalgadan Gaziosmanpaşa, Bakırköy, Ataşehir, Beykoz ve Sarıyer’in kalanı ertelendi **[Karar]**; Boğaziçi plana girdi (U1).
 - **27 Aralık 2026, A4 ve M2.** Sahibinin sözü: "istanbul en detaylısı olanı", "her semtin kendi özel mekanikleri, özellikleri ve seçenekleri olacak", "her semte özel böyle bir özel mal mülk ekle", "daramcık'ta her şey olacak". Astra on iki semt yazdı; hepsi denetlendi, oyunları Claude yazdı. Düzeltilenler: bir okul flamasındaki kulüp arması söküldü (okulun adı, yılı ve renkleri durur), meydandaki küçük Galata Kulesi damların arkasına alındı, Balat'ta kırıcı bir eski çarşı adı değişti, ampul ipleri sokak levhalarının arkasından geçiyor, uzun levhaların önündeki direkler kaydırıldı, iki satılık yerin kapısını kapatan kasa ve saksı kalktı. Kadıköy İstanbul çıtasına çıktı. Maltepe, Kartal, Pendik ve Beylikdüzü listeden çıktı **[Karar]**.
   **[Öneri]** Fayton yalnız adadadır; Daramcık'ın caddesinden tramvay geçtiği için orada yürümez. Yolda kalan için geceleme her semte yazıldı.

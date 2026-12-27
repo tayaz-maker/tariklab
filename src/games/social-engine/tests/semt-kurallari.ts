@@ -475,6 +475,7 @@ export function semtHatalari(id: string, ilce: string, s: Semt, file?: string): 
     // ---- what they say ----
     const said = Object.keys(s.own).length;
     no(said >= Math.min(EN_AZ.soz, s.kisiler.length) || s.on === "orn.", `${said} komşunun kendi sözü var, en az ${EN_AZ.soz}`);
+    for (const k of s.bekar ?? []) no((s.kisiler.find((n) => n.id === k)?.age ?? 0) >= 21, `bekar: ${k} yok ya da yirmi birinden küçük`);
     for (const k of [...Object.keys(s.own), ...Object.keys(s.bio), ...s.kadinlar]) no(s.kisiler.some((n) => n.id === k), `söz ya da kadinlar: ${k} diye biri yok`);
     for (const [k, l] of [...Object.entries(s.own), ...Object.entries(s.bio)]) for (const t of l) no(t.length > 12 && t.length < 130 && !/\s$|^\s/.test(t), `${k}: söz çok kısa, çok uzun ya da boşluklu: "${t}"`);
 
