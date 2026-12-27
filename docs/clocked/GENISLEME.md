@@ -53,11 +53,10 @@ Küçük harita bulunduğun semti, Atlas beşini birden gösterir.
 | **A1** | Öteki üç semtin içeriği, dört semtin görselleri (6. bölüm) | **Astra Codex** | dalda tamam |
 | **A2** | Sanayi, Sahil ve Meydan'ın sokağı, dükkân işleri ve üç mesleğin oyunu (7. bölüm) | **Astra Codex** | [dalda oynanır, ölçüm raporu](../../scripts/clocked/icerik/RAPOR.md) |
 | F1 | Beceri, kıdem, çanta, ev ve üç tarafın kuralları; dört mesleğin robotlarla ay ölçümü | Fable 5.2 | bitti ([TASARIM 25](TASARIM.md)) |
-| **O1** | Birleştirme, telefon ekranları, üç tarayıcı, kayıt sınaması (8. bölüm) | **Opus 5.6** | sırada |
-| F2 | Son cila: konuşmalar, yan sonlar, ilk saatin akışı | Fable 5.2 | O1'i bekler |
+| O1 | Birleştirme, telefon ekranları, üç tarayıcı, Hüner sayfası, dört yan son, ev ve taraf ölçümü | Opus 5.6 | bitti ([TASARIM 26](TASARIM.md)) |
+| F2 | Son cila: konuşmalar, ilk saatin akışı | Fable 5.2 | isteğe bağlı, yayından sonra |
 
-**Hepsi tek dalda birikir: `clocked/genisleme`.** Tarık'ın sözü (27 Aralık): "Her şey yayına hazır olana dek yayınlamayacağız."
-Ara paket yayımlanmaz, `main` dalına hiçbir şey birleşmez, birleştirme isteği açılmaz. Her paket yine de oynanabilir biter.
+Hepsi `clocked/genisleme` dalında birikti ve Tarık'ın "yayınla bitir" sözüyle (27 Aralık) tek seferde yayına çıktı. Sonraki işler yine kendi dalında, yayın yine onun sözüyle.
 
 ## 5. Bozulmayacaklar
 
@@ -128,15 +127,8 @@ sokak olayları, küçük harita, Atlas, kayıt ve ölüm kendiliğinden çalı�
 - Her meslek `test/semt.py` içindeki tezgâh ölçümünün eşini alır: usta, orta, sakar, açgözlü.
 - Ölçü: semte giriş en çok 400 ms, toplam ağırlık en çok 14 MB, ilk açılış bugünkünü geçmez.
 
-## 8. O1: birleştirme (Opus 5.6)
+## 8. Kalanlar
 
-F1'den kalanlar ve yayından önce bakılacaklar:
-
-1. **Üç tarayıcı.** `test/semt.py` ve `test/gelisim.py` Firefox ve WebKit'te (`test/motorla.py`); A2 ve F1 yalnız Chromium'da koşuldu.
-2. **Telefon ekranları.** `test/arayuz.py` içine gelişim ekranları: İşler sayfasındaki beş satır, üyelik ve rehin seçenekleri olan uzun dükkân menüleri (320×523, 750×295).
-   Kumaşçı'da altı, Emanetçi'de yedi seçeneğe kadar çıkıyor; küçük ekranda son seçenek görünmeli.
-3. **Gelişim için kendi sayfası.** Şimdilik İşler sayfasının sonunda beş yazı. Çanta ve beceriler dokunulur bir ekran ister.
-4. **Ev ve taraf ölçümü.** Sıra bilen bir robot: önce birikim, sonra soba ya da üyelik. `test/semt-ay.py` içindeki `rakkas-oda` ilk gün alıp evsiz kalıyor.
-5. **Bir saatlik gerçek zamanlı oyun** (`test/dayaniklilik.py`) semtlerle; bellek ve kare hızı.
-6. **Gerçek telefon.** Kimse denemedi.
-7. Yayın yok: hepsi bittiğinde tek PR, Tarık'ın sözüyle.
+1. **Gerçek telefon.** Ölçüler tarayıcıda taklit edildi, elde denenmedi.
+2. **F2 cilası.** Yayındaki oyunun üstüne: konuşmalar, ilk saatin akışı, oyuncudan gelen sözler.
+3. **İnsan eli.** El becerisinin faydasını ve üç yeni işin zorluğunu robot değil oyuncu söyler.

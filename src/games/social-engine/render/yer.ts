@@ -6,7 +6,7 @@ import { block, c, planks } from "./kit.ts";
 import { wordWidth, write } from "./font.ts";
 import { OUT, Pix, dk, hex, lt, type Ink } from "./pix.ts";
 
-type Made = { g: Pix; ox: number; oy: number; sh?: [number, number, number, number]; lit?: Pix; /** What of it shines by itself at night: where, how large, and the colour it throws on the street. */ neon?: [number, number, number, number, string] };
+type Made = { projektor?: [number, number, number, string][]; g: Pix; ox: number; oy: number; sh?: [number, number, number, number]; lit?: Pix; /** What of it shines by itself at night: where, how large, and the colour it throws on the street. */ neon?: [number, number, number, number, string] };
 /** What the plates say, in two lines. */
 export const LEVHA: [string, string][] = [["SOKKUM", "SOKAK"], ["AMVERE", "ÇIKMAZI"], ["AMCIKLI", "YOKUŞU"], ["AMISULU", "PARKI"], ["KANGELE", "İSKELESİ"], ["AMAĞACI", "ÇAY BAHÇESİ"]];
 const BLUE = hex("#1d4fae"),
@@ -31,7 +31,9 @@ export const YER: Record<string, (a: number) => Made> = {
     g.r(1, 1, w, 23, ink).r(1, 1, w, 1, lt(ink, 2)).r(1, 23, w, 1, dk(ink, 1.6)).r(2, 2, w - 2, 1, c.white).r(2, 22, w - 2, 1, c.white).r(2, 2, 1, 21, c.white).r(w - 1, 2, 1, 21, c.white);
     write(g, 1 + Math.round((w - wordWidth(up)) / 2), 3, up, c.white);
     write(g, 1 + Math.round((w - wordWidth(down)) / 2), 12, down, a === 3 || a === 5 ? c.gold : c.white);
-    return { g: g.line(OUT), ox: -(w >> 1), oy: -40, sh: [0, 0, w >> 1, 2] };
+    // at night a small lamp shines on it, so that it can be read; its light lies on whoever walks by as well
+    g.line(OUT);
+    return { g, lit: g, ox: -(w >> 1), oy: -40, sh: [0, 0, w >> 1, 2], projektor: [[w >> 1, 11, Math.round(w * 0.62), "#ffe9c0"]] };
   },
   /** Buckets of flowers under a pink awning. */
   cicekci: () => {

@@ -75,8 +75,8 @@ const Gelisim = (() => {
     return t === 'oda' ? 'Sandık ayda bir açılır, bu ay sana açıldı. On dört dükkânın payı. Sayma, ayıp olur.' : 'Grev fonu. Greve çıkmadık ama fon çıktı. Al, sırayla alıyoruz.';
   }
   const uyelik = (t, alt) => {
-    const g = G.gelisim?.taraf, kapali = uye(t) ? 'üyesin' : g?.eski.includes(t) ? 'defterden silindin' : 0;
-    return [{id:'g_' + t, t:TARAF[t][0] + '’na yazıl', h:enf(a.aidat), alt:alt + (g?.uye && !kapali ? ' · ' + TARAF[g.uye][0] + ' seni siler' : ''), kapali},
+    const g = G.gelisim?.taraf, kapali = g?.eski.includes(t) ? 'defterden silindin' : 0;
+    return [...(uye(t) ? [] : [{id:'g_' + t, t:TARAF[t][0] + '’na yazıl', h:enf(a.aidat), alt:alt + (g?.uye && !kapali ? ' · ' + TARAF[g.uye][0] + ' seni siler' : ''), kapali}]),
       ...(uye(t) && !g.kapi ? [{id:'g_kapi', t:{oda:'Oda sandığından pay iste', sendika:'Grev fonundan pay iste', idare:'Köprü harcında memur indirimi'}[t],
         alt:t === 'idare' ? 'harç −%' + Math.round(100 - a.harc * 100) : '+' + fmt(a.fon) + ' · bir kere', kapali:kapiNotu(t)}] : [])];
   };
@@ -149,7 +149,7 @@ const Gelisim = (() => {
   {
     const eski = Semt.hizmet.lokal; // Lokal aidatı kendi alır. Buradan yalnız silinen geri yazılmaz ve fon eklenir.
     Semt.hizmet.lokal = {
-      sc: () => [...eski.sc().map(o => o.id === 'uye' && G.gelisim?.taraf.eski.includes('sendika') ? {...o, kapali:'defterden silindin'} : o), ...uyelik('sendika', '').slice(1)],
+      sc: () => [...eski.sc().map(o => o.id === 'uye' && G.gelisim?.taraf.eski.includes('sendika') ? {...o, kapali:'defterden silindin'} : o), ...uyelik('sendika', '').filter(x => x.id === 'g_kapi')],
       async yap(c) { if (c === 'g_kapi') return kapi('sendika'); const r = await eski.yap(c); esitle(); return r; }
     };
   }
@@ -177,19 +177,57 @@ const Gelisim = (() => {
   /* ---------- telefon ve dekont ---------- */
   const ozet = () => Object.keys(BECERI).map(k => BECERI[k][0] + ' ' + basamak(k)).join(' · ');
   const kidemler = () => Object.keys(ISLER).filter(kez).map(id => ISLER[id][1] + ': ' + (kidem(id) ? a.adlar[kidem(id) - 1].toLocaleLowerCase('tr') : 'yeni') + ', ' + kez(id) + ' gün');
+  // Kendi sayfası: dört çubuk, altı göz, dört ev eşyası, kıdem ve taraf. Göze dokununca ne işe yaradığı yazar.
+  const ESYA_SOZ = {cark:'Emanetçi alır. Hikâyesi olan birine hediye de edilir.', kumas:'Kumaşçı Rıza alır. Hediye de edilir.',
+    toz:'Kanıt. Meydanda Gazete’ye ya da Karakol’a gider, ikisine birden değil.', kutu:'Üç gün dursun, Sıdıka’ya geri ver.'};
   Dakka.bagla('isler', api => {
     if (!G.semtler || G.ebediye || G.kule) return;
-    const g = d(), ev = Object.keys(a.ev).filter(id => g.ev[id]).map(esyaAdi);
-    api.yazi('Beceriler · ' + ozet(), 'Semtlerde kullandıkça artar. ' + Object.values(BECERI).map(b => b[0] + ': ' + b[1]).join('. ') + '.');
-    if (kidemler().length) api.yazi('Kıdem', kidemler().join(' · ') + '. ' + a.kidem.join(', ') + '. günlerde çırak, kalfa, usta.');
-    api.yazi('Çanta · ' + canta().length + '/' + a.goz, canta().length ? canta().map(esyaAdi).join(', ') + (g.rehin ? ' · rehinde: ' + esyaAdi(g.rehin.id) : '') : 'Boş.' + (g.rehin ? ' Rehinde: ' + esyaAdi(g.rehin.id) + '.' : ''));
-    api.yazi('Ev', ev.length ? ev.join(', ') + '.' : 'Sobayı Hurdalık, kilidi Tamirhane, radyoyu Gazete, şilteyi Kumaşçı Rıza satar. Eve götürünce kurulur.');
-    api.yazi('Taraf', g.taraf.uye ? TARAF[g.taraf.uye][0] + ' · ' + g.taraf.gun + '. günden beri.' + (g.taraf.kapi ? '' : G.gun < a.kapiGun ? ' Ayın ' + a.kapiGun + '. gününden sonra kapısını çal.' : ' Son hafta: kapısını çal.') : 'Hiçbirine yazılmadın. Esnaf Odası, Hat Sendikası, Vakit İdaresi: yalnız biri.');
+    api.git('huner', 'Hüner · ' + ozet() + ' · çanta ' + canta().length + '/' + a.goz);
   });
+  Dakka.bagla('huner', api => {
+    if (!G.semtler || G.ebediye || G.kule) return api.yazi('Hüner', 'Semtlere gidince dolar.');
+    const g = d(), kok = document.createElement('div'); kok.id = 'huner';
+    const e = (ust, tip, sinif, s) => { const x = document.createElement(tip); if (sinif) x.className = sinif; if (s) x.textContent = s; ust.append(x); return x; };
+    const bilgi = document.createElement('p'); bilgi.id = 'hunerNot'; bilgi.setAttribute('role', 'status');
+    const yaz2 = s => { bilgi.textContent = s; };
+    const dugme = (ust, sinif, ad, s) => { const b = e(ust, 'button', sinif); b.type = 'button'; b.onclick = () => { for (const x of kok.querySelectorAll('.secili')) x.classList.remove('secili'); b.classList.add('secili'); yaz2(ad + ' · ' + s); }; return b; };
+    e(kok, 'h3', '', 'Beceriler');
+    const bec = e(kok, 'div', 'beceriler');
+    for (const [k, [ad, s]] of Object.entries(BECERI)) {
+      const n = basamak(k), son = a.esik[n], b = dugme(bec, 'beceri', ad + ' ' + n + '/5', s.charAt(0).toLocaleUpperCase('tr') + s.slice(1) + '.' + (son ? ' Sonraki basamağa ' + (son - g.xp[k]) + ' puan.' : ' En üst basamak.'));
+      e(b, 'span', '', ad); const c = e(b, 'i', 'cubuk'); for (let i = 0; i < 5; i++) e(c, 'i', i < n ? 'dolu' : ''); e(b, 'b', '', String(n)); b.setAttribute('aria-label', ad + ', 5 üzerinden ' + n);
+    }
+    e(kok, 'h3', '', 'Çanta ' + canta().length + '/' + a.goz);
+    const gozler = e(kok, 'div', 'gozler');
+    for (let i = 0; i < a.goz; i++) { const id = canta()[i]; if (id) e(dugme(gozler, 'goz', esyaAdi(id), a.ev[id] ? 'Eve götürünce kurulur. ' + EV_SOZ[id] : ESYA_SOZ[id] || 'Dursun.'), 'span', '', esyaAdi(id)); else e(gozler, 'div', 'goz bos', 'boş'); }
+    e(kok, 'h3', '', 'Ev');
+    const ev = e(kok, 'div', 'gozler ev');
+    for (const [id, [ad, fiyat, yer]] of Object.entries(a.ev)) {
+      const var2 = !!g.ev[id], satan = {hurda:'Zemberek’te Hurdalık', tamirhane:'Zemberek’te Tamirhane', gazete:'Yelkovan’da Meydan Gazetesi', kumasci:'Rakkas’ta Kumaşçı Rıza'}[yer];
+      e(dugme(ev, 'goz' + (var2 ? '' : ' yok'), ad, EV_SOZ[id] + (var2 ? (G.evsiz ? ' Evsizken işlemez.' : ' Evde kurulu.') : ' ' + satan + ' satar, ' + fmt(enf(fiyat)) + '.')), 'span', '', ad + (var2 ? ' ✓' : ''));
+    }
+    kok.append(bilgi); yaz2('Bir kutuya dokun, ne işe yaradığını yazsın.');
+    api.ekle(kok);
+    api.yazi('Kıdem', kidemler().length ? kidemler().join(' · ') + '. ' + a.kidem.join(', ') + '. günlerde çırak, kalfa, usta.' : 'Semtlerde çalışınca yazılır. ' + a.kidem.join(', ') + '. günlerde çırak, kalfa, usta.');
+    api.yazi('Taraf', g.taraf.uye ? TARAF[g.taraf.uye][0] + ' · ' + g.taraf.gun + '. günden beri.' + (g.taraf.kapi ? '' : G.gun < a.kapiGun ? ' Ayın ' + a.kapiGun + '. gününden sonra kapısını çal.' : ' Son hafta: kapısını çal.') : 'Hiçbirine yazılmadın. Esnaf Odası, Hat Sendikası, Vakit İdaresi: yalnız biri.');
+    if (g.rehin) api.yazi('Rehin', esyaAdi(g.rehin.id) + ' Emanetçi’de. ' + fmt(g.rehin.m) + ' ile geri alınır, son gün ' + g.rehin.gun + '.');
+  });
+
+  /* ---------- yan sonlar ---------- */
+  // Otuzuncu gece. Bir tarafın kapısını açan onunla, açmayan usta kendi işiyle kapatır ayı.
+  const YAN = {
+    oda:['Çarşının adamı', ['riza', 'On dört dükkân bu ay senin adına kepenk açtı. Defterde “borçlu” yazmıyor, “komşu” yazıyor.'], 'Bizi çarşıda soruyorlarmış. Borç için değil, çay için. Alışamadım.'],
+    sendika:['Hattın sözü', ['suna', 'Bant yarın yarım saat geç başlayacak. Sebebini soranlara senin adını verdik. Kızma, kalabalığız.'], 'Yarım saat geç başlayacaklarmış. Otuz günde ilk defa biri zamanı bizim için durdurdu.'],
+    idare:['İçerideki imza', ['lutfi', 'Sicil temiz, paso süresiz. Mahallenizden gelen dilekçeler artık sizin masanızda bekleyecek. Hayırlı olsun mu diyelim?'], 'Paso cebinde, adın listede. Nuri selamı kısa kesti bugün. Sen de fark ettin.'],
+    usta:['Elin işi tanıdı', ['ben', 'Aynı işte on beş gün. Artık saat sormuyorum, elim biliyor. Usta dediler, dönüp arkama baktım.'], 'Usta olmuşsun. Babam da ustaydı. O saat tamir ederdi, sen saat yetiştiriyorsun.']
+  };
+  const yanSon = () => G.gelisim?.taraf.kapi || (Object.keys(ISLER).some(i => kez(i) >= a.kidem[2]) ? 'usta' : null);
+  async function aySonu() { const s = YAN[yanSon()]; if (!s) return; await de2(...s[1]); await de2('elif', s[2]); }
   function fis(s) {
     const g = G.gelisim; if (!g || !G.semtler?.gorulen.length) return; // Sokağından hiç çıkmayanın dekontu eskisiyle aynı kalır.
     const l = [Object.keys(BECERI).some(basamak) ? ozet() : '', ...kidemler().filter(x => !x.includes('yeni')), g.taraf.uye ? TARAF[g.taraf.uye][0] : ''].filter(Boolean);
+    if (G.aySonu && yanSon()) l.push('“' + YAN[yanSon()][0] + '”');
     if (l.length) s.splice(s.length - 1, 0, ['Hüner', l.join(' · ')]);
   }
-  return {basamak, xp, el, carpan, bedel, yol, yuru, kidem, vardiya, uye, perf, satis, sofra, bilet, tak, evde, eve, tahsil, sabah, ilan, hediye, hediyeVer, fis, esitle};
+  return {basamak, xp, el, carpan, bedel, yol, yuru, kidem, vardiya, uye, perf, satis, sofra, bilet, tak, evde, eve, tahsil, sabah, ilan, hediye, hediyeVer, fis, esitle, yanSon, aySonu};
 })();

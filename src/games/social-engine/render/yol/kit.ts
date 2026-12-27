@@ -29,6 +29,8 @@ export type Sahne = {
   agiz?: "ben" | "o";
   /** The old tram of one car, rather than the long new one. */
   eski?: boolean;
+  /** A suburban train: above the ground, and longer than a tram. */
+  banliyo?: boolean;
   /** How much of the top is under a telephone's notch. */
   pay?: number;
 };

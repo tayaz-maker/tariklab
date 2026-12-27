@@ -5,6 +5,7 @@ import { hash } from "../../core/rng.ts";
 import { TPM, minuteOf, todOf } from "../../core/time.ts";
 import { r2 } from "../../core/money.ts";
 import { isWinter } from "../../core/season.ts";
+import { RENK } from "../../render/otobus.ts";
 import { PAINT } from "../../render/wheels.ts";
 import { css } from "../../render/pix.ts";
 import { SURE, YOLU, ciz } from "../../render/yol/index.ts";
@@ -14,7 +15,7 @@ import { busPace } from "../../sim/street/otobus.ts";
 import { duraklar, rideX } from "../../sim/street/tram.ts";
 import { KINDS } from "../../sim/street/wheels.ts";
 import { burasi, semtiOf } from "../../sim/yer.ts";
-import { kapilarOf, kayitOf, semtAdi } from "../../world/areas/index.ts";
+import { kapilarOf, kayitOf, semtAdi, semtOf } from "../../world/areas/index.ts";
 import { LAFLAR } from "../../world/street/laflar.ts";
 import { ilOf } from "../../world/turkiye.ts";
 
@@ -31,7 +32,6 @@ const buyuk = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.sli
 /** At most six stops are shown: the first, the last, and some between. */
 const seyrek = (d: string[]): string[] => (d.length <= 6 ? d : Array.from({ length: 6 }, (_, i) => d[Math.round((i * (d.length - 1)) / 5)]));
 const HOW: Record<string, Tur> = { durak: "otobus", dolmus: "dolmus", taksi: "taksi", metro: "metro", tramvay: "tramvay", iskele: "vapur", otogar: "otogar", yaya: "yaya", kamyon: "tasima" };
-const OTOBUS: Record<string, string> = { istanbul: "#d8323f", ankara: "#c02a4a", izmir: "#2f7ad0" };
 
 /** Seconds a journey with choices in it takes at its own pace (sim/street/otobus.ts), from one minute to another. */
 function sureler(w: World, a: number, b: number): number {
@@ -50,6 +50,7 @@ function simdi(w: World): { key: string; son: number } | null {
   if (p.held === "tramvay") return p.ride && rideX(w) !== null ? { key: `tram|${p.ride.m0}`, son: p.ride.m1 } : null;
   return null;
 }
+const BANLIYO = new Set(["Marmaray", "B2", "Başkentray", "İZBAN"]);
 /** Everything its picture needs that does not change on the way. */
 function kur(w: World, key: string): Yol {
   const p = w.player, y = w.yolda, m = minuteOf(w), nerden = y?.nerden ?? burasi(w), il = ilOf(kayitOf(nerden)?.ilce ?? "kadikoy")?.id ?? "istanbul",
@@ -68,17 +69,22 @@ function kur(w: World, key: string): Yol {
     tur: Tur = y.how.startsWith("araba:") ? (benim && KINDS[benim.k]?.two ? "motor" : "araba") : y.how.startsWith("misafir:") ? "misafir" : (HOW[y.how] ?? "otobus"),
     ad = semtAdi(y.to), sehir = (id: string): string => ilOf(kayitOf(id)?.ilce ?? "")?.ad ?? id,
     q: Partial<Sahne> = { ...ortak, nereden: kapilarOf(nerden).find((k) => k.tur === y.how)?.ad ?? semtAdi(nerden), nereye: ad };
-  if (tur === "otobus") q.renk = OTOBUS[il];
+  if (tur === "otobus") q.renk = RENK[il] ?? RENK.istanbul;
   if (tur === "dolmus") q.renk = il === "istanbul" ? "#ffc21f" : "#3a7ad0";
   if (tur === "vapur") q.nereden = semtAdi(nerden);
   if (tur === "otogar") Object.assign(q, { nereden: sehir(nerden), nereye: sehir(y.to), soz: laf("otogar") });
   if (tur === "taksi") Object.assign(q, { o: soforOf({ who: Math.floor(hash(w.seed, m, 80) * 4) } as never)?.look, soz: laf("taksi") });
   if (tur === "araba" || tur === "motor") q.renk = css(PAINT[(benim?.col ?? 0) % PAINT.length]);
   if (tur === "misafir") Object.assign(q, { o: w.npcs.find((n) => `misafir:${n.id}` === y.how)?.look, renk: css(PAINT[(y.misafir?.araba ?? 3) % PAINT.length]) });
-  if (y.ray) Object.assign(q, { hat: { ad: y.ray.hat, renk: y.ray.renk, duraklar: seyrek(y.ray.d) }, nereden: y.ray.d[0], nereye: y.ray.d.at(-1), renk: y.ray.renk });
+  // on the way to a place one hears what is said of it there
+  const orali = semtOf(y.to)?.yolda;
+  if (orali?.length && ["otobus", "dolmus", "metro", "tramvay", "vapur"].includes(tur)) q.soz = orali[Math.floor(hash(w.seed, m, 82) * orali.length)];
+  // the suburban lines run under the open sky, past the town
+  const ustte = !!y.ray && BANLIYO.has(y.ray.hat);
+  if (y.ray) Object.assign(q, { ...(ustte ? { banliyo: true } : {}), hat: { ad: y.ray.hat, renk: y.ray.renk, duraklar: seyrek(y.ray.d) }, nereden: y.ray.d[0], nereye: y.ray.d.at(-1), renk: y.ray.renk });
   // those that have something to choose on the way keep their own pace; the others take as long as their picture does
-  return { key, tur, m0: y.bus ? y.bus.kalkis : m0, t0: y.bus || y.misafir ? KAPIDA : 0, q,
-    T: y.bus ? sureler(w, y.bus.kalkis, y.at) / (VARIS - KAPIDA) : y.misafir ? Math.max(5, (y.at - m0) / 2 / (VARIS - KAPIDA)) : SURE[tur],
+  return { key, tur: ustte ? "tramvay" : tur, m0: y.bus ? y.bus.kalkis : m0, t0: y.bus || y.misafir ? KAPIDA : 0, q,
+    T: y.bus ? sureler(w, y.bus.kalkis, y.at) / (VARIS - KAPIDA) : y.misafir ? Math.max(5, (y.at - m0) / 2 / (VARIS - KAPIDA)) : SURE[ustte ? "tramvay" : tur],
     canli: tur === "misafir" ? () => ({ agiz: "o" }) : tur === "taksi" ? (v) => ({ sayac: v.yolda?.tl }) : undefined };
 }
 const STIL = `#gecit{position:absolute;inset:0;padding-top:var(--sat);overflow:hidden;background:#0d0820;animation:gecit-gel .28s steps(5)}

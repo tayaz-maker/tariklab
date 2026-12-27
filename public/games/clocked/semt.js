@@ -434,7 +434,7 @@ const Semt = (() => {
   const hizmet = {
     kumasci: {
       sc: () => [{id:'is', t:'Tezgâha geç (10 saat)', alt:(G.dk > 540 ? 'geç kaldın: taban −%20' : 'ortalama 31 saat kazanç') + bordro(), kapali:isSarti()},
-        {id:'nasil', t:'Pazarlık nasıl yapılır?'}, ...(durum().esya.includes('kumas') ? [{id:'kumas', t:'Kaçak kumaşı sat', alt:'+' + fmt(Gelisim.satis(a.esya.kumas[1]))}] : [])],
+        ...(durum().tezgah.kez < 4 ? [{id:'nasil', t:'Pazarlık nasıl yapılır?'}] : []), ...(durum().esya.includes('kumas') ? [{id:'kumas', t:'Kaçak kumaşı sat', alt:'+' + fmt(Gelisim.satis(a.esya.kumas[1]))}] : [])],
       async yap(c) {
         if (c === 'nasil') return Tezgah.anlat();
         if (c === 'kumas') { al(Gelisim.satis(a.esya.kumas[1])); durum().esya = durum().esya.filter(x => x !== 'kumas'); return 'Bunun vergisi yok, sohbeti çok. Ver, astar yaparım.'; }

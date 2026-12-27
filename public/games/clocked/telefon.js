@@ -17,7 +17,7 @@ const Dakka=(()=>{
   $('hud').insertAdjacentHTML('beforeend','<button type="button" id="telefonAc" hidden aria-label="Dakkafon">P</button>');
   const icerik=$('telIcerik'), sonuc=$('telSonuc');
   const adlar={ana:'Dakkafon',mesaj:'Mesajlar',rehber:'Rehber',evakit:'e-Vakit',hesap:'Hesap',
-    isler:'İşler',gun:'Saat Günü',kupon:'Kupon',haber:'Haberler',atlas:'Atlas',conk:'Cönk',liste:'Liste',kol:'Kol',defter:'Defter'};
+    isler:'İşler',gun:'Saat Günü',kupon:'Kupon',haber:'Haberler',atlas:'Atlas',conk:'Cönk',liste:'Liste',kol:'Kol',huner:'Hüner',defter:'Defter'};
   const kulede=['defter','hesap','atlas','conk','liste','kol']; // Kulede hat yok, kolundakiler var.
   const uygulamalar=new Map();
   let hedef, sayfa='ana', eskiDurak=false, konusma=null, sonDakika,bugun,ebGun,durum,gecmis=[];
@@ -152,7 +152,7 @@ const Dakka=(()=>{
     const menu=yaz(icerik,'div','');
     menu.id='telMenu';
     for(const [id,ad] of Object.entries(adlar)) {
-      if(id==='ana'||id==='defter') continue;
+      if(['ana','defter','huner'].includes(id)) continue; // Hüner, İşler'den açılır.
       const b=yaz(menu,'button','');
       b.dataset.uygulama=id;
       b.append(TelefonCam.simge(id));

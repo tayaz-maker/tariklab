@@ -558,6 +558,17 @@ Akrep'in hesabı yalnız evine eşya koyan ya da bir tarafa yazılan için deği
 - Bu turda değişen üç sayı: revir 2 → 3 saat, sigorta 1,5 → 2,5 saat, Kol basamağı %15 → %8. Öncesinde "ek iş + revir" giderler düşünce depodaki aynı düzenden %9 iyiydi,
   şimdi üç semtte de %5-6. Kol %15 iken aç çalışmak erzaktan ucuza geliyordu.
 - İçerikteki saat sınıfları (`ONERI_SEMT.saat`) aynı kaldı: bütün hikâye ve olaylarda en açgözlü seçimler ayda en çok 40 saat kadar getirir, en cömertleri 35 saat kadar götürür.
-- **Ölçülmedi:** ev eşyalarının ve üç tarafın ay boyu etkisi (robotlar ilk gün alıp batıyor, sıra bilmiyorlar), insan elinin El becerisinden gördüğü fayda, bisiklet.
+
+## 26. Birleştirme ve yayın (27 Aralık 2026, O1)
+
+- **Hüner sayfası.** Telefonda İşler'in altından açılır: dört beceri çubuğu, altı göz çanta, dört ev eşyası, kıdem, taraf, rehin. Kutuya dokununca ne işe yaradığı ve nerede satıldığı yazar.
+- **Yan sonlar.** Otuzuncu gece bir tarafın kapısını açmış olan onunla (Çarşının adamı, Hattın sözü, İçerideki imza), açmamış usta kendi işiyle (Elin işi tanıdı) kapatır ayı.
+  İki söz ve dekontta bir ad; üç büyük son ve hesap değişmez.
+- **Uzun menü.** Altı ve daha çok seçenekte "Çık" ekranın altında sabit durur. Üye olunan defter ve öğrenilen "nasıl yapılır" satırı listeden düşer.
+- **Ev ve taraf ölçümü.** `test/semt-ay.py` robotları artık önce biriktirir, sonra alır, dükkânın açılışını bekler (12 tohum, depoya göre aylık kazanç):
+  Oda üyesi +%6,2 (üyesiz +%5,3), Sendika +%5,0 (+%3,4), İdare +%2,8 ama yol gideri 9 yerine 1 saat. Şilte + ek iş +%7,5 (şiltesiz aynı), soba ve kilit + ek iş +%9,4 (eşyasız +%7,5).
+  Ek iş yapmayan birine soba ve kilit para kazandırmaz (−%1,8); radyo da öyle (−%2,0). Hiçbiri tek başına ayı kurtarmaz ya da batırmaz.
+- **Dayanıklılık.** `test/dayaniklilik.py` her hayatın ikinci gününde Rakkas'a gidip döner.
+- **Denenmedi:** gerçek telefon.
 
 Genişleme planı: [GENISLEME.md](GENISLEME.md).

@@ -3568,6 +3568,14 @@ and saves are untouched. What was found and repaired:
 - **Proof:** `scripts/clocked-oyun.test.mjs`, the browser checks in `scripts/clocked/`, the shared checks of the home page and Sources with thirteen books, the built site looked at on phones and a desktop.
 - Native follow-up: no.
 
+## 2026-12-27 — SOCIAL ENGINE • Ankara and Izmir, and what each quarter lives by (A2, A3, M1)
+
+- Fifteen quarters can be visited, lived and worked in besides Daramcık, Kadıköy and Çankaya: Ulus, Keçiören, Yenimahalle, Mamak, Etimesgut, Sincan, Gölbaşı; Konak, Karşıyaka, Bornova, Buca, Bayraklı, Balçova, Karabağlar, Gaziemir. Each is one data file that is fetched on the way there.
+- Every quarter has places of its own over and above its shops: a pavyon in Ankara, clubs, bars and taverns on the coast, a bath, a cable car, a racecourse, a wholesale hall, an industrial estate. A district that would not have one does not. `world/areas/mekan.ts` holds the kinds and who has what.
+- Rail follows the network of December 2026 from the first day, with suburban trains (Marmaray, Başkentray, İZBAN). The calendar and the prices still begin in 2017. A suburban train has a journey scene of its own, and Izmir's streets have the long new tram.
+- Night drawing: a landmark's windows light up in the shape of their glass, and only what shines stays bright. Street signs carry a small lamp. The same drawings by day.
+- Saves keep version 11 and the existing keys. A table in a pavyon, its unpaid bill and visit counters are optional. No new permissions, media files or dependencies.
+
 ## 2026-12-27 — CLOCKED: a map on the screen, keys that say what they do, a calmer clock
 
 - **Why:** the owner played the release: what is what and which key does what was not clear, there was no map, and the game ran too fast.
@@ -3606,4 +3614,13 @@ and saves are untouched. What was found and repaired:
 - **Where:** `gelisim.js`, loaded after the quarters. It uses no dice and only reads the locked tables, so a player who never leaves the home street has the same month: the 29 recorded months and the 60 weeks of the first edition are identical.
 - **Balance:** `test/semt-ay.py`, twelve seeds a bot. The four jobs pay 2.8 to 5.3 percent more than the depot before 9 to 11 hours of fares. Three prices changed after the first run (infirmary 2 to 3 hours, insurance 1.5 to 2.5, Kol 15 to 8 percent a step) because evening work with a daily rest was 9 percent ahead; it is 5 to 6 now.
 - **Not measured:** home goods and the three sides over a month, Firefox and WebKit for the new checks, a real phone. `docs/clocked/GENISLEME.md` section 8 lists them for the next package.
+- Native follow-up: no.
+
+## 2026-12-27 — CLOCKED O1: the expansion comes together and goes live
+
+- **Why:** the owner asked to finish the expansion and release it in one go ("yayınla bitir").
+- **What:** a phone page for skills, bag, home and sides ("Hüner"), four side endings for the thirtieth night, and an exit button that stays in sight in long menus. Everything collected on `clocked/genisleme` (map and calmer clock, four quarters, five jobs, skills) ships with it.
+- **Checked:** Chromium, Firefox and WebKit for the quarters and the skills; phone sizes from 320 px; the 29 recorded months and the 60 weeks of the first edition are identical; months with home goods and sides measured by bots.
+- **Saves:** same keys, old saves open; every new field is optional and validated.
+- **Not tried:** a real phone.
 - Native follow-up: no.

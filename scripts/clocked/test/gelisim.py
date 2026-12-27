@@ -111,16 +111,21 @@ async def main():
 
         # 9. Kayıt: gelişim taşınır, bozuk alan reddedilir, alanı olmayan eski kayıt açılır. Dekont ve telefon yazar.
         r = await pg.evaluate("""async()=>{await hayat(12,600);await git('rakkas');Gelisim.xp('el',9);G.gelisim.ev.soba=5;G.gelisim.taraf={uye:'oda',gun:6,eski:['idare'],kapi:null};Semt.durum().tezgah={kez:9,puan:70};
-          Dakka.ac('isler');const tel=$('telIcerik').innerText;Dakka.kapat();const s=[['a','b'],['son','x']];Gelisim.fis(s);kaydet();
+          Dakka.ac('isler');document.querySelector('[data-git=huner]').click();const el=[...document.querySelectorAll('#huner .beceri')].find(b=>b.textContent.includes('El'));el.click();bak(el.classList.contains('secili')&&$('hunerNot').textContent.includes('El 3/5')&&document.querySelectorAll('#huner .goz').length===10,'hüner sayfası');[...document.querySelectorAll('#huner .ev button')][0].click();bak($('hunerNot').textContent.includes('Evde kurulu'),'ev kutusu');const tel=$('telIcerik').innerText;Dakka.kapat();const s=[['a','b'],['son','x']];Gelisim.fis(s);kaydet();
           const k=JSON.parse(localStorage.getItem(KEY)),dene=f=>{const x=structuredClone(k);f(x);localStorage.setItem(KEY,JSON.stringify(x));return !!Kayit.oku();};
           const c=[dene(x=>{}),dene(x=>{x.gelisim.xp.el=-1}),dene(x=>{x.gelisim.ev.masa=3}),dene(x=>{x.gelisim.taraf.uye='parti'}),dene(x=>{x.gelisim.rehin={id:'soba'}}),dene(x=>{delete x.gelisim})];
           localStorage.setItem(KEY,JSON.stringify(k));return [c,tel,s[1]]}""")
-        assert r[0] == [True, False, False, False, False, True] and all(x in r[1] for x in ('Beceriler', 'El 3', 'Kıdem', 'kalfa', 'Çanta', 'Soba', 'Esnaf Odası')) and r[2][0] == 'Hüner' and 'Esnaf Odası' in r[2][1], r
+        assert r[0] == [True, False, False, False, False, True] and all(x in r[1] for x in ('Beceriler', 'Kıdem', 'kalfa', 'Çanta', 'Soba', 'Esnaf Odası')) and r[2][0] == 'Hüner' and 'Esnaf Odası' in r[2][1], r
         await pg.close(); pg = await sayfa()
         r = await pg.evaluate("async()=>{oyunuAc(kayitOku());await ilerle(.5);return [G.semt,G.gelisim.xp.el,Gelisim.evde('soba'),Gelisim.uye('oda'),Gelisim.kidem('tezgah')]}")
         assert r == ['rakkas', 9, True, True, 2], r
+        # 10. Yan sonlar: taraf kapısı ustalığın önündedir; hiçbiri yoksa ay eskisi gibi biter. Dekontta adı yazar.
+        r = await pg.evaluate("""async()=>{const c=[];for(const [kapi,kez] of [[null,0],[null,15],['oda',15],['sendika',0],['idare',0]]){await hayat(30,1300);kur();void Semt.durum();Semt.durum().hat={kez,puan:70};Semt.durum().gorulen=['zemberek'];
+            G.gelisim.taraf={uye:kapi,gun:10,eski:[],kapi};G.taksit=true;G.kiraTamam=true;G.t=400;const sozler=[];const g=ayKapat();void g;for(let i=0;i<120&&mod!=='son';i++){if(Panel.acik){Panel.n=1e6;ciz();sozler.push(Panel.metin);Panel.sec(0);}await ilerle(.4);}
+            const s=[['a','b'],['son','x']];Gelisim.fis(s);c.push([Gelisim.yanSon(),sozler.length,(s[1][1]||'').match(/“(.+)”/)?.[1]||null,mod]);}return c}""")
+        assert [x[0] for x in r] == [None, 'usta', 'oda', 'sendika', 'idare'] and all(x[1] == r[0][1] + 2 for x in r[1:]) and all(x[3] == 'son' for x in r) and r[0][2] is None and r[2][2] == 'Çarşının adamı', r
         assert not hata, hata[:3]
-        await b.close(); print('Gelişim: beceri, kıdem, çanta, ev, üç taraf, rehin, hediye, kanıt ve kayıt tamam.')
+        await b.close(); print('Gelişim: beceri, kıdem, çanta, ev, üç taraf, rehin, hediye, kanıt, Hüner sayfası, yan sonlar ve kayıt tamam.')
 
 
 asyncio.run(main())

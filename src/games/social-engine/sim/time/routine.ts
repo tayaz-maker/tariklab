@@ -27,6 +27,8 @@ import { answer, canDo, gigStop, hasNumber, open, renewPlan, rentByPhone, takeGi
 import { COAL_DAY, COAL_ORDERS, FLU_CURE, hasFlu, heatingSeason, usesStove } from "./winter.ts";
 import { DRILL, GROCERY_MAX, GROCERY_MEALS, PITCH, pitchOpen } from "../street/selvili.ts";
 import { KAHVE } from "../play/leisure.ts";
+import { gidilir, iceride } from "../play/mekan.ts";
+import { mekanBul } from "../../world/areas/index.ts";
 import { atHome, CRAFT_TOOLS, FURN } from "../family/house.ts";
 import { wired } from "../body/vice.ts";
 import { rideOf } from "../street/wheels.ts";
@@ -523,6 +525,12 @@ function leisure(w: World, r: Routine, m: number): Chore {
     return null;
   };
   // and what it feels like doing, by what it feels and what it is made of
+  // what the quarter one is in lives by (sim/play/mekan.ts), once a day; in Daramcık all of that is in the lines above
+  const yerde = (): Chore | null => {
+    if (daily(r, "mekan", day) || idle < 100 || p.energy < 25 || p.hunger > 70 || !again(r, "mekan", m)) return null;
+    const q = gidilir(w, turn + day);
+    return q ? chore("mekan", m, 150, { who: `${q[0].id}:${q[1]}` }) : null;
+  };
   const mood = p.duygu?.k ?? "",
     feel: (() => Chore | null)[] = mood === "ilham" || mood === "utanc" || mood === "korku" ? [thing, home] : mood === "ofke" || mood === "gergin" ? [walk, shore, thing] : mood === "keder" || mood === "ask" || mood === "nese" ? [talk, tea] : mood === "huzur" ? [shore, thing]
       : hasTrait(p, "okumus") || hasTrait(p, "tutumlu") ? [thing, shore] : hasTrait(p, "dilbaz") || hasTrait(p, "mahalleli") || hasTrait(p, "comert") ? [talk, tea] : [shore, walk];
@@ -539,7 +547,7 @@ function leisure(w: World, r: Routine, m: number): Chore {
   // a book that has to go back is read before it does
   const pages = (): Chore | null => (okunacak(w) && idle >= 75 && p.energy >= 18 && turn < 70 && again(r, "oku", m) ? chore("oku", m, 110) : null);
   // on an evening on which nobody is out of doors there is what there is behind one's own
-  for (const f of evde(m) ? [child, pages, thing] : [child, pages, ...order[r.free]]) {
+  for (const f of evde(m) ? [child, pages, thing] : [child, pages, ...(turn % 2 && r.free !== "ev" ? [yerde] : []), ...order[r.free], yerde]) {
     const c = f();
     if (c) return c;
   }
@@ -831,6 +839,24 @@ const DO: Record<string, (w: World, c: Chore, r: Routine, m: number) => boolean>
       if ((c.n || hasTrait(p, "okumus")) && (p.gezi?.kitap.length ?? 0) < 1) door(w, "", "serviceAct", "kutup", `al:${raftaki(w)[0][0]}`, 0);
     }
     giveUp(r, "kutup", m + 240);
+    return true;
+  },
+  /** One of the places the quarter lives by: there on foot, in at the door, and one thing of what there is to do. */
+  mekan: (w, c, r, m) => {
+    const [id, e] = c.who!.split(":"),
+      q = mekanBul(`mekan:${id}`);
+    if (w.player.held) return true;
+    if (q) {
+      const at = go(w, c, q.x, q.y);
+      if (at === 0) return false;
+      if (at === 1) {
+        if (!iceride(w, q)) door(w, "", "serviceAct", `mekan:${id}`, "gir", 0);
+        const said = door(w, "", "serviceAct", `mekan:${id}`, `is:${e}`, 0);
+        if (said) w.toast = { text: said, tick: w.tick };
+        r.f.mekan = dayOf(m);
+      }
+    }
+    giveUp(r, "mekan", m + 240);
     return true;
   },
   /** For the fun of it: a table under the draper's, the hoop, the snow, the wheel. Whatever of it is to be had, one goes and has. */
@@ -1195,7 +1221,7 @@ export function setAlarm(w: World, wake: number): void {
 /** What they are at, in a few words, for whoever is watching. */
 const DOING: Record<string, string> = {
   evis: "Siparişin başına gidiyor", kitap: "Ders çalışmaya gidiyor", laf: "Konuşuyor", uyku: "Yatmaya gidiyor", soz: "Sözüne gidiyor", mesai: "İşe gidiyor", is: "İşin yolunda", sor: "İş soruyor", teslim: "Emaneti götürüyor", pazar: "Pazara gidiyor", olta: "Rıhtımda balık tutuyor", sat: "Balıkları satıyor", ye: "Karnını doyuruyor", erzak: "Erzak alıyor",
-  pisir: "Yemek pişirmeye gidiyor", isin: "Isınıyor", kira: "Kirayı götürüyor", ilac: "Eczaneye gidiyor", hekim: "Doktora gidiyor", atm: "Para çekmeye gidiyor", yika: "Çamaşır yıkamaya gidiyor", idman: "İdmana gidiyor", mac: "Maça gidiyor", kosu: "Koşuyor", dost: "Bir komşusunun yanında", kahve: "Kıraathanede", bekle: "Oyalanıyor", bank: "Bankta soluklanıyor", cocuk: "Çocuğun yanına gidiyor", gez: "Mahalleyi dolaşıyor", esya: "Evde", ev: "Evde dinleniyor",
+  pisir: "Yemek pişirmeye gidiyor", isin: "Isınıyor", kira: "Kirayı götürüyor", ilac: "Eczaneye gidiyor", hekim: "Doktora gidiyor", atm: "Para çekmeye gidiyor", yika: "Çamaşır yıkamaya gidiyor", idman: "İdmana gidiyor", mac: "Maça gidiyor", kosu: "Koşuyor", dost: "Bir komşusunun yanında", kahve: "Kıraathanede", bekle: "Oyalanıyor", bank: "Bankta soluklanıyor", cocuk: "Çocuğun yanına gidiyor", mekan: "Bir yere uğruyor", gez: "Mahalleyi dolaşıyor", esya: "Evde", ev: "Evde dinleniyor",
 };
 export const doing = (w: World): string => (w.player.held === "mesai" ? "Mesaide" : w.player.held === "dukkan" ? "Tezgâhının başında" : w.player.held === "ders" ? "Kitabın başında" : w.player.held === "evis" ? "Masanın başında" : w.player.held === "cocuk" ? "Çocukla" : w.player.held === "asker" ? "Askerde" : w.player.sleepUntil && !w.player.held ? "Uyuyor" : (DOING[w.player.routine.at?.k ?? ""] ?? "Düşünüyor"));
 export { answer, open, wayOf };

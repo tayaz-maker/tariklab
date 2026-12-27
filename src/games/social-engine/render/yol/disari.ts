@@ -89,6 +89,27 @@ const HIZLI: Arac = {
     return g.line();
   }),
 };
+// The suburban train: longer than anything else on rails above the ground, with two pairs of doors, in the colour of its line.
+const BANLIYO: Arac = {
+  w: 396, h: 96, kapi: 118, odak: 150, taban: 68, teker: [], r: 0, fener: [389, 66], kanat: [100, 18, 36, 64], tutamak: true,
+  cam: [[14, 24, 38, 30], [56, 24, 38, 30], [142, 24, 44, 30], [204, 24, 44, 30], [294, 24, 40, 30]],
+  ic: ["#f2f6ff", "#2f5a9a"],
+  yolcu: [{ cam: 0, poz: "oturan", dx: -8, kim: 0 }, { cam: 0, poz: "oturan", dx: 11, kim: 1, ters: true }, { cam: 1, poz: "ayakta", dx: 4, kim: 2 }, { cam: 2, poz: "ayakta", dx: 6, kim: "ben" }, { cam: 2, poz: "oturan", dx: -13, kim: 3 }, { cam: 3, poz: "oturan", dx: 6, kim: 4, ters: true }, { cam: 4, poz: "ayakta", kim: 5 }],
+  govde: (q) => pic(`yol:banliyo:${q.renk}`, () => {
+    const g = new Pix(396, 96), a = hex(q.renk ?? "#1f6fb0");
+    g.r(2, 12, 390, 74, 0xf4f6fc); kose(g, 2, 12, 390, 74, 4);
+    // the slanted face of it, and the board over its window
+    for (let i = 0; i < 16; i++) g.r(392 - i, 12, 4, 16 - i, -1);
+    g.r(8, 7, 372, 6, 0xaab4cc).r(8, 7, 372, 1, 0xe8ecf8).r(120, 2, 70, 6, 0x8a94b0).r(230, 2, 70, 6, 0x8a94b0).r(3, 20, 372, 38, 0x2a2f4a);
+    g.r(3, 62, 389, 11, a).r(3, 62, 389, 2, lt(a, 1.6)).r(3, 73, 389, 2, dk(a, 1.2)).r(6, 80, 384, 6, 0x3a3f58).r(3, 14, 372, 3, a);
+    for (const k of BANLIYO.cam) g.r(k[0], k[1], k[2], k[3], 0x24304e);
+    kanat(g, 100, 18, 36, 64, 0xe0e6f4); kanat(g, 252, 18, 36, 64, 0xe0e6f4);
+    g.r(194, 10, 5, 76, 0x5a6080).r(196, 10, 1, 76, 0x8a90ac);
+    g.r(344, 26, 34, 28, 0x3f7aa8).r(346, 28, 12, 24, 0xbfeaff).r(362, 28, 4, 24, 0x8ad0f0).r(384, 63, 7, 6, 0xfff6c0).r(3, 64, 4, 6, 0xe0303a);
+    for (const x of [22, 58, 150, 214, 300, 336]) g.e(x, 88, 7, 6, 0x1a1430).e(x, 88, 3, 2.6, 0x6a6f8c);
+    return g.line();
+  }),
+};
 const DOLMUS: Arac = {
   w: 168, h: 78, kapi: 104, odak: 84, taban: 53, teker: [36, 136], r: 10, fener: [164, 48], tabela: [76, 1], kanat: [90, 15, 28, 45],
   cam: [[8, 17, 22, 21], [33, 17, 24, 21], [60, 17, 24, 21], [122, 17, 26, 23]],
@@ -214,7 +235,7 @@ function durak(c: Ctx, q: Sahne, x: number, yer: number, ad: string, renk: strin
 
 /** One of the vehicles on the city's streets. */
 export function sokakta(c: Ctx, q: Sahne): void {
-  const tram = q.tur === "tramvay", a = tram ? (q.eski ? TRAMVAY : HIZLI) : ARACLAR[q.tur as keyof typeof ARACLAR], yer = Math.round(q.H * (q.H > q.W ? 0.72 : 0.8)),
+  const tram = q.tur === "tramvay", a = tram ? (q.banliyo ? BANLIYO : q.eski ? TRAMVAY : HIZLI) : ARACLAR[q.tur as keyof typeof ARACLAR], yer = Math.round(q.H * (q.H > q.W ? 0.72 : 0.8)),
     ust = yer - (tram ? 24 : 34), ufuk = ust - 26, x = gelis(q, a), y = yer - 6 - a.h + sallan(q) + (a.r ? 0 : 2), l = isik(q), xr = gelis({ ...q, t: 1 }, a);
   gokyuzu(c, q, ufuk);
   silueti(c, q, ufuk);
@@ -229,7 +250,7 @@ export function sokakta(c: Ctx, q: Sahne): void {
   }
   geceCok(c, q, 0, ust - 7, q.W, q.H);
   sokakIsik(c, q, ust);
-  const gx = xr + a.kapi + 44, ad = tram ? "T" : "D", renk = tram ? "#c8283a" : "#1f4ab0", ayak = yer + 26;
+  const gx = xr + a.kapi + 44, ad = q.banliyo ? "B" : tram ? "T" : "D", renk = q.banliyo ? (q.renk ?? "#1f6fb0") : tram ? "#c8283a" : "#1f4ab0", ayak = yer + 26;
   if (tram) {
     // the pole that leans on the wire, and the spark where they touch
     const px = x + (q.eski ? 96 : 150), ty = yer - 132;

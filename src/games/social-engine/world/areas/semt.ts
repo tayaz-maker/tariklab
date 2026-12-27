@@ -8,6 +8,7 @@ import type { Moment } from "../work/moments.ts";
 import type { Hikaye } from "./hikaye.ts";
 import type { Kulup } from "./kulup.ts";
 import type { Kose } from "./kose.ts";
+import type { Mekan } from "./mekan.ts";
 
 /** Where one comes in and goes out: a pier, a bus stop, a station under the ground, a coach station, or the
  *  end of a street from where one goes on foot to the next quarter of the same district (yaya). `x`, `y`: where one stands. */
@@ -47,6 +48,10 @@ export type Semt = {
   evSahibi?: string;
   /** Where one prays here, by faith (sunni, alevi, hristiyan, yahudi). Goes with a service called `ibadet` at the door. */
   ibadet?: Partial<Record<string, string>>;
+  /** What one can do there over and above its shops, by day and by night: at least five, each of a kind that belongs there (areas/mekan.ts). */
+  mekanlar?: Mekan[];
+  /** What is overheard in the bus, the minibus, the train and on the boat that go there: somebody says the first, somebody answers with the second. */
+  yolda?: [string, string][];
   /** What is said of the place when there is nothing new. */
   soylenti?: string[];
   /** What two of them say to each other on the pavement: a handful of short lines on each matter, drawn as they come. */

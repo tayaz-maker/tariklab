@@ -15,9 +15,16 @@ SEMT = {
     # Kuşkulu birleşimler: her akşam ek iş, sabah yorgunluğu revirde bırak; sendika tabağı; oda üyeliği ve çarşı yemeği.
     'zemberek-ek-revir': dict(O, semt='zemberek', ek='hep', revir=True, ugra=[['lokal', 'uye']]),
     'kumsaati-ek': dict(O, semt='kumsaati', ek='hep'), 'yelkovan-ek-sigorta': dict(O, semt='yelkovan', ek='hep', ugra=[['hastane', 'tazmin']], sonra=[['hastane', 'sigorta']]),
-    'rakkas-oda': dict(O, semt='rakkas', ugra=[['kumasci', 'g_oda'], ['kumasci', 'g_yatak'], ['kumasci', 'g_kapi']]),
-    'yelkovan-idare': dict(O, semt='yelkovan', ugra=[['idare', 'g_idare'], ['idare', 'g_kapi']], sonra=[['gazete', 'g_radyo']]),
-    'kumsaati-buz': dict(O, semt='kumsaati', sonra=[['buzhane', 'buz'], ['vapur', 'aski']]),
+# Sıra bilenler: sayı, alışverişten önce kolda olması gereken saattir.
+    'rakkas-oda': dict(O, semt='rakkas', ugra=[['kumasci', 'g_oda', 42], ['kumasci', 'g_kapi']]),
+    'rakkas-silte-ek': dict(O, semt='rakkas', ek='hep', ugra=[['kumasci', 'g_yatak', 48]]),
+    'rakkas-ek': dict(O, semt='rakkas', ek='hep'),
+    'zemberek-sendika': dict(O, semt='zemberek', ugra=[['lokal', 'uye', 42], ['lokal', 'g_kapi']]),
+    'zemberek-ev': dict(O, semt='zemberek', ugra=[['tamirhane', 'g_kilit', 44], ['hurda', 'g_soba', 48]]),
+    'zemberek-ev-ek': dict(O, semt='zemberek', ek='hep', ugra=[['tamirhane', 'g_kilit', 44], ['hurda', 'g_soba', 48]]),
+    'zemberek-ek': dict(O, semt='zemberek', ek='hep'),
+    'yelkovan-idare': dict(O, semt='yelkovan', ugra=[['idare', 'g_idare', 42], ['idare', 'g_kapi']]),
+    'yelkovan-radyo': dict(O, semt='yelkovan', sonra=[['gazete', 'g_radyo', 44]]),
 }
 ay.ROBOT.clear(); ay.ROBOT.update(SEMT)
 

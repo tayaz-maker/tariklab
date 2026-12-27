@@ -20,6 +20,7 @@ import { hm } from "../../../../core/time.ts";
 import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
+import { MEKANLAR } from "./cankaya.mekanlar.ts";
 import { YAPILAR } from "./cankaya.yapilar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [45, 21], "cnk.disarida", s, e, days);
@@ -107,7 +108,7 @@ export const semt: Semt = {
     ],
     solid: [
       [8, 17, 13, 18], [20, 15, 25, 16], [31, 15, 35, 16], [38, 15, 45, 16], [107, 15, 116, 17],
-      [27, 24, 30, 25], [38, 23, 45, 24], [46, 23, 49, 24], [5, 23, 11, 24], [95, 12, 96, 13],
+      [27, 24, 30, 25], [46, 23, 49, 24], [5, 23, 11, 24], [95, 12, 96, 13], [47, 12, 50, 13],
       [20, 6, 22, 7], [59, 21, 61, 22],
     ],
     lamps: [
@@ -160,7 +161,7 @@ export const semt: Semt = {
       [77, 13, 81, 20, "Akay"], [2, 20, 118, 24, "Atatürk Bulvarı"], [36, 24, 81, 26, "Bakanlıklar"], [81, 24, 118, 26, "Kavaklıdere"], [0, 0, 120, 36, "Çankaya"],
     ],
     park: { arabalar: [[16, 22.6, 0], [21, 23.3, 0], [63.5, 23.3, 0], [85.5, 23.3, 0], [96.5, 23.3, 0]], motorlar: [[28.5, 12.2, 1.4], [87, 12.4, 1.57], [97, 23.3, 0.4]] },
-    trafik: [[68, 12, 22, 1], [100, 10, 22, 1], [106, 10, 11, 1]],
+    trafik: [[106, 10, 11, 1], [100, 10, 22, 1]],
     look: {
       houses: {
         "cnk.kehribar": { wall: "#f2c27e", trim: "#fff3e4", roof: "flat", top: "#ab5637", sign: ["KEHRİBAR APT", "#53314a", "#fff1ba"], balcony: true, shutter: "#ab5637" },
@@ -171,7 +172,7 @@ export const semt: Semt = {
         "cnk.gokdelen": { wall: "#d2cab3", trim: "#fff3e4", roof: "flat", top: "#8891a1", anit: "gokdelen" },
         "cnk.funda": { wall: "#df9c99", trim: "#fff3e4", roof: "flat", top: "#85485a", sign: ["FUNDA APT", "#532840", "#f5faf6"], balcony: true, shutter: "#85485a" },
         "cnk.sube": { wall: "#f0ce8c", trim: "#fff3e4", roof: "flat", top: "#a87345", sign: ["İLİK HAN", "#592943", "#ffde6b"], awning: ["#a87345", "#ffedcb"], goods: "cloth" },
-        "cnk.kurs": { wall: "#9dcbce", trim: "#fff3e4", roof: "flat", top: "#285090", sign: ["PARANTEZ", "#17386b", "#fffaca"], goods: "paper" },
+        "cnk.kurs": { wall: "#9dcbce", trim: "#fff3e4", roof: "flat", top: "#285090", sign: ["KURS", "#17386b", "#fffaca"], goods: "paper" },
         "cnk.eczane": { wall: "#d4dedd", trim: "#fff3e4", roof: "flat", top: "#799796", sign: ["ECZANE", "#fff8e8", "#de1a46"], awning: ["#d93640", "#ffedcb"], goods: "drug" },
         "cnk.kocatepe": { wall: "#e6decf", trim: "#fff3e4", roof: "flat", top: "#7d8e9f", anit: "kocatepe" },
         "cnk.hukuk": { wall: "#c7bbaf", trim: "#fff3e4", roof: "flat", top: "#605c69", sign: ["HUKUK", "#243752", "#ffce82"], goods: "paper" },
@@ -209,8 +210,9 @@ export const semt: Semt = {
       decor: [
         { k: "guven", x: 37.3, y: 15.95 }, { k: "kugulu", x: 106.9, y: 17.8 }, { k: "buket", x: 20, y: 15.9 },
         { k: "metro", x: 31.1, y: 15.8 }, { k: "durak", x: 26.9, y: 24.9 }, { k: "semsiye", x: 36.7, y: 18.4 },
+        { k: "sarizarf", x: 28.5, y: 20.05 }, { k: "telkoptu", x: 57.1, y: 9.05 }, { k: "ikram", x: 47.6, y: 12.1 },
         { k: "matine", x: 92.25, y: 9.05 }, { k: "kasa", x: 59, y: 21.2 },
-        { k: "otobus", x: 37.8, y: 23.85 }, { k: "dolmus", x: 45.9, y: 23.7 }, { k: "bayrak", x: 61, y: 20.6 },
+        { k: "dolmus", x: 45.9, y: 23.7 }, { k: "bayrak", x: 61, y: 20.6 },
         { k: "levha", x: 7.3, y: 20.4, a: 0 }, { k: "levha", x: 21, y: 12.7, a: 1 }, { k: "levha", x: 33.5, y: 9, a: 2 },
         { k: "levha", x: 32.5, y: 20.8, a: 3 }, { k: "levha", x: 70.6, y: 24, a: 4 },
         { k: "levha", x: 53, y: 20.85, a: 5 }, { k: "levha", x: 56, y: 13, a: 6 },
@@ -252,6 +254,14 @@ export const semt: Semt = {
   bilir: ["Çarşı", "sahaf", "çınar", "heykel", "cami"],
   evSahibi: "cnk.mujgan",
   ibadet: { sunni: "Kocatepe Camii" },
+  mekanlar: MEKANLAR,
+  yolda: [
+    ["Kızılay’da inecek var!", "Herkes Kızılay’da iniyor zaten."],
+    ["Güvenpark’ta buluşalım dedi.", "Herkes orada buluşuyor, bulan yok."],
+    ["Bu saatte Tunalı açılır mı?", "Açılmaz. Yürüsen varırdın."],
+    ["Resmî evrak mı o?", "Aslı bende, sureti trafikte."],
+    ["Ankara’nın nesini seversin?", "Kravatını. Bir de simidini."],
+  ],
   karakol: {
     masa: "Çankaya Polis Merkezi, Kenar Sahaf'ın iki adım ötesi. Masada bir fincan dolusu kayıp anahtar var.",
     cikis: "Serbestsin. Tayfun fincanı ters çevirip içinden kendi evinin anahtarını ayıkladı.",

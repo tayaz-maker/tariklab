@@ -95,3 +95,31 @@ export const kayalar = (): Resim => ({
 });
 /** A flag on a tall pole in a stone foot, for the middle of a square. */
 export const bayrakDiregi = (): Resim => ({ w: 34, h: 104, ox: -3, oy: -92, sh: [8, 98, 8, 3], ciz: [...bayrak(6, 96, 92), ["blok", 2, 93, 11, 8, "#a89c98"]] });
+
+/** The way down to a night: steps under a canopy, a tube of light round the door, a sign with its name and one small thing in light over it. For a pavyon,
+ *  a club, a bar. Two colours: the tube, and what is written. At most 12 letters. Its foot stands on the y it is given in
+ *  `decor`: the south wall of a building (y1), or any open street. */
+export const neonKapi = (yazi: string, tup: string, isik: string, ne: "yildiz" | "kadeh" | "nota" | "saz" = "yildiz", duvar = "#2b1c3d"): Resim => {
+  const w = Math.max(60, yazi.length * 6 + 22), c = Math.floor(w / 2), k = ton(tup, 0.6), soluk = ton(tup, 1.35);
+  const simge: Komut[] =
+    ne === "kadeh" ? [["l", c - 6, 2, c - 1, 9, isik], ["l", c + 6, 2, c + 1, 9, isik], ["r", c - 5, 3, 11, 1, isik], ["r", c - 3, 5, 7, 2, soluk], ["r", c, 9, 1, 5, isik], ["r", c - 3, 14, 7, 1, isik]]
+    : ne === "nota" ? [["e", c - 4, 12, 3, 2, isik], ["e", c + 4, 11, 3, 2, isik], ["r", c - 2, 3, 1, 10, isik], ["r", c + 6, 2, 1, 10, isik], ["r", c - 2, 2, 9, 2, soluk]]
+    : ne === "saz" ? [["e", c - 7, 10, 5, 4, isik], ["e", c - 7, 10, 3, 2, "#5a2a1c"], ["l", c - 3, 9, c + 11, 2, isik], ["l", c - 3, 10, c + 11, 3, soluk], ["r", c + 10, 1, 3, 3, soluk]]
+    : [["l", c, 1, c - 4, 13, isik], ["l", c, 1, c + 4, 13, isik], ["l", c - 7, 6, c + 7, 6, isik], ["l", c - 7, 6, c + 4, 13, isik], ["l", c + 7, 6, c - 4, 13, isik], ["r", c - 1, 6, 3, 3, soluk]];
+  return {
+    w, h: 80, ox: Math.round(-w / 2), oy: -78, sh: [c, 76, c - 3, 3],
+    ciz: [
+      ["blok", 4, 31, w - 8, 46, duvar], ["r", 6, 33, w - 12, 1, ton(duvar, 1.5)], ...simge,
+      ["blok", 2, 16, w - 4, 16, "#150c24"], ["r", 4, 18, w - 8, 1, tup], ["r", 4, 29, w - 8, 1, tup], ["r", 4, 18, 1, 12, tup], ["r", w - 5, 18, 1, 12, tup],
+      ["harf", Math.round(c - yazi.length * 3 + 0.5), 21, yazi, isik],
+      // the door, the tube round it, the steps
+      ["r", c - 15, 36, 31, 41, k], ["r", c - 14, 37, 29, 40, tup], ["r", c - 12, 39, 25, 38, "#0f0819"], ["r", c - 10, 44, 21, 33, "#1c1230"],
+      ...her([50, 56, 62, 68, 74], (y) => [["r", c - 10, y, 21, 2, ton("#4a3860", 1.5 - (74 - y) / 60)], ["r", c - 10, y + 2, 21, 1, "#0f0819"]]),
+      ["l", c - 9, 46, c - 11, 74, "#a88bc8"], ["l", c + 9, 46, c + 11, 74, "#a88bc8"],
+      // a picture frame on either side: who sings tonight
+      ...(w >= 60 ? her([c - 24, c + 18], (x) => [["blok", x, 44, 7, 13, "#c9a05a"], ["r", x + 1, 45, 5, 11, "#3a1a44"], ["e", x + 3, 49, 1.6, 1.8, "#f0c8a0"], ["r", x + 2, 51, 3, 4, tup]]) : []),
+    ],
+    gece: [["r", c - 14, 37, 29, 1, soluk], ["r", c - 14, 37, 1, 40, soluk], ["r", c + 14, 37, 1, 40, soluk], ["r", c - 10, 44, 21, 4, ton(tup, 0.8)]],
+    parlak: [[2, 0, w - 4, 32], [c - 15, 36, 31, 41]], projektor: [[c, 62, 44, tup], [c, 24, 34, isik]],
+  };
+};

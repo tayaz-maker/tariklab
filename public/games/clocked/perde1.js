@@ -211,6 +211,7 @@ async function ayKapat() {
   await de2('elif','Otuz gün oldu. Babamın saatini susturan adamın hâlâ mesaisi bitmedi.');
   await de2('ben',kopruPayi()>kopruUcreti() ? 'Geçecek kadar vardı. Burada kalmaya da bir ömür lazım.' :
     'Gişedeki adam kepengi indirdi. Bizim tarafta sabah vardiyası başladı.');
+  await Gelisim.aySonu();
   await de2('elif','Yarın ne yapacağız biliyor musun? Yine erken kalkacağız. Ama bu defa o saati aramaya.');
   Panel.kapat(); G.aySonu=true;
   await dokumeGec();

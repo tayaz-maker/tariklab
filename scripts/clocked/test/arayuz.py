@@ -74,11 +74,20 @@ for semt, dukkan, kim, meslek, is_id, hizmet, x in [
     ]
 
 
+GELISIM = "await gec();G.gun=25;G.dk=600;G.t=90;void Semt.durum();Semt.gir('rakkas');for(const k of halk)k.sus=999;for(const d of Object.values(ICERIK))for(const k of d.kisiler)Semt.durum().konusma[k.id]=25;Gelisim.xp('el',9);Gelisim.xp('dil',14);Gelisim.xp('ayak',3);Semt.durum().tezgah={kez:11,puan:74};Semt.durum().esya.push('cark','soba','toz','kumas');G.gelisim.ev.kilit=12;G.gelisim.taraf={uye:'oda',gun:12,eski:[],kapi:null};$('bildirim').textContent='';await ilerle(.4);"
+DURUM += [
+ ('gelisim-kumasci', GELISIM + "isYap(noktalar.find(n=>n.id==='kumasci').fn);await ilerle(1);Panel.n=1e6;Panel.ciz()"),
+ ('gelisim-emanetci', GELISIM + "isYap(noktalar.find(n=>n.id==='emanetci').fn);await ilerle(1);Panel.n=1e6;Panel.ciz()"),
+ ('gelisim-huner', GELISIM + "Dakka.ac('isler');document.querySelector('[data-git=huner]').click();document.querySelector('#huner .goz').click()"),
+ ('gelisim-huner-alt', GELISIM + "Dakka.ac('isler');document.querySelector('[data-git=huner]').click();$('telIcerik').scrollTop=9999"),
+]
+
+
 async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(); rapor = {}
         async def boyut(w, h, d):
-            for ad, js in (DURUM if not os.environ.get('HIZLI') else [d for d in DURUM if d[0] in ('sokak-aksam','saatci-panel','hafta-dokumu','baslik')]):
+            for ad, js in (DURUM if not (os.environ.get('HIZLI') or os.environ.get('YALNIZ')) else [d for d in DURUM if d[0].startswith(os.environ['YALNIZ'])] if os.environ.get('YALNIZ') else [d for d in DURUM if d[0] in ('sokak-aksam','saatci-panel','hafta-dokumu','baslik')]):
                 pg = await (await br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=d, has_touch=w < 900)).new_page(); er = []
                 pg.on('pageerror', lambda e: er.append(str(e)))
                 await pg.goto((KOK / 'oyun/index.html').as_uri()); await pg.wait_for_function("typeof oyunuAc==='function'"); await pg.wait_for_timeout(350)

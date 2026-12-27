@@ -7,7 +7,9 @@ import { gider, kapilarOf, SEMTLER } from "../../world/areas/index.ts";
 import { burasi, semtiOf } from "../yer.ts";
 import { busLane } from "./body.ts";
 
-const EVERY = 10, OPEN = 2, DRIVE = 3.9;
+/** Minutes from one bus to the next. */
+export const EVERY = 10;
+const OPEN = 2, DRIVE = 3.9;
 export type BusTicket = {
   dolmus?: { ilk: number; basla: number; el?: number; dur?: number };
   kalkis: number; kalabalik: boolean; bilet: number;

@@ -15,6 +15,7 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { YAPILAR } from "./kadikoy.yapilar.ts";
+import { MEKANLAR } from "./kadikoy.mekanlar.ts";
 import { KULUP } from "./kulup.ts";
 
 /** Away by day: out by the stop, back by the stop. */
@@ -90,7 +91,7 @@ export const semt: Semt = {
       ["w.busk", "work", 56.5, 16.5, 0, 1], ["w.simit", "work", 17.5, 21.5, 0, 1], ["w.cicek", "work", 21.5, 15.5, 0, 1], ["w.iskele", "work", 19.4, 28.45, -1, 0], ["w.midye", "work", 75.4, 18.5, -1, 0], ["w.tren", "work", 7.5, 26.3, 0, 1], ["aud0", "aud", 54.5, 18.5, 0, -1], ["aud1", "aud", 56.5, 18.7, 0, -1], ["aud2", "aud", 58.5, 17.5, -1, 0],
       ["feed", "feed", 90.5, 18.5, 1, 0], ["meet0", "meet", 51.5, 17.5, 1, 0], ["meet1", "meet", 52.5, 17.5, -1, 0], ["meet2", "meet", 20.5, 14.5, 0, 1], ["meet3", "meet", 74.5, 15.5, 0, 1], ["meet4", "meet", 73.5, 18.5, 0, 1], ["meet5", "meet", 98.5, 25.5, 0, 1],
     ],
-    solid: [[113, 14, 115, 15], [115, 15, 117, 16], [113, 17, 114, 18], [52, 15, 55, 16], [31, 22, 37, 23], [49, 22, 56, 23], [22, 13, 30, 14]],
+    solid: [[64, 24, 70, 25], [113, 14, 115, 15], [115, 15, 117, 16], [113, 17, 114, 18], [52, 15, 55, 16], [31, 22, 37, 23], [49, 22, 56, 23], [22, 13, 30, 14]],
     lamps: [[7, 12.85], [19, 12.85], [31, 12.85], [43, 12.85], [55, 12.85], [67, 12.85], [82, 12.85], [94, 12.85], [106, 12.85], [117, 12.85], [33, 23.7], [46, 23.7], [62, 23.7], [72, 23.7], [84, 23.7], [96, 23.7], [110, 23.7], [4, 26.4], [14, 26.4], [24, 26.4], [34, 26.4], [44, 26.4], [54, 26.4], [64, 26.4], [74, 26.4], [86, 26.4], [102, 26.4], [114, 26.4], [10, 19], [22, 14], [28, 22], [73.6, 14.4]],
     services: [
       { id: "karakol", label: "Kadıköy Polis Merkezi'ne gir", x: 2.5, y: 9.5 },
@@ -99,7 +100,7 @@ export const semt: Semt = {
       { id: "atm", label: "ATM'yi kullan · Söğütlüçeşme", x: 31.5, y: 9.5 }, { id: "eczane", label: "Aydın Eczanesi'ne gir", x: 92.5, y: 9.5 }, { id: "berber", label: "Kuaför İbo'nun koltuğuna otur", x: 45.5, y: 20.5 },
       { id: "atm", label: "ATM'yi kullan · Moda Caddesi", x: 64.5, y: 20.5 }, { id: "ibadet", label: "İskele Camii'ne gir", x: 7.5, y: 23.5 }, { id: "ibadet", label: "Aya Triada'ya gir", x: 103.5, y: 9.5 }, { id: "kopuk", label: "Köpük Çamaşırhane'ye gir", x: 115.5, y: 20.5 },
     ],
-    hat: { duraklar: [[14.5, "İskele Camii"], [36.5, "Çarşı"], [51.5, "Altıyol"], [80.5, "Bahariye"], [102.5, "Kilise"], [116.5, "Moda"]], soz: "İskele Camii'nden Altıyol'a, oradan Bahariye boyunca Moda'ya gidip gelir" },
+    hat: { duraklar: [[14.5, "İskele Camii"], [35.5, "Çarşı"], [51.5, "Altıyol"], [80.5, "Bahariye"], [102.5, "Kilise"], [116.5, "Moda"]], soz: "İskele Camii'nden Altıyol'a, oradan Bahariye boyunca Moda'ya gidip gelir" },
     gangway: [19.55, 31.5],
     homes: ["kad.menekse", "kad.menekse", "kad.ihlamur", "kad.ihlamur", "kad.ihlamur"],
     bins: [[24.4, 12.7], [45.6, 12.7], [70.4, 12.7], [98.6, 12.7], [59.6, 20.4], [88.4, 23.4], [28.4, 26.2]],
@@ -246,18 +247,26 @@ export const semt: Semt = {
       yazilar: { cicekci: "ÇİÇEK", bufe: "SİMİT" },
       decor: [
         { k: "haydarpasa", x: -4.2, y: 39.6 }, { k: "bayrak", x: 13.6, y: 24.2 }, { k: "vapuriskelesi", x: 10.5, y: 33.6 }, { k: "modaiskelesi", x: 96.3, y: 37.7 }, { k: "kayalar", x: 85.6, y: 27.9 }, { k: "kayalar", x: 91.4, y: 28.1 }, { k: "kayalar", x: 103.4, y: 28 }, { k: "kayalar", x: 109.6, y: 27.9 }, { k: "kayalar", x: 114.8, y: 28.1 },
-        { k: "levha", x: 46.6, y: 13.4, a: 0 }, { k: "levha", x: 61, y: 12.6, a: 1 }, { k: "levha", x: 73.6, y: 20.8, a: 2 }, { k: "levha", x: 37.6, y: 20.8, a: 3 }, { k: "levha", x: 90, y: 20.9, a: 4 }, { k: "saat", x: 48, y: 9.05 }, { k: "metro", x: 14, y: 15.4 }, { k: "kasa", x: 66.4, y: 9.6 }, { k: "kasa", x: 71.4, y: 9.6 },
+        { k: "levha", x: 46.6, y: 13.4, a: 0 }, { k: "levha", x: 61, y: 12.6, a: 1 }, { k: "levha", x: 73.6, y: 20.8, a: 2 }, { k: "levha", x: 37.6, y: 20.8, a: 3 }, { k: "levha", x: 90, y: 20.9, a: 4 }, { k: "saat", x: 48, y: 9.05 }, { k: "metro", x: 14, y: 15.4 }, { k: "falso", x: 66.6, y: 9.05 }, { k: "kupeste", x: 67, y: 25.2 }, { k: "kasa", x: 71.4, y: 9.6 },
         { k: "afisler", x: 80, y: 20.9 }, { k: "afisler", x: 57, y: 12.6 }, { k: "atkilar", x: 97.6, y: 9.7 }, { k: "atkilar", x: 65, y: 20.6 }, { k: "notice", x: 41.4, y: 9.5 }, { k: "board", x: 15.4, y: 9.8, a: 1 }, { k: "board", x: 19, y: 9.9, a: 0 }, { k: "baliktezgahi", x: 31, y: 20.9 }, { k: "stall", x: 34.6, y: 20.7 }, { k: "kavanozlar", x: 39.6, y: 20.8 }, { k: "dolmus", x: 49.2, y: 22.9 }, { k: "dolmus", x: 52.8, y: 22.9 }, { k: "belediyeotobusu", x: 22.5, y: 13.95 }, { k: "duvarresmi", x: 83.35, y: 20.04 }, { k: "ortu", x: 92, y: 24.5 }, { k: "ortu", x: 115.4, y: 24.6 }, { k: "bollard", x: 3.4, y: 26.5 }, { k: "bollard", x: 9, y: 26.5 }, { k: "bollard", x: 30, y: 26.5 }, { k: "bollard", x: 44, y: 26.5 },
         { k: "flowers", x: 91, y: 13.6, a: 0 }, { k: "flowers", x: 101, y: 13.4, a: 2 }, { k: "flowers", x: 103.4, y: 19.2, a: 1 }, { k: "flowers", x: 89, y: 19.2, a: 0 }, { k: "flowers", x: 91, y: 24.3, a: 1 }, { k: "flowers", x: 102.6, y: 24.3, a: 2 }, { k: "pot", x: 63.6, y: 9.45, a: 3 }, { k: "pot", x: 60.4, y: 9.45, a: 5 }, { k: "pot", x: 107.6, y: 9.45, a: 2 }, { k: "pot", x: 113.6, y: 9.45, a: 4 },
       ],
       boats: [[41, 28.2, 0], [62, 28.4, 1], [78, 28.2, 2]],
-      flags: [[60.4, 12.8, 9], [72.1, 15.4, 3.9, "isik"], [72.1, 18.2, 3.9, "fener"], [36.05, 15.6, 2.9, "isik"], [36.05, 18.4, 2.9, "isik"], [89.6, 16.2, 4.6, "isik"], [100, 16.4, 5.6, "isik"]],
+      flags: [[63.2, 12.8, 6.2], [72.1, 15.4, 3.9, "isik"], [72.1, 18.2, 3.9, "fener"], [36.05, 15.6, 2.9, "isik"], [36.05, 18.4, 2.9, "isik"], [89.6, 16.2, 4.6, "isik"], [100, 16.4, 5.6, "isik"]],
       araclar: [{ k: "taksi", x: 32.6, y: 22.6, a: 0 }, { k: "taksi", x: 35.6, y: 22.6, a: 0 }, { k: "scooter", x: 24.4, y: 9.9, a: 1.57, col: 2 }],
       birds: [16, 18],
       short: { "kad.karakol": "Polis", "kad.menekse": "Menekşe", "kad.lokanta": "Lokanta", "kad.bufe": "Büfe", "kad.fotokopi": "Kopya", "kad.dershane": "Dershane", "kad.yurt": "Yurt", "kad.cizgi": "Saatli Han", "kad.saz": "Telli", "kad.ihlamur": "Ihlamur", "kad.plak": "Plak Pasajı", "kad.opera": "Süreyya Operası", "kad.kitap": "Kitap", "kad.eczane": "Eczane", "kad.forma": "Forma", "kad.kilise": "Aya Triada", "kad.defne": "Defne", "kad.leylak": "Leylak", "kad.balik": "Balık Pazarı", "kad.berber": "Kuaför", "kad.camasir": "Köpük", "kad.dovme": "Dövme", "kad.kahve": "Doksan Artı", "kad.bodrum": "Bodrum", "kad.prova": "Prova", "kad.bisiklet": "Bisiklet", "kad.cay": "Çay Bahçesi", "kad.cami": "İskele Camii", "kad.hal": "Hal Sahnesi", "kad.osmanaga": "Osmanağa Camii", "kad.tursu": "Turşucu" },
       labels: [[24, 11, "Söğütlüçeşme Cd."], [90, 11, "Bahariye Cd."], [16.5, 17, "İskele Meydanı"], [53.5, 18.6, "Altıyol"], [74, 17, "Kadife Sk."], [45, 22, "Mühürdar Cd."], [84, 22, "Moda Cd."], [44, 25.6, "Rıhtım"], [90, 26, "Moda Sahili"]],
     },
   },
+  mekanlar: MEKANLAR,
+  yolda: [
+    ["Boğa’da mı buluşuyoruz?", "Başka yer mi var?"],
+    ["Karşıya mı geçiyorsun?", "Karşısı neresi, ona bağlı."],
+    ["Martıya simit atma, alışıyor.", "Ben de alıştım, kimse karışmadı."],
+    ["Moda’da oturan bulunur mu?", "Bulunur da yer bulunmaz."],
+    ["Bu saatte midye yenir mi?", "Asıl bu saatte yenir."],
+  ],
   kisiler: [
     P("kad.sadettin", "Sadettin Alkan", "Sado Abi", 54, "kad.menekse", [2, 5, 2, 2, 1, 1, 6], hm(9, 30), hm(1), 0.8, "tea bench stroll home", vendor("plakçı", "w.plak", hm(11), hm(20), SIX)),
     P("kad.nazif", "Nazif Güler", "Nazif Abi", 43, "kad.bufe", [3, 0, 0, 8, 1, 2, 9], hm(12), hm(3), 0.7, "tea bench home", vendor("büfeci", "w.bakkal", hm(14, 30), hm(23, 50), ALL, ["su", "sandvic", "meyve"])),
@@ -350,7 +359,7 @@ export const semt: Semt = {
     "kad.cafer": ["Sabah vapuruna iki yüz simit. Yedi buçuk vapuru kırkını tek başına yer.", "Burhan Hoca'nın eski öğrencisiyim. Her sabah ararım; aramazsam kendi gelir.", "Martılara bayat vermem. Onların da midesi var."],
     "kad.gulten": ["Bu meydanda on dokuz senedir çiçek satarım. Kime gittiğini çiçeğin renginden bilirim.", "En çok gül giden gün, en çok kavga olan gündür. Papatya alan kavgalı değil, utangaçtır.", "Kızım mühendis oldu. Mezuniyetine çiçek götürmedim, ‘anne bugün satıcı olma’ dedi."],
     "kad.necmi": ["Halatı otuz yıldır ben atarım. Vapur bağlanınca insan da bağlanmış gibi oluyor.", "Kapıyı kapattıktan sonra koşan olur. Bir saniye beklerim; bunu amirim bilmez.", "Yüzme bilmem. Sormayan kimseye söylemem, sana söyledim."],
-    "kad.sakir": ["Haydarpaşa'nın makinistiyim. Ben emekli olmadım; tren oldu.", "Son ana hat trenini ben getirdim, 2012'nin ocağında, karda. Ertesi yıl banliyö de sustu.", "Kızım Eskişehir'de. Otobüsle gidiyorum artık. Otobüste insan yolu göremiyor, yolcuyu görüyor."],
+    "kad.sakir": ["Haydarpaşa'nın makinistiyim. Ben emekli olmadım; tren oldu.", "Son ana hat trenini ben getirdim, 2012'nin ocağında, karda. Şimdi Marmaray yerin altından geçiyor; kime el sallayacaksın?", "Kızım Eskişehir'de. Hızlı trenle gidiyorum. Hızlı trende insan yolu göremiyor, saatini görüyor."],
     "kad.evdokya": ["Ben Moda'da doğdum. Moda da biraz bende doğdu.", "Bu sokakta altı dil konuşulurdu; kavga hep Türkçeydi, yemek hep Rumca.", "Kardeşlerim Atina'da. Beni çağırırlar. ‘Vapur var mı?’ derim, susarlar."],
     "kad.derin": ["Koronun ikinci sırasında soldan üçüncüyüm. Annem dürbünle bile beni buluyor.", "Sesimi çamaşırhanede keşfettiler; makine durmuş, ben durmamışım.", "Bir gece solist hastalandı, ‘sen çık’ dediler. Çıkmadım. Hâlâ o merdivendeyim."],
     "kad.taylan": ["Barın arkası günah çıkarma yeri gibi; ama bardağı ben yıkıyorum.", "Ben içmem. Ruhi Abi beni bu yüzden aldı, sabaha kadar da bu yüzden kalıyorum.", "Aslında kimya öğretmeniyim. Atanamadım, karıştırıyorum."],

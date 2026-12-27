@@ -12,7 +12,7 @@ import { hash, rint2, rnd2 } from "../../core/rng.ts";
 import { DAMA, KARELI, SOFORLER, TARIFE, YOLLUK, type Yolluk } from "../../world/street/dama.ts";
 import { FIRST, HERE, SERVICES, VENUES, homeOfTier, isHere, isOpen, roomAt } from "../../world/district.ts";
 import { SEMTLER, kapilarOf, kayitOf, semte, semtiGetir } from "../../world/areas/index.ts";
-import { yolu } from "../../world/turkiye.ts";
+import { ilceOf, yolu } from "../../world/turkiye.ts";
 import { engel } from "../gecis.ts";
 import { hold } from "../body/vice.ts";
 import { withChild } from "../family/child.ts";
@@ -89,7 +89,7 @@ const crossWhy = (w: World, fare: number): string => engel(w) || (kareliOf(w) ? 
 export function taksiSemtleri(w: World, m = minuteOf(w)) {
   const from = burasi(w), ilce = kayitOf(from)!.ilce;
   return SEMTLER.flatMap((s) => {
-    if (s.id === from) return [];
+    if (s.id === from || ilceOf(s.ilce)?.ada || ilceOf(ilce)?.ada) return [];
     const route = yolu(ilce, s.ilce);
     if (route.uzak) return [];
     const fare = r2((1 + route.bilet) * ucret(m));

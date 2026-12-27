@@ -22,7 +22,7 @@ const Panel = {
     }
     $('pMetin').textContent = ''; const l = $('pSec'); l.textContent = ''; l.classList.remove('hazir');
     if (!SADE) Rehber.karsilas(kim,sc);
-    sc.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; const a = document.createElement('span'); a.textContent = s.t; const m = document.createElement('small'); b.append(a, m); if (s.kapali) { b.disabled = true; m.textContent = s.kapali; } s.m = m; s.b = b; b.onclick = () => { this.sec(i); }; b[SADE ? 'onmouseenter' : 'onmousemove'] = b.onfocus = () => { if (!s.kapali) { this.i = i; this.isaret(); } }; l.append(b); });
+    sc.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; if (!SADE && s.id === 'x' && sc.length > 5) b.className = 'cikis'; const a = document.createElement('span'); a.textContent = s.t; const m = document.createElement('small'); b.append(a, m); if (s.kapali) { b.disabled = true; m.textContent = s.kapali; } s.m = m; s.b = b; b.onclick = () => { this.sec(i); }; b[SADE ? 'onmouseenter' : 'onmousemove'] = b.onfocus = () => { if (!s.kapali) { this.i = i; this.isaret(); } }; l.append(b); });
     this.isaret(); $('panel').hidden = false; return new Promise(r => { this.coz = r; });
   },
   isaret() { this.sc.forEach((s, i) => s.b.classList.toggle('sec', i === this.i)); },

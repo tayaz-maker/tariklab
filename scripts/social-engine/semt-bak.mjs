@@ -1,5 +1,5 @@
 // One command for whoever writes a place: is it whole, is it in the format, and what does it look like. Nothing outside /tmp is written.
-//   node --experimental-strip-types --no-warnings scripts/social-engine/semt-bak.mjs cankaya [out=/tmp/semt/cankaya] [--yalniz-denetim]
+//   node --experimental-strip-types --no-warnings scripts/social-engine/semt-bak.mjs cankaya [out=/tmp/semt/cankaya] [--yalniz-denetim] [--resim=8-odalar,9-mekanlar]
 // It says what is missing (tests/semt-kurallari.ts), which files were touched that are not the place's own and what breaks when it is lived in
 // (tests/semtler.test.ts), and leaves these pictures: the landmarks by
 // day and by night, the place in the morning, in the evening, at night and in the snow, on a telephone, on the map, and every room from inside.
@@ -11,7 +11,9 @@ import { pathToFileURL } from "node:url";
 const root = resolve(import.meta.dirname, "../.."),
   game = `${root}/src/games/social-engine`,
   [id, given] = process.argv.slice(2).filter((a) => !a.startsWith("--")),
-  only = process.argv.includes("--yalniz-denetim");
+  only = process.argv.includes("--yalniz-denetim"),
+  // --resim=2-sabah,8-odalar: only these sheets, for a second look at one thing
+  sec = process.argv.find((a) => a.startsWith("--resim="))?.slice(8).split(",");
 const { dosyaOf, semtHatalari } = await import(pathToFileURL(`${game}/tests/semt-kurallari.ts`).href),
   { SEMTLER, kayitOf } = await import(pathToFileURL(`${game}/world/areas/index.ts`).href),
   file = id && dosyaOf(id);
@@ -86,7 +88,7 @@ async function sheet(name, pics, cols, width) {
   await page.close();
 }
 // the landmarks, three times as large, by day and lit
-{
+if (!sec || sec.some((k) => "1-yapilar".includes(k))) {
   const page = await browser.newPage(),
     pics = [];
   for (const [k, q] of Object.entries(semt.plan.look.resimler ?? {})) {
@@ -120,7 +122,9 @@ for (const [t, x, y] of want) if (spots.length < 12 && !spots.some(([, a, b]) =>
 // and inside every room with a door, by its opening hours
 const rooms = q.buildings.filter((b) => b.venue && b.door).map((b) => [b.name, b.door.in[0] + 0.5, b.door.in[1] + 0.2]);
 const HIDE = "#hud,#prompt,#soz,.soz-ler,#toast,#area,#way,#panel,#pall,#die,.scene,[class^=cl-]{visibility:hidden !important}";
-async function walk(name, viewport, times, clean, phone, where = spots) {
+async function walk(name, viewport, all, clean, phone, where = spots) {
+  const times = all.filter(([t]) => !sec || sec.some((k) => t.includes(k)));
+  if (!times.length) return;
   const ctx = await browser.newContext({ viewport, ...(phone ? { deviceScaleFactor: 2, hasTouch: true, isMobile: true } : {}) }),
     { page, errs, se } = await life(ctx, base, phone);
   await se((k) => window.__se.git(k), id);
@@ -161,6 +165,8 @@ async function walk(name, viewport, times, clean, phone, where = spots) {
 await walk("masaüstü", { width: 1140, height: 640 }, [["2-sabah", 600, 5], ["3-aksam", 1130, 9], ["4-gece", 1300, 9], ["5-kar", 640, 1]], true, false);
 await walk("telefon", { width: 390, height: 700 }, [["6-telefon", 1080, 5]], false, true);
 await walk("odalar", { width: 1140, height: 640 }, [["8-odalar", 780, 5]], true, false, rooms);
+const doors = (semt.mekanlar ?? []).map((m) => [`${m.ad} · ${m.tur}`, m.x, m.y]);
+if (doors.length) await walk("mekânlar", { width: 1140, height: 640 }, [["9-mekanlar", 1290, 9]], true, false, doors);
 await browser.close();
 server.close();
 rmSync(site, { recursive: true, force: true });

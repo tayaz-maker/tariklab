@@ -175,6 +175,43 @@ export function snowed(g: Pix, snow: number, seed: number): void {
     for (let j = 0; j < deep && y + j < g.h; j++) if (j < 3 || hash(x >> 1, j >> 1, seed) < 0.62) g.p(x, y + j, j < deep - 2 ? white : shade);
   }
 }
+export type Kutu = [x: number, y: number, w: number, h: number];
+const BUZLU = dk(GLASS, 1.4);
+/** Somebody is in: the glass itself turns warm, whatever its shape; the bars, the arch and a sign that hangs before it stay what they are. Null if hardly
+ *  any of the glass is to be seen. */
+export function yanan(g: Pix, c: Cam): { g: Pix; parca: Kutu[] } | null {
+  const out = new Pix(c.w, c.h);
+  let n = 0;
+  for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
+    const k = g.at(c.x + x, c.y + y);
+    if (k !== GLASS && k !== SKY && k !== BUZLU) continue;
+    out.p(x, y, k === SKY ? hex("#fff6dc") : k === BUZLU ? hex("#f0b45a") : hex("#ffd27a"));
+    n++;
+  }
+  return n < c.w * c.h * 0.2 ? null : { g: out, parca: doluya(out, [0, 0, c.w, c.h]) };
+}
+/** What of a rectangle there is something drawn in: the night stays as dark as it is in the gaps of a neon sign and beside a tower's top. */
+export function doluya(g: Pix, [x, y, w, h]: Kutu): Kutu[] {
+  const out: Kutu[] = [];
+  let ust: Kutu[] = [];
+  for (let j = y; j < y + h; j++) {
+    const sira: Kutu[] = [];
+    for (let i = x; i < x + w; i++) {
+      if (g.at(i, j) === CLEAR) continue;
+      const a = i;
+      while (i < x + w && g.at(i, j) !== CLEAR) i++;
+      // a run as wide as the one above it only makes that one taller
+      const b = ust.find((k) => k[0] === a && k[2] === i - a);
+      if (b) b[3]++;
+      else out.push((sira[sira.length] = [a, j, i - a, 1]));
+      if (b) sira.push(b);
+    }
+    ust = sira;
+  }
+  return out;
+}
+/** What its night strokes light up by themselves. */
+export const isiklar = (q: Resim): Kutu[] => (q.isiyan ? doluya(strokes(q, "gece"), [0, 0, q.w, q.h]) : []);
 export type Cizim = { g: Pix; ox: number; oy: number; sh?: [number, number, number, number]; lit?: Pix; parlak?: Resim["parlak"]; projektor?: Resim["projektor"] };
 export function resim(q: Resim, snow = 0): Cizim {
   // behind two windows out of three somebody is still up
@@ -189,12 +226,13 @@ export function resim(q: Resim, snow = 0): Cizim {
     snowed(g, snow, q.w);
     return g.line(OUT);
   };
+  const gunduz = draw(false), gece = night ? draw(true) : undefined, cam = up.length ? strokes(q, "ciz") : undefined;
   return {
-    g: draw(false), ox: q.ox, oy: q.oy,
+    g: gunduz, ox: q.ox, oy: q.oy,
     // (it is written from the corner of the picture, and laid from the corner of the cell)
     ...(q.sh ? { sh: [q.sh[0] + q.ox, q.sh[1] + q.oy, q.sh[2], q.sh[3]] } : {}),
-    ...(night ? { lit: draw(true) } : {}),
-    ...(q.parlak || up.length ? { parlak: [...(q.parlak ?? []), ...up.map((c): [number, number, number, number] => [c.x, c.y, c.w, c.h])] } : {}),
+    ...(gece ? { lit: gece } : {}),
+    ...(q.parlak || q.isiyan || up.length ? { parlak: [...(q.parlak ?? []).flatMap((k) => doluya(gece ?? gunduz, k)), ...isiklar(q), ...up.flatMap((c) => (yanan(cam!, c)?.parca ?? []).map(([x, y, w, h]): Kutu => [c.x + x, c.y + y, w, h]))] } : {}),
     ...(q.projektor ? { projektor: q.projektor } : {}),
   };
 }
