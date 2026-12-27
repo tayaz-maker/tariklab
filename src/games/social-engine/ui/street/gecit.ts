@@ -50,7 +50,7 @@ function simdi(w: World): { key: string; son: number } | null {
   if (p.held === "tramvay") return p.ride && rideX(w) !== null ? { key: `tram|${p.ride.m0}`, son: p.ride.m1 } : null;
   return null;
 }
-const BANLIYO = new Set(["Marmaray", "Başkentray", "İZBAN"]);
+const BANLIYO = new Set(["Marmaray", "B2", "Başkentray", "İZBAN"]);
 /** Everything its picture needs that does not change on the way. */
 function kur(w: World, key: string): Yol {
   const p = w.player, y = w.yolda, m = minuteOf(w), nerden = y?.nerden ?? burasi(w), il = ilOf(kayitOf(nerden)?.ilce ?? "kadikoy")?.id ?? "istanbul",

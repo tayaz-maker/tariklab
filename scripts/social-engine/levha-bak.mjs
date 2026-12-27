@@ -52,19 +52,19 @@ for (const s of SEMTLER.filter((q) => q.getir && (!only.length || only.includes(
     const soz = look.levhalar[d.a ?? 0], h = harfler(soz);
     let en = 0;
     for (let i = 0; i < 4 && en < 0.98; i++) {
-      await se(([x, y, i]) => {
+      await se(([x, y, i, ev]) => {
         const s = window.__se, w = s.world();
         s.skipTo(690 + i * 23);
         w.weather = { ...w.weather, kind: "clear" };
         // stand a little way off, so that one does not cover it oneself
         for (let r = 4; r < 9; r += 0.5) for (let a = 0; a < 6.28; a += 0.4) {
           const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
-          if ((Math.abs(px - x) < 2.6 && py > y - 1) || !s.free(px, py)) continue;
+          if ((Math.abs(px - x) < 2.6 && py > y - 1) || ev.some(([x0, y0, x1, y1]) => px >= x0 && px < x1 && py >= y0 && py < y1) || !s.free(px, py)) continue;
           Object.assign(w.player, { x: px, y: py, hunger: 10, energy: 95, thirst: 0, held: null, sleepUntil: 0, seat: null });
           w.toast = null;
           return;
         }
-      }, [d.x, d.y, i]);
+      }, [d.x, d.y, i, semt.plan.buildings.map((b) => [b.x0, b.y0, b.x1, b.y1])]);
       await page.waitForTimeout(600);
       const at = await se(([x, y]) => { const s = window.__se, a = s.toScreen(x, y), b = s.toScreen(x + 5, y + 5); return { x: a.x ?? a[0], y: a.y ?? a[1], px: ((b.x ?? b[0]) - (a.x ?? a[0])) / 100 }; }, [d.x, d.y]),
         shot = (await page.screenshot()).toString("base64");

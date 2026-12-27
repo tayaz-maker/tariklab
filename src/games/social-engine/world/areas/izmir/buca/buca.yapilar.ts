@@ -24,7 +24,7 @@ const span = (cx: number, top: number, radius: number, h: number, colour: string
       ["r", cx - radius, top + i, w, 1, colour], ["r", cx + gap, top + i, w, 1, colour],
       ["r", cx - gap, top + i, 2, 1, "#64534e"], ["r", cx + gap - 2, top + i, 2, 1, "#443e43"],
     ];
-  });
+  }).flat();
 const stone = "#af9074";
 const roof = (x: number, y: number, w: number): Komut[] => [
   ["cati", x, y, w, 12, clay, 10, "kiremit"], ["r", x, y + 12, w, 2, wood],
