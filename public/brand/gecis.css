@@ -72,6 +72,9 @@
   ::view-transition-group(kitap-son-100-gun) {
     animation-delay: 0.175s;
   }
+  ::view-transition-group(kitap-clocked) {
+    animation-delay: 0.21s;
+  }
   .gelis #raf img {
     animation: gecis-in 0.62s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }

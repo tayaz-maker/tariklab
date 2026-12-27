@@ -193,6 +193,23 @@ const SCENES: Record<string, ReactNode> = {
       ))}
     </>
   ),
+  // The rim of the clock lights up, the light behind the man breathes, and a second hand starts to tick.
+  clocked: (
+    <>
+      <g className="life-lamp" fill="none" stroke="#7dffd0" style={step(0)}>
+        <ellipse cx={386} cy={409} rx={330} ry={337} strokeWidth="44" strokeOpacity="0.16" />
+        <ellipse cx={386} cy={409} rx={334} ry={341} strokeWidth="20" strokeOpacity="0.34" />
+      </g>
+      <Glow id="l-clo-head" x={384} y={236} r={190} colour="#b8fff0" />
+      <Glow id="l-clo-hub" x={384} y={418} r={70} colour="#ff7ac0" delay={0.3} name="lamp" />
+      <g transform="translate(384 418)">
+        <g className="life-tick">
+          <path d="M-3.5 58L-1.6 -292H1.6L3.5 58Z" fill="#eafff6" />
+          <path d="M-14 58L-3 -292H3L14 58Z" fill="#9dffdc" fillOpacity="0.3" />
+        </g>
+      </g>
+    </>
+  ),
   addicted: (
     <>
       <circle className="life-pupil" cx={388} cy={430} r={51} fill="#0d0720" stroke="#c9a4ff" strokeWidth="1.6" />

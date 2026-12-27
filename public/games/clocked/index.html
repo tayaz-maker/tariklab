@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>CLOCKED · TarikLab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05030f">
+<meta name="description" content="18+. Kolundaki saat hem ömrün hem cüzdanın. Akrep Sokağı’nda otuz günü çıkar, köprüyü geç. Türkçe piksel sanat hayatta kalma oyunu.">
+<meta property="og:title" content="CLOCKED">
+<meta property="og:description" content="Kolundaki saat hem ömrün hem cüzdanın. Sıfırı gören gider.">
+<link rel="stylesheet" href="fontlar.css">
+<style>
+:root{color-scheme:dark;--gece:#0b0f2a;--mor:#2a1458;--mag:#ff2e88;--cam:#19e3ff;--keh:#ffb000;--yes:#39ff14;--kan:#ff5a5a;--yazi:#ece8ff;--k:4px;--alt:100vh}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#05030f;color:var(--yazi);font:22px/1.2 VT,monospace;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+#hi{display:block;touch-action:none;image-rendering:pixelated}
+button,input{font:inherit;color:inherit}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button{cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none}#hi{-webkit-touch-callout:none}
+#pSec button:active:not(:disabled){background:#38277f}#dok button:active{background:#4a38a8}#durB:active{background:#38277f}
+#kagit{-webkit-user-select:text;user-select:text}
+.kutu{background:#120c2eee;border:3px solid #4a3a8a;box-shadow:0 0 0 3px #05030f}
+.iyi{color:var(--yes)}.kotu{color:var(--kan)}
+
+#hud{position:fixed;inset:0;pointer-events:none}
+#sol,#sag{padding:8px 14px 9px;background:#0b0726c9;text-shadow:2px 2px 0 #05030f,-1px -1px 0 #05030f}
+#sol{position:absolute;left:0;top:0;max-width:62%}#sag{position:fixed;right:0;top:0;text-align:right;font-size:21px;display:flex;flex-direction:column;align-items:flex-end}#durB{order:5}#durB .ks{display:none}
+#sol b{font:400 34px/1 Jersey,VT;color:var(--keh)}#sol i{font-style:normal;margin-left:10px}
+#hedef{margin:4px 0 0;color:#fff}#cizgi{margin:2px 0 0}#sag>p{margin:0}
+#durB{pointer-events:auto;background:#120c2ecc;border:2px solid #4a3a8a;padding:4px 12px;margin-top:6px;min-height:40px}
+#istem{position:absolute;left:50%;top:calc(var(--alt) - 62px);transform:translateX(-50%);padding:6px 16px;white-space:pre;color:#fff;border-color:var(--keh);animation:zip .18s steps(3)}
+#bildirim{position:absolute;right:14px;top:calc(100% + 8px);width:min(360px,62vw);text-align:right;font-size:21px}
+#bildirim p{margin:0 0 6px;padding:7px 12px;background:#120c2eee;border-right:4px solid var(--cam);animation:kay .25s steps(5)}#bildirim .kotu{border-color:var(--kan)}#bildirim .iyi{border-color:var(--yes)}
+#kolyazi{position:absolute;left:calc(var(--k)*34);top:calc(var(--alt) - var(--k)*48)}
+#kolyazi b{position:absolute;white-space:nowrap;font:400 36px/1 Jersey,VT;text-shadow:3px 3px 0 #05030f;animation:uc 1.5s steps(24) forwards}.arti{color:var(--yes)}.eksi{color:var(--keh)}
+#balonlar div{position:absolute;left:0;top:0;max-width:230px;width:max-content;padding:4px 10px;background:#ece8ff;color:#140d2c;font-size:20px;line-height:1.05;box-shadow:0 3px 0 #05030f}
+@keyframes zip{from{transform:translate(-50%,10px)}}@keyframes kay{from{transform:translateX(60px);opacity:0}}@keyframes uc{0%{transform:translateY(10px)}70%{opacity:1}100%{transform:translateY(-64px);opacity:0}}
+
+#panel{position:fixed;z-index:3;left:calc(var(--k)*130);right:16px;bottom:16px;max-width:900px;max-height:calc(100% - 32px);display:flex;flex-direction:column;padding:14px 18px;animation:cik .2s steps(5)}
+@keyframes cik{from{transform:translateY(40px);opacity:0}}
+#pYuz{position:absolute;right:16px;bottom:calc(100% + 3px);width:clamp(120px,30vh,250px);aspect-ratio:1;overflow:hidden;border:3px solid #4a3a8a;border-bottom:0;background:#0a0826}
+#pYuz img,#pYuz canvas{width:100%;height:100%;display:block;image-rendering:pixelated;animation:nefes 3.4s steps(6) infinite alternate}#pYuz img{image-rendering:auto}
+.gir{animation:kay .25s steps(5)}@keyframes nefes{to{transform:scale(1.025) translateY(1%)}}
+#pAd{margin:0 0 4px;font:400 28px/1 Jersey,VT;color:var(--mag)}#pMetin{margin:0 0 10px;min-height:2.4em;font-size:24px}
+#pSec{display:flex;flex-direction:column;gap:5px;opacity:.55;overflow-y:auto;min-height:0;overscroll-behavior:contain;flex:0 1 auto}#pSec button{flex:none}#pSec.hazir{opacity:1}#pAd,#pMetin{flex:none}
+#pSec button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;text-align:left;background:#1d1548;border:2px solid transparent;padding:7px 12px;min-height:40px}
+#pSec small{font-size:20px;color:#b9aef0}#pSec .sec{background:#38277f;border-color:var(--cam)}#pSec .sec small{color:#d9d2ff}#pSec .kirmizi small{color:#ff8f8f}#pSec .yetmez{opacity:.6}#pSec :disabled{opacity:.45;cursor:default}
+.uzun #panel{left:10px;right:10px;bottom:10px;max-width:none;max-height:calc(100% - 140px)}
+
+.dar #sol{right:0;max-width:none}.dar #sag>p{white-space:nowrap}.dar #sag>#bDurum{white-space:normal;max-width:190px}.dar #sag{position:static;display:block;float:right;background:none;padding:0 0 2px 12px;font-size:18px}.dar #durB{float:right;margin:0 0 4px 10px;min-width:44px;min-height:44px}.dar #durB .uz{display:none}.dar #durB .ks{display:inline}.dar #sol b{white-space:nowrap}.dar #sol b{font-size:28px}.dar #hedef{font-size:20px}.dar #cizgi{font-size:20px}.dar #pMetin{font-size:21px}.dar #pYuz{width:112px}.dar #bildirim{right:10px;font-size:19px}
+
+#perde{position:fixed;z-index:4;left:0;right:0;top:0;height:calc(var(--alt) - var(--k)*46);display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;background:#0b0726f2;border-bottom:4px solid var(--mag);transform:translateY(-105%);transition:transform .5s steps(12);visibility:hidden}
+#perde.ac{transform:none;visibility:visible}#perde h2{margin:0;font:400 clamp(40px,8vw,84px)/1 Jersey,VT;color:var(--keh)}#perde p{margin:10px 0 0;max-width:34em;font-size:25px}#perdeHaber{color:var(--cam)}
+#para{position:fixed;z-index:4;left:50%;top:32%;width:96px;height:96px;margin-left:-48px;border-radius:50%;background:var(--keh);border:8px solid #c97f00;box-shadow:0 0 50px #ffb00088;display:grid;place-content:center;font:400 54px/1 Jersey;color:#5a3500;animation:don .18s linear infinite alternate}@keyframes don{to{transform:scaleX(.05) translateY(-40px)}}
+
+.ekran{position:fixed;inset:0;z-index:6;overflow:auto;display:grid;padding:24px}
+#baslik{align-content:end;justify-content:start;padding:clamp(18px,5vw,64px)}
+h1{margin:0;font:400 clamp(84px,17vw,220px)/.78 Jersey,VT;color:var(--yazi);text-shadow:0 0 34px #ff2e8899,6px 6px 0 #05030f}
+#logoSaat{font:400 clamp(30px,5vw,58px)/1 Jersey,VT;color:var(--yes);text-shadow:0 0 18px #39ff1488,3px 3px 0 #05030f;margin:10px 0 6px}
+#baslik>p{margin:0 0 18px;max-width:30em;font-size:25px;text-shadow:2px 2px 0 #05030f}
+.form{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+input{background:#0b0726e6;border:3px solid #4a3a8a;padding:10px 14px;width:min(270px,100%);font-size:24px;-webkit-user-select:text;user-select:text}
+.dugme{background:var(--mag);border:0;color:#1a0414;padding:10px 22px;min-height:50px;font:400 30px/1 Jersey,VT;box-shadow:0 5px 0 #8f0f48}.dugme:active{transform:translateY(4px);box-shadow:0 1px 0 #8f0f48}
+.dugme.iki{background:#2c2068;color:var(--yazi);box-shadow:0 5px 0 #150d38}
+:focus-visible{outline:3px solid var(--cam);outline-offset:2px}
+.tuslar{margin-top:18px!important;color:#cfc6ff;font-size:21px!important}
+
+#son{justify-items:center;align-content:start}#fis{width:min(500px,100%);margin:auto 0}
+#kagit{background:#ece6d2;color:#1c1626;padding:20px 22px 26px;font-size:23px;line-height:1.18;box-shadow:0 18px 60px #000;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),97% 100%,94% calc(100% - 9px),91% 100%,88% calc(100% - 9px),85% 100%,82% calc(100% - 9px),79% 100%,76% calc(100% - 9px),73% 100%,70% calc(100% - 9px),67% 100%,64% calc(100% - 9px),61% 100%,58% calc(100% - 9px),55% 100%,52% calc(100% - 9px),49% 100%,46% calc(100% - 9px),43% 100%,40% calc(100% - 9px),37% 100%,34% calc(100% - 9px),31% 100%,28% calc(100% - 9px),25% 100%,22% calc(100% - 9px),19% 100%,16% calc(100% - 9px),13% 100%,10% calc(100% - 9px),7% 100%,4% calc(100% - 9px),0 100%)}
+#kagit>div{animation:bas .16s steps(3)}@keyframes bas{from{transform:translateY(-10px);opacity:0}}
+.satir{display:flex;justify-content:space-between;gap:18px}.satir b{font-weight:400;text-align:right}#kagit .iyi{color:#0b6b22}#kagit .kotu{color:#b01030}
+.s-h{font:400 38px/1 Jersey,VT;text-align:center}.s-k{text-align:center;font-size:20px;color:#5d5468}.s-n{margin:6px 0 0;color:#b01030}.s-v{font:400 34px/1.1 Jersey,VT;text-align:center;margin-bottom:2px}.vA{color:#0b6b22}.vB{color:#8a5200}.vC{color:#b01030}.s-m{margin-top:12px;text-align:center;font-size:27px}.cizgi{border-top:3px dashed #1c162677;margin:10px 0}
+#sonAlt{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px}#sonSiradaki{flex-basis:100%;margin:0;text-align:center}
+#durak{place-content:center;justify-items:center;gap:14px;background:#05030fd9;text-align:center}#durak h2{margin:0;font:400 clamp(44px,13vw,72px)/1 Jersey,VT;color:var(--keh)}#durak p{margin:0}
+
+#dok{display:none}.dokunmatik.oyunda #dok{display:flex;gap:10px;position:fixed;right:14px;z-index:2;bottom:18px;align-items:end}.dokunmatik.panelde #dok{display:none}
+.uzun.dokunmatik #dok{bottom:24px}#dok button{width:74px;height:74px;background:#2c2068e6;border:3px solid var(--cam);font:400 24px/1 Jersey,VT;touch-action:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}#kolyazi b{animation-duration:1.5s!important}}
+.uzun #istem{top:calc(var(--alt) + 14px)}.ferah #bildirim{position:fixed;top:calc(var(--alt) + 64px);left:10px;right:10px;width:auto;text-align:left}.ferah #bildirim p{border-right:0;border-left:4px solid var(--cam)}.ferah #bildirim .kotu{border-color:var(--kan)}.ferah #bildirim .iyi{border-color:var(--yes)}
+.dokunmatik{touch-action:none}.uzun.dokunmatik.oyunda:not(.panelde)::after{content:'Sürükle: yürü';position:fixed;left:16px;bottom:44px;color:#8f84c8;font-size:20px}
+.parmak{display:none}@media(pointer:coarse){.klavye{display:none}.parmak{display:block}}
+.alcak h1{font-size:min(17vw,34vh)}.alcak #baslik{padding-block:14px}.alcak #baslik>p{margin-bottom:10px;font-size:21px}.alcak .tuslar{margin-top:10px!important}
+.alcak #panel{padding:8px 12px;bottom:8px}.alcak #pYuz{display:none}.alcak #pAd{font-size:22px}.alcak #pMetin{font-size:20px;min-height:0;margin-bottom:6px}.alcak #pSec{gap:3px;font-size:19px}.alcak #pSec button{padding:4px 10px;min-height:36px}.alcak #pSec small{font-size:18px}.alcak #bildirim{font-size:18px}.alcak #panel{max-height:calc(100% - 16px)}
+</style>
+<link rel="stylesheet" href="sokak.css">
+<link rel="stylesheet" href="kule.css">
+</head>
+<body>
+<canvas id="hi" aria-label="Oyun ekranı"></canvas>
+
+<div id="hud" hidden>
+  <div id="balonlar"></div>
+  <div id="sol"><div id="sag"><button type="button" id="durB" aria-label="Duraklat"><span class="uz">Duraklat</span><span class="ks" aria-hidden="true">II</span></button><p id="kardes" hidden></p><p id="bTaksit"></p><p id="bKira"></p><p id="bKredi" class="kotu"></p><p id="bDurum"></p><div id="bildirim" aria-live="polite"></div></div><b id="saatYazi"></b><i id="gunYazi"></i><span id="kolKisa"></span><p id="hedef"></p><p id="cizgi" hidden></p></div>
+  <div id="kolyazi"></div>
+  <div id="istem" class="kutu" hidden></div>
+</div>
+<div id="dok"><button type="button" id="bQ" hidden>CEP</button><button type="button" id="bK">KOŞ</button><button type="button" id="bE">E</button></div>
+
+<div id="panel" class="kutu" hidden>
+  <div id="pYuz"></div><h3 id="pAd"></h3><p id="pMetin"></p><div id="pSec"></div>
+</div>
+<div id="perde"><h2 id="perdeUst"></h2><p id="perdeAlt"></p><p id="perdeHaber"></p><p id="gunOlay"></p><small id="perdeGec" hidden></small></div>
+<div id="para" hidden>8</div>
+
+<section id="baslik" class="ekran">
+  <a id="eveDon" href="/" hidden>← TarikLab</a>
+  <h1>CLOCKED</h1>
+  <div id="logoSaat">00:23:59:59</div>
+  <p id="girisSoz">Kolundaki saat hem ömrün hem cüzdanın. Sıfırlanırsa ölürsün, oyun biter. Yedi gün dayan.</p>
+  <div class="form"><input id="isim" maxlength="18" placeholder="Adın ne?" aria-label="Oyuncu adı" autocomplete="off"><button type="button" class="dugme" id="basla">Yeni hayat</button><button type="button" class="dugme iki" id="kuleDon" hidden>Kule kapısına dön</button><button type="button" class="dugme iki" id="devam" hidden></button><button type="button" class="dugme iki sesB">Ses: açık</button></div>
+  <p class="tuslar klavye">Yürü WASD ya da oklar · Koş Shift · Konuş E · Cep yokla Q · Duraklat Esc</p>
+  <p class="tuslar parmak">Yürümek için parmağını boş alanda sürükle. KOŞ ve E düğmeleri sağ altta çıkar.</p>
+</section>
+
+<section id="son" class="ekran" hidden>
+  <div id="fis"><div id="kagit"></div><div id="sonAlt" hidden><p id="sonSiradaki">Prototip burada bitiyor. Köprünün ötesi sonraki perdede.</p><button type="button" class="dugme" id="kuleye" hidden>Saat Kulesi’ne gir</button><button type="button" class="dugme" id="haftaya" hidden></button><button type="button" class="dugme" id="yeni">Yeni hayat</button><button type="button" class="dugme iki" id="anaMenu">Ana ekran</button></div></div>
+</section>
+
+<section id="durak" class="ekran" hidden>
+  <h2>Zaman durdu</h2><p>Bu lüks yalnızca sende var.</p>
+  <div id="sesAyar" hidden>
+    <label>Müzik <input id="muzikSes" type="range" min="0" max="100" step="1"><output id="muzikYuzde" for="muzikSes"></output></label>
+    <label>Efekt <input id="efektSes" type="range" min="0" max="100" step="1"><output id="efektYuzde" for="efektSes"></output></label>
+  </div>
+  <button type="button" class="dugme" id="surdur">Sürdür</button><button type="button" class="dugme iki sesB">Ses: açık</button><button type="button" class="dugme iki" id="birak">Ana ekrana dön</button><p>Kayıt her sabah alınır.</p>
+</section>
+
+<script src="kurtar.js"></script>
+<script src="veri.js"></script>
+<script src="cizim.js"></script>
+<script src="ses.js"></script>
+<script src="oyun.js"></script>
+<script src="gorsel.js"></script>
+<script src="sozler.js"></script>
+<script src="vardiya.js"></script>
+<script src="olaylar.js"></script>
+<script src="ay-olaylari.js"></script>
+<script src="buyuk.js"></script>
+<script src="kucuk.js"></script>
+<script src="komsular.js"></script>
+<script src="perde1.js"></script>
+<script src="tarife.js"></script>
+<script src="gecitler.js"></script>
+<script src="cadde.js"></script>
+<script src="kareler.js"></script>
+<script src="sinir.js"></script>
+<script src="ebediye.js"></script>
+<script src="partisyon.js"></script>
+<script src="muzik.js"></script>
+<script src="canlilik.js"></script>
+<script src="kule.js"></script>
+<link rel="stylesheet" href="sekme.css">
+<link rel="stylesheet" href="ogret.css">
+<link rel="stylesheet" href="defter.css">
+<script src="ogret.js"></script>
+<script src="miras.js"></script>
+<script src="kayit.js"></script>
+<script src="akis.js"></script>
+<script src="sekme.js"></script>
+<script src="defter.js"></script>
+<link rel="stylesheet" href="miras.css">
+<link rel="stylesheet" href="fis.css">
+<script src="miras-defteri.js"></script>
+<script src="fis.js"></script>
+<link rel="stylesheet" href="ayar.css">
+<script src="ayar.js"></script>
+<script src="ayar-panel.js"></script>
+<link rel="stylesheet" href="telefon.css">
+<script src="telefon-cam.js"></script>
+<script src="mesajlar.js"></script>
+<script src="telefon.js"></script>
+<link rel="stylesheet" href="atlas.css">
+<script src="harita.js"></script>
+<script src="baglar.js"></script>
+<script src="atlas.js"></script>
+<script src="daire.js"></script>
+<script src="idare.js"></script>
+<script src="gun.js"></script>
+<script src="takvim.js"></script>
+<script src="kardes.js"></script>
+<script src="gece.js"></script>
+<script src="arka.js"></script>
+<link rel="stylesheet" href="arka.css">
+<script src="conk.js"></script>
+<link rel="stylesheet" href="edebiyat.css">
+<link rel="stylesheet" href="gazete.css">
+<link rel="stylesheet" href="kapi.css">
+<script src="yuzler.js"></script>
+<script src="liste.js"></script>
+<script src="mahir.js"></script>
+<script src="katlar.js"></script>
+<script src="gazete.js"></script>
+<script src="kol.js"></script>
+<script src="komsu-sozleri.js"></script>
+<script src="edebiyat.js"></script>
+<script src="mantik.js"></script>
+<script src="sertdil.js"></script>
+<script src="nasil.js"></script>
+<script src="yas.js"></script>
+<script src="uyari.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+/* Kayıt pencereleri, sahne ve dekont üzerinde aynı sırada açılır. */
+.kayitPenceresi {
+  background:linear-gradient(120deg,#19113c,#0d0a25);
+  color:var(--yazi);
+  border:3px solid #7866bc;
+  border-top-color:var(--cam);
+  box-shadow:0 0 0 5px #08061a, 0 10px 0 #040314;
+  width:min(480px,calc(100vw - 32px));
+  max-height:calc(100dvh - 40px);
+  overflow:auto;
+  touch-action:pan-y;
+  padding:clamp(16px,4vw,28px);
+}
+.kayitPenceresi::backdrop { background:#050317da }
+.kayitPenceresi h2 { margin:0; font:400 clamp(32px,7vw,45px)/1 Jersey,VT; color:var(--keh) }
+.kayitPenceresi p { margin:12px 0 22px; white-space:pre-line; overflow-wrap:anywhere }
+.kayitPenceresi>div { display:flex; gap:16px; flex-wrap:wrap; padding-bottom:6px }
+.kayitPenceresi .dugme { flex:1; padding-inline:12px; font-size:27px; min-height:46px }
+#kayitVazgec { background:#10536b }
+#kuleDon { grid-column:1/-1; grid-row:2; background:#10536b }
+#baslik:has(#kayitUyari) #devam { overflow-wrap:anywhere }
+#kayitUyari {
+  color:#ffdd92;
+  border-left:4px solid var(--keh);
+  background:#190f2deb;
+  margin-bottom:15px;
+  padding:8px 12px;
+  font-size:21px;
+}
+@media(max-width:480px),(max-height:520px) {
+  .kayitPenceresi p { font-size:20px; margin:10px 0 16px }
+  .kayitPenceresi .dugme { padding:6px; font-size:22px }
+  #kayitUyari { font-size:17px; margin-bottom:10px; padding:6px 9px }
+  #baslik:has(#kayitUyari:not([hidden])) .tuslar {display:none}
+}
+@media(max-aspect-ratio:4/5),(max-height:420px) {
+  #baslik:has(#kuleDon:not([hidden])) .tuslar {display:none}
+}

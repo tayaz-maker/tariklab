@@ -1,4 +1,4 @@
-/** The home page: a bookcase with twelve books, how one takes them out and how one goes into them. */
+/** The home page: a bookcase with thirteen books, how one takes them out and how one goes into them. */
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import test from "node:test";
@@ -34,12 +34,13 @@ test("the books are presentation only", () => {
 
 test("every live game has a book of its own in all its photographs, and no book stands without a game", () => {
   assert.deepEqual(Object.keys(BOOKS).sort(), live);
-  assert.deepEqual(Object.keys(bindings).sort(), live, "the studio binds the same twelve");
+  assert.deepEqual(Object.keys(bindings).sort(), live, "the studio binds the same thirteen");
   for (const slug of live) for (const path of [bookPhoto(slug, 480), bookPhoto(slug, 740), bookSpine(slug), bookFront(slug)]) assert.ok(kb(`public${path}`) > 12, path);
   assert.equal(readdirSync(url("public/brand/kitap/")).length, live.length * 4 + 4, "nothing left over");
   const weigh = (photo) => live.reduce((sum, slug) => sum + kb(`public${photo(slug)}`), 0);
-  assert.ok(weigh(bookSpine) < 600, `the spines weigh ${Math.round(weigh(bookSpine))} KB`);
-  assert.ok(weigh((slug) => bookPhoto(slug, 480)) < 950, "the covers at once");
+  // 50 KB for a spine and 79 for a cover, however many books there are
+  assert.ok(weigh(bookSpine) < live.length * 50, `the spines weigh ${Math.round(weigh(bookSpine))} KB`);
+  assert.ok(weigh((slug) => bookPhoto(slug, 480)) < live.length * 79, "the covers at once");
   for (const slug of live) {
     assert.ok(kb(`public${bookPhoto(slug, 740)}`) < 230, `${slug}: sharp on a phone and still light`);
     assert.ok(kb(`public${bookFront(slug)}`) < 330, `${slug}: the photograph from the front is there in time`);
@@ -168,7 +169,7 @@ test("the shelves stand at the top of the page: no question, no hall before them
   for (const key of ["home.title", "home.count", "home.last", "home.play", "portal.category.strategy", "portal.category.life"]) assert.equal(i18n.split(`"${key}":`).length - 1, 2, `${key}: EN and PL`);
 });
 
-test("all twelve books stand in one or two rows, and none is hidden behind an edge", () => {
+test("all thirteen books stand in one or two rows, and none is hidden behind an edge", () => {
   const rule = (pattern, css = portalCss) => Number(pattern.exec(css)[1]);
   const upright = portalCss.slice(portalCss.indexOf("@media (orientation: portrait)"));
   const spine = rule(/--spine: ([\d.]+);/), cover = rule(/--cover: ([\d.]+);/), bay = 39.1;
@@ -181,12 +182,15 @@ test("all twelve books stand in one or two rows, and none is hidden behind an ed
   assert.ok(wide < bay, "a shelf fits into its bay of the cabinet");
   assert.ok(2 * wide + (bay - wide) <= rule(/--cm: min\(\(100vw - 24px\) \/ ([\d.]+),/), "side by side both fit the page");
   assert.ok(wide <= rule(/--cm: min\(100vw \/ ([\d.]+),/, upright), "above each other each fits the page");
-  // Six books on a shelf: below 350 pixels the one that is out leans over its neighbour, so that no spine gets too narrow for a finger.
+  // Seven books on a shelf: below 390 pixels the one that is out leans over its neighbour, so that the spines stay wide enough for a finger.
   const small = /@media \(orientation: portrait\) and \(max-width: (\d+)px\) \{([\s\S]*?)\n\}/.exec(portalCss), edge = Number(small[1]) + 1;
   const tight = rule(/--cm: min\(100vw \/ ([\d.]+),/, small[2]), leaning = rule(/--cover: ([\d.]+);/, small[2]);
   assert.ok((widest - 1) * spine + leaning <= tight, "on the smallest phone the shelf fits the page too");
   assert.ok(cover - leaning < spine * 0.7, "and the neighbour can still be seen and touched");
-  assert.ok((320 / tight) * spine > 38 && (edge / rule(/--cm: min\(100vw \/ ([\d.]+),/, upright)) * spine > 38, "a spine is wide enough for a finger on the smallest phone and on the next larger one");
+  // 38 pixels on every phone sold in the last years (360 and up); a seventh book leaves 34 on the oldest ones, still well over the 24 of WCAG 2.2, and the whole height of the shelf answers.
+  const narrow = (width) => (width / tight) * spine;
+  assert.ok(narrow(360) > 38 && (edge / rule(/--cm: min\(100vw \/ ([\d.]+),/, upright)) * spine > 38, "a spine is wide enough for a finger on a phone");
+  assert.ok(narrow(320) > 34, `and on the smallest one: ${narrow(320).toFixed(1)}`);
   for (const css of [portalCss, upright]) assert.doesNotMatch(css, /overflow-x: (auto|scroll)|scroll-snap/, "nothing has to be scrolled sideways to be found");
   assert.match(/\.home \{[^}]*\}/.exec(portalCss)[0], /overflow-x: clip;/);
 });

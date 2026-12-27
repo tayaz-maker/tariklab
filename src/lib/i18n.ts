@@ -260,6 +260,7 @@ export const CATALOG_EN: Record<string, { title: string; subtitle: string }> = {
   addicted: { title: "ADDICTED", subtitle: "18+ · Thirty days, one addiction. Resist, or keep the mask on? Nobody will know, until they do. Game in Turkish." },
   "son-100-gun": { title: "Son 100 Gün", subtitle: "18+ · A hundred days, three things to do, nine ends. Mind who knocks, who sulks, and what goes into the book." },
   irrevocable: { title: "Irrevocable", subtitle: "18+ · One camper, one dog, sixty-one stops. From New York to Alaska, then to the end of the world; no turning back." },
+  clocked: { title: "CLOCKED", subtitle: "18+ · The watch on your arm is both your life and your wallet. Thirty days on Scorpion Street; whoever sees zero is gone. Game in Turkish." },
   "tc-sim": { title: "TC SIM", subtitle: "Classic TC SIM: one life that starts at 18 in Istanbul. Weekly choices, years of fallout." },
   "tc-sim-boardworld": { title: "TC SIM: Boardworld", subtitle: "Three cities, 31 real districts. Find work, rent a home, meet people; build a life hour by hour." },
   apartman: {
@@ -285,6 +286,7 @@ export const CATALOG_PL: Record<string, { title: string; subtitle: string }> = {
   addicted: { title: "ADDICTED", subtitle: "18+ · Trzydzieści dni, jedno uzależnienie. Opierać się czy nosić maskę? Nikt się nie dowie, dopóki się nie dowie. Gra po turecku." },
   "son-100-gun": { title: "Son 100 Gün", subtitle: "18+ · Sto dni, trzy sprawy, dziewięć końców. Uważaj, kto puka, kto się obraża i co trafia do księgi." },
   irrevocable: { title: "Irrevocable", subtitle: "18+ · Jeden kamper, jeden pies, 61 przystanków. Z Nowego Jorku na Alaskę, a stamtąd na koniec świata; bez powrotu." },
+  clocked: { title: "CLOCKED", subtitle: "18+ · Zegar na ręce to twoje życie i twój portfel. Trzydzieści dni na ulicy Skorpiona; kto zobaczy zero, znika. Gra po turecku." },
   "tc-sim": { title: "TC SIM", subtitle: "Klasyczny TC SIM: jedno życie od 18. roku życia w Stambule. Tygodniowe wybory, lata konsekwencji." },
   "tc-sim-boardworld": { title: "TC SIM: Boardworld", subtitle: "Trzy miasta, 31 prawdziwych dzielnic. Znajdź pracę, wynajmij dom, poznaj ludzi; buduj życie godzina po godzinie." },
   apartman: { title: "Apartman", subtitle: "Szesnastu sąsiadów, jedna winda, zebranie co tydzień. Pukaj, obiecuj, zbieraj głosy." },

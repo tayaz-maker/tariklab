@@ -13,7 +13,7 @@ const font = (file: string) => ({
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    meta: shareMeta({ title: "TarikLab", text: "On iki oyun, hepsi tarayıcıda. Üyelik gerekmez.", path: "/" }),
+    meta: shareMeta({ title: "TarikLab", text: "On üç oyun, hepsi tarayıcıda. Üyelik gerekmez.", path: "/" }),
     links: [
       canonical("/"),
       font("kapi-a"),

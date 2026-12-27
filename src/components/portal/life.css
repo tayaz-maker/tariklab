@@ -60,6 +60,9 @@
 .life-rays {
   opacity: 0.5;
 }
+:is(.book[data-open] .book-link:is(:hover, :focus-visible), .book-photo[data-near]) .life-tick {
+  animation: life-tick 60s steps(60, jump-none) infinite both;
+}
 .life-gleam path,
 .life-steam path,
 .life-smoke circle,
@@ -142,6 +145,10 @@
 @keyframes life-window {
   0%, 100% { opacity: 0; }
   14%, 70% { opacity: 0.55; }
+}
+@keyframes life-tick {
+  from { transform: rotate(6deg); }
+  to { transform: rotate(360deg); }
 }
 @keyframes life-dust {
   0% { opacity: 0; transform: translate(0, 0) scale(0.35); }

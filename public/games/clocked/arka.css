@@ -1,0 +1,39 @@
+#canUyarisi {
+  /* Bilek ve nefes çubuğunun üstünde. Dikeyde tuş alanına inmez. */
+  position:absolute;top:calc(var(--alt) - 46 * var(--k));left:8px;
+  transform:translateY(-100%);width:max-content;
+  background:#21142ff5;border-left:3px solid #ffb249;color:#ffe2bd;
+  font:calc(18px * var(--punto,1))/1.1 VT,monospace;
+  padding:3px 6px;pointer-events:none;
+}
+#canUyarisi.sonSaat{background:#771235;color:#fff;border-color:#ff85ad}
+body.panelde #canUyarisi,body.dokunmatik:not(.uzun) #canUyarisi {
+  top:5px;left:50%;transform:translateX(-50%);
+}
+body.panelde.dar:not(.alcak) #canUyarisi {top:58px;left:8px;transform:none}
+#yasUyari {
+  border-left:3px solid #ffaf45;
+  max-width:38em;
+  font:clamp(17px,1.7vw,20px)/1.15 VT,monospace;
+  color:#ffe2af;
+  padding:5px 9px;
+  margin:6px 0 10px;
+  background:#170c21ec;
+}
+@media(max-height:450px),(max-width:355px){
+  #yasUyari{margin:2px 0 5px;padding:2px 6px}
+  body:has(#yasUyari) #baslik #girisSoz{font-size:18px;margin-bottom:6px}
+  body:has(#yasUyari) #baslik h1{font-size:min(16vw,25vh)}
+}
+#defterPencere[data-sayfa="gece"]::backdrop {
+  background:repeating-linear-gradient(180deg,#10091e 0 3px,#1a1028 3px 5px);
+}
+#defterPencere.dakkafon[data-sayfa="gece"] {
+  top:0;bottom:0;margin:auto;
+  height:min(93dvh,690px);
+  max-height:93dvh;
+  border-color:#cf729d;
+  --tel-vurgu:#ffc78f;
+}
+#defterPencere[data-sayfa="gece"] .telKart{border-color:#f28bb4;background:#28192f}
+#defterPencere[data-sayfa="gece"] #defterAd{color:#ffbc9a}

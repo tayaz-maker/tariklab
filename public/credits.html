@@ -122,11 +122,11 @@
         text-decoration-thickness: 1px;
         text-underline-offset: 7px;
       }
-      /* One centimetre of the photographs is --cm, as in portal.css. All twelve books stand side by side, 45.8 cm in all, and
+      /* One centimetre of the photographs is --cm, as in portal.css. All thirteen books stand side by side, 49.6 cm in all, and
          keep their shape on a phone; the photograph begins under its lamp. */
       .case {
         /* On a low screen (a phone on its side) the bay gives way, so the page's name is on the first screen too. */
-        --cm: min(100vw / 46, 12.4px, max(5px, (100vh - 150px) / 31.2));
+        --cm: min(100vw / 49.8, 12.4px, max(5px, (100vh - 150px) / 31.2));
         height: calc(var(--cm) * 31.2);
         overflow: hidden;
         background:
@@ -328,14 +328,15 @@
       <img src="/brand/kitap/apartman-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-apartman" />
       <img src="/brand/kitap/addicted-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-addicted" />
       <img src="/brand/kitap/son-100-gun-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-son-100-gun" />
+      <img src="/brand/kitap/clocked-sirt.webp" alt="" width="167" height="1100" style="--kitap: kitap-clocked" />
     </div></div>
     <main>
       <h1>Kaynaklar</h1>
       <p class="kicker">TarikLab · oyunlar ve teknik yapı</p>
 
       <h2>Katalog</h2>
-      <p>TarikLab'da 12 oyun canlı katalogda oynanabilir.</p>
-      <ul class="catalog" data-live-count="12" data-soon-count="0">
+      <p>TarikLab'da 13 oyun canlı katalogda oynanabilir.</p>
+      <ul class="catalog" data-live-count="13" data-soon-count="0">
         <li data-game="social-engine" data-status="live" data-route="/oyna/social-engine">
           <a href="/oyna/social-engine">SOCIAL ENGINE</a>
           <p>DARAMCIK’ta bir işe gir, komşularını tanı ve kararlarının mahalleyi nasıl değiştirdiğini izle. Oyun dili Türkçe.</p>
@@ -386,6 +387,12 @@
             18+. Piksel sanatlı bir yol hayatı oyunu: New York'ta bir karavan al, Alaska üzerinden Ushuaia'ya in. 61 durak, 39.545 km; yakıt, su, tuvalet, para ve moral; on üç yol arkadaşı, on iki hayal, on üç son. Türkçe, İngilizce ve Lehçe. Doz bilgisi ya da açık sahne içermez.
           </p>
         </li>
+        <li data-game="clocked" data-status="live" data-route="/oyna/clocked">
+          <a href="/oyna/clocked">CLOCKED</a>
+          <p>
+            18+. Zamanın para olduğu neon bir İstanbul mahallesinde piksel sanatlı bir hayatta kalma oyunu: otuz günü çıkar, borcunu öde, istersen köprüyü geç. Akılda tutan komşular, telefon, gece hayatı, eski şairlerden bir defter; ölüm kalıcıdır ve sonunda dekont basılır. Oyun dili Türkçe; sesi ve titreşimi kapatılabilir. Doz bilgisi ya da açık sahne içermez.
+          </p>
+        </li>
         <li data-game="tc-sim" data-status="live" data-route="/oyna/tc-sim">
           <a href="/oyna/tc-sim">TC SIM</a>
           <p>
@@ -432,7 +439,7 @@
           tutar; kayıt dosyası dışa ve içe aktarılabilir. Eski HANEDAN kayıtları eski oyun üzerinden
           erişilebilir kalır.
         </li>
-        <li>On oyun Türkçe ve İngilizce, bunların dokuzu Lehçe de oynanır; SOCIAL ENGINE ve ADDICTED Türkçedir. Dil değişimi oyun durumunu veya rastgeleliği değiştirmez.</li>
+        <li>On oyun Türkçe ve İngilizce, bunların dokuzu Lehçe de oynanır; SOCIAL ENGINE, ADDICTED ve CLOCKED Türkçedir. Dil değişimi oyun durumunu veya rastgeleliği değiştirmez.</li>
         <li>Lehçe, arayüzü ve bir çeviri katmanıyla oyun metnini (hikâye, olay, kart, yardım) kapsar; Lehçe çevirisi olmayan metin İngilizce gösterilir. Lehçe metinler henüz anadili Lehçe olan biri tarafından gözden geçirilmedi.</li>
         <li>
           Arayüzler telefon, tablet ve masaüstüne uyarlanır; her oyunun kendi görsel ve etkileşim
@@ -447,15 +454,16 @@
       <p>Yalnız kaydı doğrulanmış haklar burada lisans olarak gösterilir.</p>
       <ul data-chain="verified">
         <li>Kodla çizilmiş görseller (oyun amblemleri, T monogramı, ikonlar, tohumdan üretilen haritalar): TarikLab, tüm hakları saklıdır.</li>
-        <li>Ses dosyası kullanılmaz. Font dosyası ana sayfada ve dokuz oyunda vardır, hepsi SIL Open Font License 1.1 ile: ana sayfa (Marcellus, EB Garamond, Ysabeau), TC SIM (Archivo, Besley), TC SIM: Boardworld (Archivo), FETRET 1402-1413 (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; tasarım Juan Pablo del Peral, Huerta Tipográfica), Racon Manager (League Gothic, Courier Prime), SON KÖY MANAGER (Overpass), Apartman (Bodoni Moda, Hanken Grotesk), Irrevocable (Jersey 20) ve Çete Savaşları (Mona Sans, Kolker Brush).</li>
+        <li>Ses dosyası kullanılmaz. Font dosyası ana sayfada ve on oyunda vardır, hepsi SIL Open Font License 1.1 ile: ana sayfa (Marcellus, EB Garamond, Ysabeau), TC SIM (Archivo, Besley), TC SIM: Boardworld (Archivo), FETRET 1402-1413 (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; tasarım Juan Pablo del Peral, Huerta Tipográfica), Racon Manager (League Gothic, Courier Prime), SON KÖY MANAGER (Overpass), Apartman (Bodoni Moda, Hanken Grotesk), Irrevocable (Jersey 20), CLOCKED (Jersey 10, VT323) ve Çete Savaşları (Mona Sans, Kolker Brush).</li>
         <li>TC SIM'in simgeleri Phosphor Icons çizimleridir (MIT). Oyunun odaları, insanları ve resimleri TarikLab'ın kendi kodundan çıkar.</li>
         <li>Üçüncü taraf harita verisi üç oyunda vardır: TC SIM: Boardworld'ün şehir haritaları ile Çete Savaşları'nın İstanbul haritası (© OpenStreetMap katkıcıları, ODbL 1.0) ve FETRET 1402-1413'ün haritası (Natural Earth, AWS Terrain Tiles, ESA WorldCover 2021; atıflar oyunun harita notundadır).</li>
       </ul>
       <ul data-chain="review">
-        <li>Ana sayfadaki dolap ve on iki deri cilt TarikLab'ın kendi kodundan çıkar: <code>scripts/kapak-studyo</code> içinde kuruldu ve Blender ile fotoğraflandı.</li>
+        <li>Ana sayfadaki dolap ve on üç deri cilt TarikLab'ın kendi kodundan çıkar: <code>scripts/kapak-studyo</code> içinde kuruldu ve Blender ile fotoğraflandı.</li>
         <li>Son 100 Gün'ün sahnelerini ve portrelerini de aynı model yazılı tariflerle çizdi; portreler gerçek bir kişiye ait değildir. Tarifler <code>scripts/son100-gravur</code> içindedir.</li>
         <li>Irrevocable'ın kartpostallarını, olay kartlarını, portrelerini ve menü resmini yapay zekâ çizdi (Grok ve ChatGPT'nin görsel üreticileri), TarikLab'ın yazılı tarifleriyle; portreler gerçek bir kişiye ait değildir. Yol, karavan, hayvanlar ve anıtlar oyunun kendi kodundan çıkar.</li>
-        <li>Kapaklardaki on iki gravürü yapay zekâ çizdi: yazılı tariflerle, açık lisanslı FLUX.2 klein 4B modeliyle (Black Forest Labs, Apache 2.0). Dışarıdan örnek görsel verilmedi. Düzeltmeler, renk ayrımı, yaldız ve cilt TarikLab'ındır; tariflerin tamamı <code>gravur.json</code> dosyasındadır.</li>
+        <li>CLOCKED'ın sokaklarını, odalarını ve portrelerini yapay zekâ çizdi (Grok ve ChatGPT'nin görsel üreticileri), TarikLab'ın yazılı tarifleriyle; portreler gerçek bir kişiye ait değildir. Işık, yağmur, tabelalar, eşyalar ve bütün sesler oyunun kendi kodundan çıkar.</li>
+        <li>Kapaklardaki on üç gravürü yapay zekâ çizdi: yazılı tariflerle, açık lisanslı FLUX.2 klein 4B modeliyle (Black Forest Labs, Apache 2.0). Dışarıdan örnek görsel verilmedi. Düzeltmeler, renk ayrımı, yaldız ve cilt TarikLab'ındır; tariflerin tamamı <code>gravur.json</code> dosyasındadır.</li>
         <li>Kodla yeniden çizilen görseller: paylaşım görsellerini <code>scripts/ip/render-original-art.mjs</code> aynı dolaptan ve ciltlerden dizer; yaratıcısı kayda geçmemiş eski dosyalar kaldırıldı.</li>
       </ul>
 

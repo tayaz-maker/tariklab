@@ -1,0 +1,18 @@
+#perdeGec {position:absolute;right:14px;bottom:10px;font:20px/1 VT,monospace;color:#b9b2dc}
+@media(max-width:600px) and (min-height:521px) {#perdeGec {bottom:-30px}}
+/* Akrep Postası. Teksir kâğıdı, tek renk mürekkep. Koyu telefonun içindeki tek açık yüzey. */
+.gazete {
+  color:#2a1c26; background:#e9dcc3;
+  background-image:repeating-linear-gradient(#0000 0 21px,#2a1c260d 21px 22px),linear-gradient(170deg,#f0e5ce,#dccbad);
+  border:2px solid #fff3da; border-bottom:5px solid #a08a6c;
+  padding:10px 12px 12px; margin:0 0 10px;
+  font:calc(20px * var(--punto,1))/1.12 VT,monospace;
+}
+.gazete .gzAd {display:block;text-align:center;font:calc(27px * var(--punto,1))/1 Jersey,VT,monospace;letter-spacing:.04em;border-bottom:3px double #2a1c26;padding-bottom:4px}
+.gazete .gzKunye {display:block;text-align:center;font-size:.82em;padding:3px 0 6px;border-bottom:1px solid #2a1c26}
+.gazete h3 {font:calc(25px * var(--punto,1))/1.02 Jersey,VT,monospace;color:#8d1636;margin:9px 0 4px;text-wrap:balance}
+.gazete h4 {font:calc(19px * var(--punto,1))/1.05 Jersey,VT,monospace;color:#2a1c26;margin:9px 0 2px}
+.gazete p {margin:0 0 4px;color:inherit}
+.gazete .gzBorsa {border:1px solid #2a1c26;border-width:1px 0;padding:3px 0;margin:8px 0 6px;font-size:.92em}
+.gazete .gzIlan {display:grid;gap:3px}
+.gazete .gzIlan b {color:#8d1636}

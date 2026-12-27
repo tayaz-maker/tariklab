@@ -16,7 +16,7 @@ export const GAME_CATEGORIES: ReadonlyArray<{ id: GameCategory; slugs: readonly 
   // A throne, a gang, a dynasty, a neighbourhood, a village, a camper: you hold something together and answer for it.
   { id: "strategy", slugs: ["fetret", "cete-savaslari", "hanedanian", "racon", "son-kasaba", "irrevocable"] },
   // One life among neighbours.
-  { id: "life", slugs: ["social-engine", "tc-sim", "tc-sim-boardworld", "apartman", "addicted", "son-100-gun"] },
+  { id: "life", slugs: ["social-engine", "tc-sim", "tc-sim-boardworld", "apartman", "addicted", "son-100-gun", "clocked"] },
 ];
 
 export const HTML5_SLUGS = [
@@ -31,6 +31,7 @@ export const HTML5_SLUGS = [
   "addicted",
   "son-100-gun",
   "irrevocable",
+  "clocked",
 ] as const;
 
 export type Html5Slug = (typeof HTML5_SLUGS)[number];
@@ -121,6 +122,15 @@ export const GAMES: CatalogGame[] = [
     href: "/oyna/irrevocable",
     icon: "irrevocable",
     meta: { genre: "Yol · yaşam · 18+", pace: "61 durak · 3-5 saat", accent: "#c8762c", badge: "Yeni" },
+  },
+  {
+    slug: "clocked",
+    title: "CLOCKED",
+    subtitle: "18+ · Kolundaki saat hem ömrün hem cüzdanın. Akrep Sokağı'nda otuz gün; sıfırı gören gider.",
+    status: "live",
+    href: "/oyna/clocked",
+    icon: "clocked",
+    meta: { genre: "Hayatta kalma · 18+", pace: "30 gün · tek hayat", accent: "#2fd39a", badge: "Yeni" },
   },
   {
     slug: "tc-sim",
