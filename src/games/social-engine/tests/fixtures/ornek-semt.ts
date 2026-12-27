@@ -57,7 +57,7 @@ export const semt: Semt = {
     boxes: [{ id: "orn.banka", ad: "Dairenin önündeki bankamatiğin", x: 48.5, y: 9, yon: 0, r: 3.4, kimin: "" }],
     names: [[44, 13, 80, 20, "Saat Meydanı"], [80, 13, 106, 20, "İğde Parkı"], [12, 13, 14, 20, "Postacı Aralığı"], [106, 13, 108, 20, "Kuyu Aralığı"], [0, 9, 120, 13, "Memur Caddesi"], [0, 20, 120, 24, "Arka Sokak"], [0, 0, 120, 36, "Örnek Mahalle"]],
     shelter: [[12, 8, 37, 10.2]],
-    trafik: [[62, 12, 11, 1], [62, 12, 22, 1]],
+    trafik: [[62, 12, 22, 1], [93.5, 12, 22, 1]],
     look: {
       houses: {
         "orn.kestane": { wall: "#d8b48a", trim: "#fff2d0", roof: "tile", top: "#a8523a", balcony: true, sign: ["KESTANE APT", "#5a2f1a", "#ffe9a8"] },

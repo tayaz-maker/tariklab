@@ -104,8 +104,19 @@ function dry(px: number, py: number, cx: number, cy: number, t: number, s: reado
       if (r < mozaik[2]) {
         // rings through rings: six circles stand round the seventh
         const reach = mozaik[2] * 0.5;
-        let edge = Math.abs(r - mozaik[2] + 0.16) < 0.16 || Math.abs(r - reach * 0.55) < 0.12;
-        for (let q = 0; q < 6; q++) edge ||= Math.abs(Math.hypot(mx / CW - Math.cos(q * 1.0472) * reach, my / CW - Math.sin(q * 1.0472) * reach) - reach * 0.92) < 0.13;
+        let edge = Math.abs(r - mozaik[2] + 0.16) < 0.16;
+        const desen = mozaik[3] ?? "halka", a = Math.atan2(my, mx), ux = mx / CW, uy = my / CW;
+        if (desen === "yildiz") {
+          // two squares, one turned upon the other, and a smaller pair within
+          const sq = (k: number): number => Math.min(Math.abs(Math.max(Math.abs(ux), Math.abs(uy)) - k), Math.abs(Math.max(Math.abs(ux + uy), Math.abs(ux - uy)) * Math.SQRT1_2 - k));
+          edge ||= sq(mozaik[2] * 0.66) < 0.13 || sq(mozaik[2] * 0.36) < 0.11 || (r > mozaik[2] * 0.72 && Math.abs(Math.sin(a * 8)) < 0.1);
+        } else if (desen === "isin") edge ||= Math.abs(r - mozaik[2] * 0.3) < 0.13 || (r > mozaik[2] * 0.3 && Math.abs(Math.sin(a * 6 + (r > mozaik[2] * 0.68 ? Math.PI / 2 : 0))) < 0.14) || Math.abs(r - mozaik[2] * 0.68) < 0.1;
+        else if (desen === "dalga") edge ||= Math.abs(((uy * 1.6 + Math.sin(ux * 2.1) * 0.55 + 90) % 1.4) - 0.7) < 0.24;
+        else if (desen === "kilim") edge ||= Math.abs(((Math.abs(ux) + Math.abs(uy) * 1.2) % 1.5) - 0.75) < 0.15 || (Math.abs(uy) < 0.1 && r > 0.8);
+        else {
+          edge ||= Math.abs(r - reach * 0.55) < 0.12;
+          for (let q = 0; q < 6; q++) edge ||= Math.abs(Math.hypot(mx / CW - Math.cos(q * 1.0472) * reach, my / CW - Math.sin(q * 1.0472) * reach) - reach * 0.92) < 0.13;
+        }
         const n = hash(px >> 1, py >> 1, 23);
         if (edge) return n > 0.7 ? hex("#5a5670") : hex("#4a465e");
         return n > 0.82 ? hex("#efe8e4") : n < 0.2 ? hex("#c4bac4") : hex("#dcd3d8");

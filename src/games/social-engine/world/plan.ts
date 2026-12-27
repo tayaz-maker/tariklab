@@ -75,6 +75,8 @@ export type Komut =
 export type Resim = {
   w: number; h: number; ox: number; oy: number; sh?: [number, number, number, number]; ciz: Komut[]; gece?: Komut[];
   parlak?: [x: number, y: number, w: number, h: number][];
+  /** Whatever `gece` draws shines by itself, dot for dot: jets of coloured water, bulbs on a string, lights on a lake. No `parlak` over them, then. */
+  isiyan?: true;
   projektor?: [x: number, y: number, r: number, renk: string][];
   /** Indoors: it is behind whoever stands or sits on its cell (an armchair, something on the wall). */
   arka?: true;
@@ -95,8 +97,8 @@ export type Look = {
   levhalar?: [string, string][];
   yazilar?: Partial<Record<"cesme" | "cicekci" | "bufe" | "kule", string>>;
   boats?: [x: number, y: number, which: number][];
-  /** Pebbles laid in circles round the middle of a square: where, and how wide (in cells). */
-  mozaik?: [x: number, y: number, r: number];
+  /** Pebbles laid in a pattern round the middle of a square: where, how wide (in cells), and which: rings through rings (if nothing is said), a star of eight, rays, waves, or a rug. */
+  mozaik?: [x: number, y: number, r: number, desen?: "halka" | "yildiz" | "isin" | "dalga" | "kilim"];
   /** Its piers are of stone, not of planks. */
   tasIskele?: boolean;
   /** Little flags across the street: from where, and how many cells of them; or bulbs, or paper lanterns, which burn in the evening. */
@@ -139,8 +141,8 @@ export type AreaMap = {
 /** left, length, y of the middle, radius of the turn. */
 export type Serit = [sol: number, boy: number, y: number, donus: number];
 export type Park = { arabalar: [x: number, y: number, a: number, driveY?: number][]; motorlar: [x: number, y: number, a: number][] };
-/** A tram line along the first street: its stops from west to east, and a sentence about it. */
-export type Hat = { duraklar: [x: number, ad: string][]; soz: string };
+/** A tram line along the first street: its stops from west to east, and a sentence about it; `yeni`: the long new car runs on it, not the old red one. */
+export type Hat = { duraklar: [x: number, ad: string][]; soz: string; yeni?: true };
 /** Off every map. */
 export const NOWHERE = -999;
 
@@ -150,7 +152,7 @@ export const pairKey = (a: number, b: number): number => a * 65536 + b;
 /** What cannot be stood on (1), and what can only be sat on (2). */
 const BLOCK: Record<string, number> = {
   stall: 1, goal: 1, fence: 1, oven: 1,
-  tree: 1, statue: 1, cart: 1, crate: 1, books: 1, table: 1, ttable: 1, counter: 1, shelf: 1, fridge: 1,
+  tree: 1, statue: 1, cart: 1, crate: 1, books: 1, table: 1, ttable: 1, counter: 1, shelf: 1, mal: 1, fridge: 1,
   bed: 1, sofa: 1, wardrobe: 1, stove: 1, booth: 1, barrier: 1, cathouse: 1, trays: 1, samovar: 1, planter: 1,
   bikes: 1, kitchen: 1, atm: 1, pump: 1, rack: 1, chair: 2, stool: 2, bench: 2, cicekci: 1, bufe: 1, cesme: 1, havuz: 1, hoop: 1, kofte: 1, koltuk: 2, koltuksol: 2,
 };

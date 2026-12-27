@@ -33,8 +33,15 @@ export const cayOcagi = (x: number, y: number): Oda => ({
   tables: [["ti1", "teaIn", "ttable", x + 5, y + 3, "y"], ["ti2", "teaIn", "ttable", x + 1, y + 4, "x"]],
   spots: [["w.cay", "work", x + 1.5, y + 0.5, 0, 1], ["w.cay2", "work", x + 2.5, y + 0.5, 0, 1]],
 });
-/** At least five by six: a counter with somebody behind it (`w.<ad>`) and somebody before it (`c.<ad>`), and shelves or cases of books along the wall. */
-export const dukkan = (ad: string, x: number, y: number, w: number, raf: "shelf" | "books" | "rack" = "shelf"): Oda => ({
-  props: [...Array.from({ length: w - 2 }, (_, i): [string, number, number, number] => [raf, x + i, y, i]), ["counter", x + w - 2, y + 2, 1], ["counter", x + w - 1, y + 2, 1]],
-  spots: [[`w.${ad}`, "work", x + w - 1.5, y + 1.5, 0, 1], [`c.${ad}`, "browse", x + w - 1.5, y + 3.5, 0, -1], [`b.${ad}`, "browse", x + 1.5, y + 1.5, 0, -1]],
-});
+/** What stands along the wall of a shop, by its trade: clothes, cloth, clocks, tools, copper, plants, paper, wire, bicycles, lamps, boxes. */
+export const MALLAR = ["giysi", "kumas", "saat", "alet", "bakir", "cicek", "kagit", "tel", "bisiklet", "elektrik", "kutu"] as const;
+export type Mal = (typeof MALLAR)[number];
+/** At least five by six: a counter with somebody behind it (`w.<ad>`) and somebody before it (`c.<ad>`), and what it sells along the wall: groceries
+ *  (`shelf`), cases of books, or the goods of its trade. (`rack` is the old word for clothes; an empty branch has boxes.) */
+export const dukkan = (ad: string, x: number, y: number, w: number, raf: "shelf" | "books" | "rack" | Mal = "shelf"): Oda => {
+  const mal = MALLAR.indexOf(raf === "rack" ? "giysi" : (raf as Mal)), n = ad === "sube" ? MALLAR.indexOf("kutu") : mal;
+  return {
+    props: [...Array.from({ length: w - 2 }, (_, i): [string, number, number, number] => (n < 0 ? [raf, x + i, y, i] : ["mal", x + i, y, n * 10 + (i % 10)])), ["counter", x + w - 2, y + 2, 1], ["counter", x + w - 1, y + 2, 1]],
+    spots: [[`w.${ad}`, "work", x + w - 1.5, y + 1.5, 0, 1], [`c.${ad}`, "browse", x + w - 1.5, y + 3.5, 0, -1], [`b.${ad}`, "browse", x + 1.5, y + 1.5, 0, -1]],
+  };
+};

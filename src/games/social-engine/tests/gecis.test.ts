@@ -10,13 +10,13 @@ import { gec, kapiAct, kapiView } from "../sim/gecis.ts";
 import { leadOf } from "../sim/time/guide.ts";
 import { findTarget } from "../sim/reach.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { PARENT, serviceAct, serviceView } from "../sim/services.ts";
+import { PARENT, parentOf, serviceAct, serviceView } from "../sim/services.ts";
 import { makeWheels } from "../sim/street/wheels.ts";
 import { SEMTLER, ekle, kapilarOf, semtiGetir } from "../world/areas/index.ts";
 import { FIRST, HERE, SERVICES, SPOTS, buildingById, isHere, isOpen, lay } from "../world/district.ts";
 import { ILCELER, ILLER, YAKIN, ilceOf, yolu } from "../world/turkiye.ts";
 import { semt as ornek } from "./fixtures/ornek-semt.ts";
-import { dosyaOf, semtHatalari } from "./semt-kurallari.ts";
+import { GERCEK, ISTANBUL, dosyaOf, semtHatalari } from "./semt-kurallari.ts";
 import { KINDS, setUp } from "./watcher.ts";
 
 const HOME = SERVICES.map((s) => s.id);
@@ -34,13 +34,16 @@ test("so does the one for the tests, and one that does not is told what is wrong
   lost.plan.spots.push(["orn.kuyu", "bench", 110.5, 30.5, 0, 1]);
   assert.ok(semtHatalari("kayip", "uskudar", lost).some((t) => t.includes("orn.kuyu")));
   // a real place says where it was looked up, draws what it is known by, and takes nothing from outside
-  const said = semtHatalari("ornek", "uskudar", { ...ornek, on: "xyz." }, dosyaOf("kadikoy"));
+  const said = semtHatalari("ornek", "konak", { ...ornek, on: "xyz." }, dosyaOf("kadikoy"));
   assert.ok(said.some((t) => t.includes("büyük yapı")) && said.some((t) => t.includes("örnekten kalmış")) && !said.some((t) => t.includes("Kaynak")));
+  // and Istanbul is asked for more than the other two
+  const buyuk = semtHatalari("ornek", "uskudar", { ...ornek, on: "xyz." }, dosyaOf("kadikoy"));
+  assert.ok(buyuk.some((t) => t.includes(`en az ${ISTANBUL.bina}`)) && said.some((t) => t.includes(`en az ${GERCEK.bina}`)) && buyuk.length >= said.length);
 });
 ekle("ornek", ornek);
 
 test("the country: a figure for every district, and a road between any two of one city", () => {
-  assert.equal(ILCELER.length, 31);
+  assert.equal(ILCELER.length, 34);
   for (const d of ILCELER) {
     assert.ok(ILLER.some((q) => q.id === d.il));
     for (const v of [d.kira, d.satis, d.gecim]) assert.ok(v >= 0.5 && v <= 1.3, d.ad);
@@ -225,4 +228,24 @@ test("every kind of life can be there: two days of it, every page that is carrie
     assert.ok(minuteOf(w) > DAY);
   }
   assert.ok(pressed > 500, `${pressed} presses`);
+});
+test("where a gate leads to many places one says where to first, and how on a page of its own", async (t) => {
+  for (const s of SEMTLER) if (s.getir) await semtiGetir(s.id);
+  const w = createWorld(5), k = kapilarOf("cankaya").find((q) => q.tur === "durak")!;
+  gec(w, "cankaya");
+  t.after(() => gec(w, FIRST));
+  w.tick += (hm(12) - minuteOf(w)) * TPM;
+  Object.assign(w.player, { x: k.x, y: k.y, money: 100, energy: 90 });
+  const first = serviceView(w, "kapi").groups!, places = SEMTLER.filter((s) => s.id !== "cankaya" && ilceOf(s.ilce)?.il === "ankara");
+  if (places.length <= 3) return assert.ok(first.every((g) => g.actions.every((a) => a.id.startsWith("git:"))), "few enough to be read at once");
+  assert.deepEqual(first[0].actions.map((a) => a.id), places.map((s) => `go:kapi:${s.id}`));
+  for (const s of places) {
+    const page = serviceView(w, `kapi:${s.id}`), ways = page.groups!.flatMap((g) => g.actions);
+    assert.equal(page.title, s.ad);
+    assert.ok(ways.length >= 2 && ways.every((a) => a.id.startsWith(`git:${s.id}:`) && !a.label.startsWith(s.ad)), s.ad);
+  }
+  assert.equal(parentOf(`kapi:${places[0].id}`), "kapi");
+  const cash = w.player.money;
+  serviceAct(w, `kapi:${places[0].id}`, `git:${places[0].id}:durak`, 0);
+  assert.ok(w.yolda?.to === places[0].id && w.player.money < cash);
 });

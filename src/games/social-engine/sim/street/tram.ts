@@ -5,7 +5,8 @@ import { rnd } from "../../core/rng.ts";
 import { bump } from "../stats.ts";
 import { ageOf } from "../work/career.ts";
 import type { View } from "../money/finance.ts";
-import { HERE } from "../../world/district.ts";
+import { FIRST, HERE } from "../../world/district.ts";
+import { NOWHERE } from "../../world/plan.ts";
 
 // The tram on Çarşı Sokağı and Değirmen Caddesi. It is the quick way from one end of the district to the
 // other: pay the fare (or show a pass, or sneak on) at a stop, wait for the car, step off at another.
@@ -24,7 +25,9 @@ export const TRAM_STOPS: { x: number; name: string }[] = [
 export const TRAM_FARE = 2.3;
 /** Where a passenger waits and steps off: on the north pavement, beside the stop sign. */
 export const tramWait = (i: number): [number, number] => [duraklar()[i].x, 9.5];
-export const tramRuns = (m: number): boolean => todOf(m) >= hm(6);
+export const tramRuns = (m: number): boolean => todOf(m) >= hm(6) && hatVar();
+/** Whether there are rails in the street one is in. Where there are none nobody waits for a tram, hears one or is run into by one. */
+const hatVar = (): boolean => HERE.id === FIRST || !!HERE.hat;
 /** The stop someone standing at x is at. */
 export const tramStopAt = (x: number): number => {
   let best = 0;
@@ -73,6 +76,7 @@ export type Car = { x: number; dir: 1 | -1; stop: number };
 /** Where the car is at a (fractional) game minute: its x along the line, the way it faces, and the stop it
  * stands at (-1 between stops, and all night, when it is parked at Martı). */
 export function tramCar(mf: number): Car {
+  if (!hatVar()) return { x: NOWHERE, dir: 1, stop: -1 };
   const day = Math.floor(mf / DAY),
     since = mf - day * DAY - SERVICE_START;
   if (since < 0) return { x: duraklar()[0].x, dir: 1, stop: -1 };

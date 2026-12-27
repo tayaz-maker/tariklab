@@ -32,11 +32,12 @@ import { QUARTER, quarterPress, quarterSheet } from "./street/quarter.ts";
 import { HAL, halPress, halSheets } from "./body/hal.ts";
 import { AKS, aksPress, aksSheets } from "./play/aksam.ts";
 import { kazaAct, kazaView } from "./street/kaza.ts";
-import { KAPI, kapiAct, kapiView } from "./gecis.ts";
+import { kapiAct, kapiMi, kapiView } from "./gecis.ts";
 import { semtEvView } from "./money/uzak.ts";
 import { subePress, subeView } from "./work/subesayfa.ts";
 import { YERKOSE, yerkoseAct, yerkoseView } from "./crime/yerkose.ts";
 import { KAYIP, kayipAct, kayipView } from "./play/kayip.ts";
+import { mekanAct, mekanMi, mekanView } from "./play/mekan.ts";
 import { DIS, disEk, disEkPress, disPress, disSheets } from "./play/dis.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
@@ -51,7 +52,7 @@ const SEMTLER = new Set(["sokhane", "amhane", "cicekci", "cesme", "agac", "amiva
 export const PARENT: Record<string, string> = { huy: "canta", sir: "canta", hal: "hayat", mutfak: "hayat", tamirat: "hayat", hobi: "hayat", zanaat: "hobi", konsol: "hayat", conk: "hayat", program: "hayat", kitap: "hayat", dovme: "pasaj", armagan: "pasaj", kedi: "hayat", kopek: "hayat", emek: "hayat", bina: "hayat", kulup: "hayat", parti: "hayat", secim: "hayat", masa: "suc", kutu: "suc", zula: "suc", rehin: "pasaj", saatci: "pasaj", tefeci: "keten", avukat: "pasaj", banka: "pasaj", kuyumcu: "pasaj", ganyan: "pasaj", tekel: "pasaj", av: "pasaj", kumar: "keten", torbaci: "keten", silah: "keten", gece: "keten", emlak: "pasaj", ticaret: "pasaj", ibadet: "hayat", nikah: "hayat", daire: "hayat", sahaf: "pasaj" };
 
 /** The same for a page of which there are as many as there are quarters. */
-export const parentOf = (id: string): string | undefined => (id.startsWith("semtev:") ? "emlak" : id.startsWith("sube:") ? "sube" : PARENT[id]);
+export const parentOf = (id: string): string | undefined => (id.startsWith("semtev:") ? "emlak" : id.startsWith("kapi:") ? "kapi" : id.startsWith("sube:") ? "sube" : PARENT[id]);
 
 /** A counter as it is, and what has come to stand on it since (sim/play/dis.ts). */
 export const serviceView = (w: World, id: string): View => (allHere() ? disEk(w, id, sheetOf(w, id)) : sheetOf(w, id));
@@ -59,7 +60,8 @@ function sheetOf(w: World, id: string): View {
   if (id === "sube" || id.startsWith("sube:")) return subeView(w, id.slice(5));
   if (id === "tramvay") return tramView(w);
   if (id === "kaza") return kazaView(w);
-  if (KAPI.has(id)) return kapiView(w);
+  if (kapiMi(id)) return kapiView(w, id.slice(5));
+  if (mekanMi(id)) return mekanView(w, id);
   if (id.startsWith("yer:")) return yerView(w, id.slice(4));
   if (id.startsWith("cocuk:")) return childView(w, Number(id.slice(6)));
   if (id.startsWith("mulk:")) return doorView(w, id.slice(5));
@@ -116,7 +118,8 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (id === "sube" || id.startsWith("sube:")) return subePress(w, id.slice(5), action);
   if (id === "tramvay") return tramAct(w, action);
   if (id === "kaza") return kazaAct(w, action);
-  if (KAPI.has(id)) return kapiAct(w, action);
+  if (kapiMi(id)) return kapiAct(w, action);
+  if (mekanMi(id)) return mekanAct(w, id, action);
   const more = allHere() ? disEkPress(w, id, action, !!sheetOf(w, id).closed) : null;
   if (more !== null) return more;
   if (id.startsWith("yer:")) return yerAct(w, id.slice(4), action);

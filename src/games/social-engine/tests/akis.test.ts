@@ -10,7 +10,7 @@ import { probe, touching, trafficNear } from "../sim/street/body.ts";
 import { otobus } from "../sim/street/otobus.ts";
 import { tramCar } from "../sim/street/tram.ts";
 import { makeWheels, push } from "../sim/street/wheels.ts";
-import { semtiGetir } from "../world/areas/index.ts";
+import { SEMTLER, semtiGetir } from "../world/areas/index.ts";
 
 function street(seed = 7): World {
   const w = createWorld(seed);
@@ -29,7 +29,7 @@ test("reading the traffic consumes no random numbers, saves no cars and cannot a
   assert.equal(encodeSave(w), before);
 });
 
-for (const district of ["daramcik", "kadikoy", "cankaya"]) test(`cars keep to a lane, park and pull away in ${district}`, async () => {
+for (const district of SEMTLER.map((s) => s.id)) test(`cars keep to a lane, park and pull away in ${district}`, async () => {
   const w = street();
   if (district !== "daramcik") {
     await semtiGetir(district);

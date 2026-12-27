@@ -68,6 +68,8 @@ function start(w: World, roads: Vehicle[], foot: Foot[]): Frame {
     for (let by = 0; by < 2 * leg; by += 2) {
       const distance = phase + by, car = { ...pose(lane, distance), k, id: -80 - i, col: Math.floor(hash(w.seed, i, 7) * 6), v: 0 };
       if (occupied(car, foot) || probe(car, [...roads, ...frame.cars], false)(car.x, car.y)) continue;
+      // nobody begins in the middle of a turn over the rails with the tram almost there
+      if (tramRuns(minuteOf(w)) && Math.abs(car.y - 10.85) < 1.3 && Math.abs(tramCar(minuteOf(w) + (w.tick % TPM) / TPM).x - car.x) < 9) continue;
       const stop = lane.span / 2 + Math.ceil((distance - lane.span / 2) / leg) * leg;
       frame.drivers.push({ car, lane, distance, stop, wait: 0 });
       frame.cars.push(car);
