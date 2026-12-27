@@ -193,7 +193,7 @@ function mekanlar(s: Semt, id: string, ilce: string, no: (ok: unknown, text: str
   }
 }
 /** What is wrong with the one property of a quarter that is no flat (world/areas/mulk.ts); Daramcık's is held to the same. */
-export function mulkHatalari(q: OzelMulk, on: string, kim: Set<string>, plan: Pick<Semt["plan"], "buildings" | "services" | "look">, kapilar: { x: number; y: number }[]): string[] {
+export function mulkHatalari(q: OzelMulk, on: string, kim: Set<string>, plan: Pick<Semt["plan"], "buildings" | "services" | "look"> & Partial<Pick<Semt["plan"], "props">>, kapilar: { x: number; y: number }[]): string[] {
   const out: string[] = [], ad = `mülk "${q.ad}"`, no = (ok: unknown, text: string): void => void (ok || out.push(`${ad}: ${text}`)),
     soz = (l: string[] | undefined, min: number, what: string): void => {
       no(l && l.length >= min && new Set(l).size === l.length, `${what}: en az ${min} ayrı söz`);
@@ -205,6 +205,8 @@ export function mulkHatalari(q: OzelMulk, on: string, kim: Set<string>, plan: Pi
   const bina = plan.buildings.find((b) => b.id === q.yer), cizim = plan.look?.decor.some((d) => d.k === q.yer && Math.hypot(d.x - q.x, d.y - q.y) <= 4);
   no(bina ? q.x > bina.x0 && q.x < bina.x1 && Math.abs(q.y - bina.y1 - 0.5) < 0.2 : cizim, `yer ("${q.yer}") ya kapısı güneyinde duran bir bina ya da dört karo içinde duran bir çizim olmalı`);
   for (const v of [...plan.services, ...kapilar]) no(Math.hypot(v.x - q.x, v.y - q.y) >= 1.4, `kapısı başka bir kapıya 1,4 karodan yakın (${v.x}, ${v.y})`);
+  const onu = plan.props?.find((p) => Math.floor(q.x) === p[1] && Math.floor(q.y) === p[2]);
+  no(!onu, `kapısının önünde ${onu?.[0]} duruyor (${onu?.[1]}, ${onu?.[2]}); birini kaydır`);
   // what it costs, and what it brings: between a tenth and a sixth of it in a year, before its troubles
   const hepsi = q.fiyat + q.tamir.reduce((v, t) => v + t.tl, 0), oran = (q.gelir * 0.8 * 0.86 * 52) / hepsi;
   no(q.fiyat >= 60000 && q.fiyat <= 2500000 && q.tamir.length === 3 && q.tamir.every((t) => t.tl >= q.fiyat * 0.03 && t.tl <= q.fiyat * 0.25 && t.gun >= 3 && t.gun <= 30), "fiyat 60 bin–2,5 milyon; üç iş, her biri fiyatın yüzde 3–25'i, 3–30 gün");
