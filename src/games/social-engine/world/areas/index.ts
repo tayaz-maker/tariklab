@@ -70,6 +70,8 @@ export const SEMTLER: Kayit[] = [
     haber: "Üsküdar’dan Paşalimanı’nı izle. İcadiye’de çekim varsa fısıltıyla geç, bostanın kura kâğıtları dağılmasın." },
   { id: "balat", on: "blt.", ad: "Balat", ilce: "fatih", sube: "Çıpa Han", istasyon: "Balat", yuru: 3, getir: () => import("./istanbul/fatih/balat.ts"),
     haber: "Balat’ta tramvaydan in, tellâlın sesine yürü. Yukarıdan bir mandal düşerse çamaşırı da bekle." },
+  { id: "karagumruk", on: "kgm.", ad: "Karagümrük", ilce: "fatih", sube: "Bulut Han", istasyon: "Edirnekapı", yuru: 6, getir: () => import("./istanbul/fatih/karagumruk.ts"),
+    haber: "Edirnekapı’dan stada doğru in. Sokağın başında kepenk inerken sonunda çorba kaynar." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
 ];
 export const semtAdi = (id: string): string => SEMTLER.find((s) => s.id === id)?.ad ?? id;
