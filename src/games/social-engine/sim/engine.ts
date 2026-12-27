@@ -39,6 +39,7 @@ import { aimsMinute } from "./people/aims.ts";
 import { gossipMinute } from "./people/gossip.ts";
 import { tasinMinute } from "./family/tasinma.ts";
 import { kayipMinute } from "./play/kayip.ts";
+import { mekanMinute } from "./play/mekan.ts";
 import { yerkoseMinute } from "./crime/yerkose.ts";
 import { eldenMinute } from "./money/trade.ts";
 import { routineTick } from "./time/routine.ts";
@@ -300,6 +301,7 @@ function elsewhere(w: World, m: number): void {
   }
   tasinMinute(w, m); // (which puts one down before a door of this quarter)
   yerkoseMinute(w, m);
+  mekanMinute(w, m); // (a table left standing, a name in a book)
   kayipMinute(w, m); // (and so does this one, when the red lamp goes out)
 }
 

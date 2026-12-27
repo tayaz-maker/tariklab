@@ -1,7 +1,7 @@
 // The landmarks of Kadıköy, drawn after the real ones: what makes each of them known at a glance is here, the rest is left out. None of them can be
 // gone into. (The strokes are explained in world/plan.ts: Komut.)
 import type { Komut, Resim } from "../../../plan.ts";
-import { balikTezgahi, bayrakDiregi, dolmus, her, kavanozlar, kayalar, ortu, otobus } from "../../ortak.yapilar.ts";
+import { balikTezgahi, bayrakDiregi, dolmus, her, kavanozlar, kayalar, neonKapi, ortu, otobus, ton } from "../../ortak.yapilar.ts";
 
 const TAS = "#d2ba82", // the station's yellow sandstone
   KOYU = "#a88f5c",
@@ -181,5 +181,29 @@ export const YAPILAR: Record<string, Resim> = {
       ["l", 36, 17, 24, 20, "#ff5f8f"], ["l", 36, 18, 24, 21, "#ff5f8f"], ["l", 52, 17, 64, 20, "#ff5f8f"], ["l", 52, 18, 64, 21, "#ff5f8f"], ["l", 40, 19, 34, 26, "#e0406f"], ["l", 48, 19, 54, 26, "#e0406f"], ["l", 24, 20, 20, 14, "#f4e6c8"], ["l", 64, 20, 68, 14, "#f4e6c8"],
       ["r", 16, 22, 14, 7, "#ffb84a"], ["r", 16, 21, 14, 2, "#fff6df"], ["r", 59, 22, 14, 7, "#ffb84a"], ["r", 59, 21, 14, 2, "#fff6df"], ["e", 44, 26, 8, 4, "#c84a5a"], ["e", 44, 26, 6, 3, "#fff6df"],
     ],
+  },
+  // Down from the arcade of records: whoever plays out of tune is applauded first.
+  falso: neonKapi("FALSO", "#a45cff", "#7dffe0", "nota", "#241a44"),
+  // A tavern on the quay, white and blue, its tables out by the water under a string of bulbs.
+  kupeste: {
+    w: 116, h: 78, ox: -58, oy: -75, sh: [58, 73, 54, 4],
+    ciz: [
+      ["blok", 14, 22, 88, 34, "#f2ede0"], ["r", 14, 47, 88, 9, "#2f6fae"], ["r", 14, 46, 88, 1, "#1c4a7e"],
+      ["cam", 22, 30, 16, 14, "#2f6fae"], ["cam", 78, 30, 16, 14, "#2f6fae"], ["r", 49, 28, 18, 28, "#24588e"], ["r", 51, 30, 14, 16, "#ffe3a0"], ["r", 57, 30, 1, 16, "#24588e"], ["p", 63, 48, "#ffd86a"],
+      ...her([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], (i) => [["r", 10 + i * 8, 15, 8, 9, i % 2 ? "#ffffff" : "#2f6fae"], ["e", 14 + i * 8, 24, 4, 3, i % 2 ? "#e4e8f0" : "#24588e"]]),
+      ["levha", 58, 2, "KÜPEŞTE", "#123a62", "#fff2c0"],
+      ["e", 43.5, 36, 4.5, 4.5, "#e8433a"], ["e", 43.5, 36, 2, 2, "#f2ede0"], ["r", 43, 31, 1, 2, "#ffffff"], ["r", 43, 39, 1, 2, "#ffffff"],
+      // posts and the string of bulbs
+      ["r", 3, 20, 2, 52, "#6a4a34"], ["r", 111, 20, 2, 52, "#6a4a34"],
+      ...her([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], (i) => { const x = 5 + i * 10.6, y = 22 + Math.round(Math.sin((i / 10) * Math.PI) * 5); return [["l", x, y, Math.min(111, x + 10.6), 22 + Math.round(Math.sin(((i + 1) / 10) * Math.PI) * 5), "#4a3a4a"], ["r", Math.round(x) + 4, y + 1, 2, 3, i % 2 ? "#ffd86a" : "#ff9a6a"]]; }),
+      // three tables: white cloths, a small bottle, plates nobody hurries
+      ...her([22, 58, 94], (x) => [
+        ["r", x - 13, 58, 3, 13, "#8a5a3a"], ["r", x + 11, 58, 3, 13, "#8a5a3a"], ["r", x - 13, 64, 6, 2, "#a8704a"], ["r", x + 8, 64, 6, 2, "#a8704a"],
+        ["r", x - 1, 62, 3, 11, "#6a4a34"], ["e", x + 0.5, 62, 10, 4, "#dfe4ee"], ["e", x + 0.5, 60.5, 10, 3.6, "#ffffff"], ["r", x - 8, 62, 2, 4, "#eef2fa"], ["r", x + 7, 62, 2, 4, "#eef2fa"],
+        ["r", x - 1, 53, 3, 6, "#cfe4ea"], ["r", x, 51, 1, 2, "#cfe4ea"], ["r", x - 1, 55, 3, 2, "#2f6fae"], ["e", x - 5, 60, 2.6, 1.2, "#e8433a"], ["e", x + 6, 60, 2.6, 1.2, "#8fc46a"], ["r", x + 3, 57, 1, 3, "#e8f6ff"],
+      ]),
+    ],
+    gece: [["r", 51, 30, 14, 1, "#fff6d0"], ...her([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], (i) => [["r", Math.round(5 + i * 10.6) + 4, 23 + Math.round(Math.sin((i / 10) * Math.PI) * 5), 2, 3, "#fff2b0"]])],
+    parlak: [[34, 2, 48, 10], [3, 20, 110, 11], [51, 30, 14, 16]], projektor: [[58, 40, 60, "#ffd07a"], [22, 58, 22, "#ffb060"], [94, 58, 22, "#ffb060"]],
   },
 };

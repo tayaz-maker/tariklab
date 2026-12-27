@@ -153,7 +153,8 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
 3. **Tanınacak yapılar çizilir.** Orayı bilen biri ekrana bakınca adını söyleyebilmeli. En az **altı** yapı ya da köşe: ne varsa o. Birebir kopya değil; onu o yapan iki-üç şey (külahlı iki kule ve saat, üç kemerli pencere ve sundurma, tek kubbe ve bir minare).
 4. **Gerçek olan:** şehir, ilçe, semt, cadde, sokak, meydan, park, iskele, durak, anıt, ibadethane, gar, müze, opera gibi herkesin olan yerlerin adı. **Uydurma olan:** bütün dükkânlar, apartmanlar, okullar, işyerleri ve **herkes**.
    Gerçek marka, dükkân, kulüp, parti, yaşayan ya da yaşamış bir kişi konuşmaz, anlatılmaz; bir yerin adında geçiyorsa yalnız yer adıdır.
-5. **Yılı 2017.** O yıl ne vardıysa o: Haydarpaşa'da tren yoktu, o yüzden Makinist Şakir rıhtımda bekler. Tarih ve olay yazıyorsan kaynağını PR'a koy; emin olmadığını yazma.
+5. **Toplu taşıma 2026–2027'nindir [Karar]** (sahibi, 27 Aralık 2026: "Tüm şehirler ve semtler için Toplu taşımayı 2026-2027'ye göre inşa et baba detayları ona göre düzenle."). Metro, tramvay, banliyö treni, vapur ve durakları bugün nasılsa öyledir ve oyunun ilk gününden açıktır; "daha açılmadı", "tren çalışmıyor" yazılmaz.
+   Oyunun takvimi, fiyatları ve hayatın kalanı yine 2017'de başlar. **Geri kalanın yılı 2017.** O yıl ne vardıysa o: Haydarpaşa'da tren yoktu, o yüzden Makinist Şakir rıhtımda bekler. Tarih ve olay yazıyorsan kaynağını PR'a koy; emin olmadığını yazma.
 6. **Oraya yakışan hayat.** İşler, hikâyeler, yılda bir gün, söylentiler oranın kendisinden çıksın. Klişe ve karikatür değil; orada yaşayan okuyunca gülümsesin.
 7. **Bizim oyunumuz:** piksel, düz üstten, neon. Renkler `look.tones` ile yerin havasını alır, biçim aynı kalır.
 

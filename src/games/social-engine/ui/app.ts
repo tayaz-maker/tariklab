@@ -30,6 +30,7 @@ import { HALLER } from "../world/body/duygu.ts";
 import { HAL_LABELS, bench as workbench, pan, stage } from "../sim/body/hal.ts";
 import { aksBench } from "../sim/play/aksam.ts";
 import { disBench } from "../sim/play/dis.ts";
+import { mekanBench } from "../sim/play/mekan.ts";
 import { mikCal, resimYap } from "../sim/play/hobi.ts";
 import { KADRAJ, albume } from "../sim/play/zanaat.ts";
 import { cityAt, cityX, closet, closetPage, closetPress, desk, drawCity, drawMini, elDurum, elKendi, elKey, elOyna, elOynuyor, gorulen, helpPage, kol, kolBakildi, kolDugme, kolPage, kolPress, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, placeIcon, places, ringPic, runPress, sendLife, sendPage, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, yuzDurum, yuzles, yuzlesKey, yuzlesiyor, zaman } from "./pages.ts";
@@ -64,7 +65,7 @@ import { busPace } from "../sim/street/otobus.ts";
 import { yolculuk } from "./yolculuk.ts";
 import { gecit, gecitAtla, gecitHali, gecitHizi, gecitOrter, gecitSesi } from "./street/gecit.ts";
 import { bagliSemtler, beklenen, burasi, saati, yerles } from "../sim/yer.ts";
-import { seferVar, semtAdi, semtiGetir } from "../world/areas/index.ts";
+import { SEMTLER, seferVar, semtAdi, semtOf, semtiGetir } from "../world/areas/index.ts";
 import { sozBas, sozCiz, sozTus } from "./people/soz.ts";
 import { book } from "./book.ts";
 import { counterPage, type Counter } from "./work/counter.ts";
@@ -1291,7 +1292,7 @@ function byHand(w: World, id: string, then: () => void): boolean {
 function atHand(w: World, page: string, id: string): boolean {
   if (!allHere()) return false;
   const [k, a = "", b] = id.split(":"),
-    job = b !== undefined ? null : page === "mutfak" && k === "ocak" ? pan(w, a) : (page === "hobi" || page === "zanaat") && k === "elle" ? workbench(w, a) : (aksBench(w, page, id) ?? disBench(w, page, id));
+    job = b !== undefined ? null : page === "mutfak" && k === "ocak" ? pan(w, a) : (page === "hobi" || page === "zanaat") && k === "elle" ? workbench(w, a) : (aksBench(w, page, id) ?? disBench(w, page, id) ?? mekanBench(w, page, id));
   if (!job) return false;
   const act = serviceView(w, page).groups.flatMap((g) => g.actions).find((q) => q.id === id);
   if (!act || act.off) return false;
@@ -2279,6 +2280,8 @@ if (qa) {
         while (todOf(minuteOf(attract)) !== tod) step(attract);
       },
       /** Be in another place at once, without the road: for the pictures of it (scripts/social-engine/semt-bak.mjs). */
+      semtler: () => SEMTLER.filter((s) => s.getir).map((s) => s.id),
+      mekanlar: (id: string) => (semtOf(id)?.mekanlar ?? []).map(({ id, tur, ad, x, y, saat }) => ({ id, tur, ad, x, y, saat })),
       git: async (id: string) => {
         await semtiGetir(id);
         const { gec } = await import("../sim/gecis.ts");

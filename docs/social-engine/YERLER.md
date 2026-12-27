@@ -4,7 +4,7 @@
 sonra. asıl harita ve görsel yükü astraya verelim. ama astra formattan dışarı çıkmasın." Yazan: ChatGPT Codex Astra 6.3 Ultra. Altyapı, denetim, cila, yayın: Claude.
 Nasıl yazılacağı: [SEMT_REHBERI.md](SEMT_REHBERI.md). Kalite ölçüsü: oynanan Kadıköy.
 
-**Tablo nasıl okunur.** Tanınacak yerler **başlangıç listesidir, kaynak değildir.** Yazan her birini kaynaktan doğrular, eksiğini tamamlar, yanlışını düzeltir ve PR'a yazar. "2017" sütunu o yıl bugünkünden farklı olandır.
+**Tablo nasıl okunur.** Tanınacak yerler **başlangıç listesidir, kaynak değildir.** Yazan her birini kaynaktan doğrular, eksiğini tamamlar, yanlışını düzeltir ve PR'a yazar. "2017" sütunu o yıl bugünkünden farklı olandır. **Toplu taşımada bu sütuna bakılmaz [Karar]** (sahibi, 27 Aralık 2026): bütün şehirlerde metro, tramvay, banliyö ve vapur 2026–2027'deki gibidir ve baştan açıktır; hatları ve duraklarını Astra güncelliyor (`world/ulasim.ts`).
 Kimlik ve ön ek değişmez: `node scripts/social-engine/semt-yeni.mjs <il> <ilçe> <kimlik> <ön ek> "<Ad>"`.
 Gerçek marka, dükkân, kulüp, parti, şirket kulesi ve alışveriş merkezi adı yazılmaz; yapı resme girebilir, adı "ikiz kuleler", "stadyum", "çarşı" olur.
 

@@ -940,12 +940,16 @@ export function roadView(w: World, svc: string): View {
 /** Asked about his scooter at the station, he has nothing to hire out for a while (sim/crime/chase.ts). */
 const shunned = (p: Player, m: number): boolean => (p.phone.f.rasim ?? 0) > m;
 const payAny = (p: Player, v: number): boolean => spend(p, v, "araç", "cash") !== null;
+/** As good as it gets, whoever did it. */
+export function tamirEt(c: Wheels): void {
+  c.cond = Math.max(98, c.cond);
+  renewParts(c);
+}
 function repair(p: Player, c: Wheels): string {
   if (!needsRepair(c)) return "Aracın bir şeyi yok.";
   const v = repairPrice(c);
   if (!payAny(p, v)) return `Usta ${tl(v)} dedi.`;
-  c.cond = Math.max(98, c.cond);
-  renewParts(c);
+  tamirEt(c);
   return `Usta ellerini beze sildi: ${tl(v)}. "Bir de şu sesi dinle." Ses kesilmişti.`;
 }
 /** Handovers, garage doors and arrivals. Check the destination, excluding the vehicle being moved. */
