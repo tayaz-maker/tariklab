@@ -3576,3 +3576,13 @@ and saves are untouched. What was found and repaired:
 - Night drawing: a landmark's windows light up in the shape of their glass, and only what shines stays bright. Street signs carry a small lamp. The same drawings by day.
 - Saves keep version 11 and the existing keys. A table in a pavyon, its unpaid bill and visit counters are optional. No new permissions, media files or dependencies.
 - Native follow-up: no.
+
+## 2026-12-27 — SOCIAL ENGINE • Istanbul, and what each quarter alone has (A4, M2)
+
+- Twelve quarters of Istanbul join Kadıköy: Eminönü, Sultanahmet, Beyoğlu, Galata, Beşiktaş, Ortaköy, Bebek, Üsküdar, Kuzguncuk, Balat, Karagümrük and the Islands. Ferries follow the direct sailings of the winter timetable.
+- Every quarter has one property of its own that is no flat: a shop in the covered bazaar, an old cinema, a boat, a racehorse, a wooden mansion on the island. It is bought at its door, put right in three steps, looked after by a neighbour, and sold for less than was put into it.
+- New rules hang on the places of a quarter: a table at which the street settles its affairs, haggling in the bazaar, boat trips with a book of sights, home matches, the paddock. Daramcık has all of them in a form of its own.
+- No engines on the Islands: horse carriages until the winter of 2019, quiet electric cars from the summer of 2020, as it was. Whoever misses the last boat, in any quarter, can take a room, sleep in a place of their own there or sit it out on a bench.
+- Saves keep version 11 and the existing keys. A special property, the state of a racon table, a match-day record and the counters of the trips are optional. No new permissions, media files or dependencies.
+- The checks of this game may run longer before they are cut off (`social-engine-quality.yml`: 60 and 120 minutes); none was removed or loosened.
+- Native follow-up: no.

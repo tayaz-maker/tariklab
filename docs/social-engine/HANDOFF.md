@@ -13,8 +13,14 @@
 - Başka semtin işi, hikâyesi ve günü de veridir (`world/areas/semt.ts`); `areas/index.ts: ekle` onları `ISLER`, `ANLAR`, `HIKAYELER` içine koyar. İşi **her zaman `postOf(id)` ile oku**: bulunduğun semtten görünen kapıyı ve saatleri verir. `POSTS` yalnız Daramcık'ındır. Bir hayatın işi başka semtteyse `ui/app.ts: begin` o dosyayı bekler (`sim/yer.ts: bagliSemtler`).
 - Yeni semt: [SEMT_REHBERI.md](SEMT_REHBERI.md). Dosyaların yeri: [DOSYALAR.md](DOSYALAR.md).
 
-**A2 ve A3 bitti (27 Aralık 2026).** Ankara'nın sekizi ve İzmir'in sekizi oynanıyor: [PAKETLER.md](PAKETLER.md) A2 ve A3. Sırada İstanbul (A4, Astra): [YERLER.md](YERLER.md#i̇stanbul).
-- Claude'a kalan: Kadıköy'ü İstanbul çıtasına çıkarmak (`tests/semt-kurallari.ts: ISTANBUL`); `carsi`, `vapurturu` ve `tribun` için kendi oyunları; ada için trafik ve park kuralı (`Ilce.ada`).
+**A4 ve M2 bitti (27 Aralık 2026).** İstanbul'un ilk on ikisi ve semtlerin kendi oyunları: [PAKETLER.md](PAKETLER.md) M2. Sırada ikinci dalga (A5, Astra): [YERLER.md](YERLER.md#i̇stanbul).
+- **Özel mülk:** verisi `<semt>.mulk.ts` (`MULK`, biçim `world/areas/mulk.ts`), kuralı `sim/money/ozel.ts`, sayfası `ozel:<kimlik>`, levhası `render/ozel.ts`, resmi `ui/money/ozel.ts`. Hayatta `Player.ozel`. Her gün 08.00'de `ozelMinute`. Yeni semtte dosyayı Claude yazar; Astra yapıyı, boş kapı önünü ve bakacak komşuyu.
+- **Racon:** `sim/crime/racon.ts`; karşı tayfa `RAKIP`, semtin kendi tayfası `kose` (Daramcık'ta `DARAMCIK_TARAF`). Eylemler `rc:` ile başlar. `Player.racon`.
+- **Semtin oyunları:** `sim/play/semtoyun.ts` (`carsi`, `vapurturu`, `tribun`, `hipodrom`), mekânın türüne bağlıdır. Yeni bir vapur hattı `HATLAR` içine yazılır.
+- **Ada:** `akis.ts: faytonDevri` takvimi, `neyle` sokağın aracını söyler; fayton ve elektrikli araç `render/wheels.ts` modelidir (atın adımı `step`). Tur ve geceleme `sim/play/ada.ts`; gece `held: "yati"`, dakikası `yatiDakika`.
+- Bir semt gelince: `kural` (denetim), `levha-bak.mjs`, `semt-bak.mjs` resimleri, sayfa turunda `mekan` (`SE_YER`), özel mülkü yazmak, sözleri okumak.
+
+**A2 ve A3 bitti (27 Aralık 2026).** Ankara'nın sekizi ve İzmir'in sekizi oynanıyor: [PAKETLER.md](PAKETLER.md) A2 ve A3.
 - Yeni bir yer gelince: denetim, `levha-bak.mjs`, dokuz resim, sayfa turunda `mekan` (`SE_YER=<kimlik>`), sözleri okumak.
 
 **M1 bitti (27 Aralık 2026).** Yerin mekânları: [PAKETLER.md](PAKETLER.md) M1, nasıl yazılır [SEMT_REHBERI.md](SEMT_REHBERI.md).
