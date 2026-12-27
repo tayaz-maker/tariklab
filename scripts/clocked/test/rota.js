@@ -21,6 +21,7 @@ const Yol = (()=>{
     POL={duel:1,cb:[1,0],temel:[barinma,...temel(s)]};
     POL.sira=POL.temel;
     $('isim').value=ad;
+    try { localStorage.setItem('clocked-tanit','1'); } catch {} // Turu test/ekran.py gezer.
     $('basla').click();
     if($('kayitOnay')?.open) $('kayitDegistir').click();
     await adimlar();

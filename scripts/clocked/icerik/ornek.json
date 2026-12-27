@@ -1,0 +1,49 @@
+{
+  "semt": "rakkas",
+  "ad": "Rakkas Çarşısı",
+  "tanitim": "Burada saat sallanır. Fiyat da öyle.",
+  "yerler": [
+    {
+      "id": "emanetci",
+      "ad": "Emanetçi",
+      "kim": "sidika",
+      "acik": [480, 1260],
+      "is": "Eşya rehin bırak, vadesi geçeni ucuza al",
+      "sozler": ["Bıraktığın şey sende kalmaz. Sende kalan da eskisi gibi olmaz.", "Fiş kaybolursa eşya da kaybolur. Ben de ortadan kaybolurum."]
+    }
+  ],
+  "kisiler": [
+    {
+      "id": "sidika",
+      "ad": "Emanetçi Sıdıka",
+      "yas": 58,
+      "is": "Yirmi yıldır başkasının nikâh yüzüğünü saklıyor",
+      "adimlar": [
+        {
+          "id": "ilk",
+          "gun": 2,
+          "guven": 0,
+          "soz": "Babanın köstekli saati bende. On bir yıldır fişini bekliyorum. Fiş sende mi?",
+          "secenekler": [
+            { "id": "sor", "t": "Neden bırakmış?", "etki": { "guven": 1, "iz": "saati_sordu" }, "cevap": "Sen doğmuşsun o hafta. Ebeye peşin ödenir." },
+            { "id": "pazarlik", "t": "Fişsiz verir misin?", "alt": "ucuza kapatmaya çalış", "etki": { "saat": "-az", "guven": -1, "iz": "saati_zorladi" }, "cevap": "Verirsem yarın herkes babasının saatini hatırlar." }
+          ]
+        }
+      ]
+    }
+  ],
+  "olaylar": [
+    {
+      "id": "sallanan_terazi",
+      "saat": [600, 1080],
+      "soz": "Tartı memuru terazinin kefesine parmağını basıyor. Sıradaki kadın saatini uzatmış, bakmıyor.",
+      "secenekler": [
+        { "id": "soyle", "t": "“Parmağını çek.”", "etki": { "itibar": 1, "aranma": 1, "iz": "tarti_uyardi" }, "cevap": "Kefe iki dakika hafifledi. Memurun bakışı ağırlaştı." },
+        { "id": "ort", "t": "Kadının önüne geç", "alt": "senin saatini eksik tartsın", "etki": { "saat": "-cokaz", "guven": 1 }, "cevap": "Kadın anladı. Teşekkür etmedi, yerini de almadı." }
+      ]
+    }
+  ],
+  "kalabalik": [{ "sert": "Pazarlık yapıyoruz, siktir git biraz sonra gel.", "temiz": "Pazarlık yapıyoruz, sen biraz sonra gel." }],
+  "mesajlar": [{ "kim": "sidika", "gun": 3, "soz": "Fişi buldun mu? Bulmadıysan da gel, çay koydum." }],
+  "meslek": { "ad": "Tezgâhtar", "iyi": ["Kasa akşam gülümsedi. Dişi eksikti."], "kotu": ["Bir tek yağmur alıcı çıktı."], "terfi": ["Önlüğün ipi uzadı. Demek ki yetkin arttı."], "kovulma": ["Önlüğü bırak, lekesi sende kalsın."] }
+}

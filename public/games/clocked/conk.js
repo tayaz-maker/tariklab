@@ -206,6 +206,6 @@ const Conk=(()=>{
       }`;
     document.head.append(stil);
   }
-  return {bul,ilan,fis,soz};
+  return {bul,ilan,fis,soz,adet:SADE?0:liste.length};
 })();
 if(!SADE) Mahalle.ekle(Conk);

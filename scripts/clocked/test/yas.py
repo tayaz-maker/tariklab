@@ -1,9 +1,9 @@
 """Kapaktan geçen testler için: sayfa açılınca yaş kapısını oyuncunun yaptığı gibi düğmesine basarak geçer.
-`import yas` yeter. Kapıyı atlayan bir ayar değildir, oyunda karşılığı yoktur; kapının kendisi test/kapi.py içinde sınanır."""
+`import yas` yeter. Ekranı tanıtan turu da görülmüş sayar. Kapıyı atlayan bir ayar değildir, oyunda karşılığı yoktur; kapının kendisi test/kapi.py içinde sınanır."""
 import playwright.async_api as A
 import playwright.sync_api as S
 
-GEC = "(() => { const d = document.getElementById('yasEvet'); if (d && d.offsetParent) { d.click(); document.activeElement?.blur(); } })()"
+GEC = "(() => { try { localStorage.setItem('clocked-tanit', '1'); } catch { } const d = document.getElementById('yasEvet'); if (d && d.offsetParent) { d.click(); document.activeElement?.blur(); } })()"
 
 
 def sar(sinif, ad, zamansiz):
