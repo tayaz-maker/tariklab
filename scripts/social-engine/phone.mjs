@@ -103,7 +103,7 @@ export const audit = async () => {
         s = getComputedStyle(e);
       return r.width > 0 && s.visibility !== "hidden" && Number(s.opacity) > 0.3 ? r : null;
     };
-    for (const [a, b] of [["#way i", "#toast"], ["#way b", "#toast"], ["#way i", "#coach"], ["#way b", "#coach"], ...["#goal", "#job", "#need", "#ping", "#mini-open", "#hud .me", "#hud .clock"].map((q) => ["#area.show", q])]) {
+    for (const [a, b] of [["#way i", "#toast"], ["#way b", "#toast"], ["#way i", "#coach"], ["#way b", "#coach"], ...["#stops > :nth-child(1) canvas", "#stops > :nth-child(2) canvas"].flatMap((q) => ["#toast", "#coach", "#prompt", "#goal", "#need", "#ping", "#job", "#self", "#mini-open", "#hud .me", "#hud .clock", "#way i", "#stick .ring", ".keys"].map((k) => [q, k])), ["#stops > :nth-child(1) canvas", "#stops > :nth-child(2) canvas"], ...["#goal", "#job", "#need", "#ping", "#mini-open", "#hud .me", "#hud .clock"].map((q) => ["#area.show", q])]) {
       const r = there(a),
         s = there(b);
       if (r && s && Math.min(r.right, s.right) - Math.max(r.left, s.left) > 2 && Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 2) bad.push(`${a} and ${b} lie on top of each other`);

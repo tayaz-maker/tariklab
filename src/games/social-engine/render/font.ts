@@ -7,6 +7,8 @@ const G: Record<string, string> = {
   J: "72222IC", K: "HIKOKIH", L: "GGGGGGV", M: "HRLLHHH", N: "HHPLJHH", O: "EHHHHHE", P: "UHHUGGG", Q: "EHHHLID", R: "UHHUKIH",
   S: "FGGE11U", T: "V444444", U: "HHHHHHE", V: "HHHHHA4", W: "HHHLLLA", X: "HHA4AHH", Y: "HHHA444", Z: "V1248GV",
   // nine rows: one above the line for dots and hooks, one below for tails
+  // Polish: the stroke of an Ł, the strokes and dots over a letter, the little tail under it
+  "Ą": "0EHHVHH23", "Ć": "30EHGGHE0", "Ę": "0VGUGGV23", "Ł": "88ACO8F", "Ń": "30HPLJHH0", "Ó": "30EHHHHE0", "Ś": "30FGE11U0", "Ź": "30V248GV0", "Ż": "40V248GV0",
   "Ö": "A0EHHHHE0", "Ü": "A0HHHHHE0", "İ": "40E4444E0", "Ğ": "E0FGNHHE0", "Ç": "0EHGGHE4C", "Ş": "0FGE1HE4C", "Â": "40EHHVHH0", "Î": "A0E4444E0", "Û": "40HHHHHE0",
   0: "EHJLPHE", 1: "4C4444E", 2: "EH1248V", 3: "V2421HE", 4: "26AIV22", 5: "VGU11HE", 6: "68GUHHE", 7: "V124888", 8: "EHHEHHE", 9: "EHHF12C",
   ".": "00000CC", ",": "0000CC8", ":": "0CC0CC0", "!": "4444404", "?": "EH12404", "-": "000E000", "+": "044V440", "'": "4480000", "/": "01248G0", "·": "00CC000", "*": "44VEAHH", "%": "OP248JJ", "(": "2488842", ")": "8422248", "&": "CIK8LID",
@@ -57,6 +59,7 @@ export function word(text: string, ink: Ink, line: Ink = CLEAR, gap = 1): Pix {
 // ---- small letters: for whatever is to be read rather than hung over a door ----------------------------------------------
 /** Ten rows each: one above the capitals for hats, seven of capital height, two below the line for tails. */
 const SMALL: Record<string, string> = {
+  ą: "000C2EIE26", ć: "060CIGIC00", ę: "000CIUGE26", ł: "088ACO8800", ń: "060SIIII00", ó: "060CIIIC00", ś: "060EGC2S00", ź: "060U2CGU00", ż: "040U2CGU00",
   a: "000C2EIE00", b: "0GGSIIIS00", c: "000CIGIC00", d: "022EIIIE00", e: "000CIUGE00", f: "0CGSGGGG00", g: "000EIIIE2C", h: "0GGSIIII00", ı: "000GGGGG00", i: "0G0GGGGG00", j: "04044444K8", k: "0GGIKOKI00", l: "0GGGGGG800", m: "000QLLLL00", n: "000SIIII00", o: "000CIIIC00", p: "000SIIISGG", q: "000EIIIE22", r: "000KOGGG00", s: "000EGC2S00", t: "088S888400", u: "000IIIIE00", v: "000HHAA400", w: "000HLLLA00", x: "000HA4AH00", y: "000IIIIE2C", z: "000U2CGU00", ğ: "IC0EIIIE2C", ö: "0I0CIIIC00", ü: "0I0IIIIE00", ç: "000CIGIC48", ş: "000EGC2S48", â: "CI0C2EIE00", û: "CI0IIIIE00", î: "8K08888800",
   '"': "0KK0000000", '“': "0AK0000000", '”': "0KK0000000", '’': "0GG0000000", ';': "0000G00GG0", '…': "0000000L00", '₺': "08EOEO9600", '&': "0CIK8LID00", '–': "00000U0000", '—': "00000V0000", '=': "0000U0U000", '#': "00AVAVA000",
 };

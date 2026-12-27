@@ -90,9 +90,9 @@ function olmaz(w: World, b: Bilet, m = b.kalkis): string {
   if (v.ulke !== (u.yurt ?? "tr") && (!u.vize || u.vize.ulke !== v.ulke || u.vize.bit < m)) return "vizen yok";
   return "";
 }
-export const ucakVar = (w: World): boolean => sehirler(w).length > 0;
+export const ucakVar = (w: World): boolean => ucakIlleri(w).length > 0;
 /** The cities one can fly to from here. */
-function sehirler(w: World): string[] {
+export function ucakIlleri(w: World): string[] {
   const l = buradan(burasi(w)).flatMap((a) => HATLAR.flatMap((h) => (h.a === a.id ? [h.b] : h.b === a.id ? [h.a] : [])));
   return [...new Set(l.filter((id) => acik(alanOf(id))).map((id) => alanOf(id).il))];
 }
@@ -101,7 +101,7 @@ const ilAdi = (il: string): string => ilOf(SEMTLER.find((s) => ilOf(s.ilce)?.id 
 // ---- the page at the stop --------------------------------------------------------------------------------------------------------------------------------
 export const ucakGrup = (w: World): Group[] => {
   const b = w.player.ucus?.bilet;
-  return [{ title: "Havalimanı", note: b ? `Biletin var: ${b.no}, ${atText(minuteOf(w), b.kalkis)}, ${alanOf(b.a).ad}.` : undefined, actions: [{ id: "go:kapi:ucak", label: `Uçakla git · ${sehirler(w).map(ilAdi).join(", ")}` }] }];
+  return [{ title: "Havalimanı", note: b ? `Biletin var: ${b.no}, ${atText(minuteOf(w), b.kalkis)}, ${alanOf(b.a).ad}.` : undefined, actions: [{ id: "go:kapi:ucak", label: `Uçakla git · ${ucakIlleri(w).map(ilAdi).join(", ")}` }] }];
 };
 export function ucakView(w: World, why = ""): View {
   const p = w.player, m = minuteOf(w), b = p.ucus?.bilet, l = buradan(burasi(w)), para = p.money + p.fin.bank,
@@ -114,7 +114,7 @@ export function ucakView(w: World, why = ""): View {
       { id: "ui:bilet", label: `İptal et · ${tl(q25(b.tl * 0.4))} iade` },
     ] });
   }
-  for (const il of sehirler(w)) {
+  for (const il of ucakIlleri(w)) {
     const bugun = l.flatMap((a) => ucuslar(w, dayOf(m), a.id, il)).filter((q) => yetisir(w, q) >= m).sort((x, y) => x.kalkis - y.kalkis).slice(0, 4);
     groups.push({ title: ilAdi(il), note: bugun.length ? undefined : "Bugün yetişeceğin uçak kalmadı.", actions: [
       ...bugun.map((q) => ({ id: `uc:${il}:${q.a}:${q.no.replace(" ", "_")}`, label: satir(q), off: why || olmaz(w, q) || (para < fiyat(w, q) ? "paran yetmiyor" : undefined) })),

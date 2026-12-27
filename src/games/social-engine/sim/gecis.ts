@@ -101,7 +101,7 @@ const VAPURLAR = [
   ["eminonu", "adalar"], ["kadikoy", "adalar"], ["besiktas", "adalar"], ["maltepe", "adalar"], ["pendik", "adalar"],
   ["besiktas", "uskudar"], ["kartal", "adalar"], // passenger launches
 ];
-const istanbulVapuru = (a: string, b: string): boolean =>
+export const istanbulVapuru = (a: string, b: string): boolean =>
   (a === "galata" && b === "eminonu") || (b === "kuzguncuk" && (a === "uskudar" || a === "sariyer")) ||
   VAPURLAR.some((hat) => hat.includes(a) && hat.includes(b));
 

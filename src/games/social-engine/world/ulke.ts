@@ -23,6 +23,8 @@ export const ULKELER: Record<UlkeId, Ulke> = {
 };
 /** The country of a district. */
 export const ulkeOf = (ilce: string): UlkeId => ilOf(ilce)?.ulke ?? "tr";
+/** The name of a place in capitals, by the letters of its own country: an i has a dot over it in Kadıköy only. */
+export const buyukHarf = (ad: string, ilce: string): string => ad.toLocaleUpperCase(ulkeOf(ilce) === "pl" ? "pl" : "tr");
 export const yurtdisi = (a: string, b: string): boolean => !!ilceOf(a) && !!ilceOf(b) && ulkeOf(a) !== ulkeOf(b);
 
 /** What a day's sky is dealt from in each city: up to the first number it is clear, up to the second cloudy, above it there is rain. Daramcık's are the ones

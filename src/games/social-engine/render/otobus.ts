@@ -6,6 +6,7 @@ import { EVERY, otobus } from "../sim/street/otobus.ts";
 import { burasi } from "../sim/yer.ts";
 import { SEMTLER, gider, kapilarOf, kayitOf } from "../world/areas/index.ts";
 import { ilOf } from "../world/turkiye.ts";
+import { buyukHarf } from "../world/ulke.ts";
 import { CH } from "./buildings.ts";
 import { FEET, FW, person } from "./folk.ts";
 import { wordWidth, write } from "./font.ts";
@@ -24,7 +25,7 @@ const TABELA: Record<string, string> = { daramcik: "KANAL", kadikoy: "RIHTIM" };
 function hat(w: World, at: number): [route: string, colour: string] {
   const here = burasi(w), stop = kapilarOf(here).find((k) => k.tur === "durak"), to = stop ? SEMTLER.filter((s) => gider(here, stop, s)) : [],
     next = to[Math.floor(at / EVERY) % Math.max(1, to.length)];
-  return [next ? (TABELA[next.id] ?? next.ad.toLocaleUpperCase("tr")) : "", RENK[ilOf(kayitOf(here)?.ilce ?? "")?.id ?? "istanbul"] ?? RENK.istanbul];
+  return [next ? (TABELA[next.id] ?? buyukHarf(next.ad, next.ilce)) : "", RENK[ilOf(kayitOf(here)?.ilce ?? "")?.id ?? "istanbul"] ?? RENK.istanbul];
 }
 
 // The route board, roof vents and people behind the glass travel as a single cached picture.

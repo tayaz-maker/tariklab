@@ -8,20 +8,19 @@ import { rollWeather } from "../sim/engine.ts";
 import { alinabilir, eksikler, izinGerek, suresi, izinOf } from "../sim/oturum.ts";
 import { SEMTLER, gider, kapilarOf, kayitOf } from "../world/areas/index.ts";
 import { IZINLER } from "../world/oturum.ts";
-import { ILCELER, ILLER, yolu } from "../world/turkiye.ts";
+import { ILCELER, yolu } from "../world/turkiye.ts";
 import { IKLIM, ULKELER, iklim, ulkeOf, yurtdisi } from "../world/ulke.ts";
 
 const gun = (y: number, mo = 7): number => Math.round((Date.UTC(y, mo - 1, 1) - Date.UTC(2017, 3, 18)) / 864e5) * DAY + START_MIN;
 
 test("every district is in a country; until Warsaw has a street nothing flies, and nothing on the map has changed", () => {
-  for (const d of ILCELER) assert.equal(ulkeOf(d.id), "tr");
+  for (const d of ILCELER) assert.equal(ulkeOf(d.id), d.il === "varsova" ? "pl" : "tr");
+  assert.ok(SEMTLER.every((s) => ulkeOf(s.ilce) === "tr"), "Warsaw has districts, and not a street yet");
   assert.ok(SEMTLER.every((s) => !s.havalimani));
   for (const s of SEMTLER) for (const k of kapilarOf(s.id)) assert.notEqual(k.tur, "havalimani");
   assert.equal(yolu("kadikoy", "cankaya").dk, 360);
   // with a city of another country on the list, the coach does not go there and the aeroplane does
-  ILLER.push({ id: "varsova", ad: "Varşova", ulke: "pl" });
-  ILCELER.push({ id: "mokotow", il: "varsova", ad: "Mokotów", kira: 1, satis: 1, gecim: 1 });
-  try {
+  {
     const orada = { id: "deneme", ad: "Mokotów", ilce: "mokotow", otogar: true as const, havalimani: true as const };
     assert.ok(yurtdisi("mokotow", "kadikoy") && !yurtdisi("cankaya", "kadikoy"));
     assert.equal(yolu("kadikoy", "mokotow").dk, 390);
@@ -29,9 +28,6 @@ test("every district is in a country; until Warsaw has a street nothing flies, a
     assert.ok(git("havalimani", orada) && !git("otogar", orada));
     assert.ok(git("otogar", kayitOf("cankaya")!) && !git("havalimani", kayitOf("cankaya")!));
     assert.deepEqual(iklim("mokotow"), IKLIM.varsova);
-  } finally {
-    ILLER.pop();
-    ILCELER.pop();
   }
   assert.ok(ULKELER.pl.para === "PLN" && ULKELER.tr.para === "TRY");
 });

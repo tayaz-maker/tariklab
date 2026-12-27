@@ -45,7 +45,7 @@ test("each line is written once, from end to end, and its stretches hang togethe
       assert.ok(d.every((s) => durakAdi(s) && !/[@|]/.test(durakAdi(s))));
     }
     assert.match(h.renk, /^#[0-9a-f]{6}$/);
-    const center = { ankara: "Kızılay", izmir: "Basmane", istanbul: "Otogar" }[h.il]!;
+    const center = { ankara: "Kızılay", izmir: "Basmane", istanbul: "Otogar", varsova: "Świętokrzyska" }[h.il]!;
     for (const s of seen) if (s !== center) {
       assert.ok(rayla(h.il, center, s, 0), center + " → " + s);
       assert.ok(rayla(h.il, s, center, 0), s + " → " + center);

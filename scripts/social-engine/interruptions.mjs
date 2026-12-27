@@ -99,7 +99,7 @@ export async function interruptionChecks(browser, base, out) {
         for (const a of ["#prompt", "#toast", "#banner"]) {
           const r = shown(a);
           if (!r) bad.push(`${a} is missing`);
-          for (const b of [".card.me", "#mini-open", "#goal", "#need", "#ping", "#job", "#self", "#prompt", "#toast", "#way i", "#way b", "#feed"]) {
+          for (const b of [".card.me", "#mini-open", "#goal", "#need", "#ping", "#job", "#self", "#prompt", "#toast", "#way i", "#way b", "#feed", "#stops > :nth-child(1) canvas", "#stops > :nth-child(2) canvas"]) {
             const t = shown(b);
             if (a !== b && r && t && Math.min(r.bottom, t.bottom) > Math.max(r.top, t.top) + 2 && Math.min(r.right, t.right) > Math.max(r.left, t.left) + 2) bad.push(`${a} overlaps ${b}`);
           }

@@ -5,11 +5,15 @@ import { CANAL, HERE, TRAM_XS, isHere, isHome, BUILDINGS, H, PROPS, SERVICES, T,
 import { hash } from "../core/rng.ts";
 import { CW, styleOf } from "../render/buildings.ts";
 import { thing } from "../render/things.ts";
-import { OZEL_KAPI, kapilarOf, mekanBul, ozelBul, seferVar } from "../world/areas/index.ts";
+import { OZEL_KAPI, mekanBul, ozelBul } from "../world/areas/index.ts";
 import { KISA, SIMGE } from "../world/areas/kapida.ts";
-import { burasi, disarida, evdenUzak } from "../sim/yer.ts";
-import { duraklar } from "../sim/street/tram.ts";
+import { disarida, evdenUzak } from "../sim/yer.ts";
+import { allHere } from "../core/late.ts";
+import { type Nokta, cikis, noktalar, uzaklik } from "../sim/street/isaret.ts";
+import { isaretPic, isaretUrl } from "../render/durak.ts";
+import { ISARET } from "../world/street/isaret.ts";
 import { iconUrl } from "./icons.ts";
+import { esc } from "./esc.ts";
 import { TURFS, colourOf, rivalDef } from "../world/crime/turf.ts";
 import { meetNow } from "../sim/street/garage.ts";
 import { vardir } from "../sim/play/dis.ts";
@@ -145,17 +149,21 @@ const base = (k: number): HTMLCanvasElement => {
   return b;
 };
 
+/** The stops, in the colours their signs have in the street. */
+function stops(c: CanvasRenderingContext2D, l: Nokta[], z: number, at: (x: number, y: number) => [number, number]): void {
+  for (const q of l) {
+    const [X, Y] = at(q.x, q.y), cv = isaretPic(q.tur), x = Math.round(X - (cv.width * z) / 2), y = Math.round(Y - (cv.height * z) / 2);
+    c.fillStyle = "#130b1b";
+    c.fillRect(x - z, y - z, (cv.width + 2) * z, (cv.height + 2) * z);
+    c.drawImage(cv, x, y, cv.width * z, cv.height * z);
+  }
+}
 function dots(c: CanvasRenderingContext2D, w: World, marks: Mark[], k: number, at: (x: number, y: number) => [number, number], now: number): void {
   const sq = (x: number, y: number, r: number, col: string) => {
     c.fillStyle = col;
     c.fillRect(Math.round(x - r), Math.round(y - r), Math.round(r * 2), Math.round(r * 2));
   };
   const s = Math.max(1, k / 5);
-  if (TRAM_XS.length) for (const st of duraklar()) {
-    const [X, Y] = at(st.x, 9.6);
-    sq(X, Y, 2.4 * s, "#130b1b");
-    sq(X, Y, 1.5 * s, "#ff4fa3");
-  }
   for (const n of w.npcs) {
     if (n.hidden || venueAt(n.x, n.y)) continue;
     const [X, Y] = at(n.x, n.y);
@@ -215,7 +223,12 @@ export function drawMini(cv: HTMLCanvasElement, w: World, marks: Mark[], now: nu
   // a mark outside the window waits at its edge
   const inside = marks.map((m) => ({ ...m, x: Math.max((sx + 7) / k - MARGIN, Math.min((sx + cw - 7) / k - MARGIN, m.x)), y: Math.max((sy + 7) / k - TOP, Math.min((sy + ch - 7) / k - TOP, m.y)) }));
   wash(c, w, (x, y) => [(x + MARGIN) * k - sx, (y + TOP) * k - sy], Math.max(1, Math.round(k / 4)), 0.55);
-  dots(c, w, inside, k, (x, y) => [(x + MARGIN) * k - sx, (y + TOP) * k - sy], now);
+  // a stop outside the window waits at its edge like a mark does, so that one knows which way it is; the trams are shown where they are
+  const z = Math.max(1, Math.round(dpr)), kx = (17 * z) / 2 + z, ky = (15 * z) / 2 + z,
+    at = (x: number, y: number): [number, number] => [(x + MARGIN) * k - sx, (y + TOP) * k - sy];
+  if (allHere()) for (const [l, kenar] of [[noktalar(w).filter((q) => !cikis(q)), false], [noktalar(w).filter(cikis).sort((a, b) => uzaklik(w, b) - uzaklik(w, a)), true]] as [Nokta[], boolean][])
+    stops(c, l, z, (x, y) => (([X, Y]) => (kenar ? [Math.max(kx, Math.min(cw - kx, X)), Math.max(ky, Math.min(ch - ky, Y))] : [X, Y]) as [number, number])(at(x, y)));
+  dots(c, w, inside, k, at, now);
 }
 
 /** The four quarters in their holders' colours: a wash over the ground, stronger the firmer it is held, and a line where one ends. */
@@ -269,7 +282,9 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
     const [a, b] = at(x, y);
     occupied.push({ x: a, y: b, rx: r * dpr, ry: r * dpr });
   }
+  const dur = allHere() ? noktalar(w) : [], z = Math.max(1, Math.round(1.5 * dpr));
   reserve(w.player.x, w.player.y, k);
+  for (const q of dur) reserve(q.x, q.y, (10 * z) / dpr);
   for (const m of marks) reserve(m.x, m.y - (m.goal ? 0.7 : 0), m.pic ? 7 * Math.round(k * dpr / 5) / dpr + k * 0.4 : k * 1.25);
   function label(x: number, y: number, width: number, height: number): [number, number] {
     const [a, b] = at(x, y), rx = width / 2 + dpr, ry = height / 2 + dpr;
@@ -294,6 +309,8 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
     c.fillStyle = fg;
     c.fillText(text, X, Y + 0.5 * dpr);
   };
+  // the way out has its name on the map before anything else has
+  for (const q of dur) if (cikis(q)) tag(q.x, q.y, q.ad, ISARET[q.tur].renk, "#ffffff", 11);
   const kisaAd = (bl: Building): string => HERE.look?.short?.[bl.id] ?? SHORT[bl.id] ?? bl.name;
   BUILDINGS.forEach((bl: Building, i) => tag((bl.x0 + bl.x1) / 2, styleOf(bl.id).anit ? bl.y1 + 0.35 : bl.y0 + (bl.y1 - bl.y0) * (i % 2 ? 0.62 : 0.3), bl.id === own ? `Evin` : kisaAd(bl), bl.id === own ? "#ffc93f" : "#2b1d52", bl.id === own ? "#2a1604" : "#f6efff"));
   for (const [x, y, t] of HERE.look?.labels ?? [[25, 21.5, "İskele Meydanı"], [12.3, 18.2, "Çay Bahçesi"], [65.5, 17, "Park"], [96, 21.2, "Pazaryeri"], [112, 18, "Halı Saha"], [25, 31.5, "İskele"], [30, 11.9, "Çarşı Sokağı"], [70, 11.9, "Değirmen Caddesi"], [100, 11.9, "Pazar Caddesi"], [60, 25.6, "Rıhtım"],
@@ -316,8 +333,17 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
     const s = w.turf[t.id];
     tag(t.corner[0], t.corner[1] + 1.5, `${t.name}: ${s.who === "sen" ? "senin" : s.who ? rivalDef(s.who).name : "sahipsiz"}${s.who ? ` %${Math.round(s.grip)}` : ""}`, s.who ? colourOf(s.who) : "#cfc4ec", s.who === "keten" ? "#ffffff" : "#1a0f2c", 11);
   }
+  stops(c, dur, z, at);
   dots(c, w, marks, k * dpr, at, now);
 }
+/** The stop whose sign is under a finger on the big map. */
+export const durakAt = (w: World, x: number, y: number): Nokta | undefined => (allHere() ? noktalar(w) : []).filter((q) => Math.abs(q.x - x) < 1.3 && Math.abs(q.y - y) < 1.2).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+/** The stops as buttons: the picture of the sign, the name and how far it is; whatever takes one out of the quarter first, the nearest before the rest. */
+export const durakDugme = (w: World): string => {
+  const l = allHere() ? noktalar(w) : [], tram = l.filter((q) => q.tur === "tramvay").sort((a, b) => uzaklik(w, a) - uzaklik(w, b))[0];
+  return [...l.filter(cikis).sort((a, b) => uzaklik(w, a) - uzaklik(w, b)), ...(tram ? [tram] : []), ...l.filter((q) => q.tur === "scooter").slice(0, 1)]
+    .map((q) => `<button data-durak="${q.id}"><img class="ico isaret" alt="" src="${isaretUrl(q.tur)}" /><span>${esc(q.ad.replace(" tramvay durağı", ""))}<small>${ISARET[q.tur].yazi.toLocaleLowerCase("tr").replace(/^./, (c) => c.toLocaleUpperCase("tr"))} · ${Math.round(uzaklik(w, q))}\u00a0m</small></span></button>`).join("");
+};
 /** Which cell of the big map a point on it is. */
 export function cityAt(cv: HTMLCanvasElement, clientX: number, clientY: number, k: number): [number, number] {
   const r = cv.getBoundingClientRect();
@@ -331,7 +357,6 @@ export function places(w: World): Place[] {
   const ev = evdenUzak(w) ? undefined : buildingById(homeOfTier(w.player.home.tier)).door!.in;
   if (disarida(w)) return [
     ...(ev ? [{ id: "ev", name: "Evin", icon: "hayat", x: ev[0] + 0.5, y: ev[1] + 0.5 }] : []),
-    ...kapilarOf(burasi(w)).filter((k) => seferVar(burasi(w), k.x, k.y)).map((k, i): Place => ({ id: `kapi-${i}`, name: k.ad, icon: "bin", x: k.x, y: k.y, act: true })),
     ...BUILDINGS.filter((b) => b.door && !isHome(b.id)).map((b): Place => ({ id: b.id, name: b.name, icon: "saat", x: b.door!.in[0] + 0.5, y: b.door!.in[1] + 0.5 })),
     ...SERVICES.filter((s) => isHere(s) && s.id !== "kapi").map((s, i): Place => { const q = mekanBul(s.id), z = ozelBul(s.id); return { id: `s${i}-${s.id}`, name: q ? `${q.ad} · ${KISA[q.tur]}` : z ? `Özel mülk · ${z.kisa}` : s.label, icon: q ? SIMGE[q.tur] : z ? "anahtar" : "git", x: s.x, y: s.y, act: true }; }),
   ];
@@ -355,9 +380,7 @@ export function places(w: World): Place[] {
     { id: "simit", name: "Simitçi", icon: "tokluk", x: 20.5, y: 23.3 },
     { id: "olta", name: "Olta yeri", icon: "olta", x: 20.5, y: 26.4 },
     ...TURFS.map((t): Place => ({ id: `kose-${t.id}`, name: `${t.name} köşesi`, icon: "tayfa", x: t.corner[0], y: t.corner[1], act: true })),
-    s("tramvay", "Tramvay durağı", "bin"),
     s("atm", "ATM", "atm"),
-    s("kiralik", "Kiralık scooter", "arac"),
     s("galeri", "Oto galeri", "arac"),
     s("benzin", "Benzinci", "benzin"),
     s("kaporta", "Tulumba Kaporta", "arac"),

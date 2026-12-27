@@ -10,7 +10,6 @@ import { burasi } from "../sim/yer.ts";
 import { SEMTLER, kapilarOf, kayitOf, semtiGetir } from "../world/areas/index.ts";
 import { ALANLAR, HATLAR, HAVALAR, alanOf } from "../world/havalimani.ts";
 import { UCMESAJ, UCSOZ } from "../world/street/ucus.ts";
-import { ILCELER, ILLER } from "../world/turkiye.ts";
 
 await Promise.all(["cankaya", "konak", "kadikoy", "mecidiyekoy"].map(semtiGetir));
 type W = ReturnType<typeof createWorld>;
@@ -128,8 +127,6 @@ test("a ticket for a day to come waits, is spoken of the evening before, and bur
 });
 
 test("over a border: one paper at a time, the stamp, the question, and who is sent home", () => {
-  ILLER.push({ id: "varsova", ad: "Varşova", ulke: "pl" });
-  ILCELER.push({ id: "mokotow", il: "varsova", ad: "Mokotów", kira: 1, satis: 1, gecim: 1 });
   SEMTLER.push({ id: "mokotow", ad: "Mokotów", ilce: "mokotow", havalimani: true });
   try {
     const w = durakta(21), p = w.player, gun = 6;
@@ -189,8 +186,6 @@ test("over a border: one paper at a time, the stamp, the question, and who is se
     w.yolda = null;
   } finally {
     SEMTLER.pop();
-    ILCELER.pop();
-    ILLER.pop();
   }
   assert.equal(kayitOf("mokotow"), undefined);
 });

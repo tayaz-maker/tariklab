@@ -19,8 +19,8 @@ if (index.includes(`id: "${id}"`) || index.includes(`on: "${on}."`)) die(`"${id}
 const file = `${root}/world/areas/${il}/${ilce}/${id}.ts`;
 if (existsSync(file)) die(`${file} zaten var.`);
 
-// the coaches from other cities stop in one place of each city: the first that is written there
-const gar = !index.split("\n").some((l) => l.includes("otogar: true") && [...table.matchAll(new RegExp(`q\\("${il}", "([a-z]+)"`, "g"))].some((m) => l.includes(`ilce: "${m[1]}"`)));
+// the coaches from other cities stop in one place of each city: the first that is written there (to another country one flies: world/havalimani.ts)
+const gar = !new RegExp(`id: "${il}"[^}]*ulke:`).test(table) && !index.split("\n").some((l) => l.includes("otogar: true") && [...table.matchAll(new RegExp(`q\\("${il}", "([a-z]+)"`, "g"))].some((m) => l.includes(`ilce: "${m[1]}"`)));
 const body = readFileSync(`${root}/tests/fixtures/ornek-semt.ts`, "utf8")
   .replace(/^(\/\/.*\n)+/, "")
   .replaceAll('"../../core/', '"../../../../core/')

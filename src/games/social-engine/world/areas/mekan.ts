@@ -76,6 +76,8 @@ export const HARFLER = ["m", "e", "i", "v", "b", "t", "s", "a", "p", "k", "ir", 
  *  Istanbul and Izmir their clubs, and round the old mosques there is neither. Daramcık is made up, and has everything. */
 export type Uygun = { olur: Tur[]; olmaz: Tur[]; icki: boolean };
 const gunduz: Tur[] = ["caybahcesi", "lezzet", "pazar"];
+/** What is of this country and is not looked for in another one. */
+const TURKIYENIN: Tur[] = ["pavyon", "meyhane", "hamam", "nargile", "caybahcesi", "dernek", "turkuevi", "racon", "vapurturu", "fayton", "balik", "dugun", "halisaha", "kaplica", "carsi", "hal"];
 export const UYGUN: Record<string, Uygun> = {
   // Ankara
   cankaya: { olur: ["pavyon", "meyhane", "bar", "sahne", "sinema", "koru", "lezzet", "gazoz"], olmaz: ["hal", "sanayi"], icki: true },
@@ -115,6 +117,13 @@ export const UYGUN: Record<string, Uygun> = {
   beykoz: { olur: ["koru", "meyhane", "balik", "manzara", "spor", "muze", "vapurturu", "caybahcesi", "lezzet"], olmaz: ["pavyon", "kulup", "hal", "sanayi", "racon"], icki: true },
   adalar: { olur: ["fayton", "vapurturu", "bisiklet", "manzara", "koru", "meyhane", "ziyaret", "caybahcesi", "lezzet", "muze"], olmaz: ["pavyon", "kulup", "hal", "sanayi"], icki: true },
   beylikduzu: { olur: ["koru", "fuar", "nargile", "spor", "gazoz", "lezzet"], olmaz: ["pavyon"], icki: true },
+  // Warsaw: a milk bar is a `lezzet`, a vodka bar a `bar`; what belongs to Turkey stays there
+  srodmiescie: { olur: ["kulup", "bar", "manzara", "sahne", "sinema", "muze", "lezzet", "gazoz", "atolye"], olmaz: TURKIYENIN, icki: true },
+  mokotow: { olur: ["okulbahcesi", "koru", "bar", "bisiklet", "lezzet", "gazoz", "spor"], olmaz: TURKIYENIN, icki: true },
+  pragapolnoc: { olur: ["pazar", "atolye", "bar", "kulup", "sahne", "muze", "ziyaret", "lezzet"], olmaz: TURKIYENIN, icki: true },
+  wola: { olur: ["bar", "sanayi", "muze", "spor", "gazoz", "lezzet"], olmaz: TURKIYENIN, icki: true },
+  zoliborz: { olur: ["koru", "bisiklet", "sinema", "spor", "ziyaret", "lezzet"], olmaz: TURKIYENIN, icki: true },
+  wilanow: { olur: ["muze", "koru", "bisiklet", "spor", "lezzet"], olmaz: TURKIYENIN, icki: true },
 };
 /** Quarters that are not like the rest of their district. The owner's word (27 December 2026) on Karagümrük: "sadece mafyatik işler olsun burada". */
 export const SEMTIN: Record<string, (typeof UYGUN)[string]> = {
