@@ -1,4 +1,4 @@
-// SİNCAN, 2017. Banliyö durmuş, hızlı tren Sincan’da hâlâ yolcu alıyor. Metro meydandan uzakta. Bosna Caddesi’ndeki camiyi görmek için meydandan Plevne’ye uzanan yolu kısalttık.
+// SİNCAN, 2017. Güncel ulaşımda Sincan’dan Başkentray’a, Eryaman’dan hızlı trene binilir. Metro meydandan uzakta. Bosna Caddesi’ndeki camiyi görmek için meydandan Plevne’ye uzanan yolu kısalttık.
 // Yön: Solda batıda organize sanayi, sağda doğuda Harikalar Diyarı. Üst kenar Törekent ve Ayaş yolu, alt kenar merkez ve istasyon.
 // Sıra: Ahi Evran OSB > Törekent > Sincan İstasyonu > Lale Meydanı > Çarşı Sokak > Ankara Caddesi > Harikalar Diyarı
 // Tanınan: Organize Sanayi Bölgesi, Törekent, Sincan İstasyonu, Lale Meydanı, Sincan Çarşısı, Lale Merkez Camii, Harikalar Diyarı
@@ -10,7 +10,8 @@
 // Kaynak: adminapi.tcddtasimacilik.gov.tr/files/pdfs/faaliyet_raporu_2018.pdf#page=54
 // Kaynak: yandex.com.tr/maps/11503/ankara/house/Z0sYcw9iSEQGQF1jfXV3dX1rYw%3D%3D/
 // Kaynak: www.ego.gov.tr/hareketsaatleri?hat_no=514
-// Kaynak: www.demiryolu.net/tren-sefer-ve-saatleri/yht-duraginda-degisiklik.html
+// Kaynak: www.tcddtasimacilik.gov.tr/baskentray/tr/neredennereye
+// Kaynak: www.uab.gov.tr/uploads/pages/mega-projeler/uab-megaprojeler.pdf#page=78
 // Kaynak: aosb.org.tr/iletisim
 // Kaynak: commons.wikimedia.org/wiki/File:Sincan_station.jpg
 // Kaynak: lavarla.com/ankarada-lale-devri-sincan/
@@ -431,7 +432,7 @@ export const semt: Semt = {
     "sin.berna": ["Parka gidip gölgeleri çizdiğimi duyanlar merak edip gelip bakar.", "Geçen birinin yüzü asıldı, büyük çizmişim gölgesini.", "Azıcık sabredin dedim, öğle olsun, sizi bir daha çizeyim."],
     "sin.oguz": ["Usta bana senin elin demirde rahat demişti.", "Yıllar sonra annemin bahçe kapısına bir asma yaprağı kondurdum, kimse işimin o kadarını bilmiyormuş.", "Şimdi hangi kapıyı taksam bir köşesine ufak bir şey bırakırım."],
     "sin.elvan": ["Babamın dolmuşundaki koltukların arkasına harfler dizerdim.", "Bir anne beni yolda durdurup oğlum senin dolmuşta okumayı söktü dedi.", "Üniversite tercihinde ilk sıraya öğretmenliği yazınca babam o koltukları hatırladın mı dedi."],
-    "sin.ilter": ["Banliyöyle işe gittiğim günlerden bir adam var, adını hâlâ bilmem.", "Önce kim binerse ötekinin yerini ayırırdı, her sabah böyle.", "Garın orada hızlı trenden inene bakar dururum, Eskişehir'de oğlunun yanında şimdi."],
+    "sin.ilter": ["Banliyöyle işe gittiğim günlerden bir adam var, adını hâlâ bilmem.", "Önce kim binerse ötekinin yerini ayırırdı, her sabah böyle.", "Oğlu Eskişehir'e götürdü onu, gene de Başkentray'dan inenlere bakarım."],
   },
   own: {
     "sin.salman": ["Sabah altıda Sincan'da ne kadar insan var, çık da bir gör.", "Dönüş'te bugün tavanı boydan boya kuş gezdi.", "Maç ne olmuş, bizim vardiyadan öğrenemedim."],
@@ -468,7 +469,7 @@ export const semt: Semt = {
     "sin.berna": ["Meydandaki lalelerin arasında o kadar çok ton var ki boyalarım yetmedi.", "Güneş soldan gelsin diye ters oturdum.", "Törekent'ten dönerken çizim taşımak güç."],
     "sin.oguz": ["Ankara Caddesi'nden geçtin mi sola doğru gel, beni bulursun.", "Cumartesi akşamı paydosun başka tadı var.", "Şu taburenin ayağında bir eğrilik, deminden beri ona bakıyorum."],
     "sin.elvan": ["Simitçi Kemalettin'in kızı olduğumu bilsen çayını bana da getirirdin.", "Ben servise binmeden babam iki kere el sallar.", "Harikalar Diyarı'nda öğrencileri görünce bir sevinç doluyor içime."],
-    "sin.ilter": ["Şimdi hızlı tren duruyor ya, bizim banliyö de bir gelse.", "Üçgen'in önünde oturmuş gazete okuyorum, elinde varsa değişelim.", "Çarşıya yavaş yavaş gidelim, dönüşte alışveriş torbası var."],
+    "sin.ilter": ["Sincan'dan Başkentray'a bindin mi üçüncü durakta hızlı trene geçersin.", "Üçgen'in önünde oturmuş gazete okuyorum, elinde varsa değişelim.", "Çarşıya yavaş yavaş gidelim, dönüşte alışveriş torbası var."],
   },
   soylenti: [
     "Tolun'un peşinden gece vardiyasına giden kedi sabah servisiyle Ekin'e dönmüş, kucağında kim getirdi bil bakalım.",
@@ -478,7 +479,7 @@ export const semt: Semt = {
     "Paydos Sofrası'nda işi erken bitene bir masa kuruyorlarmış. Masanın adı da Fazla Mesai.",
     "Harikalar Diyarı'nda bir aile yıllardır aynı yerde piknik yapıyormuş, dün bir çift daha gelip soyadını sormuş.",
     "Çarşı Sokak'ta ceketini unutan müşteriyi Tevhit Usta sırtına tam oturur mu diye takip etmiş.",
-    "Hızlı trenden inen bir yolcu İlter'e gazete uzatmış, ne zamandır birbirlerini kolluyorlarmış meğer.",
+    "Başkentray'dan inen bir yolcu İlter'e gazete uzatmış, ne zamandır birbirlerini kolluyorlarmış meğer.",
     "Karşılıklı iki bloktan aynı saatte vardiyaya çıkanlar perdeye düğüm atıyor, geride kalan var mı bilsinler diye.",
     "Şener'in kaleciliğini özleyenler Öteki Bakkal'a meyve almaya gidip elden ele portakal atıyorlarmış.",
     "Sargı Motor'un önünde birisi radyoyu sonuna kadar açmış, iki sokak ötede Doruk ona eşlik etmiş.",
@@ -488,7 +489,7 @@ export const semt: Semt = {
     ["Şu servisin önü boş mu?", "Önü de arkası da.", "E, niye binmiyorsun?", "Daha bizimki değil."],
     ["Tulumun sağ cebi sökülmüş.", "İyi görmüşsün.", "İçinden düştü de ondan.", "Ne düştü?", "Benim kerpeten."],
     ["Yarın sabah çay benden.", "Sabah derken?", "Altıda paydosum.", "Benim de işbaşı.", "Altıya beş kala?", "Söyle çayı."],
-    ["Hızlı tren geldi mi?", "Az evvel durdu.", "Niye koşmadın?", "Ben yolcuyu değil treni bekliyorum."],
+    ["Hızlı tren Eryaman’da duruyor.", "Biliyorum.", "E, burada kimi bekliyorsun?", "Treni. Bir geçsin de gör."],
     ["Lalenin boyu ne olmuş öyle?", "Güneşi bulmuş.", "Sizinki de güneş görüyor.", "Bizimki perdeyi görüyor."],
     ["Parkın neresindesiniz?", "Uçurtmanın altında.", "Şimdi nerede?", "Şimdi biz de peşindeyiz."],
     ["Kasada bozuk kaldı mı?", "Kamyonet kadar.", "Bir avuç versene.", "Yok, kamyonet alacağız onunla."],
