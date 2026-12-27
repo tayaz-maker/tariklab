@@ -1,32 +1,128 @@
-// The rails of the three cities: only lines that exist, with their stations in order and the day each stretch was opened. A place of the game that lies by a
-// station says so in the list of places (world/areas/index.ts: `istasyon`), and from then on the trains between two such places run by themselves; a line that
-// was not there yet in 2017 begins on its day. A line is written as far as it touches the game's districts. Two stations of one name that are not one
-// station carry a mark after an @, which is never shown. Suburban trains (Marmaray, İZBAN) are not here: the owner asked for metros and trams.
-// Sources: en.wikipedia.org/wiki/List_of_Istanbul_Metro_stations, /M4_(Istanbul_Metro), /T1_(Istanbul_Tram), /Istanbul_Tram, /T5_(Istanbul_Tram),
-// /Izmir_Metro, /Tram_İzmir; turkeytravelplanner.com (Ankara, stations); urbanrail.net/as/tr/ankara (dates); trthaber.com 5 January 2017 (Keçiören).
-import { DAY, EPOCH } from "../core/time.ts";
+// Network in passenger service, December 2026. A suffix after @ distinguishes namesakes and stays off the signs.
+// Ankara: ego.gov.tr/tr/sayfa/1075/rayli-sistem-hizmetleri, m.ego.gov.tr/dosya/indir/27087.pdf p.103
+// tcddtasimacilik.gov.tr/baskentray/tr/neredennereye (2027 weekday timetable, Kayaş–Sincan).
+// İzmir: izmirmetro.com.tr/ulasim-ag-haritasi, tramizmir.com/ulasim-ag-haritasi, izban.com.tr/Sayfalar/Single.aspx?MenuId=17
+// izmir.bel.tr/tr/Haberler/atasehir-kavsagi-tramvay-duragi-nin-adi-flamingo-oldu/57824/156
+// izmir.bel.tr/tr/ulasim-hizmetleri/18 (red and blue loops, orange shuttle).
+// izmirmetro.com.tr/UploadedFiles/Dosyalar/2020-2024%20STRATEJ%C4%B0K%20PLANI.pdf tables 6 and 7: separate tracks at Alsancak.
+// The game keeps its own calendar and economy.
+export type Hat = {
+  ad: string;
+  tur: "metro" | "tramvay" | "banliyo" | "funikuler";
+  il: string;
+  renk: string;
+  tekYon?: true;
+  ring?: true;
+  /** Platforms on one side of a split alignment. */
+  sadeceGidis?: string[];
+  sadeceDonus?: string[];
+  kisim: { duraklar: string }[];
+};
+// Station lists, interchanges and openings: metro.istanbul/Hatlarimiz/HatDetay?hat=M5 (also M1A–M9, T1, T3–T5, F1 and F4).
+// IETT: iett.istanbul/RouteDetail?hkod=T2 and iett.istanbul/icerik/Tunnel. F3: Vadistanbul, youtube.com/watch?v=oKfTj5fSZFw.
+// TCDD: tcddtasimacilik.gov.tr/marmaray/tr/neredennereye and adminapi.tcddtasimacilik.gov.tr/files/pdfs/Faaliyet%20Raporu%202025.pdf pp. 38–39.
+// M11: sgb.uab.gov.tr/haberler/arnavutkoy-istanbul-havalimani-metrosu-bir-yildir-hizmette and the 19 June 2026 opening:
+// iletisim.gov.tr/turkce/haberler/detay/cumhurbaskanierdogan-halkali-istanbul-havalimani-metro-hatti-acilis-toreninde-konustu
+// B1: sgb.uab.gov.tr/haberler/cumhuriyetimizin-100-uncu-yilinda-marmaray-10-yasinda. T6: uab.gov.tr/haberler/tarihi-hat-3-7-milyon-yolcu-tasidi.
 
-export type Hat = { ad: string; tur: "metro" | "tramvay"; il: string; renk: string; kisim: { acik?: [y: number, mo: number, d: number]; duraklar: string }[] };
-/** A stretch without a date had been open before the game begins. The last station of one stretch is the first of the next. */
+const ORTAK = "Yenikapı|Aksaray|Emniyet–Fatih|Topkapı–Ulubatlı|Bayrampaşa–Maltepe|Sağmalcılar|Kocatepe|Otogar";
+
 export const HATLAR: Hat[] = [
-  { ad: "M1A", tur: "metro", il: "istanbul", renk: "#e0203a", kisim: [{ duraklar: "Yenikapı|Aksaray|Emniyet–Fatih|Topkapı–Ulubatlı|Bayrampaşa–Maltepe|Sağmalcılar|Kocatepe|Otogar|Terazidere|Davutpaşa–YTÜ|Merter|Zeytinburnu|Bakırköy–İncirli|Bahçelievler|Ataköy–Şirinevler|Yenibosna" }] },
-  { ad: "M2", tur: "metro", il: "istanbul", renk: "#2f9a4a", kisim: [{ duraklar: "Yenikapı|Vezneciler|Haliç|Şişhane|Taksim|Osmanbey|Şişli–Mecidiyeköy|Gayrettepe|Levent|4. Levent|Sanayi Mahallesi|İTÜ–Ayazağa|Atatürk Oto Sanayi|Darüşşafaka|Hacıosman" }] },
-  { ad: "M4", tur: "metro", il: "istanbul", renk: "#e0407f", kisim: [{ duraklar: "Kadıköy|Ayrılık Çeşmesi|Acıbadem|Ünalan|Göztepe|Yenisahra|Kozyatağı|Bostancı|Küçükyalı|Maltepe|Huzurevi|Gülsuyu|Esenkent|Hastane–Adliye|Soğanlık|Kartal|Yakacık|Pendik|Tavşantepe" }] },
-  { ad: "M5", tur: "metro", il: "istanbul", renk: "#7a3a9a", kisim: [{ acik: [2017, 12, 15], duraklar: "Üsküdar|Fıstıkağacı|Bağlarbaşı|Altunizade|Kısıklı|Bulgurlu|Ümraniye|Çarşı|Yamanevler" }, { acik: [2018, 10, 21], duraklar: "Yamanevler|Çakmak|Ihlamurkuyu|Altınşehir|İmam Hatip Lisesi|Dudullu|Necip Fazıl|Çekmeköy" }] },
+  { ad: "M1A", tur: "metro", il: "istanbul", renk: "#e0203a", kisim: [
+    { duraklar: ORTAK + "|Terazidere|Davutpaşa–YTÜ|Merter|Zeytinburnu|Bakırköy–İncirli|Bahçelievler|Ataköy–Şirinevler|Yenibosna|DTM–İstanbul Fuar Merkezi|Atatürk Havalimanı" },
+  ] },
+  { ad: "M1B", tur: "metro", il: "istanbul", renk: "#e0203a", kisim: [
+    { duraklar: ORTAK + "|Esenler|Menderes|Üçyüzlü|Bağcılar Meydan|Kirazlı–Bağcılar" },
+  ] },
+  { ad: "M2", tur: "metro", il: "istanbul", renk: "#2f9a4a", kisim: [
+    { duraklar: "Yenikapı|Vezneciler|Haliç|Şişhane|Taksim|Osmanbey|Şişli–Mecidiyeköy|Gayrettepe|Levent|4. Levent|Sanayi Mahallesi|İTÜ–Ayazağa|Atatürk Oto Sanayi|Darüşşafaka|Hacıosman" },
+  ] },
+  { ad: "M2 Mekik", tur: "metro", il: "istanbul", renk: "#2f9a4a", kisim: [{ duraklar: "Sanayi Mahallesi|Seyrantepe" }] },
+  { ad: "M3", tur: "metro", il: "istanbul", renk: "#29a7d6", kisim: [
+    // The trains first called at Yıldıztepe on 8 October 2025.
+    { duraklar: "Bakırköy Sahil|Özgürlük Meydanı|Bakırköy–İncirli|Haznedar|İlkyuva|Yıldıztepe|Molla Gürani|Kirazlı–Bağcılar" },
+    { duraklar: "Kirazlı–Bağcılar|Yenimahalle@bagcilar|Mahmutbey|İSTOÇ|İkitelli Sanayi|Turgut Özal|Siteler|Başak Konutları|Başakşehir–Metrokent" },
+    { duraklar: "Başakşehir–Metrokent|Onurkent|Şehir Hastanesi|Toplu Konutlar|Kayaşehir Merkez" },
+  ] },
+  { ad: "M4", tur: "metro", il: "istanbul", renk: "#e0407f", kisim: [
+    { duraklar: "Kadıköy|Ayrılık Çeşmesi|Acıbadem|Ünalan|Göztepe|Yenisahra|Kozyatağı|Bostancı|Küçükyalı|Maltepe|Huzurevi|Gülsuyu|Esenkent|Hastane–Adliye|Soğanlık|Kartal|Yakacık–Adnan Kahveci|Pendik|Tavşantepe" },
+    { duraklar: "Tavşantepe|Fevzi Çakmak–Hastane|Yayalar–Şeyhli|Kurtköy|Sabiha Gökçen Havalimanı" },
+  ] },
+  { ad: "M5", tur: "metro", il: "istanbul", renk: "#7a3a9a", kisim: [
+    { duraklar: "Üsküdar|Fıstıkağacı|Bağlarbaşı|Altunizade|Kısıklı|Bulgurlu|Ümraniye|Çarşı|Yamanevler" },
+    { duraklar: "Yamanevler|Çakmak|Ihlamurkuyu|Altınşehir|İmam Hatip Lisesi|Dudullu|Necip Fazıl|Çekmeköy" },
+    // Sancaktepe Şehir Hastanesi started receiving passengers with the fourth stage on 22 May 2026.
+    { duraklar: "Çekmeköy|Meclis|Sarıgazi|Sancaktepe Şehir Hastanesi|Sancaktepe|Samandıra Merkez" },
+    { duraklar: "Samandıra Merkez|Veysel Karani|Hasanpaşa|Sultanbeyli" },
+  ] },
   { ad: "M6", tur: "metro", il: "istanbul", renk: "#a87a4a", kisim: [{ duraklar: "Levent|Nispetiye|Etiler|Boğaziçi Üniversitesi" }] },
-  { ad: "M7", tur: "metro", il: "istanbul", renk: "#e88ab0", kisim: [{ acik: [2020, 10, 28], duraklar: "Şişli–Mecidiyeköy|Çağlayan|Kağıthane|Nurtepe|Alibeyköy|Çırçır|Veysel Karani–Akşemsettin|Yeşilpınar" }, { acik: [2023, 1, 2], duraklar: "Yıldız|Fulya|Şişli–Mecidiyeköy" }] },
-  { ad: "M8", tur: "metro", il: "istanbul", renk: "#3a6ac0", kisim: [{ acik: [2023, 1, 6], duraklar: "Bostancı@sahil|Emin Ali Paşa|Ayşekadın|Kozyatağı|Küçükbakkalköy|İçerenköy|Kayışdağı|Mevlana|İMES|MODOKO–KEYAP|Dudullu|Huzur|Parseller" }] },
-  { ad: "T1", tur: "tramvay", il: "istanbul", renk: "#1f5ab0", kisim: [{ duraklar: "Kabataş|Fındıklı|Tophane|Karaköy|Eminönü|Sirkeci|Gülhane|Sultanahmet|Çemberlitaş|Beyazıt–Kapalıçarşı|Laleli–Üniversite|Aksaray|Yusufpaşa|Haseki|Fındıkzade|Çapa–Şehremini|Pazartekke|Topkapı|Cevizlibağ|Merkez Efendi|Akşemsettin|Mithatpaşa|Zeytinburnu" }] },
-  { ad: "T4", tur: "tramvay", il: "istanbul", renk: "#f08a2a", kisim: [{ duraklar: "Topkapı|Fetihkapı|Vatan|Edirnekapı|Şehitlik|Demirkapı|Topçular|Rami" }] },
-  { ad: "T5", tur: "tramvay", il: "istanbul", renk: "#8a6ac8", kisim: [{ acik: [2021, 1, 1], duraklar: "Cibali|Fener|Balat|Ayvansaray|Feshane|Eyüpsultan Teleferik|Eyüpsultan Devlet Hastanesi|Silahtarağa Mahallesi|Sakarya Mahallesi|Alibeyköy Merkez|Alibeyköy|Alibeyköy Cep Otogarı" }, { acik: [2023, 8, 30], duraklar: "Eminönü|Küçükpazar|Cibali" }] },
-  { ad: "Ankaray", tur: "metro", il: "ankara", renk: "#2f8a5a", kisim: [{ duraklar: "AŞTİ|Emek|Bahçelievler|Beşevler|Tandoğan|Maltepe|Demirtepe|Kızılay|Kolej|Kurtuluş|Dikimevi" }] },
+  { ad: "M7", tur: "metro", il: "istanbul", renk: "#e88ab0", kisim: [
+    { duraklar: "Yıldız|Fulya|Şişli–Mecidiyeköy" },
+    { duraklar: "Şişli–Mecidiyeköy|Çağlayan|Kağıthane|Nurtepe|Alibeyköy|Çırçır Mahallesi|Veysel Karani–Akşemsettin|Yeşilpınar|Kazım Karabekir|Yenimahalle@gop|Karadeniz Mahallesi|Giyimkent–Tekstilkent|Oruç Reis|Göztepe Mahallesi|Mahmutbey" },
+  ] },
+  { ad: "M8", tur: "metro", il: "istanbul", renk: "#3a6ac0", kisim: [
+    { duraklar: "Bostancı@sahil|Emin Ali Paşa|Ayşekadın|Kozyatağı|Küçükbakkalköy|İçerenköy|Kayışdağı|Mevlana|İMES|MODOKO–KEYAP|Dudullu|Huzur|Parseller" },
+  ] },
+  { ad: "M9", tur: "metro", il: "istanbul", renk: "#edc336", kisim: [
+    // Mimar Sinan opened on 30 August 2024. İkitelli Sanayi–Olimpiyat was served by the M3 shuttle before May 2021.
+    { duraklar: "Ataköy|Yenibosna|Çobançeşme|29 Ekim Cumhuriyet|Doğu Sanayi|Mimar Sinan|15 Temmuz|Halkalı Caddesi|Atatürk Mahallesi|Bahariye" },
+    { duraklar: "Bahariye|MASKO|İkitelli Sanayi" },
+    { duraklar: "İkitelli Sanayi|Ziya Gökalp Mahallesi|Olimpiyat" },
+  ] },
+  { ad: "M11", tur: "metro", il: "istanbul", renk: "#aa55a2", kisim: [
+    { duraklar: "Gayrettepe|Kağıthane" },
+    { duraklar: "Kağıthane|Hasdal|Kemerburgaz|Göktürk|İhsaniye|İstanbul Havalimanı|Kargo Terminali" },
+    { duraklar: "Kargo Terminali|Taşoluk|Arnavutköy Hastane" },
+    { duraklar: "Arnavutköy Hastane|İbn Haldun Üniversitesi|Kayaşehir|Olimpiyatköy|Halkalı Stadı|Halkalı" },
+  ] },
+  // Metro İstanbul youtube.com/watch?v=17Ef-xjSTgA, www.kacdurak.com/duyurular/m12-goztepe-umraniye-acildi/ · Atakent and SBÜ Hastanesi still await passenger service.
+  { ad: "M12", tur: "metro", il: "istanbul", renk: "#95624b", kisim: [
+    { duraklar: "60. Yıl Parkı|Tütüncü Mehmet Efendi|Sahrayıcedit|Yenisahra|Ataşehir|Finans Merkezi|Site|Çarşı|Kazım Karabekir@umraniye" },
+  ] },
+  { ad: "T1", tur: "tramvay", il: "istanbul", renk: "#1f5ab0", kisim: [
+    { duraklar: "Kabataş|Fındıklı|Tophane|Karaköy|Eminönü|Sirkeci|Gülhane|Sultanahmet|Çemberlitaş|Beyazıt–Kapalıçarşı|Laleli–Üniversite|Aksaray@tramvay|Yusufpaşa|Haseki|Fındıkzade|Çapa–Şehremini|Pazartekke|Topkapı|Cevizlibağ|Merkezefendi|Seyitnizam–Akşemsettin|Mithatpaşa|Zeytinburnu|Mehmet Akif|Merter Tekstil Merkezi|Güngören|Akıncılar|Soğanlı|Yavuzselim|Güneştepe|Bağcılar" },
+  ] },
+  { ad: "T2", tur: "tramvay", il: "istanbul", renk: "#c53542", kisim: [{ duraklar: "Taksim|Hüseyin Ağa Camii|Galatasaray Lisesi|Odakule|Beyoğlu Tünel" }] },
+  { ad: "T3", tur: "tramvay", il: "istanbul", renk: "#aa433d", tekYon: true, ring: true, kisim: [
+    { duraklar: "Kadıköy İDO|İskele Camii|Çarşı@kadikoy|Altıyol|Bahariye@kadikoy|Kilise|Moda İlkokulu|Moda|Rızapaşa|Mühürdar|Damga Sokak" },
+  ] },
+  { ad: "T4", tur: "tramvay", il: "istanbul", renk: "#f08a2a", kisim: [
+    { duraklar: "Topkapı|Fetihkapı|Vatan|Edirnekapı|Şehitlik|Demirkapı|Topçular|Rami|Uluyol Bereç|Sağmalcılar@tramvay|Bosna Çukurçeşme|Ali Fuat Başgil|Taşköprü|Karadeniz|Kiptaş–Venezia|Cumhuriyet Mahallesi|50. Yıl–Baştabya|Hacı Şükrü|Yenimahalle@sultangazi|Sultançiftliği|Cebeci|Mescid-i Selam" },
+  ] },
+  { ad: "T5", tur: "tramvay", il: "istanbul", renk: "#8a6ac8", kisim: [
+    { duraklar: "Eminönü|Küçükpazar|Cibali" },
+    { duraklar: "Cibali|Fener|Balat|Ayvansaray|Feshane|Eyüpsultan Teleferik|Eyüpsultan Devlet Hastanesi|Silahtarağa Mahallesi|Üniversite|Alibeyköy Merkez|Alibeyköy|Alibeyköy Cep Otogarı" },
+  ] },
+  { ad: "T6", tur: "tramvay", il: "istanbul", renk: "#658342", kisim: [
+    { duraklar: "Sirkeci|Cankurtaran|Kumkapı|Yenikapı@sahil|Cerrahpaşa|Kocamustafapaşa|Yedikule|Kazlıçeşme" },
+  ] },
+  { ad: "F1", tur: "funikuler", il: "istanbul", renk: "#767879", kisim: [{ duraklar: "Taksim|Kabataş" }] },
+  { ad: "F2", tur: "funikuler", il: "istanbul", renk: "#764a38", kisim: [{ duraklar: "Karaköy|Beyoğlu Tünel" }] },
+  { ad: "F3", tur: "funikuler", il: "istanbul", renk: "#757688", kisim: [{ duraklar: "Seyrantepe|Vadistanbul" }] },
+  { ad: "F4", tur: "funikuler", il: "istanbul", renk: "#a65042", kisim: [{ duraklar: "Boğaziçi Üniversitesi|Aşiyan" }] },
+  { ad: "Marmaray", tur: "banliyo", il: "istanbul", renk: "#177693", kisim: [
+    { duraklar: "Halkalı|Mustafa Kemal|Küçükçekmece|Florya|Florya Akvaryum|Yeşilköy|Yeşilyurt|Ataköy|Bakırköy|Yenimahalle@bakirkoy|Zeytinburnu@sahil|Kazlıçeşme" },
+    { duraklar: "Kazlıçeşme|Yenikapı|Sirkeci|Üsküdar|Ayrılık Çeşmesi" },
+    { duraklar: "Ayrılık Çeşmesi|Söğütlüçeşme|Feneryolu|Göztepe@sahil|Erenköy|Suadiye|Bostancı@sahil|Küçükyalı@sahil|İdealtepe|Süreyya Plajı|Maltepe@sahil|Cevizli|Atalar|Başak|Kartal@sahil|Yunus|Pendik@sahil|Kaynarca|Tersane|Güzelyalı|Aydıntepe|İçmeler|Tuzla|Çayırova|Fatih|Osmangazi|Darıca|Gebze" },
+  ] },
+  { ad: "B2", tur: "banliyo", il: "istanbul", renk: "#427599", kisim: [
+    { duraklar: "Halkalı|Konutbirlik|Altınşehir@avrupa|Ispartakule|Bahçeşehir" },
+  ] },
+  { ad: "Ankaray", tur: "metro", il: "ankara", renk: "#2f8a5a", kisim: [{ duraklar: "AŞTİ|Emek|Bahçelievler|Beşevler|Anadolu–Anıtkabir|Maltepe|Demirtepe|Kızılay|Kolej|Kurtuluş|Dikimevi" }] },
   { ad: "M1", tur: "metro", il: "ankara", renk: "#d8283a", kisim: [{ duraklar: "Kızılay|Sıhhiye|Ulus|Atatürk Kültür Merkezi|Akköprü|İvedik|Yenimahalle|Demetevler|Hastane|Macunköy|Ostim|Batıkent" }] },
   { ad: "M2", tur: "metro", il: "ankara", renk: "#e8b020", kisim: [{ duraklar: "Kızılay|Necatibey|Milli Kütüphane|Söğütözü|MTA|ODTÜ|Bilkent|Tarım Bakanlığı–Danıştay|Beytepe|Ümitköy|Çayyolu|Koru" }] },
-  { ad: "M3", tur: "metro", il: "ankara", renk: "#2f6ac8", kisim: [{ duraklar: "Batıkent|Batı Merkez|Mesa|Botanik|İstanbul Yolu|Eryaman 1-2|Eryaman 5|Devlet Mahallesi|Harikalar Diyarı|Fatih|GOP|OSB–Törekent" }] },
-  { ad: "M4", tur: "metro", il: "ankara", renk: "#8a4aa8", kisim: [{ duraklar: "Atatürk Kültür Merkezi|ASKİ|Dışkapı|Meteoroloji|Belediye|Mecidiye|Kuyubaşı|Dutluk|Şehitler" }, { acik: [2023, 4, 12], duraklar: "Kızılay|Adliye|Gar|Atatürk Kültür Merkezi" }] },
-  { ad: "M1", tur: "metro", il: "izmir", renk: "#d8283a", kisim: [{ duraklar: "Fahrettin Altay|Poligon|Göztepe|Hatay|İzmirspor|Üçyol|Konak|Çankaya|Basmane|Hilal|Halkapınar|Stadyum|Sanayi|Bölge|Bornova|Ege Üniversitesi|Evka 3" }, { acik: [2024, 2, 24], duraklar: "Balçova|Fahrettin Altay" }] },
-  { ad: "T1", tur: "tramvay", il: "izmir", renk: "#2f9a8a", kisim: [{ acik: [2017, 4, 11], duraklar: "Alaybey|Karşıyaka İskele|Nikâh Sarayı|Yunuslar|Bostanlı İskele|Çarşı|Vilayet Evi|Selçuk Yaşar|Atakent|Bilim Müzesi|Spor Salonu|Mavişehir" }] },
-  { ad: "T2", tur: "tramvay", il: "izmir", renk: "#e0407f", kisim: [{ acik: [2018, 3, 24], duraklar: "Halkapınar|Alsancak Gar|Atatürk Spor Salonu|Hocazade Camii|Kültürpark–Atatürk Lisesi|Gazi Bulvarı|Konak İskele|Karataş|Karantina|Köprü|Sadıkbey|Göztepe@sahil|Güzelyalı|Sanat Merkezi|Üçkuyular|Fahrettin Altay" }] },
+  { ad: "M3", tur: "metro", il: "ankara", renk: "#2f6ac8", kisim: [{ duraklar: "Batıkent|Batı Merkezi|Mesa|Botanik|İstanbul Yolu|Eryaman 1-2|Eryaman 5|Devlet Mahallesi|Harikalar Diyarı|Fatih|GOP|OSB–Törekent" }] },
+  { ad: "M4", tur: "metro", il: "ankara", renk: "#8a4aa8", kisim: [{ duraklar: "Atatürk Kültür Merkezi|ASKİ|Dışkapı|Meteoroloji|Belediye|Mecidiye|Kuyubaşı|Dutluk|Şehitler" }, { duraklar: "Kızılay|Adliye|Gar|Atatürk Kültür Merkezi" }] },
+  { ad: "Başkentray", tur: "banliyo", il: "ankara", renk: "#3978ac", kisim: [{ duraklar: "Kayaş|Köstence|Üreğil|Bağderesi|Mamak|Saimekadın|Demirlibahçe|Cebeci|Kurtuluş|Yenişehir|Ankara|Hipodrom|Gazi Mahallesi|Gazi|Motor Durağı|Behiçbey|Yıldırım|Havadurağı|Etimesgut|Özgüneş|Eryaman YHT|Elvankent|Lale|Sincan" }] },
+  { ad: "M1", tur: "metro", il: "izmir", renk: "#d8283a", kisim: [{ duraklar: "Fahrettin Altay|Poligon|Göztepe|Hatay|İzmirspor|Üçyol|Konak|Çankaya|Basmane|Hilal|Halkapınar|Stadyum|Sanayi|Bölge|Bornova|Ege Üniversitesi|Evka 3" }, { duraklar: "Narlıdere Kaymakamlık|100. Yıl Cumhuriyet Şehitlik|Narlıdere İtfaiye|Güzel Sanatlar|Dokuz Eylül Üniversitesi Hastanesi|Çağdaş|Balçova|Fahrettin Altay" }] },
+  { ad: "T1", tur: "tramvay", il: "izmir", renk: "#2f9a8a", kisim: [{ duraklar: "Alaybey|Karşıyaka İskele|Nikâh Sarayı|Yunuslar|Bostanlı İskele|Çarşı|Vilayet Evi|Selçuk Yaşar|Atakent|Bilim Müzesi|Mustafa Kemal Atatürk Spor Salonu|Mavişehir@tramvay" }, { duraklar: "Mavişehir@tramvay|Flamingo" }] },
+  { ad: "T1 Turuncu", tur: "tramvay", il: "izmir", renk: "#f08a2a", kisim: [{ duraklar: "Mavişehir@tramvay|Çevre Yolu|Ataşehir" }] },
+  { ad: "T2", tur: "tramvay", il: "izmir", renk: "#e0407f", sadeceGidis: ["Havagazı"], sadeceDonus: ["Üniversite", "Alsancak Stadyumu"], kisim: [{ duraklar: "Halkapınar|Üniversite|Havagazı|Alsancak Stadyumu|Alsancak Gar|Atatürk Spor Salonu|Hocazade Camii|Kültürpark–Atatürk Lisesi|Gazi Bulvarı|Konak İskele|Karataş|Karantina|Köprü|Sadıkbey|Göztepe@sahil|Güzelyalı|Sanat Merkezi|Üçkuyular|Fahrettin Altay" }] },
+  { ad: "T3", tur: "tramvay", il: "izmir", renk: "#3286cd", ring: true, sadeceGidis: ["Katip Çelebi Üniversitesi"], kisim: [{ duraklar: "Flamingo|Semra Aksu|Eski Havaalanı|Yenimahalle|Çiğli Bölge Hastanesi|Ata Sanayi@tramvay|Evka-5|Katip Çelebi Üniversitesi|İAOSB Nedim Uysal Lisesi|Mustafa Kemal Atatürk Bulvarı|İAOSB Müdürlüğü|Kemal Baysak|Nihat Karakartal|Nazım Hikmet Ran" }] },
+  { ad: "İZBAN", tur: "banliyo", il: "izmir", renk: "#2467a5", kisim: [
+    { duraklar: "Aliağa|Biçerova|Hatundere|Menemen|Egekent 2|Ulukent|Egekent|Ata Sanayi|Çiğli|Mavişehir|Şemikler|Demirköprü|Nergiz|Karşıyaka|Alaybey@tren|Naldöken|Turan|Bayraklı|Salhane|Halkapınar|Alsancak|Hilal|Kemer|Şirinyer|Koşu|İnkılap|Semt Garajı|ESBAŞ|Gaziemir|Sarnıç|Adnan Menderes Havalimanı|Cumaovası|Develi|Tekeli|Pancar|Kuşçuburun|Torbalı|Tepeköy" },
+    { duraklar: "Tepeköy|Sağlık|Belevi|Selçuk" },
+  ] },
 ];
 /** The name on the wall. */
 export const durakAdi = (s: string): string => s.replace(/@.*/, "");
@@ -34,48 +130,113 @@ export const durakAdi = (s: string): string => s.replace(/@.*/, "");
 export const ARA = 2.1;
 export const AKTARMA = 6;
 
-/** The game's own number of a day of the calendar. */
-const dayNumber = (y: number, mo: number, d: number): number => Math.round((Date.UTC(y, mo - 1, d) - Date.UTC(EPOCH.y, EPOCH.mo - 1, EPOCH.d)) / (DAY * 60000));
-type Kenar = { to: string; hat: Hat; gun: number };
-const AG: Record<string, Map<string, Kenar[]>> = {};
+// Approximate minutes on foot between separate entrances, not a second train ride.
+const IST_GECIT: [string, string, number][] = [
+  ["Kayaşehir", "Kayaşehir Merkez", 5], ["Olimpiyatköy", "Olimpiyat", 5],
+  ["Tütüncü Mehmet Efendi", "Göztepe@sahil", 5],
+  ["Vezneciler", "Laleli–Üniversite", 6], ["Yusufpaşa", "Aksaray", 5], ["Aksaray@tramvay", "Yenikapı", 9],
+  ["Topkapı–Ulubatlı", "Vatan", 4], ["Bağcılar Meydan", "Bağcılar", 4], ["Karadeniz Mahallesi", "Kiptaş–Venezia", 5],
+  ["Şişhane", "Beyoğlu Tünel", 4], ["Bakırköy", "Özgürlük Meydanı", 5], ["Yenikapı", "Yenikapı@sahil", 8],
+  ["Kadıköy", "Kadıköy İDO", 4], ["Kadıköy", "İskele Camii", 3],
+];
+
+const GECIT: Record<string, [string, string, number][]> = {
+  istanbul: IST_GECIT,
+  ankara: [["Gar", "Ankara", 5], ["Yenişehir", "Sıhhiye", 5], ["Adliye", "Yenişehir", 5]],
+  izmir: [["Konak", "Konak İskele", 4], ["Alsancak", "Alsancak Gar", 3], ["Alaybey", "Alaybey@tren", 5],
+    ["Karşıyaka", "Karşıyaka İskele", 8], ["Çiğli", "Semra Aksu", 4], ["Mavişehir", "Ataşehir", 6]],
+};
+type Kenar = { to: string; hat: Hat | null; dk: number };
+const AG: Record<string, Map<string, Kenar[]>> = Object.create(null);
 function ag(il: string): Map<string, Kenar[]> {
   if (AG[il]) return AG[il];
   const g = (AG[il] = new Map<string, Kenar[]>());
-  for (const hat of HATLAR) if (hat.il === il) for (const k of hat.kisim) {
-    const d = k.duraklar.split("|"), gun = k.acik ? dayNumber(...k.acik) : -1e9;
-    for (let i = 1; i < d.length; i++) for (const [a, b] of [[d[i - 1], d[i]], [d[i], d[i - 1]]]) g.set(a, [...(g.get(a) ?? []), { to: b, hat, gun }]);
+  function ekle(a: string, b: string, hat: Hat | null, dk: number, ikiYon = true) {
+    g.set(a, [...(g.get(a) ?? []), { to: b, hat, dk }]);
+    if (ikiYon) g.set(b, [...(g.get(b) ?? []), { to: a, hat, dk }]);
   }
+  for (const hat of HATLAR) if (hat.il === il) for (const k of hat.kisim) {
+    const d = k.duraklar.split("|");
+    if (hat.ring) d.push(d[0]);
+    const gidis = d.filter(s => !hat.sadeceDonus?.includes(s));
+    for (let i = 1; i < gidis.length; i++) ekle(gidis[i - 1], gidis[i], hat, ARA, false);
+    if (!hat.tekYon) {
+      const geri = d.filter(s => !hat.sadeceGidis?.includes(s));
+      for (let i = 1; i < geri.length; i++) ekle(geri[i], geri[i - 1], hat, ARA, false);
+    }
+  }
+  for (const [a, b, dk] of GECIT[il] ?? []) if (g.has(a) && g.has(b)) ekle(a, b, null, dk);
   return g;
 }
 export const istasyonVar = (il: string, ad: string): boolean => ag(il).has(ad);
-export type RayYolu = { dk: number; bin: number; hatlar: Hat[]; duraklar: string[]; /** The day from which the whole of it can be ridden. */ gun: number };
-/** The quickest way by rail between two stations of a city as things stand on a day, changing trains where lines meet; `null` where the rails do not reach. */
-export function rayla(il: string, a: string, b: string, gun: number): RayYolu | null {
-  if (a === b || !istasyonVar(il, a) || !istasyonVar(il, b)) return null;
-  // a state is a station and the line one is on, so that a change costs what it costs
-  const best = new Map<string, { dk: number; at: string; hat: Hat | null; from: string | null; gun: number }>([[`${a}|`, { dk: 0, at: a, hat: null, from: null, gun: -1e9 }]]),
-    done = new Set<string>();
-  for (;;) {
+export type RayYolu = { dk: number; bin: number; hatlar: Hat[]; duraklar: string[]; gun: number };
+const devam = (a: Hat | null, b: Hat | null) =>
+  !!a && !!b && a.il === "ankara" && /^M[123]$/.test(a.ad) && /^M[123]$/.test(b.ad);
+
+type Adim = { dk: number; at: string; hat: Hat | null; from: Adim | null; bin: number };
+/** Keep the incoming line in the state. A walk between platforms counts towards the usual transfer time. */
+export function rayla(il: string, a: string, b: string, _gun: number): RayYolu | null {
+  const g = ag(il);
+  if (a === b || !g.has(a) || !g.has(b)) return null;
+  const open = new Map<string, Adim>([[a + "|", { dk: 0, at: a, hat: null, from: null, bin: 0 }]]);
+  const done = new Set<string>();
+  while (open.size) {
     let key = "", v = Infinity;
-    for (const [k, q] of best) if (!done.has(k) && q.dk < v) [key, v] = [k, q.dk];
-    if (!key) return null;
+    for (const [k, q] of open) if (q.dk < v) [key, v] = [k, q.dk];
+    const q = open.get(key)!;
+    open.delete(key);
     done.add(key);
-    const q = best.get(key)!;
     if (q.at === b) {
+      if (!q.bin) return null;
       const duraklar: string[] = [], hatlar: Hat[] = [];
-      for (let k: string | null = key; k; k = best.get(k)!.from) { const s: { at: string; hat: Hat | null } = best.get(k)!; duraklar.unshift(s.at); if (s.hat && hatlar[0] !== s.hat) hatlar.unshift(s.hat); }
-      return { dk: q.dk, bin: hatlar.length, hatlar, duraklar, gun: q.gun };
+      for (let s: Adim | null = q; s; s = s.from) {
+        duraklar.unshift(s.at);
+        if (s.hat && s.hat !== s.from?.hat) hatlar.unshift(s.hat);
+      }
+      return { dk: q.dk, bin: q.bin, hatlar, duraklar, gun: 0 };
     }
-    for (const e of ag(il).get(q.at) ?? []) {
-      if (e.gun > gun) continue;
-      const k = `${e.to}|${HATLAR.indexOf(e.hat)}`, dk = q.dk + ARA + (q.hat && q.hat !== e.hat ? AKTARMA : 0);
-      if (dk < (best.get(k)?.dk ?? Infinity)) best.set(k, { dk, at: e.to, hat: e.hat, from: key, gun: Math.max(q.gun, e.gun) });
+    for (const e of g.get(q.at) ?? []) {
+      // Walking connects platforms. A walk alone is never offered as a train journey.
+      if (!e.hat && q.from && !q.hat) continue;
+      const k = e.to + "|" + (e.hat?.ad ?? "");
+      if (done.has(k)) continue;
+      const through = e.hat !== q.hat && devam(e.hat, q.hat);
+      const board = e.hat && e.hat !== q.hat && !through;
+      const walked = !q.hat && q.from ? q.dk - q.from.dk : 0;
+      const dk = q.dk + e.dk + (board && q.bin ? Math.max(0, AKTARMA - walked) : 0);
+      if (dk < (open.get(k)?.dk ?? Infinity)) open.set(k, {
+        dk, at: e.to, hat: e.hat, from: q, bin: q.bin + (board ? 1 : 0),
+      });
     }
   }
-}
-/** The day on which two stations are first joined, or null if they never are: every stretch that has ever been opened, in the order of the days. */
-export function ilkGun(il: string, a: string, b: string): number | null {
-  const gunler = [...new Set(HATLAR.filter((h) => h.il === il).flatMap((h) => h.kisim.map((k) => (k.acik ? dayNumber(...k.acik) : -1e9))))].sort((x, y) => x - y);
-  for (const g of gunler) if (rayla(il, a, b, g)) return g;
   return null;
+}
+/** Compatibility with the calendar-based registry. Every connected pair is served on day zero. */
+export function ilkGun(il: string, a: string, b: string): number | null {
+  return rayla(il, a, b, 0)?.gun ?? null;
+}
+
+// Minutes from the same meeting point to a second entrance, where there is a choice of stations.
+const DIGER: Record<string, [string, number]> = {
+  "ankara|Eryaman 1-2": ["Etimesgut", 3],
+  "ankara|Sincan": ["OSB–Törekent", 40],
+  "izmir|Bayraklı": ["Salhane", 6],
+};
+type Durak = { istasyon?: string; yuru?: number };
+function girisler(il: string, s: Durak): [string, number][] {
+  if (!s.istasyon) return [];
+  const diger = DIGER[il + "|" + s.istasyon];
+  return [[s.istasyon, s.yuru ?? 4], ...(diger ? [diger] : [])];
+}
+/** Compare complete trips including the walks, keeping platform names and boarding count for the ticket. */
+const yollar = new Map<string, RayYolu | null>();
+export function semtRayi(il: string, a: Durak, b: Durak): RayYolu | null {
+  let yol: RayYolu | null = null;
+  for (const [x, u] of girisler(il, a)) for (const [y, v] of girisler(il, b)) {
+    const key = [il, x, y].join("|");
+    if (!yollar.has(key)) yollar.set(key, rayla(il, x, y, 0));
+    const t = yollar.get(key);
+    if (t && (!yol || t.dk + u + v < yol.dk)) yol = { ...t, dk: t.dk + u + v };
+  }
+  return yol;
 }
