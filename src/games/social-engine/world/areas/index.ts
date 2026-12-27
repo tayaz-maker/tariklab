@@ -38,6 +38,8 @@ export const SEMTLER: Kayit[] = [
     haber: "Vapurdan in, Çarşı tam karşında. Bostanlı’ya gideceksen tramvaya yetiş, gitar sesini duyunca in." },
   { id: "bornova", on: "bor.", ad: "Bornova", ilce: "bornova", sube: "Zambak Han", istasyon: "Bornova", yuru: 2, getir: () => import("./izmir/bornova/bornova.ts"),
     haber: "Bornova metrosunda in, öğrencileri izle. Küçükpark’ta masalar yan yana, fotokopicinin çırağı final haftasına yetişecek birini arıyor." },
+  { id: "buca", on: "buc.", ad: "Buca", ilce: "buca", sube: "İncir Han", getir: () => import("./izmir/buca/buca.ts"),
+    haber: "Şirinyer’de banliyöden in, Forbes’ta bir çay iç. Hasanağa’da paten sesi var, Tınaztepe yurdunda bir ranza boş." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
 ];
 export const semtAdi = (id: string): string => SEMTLER.find((s) => s.id === id)?.ad ?? id;
