@@ -60,6 +60,46 @@ export const BOGAZ: Record<"avrupa" | "anadolu", [ad: string, soz: string][]> = 
     ["Beykoz çayırı", "Şehir bitti sandın. Ağaçların arkasından bir minibüs geçti. Bitmemiş."],
   ],
 };
+/** The other boats: up the Golden Horn, and round the islands. One side of them is enough. */
+export type Hat = { ad: string; dugme: string; tl: number; dk: number; not: string; bitti: string; defter: string; yer: [ad: string, soz: string][] };
+export const HATLAR: Record<"halic" | "ada", Hat> = {
+  halic: {
+    ad: "Haliç turu", dugme: "Kıyıdan kıyıya git gel", tl: 9, dk: 50,
+    not: "Haliç dar, vapur da öyle. İki kıyıyı aynı anda görürsün. Boynun hangisini seçerse.",
+    bitti: "Haliç’te bakmadığın taş kalmadı. Bu sefer sular baktı sana.",
+    defter: "Haliç defterin doldu. Kaptan “Bir de geri geri gidelim,” dedi, gitti. Hepsi ters sırayla güzelmiş.",
+    yer: [
+      ["Köprünün altı", "Üstte oltalar, altta lokantalar, ortada sen. Bir zoka şapkanın üstünden geçti, özür dilemedi."],
+      ["Metro köprüsü", "Tren tam üstünden geçti. Yolcular denize, sen trene baktın. Kimin yolculuğu daha iyiydi, belli değil."],
+      ["Eski tütün deposu", "Şimdi üniversite. Pencerede bir öğrenci uyuyakalmış. Bina tütüne alışkın, uykuya da alışmış."],
+      ["Kırmızı mektep", "Tepede kocaman, kıpkırmızı. Yokuşu çıkan her öğrenci sınıfa zaten terli giriyor."],
+      ["Demir Kilise", "Parça parça gemiyle gelmiş, burada birleşmiş. Mobilya kuran herkes ona saygıyla bakıyor."],
+      ["Balat’ın çamaşırları", "Yokuşun iki yanı ip. Bir pijama rüzgârla dolmuş, vapura el sallıyor."],
+      ["Eski tersane", "Vinçler başını suya eğmiş. Beş yüz yıl gemi yapmışlar, biraz dinlensinler."],
+      ["Karabataklar", "Bir dubanın üstünde yedi karabatak kurunuyor. Yedisi de kanatlarını açmış, itiraz ediyor gibi."],
+      ["Kürekçiler", "Sekiz kişi tek tekne, tek ses. Vapuru geçtiler. Kaptan görmezden geldi."],
+      ["Tepedeki kahve", "Teleferik yukarı bir kabin çay içecek insan taşıyor. Boş kabin iniyor, o çoktan içmiş."],
+    ],
+  },
+  ada: {
+    ad: "Ada vapuru", dugme: "Adaları dolaş, dön", tl: 12, dk: 95,
+    not: "Vapur dört adaya uğruyor, her birinde biri iniyor, bir kedi bakıyor.",
+    bitti: "Dört adanın iskelecisi de seni tanıdı. Biri halatı sana attı.",
+    defter: "Ada defterin doldu. Çımacı şapkasını bir durak boyunca sana verdi. Büyük geldi, yakıştı.",
+    yer: [
+      ["Kınalıada", "Ağacı az, taşı kırmızı. İlk ada olduğu için herkes burada ayağa kalkıyor, sonra yeniden oturuyor."],
+      ["Burgazada", "İskelede bir adam vapuru karşılıyor, kimseyi beklemiyor. Her sefere geliyormuş."],
+      ["Heybeliada", "Tepedeki çamlar denize doğru taranmış gibi. Rüzgâr berberliği burada öğrenmiş."],
+      ["Kaşık Adası", "Kaşığa benziyor, çayı yok. Yanındaki amca yıllardır aynı şakayı yapıyormuş, vapur gülüyor."],
+      ["Sivriada", "Uzakta, sivri, susuyor. Orada kimse oturmuyor. Vapurdan üç kişi iç geçirdi."],
+      ["Yassıada", "Düz, uzun, inşaat vinçleri dolu. Yaşlı bir yolcu başını öbür yana çevirdi."],
+      ["Martı servisi", "Simidin yarısı senin, yarısı havanın. Bir martı susamını ayıkladı, yemin edersin."],
+      ["Yunuslar", "Biri “Yunus!” dedi, vapur sağa yattı. Üç sırt, bir kuyruk. Kaptan düdükle selam verdi."],
+      ["Arka güverte", "İstanbul küçüldü, sesi kesildi. Köpük uzadıkça insanın içindeki saat yavaşlıyor."],
+      ["Dönüş", "Akşam vapuru. Herkes güneşten kızarmış, elinde aynı mimoza dalı. Kimse konuşmuyor, kimse küs değil."],
+    ],
+  },
+};
 export const TUR = {
   not: "Biletçi iki ucu olan bir yolculuk satıyor. Hangi kıyıya oturursan ötekini dönüşte görürsün diyorlar, kimse dönüşte yer değiştirmiyor.",
   bitti: "O kıyıda görmediğin bir şey kalmadı. Yine de baktın. Bu kez bir pencerede ışık yandı.",

@@ -14,9 +14,10 @@ import { macOf, oyunAct, oyunGrup, siradaki, tezgah, tribunAct, tribunGrup, ugur
 import { GOODS } from "../world/money/goods.ts";
 import { semtiGetir } from "../world/areas/index.ts";
 import type { Mekan } from "../world/areas/mekan.ts";
-import { BOGAZ, CARSI, ESYA, MAC, MAHALLELER, PADOK, RAKIPLER, TAKIM, TUR } from "../world/play/semtoyun.ts";
+import { BOGAZ, CARSI, ESYA, HATLAR, MAC, MAHALLELER, PADOK, RAKIPLER, TAKIM, TUR } from "../world/play/semtoyun.ts";
 
 await semtiGetir("buca");
+await semtiGetir("balat");
 const yer = (tur: Mekan["tur"]): Mekan => ({ id: `den.${tur}`, tur, ad: "Deneme", x: 1, y: 1, yer: "x", saat: [0, 1440], karsila: ["a"], isler: [] });
 function hayat(seed = 3, tod = hm(12)): World {
   const w = createWorld(seed);
@@ -29,7 +30,7 @@ const ids = (w: World, q: Mekan): string[] => oyunGrup(w, q).flatMap((g) => g.ac
 const git = (w: World, gun: number, tod: number): void => void (w.tick += (gun * DAY + tod - minuteOf(w)) * TPM);
 
 test("what is said there: nothing twice, nothing too long", () => {
-  const l = [...Object.values(ESYA), ...Object.values(CARSI).flat(), ...BOGAZ.avrupa.map((b) => b[1]), ...BOGAZ.anadolu.map((b) => b[1]), ...Object.values(TUR), ...Object.values(MAC).flat(), ...Object.values(PADOK).flat()];
+  const l = [...Object.values(ESYA), ...Object.values(CARSI).flat(), ...BOGAZ.avrupa.map((b) => b[1]), ...Object.values(HATLAR).flatMap((h) => [h.not, h.bitti, h.defter, ...h.yer.map((b) => b[1])]), ...BOGAZ.anadolu.map((b) => b[1]), ...Object.values(TUR), ...Object.values(MAC).flat(), ...Object.values(PADOK).flat()];
   assert.equal(new Set(l).size, l.length);
   for (const t of l) assert.ok(t.length >= 18 && t.length <= 190 && !/undefined|"/.test(t), t);
   for (const k in ESYA) assert.ok(GOODS[k], k);
@@ -102,6 +103,25 @@ test("up the Bosporus: one more thing to see on every trip, twenty in all, and n
     assert.ok(!ids(w, q).includes("avrupa"), "once a day");
   }
   assert.equal(gezi, 21);
+});
+
+test("the Golden Horn has a boat of its own, with a book of its own; it is not the one up the Bosporus", () => {
+  const q = yer("vapurturu"), w = hayat(8);
+  gec(w, "balat");
+  let gun = dayOf(minuteOf(w)), gezi = 0;
+  for (let i = 0; i < 80 && gezi <= HATLAR.halic.yer.length; i++) {
+    git(w, ++gun, hm(12));
+    Object.assign(w.player, { energy: 90, held: null, sleepUntil: 0 });
+    if (lodos(w, gun)) continue;
+    assert.deepEqual(ids(w, q), ["hat"]);
+    assert.equal(oyunAct(w, q, "avrupa", null), "");
+    const soz = oyunAct(w, q, "hat", null);
+    gezi++;
+    if (gezi < HATLAR.halic.yer.length) assert.ok(HATLAR.halic.yer.some((b) => soz === `${b[0]}. ${b[1]}`), soz);
+    if (gezi === HATLAR.halic.yer.length) assert.ok(soz.endsWith(HATLAR.halic.defter));
+    if (gezi > HATLAR.halic.yer.length) assert.equal(soz, HATLAR.halic.bitti);
+  }
+  assert.equal(gezi, HATLAR.halic.yer.length + 1);
 });
 
 test("a home match every other weekend from August to May; it ends as it ends, whoever watches", () => {

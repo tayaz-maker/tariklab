@@ -14,7 +14,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "blt.carsi", tur: "pazar", ad: "Çıfıt Çarşısı", x: 32.5, y: 9.5, yer: "blt.han", saat: [hm(8), hm(19)],
+    id: "blt.carsi", tur: "pazar", ad: "Balat Çarşısı", x: 32.5, y: 9.5, yer: "blt.han", saat: [hm(8), hm(19)],
     karsila: ["Hırdavatçının gölgesinde sekiz ayrı çekmece kulpu dizili.", "Arka sokağı sorana iki dükkân birden kapısını açtı."],
     isler: [
       { id: "es", ad: "Esin’le kulp ara", dk: 30, biri: "blt.esin", etki: "m4 b3",

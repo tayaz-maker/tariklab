@@ -1,7 +1,7 @@
 // BALAT · Tellâl tokmağı indirdi mi yokuşta bir pencere daha açılır.
 // Yön: Solda Ayvansaray, sağda Fener. Haliç altta. T5 kıyıya paralel, oyunun tek ray sırasındadır. Kırmızı Mektep yamaçta, Demir Kilise su tarafında.
-// Sıra: Ayvansaray > Ferruh Kethüda > Ahrida > Çıfıt Çarşısı > Merdivenli Yokuş > Demir Kilise > Fener Rum Lisesi > Patrikhane
-// Tanınan: Ferruh Kethüda Camii, Çavuş Hamamı, Ahrida Sinagogu, Çıfıt Çarşısı, Balat İskelesi, Merdivenli Yokuş, Vodina Caddesi, Sveti Stefan, Sancaktar Yokuşu, Fener Rum Lisesi, Fener Rum Patrikhanesi, Balat Parkı
+// Sıra: Ayvansaray > Ferruh Kethüda > Ahrida > Balat Çarşısı > Merdivenli Yokuş > Demir Kilise > Fener Rum Lisesi > Patrikhane
+// Tanınan: Ferruh Kethüda Camii, Çavuş Hamamı, Ahrida Sinagogu, Balat Çarşısı, Balat İskelesi, Merdivenli Yokuş, Vodina Caddesi, Sveti Stefan, Sancaktar Yokuşu, Fener Rum Lisesi, Fener Rum Patrikhanesi, Balat Parkı
 // Kaynak: kulturenvanteri.com/asset/sveti-stefan-kilisesi
 // Kaynak: kulturenvanteri.com/asset/cavusbasi-hamami-balat
 // Kaynak: kulturenvanteri.com/asset/balat-iskelesi
@@ -21,6 +21,7 @@ import { ALL, P, SIX, WEEK, an, hiddenJob, vendor } from "../../../kisi.ts";
 import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./balat.mekanlar.ts";
+import { MULK } from "./balat.mulk.ts";
 import { YAPILAR } from "./balat.yapilar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [64, 23], "blt.disarida", s, e, days);
@@ -38,7 +39,7 @@ export const semt: Semt = {
       { id: "blt.cami", name: "Ferruh Kethüda Camii", x0: 7, y0: 3, x1: 15, y1: 9, floors: 2 },
       { id: "blt.nar", name: "Nar Apartmanı", x0: 15, y0: 3, x1: 21, y1: 9, floors: 3, res: [16, 9], venue: true, door: { out: [18, 9], in: [18, 8] } },
       { id: "blt.sinagog", name: "Ahrida Sinagogu", x0: 21, y0: 3, x1: 28, y1: 9, floors: 2 },
-      { id: "blt.han", name: "Çıfıt Çarşısı", x0: 28, y0: 3, x1: 36, y1: 9, floors: 2 },
+      { id: "blt.han", name: "Balat Çarşısı", x0: 28, y0: 3, x1: 36, y1: 9, floors: 2 },
       { id: "blt.cerceve", name: "Pervaz Çerçeve", x0: 36, y0: 3, x1: 42, y1: 9, floors: 2, res: [37, 9], venue: true, door: { out: [39, 9], in: [39, 8] } },
       { id: "blt.mulk", name: "Telve Antika", x0: 42, y0: 3, x1: 49, y1: 9, floors: 2, res: [45, 9] },
       { id: "blt.yel", name: "Yel Çamaşır", x0: 49, y0: 3, x1: 55, y1: 9, floors: 2, res: [52, 9] },
@@ -145,7 +146,7 @@ export const semt: Semt = {
     ],
     names: [
       [31, 13, 42, 20, "Balat Kapısı"], [55, 13, 68, 20, "Merdivenli Yokuş"], [91, 13, 101, 20, "Balat Parkı"],
-      [31, 27, 38, 33, "Balat İskelesi"], [0, 9, 21, 14, "Ferruh Kethüda önü"], [21, 9, 37, 14, "Çıfıt Çarşısı"],
+      [31, 27, 38, 33, "Balat İskelesi"], [0, 9, 21, 14, "Ferruh Kethüda önü"], [21, 9, 37, 14, "Balat Çarşısı"],
       [37, 9, 55, 14, "Vodina Caddesi"], [55, 9, 79, 14, "Yıldırım Caddesi"], [79, 9, 100, 14, "Sancaktar Yokuşu"],
       [100, 9, 119, 14, "Fener"], [0, 20, 31, 27, "Ayvansaray Caddesi"], [31, 20, 79, 27, "Balat kıyısı"],
       [79, 20, 119, 27, "Mürselpaşa Caddesi"], [0, 0, 120, 36, "Balat"],
@@ -267,6 +268,7 @@ export const semt: Semt = {
   },
   kediler: [["blt.puskul", "Püskül", 1], ["blt.sini", "Sini", 2], ["blt.kehribar", "Kehribar", 0], ["blt.mendil", "Mendil", 3], ["blt.gulle", "Gülle", 1]],
   mekanlar: MEKANLAR,
+  mulk: MULK,
   yolda: [
     ["O koltuğa biri oturuyor mu?", "Balat’ta inecek. Koltuk da."],
     ["Çamaşırı topladın mı?", "Bizimkini karşı ev toplamış."],

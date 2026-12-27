@@ -7,7 +7,7 @@ import { hash, hashStr, pick2, rnd2 } from "../../core/rng.ts";
 import { tl } from "../../core/money.ts";
 import type { Mekan } from "../../world/areas/mekan.ts";
 import { GOODS } from "../../world/money/goods.ts";
-import { BOGAZ, CARSI, ESYA, MAC, MAHALLELER, PADOK, RAKIPLER, TAKIM, TUR } from "../../world/play/semtoyun.ts";
+import { BOGAZ, CARSI, HATLAR, ESYA, MAC, MAHALLELER, PADOK, RAKIPLER, TAKIM, TUR } from "../../world/play/semtoyun.ts";
 import { FIRST } from "../../world/district.ts";
 import { faytonAct, faytonGrup } from "./ada.ts";
 import { duy } from "../body/duygu.ts";
@@ -124,7 +124,32 @@ function carsiAct(w: World, q: Mekan, id: string): string {
 // ---- up the Bosporus --------------------------------------------------------------------------------------------------------------------------------------
 const TUR_TL = 15;
 const gordu = (w: World, y: "avrupa" | "anadolu"): number[] => BOGAZ[y].map((_, i) => i).filter((i) => w.player.done[`bt:${y}:${i}`]);
+/** The boat that leaves from here, where it is not the one up the Bosporus. */
+const hatti = (w: World): keyof typeof HATLAR | undefined => ({ balat: "halic", eyupsultan: "halic", adalar: "ada" } as const)[burasi(w) as "balat"];
+const hatta = (w: World, k: keyof typeof HATLAR): number[] => HATLAR[k].yer.map((_, i) => i).filter((i) => w.player.done[`bt:${k}:${i}`]);
+function hatGrup(w: World, k: keyof typeof HATLAR): Group[] {
+  const h = HATLAR[k], l = lodos(w, gunu(w)), off = l ? "lodos var" : bugun(w, "bt") ? "bugün gittin" : parasi(w, h.tl) || (w.player.energy < 6 ? "gözün kapanıyor" : "");
+  return [{ title: h.ad, note: l ? TUR.lodos : h.not, lines: [["Defterin", `${hatta(w, k).length}/${h.yer.length} yer`]], actions: [{ id: "hat", label: `${h.dugme} · ${tl(h.tl)}`, not: `${h.dk} dk`, ...kapi(off) }] }];
+}
+function hatAct(w: World, k: keyof typeof HATLAR): string {
+  const p = w.player, h = HATLAR[k], once = hatta(w, k);
+  if (!fromPurse(w, h.tl, "eğlence")) return "Para yetmiyor.";
+  p.done.bt = gunu(w);
+  bump(p, "moral", 5);
+  bump(p, "maneviyat", 1);
+  unwind(p, gunu(w));
+  duy(w, "vapurda");
+  hold(w, "semt", h.dk);
+  const kalan = h.yer.map((_, i) => i).filter((i) => !once.includes(i));
+  if (!kalan.length) return h.bitti;
+  const i = kalan[Math.floor(rnd2(w) * kalan.length)], son = kalan.length === 1;
+  p.done[`bt:${k}:${i}`] = 1;
+  if (son) bump(p, "moral", 8);
+  return `${h.yer[i][0]}. ${h.yer[i][1]}${son ? ` ${h.defter}` : ""}`;
+}
 function turGrup(w: World): Group[] {
+  const k = hatti(w);
+  if (k) return hatGrup(w, k);
   const l = lodos(w, gunu(w)), a = gordu(w, "avrupa").length, b = gordu(w, "anadolu").length, off = l ? "lodos var" : bugun(w, "bt") ? "bugün gittin" : parasi(w, TUR_TL) || (w.player.energy < 6 ? "gözün kapanıyor" : "");
   return [{
     title: "Boğaz turu", note: l ? TUR.lodos : TUR.not, lines: [["Defterin", `${a + b}/${BOGAZ.avrupa.length + BOGAZ.anadolu.length} yer`]], actions: [
@@ -302,7 +327,8 @@ export const oyunGrup = (w: World, q: Mekan): Group[] =>
   q.tur === "carsi" ? carsiGrup(w, q) : q.tur === "vapurturu" ? turGrup(w) : q.tur === "tribun" ? tribunGrup(w) : q.tur === "hipodrom" ? padokGrup(w) : q.tur === "fayton" ? faytonGrup(w) : [];
 export function oyunAct(w: World, q: Mekan, id: string, el: number | null): string {
   if (q.tur === "carsi") return carsiAct(w, q, id);
-  if (q.tur === "vapurturu" && (id === "avrupa" || id === "anadolu")) return turAct(w, id);
+  if (q.tur === "vapurturu" && id === "hat" && hatti(w)) return hatAct(w, hatti(w)!);
+  if (q.tur === "vapurturu" && !hatti(w) && (id === "avrupa" || id === "anadolu")) return turAct(w, id);
   if (q.tur === "tribun") return tribunAct(w, id, el);
   if (q.tur === "fayton") return faytonAct(w, id);
   return q.tur === "hipodrom" && id === "padok" ? padokAct(w) : "";
