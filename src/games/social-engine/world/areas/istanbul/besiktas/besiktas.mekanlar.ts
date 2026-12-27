@@ -8,8 +8,8 @@ export const MEKANLAR: Mekan[] = [
     isler: [
       { id: "karsila", ad: "İlyas’la gelenleri karşıla", dk: 25, biri: "bes.ilyas", etki: "b4 m4",
         olur: ["İlyas bir kapıyı gösterdi, sen bir sonrakini. Gülerek geçip giden adam üst sıradan el salladı.", "Eski biletini soran adam aynı sıraya yıllar sonra ilk defa gelmiş. İlyas yerini hatırladı."] },
-      { id: "mac", ad: "Siyah beyaz tribüne gir", dk: 115, tl: 35, saat: [hm(17), hm(22)], etki: "m8",
-        olur: ["Top direği sıyırınca sıra birden öne eğildi. Top dönüp ağlara gidince bütün basamak titredi.", "Sesin son on dakikada kısıldı. Çıkışta golü işaretle anlattın, yanındaki tam da öyle görmüş."] },
+      { id: "bos", ad: "Boş tribünde otur", dk: 40, tl: 10, saat: [hm(11), hm(16)], etki: "m5 v1",
+        olur: ["Kırk bin boş koltuk sana baktı. Fısıldadın, karşı kaleden geri geldi, biraz da güzelleşerek.", "Çimci köşe çizgisini yeniledi. Yürürken iki kere dönüp baktı, çizgi yerindeydi."] },
       { id: "alkis", ad: "Alkışı sıradan sıraya taşı", dk: 15, zar: ["karizma",4], etki: "m4 ka1", olmazEtki: "m-1",
         olur: ["Sen sustun, karşı sıra devraldı. Üç tribün dolaşan sesi yokuşun başından geri aldın.", "İki kısa bir uzun. Önce omzunun arkasından, sonra sahanın öbür ucundan karşılık geldi."],
         olmaz: ["Tam o anda köşe vuruşu oldu. Bütün eller birden havada kaldı."] },

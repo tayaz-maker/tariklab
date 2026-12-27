@@ -29,10 +29,10 @@ import { isThing } from "../render/things.ts";
 export const EN_AZ = { bina: 12, mekan: 4, komsu: 18, is: 3, kedi: 2, ev: 4, soz: 12, kapi: 1, bank: 4, lamba: 10 } as const;
 /** What a real place has to have on top of that (docs/social-engine/SEMT_REHBERI.md, 4). The one for the tests is no place. */
 export const GERCEK = { bina: 22, mekan: 6, komsu: 28, bosluk: 0.08, yapi: 5, resim: 8, taninan: 6, kaynak: 5, is: 3, hikaye: 3, soylenti: 10, sohbet: 6 } as const;
-/** Istanbul is the largest of the three and the most is asked of it (the owner, 27 December 2026: "istanbul en detaylısı"). Kadıköy was written before
- *  this was decided and is being brought up to it; Karagümrük is a small quarter (his word as well). */
+/** Istanbul is the largest of the three and the most is asked of it (the owner, 27 December 2026: "istanbul en detaylısı"). Karagümrük is a small
+ *  quarter (his word as well). */
 export const ISTANBUL = { bina: 28, mekan: 7, komsu: 42, bosluk: 0.06, yapi: 8, resim: 14, taninan: 9, kaynak: 8, is: 4, hikaye: 6, soylenti: 14, sohbet: 8 } as const;
-const cita = (ilce: string, id: string): Record<keyof typeof ISTANBUL, number> => (ilceOf(ilce)?.il === "istanbul" && !["kadikoy", "karagumruk"].includes(id) ? ISTANBUL : GERCEK);
+const cita = (ilce: string, id: string): Record<keyof typeof ISTANBUL, number> => (ilceOf(ilce)?.il === "istanbul" && id !== "karagumruk" ? ISTANBUL : GERCEK);
 /** What a quarter's file may take from elsewhere, and what never stands in one. */
 const ICERI = /^(\.\.\/)+(core\/time|world\/(kisi|oda|areas\/semt|areas\/ortak\.yapilar|areas\/mekan|areas\/mulk|plan)|kisi|oda|plan|semt|mekan|mulk|ortak\.yapilar)\.ts$|^\.\/[a-z-]+(\.yapilar|\.mekanlar|\.mulk)?\.ts$/,
   DISARI = /\b(document|window|fetch|localStorage|Math\.random|Date\.now|new Date|Image|Audio|eval)\b|url\(|data:|\.(png|jpe?g|webp|gif|svg|mp3|ogg|wav|ttf|woff2?)\b/;

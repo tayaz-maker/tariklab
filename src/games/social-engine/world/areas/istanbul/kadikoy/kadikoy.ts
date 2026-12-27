@@ -7,6 +7,7 @@
 // Kaynak: en.wikipedia.org/wiki/S%C3%BCreyya_Opera_House
 // Kaynak: haber.sol.org.tr/kent-gundemleri/haydarpasa-gari-artik-sessiz-haberi-74955
 // Kaynak: commons.wikimedia.org/wiki/File:Moda_%C4%B0skelesi_2019-08.jpg
+// Kaynak: tr.wikipedia.org/wiki/Boğa_Heykeli
 // Kaynak: commons.wikimedia.org/wiki/File:Ayia_Triada_Greek_Orthodox_Church_in_Kad%C4%B1k%C3%B6y_11.07.2023.jpg
 // Kaynak: commons.wikimedia.org/wiki/File:Kadikoy.jpg
 // Kaynak: commons.wikimedia.org/wiki/File:2021-04-04_Osmanaga-camii-Kadikoy.jpg
@@ -515,6 +516,39 @@ export const semt: Semt = {
     },
   ],
   hikayeler: [
+    {
+      kim: "kad.evdokya", ad: "İki fincan", nerede: "Gündüzleri Moda'da, denize bakan bir bankta oturur.",
+      sonlar: {
+        katina: "Her gün saat beşte iki telefon çalıyor, biri Moda'da, biri Selanik'te. İkisi de önce kahveyi soruyor.",
+        torun: "Katina'nın torunu yazın geldi. Bankın iki ucunda oturdular, ortada iki fincan. Fincanlardan biri artık boş kalmıyor.",
+        fincan: "İkinci fincan senin. Beşte gelmezsen Madam Evdokya soğutmuyor, üstüne tabak kapatıyor.",
+      },
+      sahneler: [
+        { id: "kad.fincan1", ac: "Biri mi gelecek, Madam Evdokya? İki fincan var.", saat: [hm(9), hm(19, 30)], bekle: "Madam Evdokya'yı gündüz Moda'da bul.",
+          anlat: "\"Katina gelecek\" dedi. \"Elli üç yıldır gelecek.\" Fincanlardan birini denize doğru çevirdi. \"Selanik'e giderken söz verdik: her gün saat beşte, o orada içecek, ben burada. Son on yıldır yalnız içiyor muyum, bilmiyorum.\"",
+          yollar: [
+            { id: "otur", soz: "Beşe kadar ben de beklerim.", olur: "Beşi vapur haber verdi. Fincanını kaldırdı, karşıya doğru, azıcık. Sen de kaldırdın, çay bardağıyla. Güldü.", etki: { bag: 10, maneviyat: 2, iz: "bes" }, sonra: "kad.fincan2", gun: 2 },
+            { id: "mektup", soz: "Hiç yazdınız mı son yıllarda?", zar: ["karizma", 4], olur: "Çantasından bir zarf çıkardı. Üstünde üç pul, bir damga: adres bulunamadı. \"Sokak duruyordur\" dedi, \"adı gitmiştir.\"", etki: { bag: 9, iz: "zarf" }, olmaz: "\"Yazılır mı her gün söylenen şey\" dedi. Zarfı çantasının dibine itti, köşesini gördün.", olmazEtki: { bag: 4 }, sonra: "kad.fincan2", gun: 2 },
+            { id: "ic", soz: "Öbürü soğuyor, ben içeyim bari.", olur: "Eline hafifçe vurdu. \"Sahibi var.\" Sonra bir şeker uzattı, gönlün kalmasın diye.", etki: { bag: 2, moral: 1 }, sonra: "kad.fincan2", gun: 3 },
+          ] },
+        { id: "kad.fincan2", ac: "Bu resimdeki siz misiniz, Madam?", saat: [hm(9), hm(19, 30)], bekle: "Madam Evdokya'yı gündüz Moda'da bul.",
+          anlat: "İki kız, aynı kumaştan iki elbise, arkada Moda İskelesi. \"Kumaşı bir top aldı annelerimiz, ucuza geldi. On iki yıl ikiz sandılar bizi.\" Resmin arkasını çevirdi: bir sokak adı, bir kapı numarası, yarım bir telefon.",
+          ek: { bes: "\"Sen dün de beşte geçtin buradan\" dedi. \"Gördüm. Saate baktın.\"", zarf: "Geri dönen zarf resmin altında duruyor. İkisini aynı kurdeleyle bağlamış." },
+          yollar: [
+            { id: "ara", soz: "Şu yarım numarayı tamamlayalım.", zar: ["zihin", 5], olur: "On bir numara denediniz. Yedincisinde bir fırın çıktı. Fırıncı sokağı biliyordu, sokağın yeni adını da. Madam yeni adı üç kere yazdı.", etki: { bag: 12, enerji: -6, iz: "sokak" }, olmaz: "On bir numara, on bir yanlış kapı. Dokuzuncusu saatin kaç olduğunu sordu. Beşe geliyordu.", olmazEtki: { bag: 7, iz: "sokak" }, sonra: "kad.fincan3", gun: 3 },
+            { id: "resim", soz: "Resmi çoğaltalım, oradaki bir derneğe yollarız.", olur: "Kopyacı Emin resmi üç kere çekti, parasını almadı. \"İkiz mi bunlar?\" dedi. Madam \"Evet\" dedi, hiç düşünmeden.", etki: { bag: 11, iz: "dernek" }, sonra: "kad.fincan3", gun: 4 },
+            { id: "anlat", soz: "Aramayalım. Siz bana Katina'yı anlatın.", olur: "İki saat anlattı. Katina ıslık çalarmış, yüzmeyi bilmezmiş, bilir gibi yaparmış. Kalkarken Moda'da bir kişi daha oturuyordu sanki.", etki: { bag: 13, maneviyat: 3, iz: "tanidi" }, sonra: "kad.fincan3", gun: 3 },
+          ] },
+        { id: "kad.fincan3", ac: "Bugün üç fincan var, Madam Evdokya.", saat: [hm(9), hm(19, 30)], bag: 8, bekle: "Madam Evdokya seni biraz daha tanımak istiyor.",
+          anlat: "\"Biri benim, biri onun, biri senin\" dedi. Eli titremiyordu, tabağı titriyordu. \"Elli üç yıl uzun bir kahve. Dibi görünsün artık. Ne dersin evladım, falına bakalım mı, yoksa kapısını mı çalalım?\"",
+          ek: { sokak: "Masada yeni sokak adı, altında bu sefer tam bir numara. Çevirmemiş, senin gelmeni beklemiş.", dernek: "Yanında bir zarf: Selanik damgalı, açılmış, çok katlanmış." },
+          yollar: [
+            { id: "cevir", varsa: "sokak", soz: "Numarayı ben çeviririm, siz konuşun.", olur: "Dört kere çaldı. Biri açtı, konuşmadı. Madam da konuşmadı. Sonra telefondan ince bir ıslık geldi. \"Hâlâ yüzemiyor musun?\" dedi Madam Evdokya.", etki: { bag: 18, moral: 9, maneviyat: 3 }, son: "katina" },
+            { id: "oku", varsa: "dernek", soz: "Mektubu birlikte okuyalım.", olur: "Katina'nın torunu yazmış. Ninesi iki kış önce gitmiş, saat beşte. Son güne kadar iki fincan koyarmış. \"Yazın gelmek istiyorum\" diyordu, \"yeri soğumasın.\"", etki: { bag: 17, maneviyat: 6, moral: 3 }, son: "torun" },
+            { id: "kal", soz: "Kapı kalsın. İkinci fincanı ben alayım, sahibi gelene kadar.", olur: "Uzun baktı. Sonra fincanı sana çevirdi, kulpunu eline getirdi. \"Şekersiz\" dedi. \"Katina şekersiz içer.\" Şekersiz içtin.", etki: { bag: 16, moral: 6, maneviyat: 4 }, son: "fincan" },
+          ] },
+      ],
+    },
     {
       kim: "kad.muammer", ad: "Yedi buçuk", nerede: "Gündüzleri çay bahçesinde, saate sırtı dönük oturur.",
       sonlar: {

@@ -102,4 +102,38 @@ export const MEKANLAR: Mekan[] = [
     ],
     dedikodu: ["{ad} gün doğmadan mezattaymış. Eve kediler eşlik etmiş.", "{ad} için Rüstem “eli yatkın” demiş, sonra lafını geri almamış."],
   },
+  {
+    id: "kad.macgunu", tur: "tribun", ad: "Doksan Artı’dan maça", x: 61.4, y: 20.5, yer: "kad.kahve", saat: [hm(12), hm(23, 30)],
+    karsila: [
+      "Kahvenin camı sarı lacivert buğulanmış. İçeride üç televizyon, tek bir maç, kırk ayrı hakem var.",
+      "Amigo Cihat kapıda sesini ısıtıyor. Karşıdaki terzi ölçü alırken iğneyi bırakıp bekledi.",
+      "Dereye kadar herkes yürür, dolmuş boşuna bekler. Yolun yarısı zaten tezahürat.",
+    ],
+    isler: [
+      { id: "beste", ad: "Cihat’la yeni beste dene", dk: 30, biri: "kad.cihat", zar: ["karizma", 5], etki: "m6 b5 ka2", olmazEtki: "m1 b1",
+        olur: ["Üç dize, bir “oley”. Cihat dördüncüsünde başını salladı, sokak beşincisinde ezberlemişti.", "“Bu olur,” dedi Cihat. Kahveci bardakları masaya aynı ölçüde bıraktı."],
+        olmaz: ["Kafiye “lacivert”e takıldı. Kırk kişi düşündü, yalnız “cevher” çıktı."] },
+      { id: "tekrar", ad: "Geçen haftanın golünü izle", dk: 25, tl: 5, etki: "m4 t2",
+        olur: ["Gol on dokuzuncu kez oldu. On dokuzuncuda da ofsayt mı diye bakıldı.", "Yavaş çekimde top bir türlü girmedi. Kahvenin yarısı ayağa kalktı, girdi."] },
+      { id: "atki", ad: "Yavuz’dan bir atkı seç", dk: 15, tl: 18, etki: "m4 i1", biri: "kad.yavuz",
+        olur: ["Yavuz iki atkı çıkardı. Biri yeni, biri uğurlu. Uğurlu olan daha pahalıydı.", "Atkıyı taktın, kaşındırdı. “Şampiyonluk kaşıntısı,” dedi Yavuz, “geçmez.”"] },
+    ],
+    dedikodu: ["{ad} Doksan Artı’da ofsayt çizmiş, masaya, tebeşirle. Çizgi hâlâ duruyor.", "{ad} golü önceden bildi diyorlar. Televizyon üç saniye geriden geliyormuş."],
+  },
+  {
+    id: "kad.fici", tur: "lezzet", ad: "Nimet Turşuları", x: 41.4, y: 20.5, yer: "kad.tursu", saat: [hm(9, 30), hm(20, 30)],
+    karsila: [
+      "Kavanozlar rafa renk sırasıyla dizilmiş. En üstteki kırmızıya kimse bakmıyor, o da kimseye.",
+      "Fıçının kapağı kalktı. Kaldırımdaki üç kişi aynı anda yutkundu.",
+    ],
+    isler: [
+      { id: "su", ad: "Bir bardak acılı turşu suyu iç", dk: 10, tl: 3, kere: 2, etki: "m3 a-6",
+        olur: ["İlk yudumda gözün yaşardı, ikincide yol açıldı. Üçüncüde dün akşamı affettin.", "Nimet Hanım bardağa baktı, sana baktı. “Bitirdiysen bir şeyin yok,” dedi."] },
+      { id: "sokak", ad: "Çarşıda ayaküstü ye", dk: 25, tl: 14, etki: "t34 m5",
+        olur: ["Yarım ekmek, üç midye, bir turşu. Oturacak yer yoktu, karnın bunu sorun etmedi.", "Kokoreççi satırı vurdu, sen adım uydurdun. Çarşıda herkes biraz öyle yürüyor."] },
+      { id: "fici", ad: "Nimet Hanım’a fıçı taşı", dk: 40, enerji: 9, biri: "kad.nimet", zar: ["beden", 5], etki: "m4 b6 be1 p25", olmazEtki: "m1 b2",
+        olur: ["Fıçı yerine oturdu, bir damla dökülmedi. Nimet Hanım cebine bir kavanoz koydu, cep de kabul etti.", "“Eğilme, çök,” dedi. Çöktün, kalktın. Altmış üç yaşında, senden önce kalkmıştı."],
+        olmaz: ["Fıçı bir karış kaydı. Pantolonun artık acılı. “Yakıştı,” dedi Nimet Hanım."] },
+    ],
+  },
 ];
