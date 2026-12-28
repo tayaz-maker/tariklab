@@ -283,7 +283,7 @@ test("Istanbul piers serve the 2026 routes, including the Golden Horn, before an
     assert.deepEqual(targets("eyupsultan"), halic.slice().sort());
     for (const id of halic) assert.ok(targets(id).includes("eyupsultan"), id);
     assert.deepEqual(targets("balat"), ["eyupsultan", "galata", "uskudar"]);
-    assert.deepEqual(targets("eminonu"), ["adalar", "bebek", "besiktas", "beykoz", FIRST, "kadikoy", "kuzguncuk", "ortakoy", "sariyer", "uskudar"]);
+    assert.deepEqual(targets("eminonu"), ["adalar", "bebek", "besiktas", "beykoz", FIRST, "emirgan", "kadikoy", "kuzguncuk", "ortakoy", "sariyer", "uskudar"]);
     assert.ok(targets("galata").includes("eminonu"));
     for (const id of ["sariyer", "uskudar"]) {
       assert.ok(targets(id).includes("kuzguncuk"));

@@ -236,7 +236,7 @@ export const YAPILAR: Record<string, Resim> = {
       ["korkuluk", 4, 32, 252, "#9ca5ad"], ["r", 4, 42, 252, 2, "#665e68"],
       ["blok", 86, 55, 88, 44, "#35384c"], ...her(dizi(6), i => [["blok", 104 - i * 3, 73 + i * 4, 52 + i * 6, 4, "#8c8c93"]]),
       ...her([85, 170], x => [["r", x, 53, 5, 48, "#646f79"], ["r", x, 53, 2, 48, AK]]),
-      ["blok", 80, 49, 100, 16, "#244566"], ["levha", 130, 51, "METROBÜS", "#244566", AK],
+      ["blok", 80, 49, 100, 16, "#244566"], // (its name is on the sign that every stop has)
       ...her([91, 164], x => [["r", x, 51, 2, 9, AK], ["l", x - 4, 56, x, 60, AK], ["l", x + 5, 56, x + 1, 60, AK]]),
       ...her([23, 194], x => [["korkuluk", x, 90, 45, DEMIR], ["r", x, 98, 45, 2, ALTIN]]),
     ],

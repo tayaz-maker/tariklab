@@ -1078,14 +1078,17 @@ const freeOf = (dx: number, end: typeof cards): Free => !touching()
     ? { l: 190, r: 130, t: 40, b: 70 }
     : { l: 34, r: 34, t: Math.max(190, 30 + (dx > innerWidth * 0.1 ? end.right : end.left)), b: $("coach").hidden ? 262 : 300 };
 /** The nearest stops at the edge of the picture while they are out of sight (ui/street/semtler.ts). */
-let stopsAt = -1e9;
+let stopsAt = -1e9, wayWas = "";
 function pointStops(w: World, now: number): void {
   const p = w.player,
     on = showWay && allHere() && $("banner").hidden && !panel && !camera.current && !w.convo && !w.fight && !w.over && !p.sleepUntil && !p.held && !p.seat && !decor.on && !venueAt(p.x, p.y);
-  if (!allHere() || (!on && $("stops").hidden) || (on && now - stopsAt < 30)) return;
+  // (they step aside for the arrow of the goal in the very picture it turns up in or moves in, not two pictures later)
+  const ok = $("way"), way = ok.hidden ? "" : ok.style.transform;
+  if (!allHere() || (!on && $("stops").hidden) || (on && now - stopsAt < 30 && way === wayWas)) return;
   stopsAt = now;
+  wayWas = way;
   if (!on) return durakOklari($("stops"), w, null);
-  const [tw, th] = renderer.tile(), end = cardsEnd(now), ok = $("way"), yer = ok.hidden ? null : /translate\((-?\d+)px, (-?\d+)px\)/.exec(ok.style.transform);
+  const [tw, th] = renderer.tile(), end = cardsEnd(now), yer = ok.hidden ? null : /translate\((-?\d+)px, (-?\d+)px\)/.exec(ok.style.transform);
   durakOklari($("stops"), w, { at: (q) => [(q.x - view.x) * tw, (q.y - view.y) * th - 14], w: innerWidth, h: innerHeight, free: (dx) => freeOf(dx, end), dolu: yer ? [...end.dolu, { left: Number(yer[1]) - 24, right: Number(yer[1]) + 24, top: Number(yer[2]) - 24, bottom: Number(yer[2]) + 40 }] : end.dolu });
 }
 /** An arrow at the edge of the picture towards the next goal, while it is out of sight (ui/way.ts). */
