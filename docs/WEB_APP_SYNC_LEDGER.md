@@ -3700,3 +3700,14 @@ and saves are untouched. What was found and repaired:
 - A scrolled page keeps its closing button in a strip of its own; on a phone on its side a venue's picture stands beside the words.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
+
+### 2026-12-29 — Racon Manager save previews
+
+- Web change: Menu cards show the same save the game opens, including a valid backup when the primary is missing or invalid.
+- Content: no.
+- Artwork: no.
+- Gameplay/rules: no. Save keys, fields and writes are unchanged.
+- UI/presentation: yes. Only the data shown on the existing cards changes.
+- Shared-content source: no.
+- Native follow-up: yes. Use the same recovery order for the preview and the load action.
+- Commits: pending.

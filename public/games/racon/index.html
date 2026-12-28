@@ -1639,22 +1639,25 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       return migrate(o);
     } catch (e) { return null; }
   }
-  function loadSave() {
-    clearRaconOutcome(true);
-    UI.loadErr = "";
+  function readRaconSlot(key, backupKey) {
     var raw = null, bak = null;
-    try { raw = localStorage.getItem(KEY); } catch (e) {}
-    try { bak = localStorage.getItem(BAK); } catch (e) {}
+    try { raw = localStorage.getItem(key); } catch (e) {}
     if (raw) {
       var a = parseSave(raw);
-      if (a) return a;
+      if (a) return { state: a, error: "" };
     }
+    try { bak = localStorage.getItem(backupKey); } catch (e) {}
     if (bak) {
       var b = parseSave(bak);
-      if (b) { UI.loadErr="Ana kayıt açılamadı; sağlam yedek geri yüklendi."; return b; }
+      if (b) return { state: b, error: "Ana kayıt açılamadı; sağlam yedek geri yüklendi." };
     }
-    if (raw || bak) UI.loadErr = "Kayıt okunamadı, yedek de bozuk.";
-    return null;
+    return { state: null, error: raw || bak ? "Kayıt okunamadı, yedek de bozuk." : "" };
+  }
+  function loadSave() {
+    clearRaconOutcome(true);
+    var slot = readRaconSlot(KEY, BAK);
+    UI.loadErr = slot.error;
+    return slot.state;
   }
   function toB64(s) { return btoa(unescape(encodeURIComponent(s))); }
   function fromB64(s) { return decodeURIComponent(escape(atob(s))); }
@@ -6188,14 +6191,11 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
   }
   /* Kayıt yerinin özeti; kaydı açmadan, yalnız okur. */
   function yerOzeti(n) {
-    var raw = null;
-    try { raw = localStorage.getItem("tariklab::racon:" + n); } catch (e) {}
-    if (!raw) return null;
-    try {
-      var d = JSON.parse(raw);
-      if (!d || !Array.isArray(d.streets)) return { bozuk: true };
-      return { lakap: String(d.lakap || "Adsız"), hafta: num(d.week, 1), kademe: STAGE_TR[d.stage] ? d.stage : "serseri", kasa: num(d.kasa, 0), koken: d.origin || "", sokak: d.streets.filter(function (s) { return s && s.sahip === "sen"; }).length, bitti: !!(d.flags && d.flags.oyunSonu) };
-    } catch (e) { return { bozuk: true }; }
+    var key = "tariklab::racon:" + n;
+    var slot = readRaconSlot(key, key + ":bak");
+    var d = slot.state;
+    if (!d) return slot.error ? { bozuk: true } : null;
+    return { lakap: String(d.lakap || "Adsız"), hafta: num(d.week, 1), kademe: STAGE_TR[d.stage] ? d.stage : "serseri", kasa: num(d.kasa, 0), koken: d.origin || "", sokak: d.streets.filter(function (s) { return s && s.sahip === "sen"; }).length, bitti: !!(d.flags && d.flags.oyunSonu) };
   }
   function drawYerler() {
     document.querySelectorAll("#racon-slots [data-act=slot]").forEach(function (btn) {
