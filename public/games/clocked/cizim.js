@@ -44,11 +44,14 @@ const isikCiz = (c, x, y, r, col, a) => { c.globalAlpha = clamp(a, 0, 1); c.draw
 const CW = 20, CH = 28;
 function karakter(s) {
   const sh = mk(CW * 8, CH * 3), g = sh.getContext('2d');
+  // All 24 frames use the same palette.
+  const sk = s.ten, skd = shade(sk, -.25), top = s.ust, topd = shade(top, -.3), topl = shade(top, .15), pan = s.alt, pand = shade(pan, -.3), hr = s.sac, hrl = shade(hr, .18), ay = s.ayak || '#1a1626';
+  const yelekD = s.yelek && shade(s.yelek, -.25), cantaL = s.canta && shade(s.canta, .25);
+  const esarpD = s.esarp && shade(s.esarp, -.2), sapkaD = s.sapka && shade(s.sapka, -.4), kapsonD = s.kapson && shade(top, -.15);
   for (let d = 0; d < 3; d++) for (let f = 0; f < 8; f++) {
     const run = f > 3, n = f % 4, step = n === 1 ? 1 : n === 3 ? -1 : 0, by = step ? (run ? 2 : 1) : 0;
     const ox = f * CW, oy = d * CH + 1;
     const p = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(ox + x, oy + y, w, h); };
-    const sk = s.ten, skd = shade(sk, -.25), top = s.ust, topd = shade(top, -.3), topl = shade(top, .15), pan = s.alt, pand = shade(pan, -.3), hr = s.sac, hrl = shade(hr, .18), ay = s.ayak || '#1a1626';
     const y0 = 1 - by + 1;
     if (d < 2) {
       const L = step > 0 ? (run ? 4 : 2) : 0, Rr = step < 0 ? (run ? 4 : 2) : 0;
@@ -58,9 +61,9 @@ function karakter(s) {
       p(4, y0 + 10 - (sw < 0 ? -sw : 0) * .5 | 0, 2, 7, topd); p(4, (y0 + 16 - (sw < 0 ? 3 : 0)), 2, 2, sk);
       p(14, y0 + 10 - (sw > 0 ? sw : 0) * .5 | 0, 2, 7, topd); p(14, (y0 + 16 - (sw > 0 ? 3 : 0)), 2, 2, skd);
       p(6, y0 + 9, 8, 9, top); p(12, y0 + 9, 2, 9, topd); p(6, y0 + 9, 8, 1, topl);
-      if (s.yelek) { p(6, y0 + 10, 2, 8, s.yelek); p(12, y0 + 10, 2, 8, shade(s.yelek, -.25)); if (d === 0) p(6, y0 + 14, 8, 1, NEON.g); else p(6, y0 + 10, 8, 8, s.yelek); }
+      if (s.yelek) { p(6, y0 + 10, 2, 8, s.yelek); p(12, y0 + 10, 2, 8, yelekD); if (d === 0) p(6, y0 + 14, 8, 1, NEON.g); else p(6, y0 + 10, 8, 8, s.yelek); }
       if (s.kravat && d === 0) { p(9, y0 + 9, 2, 6, s.kravat); p(8, y0 + 9, 4, 1, '#ddd8e8'); }
-      if (s.canta) d === 1 ? (p(5, y0 + 9, 10, 9, s.canta), p(6, y0 + 10, 8, 2, shade(s.canta, .25)), p(9, y0 + 13, 2, 2, NEON.g)) : (p(7, y0 + 9, 1, 8, s.canta), p(12, y0 + 9, 1, 8, s.canta));
+      if (s.canta) d === 1 ? (p(5, y0 + 9, 10, 9, s.canta), p(6, y0 + 10, 8, 2, cantaL), p(9, y0 + 13, 2, 2, NEON.g)) : (p(7, y0 + 9, 1, 8, s.canta), p(12, y0 + 9, 1, 8, s.canta));
       p(4, y0 + 14, 2, 1, NEON.g);
       p(6, y0 + 1, 8, 8, sk); p(12, y0 + 2, 2, 6, skd);
       if (d === 0) {
@@ -68,21 +71,21 @@ function karakter(s) {
         p(8, y0 + 4, 1, 2, '#15101f'); p(11, y0 + 4, 1, 2, '#15101f');
         if (s.uzun) { p(5, y0 + 1, 1, 8, hr); p(14, y0 + 1, 1, 8, hr); p(6, y0 + 2, 3, 1, hr); }
         if (s.biyik) p(8, y0 + 6, 4, 1, hr); if (s.sakal) { p(6, y0 + 6, 8, 3, hr); p(9, y0 + 7, 2, 1, skd); }
-        if (s.esarp) { p(5, y0, 10, 2, s.esarp); p(5, y0 + 2, 2, 7, s.esarp); p(13, y0 + 2, 2, 7, shade(s.esarp, -.2)); p(7, y0 + 8, 6, 2, s.esarp); }
-        if (s.sapka) { p(5, y0 - 1, 10, 3, s.sapka); p(5, y0 + 2, 10, 1, shade(s.sapka, -.4)); }
+        if (s.esarp) { p(5, y0, 10, 2, s.esarp); p(5, y0 + 2, 2, 7, s.esarp); p(13, y0 + 2, 2, 7, esarpD); p(7, y0 + 8, 6, 2, s.esarp); }
+        if (s.sapka) { p(5, y0 - 1, 10, 3, s.sapka); p(5, y0 + 2, 10, 1, sapkaD); }
         if (s.mercek) { p(11, y0 + 4, 2, 2, NEON.c); }
       } else {
         p(6, y0, 8, 7, hr); p(7, y0, 4, 1, hrl); if (s.uzun) p(5, y0 + 1, 10, 8, hr);
         if (s.esarp) p(5, y0, 10, 10, s.esarp); if (s.sapka) p(5, y0 - 1, 10, 4, s.sapka);
       }
-      if (s.kapson) { p(6, y0 + 8, 8, 2, shade(top, -.15)); }
+      if (s.kapson) { p(6, y0 + 8, 8, 2, kapsonD); }
     } else {
       const r = run ? 2 : 0, A = step > 0;
       if (s.etek) { p(7, y0 + 16, 7, 7, pan); p(7 + (step ? 3 : 1), 23, 3, 2, ay); if (step) p(6, 23, 3, 2, ay); }
       else if (!step) { p(8, 17, 4, 6, pan); p(8, 23, 5, 2, ay); }
       else { const c1 = A ? pan : pand, c2 = A ? pand : pan; p(5 - r, 18, 4, 3, c2); p(4 - r, 20 - r, 3, 3, c2); p(3 - r, 22 - r, 3, 2, ay); p(9, 17, 4, 4, c1); p(11 + r / 2, 20, 3, 3, c1); p(11 + r / 2, 23, 4, 2, ay); }
       const lean = run ? 1 : 0;
-      if (s.canta) { p(3 + lean, y0 + 9, 5, 9, s.canta); p(3 + lean, y0 + 10, 2, 5, shade(s.canta, .25)); }
+      if (s.canta) { p(3 + lean, y0 + 9, 5, 9, s.canta); p(3 + lean, y0 + 10, 2, 5, cantaL); }
       p(7 + lean, y0 + 9, 6, 9, top); p(7 + lean, y0 + 9, 2, 9, topd); if (s.yelek) { p(7 + lean, y0 + 10, 6, 8, s.yelek); p(7 + lean, y0 + 14, 6, 1, NEON.g); }
       if (run) { A ? (p(11, y0 + 11, 4, 2, topl), p(14, y0 + 10, 2, 2, sk)) : (p(6, y0 + 11, 4, 2, topl), p(5, y0 + 12, 2, 2, sk)); p(A ? 13 : 7, y0 + 11, 1, 2, NEON.g); }
       else { const ax = 9 + step * 2; p(ax, y0 + 10, 3, 6, topl); p(ax, y0 + 16, 3, 2, sk); p(ax, y0 + 14, 3, 1, NEON.g); }
@@ -90,15 +93,21 @@ function karakter(s) {
       p(6 + lean, y0, 7, 2, hr); p(6 + lean, y0 + 2, 3, 4, hr); p(8 + lean, y0, 3, 1, hrl);
       if (s.uzun) p(5 + lean, y0 + 1, 4, 8, hr); if (s.biyik) p(12 + lean, y0 + 6, 2, 1, hr); if (s.sakal) p(9 + lean, y0 + 6, 5, 3, hr);
       if (s.esarp) { p(5 + lean, y0, 8, 2, s.esarp); p(5 + lean, y0 + 2, 5, 7, s.esarp); p(8 + lean, y0 + 8, 5, 2, s.esarp); }
-      if (s.sapka) { p(5 + lean, y0 - 1, 9, 3, s.sapka); p(12 + lean, y0 + 1, 4, 1, shade(s.sapka, -.4)); }
+      if (s.sapka) { p(5 + lean, y0 - 1, 9, 3, s.sapka); p(12 + lean, y0 + 1, 4, 1, sapkaD); }
     }
   }
-  /* siluet çizgisi */
-  const id = g.getImageData(0, 0, sh.width, sh.height), src = id.data.slice(), W = sh.width, H = sh.height;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const o = (y * W + x) * 4; if (src[o + 3]) continue;
-    const cx = Math.floor(x / CW), cy = Math.floor(y / CH), n = (a, b) => a >= cx * CW && a < (cx + 1) * CW && b >= cy * CH && b < (cy + 1) * CH && src[(b * W + a) * 4 + 3];
-    if (n(x - 1, y) || n(x + 1, y) || n(x, y - 1) || n(x, y + 1)) { id.data[o] = 10; id.data[o + 1] = 7; id.data[o + 2] = 24; id.data[o + 3] = 255; }
+  // Only the original alpha determines the outline. Never sample a neighbouring frame.
+  const id = g.getImageData(0, 0, sh.width, sh.height), src = id.data.slice(), W = sh.width, H = sh.height, stride = W * 4;
+  for (let y = 0; y < H; y++) {
+    const row = y % CH;
+    for (let x = 0, a = y * stride + 3; x < W; x++, a += 4) {
+      if (src[a]) continue;
+      const col = x % CW;
+      if ((col > 0 && src[a - 4]) || (col < CW - 1 && src[a + 4]) ||
+          (row > 0 && src[a - stride]) || (row < CH - 1 && src[a + stride])) {
+        id.data[a - 3] = 10; id.data[a - 2] = 7; id.data[a - 1] = 24; id.data[a] = 255;
+      }
+    }
   }
   g.putImageData(id, 0, 0); return sh;
 }

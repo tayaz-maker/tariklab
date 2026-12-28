@@ -3700,3 +3700,10 @@ and saves are untouched. What was found and repaired:
 - A scrolled page keeps its closing button in a strip of its own; on a phone on its side a venue's picture stands beside the words.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
+
+## 2026-12-29 — CLOCKED character drawing
+
+- The game computes shades once per character and reads adjacent alpha values directly when drawing outlines.
+- A browser check compares every pixel of 87 character sheets with the original artwork in `d3dcebdd`.
+- Save keys and fields, game timing, random draws and the offline file list stay the same. No new dependencies or permissions.
+- Native follow-up: no.
