@@ -3700,3 +3700,9 @@ and saves are untouched. What was found and repaired:
 - A scrolled page keeps its closing button in a strip of its own; on a phone on its side a venue's picture stands beside the words.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
+
+### 2026-12-29 — FETRET live cover
+- Web change: Closing the selection screen now releases the paused cover's WebGL context and both listeners. Back still resumes the same cover.
+- Content, artwork, gameplay, rules, UI design, save keys and shared content are unchanged.
+- Native follow-up: no.
+- Commits: pending
