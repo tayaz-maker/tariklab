@@ -238,3 +238,27 @@ test("the inspector collects only the change in one's pocket when the bank is in
   assert.deepEqual([p.money, p.fin.bank], [0, -340]);
   assert.ok(w.toast?.text.includes(tl(2)));
 });
+
+test("a ride along the line of another quarter ends in that quarter", async () => {
+  const { semtiGetir, SEMTLER } = await import("../world/areas/index.ts"), { gec } = await import("../sim/gecis.ts"), { duraklar } = await import("../sim/street/tram.ts");
+  let hat = 0;
+  for (const s of SEMTLER) {
+    if (!s.getir) continue;
+    await semtiGetir(s.id);
+    const w = createWorld(3), p = w.player;
+    setClock(w, 6, hm(11));
+    p.done[`semt:${s.id}`] = 1;
+    gec(w, s.id);
+    p.money = 200;
+    if (duraklar().length < 2) continue;
+    const son = duraklar().length - 1;
+    if (!serviceView(w, "tramvay").groups.some((g) => g.actions.some((a) => a.id === `git${son}` && !a.off))) continue;
+    [p.x, p.y] = tramWait(0);
+    serviceAct(w, "tramvay", `git${son}`, 0);
+    if (p.held !== "tramvay") continue;
+    hat++;
+    stepMany(w, (p.ride!.m1 - minuteOf(w) + 2) * TPM);
+    assert.deepEqual([w.place, p.held, p.x, p.y], [s.id, null, ...tramWait(son)], s.id);
+  }
+  assert.ok(hat >= 2, `${hat} quarters have a line of their own`);
+});

@@ -3,7 +3,7 @@
 // pressed. Every page is a string of markup built from the world as it stands.
 import type { Gig, Meet, Msg, Wheels, World } from "../core/types.ts";
 import { yediemin } from "../sim/crime/karakol.ts";
-import { burasi } from "../sim/yer.ts";
+import { burasi, ulkesi } from "../sim/yer.ts";
 import { semtte } from "../world/areas/index.ts";
 import { cagir, damaWhy, kareliBirak, kareliOf, kareliler, saati, soforOf, taksiSemtleri, ucret, vazgec, yerler } from "../sim/street/dama.ts";
 import { DAMA, KARELI } from "../world/street/dama.ts";
@@ -46,8 +46,8 @@ import { balkonPage, famePress, kibritPage } from "./street/fame.ts";
 import { paketPage } from "./street/quarter.ts";
 import { yolla } from "../sim/play/kart.ts";
 import { allHere } from "../core/late.ts";
-import { basvur, belgeler } from "../sim/money/evatandas.ts";
-import { lehceVar } from "../sim/street/lehce.ts";
+import { basvur, belgeler, hizmetAdi } from "../sim/money/evatandas.ts";
+import { dilAdi, lehceVar } from "../sim/street/lehce.ts";
 import { vatandasPage } from "./money/evatandas.ts";
 import { esc } from "./esc.ts";
 
@@ -113,6 +113,11 @@ const starText = (v: number): string => "★★★★★".slice(0, Math.round(v)
 const meetWord = (t: Meet): string => (t.st === "bekliyor" ? (t.home ? "evinde bekliyor" : "çay ocağında bekliyor") : t.st === "yolda" ? "yolda" : t.home ? "sana geliyor" : "çay ocağı");
 
 const APPS: [string, string, string][] = [["mesaj", "Mesajlar", "mesaj"], ["rehber", "Rehber", "ara"], ["is", "İş Kapısı", "is"], ["banka", "Bankam", "atm"], ["harita", "Harita", "harita"], ["arac", "Araç", "arac"], ["esya", "Ev", "koltuk"], ["grup", "Mahalle", "konus"], ["balkon", "Balkon", "ip"], ["kibrit", "Kibrit", "kibrit"], ["tayfa", "Tayfa", "tayfa"], ["aile", "Aile", "aile"], ["elden", "Elden", "elden"], ["okul", "Okul", "defter"], ["dukkan", "Dükkân", "dukkan"], ["mulk", "Mülk", "anahtar"], ["ajanda", "Ajanda", "takvim"], ["program", "Akşam", "bilet"], ["radyo", "Radyo", "radyo"], ["zaman", "Zaman", "saat"], ["vatandas", "e-Vatandaş", "muhur"]];
+/** The apps on it. The street's own group is only on the phone of somebody who has met anybody of it. */
+const uygulamalar = (w: World): string[][] => [
+  ...APPS.filter(([id]) => id !== "grup" || w.player.ucus?.yurt !== "pl" || w.npcs.some((n) => !n.area && w.player.met[n.id])).map((q) => (q[0] === "vatandas" ? [q[0], hizmetAdi(w), q[2]] : q)),
+  ...(allHere() && lehceVar(w) ? [["lehce", dilAdi(w), "konus"]] : []),
+];
 function home(w: World): string {
   const ph = w.player.phone,
     m = minuteOf(w),
@@ -122,7 +127,7 @@ function home(w: World): string {
   return `<div class="ph-home" style="background-image:url(${wall(todOf(m))})">
     <div class="ph-clock"><b>${clockText(m)}</b><span>${dateText(m, false)}</span></div>
     ${ph.gig && stop ? `<button class="ph-note" data-ph="app:is">${icon("is", 1.5)}<span><small>${ph.gig.kind === "vardiya" ? `Vardiya ${clockText(ph.gig.start!)}` : `${Math.max(0, ph.gig.due - m)} dk kaldı · ${tl(ph.gig.pay)}`}</small>${esc(stop.label)}: ${esc(stop.name)}</span></button>` : next ? `<button class="ph-note" data-ph="kisi:${next.who}">${icon("cay", 1.5)}<span><small>${clockText(next.m)}</small>${esc(sender(w, next.who))} · ${meetWord(next)}</span></button>` : ""}
-    <div class="ph-apps">${[...APPS, ...(allHere() && lehceVar(w) ? [["lehce", "Lehçe", "konus"]] : [])].map(([id, label, pic]) => `<button data-ph="app:${id}"><i>${icon(pic)}</i>${badge[id] ? `<em>${badge[id]}</em>` : ""}<span>${label}</span></button>`).join("")}</div></div>`;
+    <div class="ph-apps">${uygulamalar(w).map(([id, label, pic]) => `<button data-ph="app:${id}"><i>${icon(pic)}</i>${badge[id] ? `<em>${badge[id]}</em>` : ""}<span>${label}</span></button>`).join("")}</div></div>`;
 }
 
 /** One line for each correspondent, the latest first. */
@@ -187,7 +192,7 @@ function jobs(w: World): string {
       const why = canDo(w, o);
       return `<div class="ph-job"><b>${esc(cap(o.what))}</b><small>${tl(o.pay)} · ${o.kind === "vardiya" ? `${dayOf(o.start!) > dayOf(m) ? "yarın " : ""}${clockText(o.start!)}, ${Math.round(o.mins / 60)} saat` : `${o.mins} dk · ${NEED[o.need]}`} · ilan ${Math.max(1, o.until - m)} dk daha durur</small>${act(`al:${o.id}`, "İşi al", why ?? "", "go")}</div>`;
     }).join("")}
-    ${!g && !ph.offers.length ? `<p class="ph-none">${planOn(w) ? "Şu an ilan yok. Sabah sekizden akşam dokuza kadar düşer." : `Paketin bitti; ilanlar gelmiyor.`}</p>${planOn(w) ? "" : act("app:banka", "Paketi yenile")}` : ""}</div>`;
+    ${!g && !ph.offers.length ? `<p class="ph-none">${ulkesi(burasi(w)) !== "tr" ? "Bu ilanlar Daramcık için. Burada iş, işyerinin tezgâhında sorulur." : planOn(w) ? "Şu an ilan yok. Sabah sekizden akşam dokuza kadar düşer." : `Paketin bitti; ilanlar gelmiyor.`}</p>${planOn(w) ? "" : act("app:banka", "Paketi yenile")}` : ""}</div>`;
 }
 function bank(w: World): string {
   const p = w.player,
@@ -196,7 +201,7 @@ function bank(w: World): string {
     due = Math.min(p.rent.owed, p.home.rent || p.rent.owed);
   const leaves = `<div class="ph-tabs">${bankLeaves(w).map(([id, label]) => `<button data-ph="banka:${id}" class="${tel.arg === id ? "on" : ""}">${label}</button>`).join("")}</div>`;
   if (tel.arg) return `${head("Bankam", `Hesapta ${tl(p.fin.bank)}`)}${leaves}<div class="ph-body">${bankLeaf(w, tel.arg, act, rows)}</div>`;
-  return `${head("Bankam", "Daramcık Bankası")}${leaves}<div class="ph-body"><div class="ph-sum"><small>Hesapta</small><b>${tl(p.fin.bank)}</b><span>Cebinde ${tl(p.money)}</span></div>
+  return `${head("Bankam", sender(w, "banka"))}${leaves}<div class="ph-body"><div class="ph-sum"><small>Hesapta</small><b>${tl(p.fin.bank)}</b><span>Cebinde ${tl(p.money)}</span></div>
     <h4>Ödemeler</h4>
     ${act("kira", p.rent.owed ? `Kirayı gönder · ${tl(due)}` : p.home.rent ? `Kira · ${dateText(p.rent.due, false)}` : "Kira yok", p.rent.owed ? (p.fin.bank < due ? "hesap yetmiyor; ATM'den yatır" : "") : p.home.rent ? "günü gelmedi" : "ev senin")}
     ${act("paket", `Telefon paketi · ${tl(PLAN.price)}`, "")}
@@ -237,7 +242,7 @@ function garage(w: World): string {
       <div class="ph-two">${vehicleRoute(w, c)}${c.how === "own" && c.k !== "bisiklet" ? act(`sigorta:${c.id}`, `Sigorta · ${tl(KINDS[c.k].tax)}`) : ""}${isHere(c) && !c.towed && c.how !== "stolen" && ((c.k !== "bisiklet" && c.fuel <= 0.02) || c.cond <= 8) ? act(`cekici:${c.id}`, `Çekici · ${tl(WINCH)}`) : ""}</div>
       ${c.how === "own" && !c.towed ? (c.sale ? act(`ilan:${c.id}:0`, "İlanı kaldır") : `<div class="ph-two three">${act(`ilan:${c.id}:0.85`, `Hızlı sat ${tl(Math.round((worthOf(c) * 0.85) / 50) * 50)}`)}${act(`ilan:${c.id}:1`, `Ederi ${tl(worthOf(c))}`)}${act(`ilan:${c.id}:1.2`, `Nazlan ${tl(Math.round((worthOf(c) * 1.2) / 50) * 50)}`)}</div>`) : ""}</div>`).join("")}
     ${((l) => (l.length ? `<h4>Trafik cezaları</h4>${l.map((q) => `<div class="ph-job"><b>${esc(q.t)}</b><small>${esc(q.alt)}</small>${act(`cezaode:${q.id}`, `Öde · ${q.tl}`)}</div>`).join("")}` : ""))(cezaSatir(w))}
-    ${p.cars.some((c) => !c.dk) ? "" : `<p class="ph-none">Aracın yok. ${w.place ? "Daramcık rıhtımında" : "Rıhtımda"} günlük scooter kiralanır, Yokuş Han'ın altındaki galeride satılık var.</p>`}
+    ${p.cars.some((c) => !c.dk) ? "" : `<p class="ph-none">Aracın yok. ${ulkesi(burasi(w)) !== "tr" ? "Burada bisiklet satılır; araba Daramcık’ta, Yokuş Han’ın altındaki galeride." : `${w.place ? "Daramcık rıhtımında" : "Rıhtımda"} günlük scooter kiralanır, Yokuş Han'ın altındaki galeride satılık var.`}</p>`}
     ${motorServices(w)}
     ${p.cars.some((c) => c.k === "bisiklet") ? "" : `<h4>İki teker</h4>${act("pedal", `Bisiklet al · ${tl(VEHICLES.bisiklet.price)}`)}<small>Sokakta teslim. Benzin istemez, biraz yorar.</small>`}
     <h4>Ehliyet</h4>${st === 3 ? `<p class="ph-none">Cebinde. Fotoğrafta gözün kapalı.</p>` : act("kurs", `Sürücü kursuna yazıl · ${tl(LICENCE.course)}`, st ? (st === 1 ? "kurs sürüyor" : "sınavını bekliyor") : "")}</div>`;
@@ -295,7 +300,7 @@ export function phonePage(w: World): string {
   const p = w.player,
     m = minuteOf(w),
     page = p.phone.call ? call(w) : tel.app === "mesaj" ? messages(w) : tel.app === "konu" ? thread(w, tel.arg) : tel.app === "rehber" ? contacts(w) : tel.app === "kisi" ? card(w, tel.arg) : tel.app === "is" ? jobs(w) : tel.app === "hediye" ? paketPage(w, tel.arg, head, act) : tel.app === "vatandas" ? vatandasPage(w, head, act) : tel.app === "balkon" ? balkonPage(w, head, act) : tel.app === "kibrit" ? kibritPage(w, head, act) : tel.app === "okul" ? schoolPage(w, (t, s) => head(t, s), act, rows) : tel.app === "mulk" || tel.app === "mulkum" ? estatePage(w, tel.app === "mulkum" ? tel.arg : "", head, act, rows) : tel.app === "aile" ? familyPage(w, tel.arg, head, act, rows) : tel.app === "dukkan" ? shopPage(w, (t, s) => head(t, s), act, rows) : tel.app === "banka" ? bank(w) : tel.app === "arac" ? garage(w) : tel.app === "esya" ? things(w) : tel.app === "tayfa" ? crewPage(w, head, face) : tel.app === "adam" ? handPage(w, tel.arg, head, face) : tel.app === "bolge" ? turfPage(w, tel.arg, head) : tel.app === "elden" || tel.app === "bende" ? eldenPage(w, tel.app, head) : tel.app === "ilanbak" ? adPage(w, Number(tel.arg), head, face) : tel.app === "mal" ? goodPage(w, Number(tel.arg), head) : tel.app === "grup" ? group(w) : tel.app === "ajanda" ? `${head("Ajanda", "sözlerin ve günlerin")}<div class="ph-body ph-ajanda">${agendaList(w, true)}</div>` : home(w);
-  return `<div class="phone" role="group" aria-label="Telefon"><div class="ph-bar"><b>${clockText(m)}</b><span>${planOn(w) ? "Daram Cell" : "servis yok"}</span><i class="sig ${planOn(w) ? "" : "off"}"><u></u><u></u><u></u><u></u></i><i class="bat"><u></u></i></div>
+  return `<div class="phone" role="group" aria-label="Telefon"><div class="ph-bar"><b>${clockText(m)}</b><span>${planOn(w) ? esc(sender(w, "gsm")) : "servis yok"}</span><i class="sig ${planOn(w) ? "" : "off"}"><u></u><u></u><u></u><u></u></i><i class="bat"><u></u></i></div>
     <div class="ph-screen" data-app="${p.phone.call ? "call" : tel.app}">${page}</div>
     ${tel.said ? `<p class="ph-said" role="status">${esc(tel.said)}</p>` : ""}
     <nav class="ph-nav"><button data-ph="app:home" aria-label="Ana ekran">${icon("hayat", 1.25)}</button><button data-ph="kapa" aria-label="Telefonu kapat">${icon("kapat", 1.25)}</button></nav></div>`;

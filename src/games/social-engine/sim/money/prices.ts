@@ -10,9 +10,10 @@ import { level, levelIn, monthNo, noughts, unit } from "../../core/prices.ts";
 import { lira, num, q25, r2, tl } from "../../core/money.ts";
 import { MIN_WAGE } from "../../world/work/jobs.ts";
 import { ERAS, PAPER } from "../../world/money/dues.ts";
-import { text } from "../phone.ts";
+import { kurumPl, text } from "../phone.ts";
 import { watch } from "../time/routine.ts";
-import { zlotyKaldi } from "../../core/para.ts";
+import { ASGARI_PL, plUcret, zloty, zlotyKaldi } from "../../core/para.ts";
+import { OCAK_PL } from "../../world/family/pl.ts";
 import { ulkesi } from "../yer.ts";
 import { isUlkesi, plEvde } from "./varsova.ts";
 import { yeri } from "./uzak.ts";
@@ -219,6 +220,11 @@ export function pricesMinute(w: World, m: number): void {
 export const yearly = (y: number): number => (levelIn((y - 2018) * 12 + 11) / (y === 2018 ? DECEMBER_2017 : levelIn((y - 2018) * 12 - 1)) - 1) * 100;
 /** The front page on the first of January, and in the two Julys. */
 function front(w: World, m: number): void {
+  if (kurumPl(w)) {
+    // by the river nobody asks what a lira is worth
+    if (dateOf(m).mo === 1) text(w, "gazete", OCAK_PL.replace("{n}", zloty(ASGARI_PL * plUcret(m))), { kind: "bilgi" });
+    return;
+  }
   const d = dateOf(m),
     i = monthNo(m),
     fee = minWageIn(i) / 10 ** noughts(d.y),

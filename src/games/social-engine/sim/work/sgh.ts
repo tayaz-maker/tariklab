@@ -15,6 +15,7 @@ import type { Group, View } from "../money/finance.ts";
 import { izinOf } from "../oturum.ts";
 import { hasNumber, text } from "../phone.ts";
 import { kursta } from "../street/lehce.ts";
+import { yurdu } from "../street/sinir.ts";
 import { bump } from "../stats.ts";
 import { cimGrup, kampusAct, kulupGrup } from "./bogazici.ts";
 import { donemTl, enrol, kaydiAc } from "./school.ts";
@@ -44,7 +45,7 @@ export function yolda(w: World): [string, string][] {
   const m = minuteOf(w), u = w.player.ucus, kabul = kagit(w, "kabul") > m, izin = u?.izin?.ulke === "pl" && u.izin.bit > m;
   return [
     ["Kabul yazısı", kabul ? "elinde" : w.player.school.f.sghBas ? "yolda" : "başvurunca, iki üç hafta"],
-    ["Uzun kalış vizesi", izin ? izinOf(u!.izin!.id)?.ad ?? "var" : u?.basvuru?.ulke === "pl" ? "inceleniyor" : kabul ? "sıra bunda: Rüzgâr Turizm" : "kabulden sonra"],
+    ...(yurdu(w) === "pl" ? [] : [["Uzun kalış vizesi", izin ? izinOf(u!.izin!.id)?.ad ?? "var" : u?.basvuru?.ulke === "pl" ? "inceleniyor" : kabul ? "sıra bunda: Rüzgâr Turizm" : "kabulden sonra"] as [string, string]]),
     ["Kayıt", kabul ? `okulun kapısında, dönem ${dateText(donemBasi(m), false)}` : "Mokotów’da, okulun kapısında"],
   ];
 }
@@ -100,12 +101,12 @@ const acik = (m: number): boolean => dowOf(m) < 5 && todOf(m) >= hm(10) && todOf
 export function sghView(w: World): View {
   const p = w.player, q = p.school, a = sghde(w) ? q.at! : null, m = minuteOf(w), borc = harcBorcu(w), kabul = kagit(w, "kabul") > m, ilk = donemTl(w, okul), bas = donemBasi(m), okur = !!a || !!q.f.sgh,
     lines: [string, string][] = a
-      ? [["Dönemin", `${a.term + 1} / ${okul.terms}${a.frozen ? ", donuk" : m < a.since ? `, ${dateText(a.since, false)} başlıyor` : ""}`], ["Harç", borc ? `${tl(borc)} bekliyor` : "yattı"], ...(a.marks.length ? [["Notların", a.marks.slice(-4).join(", ")] as [string, string]] : [])]
-      : [["Bölüm", "Management, İngilizce, altı dönem"], ["Dönemi", `${okul.donem!.toLocaleString("tr")} avro · ${tl(ilk)}`], ["Kaydın", q.f.sgh ? "mezunsun" : kabul ? `yok, dönem ${dateText(bas, false)}` : "yok"]],
+      ? [["Dönemin", `${a.term + 1} / ${okul.terms}${a.frozen ? ", donuk" : m < a.since ? `, ${dateText(a.since, false)} başlıyor` : ""}`], ["Harç", borc ? `${tl(borc)} bekliyor` : ilk ? "yattı" : "yok"], ...(a.marks.length ? [["Notların", a.marks.slice(-4).join(", ")] as [string, string]] : [])]
+      : [["Bölüm", "Management, İngilizce, altı dönem"], ["Dönemi", ilk ? `${okul.donem!.toLocaleString("tr")} avro · ${tl(ilk)}` : "vatandaşa harçsız"], ["Kaydın", q.f.sgh ? "mezunsun" : kabul ? `yok, dönem ${dateText(bas, false)}` : "yok"]],
     ofis: Group = { title: SGH_SOZ.ofis.baslik, note: acik(m) ? SGH_SOZ.ofis.not[dowOf(m) === 1 ? 0 : 1] : SGH_SOZ.ofis.kapali, actions: [] };
   if (acik(m)) {
     if (a && borc) ofis.actions.push({ id: "harc", label: `Dönem harcını yatır · ${tl(borc)}`, ...off(para(w) < borc && "yetmiyor") });
-    if (!a && kabul) ofis.actions.push({ id: "kaydol", label: `Kaydol · ${tl(ilk)}`, ...off(q.at ? "önce öteki okuldan kaydını sil" : para(w) < ilk && "yetmiyor") });
+    if (!a && kabul) ofis.actions.push({ id: "kaydol", label: ilk ? `Kaydol · ${tl(ilk)}` : "Kaydol", ...off(q.at ? "önce öteki okuldan kaydını sil" : para(w) < ilk && "yetmiyor") });
     if (!a && !kabul && !q.f.sgh) ofis.actions.push({ id: "basvur", label: `Başvur · ${tl(dosyaTl(w))}`, ...off(basvurOff(w)) });
   }
   const kurs: Group[] = a && p.ucus?.yurt !== "pl" ? [{ title: "Lehçe kursu", note: "Yabancı öğrenciye bedava. Sınıf küçük, tahta büyük.", actions: [{ id: "kurs", label: "Kursa gir · bir saat", ...off(a.frozen ? "kaydın donuk" : p.done["sgh:kurs"] === dayOf(m) ? "bugün girdin" : todOf(m) < hm(9) || todOf(m) >= hm(19) ? "dokuzla yedi arası" : p.energy < 12 ? "yorgunsun" : "") }] }] : [];

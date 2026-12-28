@@ -38,6 +38,8 @@ aynı adla durur. Örnek: fatura → `sim/money/bills.ts`, `world/money/bills.ts
 | Yabancılar Dairesi, uzun vize, vatandaşlık; Lehçe dersi ve sınavı | `sim/street/daire.ts`, `sim/street/lehce.ts`, sözleri `world/street/daire.ts`, `world/street/lehce.ts` | `tests/daire.test.ts` |
 | SGH Management: başvuru, kayıt, dönem harcı, kulüpler, denklik | `sim/work/sgh.ts`, sözleri ve takvimi `world/work/sgh.ts`; ders ve sınav `sim/work/school.ts` | `tests/sgh.test.ts` |
 | Varşova'da ev, kira, çalışma mektubu, kâğıtsız iş, vergi iadesi | `sim/money/varsova.ts`, sözleri ve fiyatları `world/money/varsova.ts`; zlotynin yılları `core/para.ts` | `tests/varsovaevi.test.ts` |
+| Polonyalı doğmak: geçmişler, aile, ilk sabah, e-vize, Türkiye'de ikamet, Varşova'da nikâh | `world/family/pl.ts`, `sim/time/dogum.ts`, `sim/time/acilis.ts`, `world/time/acilis.ts`, `sim/street/gurbet.ts`, `world/street/gurbet.ts`; nikâh `sim/family/wedding.ts` | `tests/dogum.test.ts` |
+| Varşova'nın kendi günleri | `world/time/plgun.ts`, `sim/time/days.ts` | `tests/varsovaevi.test.ts` |
 | Varşova'nın halkı | `world/areas/halk.ts`; kişiler `world/areas/varsova/<ilçe>/<semt>.halk.ts`, hikâyeler `<semt>.hikayeler.ts` | `tests/varsova.test.ts` |
 | Durak tabelası, haritadaki işaret, binanın türü, Rota | `world/street/isaret.ts`, `world/street/neresi.ts`, `sim/street/isaret.ts`, `render/durak.ts`, `ui/street/semtler.ts`, `ui/citymap.ts` | `tests/isaret.test.ts` |
 | Ülke, zloty, vize ve oturum, şehrin havası | `world/ulke.ts`, `core/para.ts`, `world/oturum.ts`, `sim/oturum.ts` ([KURESEL.md](KURESEL.md)) |

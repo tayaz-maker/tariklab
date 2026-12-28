@@ -101,7 +101,7 @@ export function estatePage(w: World, arg: string, head: Head, act: Act, rows: Ro
   if (q) return one(w, q, head, act, rows);
   if (!p.props.length)
     return `${head("Mülk", p.ozel?.length ? `${p.ozel.length} özel mülk` : "Adına bir tapu yok")}<div class="ph-body"><p class="ph-none">Daire, dükkân, ofis: hepsinin haritada bir kapısı var. Kapının yanındaki kâğıtta ne satılık, ne hâlde, kaç para yazar.</p>
-      ${Object.entries(DEEDS).map(([, d]) => act(`yol:${d.x.toFixed(1)}:${(d.y + 0.2).toFixed(1)}`, `${d.name} · kâğıdı oku`, "", "go")).join("")}<p class="ph-none">Alım satım Nevzat'ta: Sahaf Pasajı, birinci kat.</p>${ozelKutu(w, rows)}</div>`;
+      ${w.place ? "<h4>Daramcık’ta</h4>" : ""}${Object.entries(DEEDS).map(([, d]) => act(`yol:${d.x.toFixed(1)}:${(d.y + 0.2).toFixed(1)}`, `${d.name} · kâğıdı oku`, "", "go")).join("")}<p class="ph-none">Alım satım Nevzat'ta: Sahaf Pasajı, birinci kat.</p>${ozelKutu(w, rows)}</div>`;
   const rent = p.props.reduce((v, x) => v + (x.tenant?.rent ?? 0), 0);
   return `${head("Mülk", `${p.props.length} tapu · ayda ${tl(rent)} kira`)}<div class="ph-body">${rows([["Değeri", tl(p.props.reduce((v, x) => v + valueOf(w, x), 0))], ["Aylık kira", tl(rent)], ["Kiracıların borcu", tl(r2(p.props.reduce((v, x) => v + (x.tenant?.owed ?? 0), 0)))]])}
     ${p.props.map((x) => `<button class="ph-line" data-ph="mulkum:${x.id}">${x.tenant ? face(x.tenant.id) : `<i class="mk-ev" aria-hidden="true"></i>`}<span><b>${esc(x.label)}</b><small>${esc(status(w, x))}</small></span><em>${x.kind === "arsa" ? "" : `${(x.faults ?? []).length ? "<i>!</i>" : ""}${esc(stateWord(condOf(x)))}`}</em></button>`).join("")}

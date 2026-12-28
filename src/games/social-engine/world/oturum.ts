@@ -1,6 +1,6 @@
 // Whose papers let whom stay in a country, and what each of them asks for, as the law stood in 2017 and where it has changed since. Only facts are here; what
 // they come to for one life is worked out in sim/oturum.ts. Sums are in the money of the country, or in the currency the law itself names. Where each row
-// comes from is in docs/social-engine/KURESEL.md; `teyit` marks a figure that has to be looked up once more before anybody is asked to pay it.
+// comes from is in docs/social-engine/KURESEL.md; `teyit` marks a row whose sum or limit is near what it was, not to the lira.
 import type { UlkeId } from "./ulke.ts";
 
 /** What somebody can show at the counter. Days and years are whole ones, sums in the currency of the row. */
@@ -42,14 +42,14 @@ export const IZINLER: Izin[] = [
   { id: "pl.ab", ulke: "pl", tur: "surekli", ad: "AB uzun dönem oturumu", gun: 0, harc: [640, "PLN"], sart: ["yil:5", "gelir", "sigorta"], calisir: true, not: "Beş yıl. Öğrencilik yarım sayılır, vapur beklemek hiç sayılmaz." },
   { id: "pl.yurttas.es", ulke: "pl", tur: "yurttas", ad: "Polonya vatandaşlığı (evlilik)", gun: 0, harc: [219, "PLN"], sart: ["evli:3", "surekli:2", "dil", "temiz"], calisir: true, not: "Üç yıl evlilik, iki yıl sürekli oturum, B1 Lehçe." },
   { id: "pl.yurttas", ulke: "pl", tur: "yurttas", ad: "Polonya vatandaşlığı", gun: 0, harc: [219, "PLN"], sart: ["surekli:3", "gelir", "evi", "dil", "temiz"], calisir: true, not: "Üç yıl sürekli oturum, düzenli gelir, oturduğun evin kâğıdı, B1 Lehçe. Parayla alınmaz." },
-  { id: "tr.kisa", ulke: "tr", tur: "gecici", ad: "Kısa dönem ikamet", gun: 730, harc: [0, "TRY"], sart: ["evi", "sigorta", "gelir"], calisir: false, not: "Evi olana, en çok ikişer yıl. Çalışma izni ayrıdır.", teyit: true },
-  { id: "tr.ogrenci", ulke: "tr", tur: "gecici", ad: "Öğrenci ikameti", gun: 365, harc: [0, "TRY"], sart: ["kayitli", "sigorta"], calisir: false, not: "Okul sürdükçe uzar. Randevu, öğrencilikten uzun sürebilir.", teyit: true },
-  { id: "tr.is", ulke: "tr", tur: "gecici", ad: "Çalışma izni", gun: 365, harc: [0, "TRY"], sart: ["isi"], calisir: true, not: "İşveren başvurur; ikamet yerine de geçer.", teyit: true },
-  { id: "tr.aile", ulke: "tr", tur: "gecici", ad: "Aile ikameti", gun: 1095, harc: [0, "TRY"], sart: ["evli:0", "sigorta"], calisir: false, not: "Eşi Türk olana, en çok üçer yıl.", teyit: true },
-  { id: "tr.uzun", ulke: "tr", tur: "surekli", ad: "Uzun dönem ikamet", gun: 0, harc: [0, "TRY"], sart: ["yil:8", "gelir", "sigorta", "temiz"], calisir: true, not: "Sekiz yıl kesintisiz ikamet.", teyit: true },
-  { id: "tr.yurttas.es", ulke: "tr", tur: "yurttas", ad: "Türk vatandaşlığı (evlilik)", gun: 0, harc: [0, "TRY"], sart: ["evli:3", "temiz"], calisir: true, not: "Üç yıl evli ve aynı evde. Komisyon ikisine ayrı ayrı aynı soruyu sorar.", teyit: true },
-  { id: "tr.yurttas", ulke: "tr", tur: "yurttas", ad: "Türk vatandaşlığı", gun: 0, harc: [0, "TRY"], sart: ["yil:5", "gelir", "dil", "temiz"], calisir: true, not: "Beş yıl kesintisiz ikamet, geçim, Türkçe.", teyit: true },
-  { id: "tr.yurttas.yatirim", ulke: "tr", tur: "yurttas", ad: "Türk vatandaşlığı (yatırım)", gun: 0, harc: [0, "TRY"], sart: ["yatirim", "temiz"], calisir: true, not: "12 Ocak 2017’den beri. Ev üç yıl satılmaz." },
+  { id: "tr.kisa", ulke: "tr", tur: "gecici", ad: "Kısa dönem ikamet", gun: 730, harc: [350, "TRY"], sart: ["evi", "sigorta", "gelir"], calisir: false, not: "Evi olana, en çok ikişer yıl. Çalışma izni ayrıdır.", teyit: true },
+  { id: "tr.ogrenci", ulke: "tr", tur: "gecici", ad: "Öğrenci ikameti", gun: 365, harc: [63, "TRY"], sart: ["kayitli", "sigorta"], calisir: false, not: "Okul sürdükçe uzar. Randevu, öğrencilikten uzun sürebilir.", teyit: true },
+  { id: "tr.is", ulke: "tr", tur: "gecici", ad: "Çalışma izni", gun: 365, harc: [63, "TRY"], sart: ["isi"], calisir: true, not: "İşveren başvurur; ikamet yerine de geçer.", teyit: true },
+  { id: "tr.aile", ulke: "tr", tur: "gecici", ad: "Aile ikameti", gun: 1095, harc: [350, "TRY"], sart: ["evli:0", "sigorta"], calisir: false, not: "Eşi Türk olana, en çok üçer yıl.", teyit: true },
+  { id: "tr.uzun", ulke: "tr", tur: "surekli", ad: "Uzun dönem ikamet", gun: 0, harc: [63, "TRY"], sart: ["yil:8", "gelir", "sigorta", "temiz"], calisir: true, not: "Sekiz yıl kesintisiz ikamet.", teyit: true },
+  { id: "tr.yurttas.es", ulke: "tr", tur: "yurttas", ad: "Türk vatandaşlığı (evlilik)", gun: 0, harc: [140, "TRY"], sart: ["evli:3", "temiz"], calisir: true, not: "Üç yıl evli ve aynı evde. Komisyon ikisine ayrı ayrı aynı soruyu sorar.", teyit: true },
+  { id: "tr.yurttas", ulke: "tr", tur: "yurttas", ad: "Türk vatandaşlığı", gun: 0, harc: [140, "TRY"], sart: ["yil:5", "gelir", "dil", "temiz"], calisir: true, not: "Beş yıl kesintisiz ikamet, geçim, Türkçe.", teyit: true },
+  { id: "tr.yurttas.yatirim", ulke: "tr", tur: "yurttas", ad: "Türk vatandaşlığı (yatırım)", gun: 0, harc: [140, "TRY"], sart: ["yatirim", "temiz"], calisir: true, not: "12 Ocak 2017’den beri. Ev üç yıl satılmaz." },
 ];
 /** What an investment has to come to for a Turkish passport, by the day it is made (years, months, days as one number): the regulation of 12 January 2017,
  *  the cut of 19 September 2018, and the flats' rise of 13 June 2022. */

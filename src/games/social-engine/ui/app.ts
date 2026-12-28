@@ -65,6 +65,8 @@ import { busPace } from "../sim/street/otobus.ts";
 import { yolculuk } from "./yolculuk.ts";
 import { gecit, gecitAtla, gecitHali, gecitHizi, gecitOrter, gecitSesi } from "./street/gecit.ts";
 import { bagliSemtler, beklenen, burasi, saati, yerles } from "../sim/yer.ts";
+import { kokOf } from "../world/family/pl.ts";
+import { dogumSemti } from "../sim/time/dogum.ts";
 import { OZEL_KAPI, SEMTLER, kapilarOf, kayitOf, seferVar, semtAdi, semtOf, semtiGetir, tamAdi } from "../world/areas/index.ts";
 import { buyukHarf } from "../world/ulke.ts";
 import { sozBas, sozCiz, sozTus } from "./people/soz.ts";
@@ -1859,14 +1861,20 @@ const theCreator = (): ReturnType<typeof mountCreator> => (creator ??= mountCrea
     $("menu").hidden = false;
   },
   start: (b) => {
-    // every life is another one; the automatic player may ask for one it has lived before
-    const w = createWorld((qa && Number(new URLSearchParams(location.search).get("seed"))) || (Date.now() % 2147483000) + 1, b.name, b.look, true, { sex: b.sex, origin: b.origin, bolum: b.bolum, faith: b.faith, age: b.age, traits: b.traits, spend: b.spend, ev: b.ev, town: b.town });
-    openingStart(w);
-    const moved = savePrevious();
-    if (moved === null) return;
-    begin(w);
-    if (moved) w.toast = { text: `Önceki hayatın ${moved}. kayda alındı.`, tick: w.tick };
-    caption(`Daramcık'ta ilk sabah`, `${dateText(minuteOf(w))} · ${DAY_NAMES[dowOf(minuteOf(w))]}`);
+    const basla = (): void => {
+      // every life is another one; the automatic player may ask for one it has lived before
+      const w = createWorld((qa && Number(new URLSearchParams(location.search).get("seed"))) || (Date.now() % 2147483000) + 1, b.name, b.look, true, { sex: b.sex, origin: b.kok ? kokOf(b.kok)!.gibi : b.origin, kok: b.kok, bolum: b.bolum, faith: b.faith, age: b.age, traits: b.traits, spend: b.spend, ev: b.ev, town: b.town });
+      openingStart(w);
+      const moved = savePrevious();
+      if (moved === null) return;
+      begin(w);
+      if (moved) w.toast = { text: `Önceki hayatın ${moved}. kayda alındı.`, tick: w.tick };
+      caption(b.kok ? "Varşova'da ilk sabah" : "Daramcık'ta ilk sabah", `${dateText(minuteOf(w))} · ${DAY_NAMES[dowOf(minuteOf(w))]}`);
+    };
+    if (!b.kok) return basla();
+    // its street is not here yet
+    $("boot").textContent = $("creator-error").textContent = "Varşova hazırlanıyor…";
+    semtiGetir(dogumSemti(b.kok)).then(basla, () => ($("boot").textContent = $("creator-error").textContent = "Bağlantı koptu. Bir daha dene."));
   },
 }));
 $("new").onclick = () => onceHere(() => {

@@ -5,6 +5,7 @@ import type { Look, Npc, Plan, World } from "../../core/types.ts";
 import { DAY, clockText, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { hash, hashStr } from "../../core/rng.ts";
 import { r2, tl } from "../../core/money.ts";
+import { zl } from "../../core/para.ts";
 import { genitive } from "../../core/suffix.ts";
 import { LISTS, PLAN, STEPS, type Choice, type PlanKey, type Step } from "../../world/family/wedding.ts";
 import { KIN_NAMES } from "../../world/family/kin.ts";
@@ -13,7 +14,8 @@ import { bump } from "../stats.ts";
 import { watch } from "../time/routine.ts";
 import { fromPurse } from "../money/estate.ts";
 import { kinOf, open, opening, said, warmth } from "./family.ts";
-import { netWorth } from "../money/finance.ts";
+import { RING, netWorth, type Group } from "../money/finance.ts";
+import { able } from "../money/purse.ts";
 import { hold } from "../body/vice.ts";
 import { priceOf } from "../money/market.ts";
 import { remember } from "../people/memory.ts";
@@ -23,7 +25,9 @@ import { clash } from "../time/agenda.ts";
 import { newSpouse } from "./household.ts";
 import type { View } from "../work/career.ts";
 import { esle } from "./tasinma.ts";
-import { evSemti, semtiOf } from "../yer.ts";
+import { evSemti, semtiOf, ulkesi } from "../yer.ts";
+import { yurdu } from "../street/sinir.ts";
+import { NIKAH } from "../../world/street/gurbet.ts";
 
 const clamp = (v: number): number => Math.max(0, Math.min(100, v));
 const LADY = 1 << 20;
@@ -31,7 +35,7 @@ export const emptyPlan = (): Plan => ({ hall: "belediye", menu: "limonata", musi
 /** The plan of whoever is engaged; it is there from the ring on. */
 export function planOf(w: World): Plan | null {
   const l = w.player.love;
-  if (l.stage !== 3 || !l.who) return null;
+  if (l.stage !== 3 || !l.who || ulkesi(evSemti(w)) === "pl") return null; // in Warsaw it is the counter on the top floor (nikahGrup below)
   if (!l.plan) {
     // they have asked about, before anybody sits down at a table
     const p = w.player;
@@ -404,4 +408,40 @@ export function weddingMinute(w: World, m: number): void {
   }
   if (todOf(m) === hm(20) && !q.met && !q.on && dayOf(m) - dayOf(l.since) === 30 && l.who) text(w, l.who, "Annem soruyor. Ben de soruyorum aslında. Ailelerimiz ne zaman tanışacak?", { kind: "ozlem" });
   if (on?.k === "dugun" && m === on.m - DAY) w.toast = { text: "Yarın düğün. Kravat, yüzük, kimlik, cesaret. Üçü çekmecede.", tick: w.tick };
+}
+
+// ---- in Warsaw ------------------------------------------------------------------------------------------------------------------------------------------------------
+/** The top floor of the office for foreigners, for whoever lives there and has somebody: a ring by the door, a paper, a month, and a yes. */
+export function nikahGrup(w: World): Group[] {
+  const p = w.player, l = p.love, m = minuteOf(w), n = other(w), gun = p.ucus?.nikah ?? 0, harc = zl(NIKAH.harc, m);
+  if (!n || (l.stage !== 2 && l.stage !== 3) || ulkesi(evSemti(w)) !== "pl") return [];
+  const parasiz = (v: number): { off?: string } => (able(p) < v ? { off: "yetmiyor" } : {});
+  if (l.stage === 2) return p.inv.yuzuk ? [] : [{ title: NIKAH.baslik, note: NIKAH.yuzuk, actions: [{ id: "nk:yuzuk", label: `${NIKAH.yuzukDugme} · ${tl(RING)}`, ...parasiz(RING) }] }];
+  return [gun ? { title: NIKAH.baslik, note: gun > m ? NIKAH.not : NIKAH.hazir, actions: [{ id: "nk:evet", label: NIKAH.evet, ...(gun > m ? { off: `${dateText(gun, false)} gününden sonra` } : {}) }] }
+    : { title: NIKAH.baslik, note: NIKAH.not, actions: [{ id: "nk:beyan", label: `${NIKAH.beyan} · ${tl(harc)}`, ...parasiz(harc) }] }];
+}
+export function nikahAl(w: World, id: string): string {
+  const p = w.player, m = minuteOf(w), n = other(w)!, u = (p.ucus ??= {});
+  if (id === "yuzuk") {
+    if (!fromPurse(w, RING, "aile")) return "Yetmiyor.";
+    p.inv.yuzuk = 1;
+    return NIKAH.yuzukAldin;
+  }
+  if (id === "beyan") {
+    if (!fromPurse(w, zl(NIKAH.harc, m), "aile")) return "Yetmiyor.";
+    u.nikah = (dayOf(m) + NIKAH.gun) * DAY;
+    return NIKAH.verdin.replace("{t}", dateText(u.nikah, false));
+  }
+  delete u.nikah;
+  const haber = yurdu(w) === "pl" ? "" : eloped(w);
+  if (yurdu(w) === "pl" && p.family?.kin.some((k) => k.alive)) {
+    for (const k of p.family.kin) if (k.alive) k.rel = clamp(k.rel + 6);
+    text(w, "memleket", NIKAH.geldiler);
+  }
+  marry(w, n, m, 80);
+  bump(p, "itibar", 0.5);
+  bump(p, "moral", 15);
+  w.feed.push({ m, text: NIKAH.haber.replace("{p}", p.name).replace("{n}", n.title) });
+  hold(w, "dugun", 60);
+  return NIKAH.oldu.replace("{n}", n.title) + haber;
 }

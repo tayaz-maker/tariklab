@@ -1,5 +1,6 @@
 // The language of the other country, learned on the telephone: six words a day, each of them one's own once it has been right three times; and the paper that
 // says so, which nobody becomes a citizen without (world/oturum.ts: `dil`). One is asked what has gone worst so far, so whoever keeps at it gets there.
+import { DILTR } from "../../world/street/gurbet.ts";
 import type { World } from "../../core/types.ts";
 import { DAY, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { pick2, rint2, rnd2 } from "../../core/rng.ts";
@@ -19,11 +20,18 @@ type Dil = NonNullable<World["player"]["dil"]>;
 const guc = (d: Dil | undefined, i: number): number => Number(d?.k[i] ?? 0);
 const yazGuc = (d: Dil, i: number, v: number): void => void (d.k = d.k.padEnd(i + 1, "0").replace(new RegExp(`^(.{${i}}).`), `$1${Math.max(0, Math.min(TAM, v))}`));
 export const bilinen = (w: World): number => [...(w.player.dil?.k ?? "")].filter((c) => Number(c) >= TAM).length;
-/** How far one is: "", A1, A2 or B1; whoever was born to it has nothing to learn. */
-export const seviye = (w: World): string => (w.player.ucus?.yurt === "pl" ? "B1" : (ESIK.find(([, n]) => bilinen(w) >= n)?.[0] ?? ""));
+/** How far one is: "", A1, A2 or B1. */
+export const seviye = (w: World): string => ESIK.find(([, n]) => bilinen(w) >= n)?.[0] ?? "";
+/** Which language is learnt here: that of the other country. Whoever was born in Poland learns Turkish, out of the same words the other way round. */
+const turkce = (w: World): boolean => w.player.ucus?.yurt === "pl";
+export const dilAdi = (w: World): string => (turkce(w) ? DILTR.ad : "Lehçe");
+/** What is said about Polish, said about Turkish. */
+const dile = (w: World, t: string): string => (turkce(w) ? t.replaceAll("Lehçe", DILTR.ad).replace("“świetnie”", "“aferin”").replace("“Do zobaczenia,” dedi. Görüşürüz demek, tehdit değil.", "“Görüşürüz,” dedi. Tehdit değil, veda.") : t);
+/** A word of it, and what it says. */
+const kelime = (w: World, i: number): [string, string] => (turkce(w) ? [KELIMELER[i][1], KELIMELER[i][0]] : KELIMELER[i]);
 export const seviyeNo = (w: World): number => ["", "A1", "A2", "B1"].indexOf(seviye(w));
 /** Whether there is any reason to learn it: a country to go to, or it has been begun. */
-export const lehceVar = (w: World): boolean => (disariVar() || !!w.player.dil) && w.player.ucus?.yurt !== "pl";
+export const lehceVar = (w: World): boolean => disariVar() || !!w.player.dil;
 
 /** Three (or four) meanings to choose from, the right one among them. */
 function sor(w: World, d: Dil): void {
@@ -66,16 +74,16 @@ export function lehceView(w: World): View {
     ileri = [...ESIK].reverse().find(([, k]) => n < k),
     lines: [string, string][] = [["Seviyen", d?.b1 ? "B1, belgeli" : sv || "henüz yok"], ["Bildiğin", `${n} / ${KELIMELER.length}`], ...(ileri ? [[`${ileri[0]} için`, `${ileri[1] - n} kelime`] as [string, string]] : [])];
   if (s) {
-    const [pl, tr] = KELIMELER[s.l[0]], toplam = s.sinav ? SINAVDA : DERSTE;
+    const [pl, tr] = kelime(w, s.l[0]), toplam = s.sinav ? SINAVDA : DERSTE;
     const sorulan = s.ters ? tr.replace(/^./, (c) => c.toLocaleUpperCase("tr")) : pl;
-    return { title: sorulan, sub: s.ters ? "Lehçesi hangisi?" : "Ne demek?", lines: [["Soru", `${toplam - s.l.length + 1} / ${toplam}`], ["Doğru", String(s.n)]], groups: [{ title: s.sinav ? "B1 sınavı" : "Bugünkü ders", actions: s.o.map((i, k) => ({ id: `cevap:${k}`, label: s.ters ? KELIMELER[i][0] : KELIMELER[i][1] })) }] };
+    return { title: sorulan, sub: s.ters ? (turkce(w) ? "Türkçesi hangisi?" : "Lehçesi hangisi?") : "Ne demek?", lines: [["Soru", `${toplam - s.l.length + 1} / ${toplam}`], ["Doğru", String(s.n)]], groups: [{ title: s.sinav ? "B1 sınavı" : "Bugünkü ders", actions: s.o.map((i, k) => ({ id: `cevap:${k}`, label: kelime(w, i)[s.ters ? 0 : 1] })) }] };
   }
   const groups: Group[] = [{ title: "Bugünkü ders", actions: [{ id: "ders", label: "Altı kelime", off: d?.g === g ? "yarın yenisi gelir" : p.energy < 10 ? "gözün kapanıyor" : undefined }] }];
   if (!d?.b1 && (n >= 60 || d?.sinav)) {
     const t = sinavTl(w), bugun = d?.sinav === g, saat = todOf(m) >= hm(8) && todOf(m) < hm(20);
     groups.push({ title: "B1 belgesi", note: d?.sinav && !bugun ? `Sınavın ${dateText(d.sinav * DAY, false)}, sekizle yirmi arası.` : "Vatandaşlık bunu ister. On iki sorudan sekizi.", actions: d?.sinav ? [{ id: "sinav", label: "Sınava gir", off: !bugun ? "günü gelmedi" : saat ? undefined : "sekizle yirmi arası" }] : [{ id: "yazil", label: `Sınava yazıl · ${tl(t)}`, off: p.money + p.fin.bank < t ? "yetmiyor" : undefined }] });
   }
-  return { title: "Lehçe", sub: DERS.sub, lines, groups };
+  return { title: dilAdi(w), sub: turkce(w) ? DILTR.sub : DERS.sub, lines, groups };
 }
 export function lehceAct(w: World, action: string): string {
   const p = w.player, m = minuteOf(w), g = dayOf(m), [verb, arg] = action.split(":"), off = lehceView(w).groups.flatMap((q) => q.actions).find((a) => a.id === action);
@@ -99,10 +107,10 @@ export function lehceAct(w: World, action: string): string {
     p.energy = Math.max(4, p.energy - (verb === "ders" ? 3 : 9));
     return verb === "ders" ? pick2(w, DERS.basla) : SINAV.basla;
   }
-  const s = d.d!, i = s.l.shift()!, ok = s.o[Number(arg)] === i, [pl, tr] = KELIMELER[i], eskisi = seviyeNo(w);
+  const s = d.d!, i = s.l.shift()!, ok = s.o[Number(arg)] === i, [pl, tr] = kelime(w, i), eskisi = seviyeNo(w);
   if (ok) s.n++;
   if (!s.sinav) yazGuc(d, i, guc(d, i) + (ok ? 1 : -1));
-  const soz = `${pick2(w, ok ? DERS.dogru : DERS.yanlis)} ${pl}: ${tr}.${NOT[pl] ? ` ${NOT[pl]}` : ""}`;
+  const soz = `${pick2(w, turkce(w) ? (ok ? DILTR.dogru : DILTR.yanlis) : ok ? DERS.dogru : DERS.yanlis)} ${pl}: ${tr}.${!turkce(w) && NOT[pl] ? ` ${NOT[pl]}` : ""}`;
   if (s.l.length) {
     sor(w, d);
     return soz;
@@ -112,19 +120,19 @@ export function lehceAct(w: World, action: string): string {
     const gecti = s.n >= GECER;
     if (gecti) d.b1 = true;
     bump(p, "moral", gecti ? 12 : -5);
-    return `${soz} ${(gecti ? SINAV.gecti : SINAV.kaldi).replace("{n}", String(s.n))}`;
+    return `${soz} ${dile(w, gecti ? SINAV.gecti : SINAV.kaldi).replace("{n}", String(s.n))}`;
   }
   train(w, "zihin", 2 + s.n / 2);
   bump(p, "moral", s.n >= 5 ? 1.5 : 0.5);
-  const yeni = seviyeNo(w) > eskisi ? ` ${DERS.seviye[seviye(w)]}` : "";
-  return `${soz} ${s.n === DERSTE ? DERS.tam : pick2(w, DERS.bitti).replace("{n}", String(s.n))}${yeni}`;
+  const yeni = seviyeNo(w) > eskisi ? ` ${dile(w, DERS.seviye[seviye(w)])}` : "";
+  return `${soz} ${s.n === DERSTE ? dile(w, DERS.tam) : pick2(w, DERS.bitti).replace("{n}", String(s.n))}${yeni}`;
 }
 /** For the diary, and for whoever forgets it. */
-export const lehceDates = (w: World): { m: number; title: string; note: string }[] => (w.player.dil?.sinav ? [{ m: w.player.dil.sinav * DAY + hm(20), title: "Lehçe B1 sınavı", note: "Sekizle yirmi arası, telefondaki Lehçe sayfasından" }] : []);
+export const lehceDates = (w: World): { m: number; title: string; note: string }[] => (w.player.dil?.sinav ? [{ m: w.player.dil.sinav * DAY + hm(20), title: `${dilAdi(w)} B1 sınavı`, note: `Sekizle yirmi arası, telefondaki ${dilAdi(w)} sayfasından` }] : []);
 export function lehceMinute(w: World, m: number): void {
   const d = w.player.dil;
   if (!d?.sinav || dayOf(m) < d.sinav || (dayOf(m) === d.sinav && todOf(m) < hm(20))) return;
   delete d.sinav;
   bump(w.player, "moral", -2);
-  text(w, "konsolos", SINAV.kacti);
+  text(w, "konsolos", dile(w, SINAV.kacti));
 }

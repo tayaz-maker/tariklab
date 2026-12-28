@@ -2,7 +2,8 @@
 // player well enough; whoever has the player's writes, asks, invites, borrows and warns. Work comes over it, money goes
 // over it, and a promise made on it has to be kept: somebody will really be sitting there at seven. Nothing here is a
 // network: every message is written by the neighbourhood's own rules.
-import { burasi, semtiOf, uzaktasin } from "./yer.ts";
+import { burasi, evSemti, semtiOf, ulkesi, uzaktasin } from "./yer.ts";
+import { KURUM_PL } from "../world/family/pl.ts";
 import { semtAdi, semtte } from "../world/areas/index.ts";
 import type { BillKind, ConvoOpt, Gig, Meet, Msg, Npc, Phone, Player, Stop, World } from "../core/types.ts";
 import { raiseRent, sueForRent } from "./money/estate.ts";
@@ -68,7 +69,9 @@ export const emptyPhone = (start = 0): Phone => ({ plan: start + PLAN.days * DAY
 
 const who = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
 /** Whoever a message is from, as the telephone shows them. */
-export const sender = (w: World, id: string): string => OFFICES[id]?.name ?? who(w, id)?.title ?? PEOPLE.find((p) => p.id === id)?.title ?? "Bilinmeyen";
+/** An office by its name: whoever was born in Poland and lives there has others to deal with. */
+export const kurumPl = (w: World): boolean => w.player.ucus?.yurt === "pl" && ulkesi(evSemti(w)) === "pl";
+export const sender = (w: World, id: string): string => (kurumPl(w) ? KURUM_PL[id] : undefined) ?? OFFICES[id]?.name ?? who(w, id)?.title ?? PEOPLE.find((p) => p.id === id)?.title ?? "Bilinmeyen";
 function like(w: World, id: string, v: number): void {
   const n = who(w, id);
   if (n) n.rel.player = Math.max(-100, Math.min(100, (n.rel.player ?? 0) + v));
@@ -852,8 +855,9 @@ export function phoneMinute(w: World, m: number): void {
   if (!planOn(w)) return;
   // ---- work ----
   ph.offers = ph.offers.filter((x) => x.until > m);
-  if (tod >= hm(8) && tod < hm(21, 30) && ph.offers.length < 4 && rnd2(w) < (odd(p, day) > 4 ? 0.005 : 0.0125)) offer(w, m);
-  if (tod === hm(22, 10) && p.law.racon >= 6 && !ph.gig && rnd2(w) < 0.16 + p.law.racon / 400) {
+  const buralarda = ulkesi(burasi(w)) === "tr"; // whoever is abroad is not asked to carry a parcel up a street of Daramcık
+  if (buralarda && tod >= hm(8) && tod < hm(21, 30) && ph.offers.length < 4 && rnd2(w) < (odd(p, day) > 4 ? 0.005 : 0.0125)) offer(w, m);
+  if (buralarda && tod === hm(22, 10) && p.law.racon >= 6 && !ph.gig && rnd2(w) < 0.16 + p.law.racon / 400) {
     const n = makeGig(w, m, "gece")!;
     ph.offers.push(n);
     text(w, "gizli", `Bir paket var. ${ablative(n.stops[0].name)} ${dative(n.stops[1].name)}. ${tl(n.pay)}. Soru yok.`, { kind: "gece", n: n.id, opts: [{ id: "al", label: "Tamam" }, { id: "yok", label: "Yanlış numara" }], until: m + 60 });

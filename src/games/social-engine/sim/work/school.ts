@@ -24,6 +24,8 @@ import { evdeKal, kapaliMi } from "../../core/genelge.ts";
 import { HERE, SPOTS, buildingById, homeOfTier, homeSpots } from "../../world/district.ts";
 import { kayitOf } from "../../world/areas/index.ts";
 import { hazirBolum, kabul, kampusHaber, yanSira } from "./bogazici.ts";
+import { yurdu } from "../street/sinir.ts";
+import { burasi, ulkesi } from "../yer.ts";
 
 export { schoolingOf } from "../bare.ts";
 export const holds = (w: World, doc: string): boolean => w.player.school.docs.includes(doc);
@@ -42,7 +44,8 @@ export function okulYolu(s: School): { x: number; y: number; dk: number; tur?: "
   return d ? { x: d[0] + 0.5, y: d[1] + 0.7, dk: 0 } : { x: s.x, y: s.y, dk: 0 };
 }
 /** What a term costs today where one pays by the term; nought elsewhere. */
-export const donemTl = (w: World, s: School): number => Math.round((s.donem ?? 0) * w.eco.eur);
+/** What a term costs; whoever is a citizen there studies for nothing. */
+export const donemTl = (w: World, s: School): number => (s.donem && yurdu(w) === "pl" ? 0 : Math.round((s.donem ?? 0) * w.eco.eur));
 /** What a lesson begins or ends with. */
 const sinifta = (s: School, k: "giris" | "cikis"): string[] | undefined => (s.donem ? SGH_DERS : DERSTE[s.id])?.[k];
 export const okulDk = (s: School): number => okulYolu(s)?.dk ?? 0;
@@ -63,6 +66,7 @@ export function cannot(w: World, s: School): string {
     q = p.school;
   if (q.at) return q.at.id === s.id ? "kayıtlısın" : "önce kaydını sil";
   if (s.level ? q.level >= s.level : holds(w, s.doc!)) return "belgesi sende";
+  if (s.days && !s.donem && ulkesi(burasi(w)) !== "tr") return "dersi İstanbul’da";
   if (q.level < s.needs) return `${LEVELS[s.needs].replace(" mezunu", "")} diploması ister`;
   if (s.trade && !s.trade.includes(p.career.job?.post ?? "")) return "fırında ya da nalburda çalışan için";
   if ((q.f[`ret:${s.id}`] ?? 0) > minuteOf(w)) return `${dateText(q.f[`ret:${s.id}`], false)} gününden önce olmaz`;
@@ -95,7 +99,7 @@ export function enrol(w: World, id: string): string {
   const next = nextClass(w);
   p.done.kayit = (p.done.kayit ?? 0) + 1;
   bump(p, "moral", 3);
-  return `${s.name}: kaydın yapıldı${s.fee || s.donem ? `, ${tl(s.fee + donemTl(w, s))}` : ". Harç yok"}. ${term ? `Kaldığın yerden, ${term + 1}. dönemden. ` : ""}${s.days ? `İlk ders ${whenWord(w, next)}${ekranda(next) ? ", evde ekranda" : s.semt ? `, ${okulNerede(s)}` : s.ferry ? ", vapurla" : ", Sahaf Pasajı'nın üst katı"}.` : s.trade ? "Ders tezgâhta; her mesai sayılır." : `Kitapları aldın; sınav ${dateText(q.at.exam, false)}.`}`;
+  return `${s.name}: kaydın yapıldı${s.fee || donemTl(w, s) ? `, ${tl(s.fee + donemTl(w, s))}` : ". Harç yok"}. ${term ? `Kaldığın yerden, ${term + 1}. dönemden. ` : ""}${s.days ? `İlk ders ${whenWord(w, next)}${ekranda(next) ? ", evde ekranda" : s.semt ? `, ${okulNerede(s)}` : s.ferry ? ", vapurla" : ", Sahaf Pasajı'nın üst katı"}.` : s.trade ? "Ders tezgâhta; her mesai sayılır." : `Kitapları aldın; sınav ${dateText(q.at.exam, false)}.`}`;
 }
 /** Out of a purse or, if that will not do, out of the bank. */
 const pay = (w: World, sum: number): boolean => spend(w.player, sum, "okul", "cash") !== null;

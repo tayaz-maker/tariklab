@@ -77,8 +77,8 @@ function woken(w: World): void {
   w.toast = { text: lost ? `Kaldırımda uyandın. Cebinden ${tl(lost)} eksilmiş; üstüne bir gazete örtmüşler, sağ olsunlar.` : "Boynun tutulmuş, yüzünde bir desen. Ama uyudun.", tick: w.tick };
 }
 
-/** A release away from Daramcık has an explicit destination. The engine need not infer a journey from the distance to that door. */
-export function playerMinute(w: World, m: number): "karakol" | typeof FIRST | void {
+/** Away from Daramcık every way out says where it leads: to the desk of the station here, to another stop of this quarter ("burada"), or home (FIRST). The engine need not infer a journey from the distance to that door. */
+export function playerMinute(w: World, m: number): "karakol" | "burada" | typeof FIRST | void {
   const p = w.player;
   rentMinute(w, m);
   if (p.sleepUntil && p.held) {
@@ -106,7 +106,7 @@ export function playerMinute(w: World, m: number): "karakol" | typeof FIRST | vo
       w.toast = { text: tramArrive(w), tick: w.tick };
       p.sleepUntil = 0;
       p.held = null;
-      return;
+      return "burada";
     }
     if (m >= p.sleepUntil && p.held === "ev") {
       p.sleepUntil = 0;
@@ -150,7 +150,7 @@ export function playerMinute(w: World, m: number): "karakol" | typeof FIRST | vo
       p.held = null;
       [p.x, p.y, p.fx, p.fy] = [25.5, 28.5, 0, -1]; // off the coach, across the water, and home from the pier
       w.toast = { text: homeAgain(w), tick: w.tick };
-      return;
+      return FIRST;
     }
     if (m >= p.sleepUntil && p.held === "uzak") {
       p.sleepUntil = 0;
@@ -159,7 +159,7 @@ export function playerMinute(w: World, m: number): "karakol" | typeof FIRST | vo
       if (p.yol?.at) [p.x, p.y, p.fx, p.fy] = [119.2, 10.6, 0, 1]; // out of the shuttle, where one got in
       w.toast = { text: p.yol?.at ? yolOver(w) : (p.house.laf ?? "Döndün."), tick: w.tick };
       delete p.house.laf;
-      return;
+      return FIRST;
     }
     if (m >= p.sleepUntil && (p.held === "mutfak" || p.held === "ariza" || p.held === "hobi" || p.held === "bakim" || p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif" || p.held === "deniz" || p.held === "semt" || p.held === "dans" || p.held === "gorus" || p.held === "kulak" || p.held === "sokakta" || p.held === "cekcek")) {
       p.sleepUntil = 0;

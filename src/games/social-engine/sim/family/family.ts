@@ -8,6 +8,11 @@ import { hash, hashStr, pick2, rint2, rnd2 } from "../../core/rng.ts";
 import { priced, r2, tl } from "../../core/money.ts";
 import { able } from "../money/purse.ts";
 import { feastFrom } from "../../core/season.ts";
+import { AKRABA, RINGS_PL, TOWNS_PL, YERLI_ARAMA } from "../../world/family/pl.ts";
+import { plGunu } from "../../world/time/plgun.ts";
+import { yurdu } from "../street/sinir.ts";
+import { burasi, evSemti, ulkesi } from "../yer.ts";
+import { FIRST } from "../../world/district.ts";
 import { HOUSES, KIN_NAMES, RINGS, SIBLING_JOBS, TOWNS, houseOf, townOf, type KinWho, type Ring } from "../../world/family/kin.ts";
 import { AUNT, BACK, CALLED, LENT, STAY, type Stay } from "../../world/family/stay.ts";
 import { AFTER } from "../../world/family/heir.ts";
@@ -42,7 +47,9 @@ export function makeFamily(w: World, ev = w.player.bio.ev ?? "", town = w.player
     h = (k: number): number => hash(Math.floor(hash(w.seed, own, 4000 + k * 37) * 2147483647), k, 91),
     of = <T>(list: readonly T[], k: number): T => list[Math.floor(h(k) * list.length)],
     house = HOUSES.find((q) => q.id === ev) ?? (b.origin === "memur" && h(1) < 0.6 ? houseOf("memur") : b.origin === "esnaf" && h(1) < 0.6 ? houseOf("esnaf") : of(HOUSES, 2)),
-    place = TOWNS.find((q) => q.id === town) ?? (b.origin === "gurbetci" && h(3) < 0.8 ? townOf("duisburg") : of(TOWNS.filter((q) => q.id !== "duisburg"), 4)),
+    pl = yurdu(w) === "pl",
+    adlar = pl ? AKRABA : KIN_NAMES,
+    place = pl ? (TOWNS_PL.find((q) => q.id === town) ?? (b.kok === "pl.londra" && h(3) < 0.5 ? townOf("londra") : of(TOWNS_PL.filter((q) => q.id !== "londra"), 4))) : TOWNS.find((q) => q.id === town) ?? (b.origin === "gurbetci" && h(3) < 0.8 ? townOf("duisburg") : of(TOWNS.filter((q) => q.id !== "duisburg"), 4)),
     ma = Math.min(90, b.age + 18 + Math.floor(h(5) * 15)),
     pa = Math.min(92, ma - 1 + Math.floor(h(6) * 9)),
     split = house.id === "dagilmis",
@@ -54,7 +61,7 @@ export function makeFamily(w: World, ev = w.player.bio.ev ?? "", town = w.player
         ? { skin: skin(k), hair: grey(age, k + 1), style: age >= 40 ? of([6, 6, 3, 2], k + 2) : of([2, 8, 3, 5], k + 2), top: Math.floor(h(k + 3) * 13), bottom: Math.floor(h(k + 4) * 6), build: Math.floor(h(k + 5) * 2.2), extra: LADY | (age >= 40 ? 576 : 0) }
         : { skin: skin(k), hair: grey(age, k + 1), style: of([0, 1, 0, 5], k + 2), top: Math.floor(h(k + 3) * 13), bottom: Math.floor(h(k + 4) * 6), build: Math.floor(h(k + 5) * 3), extra: age >= 40 ? of([1, 65, 64, 5], k + 6) : 0 },
     man = (id: Kin["id"], sex: "k" | "e", age: number, job: string, k: number, rel: number, alive = true): Kin => ({
-      id, name: of(id === "kardes" ? KIN_NAMES[sex] : KIN_NAMES[id], k + 7), sex, age, job, look: face(sex, age, k), rel: Math.round(rel + h(k + 8) * 20), sag: Math.round(clamp(104 - Math.max(0, age - 42) * 0.85 - h(k + 9) * 14)), alive,
+      id, name: of(id === "kardes" ? adlar[sex] : adlar[id], k + 7), sex, age, job, look: face(sex, age, k), rel: Math.round(rel + h(k + 8) * 20), sag: Math.round(clamp(104 - Math.max(0, age - 42) * 0.85 - h(k + 9) * 14)), alive,
     }),
     sis = Math.max(15, b.age - 2 - Math.floor(h(9) * 9));
   return {
@@ -91,7 +98,9 @@ export function said(w: World, f: Family, t: string, ill = "baba", alone = guest
       sen: son ? "oğlum" : "kızım", aday: son ? "kızı" : "oğlu", abi: son ? "abi" : "abla", kar: kinOf(f, "kardes").name, anne: kinOf(f, "anne").name, baba: kinOf(f, "baba").name,
       koli: place.koli, hava: place.hava, yer: place.name, ev: houseOf(f.ev).name.toLocaleLowerCase("tr"), hasta: ill === "anne" ? "annen" : "baban",
       konuk: alone ? kinName(alone).toLocaleLowerCase("tr") : "annen",
-      ...(place.air
+      ...(place.tren
+        ? { aracla: "trenle", aracta: "trende", gara: "gara", kalkti: "Tren kalktı. Camdan", poset: "Dönüşte annen trene bir poşet verdi. Kondüktör poşete ayrı bilet kesecekti." }
+        : place.air
         ? { aracla: "uçakla", aracta: "uçakta", gara: "havaalanına", kalkti: "Kontrol kapısının ardından", poset: "Dönüşte annenin poşeti bavula sığmadı. Montunun ceplerinde üç kilo peynirle uçtun." }
         : { aracla: "otobüsle", aracta: "otobüste", gara: "otogara", kalkti: "Otobüs kalktı. Camdan", poset: "Dönüşte annen otobüse bir poşet verdi. Muavin poşete ayrı bilet kesecekti." }),
     };
@@ -129,14 +138,20 @@ function fits(w: World, f: Family, r: Ring, day: number): boolean {
     case "ikisi": return kinOf(f, "anne").alive && kinOf(f, "baba").alive;
   }
 }
+/** What one's people ring about: those in Poland have a carp, a wedding that is mended on the second day, and a day for one's name. */
+const aramalar = (w: World): Ring[] => (yurdu(w) === "pl" ? [...RINGS.filter((q) => !YERLI_ARAMA.has(q.id)), ...RINGS_PL] : RINGS);
+const aramaOf = (id: string | undefined): Ring | undefined => RINGS.find((q) => q.id === id) ?? RINGS_PL.find((q) => q.id === id);
+/** Whether the feast everybody goes home for begins on a day. */
+const bayramGunu = (w: World, day: number): boolean => (yurdu(w) === "pl" ? ["wigilia", "paskalya"].includes(plGunu(day) || (plGunu(day + 1) === "dyngus" ? "paskalya" : "")) : feastFrom(day).day === day);
 /** Whoever is ill does not ring about it: the other one does. */
 const illOne = (f: Family): KinWho => (f.f.hasta === 1 ? "anne" : "baba");
 const caller = (f: Family, r: Ring): KinWho => (r.if === "hasta" && illOne(f) === "anne" ? (kinOf(f, "baba").alive ? "baba" : "kardes") : r.id === "hasta" && !kinOf(f, "anne").alive ? "kardes" : r.who);
 function choose(w: World, f: Family): Ring {
   const day = dayOf(minuteOf(w)),
-    list = RINGS.filter((r) => fits(w, f, r, day)),
+    arama = aramalar(w),
+    list = arama.filter((r) => fits(w, f, r, day)),
     weight = (r: Ring): number => (r.w ?? 1) * (r.id === "evlen" ? houseOf(f.ev).baski : 1);
-  if (!list.length) return RINGS.filter((r) => kinOf(f, r.who).alive && r.if !== "bayram" && r.gap).sort((a, b) => (f.f[`ara:${a.id}`] ?? 0) - (f.f[`ara:${b.id}`] ?? 0))[0] ?? RINGS[0];
+  if (!list.length) return arama.filter((r) => kinOf(f, r.who).alive && r.if !== "bayram" && r.gap).sort((a, b) => (f.f[`ara:${a.id}`] ?? 0) - (f.f[`ara:${b.id}`] ?? 0))[0] ?? arama[0];
   let at = rnd2(w) * list.reduce((s, r) => s + weight(r), 0);
   return list.find((r) => (at -= weight(r)) < 0) ?? list[0];
 }
@@ -164,7 +179,7 @@ export function familyMinute(w: World, m: number): void {
   // the eve of a feast has a call of its own
   if (tod === hm(17) && !SHUT.has(p.held ?? "") && !f.visit && kinOf(f, "anne").alive) {
     const day = dayOf(m);
-    if (feastFrom(day).day === day + 1 && f.f.arife !== day) {
+    if (bayramGunu(w, day + 1) && f.f.arife !== day) {
       f.f.arife = day;
       f.f.bayram = m;
     }
@@ -173,7 +188,7 @@ export function familyMinute(w: World, m: number): void {
   if (eve && m - eve > 5 * 60) f.f.bayram = 0;
   else if (eve && !busy(w)) {
     f.f.bayram = 0;
-    p.career.at = { k: "aile", id: "ara", m, what: "bayram" };
+    p.career.at = { k: "aile", id: "ara", m, what: yurdu(w) === "pl" ? "swieta" : "bayram" };
     return;
   }
   if (m < f.next) return;
@@ -230,16 +245,18 @@ export function familyView(w: World): View | null {
     const k = q.who === "konuk" ? guestsOf(f)[0] : here(f, q.who);
     return { k: "aile", title: "Evde misafir var", who: { name: kinName(k), look: k.look }, text: said(w, f, q.text), ways: open(w, q.ways, (t) => said(w, f, t)) };
   }
-  const r = RINGS.find((x) => x.id === at.what);
+  const r = aramaOf(at.what);
   if (!r) return null;
   const k = kinOf(f, caller(f, r)),
     ill = illOne(f);
   return { k: "aile", title: `Telefon · ${townOf(f.town).name}`, who: { name: kinName(k), look: k.look }, text: said(w, f, r.text, ill), ways: open(w, r.ways, (t) => said(w, f, t, ill)) };
 }
+/** Whether a border lies between them and a quarter: nobody gets on a coach for that, either way. */
+const sinirda = (w: World, semt: string): boolean => ulkesi(semt) !== yurdu(w);
 /** The ways that can be gone and paid for; if none can, the last is left standing and takes what there is. */
 export function open(w: World, ways: Way[], say: (t: string) => string): WayOut[] {
   const all = ways.map((q, i) => ({ q, o: wayOut(w, q, i, say) })),
-    can = all.filter(({ q }) => costOf(q[3]) <= rich(w) && !(daysOf(q[3]) && ties(w, daysOf(q[3]))));
+    can = all.filter(({ q }) => costOf(q[3]) <= rich(w) && !(daysOf(q[3]) && (sinirda(w, burasi(w)) || ties(w, daysOf(q[3])))) && !(/(?:^| )y\d/.test(q[3]) && sinirda(w, evSemti(w))));
   return (can.length ? can : all.slice(-1)).map((x) => x.o);
 }
 /** Whoever of the two is here, if the one a thing is about is not. */
@@ -256,7 +273,7 @@ export function familyAct(w: World, id: string, ok: boolean): string {
     return id === "1" ? "Numarayı iki kere tekrar ettirdi, ikisinde de başka söyledi. İkincisi doğruymuş. Telefonunda artık \"Aile\" var." : "\"Biliyordum,\" dedi. Kapatmadan herkesin yaşını saydı. Telefonunda artık \"Aile\" var.";
   }
   const stay = at.id === "kal" ? STAY.find((x) => x.id === at.what) : undefined,
-    ring = stay ? undefined : RINGS.find((x) => x.id === at.what),
+    ring = stay ? undefined : aramaOf(at.what),
     q = (stay ?? ring)!,
     way = q.ways[Number(id)],
     who = stay ? (stay.who === "konuk" ? guestsOf(f)[0].id : here(f, stay.who).id) : caller(f, ring!),
@@ -338,6 +355,7 @@ export function tripWhy(w: World, days = 2): string {
   const p = w.player,
     f = p.family;
   if (!f) return "Gidecek yer yok.";
+  if (sinirda(w, burasi(w))) return "Arada sınır var; önce uçak.";
   if (p.held || p.sleepUntil || w.convo || w.fight) return "Şimdi olmaz; elin dolu.";
   return ties(w, days) || (rich(w) < tripFare(f) ? `Bilet ${tl(tripFare(f))}.` : "");
 }
@@ -442,6 +460,7 @@ export function guestsOf(f: Family): Kin[] {
 export function inviteWhy(w: World): string {
   const f = w.player.family;
   if (!f) return "Çağıracak kimse yok.";
+  if (sinirda(w, evSemti(w))) return "Arada sınır var; bu yaşta pasaport kuyruğuna girmiyorlar.";
   const day = dayOf(minuteOf(w));
   if (f.visit) return minuteOf(w) < f.visit.from ? "Yoldalar sayılır." : "Zaten sende kalıyorlar.";
   if (!guestsOf(f).length) return "Gelecek kimse kalmadı.";
@@ -464,7 +483,7 @@ function visiting(w: World, f: Family, m: number): void {
       // a shut door, a neighbour, and a long way back
       f.visit = null;
       for (const k of guestsOf(f)) k.rel = clamp(k.rel - 6);
-      text(w, "memleket", p.held === "cezaevi" || p.held === "tutuklu" || p.held === "nezaret" ? "Geldik evladım. Komşun söyledi nerede olduğunu. Bir şey demeyeceğim. Kıyafet bıraktık." : "Geldik kapıdaydık, yokmuşsun. Müzeyyen Hanım çay verdi, döndük. Sağlık olsun.");
+      text(w, "memleket", p.held === "cezaevi" || p.held === "tutuklu" || p.held === "nezaret" ? "Geldik evladım. Komşun söyledi nerede olduğunu. Bir şey demeyeceğim. Kıyafet bıraktık." : `Geldik kapıdaydık, yokmuşsun. ${evSemti(w) === FIRST ? "Müzeyyen Hanım" : "Komşun"} çay verdi, döndük. Sağlık olsun.`);
       return;
     }
     const dirt = dirtOf(p),

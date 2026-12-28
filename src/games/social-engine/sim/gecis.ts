@@ -245,7 +245,7 @@ export function kapiAct(w: World, action: string): string {
     p.done.birakayim = dayOf(m);
     return ride.drank ? "Anahtarı cebine koydu. “Haklısın, birlikte bekleyelim.”" : "“Peki, görüşürüz.”";
   }
-  if (verb === "uc" || verb === "ub" || verb === "ui") return k && (!why || verb !== "uc") ? ucakAct(w, action) : `Olmaz: ${why || "durakta değilsin"}.`;
+  if (verb === "uc" || verb === "ub" || verb === "ui" || verb === "uv") return k && (!why || verb !== "uc") ? ucakAct(w, action) : `Olmaz: ${why || "durakta değilsin"}.`;
   if (verb === "yati" && k && !why) return yatiAct(w, to);
   if (verb === "iade" && k?.tur === "metrobus") return iadeAct(w);
   if (verb === "tur" && k?.tur === "iskele" && !why && burasi(w) === FIRST) return iskeleAct(w, to);

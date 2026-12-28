@@ -36,6 +36,7 @@ export function zlotyKaldi(was: number, m: number): number {
 }
 /** The net minimum wage there, the average of each year from 2017 on (the law's gross, less what is taken off it); after them a little more than prices. */
 const ASGARI = [1459, 1530, 1634, 1921, 2062, 2364, 2747, 3242, 3511, 3606];
+export const ASGARI_PL = ASGARI[0];
 /** Wages there against 2017. */
 export function plUcret(m: number): number {
   const i = yil(m), son = ASGARI.length - 1;

@@ -63,8 +63,8 @@ import { allHere } from "../../core/late.ts";
 import { plUcret, zlotyde } from "../../core/para.ts";
 import { IS } from "../../world/money/varsova.ts";
 import { plTatil } from "../../world/work/sgh.ts";
-import { GENC_ARTI, calisabilir, gencMi, mektup, plMaas, sozu } from "../money/varsova.ts";
-import { seviyeNo } from "../street/lehce.ts";
+import { GENC_ARTI, calisabilir, gencMi, mektup, plMaas, sozleri, sozu } from "../money/varsova.ts";
+import { dilAdi, seviyeNo } from "../street/lehce.ts";
 import { yurdu } from "../street/sinir.ts";
 
 export { emptyCareer } from "../bare.ts";
@@ -91,6 +91,9 @@ const bits = (d: number): number => {
 export const rungOf = (c: Career): Rung => postOf(c.job!.post).rungs[c.job!.rung];
 /** Whether a post is in Warsaw, where wages are złoty, the feasts are other ones and one has to be let work (sim/money/varsova.ts). */
 const plde = (post: Pick<Post, "semt">): boolean => ulkesi(post.semt ?? FIRST) === "pl";
+/** Whether a post is in a country that is not one's own; and whether one may be put on its books. */
+const yabanci = (w: World, post: Pick<Post, "semt">): boolean => ulkesi(post.semt ?? FIRST) !== yurdu(w);
+const izinli = (w: World, post: Pick<Post, "semt">): boolean => !yabanci(w, post) || calisabilir(w, minuteOf(w), ulkesi(post.semt ?? FIRST));
 /** What a wage is worth here and now: the year and the district have their say in this one place. */
 export const wageNow = (w: World, pay: number, post?: Post): number => {
   const m = minuteOf(w);
@@ -127,7 +130,7 @@ export function lacks(w: World, post: Post, rung = 0): string | null {
   if (r.school && !(r.school === "lisans" ? p.school.level >= 3 : p.school.docs.includes(r.school))) return { saglik: "sağlık kursu belgesi istiyor", ticaret: "muhasebe belgesi istiyor", lisans: "üniversite diploması istiyor", kamu: "kamu sınavı istiyor" }[r.school];
   if (p.service.st === "kacak" && !post.small && !plde(post)) return "askerlik belgesi istiyor";
   // the first rung needs two hands; from the second on one is spoken to
-  if (rung > 0 && plde(post) && seviyeNo(w) < Math.min(3, rung)) return IS.dil.replace("{s}", ["", "A1", "A2", "B1"][Math.min(3, rung)]);
+  if (rung > 0 && yabanci(w, post) && seviyeNo(w) < Math.min(3, rung)) return IS.dil.replace("{s}", ["", "A1", "A2", "B1"][Math.min(3, rung)]).replace("Lehçe", dilAdi(w));
   if (r.need && p.rpg.attr[r.need[0]] < r.need[1]) return `${ATTR_LABELS[r.need[0]][0]} ${r.need[1]} istiyor`;
   const weeks = Math.ceil(r.weeks * learnt(p, post, rung));
   if ((c.exp[post.way] ?? 0) < weeks) return `${weeks} hafta deneyim istiyor`;
@@ -194,7 +197,7 @@ export function apply(w: World, id: string, ref = ""): string {
   if (why) return `Kâğıdın altında yazıyor: ${why}.`;
   const soz = sozu(w, id);
   if (soz) {
-    if (!calisabilir(w)) return `${bossOf(w, post).name}: ${IS.soz}.`;
+    if (!izinli(w, post)) return `${bossOf(w, post).name}: ${IS.soz}.`;
     delete p.ucus!.soz;
     return `${IS.basla} ${hire(w, post, Math.min(soz.rung, entryRung(w, post)), false)}`;
   }
@@ -493,11 +496,13 @@ function question(w: World, post: Post, step: number, way: Maker): { text: strin
   if (step === 2 && last?.why === "kovuldu") return { text: `"${postOf(last.post).name}… Oradan niye ayrıldın?" Cevabı biliyor gibi sordu.`, ways: [way("itiraf", "\"Kovuldum. Haklılardı\"", ["karizma", 4]), way("sucla", "\"Patronla anlaşamadık\""), way("sakla", "\"Orayı hiç bilmem\"", ["maske", 5])] };
   if (step === 2) return { text: `"Peki neden burası?"`, ways: [way("yakin", post.yol ? "\"Bu semti seviyorum\"" : post.ferry ? "\"Vapuru seviyorum\"" : "\"Mahalledenim, yürüyerek gelirim\""), way("para", "\"Kira ayın birinde\"", ["sokak", 3]), way("ovgu", "\"Burayı hep beğenirdim\"", ["karizma", 4])] };
   const r = post.rungs[c.at!.rung ?? 0], ay = wageNow(w, r.pay, post);
-  if (plde(post) && !calisabilir(w))
+  if (!izinli(w, post)) {
+    const S = sozleri(ulkesi(post.semt ?? FIRST));
     return {
-      text: `"${r.title}. Ayda ${tl(ay)}, ayın beşinde. ${IS.teklif}`,
-      ways: [way("mektup", IS.mektup), ...(post.small ? [{ ...way("elden", IS.kacak.replace("{n}", tl(Math.round(ay * OFF_BOOK)))), far: true }] : []), way("yok", "\"Düşünmem lazım\"")],
+      text: `"${r.title}. Ayda ${tl(ay)}, ayın beşinde. ${S.teklif}`,
+      ways: [way("mektup", S.mektup), ...(post.small ? [{ ...way("elden", S.kacak.replace("{n}", tl(Math.round(ay * OFF_BOOK)))), far: true }] : []), way("yok", "\"Düşünmem lazım\"")],
     };
+  }
   return {
     text: `"${r.title}. Ayda ${tl(ay)}, ayın beşinde. İki ay birbirimizi deneriz."${post.small ? " Sonra sesini alçalttı: \"Sigortasız olursa elden, biraz fazla veririm.\"" : ""}`,
     ways: [way("kabul", "\"Yarın buradayım\""), ...(post.small ? [way("elden", `Sigortasız, elden ${tl(Math.round(ay * OFF_BOOK))}`)] : []), way("yok", "\"Düşünmem lazım\"")],
@@ -783,7 +788,7 @@ export function askBooks(w: World): string {
   if (!j?.off) return "Sigortan zaten yatıyor.";
   if ((c.f.sgk ?? 0) > m) return `"Konuştuk ya" dedi ${bossOf(w, postOf(j.post)).name}. Bu ay bir daha açılmaz bu konu.`;
   c.f.sgk = m + 30 * DAY;
-  if (plde(postOf(j.post)) && !calisabilir(w)) return `"Önce kartın," dedi ${bossOf(w, postOf(j.post)).name}. "Deftere kartı olmayanın adı sığmıyor."`;
+  if (!izinli(w, postOf(j.post))) return `"Önce kartın," dedi ${bossOf(w, postOf(j.post)).name}. "Deftere kartı olmayanın adı sığmıyor."`;
   const ok = rnd2(w) < Math.min(0.92, chanceOf(p, { attr: "karizma", diff: 4 }) + (j.note >= 70 ? 0.25 : j.note < 40 ? -0.25 : 0)),
     boss = bossOf(w, postOf(j.post)).name;
   train(w, "karizma", ok ? 6 : 3);

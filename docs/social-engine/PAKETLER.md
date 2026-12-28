@@ -1534,7 +1534,7 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Uzun kalış vizesi (D):** okuldan kabul yazısı olana Rüzgâr Turizm'de açılır. Kabulü [G3](#g3-sgh-management) (SGH) verir.
 - **Lehçe:** telefonda günde altı kelime, 116 kelime. Üç kere doğru bilinen öğrenilir; A1 (15), A2 (42), B1 (80). Dil bilene gişede yeni form daha az çıkar. B1 belgesi sınavla alınır (cumartesi, on iki sorudan sekizi); vatandaşlık onu ister. Sınavın 120 avroluk ücreti **[Öneri]**.
 - **Teknik:** `sim/street/daire.ts` (`halim`: hayatın gişeden görünüşü), `sim/street/lehce.ts`; `Player.ucus` içinde `sira`, `kagit`, `basvuru`, `gecmis`, `cifte`, ayrıca `Player.dil`, hepsi isteğe bağlı. Tezgâh, yurt dışındaki semtin `<ön ek>daire` kimlikli binasında kendiliğinden açılır. Kayıt biçimi 11.
-- **Kalan:** Polonyalı doğana Türkiye ikameti (G5). İş sözleşmesi ve şirket [G4](#g4-varşovada-ev-ve-iş) ile geldi.
+- Polonyalı doğanın Türkiye ikameti [G5](#g5-polonyalı-doğmak), iş sözleşmesi ve şirket [G4](#g4-varşovada-ev-ve-iş) ile geldi.
 - **Sınav:** `tests/daire.test.ts`; sayfada `vatandas` (Lehçe sayfası dahil).
 
 ## G3 SGH Management
@@ -1567,6 +1567,23 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Teknik:** `sim/money/varsova.ts`, `world/money/varsova.ts`, yıllar `core/para.ts` (`plUcret`, `plDaire`, `zlotyKaldi`); iş `sim/work/career.ts` (`plde`), taşınma `sim/family/tasinma.ts`. Kayıtta isteğe bağlı `ucus.soz`, `ucus.pit`, `house.palet`; kayıt biçimi 11.
 - **Denge:** kendi kendine yaşayan karakterle dörder ay: ortak evde oturan ve barda çalışan ayda 200 zł artırıyor, aynı maaşla tek başına 1+1 tutan ayda 600 zł eksiliyor; Kadıköy'de oturan ayda 200–300 lira artırıyor.
 - **Sınav:** `tests/varsovaevi.test.ts`.
+
+## G5 Polonyalı doğmak
+
+**Yazıldı, yayınlanmadı.** Yasanın ve harçların kaynağı [KURESEL.md](KURESEL.md) içinde.
+
+- **Başlangıç:** karakter yaparken "Nerede başlıyorsun?" sorusu: İstanbul ya da Varşova. Varşova sekiz geçmiş verir (Łódź'dan gelen, tersaneden çıkan, Politeknik'i bırakan, Londra'dan dönen, dükkânı batan, istifa eden memur, Polonezköylü torun, SGH'yi kazanan). Her biri Daramcık'taki bir geçmişin eşidir; hikâyeler, huylar, nitelikler aynen işler. Ad, aile adı ve memleket Polonya'dandır.
+- **İlk sabah:** Śródmieście'de avluya bakan oda, SGH'yi kazananda Mokotów'daki yurt. Kapıyı ev sahibi çalar; kira, bir kavanoz, bir tabak. Üç cevap da bir yere varır. Hedefler Varşova'dan başlar, sınırın öte yanına uzanır.
+- **Aile:** trenle iki üç saat uzakta. Sazan, isim günü, mantar, iki günlük düğün; Noel arifesinde ve Paskalya'dan önce arar. Arada sınır varken ne onlar gelir ne sen otobüse binersin.
+- **Varşova'nın günleri:** Daramcık'ın bayramı, fırını, davulu orada görünmez; Varşova'nın on beş günü kendi sözüyle, kapalı günü kapalı.
+- **Türkiye'ye gitmek:** pasaport Yabancılar Dairesi'nin yan kapısından, otuz günde. Türkiye e-vize ister, telefondan alınır; 2 Mart 2020'den sonra istemez. Yüz seksen günde doksan gün.
+- **Türkiye'de kalmak:** ev tutulur, sigorta alınır, ikamet telefondan istenir. Çalışma izni için patron başvurur; ikinci basamak A1 Türkçe ister. Türkçe, Lehçe dersinin öteki yüzüdür. Beş yıl sonra vatandaşlık; yirmi ikisini geçmiş erkek askerliğini yapmış sayılır, geçmemişse şube arar.
+- **Nikâh Varşova'da:** Yabancılar Dairesi'nin üst katında. Yüzük, beyan (84 zł), yasanın istediği bir ay, sonra "evet". Varşova'da oturan herkese açık. İki günlük Polonya düğünü yazılmadı **[Öneri]**.
+- **Çocuk ve miras:** çocuğun adı Polonyaca sorulur. Miras kalana ülke, vatandaşlık ve dil de kalır; ölenin son durduğu yerde değil, evinde uyanır.
+- **Telefon:** banka, hat ve gazete Varşova'nınkidir (hepsi uydurma ad); Daramcık'ın grubu, Daramcık'tan biriyle tanışınca gelir. Yurt dışındayken Daramcık'ın günlük işleri önerilmez.
+- **Yan düzeltmeler (Türkiye'yi de ilgilendirir):** aile ziyaretinden, hastaneden ve uzun yoldan dönen, başka semtte oturuyorsa artık kendi kapısına döner; eskiden Daramcık'a düşüyordu. Başka semtin tramvayından inen o semtte kalır (Astra buldu, #586). Yazdığın ad, ülke değiştirince silinmez.
+- **Teknik:** `world/family/pl.ts`, `sim/time/dogum.ts`, `world/time/acilis.ts`, `sim/time/acilis.ts`, `world/street/gurbet.ts`, `sim/street/gurbet.ts`, `world/time/plgun.ts`; dönüş `sim/engine.ts: donus`; nikâh `sim/family/wedding.ts: nikahGrup`. Kayıtta isteğe bağlı `bio.kok`, `ucus.yurt`, `ucus.evize`, `ucus.nikah`; kayıt biçimi 11.
+- **Sınav:** `tests/dogum.test.ts`; Varşova'nın günleri `tests/varsovaevi.test.ts`.
 
 ## V5 Duraklar
 

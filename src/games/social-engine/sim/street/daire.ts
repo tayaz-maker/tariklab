@@ -20,9 +20,14 @@ import { text } from "../phone.ts";
 import { bump } from "../stats.ts";
 import { burasi, evSemti, ulkesi } from "../yer.ts";
 import { seviyeNo } from "./lehce.ts";
+import { ageOf } from "../work/career.ts";
+import { nikahAl, nikahGrup } from "../family/wedding.ts";
+import { GURBET } from "../../world/street/gurbet.ts";
+import { pasaportAl, pasaportGrup, vatandasOldu } from "./gurbet.ts";
 import { damgalandin, hakki, yurdu } from "./sinir.ts";
 
-const HEP = 1e9, YIL = 365;
+export const HEP = 1e9;
+const YIL = 365;
 /** About what people in and around Warsaw earned in 2017, gross, in a year. */
 const ORTALAMA_ZL = 12 * 5300;
 const GISE_DK = 5, SON_NO = 92;
@@ -47,7 +52,7 @@ export function halim(w: World, ulke: UlkeId, m = minuteOf(w)): Hal {
     evli: es && ulkesi(semtinden(es)) === ulke ? (m - p.love.since) / DAY / YIL : undefined,
     yil: kesintisiz(w, (q) => burada(q) && q.tur !== "vize", m), ogrenciYili: kesintisiz(w, (q) => burada(q) && q.id.includes("ogrenci"), m),
     esIzni: kesintisiz(w, (q) => burada(q) && /\.(es|aile)$/.test(q.id) && q.tur === "gecici", m), surekli: kesintisiz(w, (q) => burada(q) && q.tur === "surekli", m),
-    dil: ulke === "tr" ? yurdu(w) === "tr" : !!p.dil?.b1,
+    dil: yurdu(w) === ulke || !!p.dil?.b1,
     gelir: !!(p.career.job && !p.career.job.off) || !!p.shop || !!p.career.pension || p.fin.bank >= 4000,
     // each branch of one's own there has one person on its books; what the last day of them left, over a year, against what people there earn in one
     calisan: subeler.length, sirketGeliri: (subeler.reduce((v, b) => v + Math.max(0, b.ciro - b.gider), 0) * 300 * zlotyde(m)) / (ORTALAMA_ZL * plUcret(m)),
@@ -65,6 +70,7 @@ const siram = (w: World, m: number): number => (w.player.ucus?.sira?.g === dayOf
 /** At the window: from when one's number comes up until the fifth after it. */
 const sirasi = (no: number, m: number): boolean => no > 0 && simdiki(m) >= no && simdiki(m) < no + 6;
 const gelecek = (no: number, m: number): number => Math.max(0, hm(8) + (no - 1) * GISE_DK - todOf(m));
+const pick = (w: World, m: number): string => DAIRE.sub[Math.floor(hash(w.seed, dayOf(m), 972) * DAIRE.sub.length)];
 const off = (why: string | false | undefined): { off?: string } => (why ? { off: why } : {});
 
 export function daireView(w: World): View {
@@ -74,7 +80,7 @@ export function daireView(w: World): View {
   // before it opens there is the list on the bonnet of a car
   if (dowOf(m) < 5 && tod >= hm(5) && tod < hm(8)) return { ...v, sub: "Kapı kapalı, önünde kırk kişi. Aralarında bir liste dolaşıyor.", groups: [{ title: "Liste", note: no ? `Numaran ${no}. Kapı sekizde açılır.` : "Resmî değil ama herkes uyuyor.", actions: no ? [{ id: "bekle", label: `Kapıda bekle · ${gelecek(no, m)} dk` }] : [{ id: "liste", label: "Adını yazdır" }] }] };
   if (!acik(m)) return { ...v, closed: DAIRE.kapali, groups: [] };
-  if (h?.tur === "yurttas") return { ...v, sub: DAIRE.vatandas, groups: [] };
+  if (h?.tur === "yurttas") return { ...v, sub: yurdu(w) === "pl" ? pick(w, m) : DAIRE.vatandas, groups: [...(yurdu(w) === "pl" ? pasaportGrup(w) : []), ...nikahGrup(w)] };
   const groups: Group[] = [], numara = verilecek(w, m), k = (ad: string): boolean => (u?.kagit?.[ad] ?? 0) > m;
   if (sirasi(no, m)) {
     const hal = halim(w, ulke, m);
@@ -89,11 +95,13 @@ export function daireView(w: World): View {
     { id: "foto", label: `Fotoğraf kabini · ${tl(ucret(30))}`, ...off(k("foto") ? "çekildi" : para < ucret(30) ? "yetmiyor" : "") }, { id: "kopya", label: `Fotokopi · ${tl(ucret(6))}`, ...off(k("kopya") ? "hazır" : para < ucret(6) ? "yetmiyor" : "") },
     { id: "sigorta", label: `Sağlık sigortası, bir yıl · ${tl(ucret(560))}`, ...off(k("sigorta") ? "geçerli" : para < ucret(560) ? "yetmiyor" : "") },
   ] });
-  return { ...v, groups };
+  return { ...v, groups: [...groups, ...nikahGrup(w)] };
 }
 export function daireAct(w: World, action: string): string {
   const p = w.player, m = minuteOf(w), a = daireView(w).groups.flatMap((g) => g.actions).find((x) => x.id === action), u = (p.ucus ??= {}), [verb, id] = action.split(":"), ucret = (n: number): number => Math.max(1, Math.round(n / zlotyde(m)));
   if (!a || a.off) return a?.off ? `${a.off.replace(/^./, (c) => c.toLocaleUpperCase("tr"))}.` : "";
+  if (verb === "plpas") return pasaportAl(w);
+  if (verb === "nk") return nikahAl(w, id);
   if (verb === "liste" || verb === "numara") {
     // the earlier one is there, the nearer the top of the list one stands
     const no = verb === "liste" ? 2 + Math.floor((todOf(m) - hm(5)) / 18) + rint2(w, 0, 2) : verilecek(w, m);
@@ -161,7 +169,7 @@ export function daireMinute(w: World, m: number): void {
     u.cifte = b.ulke;
     delete u.izin;
     bump(w.player, "moral", 14);
-    return void text(w, "konsolos", DAIRE.yurttas);
+    return void text(w, "konsolos", b.ulke === "tr" ? `${GURBET.yurttas}${vatandasOldu(w, ageOf(w), m)}` : DAIRE.yurttas);
   }
   const ilk = !u.gecmis?.some(([id]) => id === q.id), gun = suresi(q, ilk), son = gun ? g + gun : HEP;
   // the one before it ends where this one begins

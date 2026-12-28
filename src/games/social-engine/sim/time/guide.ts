@@ -5,7 +5,7 @@ import { clockText, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { BUILDINGS, SERVICES, SPOTS, buildingById, homeOfTier, homeSpots, isHere, isOpenAt, venueAt } from "../../world/district.ts";
 import { ITEMS } from "../../world/people.ts";
 import { ROOMS } from "../../world/work/shops.ts";
-import { GOALS, goalMet, nextGoal, type Goal } from "./goals.ts";
+import { goalMet, hedefler, nextGoal, type Goal } from "./goals.ts";
 import { moving, visible } from "../people/npc.ts";
 import { openingLead } from "./opening.ts";
 import { BUCKET, atWork, evSahibi, dative, homeId, priceFor, tillOf, wantsRunner } from "../player.ts";
@@ -72,7 +72,7 @@ const spot = (w: World, type: string): Place | null => {
 };
 const counter = (w: World, id: string): Place => {
   const s = SERVICES.filter((q) => q.id === id).sort((a, b) => far(w, a.x, a.y) - far(w, b.x, b.y))[0];
-  return { at: [s.x, s.y], svc: id };
+  return s ? { at: [s.x, s.y], svc: id } : {};
 };
 const at = (id: string): Place => ({ at: [SPOTS[id].x, SPOTS[id].y] });
 /** Whoever is at a counter now with something the purse can pay for that does `what` ("ate", "tea"). */
@@ -163,6 +163,8 @@ const WHERE: Record<string, (w: World) => Place | null> = {
     return { at: [x + 0.5, y + 0.6], svc: `yer:${id}` };
   },
   home: (w) => counter(w, "pasaj"),
+  plev: (w) => counter(w, "emlak"),
+  pldil: () => ({ app: "lehce" }),
 };
 
 const place = (w: World, g: Goal): Place | null => WHERE[g.id]?.(w) ?? null;
@@ -202,15 +204,16 @@ function leadAt(w: World, held: string): Lead | null {
   if (told) return told;
   if (morning) {
     const n = w.npcs.find((q) => q.id === morning.id)!;
-    return { id: "sabah", chapter: GOALS[0].chapter, text: morning.text, ...(visible(n) ? { at: [n.x, n.y] as [number, number], npc: n.id } : {}), opts: ["give", "story:"] };
+    return { id: "sabah", chapter: "İlk gün", text: morning.text, ...(visible(n) ? { at: [n.x, n.y] as [number, number], npc: n.id } : {}), opts: ["give", "story:"] };
   }
   const load = carry();
   if (load) return load;
   const first = nextGoal(w);
   if (!first) return null;
   // a goal that cannot be had just now (the bed at noon, a shut shop) gives way to the next one that can
-  const from = GOALS.indexOf(first),
-    chapter = GOALS.slice(from).filter((g) => g.chapter === first.chapter && !goalMet(w, g)).sort((a, b) => Number(b.id === held) - Number(a.id === held));
+  const l = hedefler(w),
+    from = l.indexOf(first),
+    chapter = l.slice(from).filter((g) => g.chapter === first.chapter && !goalMet(w, g)).sort((a, b) => Number(b.id === held) - Number(a.id === held));
   for (const g of chapter) {
     const where = place(w, g);
     if (where) return { id: g.id, chapter: g.chapter, text: g.text(w), ...where };

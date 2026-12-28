@@ -125,6 +125,8 @@ export function kontrat(w: World, tier: number, semt: string, mulk = ""): string
 }
 
 // ---- the day itself --------------------------------------------------------------------------------------------------------------------------
+/** Before one's own door, on the map one is on. */
+export const evOnu = (w: World): { x: number; y: number } => (([x, y]) => ({ x, y }))(door(w));
 const door = (w: World): [number, number] => {
   const d = buildingById(homeOfTier(w.player.home.tier)).door!.out;
   return [d[0] + 0.5, d[1] + 0.5];

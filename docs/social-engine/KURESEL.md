@@ -17,7 +17,7 @@ Sahibinin sözü **[Karar]** (28 Aralık 2026, 00:16): "şimdi oyunu artık glob
 | **G2b** | Oturum dairesi ve sırası, uzun kalış (D) vizesi, dil (Lehçe) ([PAKETLER.md](PAKETLER.md#g2b-oturum-ve-lehçe)) | Claude | **Yazıldı, yayınlanmadı** |
 | **G3** | SGH Management: kabul, altı dönem, kampüs arkadaşları ve sevgili, hepsi yetişkin ([PAKETLER.md](PAKETLER.md#g3-sgh-management)) | Claude | **Yazıldı, yayınlanmadı** |
 | **G4** | İş, ev, banka, vergi, kira: Varşova'nın 2017 ekonomisi zloty ile ([PAKETLER.md](PAKETLER.md#g4-varşovada-ev-ve-iş)) | Claude | **Yazıldı, yayınlanmadı** |
-| **G5** | Polonyalı doğmak: Varşova'da başlangıç, Lehçe adlar, Türkiye'ye taşınma ve oradaki ikamet | Claude | Yok |
+| **G5** | Polonyalı doğmak: Varşova'da başlangıç, Lehçe adlar, Türkiye'ye taşınma ve oradaki ikamet ([PAKETLER.md](PAKETLER.md#g5-polonyalı-doğmak)) | Claude | **Yazıldı, yayınlanmadı** |
 | **G6** | Varşova'nın kalan semtleri ve kendi oyunları | Astra, Claude | Yok |
 
 Sıra **[Öneri]**: Astra G1'i çizerken Claude G2'yi yazar; ikisi birlikte yayınlanır. İstanbul'un kalan beş semti Varşova'dan önce gelir ([ASTRA.md](ASTRA.md)).
@@ -53,7 +53,10 @@ Sıra **[Öneri]**: Astra G1'i çizerken Claude G2'yi yazar; ikisi birlikte yay�
 
 - **Polonya'da yatırımla vatandaşlık yoktur.** Yatırım yalnız şirket üzerinden oturuma götürür; oyunda da öyle olacak. Yatırımla vatandaşlık Türkiye tarafında vardır.
 - **Kısa kalış:** Schengen vizesiyle yüz seksen günde en çok doksan gün; giriş ve çıkış günü de sayılır. Hesabı `sim/street/sinir.ts`.
-- 440 ve 640 zł resmî listeden doğrulandı (28 Aralık 2026, [Poznań valiliği](https://migrant.poznan.uw.gov.pl/en/node/2101)). `teyit` işaretli kalan satırlar (Türkiye ikamet harçları, 2022 sınırı) G5'te bir kez daha bakılmadan oyuncudan para istemez.
+- **Türkiye'ye girmek:** Polonya vatandaşından vize 2 Mart 2020'de kalktı (Resmî Gazete, NTV haberi); önce e-vize gerekirdi, o da yüz seksen günde doksan gün verir.
+- **Türkiye'nin harçları:** 2017'de çalışma izni ve ikamet belgesinin kâğıt bedeli 63 lira olarak doğrulandı. İkametin kendi harcı ülkeye ve süreye göre değişir; oyundaki 350 lira yuvarlak bir rakamdır **[Öneri]**, `teyit` işareti bu yüzden durur.
+- **Nikâh:** Polonya'da beyandan sonra yasa bir ay bekletir (Aile Kanunu, madde 4); nikâh dairesinin harcı 84 zł.
+- 440 ve 640 zł resmî listeden doğrulandı (28 Aralık 2026, [Poznań valiliği](https://migrant.poznan.uw.gov.pl/en/node/2101)).
 
 ## SGH Management
 
@@ -90,7 +93,7 @@ Sıra **[Öneri]**: Astra G1'i çizerken Claude G2'yi yazar; ikisi birlikte yay�
 ## İki yönlü hayat
 
 - **Türk doğ, Varşova'ya git:** okul, iş, eş ya da şirket. Her yolun kâğıdı, süresi, kuyruğu ayrı. İzin biterse gidilir; kaçak kalmanın bedeli vardır.
-- **Polonyalı doğ, Türkiye'ye gel:** ikamet (ev, okul, iş, aile), sonra vatandaşlık (evlilik, beş yıl ya da yatırım). Askerlik kâğıdı ona çıkmaz; Türk vatandaşı olursa ne olacağı G5'te yasadan bakılacak.
+- **Polonyalı doğ, Türkiye'ye gel:** ikamet (ev, okul, iş, aile), sonra vatandaşlık (evlilik, beş yıl ya da yatırım). Askerlik kâğıdı ona çıkmaz; Türk vatandaşı olursa: 7179 sayılı Askeralma Kanunu, madde 43 (vatandaşlığa girdiği yıl yirmi iki ve üstü yaşta olan askerliğini yapmış sayılır). Yazıldı: [G5](PAKETLER.md#g5-polonyalı-doğmak).
 - **Aşk:** okuldan, işten, komşudan. Herkes yetişkin; açık sahne yazılmaz. Evlenen eş taşınır (`esle`), oturum evlilikle değişir.
 - **Dil:** Lehçe 0'dan B2'ye; bilmeyen market dışında konuşamaz, B1 olmadan pasaport yok. Türkiye'ye gelen Polonyalı için aynısı Türkçe.
 

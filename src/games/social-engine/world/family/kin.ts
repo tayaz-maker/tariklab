@@ -6,6 +6,7 @@
 // q per cent of what is owed to them.
 import type { Attr } from "../../core/types.ts";
 import type { Way } from "../work/moments.ts";
+import { TOWNS_PL } from "./pl.ts";
 
 export type Town = {
   id: string;
@@ -17,8 +18,9 @@ export type Town = {
   koli: string;
   /** What they say about the place, always. */
   hava: string;
-  /** Too far for a coach. */
+  /** Too far for a coach; or there is a train. */
   air?: boolean;
+  tren?: boolean;
 };
 export const TOWNS: Town[] = [
   { id: "ordu", name: "Ordu", hours: 14, fare: 85, koli: "fındık, mısır unu ve kapağı bantlı turşu", hava: "Burada yağmur var. Burada hep yağmur var." },
@@ -58,7 +60,7 @@ export const HOUSES: House[] = [
   { id: "dagilmis", name: "Dağılmış", text: "İki ev, iki anahtar, tek çocukluk. Bayramın sabahı ayrı, öğleni ayrıydı.", anne: ["kuaför", "muhasebeci", "terzi"], baba: ["kamyoncu", "emlakçı", "\"serbest\""], can: [300, 1500], baski: 0.7 },
 ];
 export const houseOf = (id: string): House => HOUSES.find((q) => q.id === id) ?? HOUSES[3];
-export const townOf = (id: string): Town => TOWNS.find((q) => q.id === id) ?? TOWNS[2];
+export const townOf = (id: string): Town => TOWNS.find((q) => q.id === id) ?? TOWNS_PL.find((q) => q.id === id) ?? TOWNS[2];
 export const KIN_NAMES = {
   anne: ["Emine", "Hatun", "Fadime", "Sevim", "Gülizar", "Nezahat", "Şerife", "Melahat", "Zehra", "Hanife", "Saniye", "Türkan"],
   baba: ["Mustafa", "İsmet", "Rıza", "Hüseyin", "Bekir", "Osman", "Kâzım", "Dursun", "Yaşar", "Ali İhsan", "Cemal", "Sabri"],

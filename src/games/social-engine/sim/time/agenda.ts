@@ -31,6 +31,8 @@ import { visits } from "../body/clinic.ts";
 import { roofDates } from "../money/dues.ts";
 import { wheelDates } from "../street/garage.ts";
 import { lehceDates } from "../street/lehce.ts";
+import { yurdu } from "../street/sinir.ts";
+import { burasi, evSemti, ulkesi } from "../yer.ts";
 import { sghDates } from "../work/sgh.ts";
 import { ucusDates } from "../street/ucus.ts";
 import { caperDates } from "../crime/caper.ts";
@@ -354,7 +356,7 @@ export function agenda(w: World, days = 31): Entry[] {
   if (fam?.visit) add("misafirlik", m < fam.visit.from ? fam.visit.from : fam.visit.until, "aile", m < fam.visit.from ? "Memleketten geliyorlar" : "Memlekete dönüyorlar", "evde ol, kapı çalınca üzülmesinler");
   if (fam?.debt) add("evborcu", Math.max(m, fam.due), "para", "Eve borcunun günü", `${tl(fam.debt)} · faizsiz, dilsiz değil`, { heavy: m > fam.due });
   const feast = feastFrom(day);
-  add("bayram", feast.day * DAY + hm(8), "takvim", feast.name, `${feast.days} gün · memlekette sofra kurulur`);
+  if (yurdu(w) === "tr" || ulkesi(evSemti(w)) === "tr") add("bayram", feast.day * DAY + hm(8), "takvim", feast.name, `${feast.days} gün · memlekette sofra kurulur`);
   if (p.ortak?.f.cik) add("ortak", p.ortak.f.cik, "hayat", "Ev arkadaşın çıkıyor", p.ortak.owed ? `borcu ${tl(p.ortak.owed)}` : "bir raf boşalacak");
   for (const q of kidDates(w, days)) add(q.id, q.m, "aile", q.title, q.note);
   for (const q of visits(w)) add(`kontrol:${q.k}`, Math.max(m, q.m), "saglik", `${q.name}: kontrol`, "Köşe Han, giriş kat");
@@ -362,6 +364,6 @@ export function agenda(w: World, days = 31): Entry[] {
   if (p.love.expecting) add("bebek", p.love.expecting, "saglik", "Bebek bekleniyor", "aşağı yukarı");
   if (p.love.divorce) add("bosanma", p.love.divorce.until, "polis", "Boşanma davası", "karar günü", { heavy: true });
   if ((p.story.hasan?.f.meets ?? 0) > 0) add("toplanti", (day + ((3 - dowOf(m) + 7) % 7)) * DAY + hm(20) + (dowOf(m) === 3 && todOf(m) > hm(21, 30) ? 7 * DAY : 0), "konus", "Perşembe toplantısı", "muhtarlığın alt katı");
-  if (!marketOpen(m)) add("pazar", (day + ((1 - dowOf(m) + 7) % 7) + (dowOf(m) === 1 && todOf(m) >= hm(18) ? 7 : 0)) * DAY + hm(7, 30), "tokluk", "Salı pazarı", "sabah tezgâhlara el lazım");
+  if (!marketOpen(m) && ulkesi(burasi(w)) === "tr") add("pazar", (day + ((1 - dowOf(m) + 7) % 7) + (dowOf(m) === 1 && todOf(m) >= hm(18) ? 7 : 0)) * DAY + hm(7, 30), "tokluk", "Salı pazarı", "sabah tezgâhlara el lazım");
   return out.sort((a, b) => a.m - b.m || a.id.localeCompare(b.id));
 }

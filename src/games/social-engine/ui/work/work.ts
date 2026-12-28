@@ -10,7 +10,7 @@ import { whenWord } from "../../sim/time/agenda.ts";
 import { faceLook, portrait } from "../../render/folk.ts";
 import { saati, ulkesi } from "../../sim/yer.ts";
 import { calisabilir } from "../../sim/money/varsova.ts";
-import { hakki } from "../../sim/street/sinir.ts";
+import { hakki, yurdu } from "../../sim/street/sinir.ts";
 import { IS } from "../../world/money/varsova.ts";
 import { FIRST } from "../../world/district.ts";
 import { esc } from "../esc.ts";
@@ -106,7 +106,7 @@ export function jobPage(w: World, act: Act, rows: (r: [string, string][]) => str
     sev = severance(w),
     next = nextShift(w);
   return `<div class="ph-job on"><b>${esc(rungOf(c).title)} · ${esc(post.name)}</b><small>${esc(terms(w, post, j.rung, j.pay))}${j.off ? " · elden, sigortasız" : ""}</small>${bar(j.note)}<small>${esc(bossOf(w, post).name)}: ${j.note >= 80 ? "sana güveniyor" : j.note >= 60 ? "senden memnun" : j.note >= 40 ? "seni izliyor" : j.note >= 20 ? "canı sıkkın" : "sabrı bitti"}${j.miss ? ` · bu ay ${j.miss} gün gelmedin` : ""}</small></div>
-    ${rows([["Sıradaki mesai", next ? whenWord(w, next) : "—"], ...(ulkesi(post.semt ?? FIRST) === "pl" ? [[IS.hak, calisabilir(w) ? (hakki(w, "pl")?.ad ?? "var") : "yok"] as [string, string]] : []), ...(m < j.trial ? [["Deneme", `${dateText(j.trial, false)} gününe dek`] as [string, string]] : []), ["Bu ay çalıştığın", `${Math.floor(j.worked)} gün`], ["Sıradaki basamak", up ? `${up.title} · ${tl(wageNow(w, up.pay, post))}${why ? ` · ${why}` : j.note < 70 ? " · patron 70 puan bekliyor" : " · koltuk boşalınca"}` : "en üsttesin"], ["Yanındaki", mateOf(w, post).name], ...paid])}
+    ${rows([["Sıradaki mesai", next ? whenWord(w, next) : "—"], ...(ulkesi(post.semt ?? FIRST) !== yurdu(w) ? [[IS.hak, calisabilir(w, m, ulkesi(post.semt ?? FIRST)) ? (hakki(w, ulkesi(post.semt ?? FIRST))?.ad ?? "var") : "yok"] as [string, string]] : []), ...(m < j.trial ? [["Deneme", `${dateText(j.trial, false)} gününe dek`] as [string, string]] : []), ["Bu ay çalıştığın", `${Math.floor(j.worked)} gün`], ["Sıradaki basamak", up ? `${up.title} · ${tl(wageNow(w, up.pay, post))}${why ? ` · ${why}` : j.note < 70 ? " · patron 70 puan bekliyor" : " · koltuk boşalınca"}` : "en üsttesin"], ["Yanındaki", mateOf(w, post).name], ...paid])}
     <h4>İzin</h4>${act("izin:1", j.leave ? "Bir gün izin kullan" : "Bir gün izin iste · ücretsiz", j.away > dayOf(m) ? "izindesin" : "")}${j.leave >= 7 ? act("izin:7", `Bir hafta yıllık izin · ${j.leave} gün hakkın var`, j.away > dayOf(m) ? "izindesin" : "") : ""}
     ${j.off ? `<h4>Sigorta</h4><p class="ph-none">Sigortan yatmıyor: ilacın, hastanen senden; bu günler emekliliğe sayılmaz.</p>${act("sigorta", "Sigortamı yaptır de")}${act(asking === "sikayet" ? "sikayet:evet" : "sikayet:sor", asking === "sikayet" ? "Eminim, şikâyet ediyorum" : "Kuruma şikâyet et", "", asking === "sikayet" ? "hang" : "")}` : ""}
     <h4>Ayrılmak</h4><p class="ph-none">${sev.sum ? `Çıkarılırsan ${tl(sev.sum)} tazminat alırsın; kendin ayrılırsan almazsın.` : "Kendin ayrılırsan yalnız çalıştığın günlerin parasını alırsın."}</p>${old}${act(asking === "istifa" ? "istifa:evet" : "istifa:sor", asking === "istifa" ? "Eminim, istifa ediyorum" : "İstifa et", "", asking === "istifa" ? "hang" : "")}`;

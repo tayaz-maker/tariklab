@@ -17,13 +17,15 @@ import { fromPurse } from "../money/estate.ts";
 import { text } from "../phone.ts";
 import { cikisHarci, pasaportYeri } from "../play/yol.ts";
 import { bump } from "../stats.ts";
-import { burasi, evSemti } from "../yer.ts";
+import { burasi, evSemti, ulkesi } from "../yer.ts";
+import { ulkeOf } from "../../world/ulke.ts";
+import { evizeAl, evizeGrup, gurbetMinute } from "./gurbet.ts";
 import type { BusTicket } from "./otobus.ts";
 import { daireMinute } from "./daire.ts";
 import { lehceMinute } from "./lehce.ts";
 import { sghMinute } from "../work/sgh.ts";
 import { varsovaMinute } from "../money/varsova.ts";
-import { asim, gectin, hakki, nereden, sinirMinute, sinirWhy, yasakGunu, yurdu } from "./sinir.ts";
+import { asim, gectin, hakki, nereden, sinirMinute, sinirWhy, vizesiz, yasakGunu, yurdu } from "./sinir.ts";
 
 const fill = (t: string, v: Record<string, string>): string => t.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
 /** "bugün 14.20", "yarın 09.15", "3 Mayıs 11.40". */
@@ -126,10 +128,11 @@ export function ucakView(w: World, why = ""): View {
       { id: "ui:bilet", label: `İptal et · ${tl(q25(b.tl * 0.4))} iade` },
     ] });
   }
+  if (ucakIlleri(w).some((il) => ulkeOf(SEMTLER.find((s) => ilOf(s.ilce)?.id === il)?.ilce ?? "") === "tr") && ulkesi(burasi(w)) !== "tr") groups.push(...evizeGrup(w));
   for (const il of ucakIlleri(w)) {
     const bugun = l.flatMap((a) => ucuslar(w, dayOf(m), a.id, il)).filter((q) => yetisir(w, q) >= m).sort((x, y) => x.kalkis - y.kalkis).slice(0, 4);
     const kagit = bugun[0] ? olmaz(w, bugun[0]) : "";
-    groups.push({ title: ilAdi(il), note: nereden(kagit, pasaportYeri(m) === "karakol") || (bugun.length ? undefined : "Bugün yetişeceğin uçak kalmadı."), actions: [
+    groups.push({ title: ilAdi(il), note: nereden(kagit, pasaportYeri(m) === "karakol", yurdu(w)) || (bugun.length ? undefined : "Bugün yetişeceğin uçak kalmadı."), actions: [
       ...bugun.map((q) => ({ id: `uc:${il}:${q.a}:${q.no.replace(" ", "_")}`, label: satir(q), off: why || olmaz(w, q) || (para < fiyat(w, q) ? "paran yetmiyor" : undefined) })),
       ...(b ? [] : ERKEN.filter(([g]) => g > 0).reverse().flatMap(([g]) => {
         const q = ileri(w, il, g);
@@ -144,6 +147,7 @@ const ileri = (w: World, il: string, g: number): Bilet | undefined =>
   buradan(burasi(w)).flatMap((a) => ucuslar(w, dayOf(minuteOf(w)) + g, a.id, il)).filter((q) => todOf(q.kalkis) >= hm(9)).sort((x, y) => fiyat(w, x) - fiyat(w, y))[0];
 export function ucakAct(w: World, action: string): string {
   const [verb, il, a, no] = action.split(":"), p = w.player, m = minuteOf(w), b = p.ucus?.bilet;
+  if (verb === "uv") return evizeAl(w);
   if (verb === "ui") {
     if (!b) return "İptal edilecek bilet yok.";
     const v = q25(b.tl * 0.4);
@@ -431,7 +435,7 @@ function ilerle(w: World, u: Uc, m: number): void {
     uyan(w, u, m);
     if (u.dis) {
       adima(w, u, m, "giris", GISE);
-      return giseye(w, u, m, yurdu(w) === alanOf(u.b).ulke ? ["pas"] : ["pas", "vize"]);
+      return giseye(w, u, m, yurdu(w) === alanOf(u.b).ulke || (yurdu(w) === "pl" && vizesiz(m) && hakki(w, "tr", m)?.tur === "kisa") ? ["pas"] : ["pas", "vize"]);
     }
     return banda(w, u, m);
   }
@@ -517,6 +521,7 @@ export function ucusMinute(w: World, m: number): void {
   if (!u) return;
   daireMinute(w, m);
   sinirMinute(w, m);
+  if (u.yurt) gurbetMinute(w, m);
   const b = u.bilet;
   if (b && todOf(m) === hm(19) && dayOf(b.kalkis) === dayOf(m) + 1) text(w, "havayolu", fill(UCMESAJ.yarin, { no: b.no, s: clockText(b.kalkis), a: alanOf(b.a).ad }));
   if (b && m > b.kalkis) {

@@ -9,7 +9,7 @@ import { nestMinute } from "./money/nest.ts";
 import { daysMinute } from "./time/days.ts";
 import { chaseMinute, chaseTick } from "./crime/chase.ts";
 import { garageMinute } from "./street/garage.ts";
-import { FIRST } from "../world/district.ts";
+import { FIRST, isKnown } from "../world/district.ts";
 import { layStreet } from "../world/time/fairs.ts";
 import { openingMinute } from "./time/opening.ts";
 import { DOLU } from "../core/genelge.ts";
@@ -37,7 +37,7 @@ import { furnish, houseMinute } from "./family/house.ts";
 import { crewMinute } from "./crime/crew.ts";
 import { aimsMinute } from "./people/aims.ts";
 import { gossipMinute } from "./people/gossip.ts";
-import { tasinMinute } from "./family/tasinma.ts";
+import { evOnu, tasinMinute } from "./family/tasinma.ts";
 import { kayipMinute } from "./play/kayip.ts";
 import { mekanMinute } from "./play/mekan.ts";
 import { yerkoseMinute } from "./crime/yerkose.ts";
@@ -82,12 +82,12 @@ import { aksMinute } from "./play/aksam.ts";
 import { disMinute, disTick } from "./play/dis.ts";
 import { dogMinute, dogTick } from "./people/kopek.ts";
 import { secretStep } from "./people/secret.ts";
-import { burasi, disarida, evdenUzak, semtiOf, yerles } from "./yer.ts";
+import { burasi, disarida, evSemti, evdenUzak, semtiOf, ulkesi, yerles } from "./yer.ts";
 import { gunMinute } from "./semtgunu.ts";
 import { gec, semtHaberi, yoldaMinute } from "./gecis.ts";
 import { iadeDakika } from "./street/metrobus.ts";
 import { ucusMinute } from "./street/ucus.ts";
-import { kayitOf } from "../world/areas/index.ts";
+import { kapilarOf, kayitOf } from "../world/areas/index.ts";
 import { iklim } from "../world/ulke.ts";
 
 export function rollWeather(w: World, m: number): void {
@@ -243,6 +243,21 @@ function minute(w: World, m: number): void {
   if (w.player.racon) raconMinute(w, m);
 }
 
+/** Let out of a ward or a cell, or off a coach: at the pier of Daramcık for whoever lives there, before one's own door for whoever lives in another
+ *  quarter; and never over a border, where one is put down at the way out of the quarter one was in. */
+function donus(w: World): void {
+  const p = w.player, at = { x: p.x, y: p.y }, ev = evSemti(w), ayni = (id: string): boolean => ulkesi(id) === ulkesi(burasi(w));
+  if (ev !== FIRST && ayni(ev) && isKnown(ev)) {
+    gec(w, ev);
+    Object.assign(p, evOnu(w), { fx: 0, fy: 1 });
+  } else if (ayni(FIRST)) {
+    gec(w, FIRST);
+    Object.assign(p, at);
+  } else {
+    const k = kapilarOf(burasi(w))[0];
+    Object.assign(p, { x: k.x, y: k.y, fx: 0, fy: 1 });
+  }
+}
 /** A minute in another quarter. What is about the player goes on wherever they are: hunger, money, papers, the telephone, a conversation. What is
  *  about Daramcık's own streets waits there. A local station can let somebody out a long way from where they were taken in. Only the
  *  moves after that release still need to be checked for a return to Daramcık. */
@@ -251,7 +266,8 @@ function elsewhere(w: World, m: number): void {
   let { x, y } = p;
   pricesMinute(w, m);
   const out = playerMinute(w, m);
-  if (out === "karakol") ({ x, y } = p);
+  if (w.player.opening?.f.pl) openingMinute(w, m); // the first morning of whoever wakes in Warsaw
+  if (out === "karakol" || out === "burada") ({ x, y } = p);
   if (w.dogs?.length) dogMinute(w, m);
   fightMinute(w, m);
   marketMinute(w, m);
@@ -309,11 +325,7 @@ function elsewhere(w: World, m: number): void {
     weddingMinute(w, m);
     houseMinute(w, m);
   }
-  if (disarida(w) && (out === FIRST || Math.abs(p.x - x) + Math.abs(p.y - y) > 3)) {
-    const at = { x: p.x, y: p.y };
-    gec(w, FIRST);
-    Object.assign(p, at);
-  }
+  if (disarida(w) && (out === FIRST || Math.abs(p.x - x) + Math.abs(p.y - y) > 3)) donus(w);
   tasinMinute(w, m); // (which puts one down before a door of this quarter)
   yerkoseMinute(w, m);
   if (w.player.racon) raconMinute(w, m);

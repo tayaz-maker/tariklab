@@ -3672,6 +3672,8 @@ and saves are untouched. What was found and repaired:
 - Istanbul has its last five quarters: Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir and Emirgan, each with a property of its own. Every stop has a building; fourteen stations of the metrobus have their own skyline.
 - Warsaw, by air: Śródmieście and Mokotów with seventy-two neighbours, its metro as of 2027, the office for foreigners from the queue to the passport, Polish, six words a day, and SGH, from the application to the diploma and what Ankara says to it. `player.dil` and `school.at.harc` are optional.
 - To live there: a contract signed there, rent and wages in złoty that keep their worth, a letter for whoever has no card yet, and what working without one costs. `ucus.soz`, `ucus.pit` and `house.palet` are optional. Under it: Astra's standing list of jobs (`docs/social-engine/ASTRA.md`).
+- Born in Warsaw: the creator asks where a life begins; eight pasts, a first morning, a family and feasts of that country, an e-visa and a residence permit for Turkey, its citizenship, and a registry office in Warsaw. `bio.kok`, `ucus.yurt`, `ucus.evize` and `ucus.nikah` are optional.
+- Whoever lives in another quarter comes home there from a ward or a journey, not to Daramcık; a ride on the tram of another quarter ends in it.
 - After 2017 the removal van and the week's money of a corner no longer grow twice with prices.
 - Saves keep version 11 and the existing keys. `player.ucus` and the ticket of a flight are optional. No new permissions, media files or dependencies.
 - Native follow-up: no.

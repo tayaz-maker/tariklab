@@ -12,6 +12,8 @@ import { ilceOf } from "../../world/turkiye.ts";
 import { kayitOf, semtinden, semtte } from "../../world/areas/index.ts";
 import { IS, KIRA_ZL, KONTRAT, MAKAS, ODALAR, PALET, PIT, TASIN, YURT } from "../../world/money/varsova.ts";
 import { isOf } from "../../world/work/jobs.ts";
+import type { UlkeId } from "../../world/ulke.ts";
+import { IS_TR } from "../../world/street/gurbet.ts";
 import { burasi, evSemti, ulkesi } from "../yer.ts";
 import { bump } from "../stats.ts";
 import { evSahibi } from "../upkeep.ts";
@@ -42,7 +44,8 @@ export function kontratEngeli(w: World, semt: string, tier?: number): string {
   if (u !== yurdu(w)) {
     const h = hakki(w, u);
     if (!h) return KONTRAT.hakyok;
-    if (h.tur === "kisa") return KONTRAT.kisa;
+    // in Turkey it is the other way round: the contract comes first, and the permit asks for it
+    if (h.tur === "kisa" && u === "pl") return KONTRAT.kisa;
   }
   return tier !== undefined && yurtMu(semt, tier) && !sghde(w) ? KONTRAT.ogrenci : "";
 }
@@ -97,57 +100,60 @@ function kiraGunu(w: World, m: number): void {
 }
 
 // ---- work ------------------------------------------------------------------------------------------------------------------------------------------------------
-export const isUlkesi = (id: string): string => ulkesi(semtinden(id));
-/** Whether one may be put on anybody's books there: a citizen; a permit that says so; or such a permit asked for again before it ran out. */
-export function calisabilir(w: World, m = minuteOf(w)): boolean {
+export const isUlkesi = (id: string): UlkeId => ulkesi(semtinden(id));
+/** Whether one may be put on anybody's books in a country: a citizen; a permit that says so; or such a permit asked for again before it ran out. */
+export function calisabilir(w: World, m = minuteOf(w), ulke: UlkeId = "pl"): boolean {
   const u = w.player.ucus;
-  if (yurdu(w) === "pl" || u?.cifte === "pl") return true;
-  if (u?.izin?.ulke === "pl" && u.izin.bit > m) return !!izinOf(u.izin.id)?.calisir && !(u.yasak && u.yasak > m);
+  if (yurdu(w) === ulke || u?.cifte === ulke) return true;
+  if (u?.izin?.ulke === ulke && u.izin.bit > m) return !!izinOf(u.izin.id)?.calisir && !(u.yasak && u.yasak > m);
   const b = u?.basvuru;
-  return b?.ulke === "pl" && !!u!.gecmis?.some(([id, , son]) => izinOf(id)?.ulke === "pl" && !!izinOf(id)?.calisir && son >= b.g);
+  return b?.ulke === ulke && !!u!.gecmis?.some(([id, , son]) => izinOf(id)?.ulke === ulke && !!izinOf(id)?.calisir && son >= b.g);
 }
 /** The place that is kept for whoever waits for a card. */
 export const sozu = (w: World, id?: string): NonNullable<NonNullable<World["player"]["ucus"]>["soz"]> | undefined => ((q) => (q && q.bit > minuteOf(w) && (!id || q.id === id) ? q : undefined))(w.player.ucus?.soz);
+/** What is said about it in a country. */
+export const sozleri = (ulke: UlkeId): typeof IS_TR => (ulke === "tr" ? IS_TR : IS);
 /** The letter: it is what the office wants for a permit to work, and it holds the place meanwhile. */
 export function mektup(w: World, id: string, rung: number): string {
   const m = minuteOf(w), u = (w.player.ucus ??= {}), bit = m + 200 * DAY;
   (u.kagit ??= {}).isi = bit;
   u.soz = { id, rung, bit };
-  return IS.aldin.replace("{t}", dateText(bit, false));
+  return sozleri(isUlkesi(id)).aldin.replace("{t}", dateText(bit, false));
 }
 /** Without a card, over the counter of somebody else: sooner or later there are two people in green. */
 const BASKIN = 1 / 75;
-const CEZA_ZL = 1000;
+const CEZA_ZL = 1000, CEZA_TL = 2400;
 function isGunu(w: World, m: number): void {
-  const p = w.player, c = p.career, u = (p.ucus ??= {}), j = c.job && isUlkesi(c.job.post) === "pl" ? c.job : null, olur = calisabilir(w, m);
+  const p = w.player, c = p.career, u = (p.ucus ??= {}), yer: UlkeId = yurdu(w) === "pl" ? "tr" : "pl", j = c.job && isUlkesi(c.job.post) === yer ? c.job : null, olur = calisabilir(w, m, yer);
   if (u.soz && u.soz.bit <= m) delete u.soz;
   if (u.soz && olur && !u.soz.dedi && !j) {
     const post = isOf(u.soz.id);
     Object.assign(u.soz, { dedi: 1, bit: m + 21 * DAY });
-    if (post) text(w, "isyeri", `${bossOf(w, post).name}: ${IS.geldi.replace("{t}", dateText(u.soz.bit, false))}`, { kind: "bilgi" });
+    if (post) text(w, "isyeri", `${bossOf(w, post).name}: ${sozleri(yer).geldi.replace("{t}", dateText(u.soz.bit, false))}`, { kind: "bilgi" });
   }
   if (j && !olur && !j.off) {
     text(w, "isyeri", `${bossOf(w, isOf(j.post)!).name}: ${IS.haksiz}`, { kind: "bilgi" });
     return void resign(w);
   }
   if (j && !olur && j.day >= dayOf(m) - 1 && j.worked > 0 && hash(w.seed, dayOf(m), 7717) < BASKIN) {
-    const ceza = onluk(CEZA_ZL * plDuzey(m), m), son = m + 14 * DAY;
+    const ceza = yer === "tr" ? CEZA_TL : onluk(CEZA_ZL * plDuzey(m), m), son = m + 14 * DAY;
     if (!fromPurse(w, ceza, "ceza")) p.fin.icra = { debt: r2((p.fin.icra?.debt ?? 0) + ceza), since: m, stage: p.fin.icra?.stage ?? 1 };
     delete u.basvuru;
     delete u.soz;
     delete u.kagit?.isi;
-    if (p.yol?.vize) p.yol.vize = Math.min(p.yol.vize, m);
-    Object.assign(u, { izin: { ulke: "pl", id: "pl.is", bit: son }, yasak: son + 365 * DAY });
+    if (p.yol?.vize && yer === "pl") p.yol.vize = Math.min(p.yol.vize, m);
+    if (u.evize) u.evize = Math.min(u.evize, m);
+    Object.assign(u, { izin: { ulke: yer, id: `${yer}.is`, bit: son }, yasak: son + 365 * DAY });
     bump(p, "moral", -14);
     bump(p, "itibar", -3);
-    const soz = IS.baskin.replace("{n}", tl(ceza)).replace("{t}", dateText(son, false));
+    const soz = sozleri(yer).baskin.replace("{n}", tl(ceza)).replace("{t}", dateText(son, false));
     resign(w);
     w.toast = { text: soz, tick: w.tick };
     text(w, "konsolos", soz);
     return;
   }
   // a permit that was given for a post ends with it, a month later
-  if (u.izin?.id === "pl.is" && !j && !u.soz && u.izin.bit > m + 30 * DAY && yurdu(w) !== "pl" && u.cifte !== "pl") {
+  if (u.izin?.id === `${yer}.is` && !j && !u.soz && u.izin.bit > m + 30 * DAY && u.cifte !== yer) {
     u.izin.bit = m + 30 * DAY;
     if (u.gecmis?.length) u.gecmis = u.gecmis.map((q, i, l) => (i === l.length - 1 ? [q[0], q[1], dayOf(m) + 30] : q));
     text(w, "konsolos", IS.bitti.replace("{t}", dateText(u.izin.bit, false)));
@@ -190,6 +196,6 @@ export function varsovaMinute(w: World, m: number): void {
   }
   if (tod !== hm(11)) return;
   if (plEvde(w)) kiraGunu(w, m);
-  if (p.ucus?.soz || p.ucus?.izin?.id === "pl.is" || (p.career.job && isUlkesi(p.career.job.post) === "pl")) isGunu(w, m);
+  if (p.ucus && (p.ucus.soz || p.ucus.izin?.id.endsWith(".is") || (p.career.job && isUlkesi(p.career.job.post) !== yurdu(w)))) isGunu(w, m);
   vergiGunu(w, m);
 }

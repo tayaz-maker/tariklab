@@ -15,6 +15,7 @@ import { choices, office, serviceWord } from "../../sim/work/service.ts";
 import { whenWord } from "../../sim/time/agenda.ts";
 import { sender } from "../../sim/phone.ts";
 import { esc } from "../esc.ts";
+import { burasi, ulkesi } from "../../sim/yer.ts";
 
 type Act = (id: string, label: string, off?: string, cls?: string) => string;
 const DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
@@ -40,7 +41,7 @@ function boun(w: World, act: Act): string {
 function varsova(w: World, act: Act, rows: (r: [string, string][]) => string): string {
   if (!sghVar(w) || sghde(w) || w.player.school.level >= 3) return "";
   const why = basvurOff(w), basladi = why === "cevap yolda" || why === "kabul edildin";
-  return `<h4>${esc(SGH_SOZ.ad)}</h4><div class="ph-job${basladi ? " on" : ""}"><b>Management, üç yıl</b><small>${esc(`Lise mezununa kapı açık · dönemi ${tl(donemTl(w, SGH))}`)}</small><small>${esc(when(SGH))}</small><q>${esc(SGH_SOZ.tanit)}</q>${basladi ? "" : act("sgh:basvur", "Başvur", why, "go")}</div>${basladi ? rows(yolda(w)) : ""}`;
+  return `<h4>${esc(SGH_SOZ.ad)}</h4><div class="ph-job${basladi ? " on" : ""}"><b>Management, üç yıl</b><small>${esc(`Lise mezununa kapı açık · ${donemTl(w, SGH) ? `dönemi ${tl(donemTl(w, SGH))}` : "vatandaşa harçsız"}`)}</small><small>${esc(when(SGH))}</small><q>${esc(SGH_SOZ.tanit)}</q>${basladi ? "" : act("sgh:basvur", "Başvur", why, "go")}</div>${basladi ? rows(yolda(w)) : ""}`;
 }
 /** What is asked about once more before it is done. */
 let asking = "";
@@ -54,6 +55,7 @@ export function schoolPage(w: World, head: (title: string, sub: string) => strin
     dk = denklik(w),
     card = (s: School): string => `<div class="ph-job"><b>${esc(s.name)}</b><small>${esc(`${length(s)} · ${when(s)}${s.ferry ? " · karşı yakada" : ""}`)}</small><small>${tl(s.fee)} kayıt${s.month ? `, ayda ${tl(s.month)}` : ""}${meets(w, s) ? " · mesainle çakışıyor" : ""}</small><q>${esc(s.card)}</q>${act(`okul:${s.id}`, "Kaydol", cannot(w, s), "go")}</div>`;
   let mine = "";
+  const burada = ulkesi(burasi(w)) === "tr"; // from Warsaw it is the school over there that comes first
   if (a) {
     const s = schoolOf(a.id),
       next = nextClass(w),
@@ -76,9 +78,9 @@ export function schoolPage(w: World, head: (title: string, sub: string) => strin
     ${mine}
     ${q.docs.length || word === "yapıldı" ? `<h4>Duvarında</h4>${rows([...q.docs.map((d): [string, string] => [DOCS[d], "asılı"]), ...(q.level === 3 ? [[q.f.bgz ? `Boğaziçi, ${BOGAZICI[q.f.bgz - 1].bolum}` : q.f.sgh ? "SGH, Management" : "Üniversite diploması", "çerçeveli"] as [string, string]] : q.level === 2 ? [["Ön lisans diploması", "çerçeveli"] as [string, string]] : []), ...(word === "yapıldı" ? [["Terhis belgesi", "çekmecede"] as [string, string]] : [])])}` : ""}
     ${dk ? `<div class="ph-job on"><b>${esc(DENKLIK.baslik)}</b><small>${esc(dk.alt)}</small>${act("sgh:denk", dk.label, dk.off, "go")}</div>` : ""}
-    ${boun(w, act)}
+    ${burada ? boun(w, act) : ""}
     ${varsova(w, act, rows)}
-    <h4>${a ? "Öteki okullar" : "Okullar"}</h4>
+    <h4>${burada ? (a ? "Öteki okullar" : "Okullar") : "İstanbul’daki okullar"}</h4>${burada ? "" : boun(w, act)}
     ${SCHOOLS.filter((s) => s.id !== a?.id).map((s) => [s, cannot(w, s)] as const).sort((x, y) => Number(!!x[1]) - Number(!!y[1])).map(([s]) => card(s)).join("")}</div>`;
 }
 /** A press on it; what is said about it, or null if it was none of ours. */

@@ -8,6 +8,7 @@ import { findPath } from "../path.ts";
 import { release, stir, visible, till } from "../people/npc.ts";
 import { talkStart } from "../player.ts";
 import { SPOTS, isOpen, roomAt } from "../../world/district.ts";
+import { plAcilis, plBasla, plKim, plKonus, plSec, plVerdi } from "./acilis.ts";
 
 // The first morning. A new life does not begin with a page to read: the landlady is at the door before the player has
 // found their feet, and what she says leads to the tea house, to an offer that is not quite clean, and to the first of
@@ -39,6 +40,7 @@ function letGo(w: World, id: string): void {
 
 /** Set the first morning going: everyone it needs is where they are needed before the player has opened a door. */
 export function openingStart(w: World): void {
+  if (plBasla(w)) return;
   const m = minuteOf(w),
     tea = SPOTS["w.cay"];
   w.player.opening = { at: "kapi", since: m, f: {} };
@@ -63,14 +65,14 @@ export function openingMinute(w: World, m: number): void {
   if (!o.at) return;
   if (m - o.since > DAY) {
     // the morning is long gone: let it be
-    for (const id of [LADY, RASCAL, GROCER]) letGo(w, id);
+    for (const id of [LADY, RASCAL, GROCER]) if (!plAcilis(w)) letGo(w, id);
     o.at = "";
     return;
   }
   if (w.convo || w.fight || p.held || p.sleepUntil) return;
   if (o.at === "kapi") {
     if (m - o.since === 1) w.toast = { text: "Tak tak tak! Kapın çalıyor.", tick: w.tick };
-    if (m - o.since >= 3) come(w, who(w, LADY));
+    if (m - o.since >= 3) come(w, who(w, plKim(w)?.id ?? LADY));
   } else if (o.at === "zarf") {
     // he leans on a lamp-post by the tea garden, and comes over once the player is near with nothing in hand
     const n = who(w, RASCAL);
@@ -132,6 +134,7 @@ export function openingTalk(w: World, n: Npc): void {
     c = w.convo,
     p = w.player;
   if (!o?.at || !c) return;
+  if (plAcilis(w)) return plKonus(w, n);
   if (o.at === "kapi" && n.id === LADY) {
     c.text = `"Günaydın evladım. Ben Şükran, ev sahibin." Elinde kapağı buğulu bir tencere var. "Kira ayın biri akşamı, ${tl(p.home.rent)}. Cebinde ${tl(p.money)} olduğunu da biliyorum; bu mahallede sır durmaz. Elin iş tutar mı?"`;
     c.opts = [opt("tutar", "Tutar. Ne lazım?"), opt("sure", dice(w, "Kira için biraz süre versen?", BARGAIN)), opt("ters", "Sabah sabah kapı mı çalınır?")];
@@ -168,6 +171,7 @@ export function openingAfter(w: World, optId: string): void {
   const o = w.player.opening,
     c = w.convo;
   if (!o || !c || optId !== "give") return;
+  if (plAcilis(w)) return plVerdi(w);
   if (o.at === "cay" && c.npc === TEA) tea(w);
   else if (c.npc === REIS && (o.f.zarf === 1 || o.f.zarf === 2)) {
     c.text = o.f.zarf === 2 ? "Sedat Reis senetleri tek tek saydı, tespihini masaya bıraktı. \"Ne taşıdığını bilerek taşımışsın. Aferin. Bir daha taşıma.\"" : "Sedat Reis zarfı açmadan cebine koydu. \"Ne taşıdığını sormadın, değil mi? Bir dahakine sor. Kimin işini gördüğünü bilmeyen, kimin adamı olduğunu da bilmez.\"";
@@ -195,6 +199,7 @@ export function openingChoose(w: World, optId: string): boolean {
     m = minuteOf(w),
     pick = optId.slice(7);
   if (!o?.at || !w.convo) return false;
+  if (plAcilis(w)) return plSec(w, pick);
   const pot = (pay: number): void => {
       p.errand = { from: LADY, to: TEA, what: "tencereyi", pay, due: m + 4 * 60 };
     },
@@ -262,6 +267,7 @@ export function openingChoose(w: World, optId: string): boolean {
 export function openingLead(w: World): { id: string; text: string } | null {
   const o = w.player.opening;
   if (!o?.at) return null;
+  if (plAcilis(w)) return plKim(w);
   if (o.at === "kapi") return { id: LADY, text: "Kapıda biri var" };
   if (o.at === "cay") return { id: TEA, text: w.player.errand?.to === TEA ? "Tencereyi Rıza Usta'ya götür" : "Çay ocağına uğra" };
   if (o.at === "zarf") return { id: RASCAL, text: "Biri seni bekliyor" };

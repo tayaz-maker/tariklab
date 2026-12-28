@@ -74,7 +74,7 @@ function cardPage(w: World, act: Act, rows: Rows): string {
     free = Math.max(0, c.limit - owed),
     cash = cashRoom(w),
     have = p.money + p.fin.bank;
-  return `<div class="plastik ${c.shut ? "kapali" : ""}"><small>Daramcık Bankası</small><i></i><b>${esc(p.name)}</b><span>${c.shut ? "kapalı" : `${tl(free)} kullanılabilir`}</span><u style="width:${Math.min(100, Math.round((owed / Math.max(1, c.limit)) * 100))}%"></u></div>
+  return `<div class="plastik ${c.shut ? "kapali" : ""}"><small>${esc(sender(w, "banka"))}</small><i></i><b>${esc(p.name)}</b><span>${c.shut ? "kapalı" : `${tl(free)} kullanılabilir`}</span><u style="width:${Math.min(100, Math.round((owed / Math.max(1, c.limit)) * 100))}%"></u></div>
     ${rows([
       ["Limit", tl(c.limit)], ...(c.owed ? ([["Ekstre", `${tl(c.owed)}${c.by ? ` · son gün ${day(c.by)}` : ""}`], ...(c.min ? [["En az", tl(c.min)]] : [])] as [string, string][]) : []), ["Bu dönem", c.open ? tl(c.open) : "harcama yok"],
       ...c.taksit.map((q): [string, string] => [`Taksit: ${q.what}`, `${q.left} × ${tl(q.sum)}`]), ["Sıradaki kesim", day(c.next)], ["Kalan borca faiz", `ayda yüzde ${rate}`],

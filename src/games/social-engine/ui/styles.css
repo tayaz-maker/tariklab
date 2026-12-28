@@ -1016,11 +1016,18 @@ body:has(#panel > .gecis) #hud { display: none; }
 }
 /* a phone held upright has room under the fold of every question: the one being made stands larger in it */
 @media (max-width: 480px) and (min-height: 600px) {
-  .creator[data-step="ad"] canvas, .creator[data-step="ozet"] canvas { width: 200px; height: 270px; }
+  .creator[data-step="ozet"] canvas { width: 200px; height: 270px; }
   .creator[data-step="gecmis"] canvas { width: 160px; height: 216px; }
 }
+@media (max-width: 480px) and (min-height: 600px) and (max-height: 779px) {
+  .creator[data-step="ad"] canvas { width: 100px; height: 135px; }
+}
+@media (max-width: 480px) and (max-height: 599px) {
+  .creator[data-step="ad"] canvas { width: 80px; height: 108px; }
+}
 @media (max-width: 480px) and (min-height: 780px) {
-  .creator[data-step="ad"] canvas, .creator[data-step="ozet"] canvas { width: 240px; height: 324px; }
+  .creator[data-step="ad"] canvas { width: 200px; height: 270px; }
+  .creator[data-step="ozet"] canvas { width: 240px; height: 324px; }
   .creator[data-step="gecmis"] canvas { width: 200px; height: 270px; }
   .creator[data-step="gorunus"] canvas { width: 160px; height: 216px; }
   .attrs { gap: 18px; }

@@ -21,6 +21,13 @@ import { blankPlayer, rentDueAfter } from "../create.ts";
 import { fromPurse, valueOf } from "../money/estate.ts";
 import { ozelAdi, ozelDegeri } from "../money/ozel.ts";
 import { ageNow, depart, makeFamily } from "./family.ts";
+import { emptyYol } from "../play/yol.ts";
+import { HEP } from "../street/daire.ts";
+import { yurdu } from "../street/sinir.ts";
+import { gec } from "../gecis.ts";
+import { kirasi } from "./tasinma.ts";
+import { burasi, evSemti, ulkesi, yerles } from "../yer.ts";
+import { FIRST, SPOTS, homeOfTier, homeSpots, isKnown } from "../../world/district.ts";
 import { loanLeft, mortgageLeft } from "../money/finance.ts";
 import { knownHere } from "../time/goals.ts";
 import { priceOf } from "../money/market.ts";
@@ -325,6 +332,10 @@ export function inherit(w: World, i: number, how: Way3): string {
     work = Math.max(0, age - (k.f.okudu ? 23 : k.f.yol === 1 ? age : 18)),
     traits = [k.huy.a >= 60 ? "mahalleli" : "", k.huy.k >= 62 ? "merakli" : ""].filter(Boolean);
   p.bio = { age, origin: origin === "isci" ? "tasra" : origin, faith: old.bio.faith, converted: false, sex: k.sex, born: k.born };
+  // whose country it is goes by whose child one is; so does the language that was spoken at the table
+  if (old.bio.kok) p.bio.kok = old.bio.kok;
+  if (old.ucus?.yurt || old.ucus?.cifte) p.ucus = { ...(old.ucus.yurt ? { yurt: old.ucus.yurt } : {}), ...(old.ucus.cifte ? { cifte: old.ucus.cifte } : {}) };
+  if (old.dil) p.dil = structuredClone(old.dil);
   p.rpg = makeRpg(p.bio.origin, traits, {});
   for (const a of ATTRS) p.rpg.attr[a] = Math.round(clamp(Math.max(k.attr[a] ?? 2, (k.gen[a] ?? 4) * Math.min(1, 0.7 + work * 0.02)), 1, 9));
   p.rpg.level = 1 + Math.min(24, Math.floor(work * 0.9));
@@ -355,7 +366,7 @@ export function inherit(w: World, i: number, how: Way3): string {
     p.home = { ...old.home };
     p.house = { ...structuredClone(old.house), folk: undefined, yan: undefined, el: undefined, laf: undefined, sokak: undefined, guest: null, doing: null, orders: [], call: undefined };
     for (const q of ["folk", "yan", "el", "laf", "sokak", "call"] as const) delete p.house[q];
-  }
+  } else if (old.home.semt && ulkesi(old.home.semt) !== "tr") p.home = { kind: "kira", tier: 0, rent: kirasi(w, 0, old.home.semt), prop: null, since: to, semt: old.home.semt }; // a room of one's own in the same quarter, not a flat in another country
   p.rent = { due: rentDueAfter(day), owed: 0, since: 0 };
   w.player = p;
   // an animal does not wait for papers: whoever it says on the sheet, or whoever has the keys, or the neighbour below
@@ -377,7 +388,9 @@ export function inherit(w: World, i: number, how: Way3): string {
   Object.assign(p.bio, { ev: p.family.ev, town: p.family.town });
   p.done = { zaman: 1, adim: 1, miras: day };
   knownHere(p);
-  if (k.sex === "e" && age >= 22) p.service.st = "yapti";
+  yurdunaYerles(w);
+  if (yurdu(w) !== "tr" && p.ucus?.cifte !== "tr") p.service.st = "muaf";
+  else if (k.sex === "e" && age >= 22) p.service.st = "yapti";
   else serviceAtStart(w);
   // half of what was thought of the one before, and all of what was held against them
   for (const n of w.npcs) {
@@ -396,6 +409,19 @@ export function inherit(w: World, i: number, how: Way3): string {
   w.feed.push({ m: to, text: `${p.name}, ${age}. ${of(w, GREET, 9)}` });
   w.toast = { text: of(w, GREET, 9), tick: w.tick };
   return said;
+}
+/** Whoever has taken over is at home, wherever the one before them was last; and has grown up there, if that is another country. */
+function yurdunaYerles(w: World): void {
+  const p = w.player, ev = evSemti(w), ulke = ulkesi(ev);
+  if (ulke !== yurdu(w) && p.ucus?.cifte !== ulke) {
+    (p.ucus ??= {}).izin = { ulke, id: ulke === "pl" ? "pl.ab" : "tr.uzun", bit: HEP * DAY };
+    p.yol = { ...emptyYol(), pas: minuteOf(w) + 3650 * DAY };
+  }
+  const yol = ev !== burasi(w) && isKnown(ev);
+  if (yol) gec(w, ev);
+  yerles(w);
+  const s = ev === FIRST && !yol ? undefined : SPOTS[homeSpots(homeOfTier(p.home.tier)).bed];
+  if (s) Object.assign(p, { x: s.x, y: s.y });
 }
 /** The family of whoever has taken over: one of the two is gone, the other went back to where the telephone has always rung from. */
 function familyOf(w: World, old: Player, k: Kid, other: ReturnType<typeof otherOf>, i: number, m: number, alive: boolean): Family {
