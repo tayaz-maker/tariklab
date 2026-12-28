@@ -24,10 +24,14 @@ const TATIL: [number, number][] = [[1, 1], [1, 6], [5, 1], [5, 3], [8, 15], [11,
 export function plTatil(gun: number): boolean {
   const { y, mo, d } = dateOfDay(gun);
   if (TATIL.some(([a, b]) => a === mo && b === d) || (mo === 12 && d >= 22) || (mo === 1 && d === 2)) return true;
-  // Easter by the calendar of Gauss, as Meeus writes it down
-  const a = y % 19, b = Math.floor(y / 100), c = y % 100, e = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30,
-    f = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - e - (c % 4)) % 7, n = e + f - 7 * Math.floor((a + 11 * e + 22 * f) / 451) + 114, pazar = gunu(y, Math.floor(n / 31), (n % 31) + 1);
+  const pazar = paskalya(y);
   return gun === pazar + 1 || gun === pazar + 60;
+}
+/** The day Easter falls on, by the calendar of Gauss, as Meeus writes it down. */
+export function paskalya(y: number): number {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, e = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30,
+    f = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - e - (c % 4)) % 7, n = e + f - 7 * Math.floor((a + 11 * e + 22 * f) / 451) + 114;
+  return gunu(y, Math.floor(n / 31), (n % 31) + 1);
 }
 
 // ---- what is said ----------------------------------------------------------------------------------------------------------------------------------

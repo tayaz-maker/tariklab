@@ -23,6 +23,8 @@ import { hold } from "../body/vice.ts";
 import { callOver, isRaining } from "../people/npc.ts";
 import { outAt } from "../../world/time/fairs.ts";
 import { SPOTS } from "../../world/district.ts";
+import { PL_GUN, PL_HABER, PL_SAAT, YILBASI, plGunu } from "../../world/time/plgun.ts";
+import { burasi, disarida, evSemti, semtiOf, ulkesi } from "../yer.ts";
 
 const clamp = (v: number, a = 0, b = 100): number => Math.max(a, Math.min(b, v));
 const by = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
@@ -114,8 +116,22 @@ const schoolKid = (w: World, m: number): Kid | undefined => kidsOf(w).find((k) =
 /** One's mother, as long as there is one to ring. */
 const motherOf = (w: World): Kin | undefined => w.player.family?.kin.find((k) => k.id === "anne" && k.alive && !k.yok);
 type Due = { id: string; who?: string };
-/** What there is to be asked at this hour of this day, if anything. */
+/** What is only asked in Daramcık: whoever is in it is a neighbour there, or the table stands in its square. */
+const ORALI = new Set(["sofra", "fitre", "davul", "arife", "kurban", "kapi", "ziyaret", "cocuk", "kosu", "fener", "senlik", "asure", "hidir", "bilet"]);
+/** The variants of a day where one is: Warsaw's own, and a last night of the year without Daramcık's tea house. */
+const sozler = (w: World, id: string): Day[] => PL_GUN[id] ?? (id === "yilbasi" && disarida(w) ? YILBASI[ulkesi(burasi(w))] : DAYS[id]) ?? [];
+/** Somebody of the quarter one is in, the closest of those one knows. */
+const buradan = (w: World): Npc | undefined => w.npcs.filter((n) => semtiOf(n) === burasi(w) && n.hidden !== "away" && n.age >= 30).sort((a, b) => Number(!!w.player.met[b.id]) - Number(!!w.player.met[a.id]) || (b.rel.player ?? 0) - (a.rel.player ?? 0))[0];
+/** What there is to be asked at this hour of this day where one is, if anything. */
 function dueAt(w: World, m: number): Due | null {
+  const q = gunde(w, m), day = dayOf(m);
+  if (!disarida(w)) return q;
+  if (q && !ORALI.has(q.id)) return q;
+  if (day < 3 || ulkesi(burasi(w)) !== "pl") return null;
+  const id = plGunu(day), [a, b] = PL_SAAT[id] ?? [1, 0];
+  return todOf(m) >= a && todOf(m) <= b && day - (calOf(w).f[id] ?? -1e9) >= 300 ? { id, who: buradan(w)?.id } : null;
+}
+function gunde(w: World, m: number): Due | null {
   const p = w.player,
     c = calOf(w),
     day = dayOf(m),
@@ -195,7 +211,7 @@ function tell(w: World, id: string, m: number, who = ""): Day | undefined {
         case "hatirli": return c.f[`d:${who}`] > dayOf(m) - 400;
       }
     },
-    list = DAYS[id] ?? [],
+    list = sozler(w, id),
     all = list.filter(fits),
     rest = all.length > 1 ? all.filter((q) => list.indexOf(q) !== c.f[`~${id}`] - 1) : all,
     own = rest.filter((q) => q.if).sort((a, b) => ORDER.indexOf(a.if!) - ORDER.indexOf(b.if!)),
@@ -222,7 +238,7 @@ function faceOf(w: World, id: string, who: string, d: Day | undefined, m: number
   }
   const mother = id === "anne" ? motherOf(w) : undefined;
   if (mother) return { name: "Annen", look: mother.look };
-  const n = by(w, who || (d?.if === "evli" ? (w.player.love.who ?? "") : FACE[id] ?? "")) ?? by(w, "muzeyyen") ?? w.npcs[0];
+  const n = by(w, who || (d?.if === "evli" ? (w.player.love.who ?? "") : disarida(w) ? "" : FACE[id] ?? "")) ?? (disarida(w) ? buradan(w) : by(w, "muzeyyen")) ?? w.npcs[0];
   return { name: n.title, look: n.look };
 }
 /** Everything in curly brackets, with the ending that goes with it. */
@@ -241,7 +257,7 @@ export function dayView(w: World): View | null {
     [vid, who = ""] = (at.what ?? "").split(":");
   if (at.id === "hedef") return aimView(w);
   if (at.id === "hesap") return { k: "takvim", title: `${dateOf(m).y} bitiyor`, who: faceOf(w, "hesap", "", undefined, m), text: account(w, m), ways: [{ id: "0", label: "Defteri kapat" }] };
-  const d = (DAYS[at.id] ?? []).find((q) => q.id === vid);
+  const d = [...sozler(w, at.id), ...(DAYS[at.id] ?? [])].find((q) => q.id === vid);
   if (!d) return null;
   const have = able(p),
     ways: WayOut[] = d.ways.map(([label, check, , fx], i) => {
@@ -258,7 +274,7 @@ export function dayAct(w: World, id: string, ok: boolean): string {
   if (at.id === "hedef") return aimAct(w, id);
   p.career.at = null;
   if (at.id === "hesap") return closeYear(w);
-  const d = (DAYS[at.id] ?? []).find((q) => q.id === vid)!,
+  const d = [...sozler(w, at.id), ...(DAYS[at.id] ?? [])].find((q) => q.id === vid)!,
     way = d.ways[Number(id)],
     c = calOf(w),
     said = fill(w, at.id, who, (ok ? way[2] : way[4]) ?? way[2]);
@@ -462,7 +478,15 @@ export function dayDates(w: World, days: number): { id: string; m: number; title
     day = dayOf(m),
     out: { id: string; m: number; title: string; note: string }[] = [],
     add = (d: number, tod: number, id: string, title: string, note: string): void => void (d * DAY + tod >= m && out.push({ id, m: d * DAY + tod, title, note }));
+  const pl = ulkesi(evSemti(w)) === "pl";
   for (let d = day; d <= day + days; d++) {
+    if (isOn(d * DAY, ownBirthday(w))) add(d, hm(18), "yas", "Doğum günün", "kimse unutmasın diye buraya da yazdın");
+    if (pl) {
+      const id = plGunu(d);
+      if (id) add(d, PL_SAAT[id][0], id, PL_SAAT[id][2], PL_SAAT[id][3]);
+      if (dateOf(d * DAY).mo === 12 && dateOf(d * DAY).d === 31) add(d, hm(20), "yilbasi", "Sylwester", "yılın son akşamı");
+      continue;
+    }
     const f = festsOn(d);
     if (f.includes("yilbasi") && dateOf(d * DAY).mo === 12) add(d, hm(20), "yilbasi", "Yılın son akşamı", "tombala, tavuk, on iki");
     if (f.includes("senlik")) add(d, hm(12), "senlik", "Çarşı Şenliği", "sokak trafiğe kapalı");
@@ -471,7 +495,6 @@ export function dayDates(w: World, days: number): { id: string; m: number; title
     if (f.includes("zafer")) add(d, hm(9), "zafer", "30 Ağustos", "resmî tatil");
     if (f.includes("cumhuriyet")) add(d, hm(18), "cumhuriyet", "29 Ekim", "resmî tatil · akşam fener alayı");
     if (ramadanOn(d)?.n === 1) add(d, dawn(d), "ramazan", "Ramazan başlıyor", w.player.cal?.oruc ? "ilk sahur bu gece" : "akşamları uzun masalar");
-    if (isOn(d * DAY, ownBirthday(w))) add(d, hm(18), "yas", "Doğum günün", "kimse unutmasın diye buraya da yazdın");
   }
   return out;
 }
@@ -521,7 +544,7 @@ const SEATS = new Set(["masa", "karsi", "fuar", "alay", "seyir"]);
 // ---- once a minute --------------------------------------------------------------------------------------------------------------------------------------------------
 export function daysMinute(w: World, m: number): void {
   const tod = todOf(m);
-  if (tod === hm(9, 5) && stillAt(m) && !w.paper && !w.player.sleepUntil) w.toast = { text: "Dokuzu beş geçiyor. Sokak durdu.", tick: w.tick };
+  if (tod === hm(9, 5) && stillAt(m) && ulkesi(burasi(w)) === "tr" && !w.paper && !w.player.sleepUntil) w.toast = { text: "Dokuzu beş geçiyor. Sokak durdu.", tick: w.tick };
   if (tod % 10) return;
   const p = w.player,
     day = dayOf(m),
@@ -532,13 +555,16 @@ export function daysMinute(w: World, m: number): void {
     const f = festsOn(day),
       r = ramadanOn(day),
       k = mo === 12 && d === 20 ? "yilbasi" : r?.n === 1 ? "ramazan" : r && r.n === Math.round(r.of / 2) ? "sofra" : feastOn(day)?.n === 1 ? "bayram" : f.find((q) => ["cocuk", "genclik", "zafer", "cumhuriyet", "anma", "senlik"].includes(q));
-    if (k && CRIER[k]) w.feed.push({ m, text: CRIER[k] });
+    if (disarida(w)) {
+      const haber = ulkesi(burasi(w)) === "pl" ? PL_HABER[plGunu(day)] : "";
+      if (haber) w.feed.push({ m, text: haber });
+    } else if (k && CRIER[k]) w.feed.push({ m, text: CRIER[k] });
   }
   if (mo === 12 && d === 31 && tod === hm(23, 30)) draw(w);
   if (mo === 1 && d === 1 && tod === 0 && !w.paper && !p.sleepUntil) w.toast = { text: `Mutlu yıllar. ${y}.`, tick: w.tick };
   // whoever was not there for the first days of the year still has a year, with nothing written in it
   if (p.yil?.y !== y && (mo !== 1 || d > 15) && day > 0) openYear(w, y);
-  if (!w.paper) gather(w, m);
+  if (!w.paper && !disarida(w)) gather(w, m);
   if (busy(w)) return;
   const q = dueAt(w, m);
   if (!q) return;

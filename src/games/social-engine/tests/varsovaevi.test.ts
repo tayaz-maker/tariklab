@@ -14,6 +14,8 @@ import { serviceAct, serviceView } from "../sim/services.ts";
 import { emptyYol } from "../sim/play/yol.ts";
 import { fade, pricesMinute } from "../sim/money/prices.ts";
 import { duesMinute } from "../sim/money/dues.ts";
+import { dayDates, daysMinute } from "../sim/time/days.ts";
+import { PL_GUN, PL_HABER, PL_SAAT, plGunu } from "../world/time/plgun.ts";
 import { calisabilir, gencMi, kontratEngeli, plEvde, plKira, plMaas, sozu, varsovaMinute } from "../sim/money/varsova.ts";
 import { apply, hire, lacks, momentAct, momentView, severance, shutOn, vacancies, vacant, wageNow, worksOn } from "../sim/work/career.ts";
 import { daireMinute, halim } from "../sim/street/daire.ts";
@@ -317,4 +319,35 @@ test("a month of it, minute by minute: somebody who lives and works in Mokotów 
   assert.equal(evSemti(w), "mokotow");
   assert.ok(p.home.rent > 0 && Number.isFinite(p.money + p.fin.bank));
   assert.ok(p.ucus!.pit?.["2017"], "a wage was paid");
+});
+
+test("Warsaw keeps its own days, and Daramcık's stay in Daramcık", () => {
+  for (const [y, mo, d, id] of [[2018, 2, 8, "paczek"], [2019, 2, 28, "paczek"], [2018, 4, 2, "dyngus"], [2017, 12, 24, "wigilia"], [2017, 11, 1, "mumlar"], [2017, 11, 29, "balmumu"], [2018, 6, 23, "celenk"], [2018, 4, 23, ""]] as [number, number, number, string][])
+    assert.equal(plGunu(gun(y, mo, d)), id, `${d}.${mo}.${y}`);
+  for (const id of Object.keys(PL_GUN)) assert.ok(PL_SAAT[id] && PL_HABER[id], id);
+  const sor = (w: W, g: number, tod: number): string => {
+    daysMinute(w, saatte(w, g * DAY + tod));
+    const at = w.player.career.at;
+    if (!at) return "";
+    const v = momentView(w)!;
+    assert.ok(v.text.length > 40 && !/\{|undefined/.test(v.text + v.ways.map((q) => q.label).join()), v.text);
+    assert.ok(w.npcs.some((n) => n.title === v.who.name && n.area === "srodmiescie"), `${v.who.name} is of the quarter`);
+    const said = momentAct(w, v.ways[0].id);
+    assert.ok(said.length > 10 && !/\{/.test(said), said);
+    Object.assign(w.player, { held: null, sleepUntil: 0 });
+    w.player.career.at = null;
+    return at.id;
+  };
+  const w = orada("srodmiescie", "pl.ogrenci");
+  assert.equal(sor(w, gun(2017, 10, 29), hm(18, 10)), "", "no lanterns by the Vistula");
+  assert.equal(sor(w, gun(2017, 11, 1), hm(17)), "mumlar");
+  assert.equal(sor(w, gun(2017, 11, 29), hm(19)), "balmumu");
+  assert.equal(sor(w, gun(2017, 12, 24), hm(17)), "wigilia");
+  assert.equal(sor(w, gun(2017, 12, 31), hm(21)), "yilbasi");
+  assert.equal(sor(w, gun(2018, 2, 8), hm(10)), "paczek");
+  assert.equal(sor(w, gun(2018, 4, 2), hm(10)), "dyngus");
+  serviceAct(w, "emlak", "tasin:1:srodmiescie", 0);
+  assert.equal(evSemti(w), "srodmiescie");
+  const l = dayDates(w, 330).map((q) => q.id);
+  assert.ok(l.includes("mumlar") && l.includes("wigilia") && !l.includes("cocuk") && !l.includes("cumhuriyet"), l.join());
 });
