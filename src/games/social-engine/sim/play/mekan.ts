@@ -6,7 +6,7 @@ import type { Npc, World } from "../../core/types.ts";
 import { DAY, DAY_NAMES, clockText, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { hash, hashStr, pick2, rnd2 } from "../../core/rng.ts";
 import { r2, tl } from "../../core/money.ts";
-import { SPOTS, buildingById } from "../../world/map.ts";
+import { SPOTS, buildingById } from "../../world/district.ts";
 import { semtOf } from "../../world/areas/index.ts";
 import { WOMEN } from "../../world/people.ts";
 import { KISA } from "../../world/areas/kapida.ts";
