@@ -6,7 +6,7 @@ import { FIRST, HERE, evKur, evYeri, homeOfTier, homeSpots, isKnown, lay, spotsO
 import { kayitOf, semtOf, semtinden } from "../world/areas/index.ts";
 import { ulkeOf, type UlkeId } from "../world/ulke.ts";
 import { schoolOf } from "../world/work/schools.ts";
-import { paraSec } from "../core/money.ts";
+import { liraya, paraSec } from "../core/money.ts";
 import { zloty, zlotyde } from "../core/para.ts";
 
 /** What a clock says where one is: nothing, behind the seventh machine. */
@@ -59,7 +59,8 @@ export function yerles(w: World, restoring = false): boolean {
   if (HERE.id !== id) lay(id);
   // one pays in the money of the country one is in
   const yabanci = ulkesi(id) === "pl";
-  paraSec(yabanci ? (n) => zloty(n * zlotyde(minuteOf(w))) : null);
+  const kur = (): number => zlotyde(minuteOf(w));
+  paraSec(yabanci ? (n) => zloty(n * kur()) : null, yabanci ? kur : null);
   evKur(ev);
   // Travel swaps the animals after laying the map. Wait until the destination's lists are in place.
   if (!w.areas?.[id]) evcilYerles(w);
@@ -90,3 +91,5 @@ export function evcilYerles(w: World): void {
     }
   }
 }
+/** A sum as somebody who lives in that quarter would write it, wherever it is read. */
+export const orali = (w: World, semt: string, n: number): string => (ulkesi(semt) === "pl" ? zloty(n * zlotyde(minuteOf(w))) : liraya(n));

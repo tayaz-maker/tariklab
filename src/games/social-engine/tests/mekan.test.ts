@@ -68,8 +68,8 @@ test("every kind of place has a verb at its door, a sign and a name; every distr
   }
   for (const id of ["fatih", "eyupsultan", "uskudar", "umraniye", "kecioren", "sincan"]) assert.equal(UYGUN[id].icki, false, id);
   for (const [yer, q] of hepsi) assert.equal(uygunMu(SEMTLER.find((s) => s.id === yer)!.ilce, q.tur, yer), "", q.id);
-  // the underworld sits in two places only, and in Karagümrük there is nothing else
-  for (const i of ILCELER) assert.equal(uygunMu(i.id, "racon") === "", i.id === "gaziosmanpasa", i.id);
+  // the underworld sits in two places of İstanbul and in one of Warsaw, and in Karagümrük there is nothing else
+  for (const i of ILCELER) assert.equal(uygunMu(i.id, "racon") === "", i.id === "gaziosmanpasa" || i.id === "pragapolnoc", i.id);
   assert.equal(uygunMu("fatih", "racon", "karagumruk"), "");
   assert.notEqual(uygunMu("fatih", "hamam", "karagumruk"), "");
 });

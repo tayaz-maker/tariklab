@@ -2,7 +2,8 @@
 // player well enough; whoever has the player's writes, asks, invites, borrows and warns. Work comes over it, money goes
 // over it, and a promise made on it has to be kept: somebody will really be sitting there at seven. Nothing here is a
 // network: every message is written by the neighbourhood's own rules.
-import { burasi, evSemti, semtiOf, ulkesi, uzaktasin } from "./yer.ts";
+import { burasi, evSemti, orali, semtiOf, ulkesi, uzaktasin } from "./yer.ts";
+import { zl } from "../core/para.ts";
 import { KURUM_PL } from "../world/family/pl.ts";
 import { semtAdi, semtte } from "../world/areas/index.ts";
 import type { BillKind, ConvoOpt, Gig, Meet, Msg, Npc, Phone, Player, Stop, World } from "../core/types.ts";
@@ -30,7 +31,7 @@ import { office } from "./work/service.ts";
 import { callOver, isRaining, moving, say, visible, visitHome } from "./people/npc.ts";
 import { VISIT_AT, atHome, welcome } from "./family/house.ts";
 import { LANDLORD, evSahibi, talkStart } from "./player.ts";
-import { ablative, atTime, dative, genitive } from "../core/suffix.ts";
+import { ablative, yerden, atTime, dative, genitive } from "../core/suffix.ts";
 import { dueScene } from "./people/story.ts";
 import { record } from "./crime/crime.ts";
 import { exam, nameOf, rideOf } from "./street/wheels.ts";
@@ -860,7 +861,7 @@ export function phoneMinute(w: World, m: number): void {
   if (buralarda && tod === hm(22, 10) && p.law.racon >= 6 && !ph.gig && rnd2(w) < 0.16 + p.law.racon / 400) {
     const n = makeGig(w, m, "gece")!;
     ph.offers.push(n);
-    text(w, "gizli", `Bir paket var. ${ablative(n.stops[0].name)} ${dative(n.stops[1].name)}. ${tl(n.pay)}. Soru yok.`, { kind: "gece", n: n.id, opts: [{ id: "al", label: "Tamam" }, { id: "yok", label: "Yanlış numara" }], until: m + 60 });
+    text(w, "gizli", `Bir paket var. ${yerden(n.stops[0].name)} ${dative(n.stops[1].name)}. ${tl(n.pay)}. Soru yok.`, { kind: "gece", n: n.id, opts: [{ id: "al", label: "Tamam" }, { id: "yok", label: "Yanlış numara" }], until: m + 60 });
   }
   // ---- people ----
   if (tod >= hm(9, 30) && tod < hm(21) && tod % 10 === 0) chatter(w, m);
@@ -874,7 +875,7 @@ export function phoneMinute(w: World, m: number): void {
       text(w, n.id, voice(n) === "genc" ? "müsait olunca bi uğra, konuşmamız lazım" : voice(n) === "yasli" ? "Evladım uğrarsan bir diyeceğim var. Telefonda olmaz" : "Müsait olunca bir uğra. Yüz yüze konuşalım.", { kind: "hikaye" });
       break;
     }
-  if (tod === hm(15, 40) && rnd2(w) < 0.07) text(w, "cekilis", "SAYIN ABONEMiZ 1000 TL HEDiYE CEKi KAZANDINIZ!!! 2 SAAT iCiNDE TIKLAYIN: bit.ly/daram-odul", { kind: "tuzak", opts: [{ id: "tikla", label: "Tıkla" }, { id: "sil", label: "Sil" }], until: m + 600 });
+  if (tod === hm(15, 40) && rnd2(w) < 0.07) text(w, "cekilis", kurumPl(w) ? "SAYIN ABONEMiZ 1000 ZL HEDiYE CEKi KAZANDINIZ!!! 2 SAAT iCiNDE TIKLAYIN: bit.ly/wisla-nagroda" : "SAYIN ABONEMiZ 1000 TL HEDiYE CEKi KAZANDINIZ!!! 2 SAAT iCiNDE TIKLAYIN: bit.ly/daram-odul", { kind: "tuzak", opts: [{ id: "tikla", label: "Tıkla" }, { id: "sil", label: "Sil" }], until: m + 600 });
 }
 /** A new job on the board, of a kind the player could do or might like to. */
 function offer(w: World, m: number): void {
@@ -922,9 +923,10 @@ function chatter(w: World, m: number): void {
     }
   }
   if (r >= 20 && roll >= 0.55 && roll < 0.7 && !ph.ious.some((x) => x.who === n.id) && p.money + p.fin.bank > 200 && (ph.f.asked ?? -9) < dayOf(m) - 4) {
-    const v = pick2(w, [40, 60, 80, 100, 150]);
+    // so many of their own money, wherever one happens to read it
+    const kendi = pick2(w, [40, 60, 80, 100, 150]), v = ulkesi(semtiOf(n)) === "pl" ? r2(zl(kendi, m)) : kendi, yaz = orali(w, semtiOf(n), v);
     ph.f.asked = dayOf(m);
-    return void text(w, n.id, y === "genc" ? `kanka çok sıkıştım, ${tl(v)} atabilir misin? haftaya kesin` : y === "yasli" ? `Evladım söylemeye utanıyorum, maaş gecikti. ${tl(v)} versen haftaya elden veririm` : `Söylemesi ayıp, bir ${tl(v)} lazım. Haftaya elim bollaşır, öderim.`, { kind: "borc", n: v, opts: [{ id: "ver", label: `Gönder · ${tl(v)}` }, { id: "yok", label: "Ben de sıkışığım" }], until: m + 480 });
+    return void text(w, n.id, y === "genc" ? `kanka çok sıkıştım, ${yaz} atabilir misin? haftaya kesin` : y === "yasli" ? `Evladım söylemeye utanıyorum, maaş gecikti. ${yaz} versen haftaya elden veririm` : `Söylemesi ayıp, bir ${yaz} lazım. Haftaya elim bollaşır, öderim.`, { kind: "borc", n: v, opts: [{ id: "ver", label: `Gönder · ${yaz}` }, { id: "yok", label: "Ben de sıkışığım" }], until: m + 480 });
   }
   const bank = yazar(y),
     said = soz(w, rnd2(w), bank.map((q) => q[0]), [], n),

@@ -30,7 +30,7 @@ import { hold } from "./body/vice.ts";
 import { text } from "./phone.ts";
 import { drivingBays, nameOf, park, roadNear, strangers } from "./street/wheels.ts";
 import { adAl, adVer } from "./street/yeradi.ts";
-import { burasi, evcilYerles, semtiOf, yerles } from "./yer.ts";
+import { burasi, evcilYerles, semtiOf, ulkesi, yerles } from "./yer.ts";
 
 /** The gate one stands at; and, where it leads to many places, the page of one of them: `kapi:ulus`. */
 export const kapiMi = (id: string): boolean => id === "kapi" || id.startsWith("kapi:");
@@ -160,7 +160,7 @@ export function seferler(w: World, k: Kapi): Sefer[] {
       yaya = k.tur === "yaya",
       fare = yaya ? 0 : y.uzak ? OTOBUS : free ? 0 : r2(y.bilet * TRAM_FARE);
     out.push({ to: s.id, tur: k.tur, kapi, at, dk: yaya ? Math.round(y.dk * YAYA) : (k.tur === "iskele" && vapurDk(burasi(w), s.id)) || y.dk, tl: fare, off: yaya && p.energy < 15 ? "bu yorgunlukla yürünmez" : at < 0 ? bitti(k.tur) : p.money < fare ? "paran yetmiyor" : undefined });
-    if (k.tur === "durak" && !y.uzak) {
+    if (k.tur === "durak" && !y.uzak && ulkesi(burasi(w)) === "tr") { // (nobody waits for eight people in Warsaw)
       const fiyat = r2(y.bilet * 3.5), dk = Math.max(10, Math.round(y.dk * 0.9));
       // A batch of passengers gathers at the stop. The last seat, never a timetable, starts the trip.
       const full = m + 2 + (Math.abs(w.seed) + Math.floor(m / 6) + kapi) % 4;

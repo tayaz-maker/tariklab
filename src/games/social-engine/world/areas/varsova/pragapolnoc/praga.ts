@@ -237,7 +237,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       decor: [
         { k: "sundurma", x: 21.85, y: 25 }, { k: "merdiven", x: 27.95, y: 25 }, { k: "stragan", x: 50, y: 16 },
         { k: "kapliczka", x: 91, y: 18 }, { k: "stragan", x: 55, y: 15 }, { k: "kasa", x: 58.5, y: 19.7 },
-        { k: "levha", x: 5, y: 25, a: 0 }, { k: "levha", x: 17, y: 25, a: 1 }, { k: "levha", x: 26, y: 25, a: 2 },
+        { k: "levha", x: 5, y: 25, a: 0 }, { k: "levha", x: 17, y: 25, a: 1 }, { k: "levha", x: 28, y: 25, a: 2 },
         { k: "levha", x: 39, y: 25, a: 3 }, { k: "levha", x: 51, y: 25, a: 4 }, { k: "levha", x: 60, y: 25, a: 5 },
         { k: "levha", x: 72, y: 25, a: 6 }, { k: "levha", x: 82, y: 25, a: 7 }, { k: "levha", x: 92, y: 25, a: 8 },
         { k: "levha", x: 104, y: 25, a: 9 }, { k: "levha", x: 116, y: 25, a: 10 }, { k: "pot", x: 37.2, y: 9.65, a: 0 },

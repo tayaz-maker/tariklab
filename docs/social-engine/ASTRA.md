@@ -34,7 +34,8 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | 6 | [Varşova'nın kalan beş semti](#6-varşovanın-kalanı) | **Bitti** (PR #585, `social-engine-k0` içinde; özel mülkleri ve şehrin kendi oyunları da yazıldı) |
 | 7 | [Varşova'nın araçları ve ufku](#7-varşovanın-araçları-ve-ufku) | **Bitti** (PR #586, `social-engine-k0` içinde; tramvay hatası ve taksi plakası düzeldi) |
 | 8 | [Varşova'nın kartları](#8-varşovanın-kartları) | **Bitti** (PR #587, `social-engine-k0` içinde, sayfalara bağlandı) |
-| 9 | [Varşova'da bir ay: bağımsız denetim](#9-varşovada-bir-ay-bağımsız-denetim) | **Bekliyor** (8 bitince) |
+| 9 | [Varşova'da bir ay: bağımsız denetim](#9-varşovada-bir-ay-bağımsız-denetim) | **Bitti** (konu #589; on yedi bulgu düzeltildi, `social-engine-k0` içinde) |
+| 10 | [Türkiye'de üç hafta: ikinci denetim](#10-türkiyede-üç-hafta-ikinci-denetim) | **Bekliyor** |
 
 ## 1. Durakların binası
 
@@ -192,6 +193,22 @@ Kod yazmadığın, oyunu oynadığın bir iş. Amaç, yazanın görmediğini bul
 **Ara:** Varşova'da görünen Daramcık sözü ya da ₺ işareti, yarım cümle, yanlış ek, kapıya ulaşamamak, duvarda ya da ağaçta kalmak, kaybolan komşu, boş sayfa, yanlış yön tarifi, gerçeğe uymayan yer adı.
 
 **Rapor:** GitHub'da tek bir konu (issue) aç, başlığı "SOCIAL ENGINE: Varşova denetimi". Her bulgu tek satır: nerede, ne yaptın, ne oldu, ne olmalıydı; ekran görüntüsü yolu. Önem sırasıyla: oynanmıyor, yanlış, çirkin. Bulamadığın başlığa "baktım, temiz" yaz. Düzeltme yapma; harita çizimindeki hataları da yaz, Claude hepsini birlikte düzeltir. Aynı şeyi iki kere deneme, bir buçuk saati geçme.
+
+## 10. Türkiye'de üç hafta: ikinci denetim
+
+Dokuzuncu işin aynısı, bu kez Türkiye'nin semtlerinde. Kod yok, dal yok, yalnız rapor. O denetim on yedi gerçek hata buldu; bu semtlerde henüz kimse yaşamadı.
+
+**Önce:** `git fetch origin social-engine-k0:refs/remotes/origin/social-engine-k0`, önizleme `SE_OUT_DIR=/tmp/onizleme`, Chromium, 390 × 632.
+
+1. **Üç ayrı hayat, her biri bir hafta.** Daramcık'ta başla, Rota'dan git, o semtte ev tut ve orada yaşa: **Beşiktaş** (İstanbul), **Çankaya** (Ankara), **Karşıyaka** (İzmir). Her birinde: günlük düzeni aç ve bir pazar gününü geçir, bir işe gir, kirayı öde, bakkaldan alışveriş yap, bir mekâna gir, özel mülkün kapısını oku, taksi çağır.
+2. **Yalnız uğra:** İstanbul'dan Balat, Emirgan, Adalar, Gaziosmanpaşa, Mecidiyeköy; Ankara'dan Ulus, Gölbaşı; İzmir'den Konak, Balçova. Her birinde: inince nerede doğduğuna bak, bir komşuyla konuş, bir mekâna gir, haritayı ve Rota'yı aç.
+3. **Yolda:** bir kez metrobüs, bir kez vapur, bir kez dolmuş, bir kez otogardan şehir değiştirmek.
+4. 320 × 568'de ve yatık telefonda: harita, telefon, mekân sayfası.
+5. Hazırsa **açık hava** (Defter › Yardım › Açık hava): bir spor, bir zirve, bir gece kamp.
+
+**Ara:** boş tezgâh, kapalı sanılan açık yer, üst üste binen levha, araç ve insan, başka semti anlatan söz, yanlış yön, yanlış ek, yarım cümle, kesilen yazı, kapıya ulaşamamak, gerçeğe uymayan yer adı.
+
+**Rapor:** tek bir GitHub konusu, başlığı "SOCIAL ENGINE: Türkiye denetimi". Biçimi #589 ile aynı: her bulgu tek satır, önem sırasıyla oynanmıyor, yanlış, çirkin; temiz çıkanı da yaz. Görüntü yükleyemiyorsan yazı yeter. Düzeltme yapma. İki saati geçme; vakit yetmezse sırayla Beşiktaş, Çankaya, Karşıyaka, sonra ötekiler.
 
 ## Biten işler
 

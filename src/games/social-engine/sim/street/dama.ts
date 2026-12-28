@@ -61,13 +61,22 @@ function rank(): [number, number] {
 }
 const dar = (cx: number, cy: number): boolean => !fits("araba", cx + 0.5, cy + 0.5);
 const uzun = (a: readonly [number, number], b: readonly [number, number]): number => findPath(a[0], a[1], b[0], b[1], dar).length / 2;
+/** So far from the wheels one waits, in cells. */
+const ARA = 2;
 /** The place nearest to a point where such a car can stop: at the kerb there, or on the street above it where there is no road down. */
 export function durak(x: number, y: number): [number, number] {
   const q = roadNear("araba", x, y), from = rank();
   if (HERE.id !== FIRST) {
     // Leave the bay on the lower pavement at Rıhtım to the bus.
-    if (q[1] >= 9 && q[1] < 14) return roadNear("araba", q[0], HERE.id === "kadikoy" && q[0] < 55 ? 9.65 : 11.9);
-    return q;
+    const at: [number, number] = q[1] >= 9 && q[1] < 14 ? roadNear("araba", q[0], HERE.id === "kadikoy" && q[0] < 55 ? 9.65 : 11.9) : q,
+      ustunde = (r: readonly [number, number]): boolean => Math.abs(r[1] - y) < ARA - 0.3 && Math.abs(r[0] - x) < 3;
+    if (!ustunde(at)) return at;
+    // a step away from whoever waits, never over their feet: across the street from them, or a car's length along it
+    for (const [on, alt] of at[1] < 14 ? [[x + 3.4, at[1]], [x - 3.4, at[1]]] : [[x, y + ARA], [x, y - ARA], [x + 3.4, y], [x - 3.4, y]]) {
+      const r = roadNear("araba", on, alt);
+      if (!ustunde(r) && Math.hypot(r[0] - x, r[1] - y) < 5) return r;
+    }
+    return at;
   }
   if (uzun(from, q) > 0 || Math.hypot(q[0] - from[0], q[1] - from[1]) < 1.5) return q;
   const on = x > 44 && x < 48.8 ? (x < 46.4 ? 43 : 49.4) : clamp(x, 9.2, 119);

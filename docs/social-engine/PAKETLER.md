@@ -1611,6 +1611,19 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Teknik:** `sim/family/wesele.ts`, `world/family/wesele.ts`, `world/crime/raconpl.ts`, `sim/crime/racon.ts` (`dil`). Kayıtta `player.wesele` (seçmeli).
 - **Sınav:** `tests/wesele.test.ts`, `tests/racon.test.ts`.
 
+## G8 Varşova denetiminin düzeltmeleri
+
+**Yazıldı, yayınlanmadı.** Astra Varşova'da bir ay yaşadı ve on yedi bulgu yazdı (konu #589). Beşi eksik özel mülktü (G6'da yazıldı). Kalanlar:
+
+- **Dolmuş kalktı [Karar]** (sahibi, 28 Aralık 2026, 16:33): "Varşova’da “dolmuş” var mı? 2027’de? Dolmuş değil otobüs olmasın o?" Varşova'nın semtleri arasında tramvay ve otobüs, M1 ve M2, yürüyüş ve taksi var.
+- **Boş tezgâhlar:** beş yeni semtin açık dükkânlarında kimse yoktu, bu yüzden yiyecek alınamıyordu; Śródmieście de pazar günü tamamen kapalıydı. Pazar açlığının sebebi buydu. Artık her tezgâhın başında biri var; dönerci, pho çorbacısı, obwarzanek, piernik, salata, elma ve kestane satıcıları da sattıklarını satıyor. Śródmieście'nin gündüz kasiyeri Mirka geldi: Leszek'in on yıldır notlaştığı kişi.
+- **Günlük düzen:** başka semtte oturan, cumartesi öğleden sonra pazar için erzak alır; dükkân kapalıysa evindekini pişirir.
+- **Para:** ATM'de yazılan sayı zloty sayılır ve düğmesinde zloty yazar; banka bilgisi buranın makinelerini söyler; borç isteyen, kendi yaşadığı yerin parasıyla ister.
+- **Taksi:** çağrılan taksi bekleyenin ayağının üstünde değil, bir adım ötede durur (bütün semtler, 1.011 kapıda ölçüldü).
+- **Levhalar:** altı sokak levhası otobüsten inenin önünü kapatıyordu, kaydı (Praga-Północ, Wola, Żoliborz, Eminönü, Balat, Emirgan). Kural semt denetimine eklendi, yeni semtlerde de bakılır.
+- **Küçükler:** mekânda tanışılan sayılır; tezgâhında çalışan, kendi mekânında "işte" sayılmaz; Anneler Günü Polonya'da 26 Mayıs; hediye çeki mesajı yerel; "Çarşı Bakkalı'ndan"; kapalı günde "açık günler" yazar; 320 pikselde durak adları ve telefonun simge adları taşmaz.
+- **Sınav:** `tests/denetim.test.ts`, `tests/semt-kurallari.ts` (levha kuralı).
+
 ## W4 Açık hava
 
 **Yazıldı, yayınlanmadı.** Yedi oyunun listesinde "Yok" yazan son iki satır. Yeni harita yok; her iş, yeri zaten olan bir mekâna kondu.

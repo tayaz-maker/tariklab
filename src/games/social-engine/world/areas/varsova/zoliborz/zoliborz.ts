@@ -240,7 +240,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
         { k: "flowers", x: 47, y: 15, a: 1 }, { k: "flowers", x: 48, y: 15, a: 0 }, { k: "flowers", x: 68, y: 25, a: 1 },
         { k: "flowers", x: 94, y: 24, a: 1 }, { k: "levha", x: 5, y: 25, a: 0 }, { k: "levha", x: 16, y: 25, a: 1 },
         { k: "levha", x: 26, y: 25, a: 2 }, { k: "levha", x: 36, y: 25, a: 3 }, { k: "levha", x: 44, y: 25, a: 4 },
-        { k: "levha", x: 52, y: 25, a: 5 }, { k: "levha", x: 60, y: 25, a: 6 }, { k: "levha", x: 70, y: 25, a: 7 },
+        { k: "levha", x: 52, y: 25, a: 5 }, { k: "levha", x: 61.5, y: 25, a: 6 }, { k: "levha", x: 70, y: 25, a: 7 },
         { k: "levha", x: 82, y: 25, a: 8 }, { k: "levha", x: 94, y: 25, a: 9 }, { k: "levha", x: 105, y: 25, a: 10 },
         { k: "levha", x: 116, y: 25, a: 11 }, { k: "pot", x: 20.2, y: 9.65, a: 0 }, { k: "notice", x: 26.2, y: 9.65, a: 1 },
         { k: "board", x: 32.2, y: 9.65, a: 0 }, { k: "pot", x: 72.2, y: 9.65, a: 1 }, { k: "notice", x: 88.2, y: 9.65, a: 0 },

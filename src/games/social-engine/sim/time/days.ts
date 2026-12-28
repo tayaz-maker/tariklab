@@ -25,6 +25,7 @@ import { outAt } from "../../world/time/fairs.ts";
 import { SPOTS } from "../../world/district.ts";
 import { PL_GUN, PL_HABER, PL_SAAT, YILBASI, plGunu } from "../../world/time/plgun.ts";
 import { burasi, disarida, evSemti, semtiOf, ulkesi } from "../yer.ts";
+import { yurdu } from "../street/sinir.ts";
 
 const clamp = (v: number, a = 0, b = 100): number => Math.max(a, Math.min(b, v));
 const by = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
@@ -180,7 +181,8 @@ function gunde(w: World, m: number): Due | null {
   if (f.includes("hidir") && between(hm(18), hm(22)) && fresh("hidir")) return { id: "hidir" };
   if (isOn(m, ownBirthday(w)) && between(hm(18), hm(22)) && fresh("yas")) return { id: "yas" };
   if (mo === 2 && d === 14 && p.love.who && p.love.stage && between(hm(11), hm(20)) && fresh("sevgili") && by(w, p.love.who)) return { id: "sevgili", who: p.love.who };
-  if (mo === 5 && d >= 8 && d <= 14 && dowOf(m) === 6 && between(hm(10), hm(20)) && fresh("anne") && motherOf(w)) return { id: "anne" };
+  // (the second Sunday of May; in Poland the twenty-sixth, whatever day that is)
+  if (mo === 5 && (yurdu(w) === "pl" ? d === 26 : d >= 8 && d <= 14 && dowOf(m) === 6) && between(hm(10), hm(20)) && fresh("anne") && motherOf(w)) return { id: "anne" };
   // one evening each for the houses that have another book on the shelf
   if (p.bio.faith === "hristiyan" && mo === 12 && d === 24 && between(hm(18), hm(22)) && fresh("noel")) return { id: "noel" };
   if (p.bio.faith === "hristiyan" && mo === 1 && d === 6 && between(hm(10), hm(13)) && fresh("hac")) return { id: "hac" };

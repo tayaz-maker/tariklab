@@ -453,6 +453,8 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .duraklar small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
 .duraklar { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
 .duraklar .isaret { width: 26px; height: 23px; }
+/* the longest names of stops keep their last syllable */
+@media (max-width: 374px) { .duraklar button { gap: 4px; padding: 0 2px; font-size: 13px; letter-spacing: -0.2px; } .duraklar .isaret { width: 21px; height: 19px; } }
 .isaretler { display: flex; gap: 3px; }
 .sheet.semtler .duraklar button { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 3px; padding: 2px 6px 5px; }
 .sheet.city .menu .primary { display: flex; flex: 1 1 100%; align-items: center; justify-content: center; gap: 10px; }

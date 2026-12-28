@@ -96,6 +96,7 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **G5** | **Polonyalı doğmak:** Varşova'da uyanmak, Polonyalı aile, e-vize, ikamet, Türk vatandaşlığı, Varşova'da nikâh ([G5](PAKETLER.md#g5-polonyalı-doğmak)) | **Bitti, canlıda** | 1 var |
 | **G6** | **Varşova'nın tamamı:** Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów; beş özel mülk; neon avı, Wisła gemisi, Praga'da pazarlık; şehrin kendi otobüsü, tramvayı, metrosu, taksisi ([G6](PAKETLER.md#g6-varşovanın-tamamı)) | **Bitti, canlıda** | — |
 | **G7** | **Varşova'nın düğünü ve raconu:** iki günlük wesele, Praga'da Pani Bożena'nın masası ([G7](PAKETLER.md#g7-varşovanın-düğünü-ve-raconu)) | **Yazıldı, yayınlanmadı** | |
+| **G8** | **Varşova denetiminin düzeltmeleri:** dolmuş kalktı, boş tezgâhlar doldu, para birimi, taksi, levhalar ([G8](PAKETLER.md#g8-varşova-denetiminin-düzeltmeleri)) | **Yazıldı, yayınlanmadı** | |
 | **W4** | **Açık hava:** on bir uğraş, altı tepe, çadır, üç yeni el oyunu; yedi oyunun listesinde "Yok" kalan son iki satır ([W4](PAKETLER.md#w4-açık-hava)) | **Yazıldı, yayınlanmadı** | |
 | W5–W8 | Yeni şehirler | Sonra (Claude) | |
 

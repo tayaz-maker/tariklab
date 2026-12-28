@@ -179,6 +179,12 @@ export const ITEMS: Record<string, { label: string; price: number; hunger: numbe
   pmeyve: { label: "Bir torba mevsim meyvesi", price: 4, hunger: -18, energy: 5, done: "shop" },
   // out of Sadık's cart: a proverb comes with it
   kofte: { label: "Ekmek arası köfte", price: 9, hunger: -56, energy: 5, done: "ate", warm: 18 },
+  // what is eaten standing in Warsaw
+  doner: { label: "Ekmek arası döner", price: 10, hunger: -60, energy: 5, done: "ate", warm: 18 },
+  pho: { label: "Bir kâse pho", price: 11, hunger: -56, energy: 5, done: "ate", warm: 48 },
+  halka: { label: "Obwarzanek", price: 1.5, hunger: -22, energy: 1, done: "ate" },
+  piernik: { label: "Tarçınlı piernik", price: 2.5, hunger: -14, energy: 4, done: "shop" },
+  salata: { label: "Bir kutu salata", price: 6, hunger: -30, energy: 3, done: "ate" },
 };
 
 /** Monthly rent for the ground-floor flat in Martı Apartmanı (2017), paid to the landlady on the 1st. */

@@ -8,7 +8,7 @@ import { semtte } from "../world/areas/index.ts";
 import { cagir, damaWhy, kareliBirak, kareliOf, kareliler, plakasi, saati, soforOf, taksiSemtleri, ucret, vazgec, yerler } from "../sim/street/dama.ts";
 import { DAMA, KARELI } from "../world/street/dama.ts";
 import { clockText, dateText, dayOf, minuteOf, todOf } from "../core/time.ts";
-import { tl } from "../core/money.ts";
+import { tl, typed } from "../core/money.ts";
 import { atTime } from "../core/suffix.ts";
 import { SERVICES, areaName, isHere } from "../world/district.ts";
 import { PEOPLE, isi } from "../world/people.ts";
@@ -123,7 +123,7 @@ const meetWord = (t: Meet): string => (t.st === "bekliyor" ? (t.home ? "evinde b
 const APPS: [string, string, string][] = [["mesaj", "Mesajlar", "mesaj"], ["rehber", "Rehber", "ara"], ["is", "İş Kapısı", "is"], ["banka", "Bankam", "atm"], ["harita", "Harita", "harita"], ["arac", "Araç", "arac"], ["esya", "Ev", "koltuk"], ["grup", "Mahalle", "konus"], ["balkon", "Balkon", "ip"], ["kibrit", "Kibrit", "kibrit"], ["tayfa", "Tayfa", "tayfa"], ["aile", "Aile", "aile"], ["elden", "Elden", "elden"], ["okul", "Okul", "defter"], ["dukkan", "Dükkân", "dukkan"], ["mulk", "Mülk", "anahtar"], ["ajanda", "Ajanda", "takvim"], ["program", "Akşam", "bilet"], ["radyo", "Radyo", "radyo"], ["zaman", "Zaman", "saat"], ["vatandas", "e-Vatandaş", "muhur"]];
 /** The apps on it. The street's own group is only on the phone of somebody who has met anybody of it. */
 const uygulamalar = (w: World): string[][] => [
-  ...APPS.filter(([id]) => id !== "grup" || w.player.ucus?.yurt !== "pl" || w.npcs.some((n) => !n.area && w.player.met[n.id])).map((q) => (q[0] === "vatandas" ? [q[0], hizmetAdi(w), q[2]] : q)),
+  ...APPS.filter(([id]) => id !== "grup" || w.player.ucus?.yurt !== "pl" || w.npcs.some((n) => !n.area && w.player.met[n.id])).map((q) => (q[0] === "vatandas" ? [q[0], hizmetAdi(w).replace("e-O", "O"), q[2]] : q)),
   ...(allHere() && lehceVar(w) ? [["lehce", dilAdi(w), "konus"]] : []),
 ];
 function home(w: World): string {
@@ -200,8 +200,10 @@ function jobs(w: World): string {
       const why = canDo(w, o);
       return `<div class="ph-job"><b>${esc(cap(o.what))}</b><small>${tl(o.pay)} · ${o.kind === "vardiya" ? `${dayOf(o.start!) > dayOf(m) ? "yarın " : ""}${clockText(o.start!)}, ${Math.round(o.mins / 60)} saat` : `${o.mins} dk · ${NEED[o.need]}`} · ilan ${Math.max(1, o.until - m)} dk daha durur</small>${act(`al:${o.id}`, "İşi al", why ?? "", "go")}</div>`;
     }).join("")}
-    ${!g && !ph.offers.length ? `<p class="ph-none">${ulkesi(burasi(w)) !== "tr" ? "Bu ilanlar Daramcık için. Burada iş, işyerinin tezgâhında sorulur." : planOn(w) ? "Şu an ilan yok. Sabah sekizden akşam dokuza kadar düşer." : `Paketin bitti; ilanlar gelmiyor.`}</p>${planOn(w) ? "" : act("app:banka", "Paketi yenile")}` : ""}</div>`;
+    ${!g && !ph.offers.length ? `<p class="ph-none">${ulkesi(burasi(w)) !== "tr" ? "Buradaki işler <b>Kadrolu</b> sekmesinde; işyerinin tezgâhında da sorulur. Günlük ilanlar yalnız Daramcık’ta düşer." : planOn(w) ? "Şu an ilan yok. Sabah sekizden akşam dokuza kadar düşer." : `Paketin bitti; ilanlar gelmiyor.`}</p>${planOn(w) ? "" : act("app:banka", "Paketi yenile")}` : ""}</div>`;
 }
+/** Where the machines of this quarter stand; at home as everybody says it. */
+const atmler = (w: World): string => (w.place ? [...new Set(SERVICES.filter((s) => s.id === "atm" && isHere(s)).map((s) => s.label.split(" · ").pop()!))].join(", ") || "burada yok" : "rıhtım ve Değirmenaltı");
 function bank(w: World): string {
   const p = w.player,
     ph = p.phone,
@@ -217,7 +219,7 @@ function bank(w: World): string {
     ${p.fin.loan ? rows([["Kredi taksiti", `${tl(p.fin.loan.instalment)} · ${dateText(p.fin.loan.nextDue, false)}`], ["Kalan kredi", tl(loanLeft(p.fin))]]) : ""}
     ${ph.ious.length ? `<h4>Alacak verecek</h4>${ph.ious.map((x) => (x.v > 0 ? rows([[`${sender(w, x.who)} sana borçlu`, `${tl(x.v)} · ${dateText(x.due, false)}`]]) : act(`ode:${x.who}`, `${sender(w, x.who)} · ${tl(-x.v)} öde`, p.money + p.fin.bank < -x.v ? "paran yetmiyor" : ""))).join("")}` : ""}
     ${monthPage(w, rows)}
-    <h4>Bilgi</h4>${rows([["ATM", "rıhtım ve Değirmenaltı"], ["Kredi", p.fin.loan ? "açık" : `1.000 lirası ayda ${tl(instalmentOf(1000, 12))} (12 ay)`]])}</div>`;
+    <h4>Bilgi</h4>${rows([["ATM", atmler(w)], ["Kredi", p.fin.loan ? "açık" : `${tl(typed(1000))} için ayda ${tl(instalmentOf(typed(1000), 12))} (12 ay)`]])}</div>`;
 }
 function poundRoute(w: World, c: Wheels): string {
   const id = yediemin(w, c), door = SERVICES.find((s) => s.id === "karakol" && isHere(s));

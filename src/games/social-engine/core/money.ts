@@ -3,8 +3,11 @@
 import { unit } from "./prices.ts";
 
 /** Where one pays in something else, a sum is said in that (core/para.ts); in lira while this is empty. It follows the map (sim/yer.ts). */
-let yerel: ((n: number) => string) | null = null;
-export const paraSec = (f: typeof yerel): void => void (yerel = f);
+let yerel: ((n: number) => string) | null = null, kur: (() => number) | null = null;
+/** `k`: how many of them go to a lira of 2017, for what is typed there. */
+export const paraSec = (f: typeof yerel, k: typeof kur = null): void => void ([yerel, kur] = [f, k]);
+/** What stands behind a sum that is typed. */
+export const birim = (): string => (yerel ? "zł" : "TL");
 
 /** A price as it stands on a label: to the nearest 25 kuruş in 2017; the steps grow with the noughts. */
 export function q25(n: number): number {
@@ -26,16 +29,19 @@ export function even(n: number): number {
 /** A number as somebody typed it: "1.250,50", "1250,5" and "1250.5" are what they look like, and a dot with three figures after it stands
  *  between thousands, as on every label here. */
 export function amountOf(text: string): number {
-  const t = text.replace(/[₺\s]|TL/gi, "");
+  const t = text.replace(/[₺\s]|TL|zł/gi, "");
   return Number(t.includes(",") || /^[1-9]\d{0,2}(\.\d{3})+$/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t);
 }
 /** What was typed or read in the lira of the day, in the lira everything is kept in. */
-export const typed = (n: number): number => n / unit();
+export const typed = (n: number): number => n / (kur?.() ?? unit());
 
 /** A sum of 2017 in the lira of the day: exact while it is still 2017, and after that as people say it, in quarters while it is small and
  *  then in whole lira. */
 export function tl(n: number): string {
-  if (yerel) return yerel(n);
+  return yerel ? yerel(n) : liraya(n);
+}
+/** The same in lira, wherever one is. */
+export function liraya(n: number): string {
   const k = unit();
   if (k === 1) return lira(n);
   const v = n * k;

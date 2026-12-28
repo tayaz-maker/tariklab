@@ -11,6 +11,7 @@ import { egriPic } from "../body/habit.ts";
 import { ware } from "../money/wares.ts";
 import { radyoBas } from "../people/edebiyat.ts";
 import { conkBas } from "../people/cakisma.ts";
+import { birim } from "../../core/money.ts";
 import { esc } from "../esc.ts";
 import { daireBas, dersBas, nikahBas, nikahHali } from "../street/varsova.ts";
 import { withOdds } from "../odds.ts";
@@ -37,7 +38,7 @@ export function counterPage(w: World, svc: Counter): [string, boolean] {
       ${table(v.lines)}
       ${v.closed ? `<p class="shut">${esc(v.closed)}</p>` : ""}
       ${needs ? `<label class="field amount">Tutar ya da miktar<input id="svc-amount" inputmode="decimal" autocomplete="off" placeholder="örn. 250" value="${esc(svc.amount)}" /></label>` : ""}
-      ${v.groups.map((g) => `${g.title ? `<h3>${baslik(g.title)}</h3>` : ""}${g.soz ? alinti(g.soz.t, g.soz.dil, g.soz.eser) : ""}${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${g.pic === "nikah" ? nikahBas(w, nikahHali(w)) : g.pic ? zanaatPic(w, g.pic) : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}${ware(w, svc.id, a.id) ? ` class="ware"` : ""}>${ware(w, svc.id, a.id)}${withOdds(a.label)}${a.amount ?? a.not ? ` <small>${esc(a.amount ?? a.not ?? "")}</small>` : ""}${a.off ? ` <small>${ware(w, svc.id, a.id) ? "" : "· "}${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}`,
+      ${v.groups.map((g) => `${g.title ? `<h3>${baslik(g.title)}</h3>` : ""}${g.soz ? alinti(g.soz.t, g.soz.dil, g.soz.eser) : ""}${g.note ? `<p class="note">${esc(g.note)}</p>` : ""}${g.pic === "nikah" ? nikahBas(w, nikahHali(w)) : g.pic ? zanaatPic(w, g.pic) : ""}${table(g.lines ?? [])}<div class="menu">${g.actions.map((a) => `<button data-svc="${esc(a.id)}" ${a.off ? `disabled title="${esc(a.off)}"` : ""}${ware(w, svc.id, a.id) ? ` class="ware"` : ""}>${ware(w, svc.id, a.id)}${withOdds(a.label)}${a.amount ?? a.not ? ` <small>${esc(a.amount === "TL" ? birim() : a.amount ?? a.not ?? "")}</small>` : ""}${a.off ? ` <small>${ware(w, svc.id, a.id) ? "" : "· "}${esc(a.off)}</small>` : ""}</button>`).join("")}</div>`).join("")}`,
     needs,
   ];
 }

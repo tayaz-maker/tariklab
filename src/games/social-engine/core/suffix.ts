@@ -40,6 +40,11 @@ export const accusative = (t: string): string => `${t}'${open(heard(t)) ? "y" : 
 export const locative = (t: string): string => `${t}'${hard(heard(t))}${two(heard(t))}`;
 /** From somebody or somewhere: "Rıza Usta'dan", "Songül'den", "Tarık'tan". */
 export const ablative = (t: string): string => `${locative(t)}n`;
+/** From a shop or a street: "Çarşı Bakkalı'ndan", "Keten Sokak'tan". A name of two words that ends as something's something has an n in between. */
+export function yerden(t: string): string {
+  const son = low(t).split(" ").pop()!;
+  return t.includes(" ") && /([bcçdfgğhjklmnprstvyz][ıiuü])$/.test(son) && !/^(taksi|kuyu|kapı|mavi|tarihi|yeni|gümrükçü)$/.test(son) ? `${locativeOf(t)}n` : ablative(t);
+}
 /** Towards a clock time: "18:30'a", "12:00'ye", "15:05'e". */
 export const toTime = (hhmm: string): string => `${hhmm}'${to(said(hhmm))}`;
 /** Until a clock time: "18:30'a kadar". */

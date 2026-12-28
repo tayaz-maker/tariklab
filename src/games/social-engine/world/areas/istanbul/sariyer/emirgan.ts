@@ -225,7 +225,7 @@ export const semt: Semt = {
         { k: "sundurma", x: 56.85, y: 25 }, { k: "iskele", x: 48, y: 32.7 }, { k: "cinar", x: 37.35, y: 25 },
         { k: "lale", x: 71, y: 16 }, { k: "lale", x: 78, y: 15 }, { k: "golet", x: 76.6, y: 19 },
         { k: "kayik", x: 104, y: 30 }, { k: "bayrak", x: 41, y: 10 }, { k: "dolmus", x: 28, y: 25 },
-        { k: "levha", x: 5.5, y: 25, a: 0 }, { k: "levha", x: 15, y: 25, a: 1 }, { k: "levha", x: 25, y: 25, a: 2 },
+        { k: "levha", x: 6, y: 25, a: 0 }, { k: "levha", x: 15, y: 25, a: 1 }, { k: "levha", x: 25, y: 25, a: 2 },
         { k: "levha", x: 34, y: 25, a: 3 }, { k: "levha", x: 44.5, y: 25, a: 4 }, { k: "levha", x: 52, y: 25, a: 5 },
         { k: "levha", x: 66, y: 25, a: 6 }, { k: "levha", x: 75, y: 25, a: 7 }, { k: "levha", x: 86, y: 25, a: 8 },
         { k: "levha", x: 96.5, y: 25, a: 9 }, { k: "levha", x: 108, y: 25, a: 10 }, { k: "levha", x: 113.5, y: 25, a: 11 },
@@ -265,7 +265,7 @@ export const semt: Semt = {
   ],
   kapilar: [
     { tur: "iskele", ad: "Emirgan İskelesi", x: 51.5, y: 28.5 },
-    { tur: "yaya", ad: "Baltalimanı’ndan Hisarüstü’ne", x: 3.5, y: 22.5 },
+    { tur: "yaya", ad: "Hisarüstü yolu · Baltalimanı", x: 3.5, y: 22.5 },
     { tur: "durak", ad: "Emirgan Çınaraltı", x: 60.5, y: 23.55 },
   ],
   imza: {

@@ -33,7 +33,7 @@ test("Warsaw's people stand ready for a map: a house, a day and a voice for each
   const adlar = new Set(PEOPLE.map((n) => n.name)), hitaplar = new Set<string>(), sozler = new Set<string>();
   for (const [ad, s] of SEMTLER) {
     const h: Halk = s.HALK, k = halk(h, harita(h), DURAK);
-    assert.equal(k.kisiler.length, 36, ad);
+    assert.equal(k.kisiler.length, ad === "srodmiescie" ? 37 : 36, ad);
     assert.ok(k.bekar!.length >= 10 && k.kadinlar.length >= 14 && k.kadinlar.length <= 22, `${ad}: ${k.bekar!.length} ${k.kadinlar.length}`);
     for (const q of h.satirlar) {
       const n = k.kisiler.find((x) => x.id === h.on + q.id)!, yer = `${ad} ${q.id}`;

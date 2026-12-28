@@ -6,6 +6,7 @@ import type { Npc, World } from "../../core/types.ts";
 import { DAY, DAY_NAMES, clockText, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { hash, hashStr, pick2, rnd2 } from "../../core/rng.ts";
 import { r2, tl } from "../../core/money.ts";
+import { SPOTS, buildingById } from "../../world/map.ts";
 import { semtOf } from "../../world/areas/index.ts";
 import { WOMEN } from "../../world/people.ts";
 import { KISA } from "../../world/areas/kapida.ts";
@@ -51,7 +52,7 @@ export function kapali(w: World, q: Mekan, m = minuteOf(w)): string {
   const tod = todOf(m),
     dun = q.saat[1] <= q.saat[0] && tod < q.saat[1], // the end of last night
     gun = dowOf(m - (dun ? DAY : 0));
-  if (!(((q.gunler ?? 127) >> gun) & 1)) return `Bugün kapalı · ${gunText(q.gunler ?? 127)}`;
+  if (!(((q.gunler ?? 127) >> gun) & 1)) return `Bugün kapalı · ${gunText(q.gunler ?? 127).replace(/^(?!.*kapalı)/, "açık günler: ")}`;
   if (!icinde(q.saat, tod)) return `Kapalı · ${saatText(q.saat)}`;
   if (q.tur === "teleferik" && lodos(w, dayOf(m))) return "Rüzgâr var, kabinler durdu";
   if (q.tur === "sandal" && kisin(m)) return "Kışın kayıklar ters çevrili duruyor";
@@ -79,12 +80,17 @@ const fiyat = (w: World, q: Mekan, v: number): number => (mudavim(w, q) ? Math.r
 
 // ---- who ------------------------------------------------------------------------------------------------------------------------------------------------
 const uyanik = (n: Npc): boolean => n.hidden !== "away" && n.act.type !== "sleep";
+/** At work in that very house: behind its door, or at the counter that stands inside it. */
+const evinde = (q: Mekan, n: Npc): boolean => {
+  const b = q.yer ? buildingById(q.yer) : undefined, t = n.job?.spot ? SPOTS[n.job.spot] : undefined;
+  return n.job?.place === q.yer || (!!b && !!t && t.x >= b.x0 && t.x < b.x1 && t.y >= b.y0 && t.y < b.y1);
+};
 /** Whoever something is done with is there: out and about, or at work in that very house. */
 function burada(w: World, q: Mekan, n: Npc): string {
   if (!w.player.met[n.id]) return `önce ${n.title} ile tanış`;
   if (!uyanik(n)) return n.hidden === "away" ? `${n.title} dışarıda` : `${n.title} uyuyor`;
   const iste = n.act.type === "work" || n.act.type === "workHidden";
-  if (iste && n.job?.place !== q.yer) return `${n.title} işte`;
+  if (iste && !evinde(q, n)) return `${n.title} işte`;
   return (n.rel.player ?? 0) < -10 ? `${n.title} sana kırgın` : "";
 }
 /** From what age to what age one is likely to be met there; in a pavyon it is mostly men who sit alone. */
@@ -103,6 +109,7 @@ function gorul(w: World, q: Mekan): string {
     if (p.met[n.id]) n.rel.player = clamp((n.rel.player ?? 0) + 0.6, -100, 100);
     else if (!soz && rnd2(w) < 0.45) {
       p.met[n.id] = { n: 1, day: dayOf(m), facts: 0, small: -1, news: -1 };
+      p.done.met = (p.done.met ?? 0) + 1;
       n.rel.player = clamp((n.rel.player ?? 0) + 3, -100, 100);
       soz = pick2(w, TANIS).replaceAll("{a}", n.title);
     }

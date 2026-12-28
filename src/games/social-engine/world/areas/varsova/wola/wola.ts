@@ -255,7 +255,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
         { k: "sundurma", x: 33.85, y: 25 }, { k: "merdiven", x: 25.95, y: 25 }, { k: "havuz", x: 28, y: 17 },
         { k: "vinc", x: 74.5, y: 18 }, { k: "tezgah", x: 24.5, y: 17 }, { k: "askilik", x: 35, y: 16 },
         { k: "levha", x: 5, y: 25, a: 0 }, { k: "levha", x: 14, y: 25, a: 1 }, { k: "levha", x: 23, y: 25, a: 2 },
-        { k: "levha", x: 39, y: 25, a: 3 }, { k: "levha", x: 49, y: 25, a: 4 }, { k: "levha", x: 57, y: 25, a: 5 },
+        { k: "levha", x: 40, y: 25, a: 3 }, { k: "levha", x: 49, y: 25, a: 4 }, { k: "levha", x: 57, y: 25, a: 5 },
         { k: "levha", x: 66, y: 25, a: 6 }, { k: "levha", x: 75, y: 25, a: 7 }, { k: "levha", x: 85, y: 25, a: 8 },
         { k: "levha", x: 97, y: 25, a: 9 }, { k: "levha", x: 110, y: 25, a: 10 }, { k: "pot", x: 11.2, y: 9.65, a: 0 },
         { k: "notice", x: 17.2, y: 9.65, a: 1 }, { k: "board", x: 44.2, y: 9.65, a: 0 }, { k: "pot", x: 69.2, y: 9.65, a: 1 },

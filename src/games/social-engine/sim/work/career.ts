@@ -10,7 +10,7 @@ import { hash, hashStr, pick2, rint2, rnd2 } from "../../core/rng.ts";
 import { count, r2, tl } from "../../core/money.ts";
 import { maasPayi } from "../../core/genelge.ts";
 import { level } from "../../core/prices.ts";
-import { ablative, atTime, dative } from "../../core/suffix.ts";
+import { atTime, dative, yerden } from "../../core/suffix.ts";
 import { type Post, type Rung, POSTS, duyulan, havuz, isOf, postFrom, postOf } from "../../world/work/jobs.ts";
 import { FIRST } from "../../world/district.ts";
 import { DENKLIK } from "../../world/work/sgh.ts";
@@ -1088,7 +1088,7 @@ function tipOff(w: World): void {
   const post = pick2(w, open),
     n = pick2(w, pals);
   if (post.boss === n.id) return;
-  text(w, n.id, pick2(w, [`${post.at} adam arıyorlarmış, ${post.rungs[0].title.toLocaleLowerCase("tr")}. Adını vereyim mi?`, `İş arıyordun ya, ${ablative(post.name)} haber var. Ben bir laf ederim istersen.`]), { kind: "isteklif", ref: post.id, opts: [{ id: "ver", label: "Adımı ver" }, { id: "yok", label: "Sağ ol, şimdi değil" }], until: minuteOf(w) + 2 * DAY });
+  text(w, n.id, pick2(w, [`${post.at} adam arıyorlarmış, ${post.rungs[0].title.toLocaleLowerCase("tr")}. Adını vereyim mi?`, `İş arıyordun ya, ${yerden(post.name)} haber var. Ben bir laf ederim istersen.`]), { kind: "isteklif", ref: post.id, opts: [{ id: "ver", label: "Adımı ver" }, { id: "yok", label: "Sağ ol, şimdi değil" }], until: minuteOf(w) + 2 * DAY });
 }
 /** What is said to a boss about a post, standing in front of them. */
 export const postAt = (w: World, id: string): Post | undefined => duyulan(burasi(w), () => false).find((q) => q.boss === id && vacant(w, q));
