@@ -3,6 +3,7 @@
 import type { Taslak } from "../plan.ts";
 import { ALL, P, WEEK, hiddenJob, vendor } from "../kisi.ts";
 import type { Kapi, Semt } from "./semt.ts";
+import "./varsova/yemek.ts";
 
 /** What for, and where: the name of a building without its prefix; "@cicek": at a stand or a counter of their own, the spot `w.cicek`; "-": elsewhere in the city, by the stop;
  *  "~": music in the street, the spot `w.busk`. Then from when to when, in hours of the clock (6.5 is half past six), and on which days. */

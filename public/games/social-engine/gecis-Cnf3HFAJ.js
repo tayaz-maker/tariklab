@@ -1,1 +1,0 @@
-export{W as gec}from"./world-ZQlaTgX8.js";
