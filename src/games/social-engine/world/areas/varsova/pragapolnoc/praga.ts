@@ -39,7 +39,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
     ],
     buildings: [
       { id: "prg.florian", name: "Katedra św. Floriana", x0: 1, y0: 3, x1: 11, y1: 9, floors: 5, res: [6, 9] },
-      { id: "prg.karakol", name: "Praga Karakolu", x0: 11, y0: 3, x1: 17, y1: 9, floors: 3, res: [14, 9] },
+      { id: "prg.karakol", name: "Praga Polis Merkezi", x0: 11, y0: 3, x1: 17, y1: 9, floors: 3, res: [14, 9] },
       { id: "prg.cerkiew", name: "Cerkiew św. Marii Magdaleny", x0: 17, y0: 3, x1: 28, y1: 9, floors: 4, res: [22, 9] },
       { id: "prg.targowa", name: "Targowa 61 i 63", x0: 28, y0: 3, x1: 37, y1: 9, floors: 5, res: [32, 9] },
       { id: "prg.blok", name: "Beş Balkon", x0: 37, y0: 3, x1: 43, y1: 9, floors: 5, res: [38, 9], venue: true, door: { out: [40, 9], in: [40, 8] } },
@@ -109,7 +109,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       [35, 23.95], [46, 23.95], [56, 23.95], [68, 23.95], [78, 23.95], [88, 23.95],
       [99, 23.95], [113, 23.95]],
     services: [
-      { id: "karakol", label: "Praga Karakolu · İçeri gir", x: 14, y: 9.5 },
+      { id: "karakol", label: "Praga Polis Merkezi · İçeri gir", x: 14, y: 9.5 },
       { id: "sube", label: "Şube · Kalay İş Hanı", x: 102.5, y: 17.5 },
       { id: "benzin", label: "Pompaya yanaş · Çıkış", x: 117.5, y: 20.5 },
       { id: "ibadet", label: "Cerkiew św. Marii Magdaleny · İbadet et", x: 22.5, y: 9.5 },

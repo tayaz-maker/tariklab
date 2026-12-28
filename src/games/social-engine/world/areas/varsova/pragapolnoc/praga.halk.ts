@@ -21,7 +21,7 @@ export const HALK: Halk = {
     bar: ["Arka Oda", "avluda, girişte kara tahta"],
     sahne: ["Teneke Sahne", "gündüz dans dersi verilen küçük sahne"],
     eczane: ["İki Yaprak", "mahalle eczanesi"],
-    karakol: ["Praga Karakolu", "polis merkezi"],
+    karakol: ["Praga Polis Merkezi", "polis merkezi"],
     terzi: ["İlik", "kumaş rafları, pencere önünde dikiş makinesi"],
     kitap: ["Kâğıt Fener", "kitap ve dergi satan dükkân"],
     mural: ["Boyalı Ev", "sağır duvarına resim yapılan ev"],
