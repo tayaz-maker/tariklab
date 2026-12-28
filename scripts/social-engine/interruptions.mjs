@@ -80,15 +80,16 @@ export async function interruptionChecks(browser, base, out) {
     });
     await page.keyboard.press("Escape");
     await page.waitForTimeout(350);
-    // the last three with a goal of four lines above everything, as some lives have it
+    // the last three with a goal of five lines above everything, as some lives have it in a wide letter
     for (const [width, height, tall] of [[390, 632], [390, 844], [320, 568], [568, 320], [375, 553], [667, 375], [844, 390], [390, 632], [320, 568, 1], [375, 553, 1], [390, 632, 1]]) {
       await page.setViewportSize({ width, height });
-      if (tall) await page.addStyleTag({ content: "#goal { min-height: 96px !important }" });
-      await se(() => {
+      if (tall) await page.addStyleTag({ content: "#goal { min-height: 122px !important }" });
+      await se((tall) => {
         const s = window.__se, w = s.world();
-        w.toast = { text: "Kapının kilidi değişmiş. Kira borcun icrada, eşyaların kutularla bodrum kata indi. Orası ayda yedi yüz elli.", tick: w.tick };
+        // (with the tall goal a message of four lines as well: the end of a chapter says as much)
+        w.toast = { text: `Kapının kilidi değişmiş. Kira borcun icrada, eşyaların kutularla bodrum kata indi. Orası ayda yedi yüz elli.${tall ? " Anahtar kapıcıda." : ""}`, tick: w.tick };
         s.banner("MAHALLENİN BÜYÜĞÜ", "Bölüm tamam");
-      });
+      }, tall);
       await page.waitForTimeout(260);
       const overlaps = await se(() => {
         const shown = (q) => {

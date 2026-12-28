@@ -95,9 +95,9 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **V5** | **Duraklar bulunsun [Karar]** (28 Aralık 01:28): her durağa tabela, iki haritaya işaret, ekran kenarına ok, binaların rengi, **Rota**; Daramcık–Kadıköy tramvayı ([V5](PAKETLER.md#v5-duraklar)) | **Bitti, canlıda** | 1 var |
 | **G5** | **Polonyalı doğmak:** Varşova'da uyanmak, Polonyalı aile, e-vize, ikamet, Türk vatandaşlığı, Varşova'da nikâh ([G5](PAKETLER.md#g5-polonyalı-doğmak)) | **Bitti, canlıda** | 1 var |
 | **G6** | **Varşova'nın tamamı:** Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów; beş özel mülk; neon avı, Wisła gemisi, Praga'da pazarlık; şehrin kendi otobüsü, tramvayı, metrosu, taksisi ([G6](PAKETLER.md#g6-varşovanın-tamamı)) | **Bitti, canlıda** | — |
-| **G7** | **Varşova'nın düğünü ve raconu:** iki günlük wesele, Praga'da Pani Bożena'nın masası ([G7](PAKETLER.md#g7-varşovanın-düğünü-ve-raconu)) | **Yazıldı, yayınlanmadı** | |
-| **G8** | **Varşova denetiminin düzeltmeleri:** dolmuş kalktı, boş tezgâhlar doldu, para birimi, taksi, levhalar ([G8](PAKETLER.md#g8-varşova-denetiminin-düzeltmeleri)) | **Yazıldı, yayınlanmadı** | |
-| **W4** | **Açık hava:** on bir uğraş, altı tepe, çadır, üç yeni el oyunu; yedi oyunun listesinde "Yok" kalan son iki satır ([W4](PAKETLER.md#w4-açık-hava)) | **Yazıldı, yayınlanmadı** | |
+| **G7** | **Varşova'nın düğünü ve raconu:** iki günlük wesele, Praga'da Pani Bożena'nın masası ([G7](PAKETLER.md#g7-varşovanın-düğünü-ve-raconu)) | **Bitti, canlıda** | 1 var |
+| **G8** | **Varşova denetiminin düzeltmeleri:** dolmuş kalktı, boş tezgâhlar doldu, para birimi, taksi, levhalar ([G8](PAKETLER.md#g8-varşova-denetiminin-düzeltmeleri)) | **Bitti, canlıda** | 1 var |
+| **W4** | **Açık hava:** on bir uğraş, altı tepe, çadır, üç yeni el oyunu; yedi oyunun listesinde "Yok" kalan son iki satır ([W4](PAKETLER.md#w4-açık-hava)) | **Bitti, canlıda** | 1 var |
 | W5–W8 | Yeni şehirler | Sonra (Claude) | |
 
 **Sayıyla:** 12. bölümdeki 166 satırın 164’ü çalışıyor, ikisi yok (doğa sporları, golf). Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
@@ -612,9 +612,10 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
+- **28 Aralık 2026, G7 ve G8.** Varşova'da düğün iki gün sürüyor, Praga'nın avlusunda bir masa var. Başka semte taşınanın senedi, pasaportu ve büyük günleri artık onu buluyor. Astra Varşova'da bir ay yaşadı (#589): beş semtin tezgâhları boş çıktı, dolduruldu; dolmuş kalktı; ATM zloty sayıyor; taksi bir adım ötede duruyor; altı levha kaydı. Astra'nın sırası: aynı denetim Beşiktaş, Çankaya ve Karşıyaka'da.
 - **28 Aralık 2026, G5.** "Nerede başlıyorsun?" sorusu geldi: Varşova'da doğan orada uyanıyor, ailesi, parası, bayramı ve pasaportu Polonya'nın. Türkiye'ye e-vizeyle geliyor, isterse kalıyor. Başka semtte oturan artık hastaneden ve memleketten kendi kapısına dönüyor. Astra kalan beş semti ve yolun resimlerini bitirdi (#585, #586); denetim sırada.
 - **28 Aralık 2026, W4.** Yelken, sörf, kürek, yamaç paraşütü, mini golf, golf, batığa dalış, drone, motor gösterisi, kaçak avcı nöbeti, mantar, çadır ve altı tepe. Hiçbiri yeni harita istemedi: hepsi var olan mekânlara kondu. Yedi oyunun listesinde "Yok" yazan satır kalmadı.
-- **28 Aralık 2026, 15:59 [Karar].** Sahibi: "Hazır olanları yayınla. Diğer işleri bitirene kadar da devam et eksiksiz." G0–G6, V4, V5 ve A6 tek yayında çıktı.
+- **28 Aralık 2026, 15:59 [Karar].** Sahibi: "Hazır olanları yayınla. Diğer işleri bitirene kadar da devam et eksiksiz." G0–G8, V4, V5, W4 ve A6 tek yayında çıktı.
 - **28 Aralık 2026, G6.** Varşova tamam: yedi semt, 212 bina, 252 komşu. Beş yeni semtin her birinde satılık bir zanaatkâr dükkânı var. Karanlıkta yürüyerek neon aranıyor, yazın Wisła'da gemi kalkıyor, Praga'nın avlusunda pazarlık var. Yolculuk resimlerine kar yağınca kaldırım da beyazlıyor; durak tabelasındaki uzun ad artık bekleyenin arkasında kalmıyor. Astra'nın kartları (#587) sayfalara asıldı; hedef kartı artık bulunduğun semti gösteriyor.
 - **28 Aralık 2026, G1 ve G4.** Varşova'nın ilk iki semti haritada (#584): oyunda kırk iki yer var. Tezgâhlarında duranlar yerine oturdu, her hikâye kendi saatinde yakalanabiliyor. Orada ev tutmak, çalışmak, vergi ve zloty yazıldı. Astra kalan beş semte ve Varşova'nın araçlarına başladı. Sırada G5: Polonyalı doğmak. Yayın sahibinin sözünü bekliyor.
 - **28 Aralık 2026, G3.** SGH yazıldı: başvurudan denkliğe kadar. Metrobüsün on dört manzarası da (#582) denetlendi. Sırada G4: Varşova'da ev, iş, banka ve kira.

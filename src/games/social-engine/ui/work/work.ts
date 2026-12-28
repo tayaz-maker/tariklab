@@ -43,6 +43,8 @@ export const oddsOf = (o: WayOut): string => o.oyun ? ` · ${o.oyun}` : (o.sans 
 export const alinti = (t: string, dil: string, eser = ""): string => `<blockquote class="alinti" lang="${esc(dil)}">${esc(t)}${eser ? `<cite lang="tr">${esc(eser)}</cite>` : ""}</blockquote>`;
 /** What was answered last and what came of it, and the page it belongs to. */
 export const desk = { said: "", over: false, title: "", /** The picture that goes with it, for the evenings that have one. */ pic: "" };
+/** A wedding's night is told in one go; each of its scenes has its own hour (world/family/wesele.ts: SAHNE). */
+const GECE: Record<string, string> = { "wesele:0": "17:00", "wesele:1": "19:30", "wesele:2": "00:00", "wesele:3": "01:40" };
 /** What has come up, as a page of its own. `line`: how a line with a roll at its end is written. */
 export function workPage(w: World, line: (label: string) => string, rich: (t: string) => string): string {
   const v = momentView(w),
@@ -52,7 +54,7 @@ export function workPage(w: World, line: (label: string) => string, rich: (t: st
   if (!v || desk.over) return `<div class="sheet card an"><p class="eyebrow">${esc(desk.title)}</p>${pic()}<p class="an-son" role="status">${rich(desk.said)}</p><div class="menu"><button class="primary" data-w="kapat">Devam</button></div></div>`;
   desk.title = v.title;
   const bars = v.bars ? `<div class="an-cubuk">${v.bars.map(([name, part, tone]) => `<span class="${tone ?? ""}"><b>${esc(name)}</b><i class="gauge"><u style="transform:scaleX(${Math.max(0.02, part).toFixed(2)})"></u></i></span>`).join("")}</div>` : "";
-  return `<div class="sheet card an"><p class="eyebrow">${esc(v.title)} · ${saati(w)}</p>${tahtaOf(w) || pic()}${bars}
+  return `<div class="sheet card an"><p class="eyebrow">${esc(v.title)} · ${GECE[w.player.career.at?.id ?? ""] ?? saati(w)}</p>${tahtaOf(w) || pic()}${bars}
     ${desk.said ? `<p class="said" role="status">${rich(desk.said)}</p>` : ""}
     <div class="an-kisi">${v.who.kid ? kidPic(v.who.look) : faceOf(v.who)}<div><h2>${esc(v.who.name)}</h2><p>${esc(v.text)}</p></div></div>${v.soz ? alinti(v.soz.t, v.soz.dil, v.soz.eser) : ""}
     <div class="menu an-yol">${v.ways.map((o, i) => `<button data-w="yol:${esc(o.id)}"><span>${line(o.label + oddsOf(o))}</span><i class="n">${i + 1}</i></button>`).join("")}</div></div>`;

@@ -1,1 +1,0 @@
-export{W as gec}from"./world-Yt07j-e4.js";

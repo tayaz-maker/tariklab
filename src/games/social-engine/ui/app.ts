@@ -1044,6 +1044,9 @@ function cardsEnd(now: number): typeof cards {
     // the corner map gives way only to words that would lie across it
     const mini = $("mini-open"), kutu = mini.getBoundingClientRect(), altta = !$("toast").hidden && touching() && innerHeight > 480 && innerHeight < 720 && kutu.height > 0 && kutu.bottom + 8 > top;
     mini.classList.toggle("altta", altta);
+    // and so does the aim: under a long message on a small screen nothing of it could be read
+    const hedef = $("goal"), son = hedef.getBoundingClientRect();
+    hedef.classList.toggle("altta", !$("toast").hidden && touching() && son.height > 0 && son.bottom > top + 1 && son.top < bottom && son.right > left && son.left < right);
     cards = { at: now, left: Math.max(...["need", "goal", "job", "self", "ping", "arrange", "feed"].map(foot)), right: Math.max(altta ? 0 : foot("mini-open"), foot("bag"), foot("wanted")), toast: $("toast").offsetHeight, words: { left, right, top, bottom }, dolu: KARTLAR.flatMap((q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r && r.width ? [r] : []; }) };
   }
   return cards;

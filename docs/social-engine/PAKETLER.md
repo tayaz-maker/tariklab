@@ -1603,7 +1603,7 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 
 ## G7 Varşova'nın düğünü ve raconu
 
-**Yazıldı, yayınlanmadı.** İkisi de G5 ve G6'da öneri olarak durmuştu.
+**Bitti, canlıda.** İkisi de G5 ve G6'da öneri olarak durmuştu.
 
 - **Wesele, iki gün:** Varşova'da nikâhı kıyılan, doksan gün içinde üst katta bir salon tutar (itfaiye salonu, Kültür Evi, saray bahçesinde çadır). Cumartesi beşte dört sahne: ekmek ve tuz, "gorzko", gece yarısı duvak ile kravat, zarflar. Pazar ikide bir daha: dünkü bigos. Zarflar masrafı aşağı yukarı çıkarır. Gitmeyenin eşi tek başına dans eder.
 - **Praga'nın masası:** avlunun dibinde Pani Bożena'nın limonlu çayı; Karagümrük'teki kuralın aynısı, sözü ve on meselesi Praga'nın kendi.
@@ -1613,7 +1613,7 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 
 ## G8 Varşova denetiminin düzeltmeleri
 
-**Yazıldı, yayınlanmadı.** Astra Varşova'da bir ay yaşadı ve on yedi bulgu yazdı (konu #589). Beşi eksik özel mülktü (G6'da yazıldı). Kalanlar:
+**Bitti, canlıda.** Astra Varşova'da bir ay yaşadı ve on yedi bulgu yazdı (konu #589). Beşi eksik özel mülktü (G6'da yazıldı). Kalanlar:
 
 - **Dolmuş kalktı [Karar]** (sahibi, 28 Aralık 2026, 16:33): "Varşova’da “dolmuş” var mı? 2027’de? Dolmuş değil otobüs olmasın o?" Varşova'nın semtleri arasında tramvay ve otobüs, M1 ve M2, yürüyüş ve taksi var.
 - **Boş tezgâhlar:** beş yeni semtin açık dükkânlarında kimse yoktu, bu yüzden yiyecek alınamıyordu; Śródmieście de pazar günü tamamen kapalıydı. Pazar açlığının sebebi buydu. Artık her tezgâhın başında biri var; dönerci, pho çorbacısı, obwarzanek, piernik, salata, elma ve kestane satıcıları da sattıklarını satıyor. Śródmieście'nin gündüz kasiyeri Mirka geldi: Leszek'in on yıldır notlaştığı kişi.
@@ -1626,7 +1626,7 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 
 ## W4 Açık hava
 
-**Yazıldı, yayınlanmadı.** Yedi oyunun listesinde "Yok" yazan son iki satır. Yeni harita yok; her iş, yeri zaten olan bir mekâna kondu.
+**Bitti, canlıda.** Yedi oyunun listesinde "Yok" yazan son iki satır. Yeni harita yok; her iş, yeri zaten olan bir mekâna kondu.
 
 - **On bir uğraş, günde bir basamak** (üç ile beş arası): yelken ve ondan sonra rüzgâr sörfü (Karşıyaka), kürek takımı (Beykoz), yamaç paraşütü ve kaçak avcı nöbeti (Gölbaşı), mini golf (Konak, Etimesgut), golf (Wilanów), batığa dalış (Adalar), drone yarışı (Gaziemir), motor gösterisi (Sincan), mantar günü (Żoliborz). Her birinin ayı, saati, bedeli ve düşünce söylenen sözü var. Üçünü bitirene "Açık Hava" rozeti.
 - **Zirve defteri:** Kayışdağı, Yücetepe, Balçova sırtı, Hüseyin Gazi, Uzundere sırtı, Kopiec. Her biri bir kere.

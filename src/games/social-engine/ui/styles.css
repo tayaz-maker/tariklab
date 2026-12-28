@@ -796,7 +796,7 @@ body[data-touch] .card.me .bag {
 }
 body[data-touch] .bag > div + div { margin-top: 3px; }
 @media (max-width: 860px) and (min-height: 481px) and (max-height: 719px) {
-  body[data-touch] #hud:has(.toast:not([hidden])) .mini.altta { visibility: hidden; }
+  body[data-touch] #hud:has(.toast:not([hidden])) .mini.altta, body[data-touch] #hud:has(.toast:not([hidden])) .goal.altta { visibility: hidden; }
 }
 @media (max-width: 860px) and (min-height: 481px) and (max-height: 610px) {
   body[data-touch] #hud:has(.toast:not([hidden])) .ping { display: none; }
