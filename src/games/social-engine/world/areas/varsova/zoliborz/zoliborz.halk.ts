@@ -22,7 +22,7 @@ export const HALK: Halk = {
     bakkal: ["Yeşil Torba", "meyve kasalarıyla dolu market"],
     eczane: ["Papatya", "mahalle eczanesi"],
     terzi: ["Kolluk", "dikiş salonu"],
-    karakol: ["Żoliborz Karakolu", "polis merkezi"],
+    karakol: ["Żoliborz Polis Merkezi", "polis merkezi"],
     fort: ["Fort Sokolnickiego", "üzeri camla kaplı iç avlu ve küçük sahne"],
     berber: ["Çifte Ayna", "meydanın berberi"],
     saglik: ["Meydan Sağlık Evi", "muayene odaları"],

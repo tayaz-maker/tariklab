@@ -51,7 +51,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       { id: "zol.slonce", name: "Güneş Evleri", x0: 37, y0: 3, x1: 47, y1: 9, floors: 3, res: [42, 9] },
       { id: "zol.kino", name: "Mahalle Sineması", x0: 47, y0: 3, x1: 57, y1: 9, floors: 5, res: [52, 9] },
       { id: "zol.plac", name: "Plac Wilsona", x0: 57, y0: 3, x1: 66, y1: 9, floors: 5, res: [61, 9] },
-      { id: "zol.karakol", name: "Żoliborz Karakolu", x0: 66, y0: 3, x1: 72, y1: 9, floors: 3, res: [69, 9] },
+      { id: "zol.karakol", name: "Żoliborz Polis Merkezi", x0: 66, y0: 3, x1: 72, y1: 9, floors: 3, res: [69, 9] },
       { id: "zol.kahve", name: "Arka Bahçe", x0: 72, y0: 3, x1: 78, y1: 9, floors: 2, res: [73, 9], venue: true, door: { out: [75, 9], in: [75, 8] } },
       { id: "zol.kilise", name: "Kościół św. Stanisława Kostki", x0: 78, y0: 3, x1: 88, y1: 9, floors: 5, res: [83, 9] },
       { id: "zol.spor", name: "Çim Kort", x0: 88, y0: 3, x1: 94, y1: 9, floors: 3, res: [89, 9], venue: true, door: { out: [91, 9], in: [91, 8] } },
@@ -116,7 +116,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       [13, 23.95], [24, 23.95], [33, 23.95], [42, 23.95], [50, 23.95], [68, 23.95],
       [79, 23.95], [89, 23.95], [101, 23.95], [114, 23.95]],
     services: [
-      { id: "karakol", label: "Żoliborz Karakolu · İçeri gir", x: 69, y: 9.5 },
+      { id: "karakol", label: "Żoliborz Polis Merkezi · İçeri gir", x: 69, y: 9.5 },
       { id: "sube", label: "Şube · Çınarlı Han", x: 76.5, y: 17.5 },
       { id: "benzin", label: "Pompaya yanaş · Çıkış", x: 117.5, y: 20.5 },
       { id: "ibadet", label: "Kościół św. Stanisława Kostki · İbadet et", x: 83.5, y: 9.5 },
