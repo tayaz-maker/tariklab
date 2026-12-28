@@ -11,14 +11,14 @@ Sahibinin sözü **[Karar]** (28 Aralık 2026, 00:16): "şimdi oyunu artık glob
 | Paket | İş | Kim | Durum |
 |---|---|---|---|
 | **G0** | Ülke, para birimi, izin kuralları, uçak, şehre göre hava | Claude | **Bitti** |
-| **V4** | Uçak ve havalimanları, pasaport memuru ([PAKETLER.md](PAKETLER.md#v4-uçak)) | Claude | **Yazıldı, yayınlanmadı** |
-| **G1** | Varşova'nın ilk iki semti: Śródmieście ve Mokotów (SGH) | Astra çizdi (#584), halkı ve özel mülkleri Claude'un | **Yazıldı, yayınlanmadı** |
-| **G2a** | Tek pasaport, tek vize, doksan gün kuralı, kâğıtların telefonda sayfası ([PAKETLER.md](PAKETLER.md#g2a-kâğıtlar)) | Claude | **Yazıldı, yayınlanmadı** |
-| **G2b** | Oturum dairesi ve sırası, uzun kalış (D) vizesi, dil (Lehçe) ([PAKETLER.md](PAKETLER.md#g2b-oturum-ve-lehçe)) | Claude | **Yazıldı, yayınlanmadı** |
-| **G3** | SGH Management: kabul, altı dönem, kampüs arkadaşları ve sevgili, hepsi yetişkin ([PAKETLER.md](PAKETLER.md#g3-sgh-management)) | Claude | **Yazıldı, yayınlanmadı** |
-| **G4** | İş, ev, banka, vergi, kira: Varşova'nın 2017 ekonomisi zloty ile ([PAKETLER.md](PAKETLER.md#g4-varşovada-ev-ve-iş)) | Claude | **Yazıldı, yayınlanmadı** |
-| **G5** | Polonyalı doğmak: Varşova'da başlangıç, Lehçe adlar, Türkiye'ye taşınma ve oradaki ikamet ([PAKETLER.md](PAKETLER.md#g5-polonyalı-doğmak)) | Claude | **Yazıldı, yayınlanmadı** |
-| **G6** | Varşova'nın kalan beş semti ve şehrin kendi oyunları ([PAKETLER.md](PAKETLER.md#g6-varşovanın-tamamı)) | Astra (#585, #586), Claude | **Yazıldı, yayınlanmadı** |
+| **V4** | Uçak ve havalimanları, pasaport memuru ([PAKETLER.md](PAKETLER.md#v4-uçak)) | Claude | **Bitti, canlıda** |
+| **G1** | Varşova'nın ilk iki semti: Śródmieście ve Mokotów (SGH) | Astra çizdi (#584), halkı ve özel mülkleri Claude'un | **Bitti, canlıda** |
+| **G2a** | Tek pasaport, tek vize, doksan gün kuralı, kâğıtların telefonda sayfası ([PAKETLER.md](PAKETLER.md#g2a-kâğıtlar)) | Claude | **Bitti, canlıda** |
+| **G2b** | Oturum dairesi ve sırası, uzun kalış (D) vizesi, dil (Lehçe) ([PAKETLER.md](PAKETLER.md#g2b-oturum-ve-lehçe)) | Claude | **Bitti, canlıda** |
+| **G3** | SGH Management: kabul, altı dönem, kampüs arkadaşları ve sevgili, hepsi yetişkin ([PAKETLER.md](PAKETLER.md#g3-sgh-management)) | Claude | **Bitti, canlıda** |
+| **G4** | İş, ev, banka, vergi, kira: Varşova'nın 2017 ekonomisi zloty ile ([PAKETLER.md](PAKETLER.md#g4-varşovada-ev-ve-iş)) | Claude | **Bitti, canlıda** |
+| **G5** | Polonyalı doğmak: Varşova'da başlangıç, Lehçe adlar, Türkiye'ye taşınma ve oradaki ikamet ([PAKETLER.md](PAKETLER.md#g5-polonyalı-doğmak)) | Claude | **Bitti, canlıda** |
+| **G6** | Varşova'nın kalan beş semti ve şehrin kendi oyunları ([PAKETLER.md](PAKETLER.md#g6-varşovanın-tamamı)) | Astra (#585, #586), Claude | **Bitti, canlıda** |
 
 Sıra **[Öneri]**: Astra G1'i çizerken Claude G2'yi yazar; ikisi birlikte yayınlanır. İstanbul'un kalan beş semti Varşova'dan önce gelir ([ASTRA.md](ASTRA.md)).
 

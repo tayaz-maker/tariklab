@@ -1498,7 +1498,7 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 
 **[Karar]** (sahibi, 28 Aralık 2026, 01:09): "Başka bir ülkeye Türkiye’den ancak uçakla gidilir … Mesela “Daramcık Airlines” ile uçuşlar. Ama airport isimleri orijinal olmalı nasıl olsa devletin. … Pasaport kontrolü animasyonu geçişi eklenmeli (paper’s please oyununda da vardı yani mesela)."
 
-**Yazıldı, yayınlanmadı.** Havalimanı semt değildir: herhangi bir otobüs durağından, metrodan ya da otogardan istenir, içinden geçilir, öbür şehirde çıkılır.
+**Bitti, canlıda.** Havalimanı semt değildir: herhangi bir otobüs durağından, metrodan ya da otogardan istenir, içinden geçilir, öbür şehirde çıkılır.
 
 - **Alanlar:** Sabiha Gökçen (M4), İstanbul (M11), Esenboğa (servis), Adnan Menderes (İZBAN); Varşova'nın ilk semti gelince Chopin kendiliğinden açılır. Yol 2026–2027'dir, fiyat 2017.
 - **Şirketler:** Daramcık Airlines (çayı ikram), Dalıyarak Jet (ucuz, geç kalır, bavulu paralı), Sikkale Air, Domalan Air (yalnız yurt dışı). Rötar ve bavul kaybı şirkete göredir.
@@ -1512,7 +1512,7 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 
 ## G2a Kâğıtlar
 
-**Yazıldı, yayınlanmadı.** Oyunda pasaport ve vize zaten vardı (karakol, Nisan 2018'den sonra nüfus gişesi; vize Rüzgâr Turizm'de), ama uçak onları tanımıyor, kendi kaydını arıyordu. Artık tek pasaport, tek vize var.
+**Bitti, canlıda.** Oyunda pasaport ve vize zaten vardı (karakol, Nisan 2018'den sonra nüfus gişesi; vize Rüzgâr Turizm'de), ama uçak onları tanımıyor, kendi kaydını arıyordu. Artık tek pasaport, tek vize var.
 
 - **Sınır neye bakar:** pasaport (üç ay daha geçerli), vize ya da oturum, askerlik, süren dava, giriş yasağı. Eksik olan, uçak sayfasında nereden alınacağıyla yazar.
 - **Doksan gün:** Schengen vizesiyle yüz seksen günde doksan gün kalınır, giriş ve çıkış günü sayılır. Acenteyle gidilen vizeli tatil de bu hesaptan düşer. Oturum izni sayılmaz.
@@ -1525,7 +1525,7 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 
 ## G2b Oturum ve Lehçe
 
-**Yazıldı, yayınlanmadı.**
+**Bitti, canlıda.**
 
 - **Sıra:** Yabancılar Dairesi hafta içi sekizde açılır. Beşten sonra kapıda elden ele dolaşan bir liste vardır, adını yazdıran öne geçer; sekizden sonra makineden numara alınır, geç gelenin numarası uzaktır, öğleden sonra biter. Beklenir ya da çıkıp gezilir; kaçan numara yanar.
 - **Dosya:** salonda fotoğraf kabini, fotokopi, sigorta. Gişede yasadaki bütün izinler durur, eksik olan düğmenin üstünde yazar. Harç yasadaki zlotydir.
@@ -1539,7 +1539,7 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 
 ## G3 SGH Management
 
-**Yazıldı, yayınlanmadı.**
+**Bitti, canlıda.**
 
 - **Başvuru:** telefonda Okul sayfasından (ya da okulun kapısından), lise diplomasıyla, 85 zł dosya parası. Lise mezunu her zaman kabul edilir **[Karar]**. Mektup iki üç haftada gelir, on dört ay geçerlidir ve uzun kalış vizesinin istediği kabul yazısıdır. Sayfa sıradaki adımı söyler: kabul, vize, kayıt.
 - **Kayıt:** okulun kapısında, hafta içi 10:00–15:00. Dönemler gerçektekine uyar: 1 Ekim ve 20 Şubat; üç haftaya kadar geç gelen de alınır. Altı dönem, üç yıl. Ders pazartesi–perşembe 09:50–13:20; Polonya'nın kendi tatilleri geçerlidir.
@@ -1552,7 +1552,7 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 
 ## G4 Varşova'da ev ve iş
 
-**Yazıldı, yayınlanmadı.** Rakamların kaynağı [KURESEL.md](KURESEL.md) içinde.
+**Bitti, canlıda.** Rakamların kaynağı [KURESEL.md](KURESEL.md) içinde.
 
 - **Ev:** kontrat orada imzalanır; uzun vizesi, oturumu ya da başvuru damgası olana yapılır, kısa vizeyle olmaz. Kamyonet sınır geçmez: ev o gün senindir, kutular iki haftada paletle gelir (2.400 lira **[Öneri]**). Evli olanın eşi, arası iyiyse birlikte gelir. Dönüş de böyledir. İki Varşova semti arasında kamyonet işler.
 - **Kira:** zloty ile, semtine göre. Yılda bir Polonya'nın enflasyonu kadar artar; Şükran Hanım'ın pazarlığı ve mahkemesi orada yoktur. Mokotów'daki yurt odası yalnız SGH öğrencisinedir, öğrencilik bitince konuk ücretine döner.
@@ -1570,7 +1570,7 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 
 ## G5 Polonyalı doğmak
 
-**Yazıldı, yayınlanmadı.** Yasanın ve harçların kaynağı [KURESEL.md](KURESEL.md) içinde.
+**Bitti, canlıda.** Yasanın ve harçların kaynağı [KURESEL.md](KURESEL.md) içinde.
 
 - **Başlangıç:** karakter yaparken "Nerede başlıyorsun?" sorusu: İstanbul ya da Varşova. Varşova sekiz geçmiş verir (Łódź'dan gelen, tersaneden çıkan, Politeknik'i bırakan, Londra'dan dönen, dükkânı batan, istifa eden memur, Polonezköylü torun, SGH'yi kazanan). Her biri Daramcık'taki bir geçmişin eşidir; hikâyeler, huylar, nitelikler aynen işler. Ad, aile adı ve memleket Polonya'dandır.
 - **İlk sabah:** Śródmieście'de avluya bakan oda, SGH'yi kazananda Mokotów'daki yurt. Kapıyı ev sahibi çalar; kira, bir kavanoz, bir tabak. Üç cevap da bir yere varır. Hedefler Varşova'dan başlar, sınırın öte yanına uzanır.
@@ -1587,7 +1587,7 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 
 ## G6 Varşova'nın tamamı
 
-**Yazıldı, yayınlanmadı.** Haritaları ve yolun resimlerini Astra çizdi (#585, #586); denetim, mülkler ve oyunlar Claude'un.
+**Bitti, canlıda.** Haritaları ve yolun resimlerini Astra çizdi (#585, #586); denetim, mülkler ve oyunlar Claude'un.
 
 - **Beş semt:** Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów. Yedi semtte 212 bina, 252 komşu, 58 mekân. Stare Miasto ile Śródmieście arası yürünür (on sekiz dakika).
 - **Özel mülkler:** Akrep Yelkovan (saatçi), Koltuk Kabuğu (döşemeci), Bir Çift (kunduracı), Sırt Yazısı (ciltçi), Yağmur Payı (şemsiyeci).
