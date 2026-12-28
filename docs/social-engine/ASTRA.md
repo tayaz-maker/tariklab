@@ -29,7 +29,7 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | 1 | [Durakların binası](#1-durakların-binası) | **Bitti** (PR #580, denetlendi, `social-engine-k0` içinde) |
 | 2 | [İstanbul'un kalan beş semti](#2-istanbulun-kalan-beş-semti) | **Bitti** (PR #581, denetlendi, `social-engine-k0` içinde) |
 | 3 | [Metrobüs durakları](#3-metrobüs-durakları) | **Bitti** (PR #582, denetlendi, `social-engine-k0` içinde) |
-| 4 | [Havalimanı sahneleri](#4-havalimanı-sahneleri) | **Bekliyor** |
+| 4 | [Havalimanı sahneleri](#4-havalimanı-sahneleri) | **Bitti** (PR #583, denetlendi, `social-engine-k0` içinde) |
 | 5 | [Varşova: Śródmieście ve Mokotów](#5-varşovanın-ilk-iki-semti) | **Bekliyor** |
 | 6 | [Varşova'nın kalanı](#6-varşovanın-kalanı) | 5 denetlenince |
 
@@ -137,3 +137,4 @@ Stare Miasto (`staremiasto` · `stm`, ilçesi `srodmiescie`, durağı `Ratusz Ar
 | Durakların binası, bütün şehirler (#580) | 28 Aralık 2026, `social-engine-k0` içinde. Claude iskele binalarını halkanın güneyine aldı, Daramcık'ın iki çizimini yerleştirdi, Keçiören'in bankını ve Kuğulu Park levhasını kaydırdı |
 | Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir, Emirgan (#581) | 28 Aralık 2026, `social-engine-k0` içinde. Claude özel mülklerini yazdı, iki kapının önündeki saksıyı ve Emirgan iskelesini kaydırdı |
 | Metrobüsün on dört durağı ve dört giriş (#582) | 28 Aralık 2026, `social-engine-k0` içinde. Astra'nın iki uyarısı üzerine Claude yan tutulan telefonda manzarayı açtı, Mecidiyeköy'ün çift levhasını kaldırdı |
+| Beş havalimanı, pasaport kulübeleri, uçaktan görünen şehirler (#583) | 28 Aralık 2026, `social-engine-k0` içinde, olduğu gibi alındı |
