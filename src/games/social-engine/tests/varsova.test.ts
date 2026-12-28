@@ -9,12 +9,22 @@ import * as mok from "../world/areas/varsova/mokotow/mokotow.halk.ts";
 import * as mokH from "../world/areas/varsova/mokotow/mokotow.hikayeler.ts";
 import * as srd from "../world/areas/varsova/srodmiescie/srodmiescie.halk.ts";
 import * as srdH from "../world/areas/varsova/srodmiescie/srodmiescie.hikayeler.ts";
+import * as stm from "../world/areas/varsova/srodmiescie/staremiasto.halk.ts";
+import * as stmH from "../world/areas/varsova/srodmiescie/staremiasto.hikayeler.ts";
+import * as prg from "../world/areas/varsova/pragapolnoc/praga.halk.ts";
+import * as prgH from "../world/areas/varsova/pragapolnoc/praga.hikayeler.ts";
+import * as wol from "../world/areas/varsova/wola/wola.halk.ts";
+import * as wolH from "../world/areas/varsova/wola/wola.hikayeler.ts";
+import * as zol from "../world/areas/varsova/zoliborz/zoliborz.halk.ts";
+import * as zolH from "../world/areas/varsova/zoliborz/zoliborz.hikayeler.ts";
+import * as wil from "../world/areas/varsova/wilanow/wilanow.halk.ts";
+import * as wilH from "../world/areas/varsova/wilanow/wilanow.hikayeler.ts";
 import { PEOPLE } from "../world/people.ts";
 import { SEMTLER as LISTE, semtOf, semtiGetir } from "../world/areas/index.ts";
 import { ablative, dative, genitive } from "../core/suffix.ts";
 
 for (const s of LISTE) if (s.getir) await semtiGetir(s.id);
-const SEMTLER = [["srodmiescie", srd, srdH], ["mokotow", mok, mokH]] as const;
+const SEMTLER = [["srodmiescie", srd, srdH], ["mokotow", mok, mokH], ["staremiasto", stm, stmH], ["praga", prg, prgH], ["wola", wol, wolH], ["zoliborz", zol, zolH], ["wilanow", wil, wilH]] as const;
 /** A map with nothing on it but the doors: every house that is spoken of, side by side. */
 const harita = (h: Halk) => ({ buildings: Object.keys(h.binalar).map((id, i) => ({ id: h.on + id, name: h.binalar[id][0], x0: i * 4, y0: 3, x1: i * 4 + 4, y1: 9, floors: 3, res: [i * 4 + 1, 9] })) as unknown as Building[] });
 const DURAK = [{ tur: "durak" as const, x: 3.5, y: 10.5 }];
@@ -69,7 +79,7 @@ test("Warsaw's people stand ready for a map: a house, a day and a voice for each
 test("their stories keep the rules, and every end can be come to", () => {
   for (const [ad, s, h] of SEMTLER) {
     const on = s.HALK.on, kisi = new Set(s.HALK.satirlar.map((q) => on + q.id)), l: Hikaye[] = h.HIKAYELER;
-    assert.equal(new Set(l.map((q) => q.kim)).size, 3, ad);
+    assert.equal(new Set(l.map((q) => q.kim)).size, ad === "srodmiescie" || ad === "mokotow" ? 3 : 6, ad);
     for (const q of l) {
       const ids = q.sahneler.map((x) => x.id), ways = q.sahneler.flatMap((x) => x.yollar), izler = new Set(ways.flatMap((y) => [y.etki?.iz, y.olmazEtki?.iz]));
       assert.ok(kisi.has(q.kim) && ids.every((x) => x.startsWith(on)), q.ad);
@@ -90,7 +100,7 @@ test("their stories keep the rules, and every end can be come to", () => {
 });
 
 test("no brand, nobody who lives, nobody made small", () => {
-  for (const f of ["srodmiescie/srodmiescie", "mokotow/mokotow"]) for (const e of ["halk", "hikayeler"]) {
+  for (const f of ["srodmiescie/srodmiescie", "mokotow/mokotow", "srodmiescie/staremiasto", "pragapolnoc/praga", "wola/wola", "zoliborz/zoliborz", "wilanow/wilanow"]) for (const e of ["halk", "hikayeler"]) {
     const t = readFileSync(new URL(`../world/areas/varsova/${f}.${e}.ts`, import.meta.url), "utf8");
     assert.doesNotMatch(t, /(?<!\p{L})(żabka|biedronka|mcdonald|starbucks|costa|rossmann|excel|google|facebook|instagram|uber|legia|polonia|mordor|pkp|zus)/iu, f);
     assert.doesNotMatch(t, /polak(lar)? (aptal|sarhoş)|intihar|eroin|esrar|kokain/i, f);

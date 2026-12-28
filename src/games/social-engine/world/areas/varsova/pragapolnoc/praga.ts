@@ -27,6 +27,7 @@ import { EV_SAHIBI, HALK, KEDILER, SOHBET, SOYLENTI, YOLDA } from "./praga.halk.
 import { HIKAYELER } from "./praga.hikayeler.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./praga.mekanlar.ts";
+import { MULK } from "./praga.mulk.ts";
 import { YAPILAR } from "./praga.yapilar.ts";
 
 const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kediler"> = {
@@ -62,8 +63,8 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       { id: "prg.kahve", name: "Sıcak Bardak", x0: 61, y0: 14, x1: 67, y1: 20, floors: 2, res: [62, 20], venue: true, door: { out: [64, 20], in: [64, 19] } },
       { id: "prg.avlu", name: "Paslı Avlu", x0: 67, y0: 14, x1: 73, y1: 20, floors: 4, res: [68, 20], venue: true, door: { out: [70, 20], in: [70, 19] } },
       { id: "prg.konak", name: "Avlu Hanı", x0: 73, y0: 14, x1: 77, y1: 20, floors: 4, res: [75, 20] },
-      { id: "prg.lokanta", name: "Üç Çatal", x0: 77, y0: 14, x1: 83, y1: 20, floors: 3, res: [78, 20], venue: true, door: { out: [80, 20], in: [80, 19] } },
-      { id: "prg.mulk", name: "Koltuk Kabuğu", x0: 83, y0: 14, x1: 90, y1: 20, floors: 3, res: [86, 20] },
+      { id: "prg.lokanta", name: "Üç Çatal", x0: 77, y0: 14, x1: 84, y1: 20, floors: 3, res: [78, 20], venue: true, door: { out: [80, 20], in: [80, 19] } },
+      { id: "prg.mulk", name: "Koltuk Kabuğu", x0: 84, y0: 14, x1: 90, y1: 20, floors: 3, res: [86, 20] },
       { id: "prg.sube", name: "Kalay İş Hanı", x0: 98, y0: 14, x1: 104, y1: 20, floors: 4, res: [99, 20], venue: true, door: { out: [101, 20], in: [101, 19] } },
       { id: "prg.kemer", name: "Kemer Altı", x0: 104, y0: 14, x1: 109, y1: 20, floors: 3, res: [106, 20] },
       { id: "prg.mor", name: "Leylak Katı", x0: 109, y0: 14, x1: 114, y1: 20, floors: 4, res: [111, 20] },
@@ -147,7 +148,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
     names: [[1, 9, 17, 23, "Aleja Solidarności"], [17, 9, 28, 13, "Plac Wileński"], [28, 9, 55, 13, "Targowa"],
       [25, 20, 48, 26, "Targowa"], [48, 13, 61, 20, "Bazar Różyckiego"], [55, 9, 113, 13, "Ząbkowska"],
       [61, 20, 119, 26, "Brzeska"], [90, 13, 98, 20, "Avlu"], [0, 0, 120, 36, "Praga-Północ"]],
-    park: { arabalar: [[10, 23.1, 0],[37, 23.2, 0],[55, 23.1, 0],[94, 23.2, 0]], motorlar: [[46, 23.55, 0],[105, 23.55, 0]] },
+    park: { arabalar: [[10, 23.1, 0],[37, 23.2, 0],[55, 23.1, 0],[96.5, 23.2, 0]], motorlar: [[43, 23.55, 0],[105, 23.55, 0]] },
     trafik: [[67, 12, 22, 1],[81, 9, 22, 1]],
     hat: { yeni: true, duraklar: [[7.5, "Park Praski"], [24.5, "Dworzec Wileński"], [36.5, "Ząbkowska"]], soz: "Birinin pazar arabası kapıya takıldı. İnenler elden ele dolaştırıp sahibine yetiştirdi." },
     look: {
@@ -260,7 +261,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       [106, 11, "Koneser"]],
     },
   },
-  mekanlar: MEKANLAR,
+  mekanlar: MEKANLAR, mulk: MULK,
   kapilar: [
     { tur: "durak", ad: "Dworzec Wileński · Targowa", x: 25.5, y: 23.5 },
     { tur: "metro", ad: "Dworzec Wileński · M2", x: 32.5, y: 24.5 },

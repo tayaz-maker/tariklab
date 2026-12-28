@@ -25,6 +25,7 @@ import { EV_SAHIBI, HALK, KEDILER, SOHBET, SOYLENTI, YOLDA } from "./staremiasto
 import { HIKAYELER } from "./staremiasto.hikayeler.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./staremiasto.mekanlar.ts";
+import { MULK } from "./staremiasto.mulk.ts";
 import { YAPILAR } from "./staremiasto.yapilar.ts";
 
 const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kediler"> = {
@@ -147,7 +148,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
     names: [[1, 9, 20, 13, "Krakowskie Przedmieście"], [20, 9, 35, 20, "Plac Zamkowy"], [35, 9, 53, 13, "Świętojańska"],
       [53, 9, 73, 20, "Rynek Starego Miasta"], [73, 9, 102, 13, "Nowomiejska"], [102, 9, 119, 13, "Freta"],
       [1, 20, 23, 26, "Trasa W-Z"], [23, 20, 119, 26, "Bulwar Jana Karskiego"], [0, 0, 120, 36, "Stare Miasto"]],
-    park: { arabalar: [[24, 23.1, 0],[42, 23.2, 0],[78, 23.35, 0],[92, 23.35, 0]], motorlar: [[48, 23.55, 0],[100, 23.5, 0]] },
+    park: { arabalar: [[24, 23.1, 0],[42, 23.2, 0],[82, 23.35, 0],[92, 23.35, 0]], motorlar: [[48, 23.55, 0],[86.5, 23.5, 0]] },
     trafik: [[58, 10, 22, 1],[98, 13, 22, 1]],
     look: {
       houses: {
@@ -243,7 +244,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       yazilar: { bufe: "PRASA" },
       decor: [
         { k: "sundurma", x: 16.85, y: 25 }, { k: "merdiven", x: 7.85, y: 25 }, { k: "syrenka", x: 59.4, y: 17 },
-        { k: "kolumna", x: 27, y: 17.3 }, { k: "fayton", x: 29, y: 19.7 }, { k: "palet", x: 54.5, y: 16.7 },
+        { k: "kolumna", x: 27, y: 17.3 }, { k: "fayton", x: 29, y: 19.7 }, { k: "palet", x: 54.5, y: 16.7 }, { k: "statek", x: 58.5, y: 31.6 },
         { k: "evcik", x: 95, y: 13 }, { k: "levha", x: 3, y: 25, a: 0 }, { k: "levha", x: 13, y: 25, a: 1 },
         { k: "levha", x: 25, y: 25, a: 2 }, { k: "levha", x: 39, y: 25, a: 3 }, { k: "levha", x: 51, y: 25, a: 4 },
         { k: "levha", x: 61, y: 25, a: 5 }, { k: "levha", x: 72, y: 25, a: 6 }, { k: "levha", x: 80, y: 25, a: 7 },
@@ -270,7 +271,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       labels: [[27, 16, "Zamkowy"], [60, 14, "Rynek"], [96, 11, "Barbakan"], [71, 22, "Schodki"]],
     },
   },
-  mekanlar: MEKANLAR,
+  mekanlar: MEKANLAR, mulk: MULK,
   kapilar: [
     { tur: "yaya", ad: "Krakowskie Przedmieście", x: 7.5, y: 11.5 },
     { tur: "durak", ad: "Stare Miasto · Trasa W-Z", x: 15.5, y: 24.5 },

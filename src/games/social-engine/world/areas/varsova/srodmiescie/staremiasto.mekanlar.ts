@@ -84,4 +84,12 @@ export const MEKANLAR: Mekan[] = [
         olur: ["Kurdeleyi bir kez çekince açılan düğümü öğrendin. Tosia sıradaki kutuyu uzattı.", "Yıldızlar kutuya köşegen sığdı. Bir tane de tadımlık kaldı."] },
     ],
   },
+  {
+    id: "stm.wisla", tur: "vapurturu", ad: "Wisła gemisi", x: 62.5, y: 26.5, yer: "statek", saat: [hm(10), hm(21)],
+    karsila: ["Gemi bağlı, halat gergin, kaptan ikisinden de rahat.", "Suyun üstünde köprünün ışıkları uzuyor. Gemi onları ezmeden geçmeye çalışıyor."],
+    isler: [
+      { id: "guverte", ad: "Bağlı gemide otur", dk: 25, etki: "m4", olur: ["Gemi bir yere gitmedi. Sen biraz gittin. Kıyıdaki nehrin seninle geldiğini sandı.", "Bir ördek geldi, geminin gölgesine park etti. Kaptan ondan ücret almıyormuş."] },
+      { id: "akinti", ad: "Akıntıyı tahmin et", dk: 20, zar: ["zihin", 4], etki: "m4 zi1", olmazEtki: "m-1", olur: ["Yaprağı bıraktın, kırka kadar saydın, tam dediğin yerden geçti. Kaptan şapkasına dokundu.", "“Kuzeye,” dedin. Nehir hep kuzeye akarmış ama kaptan yine de tebrik etti."], olmaz: ["Yaprak döndü, durdu, geri geldi. Kaptan “O da kararsız,” dedi."] },
+    ],
+  },
 ];

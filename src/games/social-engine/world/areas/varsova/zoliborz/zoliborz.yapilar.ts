@@ -163,7 +163,7 @@ export const YAPILAR: Record<string, Resim> = {
         ["blok", x, 110, 57, 26, "#495356"], ...pencereler(x + 3, x + 54, 3, [115], 15, 16, "#7ca7a2"),
         ["r", x, 110, 57, 4, "#49736e"],
       ]),
-      ["levha", 120, 85, "PL. WILSONA", "#294c92", AK],
+      ["levha", 42, 85, "PL. WILSONA", "#294c92", AK],
     ],
     gece: [...her([12, 112], u => [["r", u, 113, 55, 1, "#9be6dd"]]), ["r", 85, 109, 10, 1, BAL]],
     isiyan: true, projektor: [[90, 112, 28, BAL], [39, 116, 26, BUZ]],

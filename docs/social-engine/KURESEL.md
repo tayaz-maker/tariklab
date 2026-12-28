@@ -18,7 +18,7 @@ Sahibinin sözü **[Karar]** (28 Aralık 2026, 00:16): "şimdi oyunu artık glob
 | **G3** | SGH Management: kabul, altı dönem, kampüs arkadaşları ve sevgili, hepsi yetişkin ([PAKETLER.md](PAKETLER.md#g3-sgh-management)) | Claude | **Yazıldı, yayınlanmadı** |
 | **G4** | İş, ev, banka, vergi, kira: Varşova'nın 2017 ekonomisi zloty ile ([PAKETLER.md](PAKETLER.md#g4-varşovada-ev-ve-iş)) | Claude | **Yazıldı, yayınlanmadı** |
 | **G5** | Polonyalı doğmak: Varşova'da başlangıç, Lehçe adlar, Türkiye'ye taşınma ve oradaki ikamet ([PAKETLER.md](PAKETLER.md#g5-polonyalı-doğmak)) | Claude | **Yazıldı, yayınlanmadı** |
-| **G6** | Varşova'nın kalan semtleri ve kendi oyunları | Astra, Claude | Yok |
+| **G6** | Varşova'nın kalan beş semti ve şehrin kendi oyunları ([PAKETLER.md](PAKETLER.md#g6-varşovanın-tamamı)) | Astra (#585, #586), Claude | **Yazıldı, yayınlanmadı** |
 
 Sıra **[Öneri]**: Astra G1'i çizerken Claude G2'yi yazar; ikisi birlikte yayınlanır. İstanbul'un kalan beş semti Varşova'dan önce gelir ([ASTRA.md](ASTRA.md)).
 

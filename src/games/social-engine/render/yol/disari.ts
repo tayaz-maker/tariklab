@@ -305,7 +305,8 @@ function durak(c: Ctx, q: Sahne, x: number, yer: number, ad: string, renk: strin
   const cv = pic(`yol:durak:${renk}:${harf}`, () => new Pix(20, 66).r(9, 14, 3, 50, 0x3a3550).r(9, 14, 1, 50, 0x7a7498).r(6, 60, 9, 5, 0x2a2540).e(10, 9, 9, 9, hex(renk)).e(10, 9, 7.4, 7.4, 0xffffff).e(10, 9, 6.4, 6.4, hex(renk)).put(word(harf, 0xffffff), 10 - Math.floor(wordWidth(harf) / 2), 4).line()),
     t = yazi(ad.toLocaleUpperCase(q.il === "varsova" ? "pl" : "tr"), "#ffffff", "#1c2f6a");
   c.drawImage(saatinde(cv, q), Math.round(x) - 10, yer - 60);
-  c.drawImage(isik(q).dark > 0.5 ? t : saatinde(t, q), Math.round(x) - Math.round(t.width / 2), yer - 34);
+  // a long name goes on to the right: whoever waits stands on the left of the pole
+  c.drawImage(isik(q).dark > 0.5 ? t : saatinde(t, q), Math.round(x) - Math.min(19, Math.round(t.width / 2)), yer - 34);
 }
 
 // Condensation stays with the pane, not the reflections. The centre has been wiped clear by hand.

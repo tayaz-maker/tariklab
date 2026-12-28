@@ -27,6 +27,7 @@ import { EV_SAHIBI, HALK, KEDILER, SOHBET, SOYLENTI, YOLDA } from "./wola.halk.t
 import { HIKAYELER } from "./wola.hikayeler.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./wola.mekanlar.ts";
+import { MULK } from "./wola.mulk.ts";
 import { YAPILAR } from "./wola.yapilar.ts";
 
 const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kediler"> = {
@@ -57,7 +58,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       { id: "wol.kolo", name: "Koło İşçi Evleri", x0: 1, y0: 14, x1: 10, y1: 20, floors: 4, res: [5, 20] },
       { id: "wol.ev", name: "Sarı Ev", x0: 10, y0: 14, x1: 16, y1: 20, floors: 4, res: [13, 20] },
       { id: "wol.mulk", name: "Bir Çift", x0: 16, y0: 14, x1: 22, y1: 20, floors: 2, res: [19, 20] },
-      { id: "wol.lokanta", name: "Öğle Zili", x0: 39, y0: 14, x1: 45, y1: 20, floors: 2, res: [40, 20], venue: true, door: { out: [42, 20], in: [42, 19] } },
+      { id: "wol.lokanta", name: "Öğle Zili", x0: 38, y0: 14, x1: 45, y1: 20, floors: 2, res: [40, 20], venue: true, door: { out: [42, 20], in: [42, 19] } },
       { id: "wol.bakkal", name: "Vagon", x0: 45, y0: 14, x1: 51, y1: 20, floors: 3, res: [46, 20], venue: true, door: { out: [48, 20], in: [48, 19] } },
       { id: "wol.norblin", name: "Norblin şantiyesi", x0: 51, y0: 14, x1: 62, y1: 20, floors: 3, res: [56, 20] },
       { id: "wol.kiris", name: "Kiriş Apartmanı", x0: 62, y0: 14, x1: 68, y1: 20, floors: 5, res: [65, 20] },
@@ -76,7 +77,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       cayOcagi(75, 3),
       dukkan("bar", 91, 3, 6, "shelf"),
       dukkan("spor", 97, 3, 6, "giysi"),
-      lokanta(39, 14),
+      lokanta(38, 14),
       bakkal(45, 14),
       dukkan("tamir", 68, 14, 6, "alet"),
       daire("wol.avlu", 81, 14),
@@ -144,11 +145,11 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       { id: "wol.atm", ad: "Bankamatiğin", x: 94.5, y: 20, yon: 0, r: 3.4, kimin: "" },
       { id: "wol.durak", ad: "Durak kamerasının", x: 35.4, y: 23.75, yon: 2, r: 3.8, kimin: "" },
     ],
-    names: [[1, 9, 20, 13, "Plac Zawiszy"], [20, 9, 44, 13, "Rondo Daszyńskiego"], [22, 13, 39, 20, "Plac Europejski"],
+    names: [[1, 9, 20, 13, "Plac Zawiszy"], [20, 9, 44, 13, "Rondo Daszyńskiego"], [22, 13, 38, 20, "Plac Europejski"],
       [44, 9, 75, 13, "Towarowa"], [75, 9, 92, 13, "Chłodna"], [92, 9, 119, 13, "Okopowa"],
       [1, 20, 23, 26, "Kasprzaka"], [23, 20, 52, 26, "Prosta"], [52, 20, 82, 26, "Żelazna"],
       [82, 20, 119, 26, "Plac Mirowski"], [0, 0, 120, 36, "Wola"]],
-    park: { arabalar: [[17, 23.1, 0],[45, 23.2, 0],[64, 23.1, 0],[94, 23.2, 0]], motorlar: [[11, 23.55, 0],[58, 23.55, 0]] },
+    park: { arabalar: [[17, 23.1, 0],[45, 23.2, 0],[64, 23.1, 0],[92, 23.2, 0]], motorlar: [[11, 23.55, 0],[58, 23.55, 0]] },
     trafik: [[78, 10, 22, 1],[101, 11, 22, 1]],
     hat: { yeni: true, duraklar: [[7.5, "Plac Zawiszy"], [28.5, "Rondo Daszyńskiego"], [58.5, "Muzeum Powstania Warszawskiego"], [105.5, "Okopowa"]], soz: "Herkes aynı kapıdan indi. Birden kucağındaki dosyayı açacak kadar yerin var." },
     look: {
@@ -278,7 +279,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       [104, 22, "Hala"]],
     },
   },
-  mekanlar: MEKANLAR,
+  mekanlar: MEKANLAR, mulk: MULK,
   kapilar: [
     { tur: "durak", ad: "Rondo Daszyńskiego · Towarowa", x: 37.5, y: 23.5 },
     { tur: "metro", ad: "Rondo Daszyńskiego · M2", x: 30.5, y: 24.5 },

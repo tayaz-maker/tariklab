@@ -32,6 +32,7 @@ import { EV_SAHIBI, HALK, KEDILER, SOHBET, SOYLENTI, YOLDA } from "./zoliborz.ha
 import { HIKAYELER } from "./zoliborz.hikayeler.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./zoliborz.mekanlar.ts";
+import { MULK } from "./zoliborz.mulk.ts";
 import { YAPILAR } from "./zoliborz.yapilar.ts";
 
 const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kediler"> = {
@@ -65,8 +66,8 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       { id: "zol.ev", name: "Bahçeli Ev", x0: 20, y0: 14, x1: 26, y1: 20, floors: 3, res: [23, 20] },
       { id: "zol.mulk", name: "Sırt Yazısı", x0: 26, y0: 14, x1: 32, y1: 20, floors: 2, res: [29, 20] },
       { id: "zol.fort", name: "Fort Sokolnickiego", x0: 49, y0: 14, x1: 60, y1: 20, floors: 3, res: [54, 20] },
-      { id: "zol.lokanta", name: "Uzun Pazar", x0: 60, y0: 14, x1: 66, y1: 20, floors: 2, res: [61, 20], venue: true, door: { out: [63, 20], in: [63, 19] } },
-      { id: "zol.yeni", name: "Çatı Katı", x0: 66, y0: 14, x1: 72, y1: 20, floors: 3, res: [69, 20] },
+      { id: "zol.lokanta", name: "Uzun Pazar", x0: 60, y0: 14, x1: 67, y1: 20, floors: 2, res: [61, 20], venue: true, door: { out: [63, 20], in: [63, 19] } },
+      { id: "zol.yeni", name: "Çatı Katı", x0: 67, y0: 14, x1: 72, y1: 20, floors: 3, res: [69, 20] },
       { id: "zol.sube", name: "Çınarlı Han", x0: 72, y0: 14, x1: 78, y1: 20, floors: 4, res: [73, 20], venue: true, door: { out: [75, 20], in: [75, 19] } },
       { id: "zol.saglik", name: "Meydan Sağlık Evi", x0: 78, y0: 14, x1: 84, y1: 20, floors: 3, res: [81, 20] },
       { id: "zol.bisiklet", name: "Tek Vites", x0: 84, y0: 14, x1: 91, y1: 20, floors: 2, res: [85, 20], venue: true, door: { out: [87, 20], in: [87, 19] } },
@@ -261,7 +262,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       labels: [[6, 11, "Cytadela"], [42, 15, "Park"], [60, 11, "Wilsona"], [104, 18, "Kępa Potocka"]],
     },
   },
-  mekanlar: MEKANLAR,
+  mekanlar: MEKANLAR, mulk: MULK,
   kapilar: [
     { tur: "durak", ad: "Plac Wilsona · Mickiewicza", x: 58.5, y: 23.5 },
     { tur: "metro", ad: "Plac Wilsona · M1", x: 66.5, y: 24.5 },

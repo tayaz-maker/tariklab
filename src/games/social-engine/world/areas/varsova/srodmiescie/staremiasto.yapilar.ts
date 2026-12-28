@@ -279,7 +279,7 @@ export const YAPILAR: Record<string, Resim> = {
         ["blok", x, 80, 38, 37, "#233449"], ...saat(x + 19, 95), ["r", x + 4, 111, 30, 2, "#95593b"],
       ]),
       ...kapi(60, 122, "#60392b"), ["levha", 60, 66, "ZEGARMISTRZ", "#302739", BAL],
-      ["levha", 87, 97, "SATILIK", "#aa2946", AK],
+      ["levha", 60, 79, "SATILIK", "#aa2946", AK],
     ],
     gece: [["r", 8, 78, 103, 1, BAL]], isiyan: true, parlak: [[24, 66, 72, 11], [19, 86, 18, 18]], projektor: [[28, 97, 20, BAL]],
   },
@@ -338,5 +338,19 @@ export const YAPILAR: Record<string, Resim> = {
       ]),
     ],
     gece: [["r", 51, 26, 3, 2, BAL]], isiyan: true, projektor: [[52, 26, 10, BAL]],
+  },
+  // The white boat at the foot of the stairs: a pontoon, a glass saloon, a canopy over the upper deck.
+  statek: {
+    w: 124, h: 66, ox: 0, oy: -66,
+    ciz: [
+      ["r", 50, 1, 22, 23, "#8a6a4e"], ...her(dizi(6, 2, 4), y => [["r", 51, y, 20, 1, "#b08a62"]]), ["r", 49, 1, 1, 23, KOYU], ["r", 72, 1, 1, 23, KOYU],
+      ["blok", 30, 22, 62, 6, "#7c8294"], ["r", 31, 22, 60, 1, "#a9b0c2"],
+      ["r", 4, 45, 114, 9, AK], ["r", 7, 54, 108, 5, "#b72d48"], ["r", 11, 59, 100, 3, "#5e1f36"], ["r", 2, 44, 118, 2, "#d9cdb8"], ["r", 1, 43, 8, 2, AK], ["r", 114, 43, 8, 2, AK],
+      ["blok", 16, 31, 88, 14, "#f0e4cc"], ...her(dizi(10, 20, 8), x => [["r", x, 34, 6, 7, "#31506e"], ["r", x, 34, 2, 3, SU]]),
+      ["r", 14, 29, 92, 2, "#204d7a"], ["r", 30, 19, 58, 2, "#e9b54a"], ["r", 30, 18, 58, 1, AK], ...her(dizi(8, 31, 8), x => [["r", x, 21, 1, 8, "#7c6a58"]]),
+      ["r", 94, 18, 9, 11, AK], ["r", 96, 20, 6, 4, "#31506e"], ["r", 98, 8, 1, 10, KOYU], ["r", 99, 8, 7, 2, AK], ["r", 99, 10, 7, 2, "#d32439"],
+      ["levha", 60, 49, "WISŁA", "#204d7a", AK],
+    ],
+    gece: [...her(dizi(10, 20, 8), x => [["r", x, 34, 6, 7, BAL]] as Komut[]), ...her(dizi(8, 31, 8), x => [["p", x, 20, BAL]] as Komut[])], isiyan: true, projektor: [[60, 38, 40, BAL], [60, 24, 22, SU]],
   },
 };

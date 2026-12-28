@@ -32,6 +32,7 @@ import { EV_SAHIBI, HALK, KEDILER, SOHBET, SOYLENTI, YOLDA } from "./wilanow.hal
 import { HIKAYELER } from "./wilanow.hikayeler.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./wilanow.mekanlar.ts";
+import { MULK } from "./wilanow.mulk.ts";
 import { YAPILAR } from "./wilanow.yapilar.ts";
 
 const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kediler"> = {
@@ -154,7 +155,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       [86, 9, 119, 13, "Branickiego"], [1, 20, 36, 26, "Wiertnicza"], [36, 13, 54, 20, "Ogród Wilanowski"],
       [36, 20, 79, 26, "Stanisława Kostki Potockiego"], [86, 13, 99, 20, "Jezioro Wilanowskie"], [79, 20, 119, 26, "Vogla"],
       [0, 0, 120, 36, "Wilanów"]],
-    park: { arabalar: [[24, 23.2, 0],[33, 23.1, 0],[62, 23.25, 0],[82, 23.2, 0]], motorlar: [[19, 23.55, 0],[76, 23.4, 0]] },
+    park: { arabalar: [[27, 23.2, 0],[33, 23.1, 0],[62, 23.25, 0],[82, 23.2, 0]], motorlar: [[19, 23.55, 0],[76, 23.4, 0]] },
     trafik: [[6, 9, 22, 1],[92, 10, 22, 1]],
     hat: { yeni: true, duraklar: [[6.5, "Sobieskiego"], [36.5, "Oś Królewska"], [59.5, "Świątynia Opatrzności Bożej"], [102.5, "Miasteczko Wilanów"]], soz: "Yan yana üç bebek arabası. Kapı açılınca üçü de aynı anda geri manevra yaptı." },
     look: {
@@ -262,7 +263,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       [91, 18, "Jezioro"]],
     },
   },
-  mekanlar: MEKANLAR,
+  mekanlar: MEKANLAR, mulk: MULK,
   kapilar: [
     { tur: "durak", ad: "Wilanów · Przyczółkowa", x: 51.5, y: 23.5 },
   ],

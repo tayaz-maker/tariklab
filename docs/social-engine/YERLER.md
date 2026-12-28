@@ -19,7 +19,8 @@ Gerçek marka, dükkân, kulüp, parti, şirket kulesi ve alışveriş merkezi a
 | **A4** | **İstanbul, birinci dalga (12):** Eminönü, Sultanahmet, Beyoğlu, Galata, Beşiktaş, Ortaköy, Bebek, Üsküdar, Kuzguncuk, Balat, Karagümrük, Adalar | **Bitti, canlıda** |
 | A5 | **İstanbul, ikinci dalga (5):** Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye, Sarıyer (Boğaziçi) | **Canlıda** (Astra yazdı, Claude denetledi, 27 Aralık 2026) |
 | A6 | **İstanbul, üçüncü dalga (5):** Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir, Emirgan (Sarıyer'in kalanı) | **Yazıldı** (28 Aralık 2026, #581), özel mülkleri: konfeksiyon atölyesi, kayıkhane, bisikletçi, maket atölyesi, lale fidanlığı. Yayın sahibinin sözünü bekler |
-| G1 | **Varşova, ilk iki semt:** Śródmieście, Mokotów | **Yazıldı** (28 Aralık 2026, #584), özel mülkleri: avlu fotoğrafçısı, bisiklet atölyesi. Kalan beşi ([ASTRA.md](ASTRA.md), 6. iş): Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów |
+| G1 | **Varşova, ilk iki semt:** Śródmieście, Mokotów | **Yazıldı** (28 Aralık 2026, #584), özel mülkleri: avlu fotoğrafçısı, bisiklet atölyesi. |
+| G6 | **Varşova, kalan beş semt:** Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów | **Yazıldı** (28 Aralık 2026, #585), özel mülkleri: saatçi, döşemeci, kunduracı, ciltçi, şemsiyeci |
 
 Her paket **tek PR**, her yer kendi kayıtlarıyla (commit). Bir yer bitmeden öbürüne geçilmez; yarım yer gönderilmez. Paket uzun sürerse bitenlerle ikiye bölünebilir. **[Öneri]**
 

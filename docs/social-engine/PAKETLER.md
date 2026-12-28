@@ -1585,6 +1585,20 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Teknik:** `world/family/pl.ts`, `sim/time/dogum.ts`, `world/time/acilis.ts`, `sim/time/acilis.ts`, `world/street/gurbet.ts`, `sim/street/gurbet.ts`, `world/time/plgun.ts`; dönüş `sim/engine.ts: donus`; nikâh `sim/family/wedding.ts: nikahGrup`. Kayıtta isteğe bağlı `bio.kok`, `ucus.yurt`, `ucus.evize`, `ucus.nikah`; kayıt biçimi 11.
 - **Sınav:** `tests/dogum.test.ts`; Varşova'nın günleri `tests/varsovaevi.test.ts`.
 
+## G6 Varşova'nın tamamı
+
+**Yazıldı, yayınlanmadı.** Haritaları ve yolun resimlerini Astra çizdi (#585, #586); denetim, mülkler ve oyunlar Claude'un.
+
+- **Beş semt:** Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów. Yedi semtte 212 bina, 252 komşu, 58 mekân. Stare Miasto ile Śródmieście arası yürünür (on sekiz dakika).
+- **Özel mülkler:** Akrep Yelkovan (saatçi), Koltuk Kabuğu (döşemeci), Bir Çift (kunduracı), Sırt Yazısı (ciltçi), Yağmur Payı (şemsiyeci).
+- **Neon avı** (yalnız Varşova): hava kararınca yürüyerek aranır, her semtte iki neon, on dördü bir defter. Voleybolcu kız ile dönen küre gerçektir, ötekiler uydurma.
+- **Wisła gemisi** (Stare Miasto): mayıstan eylüle, on yerlik defter.
+- **Bazar Różyckiego'da pazarlık** (Praga): kapalı çarşının kuralı, avlunun kendi sözü ve malı.
+- **Taksi:** beyaz araba, `WA` plaka, dört Varşovalı sürücü ve yolda çıkan beş kısa hikâye. Ankara'da plaka 06, İzmir'de 35.
+- **Denetimde düzelen:** üç lokantanın masası yan binanın duvarına giriyordu, binalar genişledi; park eden yedi araçtan altısı ve bir şerit çakışıyordu, kaydı; Plac Zamkowy'nin faytonunda Adalar'ın turu çıkıyordu, artık çıkmıyor.
+- **Teknik:** `world/play/varsovaoyun.ts`, `sim/play/semtoyun.ts` (`neonGrup`, `hatOf`), `world/street/dama.ts` (`SOFORLER_PL`), `world/areas/varsova/*/*.mulk.ts`.
+- **Sınav:** `tests/semtoyun.test.ts`, `tests/dama.test.ts`, `tests/semtler.test.ts`, `tests/ozel.test.ts`, `tests/varsova.test.ts`.
+
 ## V5 Duraklar
 
 **[Karar]** (sahibi, 28 Aralık 2026, 01:28): "oyunda ulaşım noktaları tam belli olmuyor duraklar istasyonlar falan. Haritada bulmakta zorlandır yürürken. Çöz." Ardından: "daramcık’tan başka semtlere ya da şehirlere gitmenin yolu yok mu?"

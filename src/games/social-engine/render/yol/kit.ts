@@ -428,11 +428,12 @@ export function yol(c: Ctx, q: Sahne, ust: number, alt: number, ray = false): vo
   for (let i = 0; i < 70; i++) { const x = mod(rnd(q, i, 51) * (q.W + 20) - q.yol, q.W + 20) - 10; c.fillRect(Math.round(x), ust + 2 + Math.floor(rnd(q, i, 52) * (alt - ust - 4)), 3 + (i % 5), 1); }
   if (ray) for (const y of [ust + 5, alt - 6]) { c.fillStyle = "#2a2440"; c.fillRect(0, y, q.W, 3); c.fillStyle = "#c8d0e8"; c.fillRect(0, y, q.W, 1); }
   else { c.fillStyle = "#e8dcc0"; for (let x = -Math.round(mod(q.yol, 46)); x < q.W; x += 46) c.fillRect(x, ust + Math.round((alt - ust) * 0.3), 22, 2); }
-  c.fillStyle = "#f0dcb8";
+  // snow lies on the pavement, not on the road
+  c.fillStyle = q.kar ? "#ffffff" : "#f0dcb8";
   c.fillRect(0, alt, q.W, 3);
-  c.fillStyle = "#c08a68";
+  c.fillStyle = q.kar ? "#d9e2f2" : "#c08a68";
   c.fillRect(0, alt + 3, q.W, q.H - alt);
-  c.fillStyle = "#a87458";
+  c.fillStyle = q.kar ? "#c3cfe6" : "#a87458";
   for (let r = 0; alt + 3 + r * 9 < q.H; r++) { c.fillRect(0, alt + 3 + r * 9, q.W, 1); for (let x = -Math.round(mod(q.yol + (r % 2) * 11, 22)); x < q.W; x += 22) c.fillRect(x, alt + 3 + r * 9, 1, 9); }
 }
 /** Rain that leans back the faster one goes, or snow; and drops that burst on the ground. */

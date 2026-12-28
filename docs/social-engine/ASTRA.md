@@ -31,7 +31,7 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | 3 | [Metrobüs durakları](#3-metrobüs-durakları) | **Bitti** (PR #582, denetlendi, `social-engine-k0` içinde) |
 | 4 | [Havalimanı sahneleri](#4-havalimanı-sahneleri) | **Bitti** (PR #583, denetlendi, `social-engine-k0` içinde) |
 | 5 | [Varşova'nın ilk iki semti](#5-varşovanın-ilk-iki-semti) | **Bitti** (PR #584, denetlendi, `social-engine-k0` içinde) |
-| 6 | [Varşova'nın kalan beş semti](#6-varşovanın-kalanı) | **Bitti** (PR #585, `social-engine-k0` içinde; özel mülklerini Claude yazıyor) |
+| 6 | [Varşova'nın kalan beş semti](#6-varşovanın-kalanı) | **Bitti** (PR #585, `social-engine-k0` içinde; özel mülkleri ve şehrin kendi oyunları da yazıldı) |
 | 7 | [Varşova'nın araçları ve ufku](#7-varşovanın-araçları-ve-ufku) | **Bitti** (PR #586, `social-engine-k0` içinde; tramvay hatası ve taksi plakası düzeldi) |
 | 8 | [Varşova'nın kartları](#8-varşovanın-kartları) | **Bekliyor** |
 | 9 | [Varşova'da bir ay: bağımsız denetim](#9-varşovada-bir-ay-bağımsız-denetim) | **Bekliyor** (8 bitince) |
@@ -181,7 +181,7 @@ Dal: `social-engine-astra-varsova-kart` (kökü `origin/social-engine-k0`). Var�
 
 ## 9. Varşova'da bir ay: bağımsız denetim
 
-Kod yazmadığın, oyunu oynadığın bir iş. Amaç, yazanın görmediğini bulmak. Dal gerekmez; yalnız rapor. **Önce `git fetch`:** `social-engine-k0` içinde #585'in semtleri ve "G5" ([PAKETLER.md](PAKETLER.md#g5-polonyalı-doğmak)) olmalı.
+Kod yazmadığın, oyunu oynadığın bir iş. Amaç, yazanın görmediğini bulmak. Dal gerekmez; yalnız rapor. **Önce `git fetch`:** `social-engine-k0` içinde #585'in semtleri, "G5" ([PAKETLER.md](PAKETLER.md#g5-polonyalı-doğmak)) ve "G6" ([PAKETLER.md](PAKETLER.md#g6-varşovanın-tamamı)) olmalı.
 
 1. Önizlemeyi kur (`SE_OUT_DIR=/tmp/onizleme`), Chromium'da 390 × 632'de aç. Yeni hayat, "Nerede başlıyorsun?": **Varşova**. İlk sabahı baştan sona oyna: kapı, kavanoz, tabak.
 2. Bir ay yaşa: iş bul, kira öde, aile arayınca cevap ver, pasaport iste, taksiye, tramvaya, M1 ve M2'ye bin, dil dersi al. "Zaman" sayfasıyla gün atlayabilirsin.
@@ -205,5 +205,5 @@ Kod yazmadığın, oyunu oynadığın bir iş. Amaç, yazanın görmediğini bul
 | Metrobüsün on dört durağı ve dört giriş (#582) | 28 Aralık 2026, `social-engine-k0` içinde. Astra'nın iki uyarısı üzerine Claude yan tutulan telefonda manzarayı açtı, Mecidiyeköy'ün çift levhasını kaldırdı |
 | Beş havalimanı, pasaport kulübeleri, uçaktan görünen şehirler (#583) | 28 Aralık 2026, `social-engine-k0` içinde, olduğu gibi alındı |
 | Śródmieście ve Mokotów (#584) | 28 Aralık 2026, `social-engine-k0` içinde. Claude özel mülklerini ve Pani Wiesia’nın yerini yazar |
-| Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów (#585) | 28 Aralık 2026, `social-engine-k0` içinde. Claude özel mülklerini yazıyor |
+| Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów (#585) | 28 Aralık 2026, `social-engine-k0` içinde. Özel mülkleri yazıldı. Haritada düzelen: üç lokantanın masası yan duvara giriyordu (praga, wola, zoliborz; bina genişledi), park eden yedi araç lambaya ya da kapıya değiyordu, Plac Wilsona'nın tabelası durak direğinin arkasındaydı. Özel mülk eksikken denetim bunları göstermiyordu |
 | Varşova'nın ufku, sarı kırmızı otobüs ve tramvay, M1 ve M2, beyaz taksi, kar (#586) | 28 Aralık 2026, `social-engine-k0` içinde, olduğu gibi alındı. Bulduğu tramvay hatası düzeldi (Türkiye'deki semtlerde de vardı); taksinin plakası ve sürücüleri artık şehrin kendisinin |

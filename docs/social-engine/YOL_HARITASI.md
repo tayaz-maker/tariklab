@@ -94,7 +94,7 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **G4** | **Varşova'da ev ve iş:** orada imzalanan kontrat, zloty kira ve maaş, yurt, çalışma mektubu, kâğıtsız çalışmanın bedeli, vergi iadesi, ev almak ([G4](PAKETLER.md#g4-varşovada-ev-ve-iş)) | **Yazıldı, yayınlanmadı** | 1 var |
 | **V5** | **Duraklar bulunsun [Karar]** (28 Aralık 01:28): her durağa tabela, iki haritaya işaret, ekran kenarına ok, binaların rengi, **Rota**; Daramcık–Kadıköy tramvayı ([V5](PAKETLER.md#v5-duraklar)) | **Yazıldı, yayınlanmadı** | 1 var |
 | **G5** | **Polonyalı doğmak:** Varşova'da uyanmak, Polonyalı aile, e-vize, ikamet, Türk vatandaşlığı, Varşova'da nikâh ([G5](PAKETLER.md#g5-polonyalı-doğmak)) | **Yazıldı, yayınlanmadı** | 1 var |
-| **G6** | Varşova'nın kalan beş semti ve yolun resimleri (Astra çizdi: #585, #586; [KURESEL.md](KURESEL.md)) | **Denetleniyor** | — |
+| **G6** | **Varşova'nın tamamı:** Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów; beş özel mülk; neon avı, Wisła gemisi, Praga'da pazarlık; şehrin kendi otobüsü, tramvayı, metrosu, taksisi ([G6](PAKETLER.md#g6-varşovanın-tamamı)) | **Yazıldı, yayınlanmadı** | — |
 | W4–W8 | İlçelerin kendi düzeni ve ekonomisi, yolda yaşananlar, spor ve su, yeni şehirler | Sonra (Claude) | 2 yok |
 
 **Sayıyla:** 12. bölümdeki 166 satırın 164’ü çalışıyor, ikisi yok (doğa sporları, golf). Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
@@ -610,6 +610,7 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 ## 13. Günlük
 
 - **28 Aralık 2026, G5.** "Nerede başlıyorsun?" sorusu geldi: Varşova'da doğan orada uyanıyor, ailesi, parası, bayramı ve pasaportu Polonya'nın. Türkiye'ye e-vizeyle geliyor, isterse kalıyor. Başka semtte oturan artık hastaneden ve memleketten kendi kapısına dönüyor. Astra kalan beş semti ve yolun resimlerini bitirdi (#585, #586); denetim sırada.
+- **28 Aralık 2026, G6.** Varşova tamam: yedi semt, 212 bina, 252 komşu. Beş yeni semtin her birinde satılık bir zanaatkâr dükkânı var. Karanlıkta yürüyerek neon aranıyor, yazın Wisła'da gemi kalkıyor, Praga'nın avlusunda pazarlık var. Yolculuk resimlerine kar yağınca kaldırım da beyazlıyor; durak tabelasındaki uzun ad artık bekleyenin arkasında kalmıyor.
 - **28 Aralık 2026, G1 ve G4.** Varşova'nın ilk iki semti haritada (#584): oyunda kırk iki yer var. Tezgâhlarında duranlar yerine oturdu, her hikâye kendi saatinde yakalanabiliyor. Orada ev tutmak, çalışmak, vergi ve zloty yazıldı. Astra kalan beş semte ve Varşova'nın araçlarına başladı. Sırada G5: Polonyalı doğmak. Yayın sahibinin sözünü bekliyor.
 - **28 Aralık 2026, G3.** SGH yazıldı: başvurudan denkliğe kadar. Metrobüsün on dört manzarası da (#582) denetlendi. Sırada G4: Varşova'da ev, iş, banka ve kira.
 - **28 Aralık 2026, A6.** Astra İstanbul'un kalan beş semtini bir saatte yazdı (#581). Denetlendi, özel mülkleri eklendi. İstanbul Daramcık'la yirmi dört semt oldu; oyunda kırk semt var.
