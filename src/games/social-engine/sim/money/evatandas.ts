@@ -2,7 +2,7 @@
 // (e-Citizen, e-Obywatel; public/games/tc-sim/ekran/evatandas.js). Every paper is read from the life as it stands, so there is nothing here to
 // save, and opening the page changes nothing. What can be applied for is what the counters of Daramcık already grant, by their own rules.
 import type { World } from "../../core/types.ts";
-import { minuteOf } from "../../core/time.ts";
+import { dateOf, dateText, minuteOf } from "../../core/time.ts";
 import { tl } from "../../core/money.ts";
 import { SERVICES, homeName } from "../../world/district.ts";
 import { postOf } from "../../world/work/jobs.ts";
@@ -13,6 +13,8 @@ import { choices, office, serviceWord } from "../work/service.ts";
 import { cezaSatir } from "../street/trafik.ts";
 import { nameOf } from "../street/wheels.ts";
 import { heatingSeason, usesStove } from "../time/winter.ts";
+import { pasaportYeri } from "../play/yol.ts";
+import { kalisSatiri } from "../street/sinir.ts";
 
 /** `git` is the press that leads to whatever deals with it (ui/phone.ts); `kotu` is what one should look into. */
 export type Belge = { id: string; pic: string; ad: string; alt: string; son: string; git: string; kotu?: boolean };
@@ -37,12 +39,21 @@ export function belgeler(w: World): Belge[] {
     bad = !!f.icra || behind || late > 0 || fines > 0,
     records = p.law.sabika,
     docs = p.school.docs.filter((d) => d !== "lise").map((d) => DOCS[d]).filter(Boolean),
-    level = LEVELS[p.school.level];
+    level = LEVELS[p.school.level],
+    y = p.yol,
+    pas = y?.pas ?? 0,
+    kalis = kalisSatiri(w);
   return [
     { id: "nufus", pic: "kisi", ad: "Nüfus kaydı", alt: `${ageOf(w)} yaşında${kids ? `, ${kids} çocuk` : ""}`, son: p.love.stage === 4 ? "evli" : "bekâr", git: "app:aile" },
     { id: "calisma", pic: "is", ad: "Çalışma dökümü", alt: c.pension ? "Emekli" : c.job && !c.job.off ? `${postOf(c.job.post).rungs[c.job.rung].title} · ${postOf(c.job.post).name}` : p.shop ? "Kendi dükkânın" : "Kayıtlı işin yok", son: `${Math.floor(c.days)} gün`, git: "kapi:kadro" },
     { id: "diploma", pic: "defter", ad: "Mezuniyet belgesi", alt: `${level[0].toLocaleUpperCase("tr")}${level.slice(1)}${docs.length ? ` · ${docs.join(", ")}` : ""}`, son: "", git: "app:okul" },
     { id: "adres", pic: "anahtar", ad: "Adres ve tapu", alt: `${homeName(p.home)} · ${p.home.kind === "mulk" ? "kendi evin" : "kiracı"}`, son: p.props.length ? `${p.props.length} tapu` : "tapu yok", git: "app:mulk" },
+    {
+      id: "pasaport", pic: "bavul", ad: "Pasaport", kotu: pas > 0 && pas <= m,
+      alt: y?.bas?.k === "pasaport" ? "Basılıyor, kapına gelecek" : pas > m ? `${dateText(pas, false)} ${dateOf(pas).y} gününe kadar${(y?.vize ?? 0) > m ? `, vizen ${dateText(y!.vize, false)}` : ""}` : pas ? "Süresi doldu" : `Yok, ${pasaportYeri(m) === "karakol" ? "karakoldan" : "muhtarlıktaki nüfus gişesinden"} alınır`,
+      son: "", git: door(pasaportYeri(m)),
+    },
+    ...(kalis ? [{ id: "kalis", pic: "takvim", ad: "Kalış süresi", kotu: kalis.kotu, alt: kalis.ad, son: kalis.son, git: "app:ajanda" }] : []),
     { id: "arac", pic: "arac", ad: "Araç tescili", alt: own.length ? own.map((q) => nameOf(q)).join(", ") : "Üstüne kayıtlı araç yok", son: "", git: "app:arac" },
     {
       id: "borc", pic: "atm", ad: "Borç ve icra", kotu: bad,

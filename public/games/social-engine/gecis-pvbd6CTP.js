@@ -1,1 +1,0 @@
-export{M as gec}from"./world-Ccbfh81w.js";

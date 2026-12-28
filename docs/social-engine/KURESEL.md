@@ -13,7 +13,8 @@ Sahibinin sözü **[Karar]** (28 Aralık 2026, 00:16): "şimdi oyunu artık glob
 | **G0** | Ülke, para birimi, izin kuralları, uçak, şehre göre hava | Claude | **Bitti** |
 | **V4** | Uçak ve havalimanları, pasaport memuru ([PAKETLER.md](PAKETLER.md#v4-uçak)) | Claude | **Yazıldı, yayınlanmadı** |
 | **G1** | Varşova'nın ilk iki semti: Śródmieście ve Mokotów (SGH) | Astra yazar, Claude denetler | Yok |
-| **G2** | Taşınma: pasaport çıkarmak, vize başvurusu ve kuyruğu, oturum dairesi, kâğıtların telefonda sayfası, dil (Lehçe) | Claude | Yok |
+| **G2a** | Tek pasaport, tek vize, doksan gün kuralı, kâğıtların telefonda sayfası ([PAKETLER.md](PAKETLER.md#g2a-kâğıtlar)) | Claude | **Yazıldı, yayınlanmadı** |
+| **G2b** | Oturum dairesi ve sırası, uzun kalış (D) vizesi, dil (Lehçe) | Claude | Yok |
 | **G3** | SGH Management: kabul, altı dönem, kampüs arkadaşları ve sevgili (hepsi yetişkin) | Claude | Yok |
 | **G4** | İş, ev, banka, vergi, kira: Varşova'nın 2017 ekonomisi zloty ile | Claude | Yok |
 | **G5** | Polonyalı doğmak: Varşova'da başlangıç, Lehçe adlar, Türkiye'ye taşınma ve oradaki ikamet | Claude | Yok |
@@ -51,7 +52,8 @@ Sıra **[Öneri]**: Astra G1'i çizerken Claude G2'yi yazar; ikisi birlikte yay�
 | Türk vatandaşlığı (yatırım) | 12 Ocak 2017: 1 milyon $ ev (3 yıl satılmaz), 2 milyon $ sermaye, 3 milyon $ mevduat ya da 100 kişilik iş | Eylül 2018'de 250 bin $ ev, 500 bin $ sermaye, 50 kişi | [Resmî Gazete metni](https://www.alomaliye.com/2017/01/12/turk-vatandasligi-kanununun-uygulanmasi), [değişiklik](https://www.haberturk.com/konut-alana-vatandaslikta-limit-indi-2147569-ekonomi) |
 
 - **Polonya'da yatırımla vatandaşlık yoktur.** Yatırım yalnız şirket üzerinden oturuma götürür; oyunda da öyle olacak. Yatırımla vatandaşlık Türkiye tarafında vardır.
-- `teyit` işaretli satırlar (Türkiye ikamet harçları, 440 ve 640 zł, 2022 sınırı) G2'de resmî kaynaktan bir kez daha bakılmadan oyuncudan para istemez.
+- **Kısa kalış:** Schengen vizesiyle yüz seksen günde en çok doksan gün; giriş ve çıkış günü de sayılır. Hesabı `sim/street/sinir.ts`.
+- 440 ve 640 zł resmî listeden doğrulandı (28 Aralık 2026, [Poznań valiliği](https://migrant.poznan.uw.gov.pl/en/node/2101)). `teyit` işaretli kalan satırlar (Türkiye ikamet harçları, 2022 sınırı) G5'te bir kez daha bakılmadan oyuncudan para istemez.
 
 ## SGH Management
 

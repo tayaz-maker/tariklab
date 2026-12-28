@@ -34,6 +34,7 @@ aynı adla durur. Örnek: fatura → `sim/money/bills.ts`, `world/money/bills.ts
 | Metrobüs: hat, durak, yolculuk, iade | `world/metrobus.ts`, `sim/street/metrobus.ts`, `world/street/metrobus.ts`; sahnesi `render/yol/metrobus.ts` ve `duraklar.ts`; sokaktaki kapısı `world/areas/istanbul/metrobus.yapilar.ts` | `tests/metrobus.test.ts` |
 | Boğaziçi: bölümler, kulüpler, çim, şenlik | `world/work/schools.ts` (`BOGAZICI`), `world/work/bogazici.ts`, `sim/work/bogazici.ts`; yol `sim/work/school.ts` (`okulYolu`) |
 | Uçak, havalimanı, bilet, pasaport kontrolü | `world/havalimani.ts`, `world/street/ucus.ts`, `sim/street/ucus.ts`; sahnesi `render/yol/ucak.ts` (bakmak: `scripts/social-engine/ucak-bak.mjs`) | `tests/ucus.test.ts` |
+| Sınır: pasaport, vize, doksan gün, giriş yasağı | `sim/street/sinir.ts`, sözleri `world/street/ucus.ts: SINIR`; pasaportu ve vizeyi `sim/play/yol.ts` verir | `tests/sinir.test.ts` |
 | Durak tabelası, haritadaki işaret, binanın türü, Rota | `world/street/isaret.ts`, `world/street/neresi.ts`, `sim/street/isaret.ts`, `render/durak.ts`, `ui/street/semtler.ts`, `ui/citymap.ts` | `tests/isaret.test.ts` |
 | Ülke, zloty, vize ve oturum, şehrin havası | `world/ulke.ts`, `core/para.ts`, `world/oturum.ts`, `sim/oturum.ts` ([KURESEL.md](KURESEL.md)) |
 | Metro ya da tramvay hattı, durak | `world/ulasim.ts`; yerin durağı `world/areas/index.ts: istasyon` | `tests/ulasim.test.ts` |

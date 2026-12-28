@@ -5,7 +5,8 @@ import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { stepMany } from "../sim/engine.ts";
 import { gec, kapiAct, kapiView, yoldaMinute } from "../sim/gecis.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
-import { type Adim, type Uc, type UcVerb, cikisHarci, fiyat, ucDakika, ucHiz, ucSec, ucSecenek, ucakVar, ucakView, ucusMinute, ucuslar, yolaCik } from "../sim/street/ucus.ts";
+import { cikisHarci, emptyYol } from "../sim/play/yol.ts";
+import { type Adim, type Uc, type UcVerb, fiyat, ucDakika, ucHiz, ucSec, ucSecenek, ucakVar, ucakView, ucusMinute, ucuslar, yolaCik } from "../sim/street/ucus.ts";
 import { agenda } from "../sim/time/agenda.ts";
 import { burasi } from "../sim/yer.ts";
 import { SEMTLER, kapilarOf, kayitOf, semtiGetir } from "../world/areas/index.ts";
@@ -135,9 +136,9 @@ test("over a border: one paper at a time, the stamp, the question, and who is se
     const biri = (): ReturnType<typeof ucuslar>[number] => ucuslar(w, gun, "saw", "varsova")[0];
     assert.ok(biri() && biri().dk > 150);
     assert.ok(ucakView(w).groups.find((g) => g.title === "Varşova")!.actions.every((a) => a.off === "pasaportun yok"));
-    p.ucus = { pas: 4000 * DAY };
+    p.yol = { ...emptyYol(), pas: 4000 * DAY }; // the one the police gave (sim/play/yol.ts)
     assert.ok(ucakView(w).groups.find((g) => g.title === "Varşova")!.actions.every((a) => a.off === "vizen yok"));
-    p.ucus.vize = { ulke: "pl", id: "pl.ogrenci", bit: 900 * DAY };
+    p.ucus = { izin: { ulke: "pl", id: "pl.ogrenci", bit: 900 * DAY } };
     assert.ok(ucakView(w).groups.find((g) => g.title === "Varşova")!.actions.some((a) => !a.off));
     const yola = (sec: (l: UcVerb[], u: Uc) => UcVerb | undefined): Adim[] => {
       const q = biri(), gor: Adim[] = [];
@@ -180,12 +181,36 @@ test("over a border: one paper at a time, the stamp, the question, and who is se
     yola((_, u) => (u.gise && !u.gise.damga ? u.gise.sira[0] : undefined));
     assert.ok(ucu(w).geri && w.yolda!.to === "daramcik");
     // somebody at home there is asked for a passport and nothing else
-    p.ucus = { pas: 4000 * DAY, yurt: "pl" };
+    p.ucus = { yurt: "pl" };
     p.money = 500;
     const istenen = new Set<string>();
     yola((_, u) => (u.gise && !u.gise.damga ? (istenen.add(u.gise.sira[0]), u.gise.sira[0]) : undefined));
     assert.deepEqual([...istenen], ["pas"]);
     w.yolda = null;
+    // a guest who has stayed for a hundred days: ninety were given, the officer counts, home it is all the same
+    for (const [gun_, kapali] of [[100, 365], [92, 0]] as const) {
+      const v = durakta(22), q = v.player, d = 20;
+      q.yol = { ...emptyYol(), pas: 4000 * DAY, vize: 3000 * DAY };
+      q.ucus = { girdi: { ulke: "pl", g: d, kisa: true } };
+      v.place = "mokotow";
+      const b = ucuslar(v, d + gun_ - 1, "waw", "istanbul")[0], sozler = new Set<string>();
+      assert.ok(b && !ucakView(v).groups.some((g) => /vize|Pasaport/.test(g.note ?? "")));
+      saatte(v, b.kalkis - 260);
+      yolaCik(v, b);
+      for (let i = 0; i < 900 && v.yolda && ucu(v).adim !== "sehir"; i++) {
+        const u = ucu(v);
+        if (gun_ === 92 && u.gise && !u.gise.damga) ucSec(v, u.gise.sira[0]); // the other one says nothing at the desk
+        if (u.adim === "pasaport") sozler.add(u.soz);
+        v.tick += TPM;
+        ucDakika(v, minuteOf(v));
+      }
+      assert.ok([...sozler].some((t) => t.includes(`${gun_ - 90} gün`)), [...sozler].join(" | "));
+      assert.equal(!!q.ucus.yasak, kapali > 0);
+      if (kapali) assert.equal(dayOf(q.ucus.yasak!) - dayOf(minuteOf(v)), kapali);
+      assert.equal(q.ucus.girdi, undefined);
+      assert.equal(q.ucus.kal!.length, 1);
+      assert.ok(!ucu(v).geri);
+    }
   } finally {
     SEMTLER.pop();
   }
@@ -223,6 +248,6 @@ test("a hundred journeys: none is without an end, some are late, some sleep thro
 });
 
 test("every line is whole", () => {
-  for (const [k, l] of Object.entries(UCSOZ)) for (const t of l) assert.ok(l.length && t.length < 190 && !/\{(?!r\}|n\}|b\}|tl\}|h\}|no\}|s\}|il\})/.test(t), `${k}: ${t}`);
+  for (const [k, l] of Object.entries(UCSOZ)) for (const t of l) assert.ok(l.length && t.length < 190 && !/\{(?!r\}|n\}|y\}|b\}|tl\}|h\}|no\}|s\}|il\})/.test(t), `${k}: ${t}`);
   for (const t of Object.values(UCMESAJ)) assert.ok(t.length < 190);
 });

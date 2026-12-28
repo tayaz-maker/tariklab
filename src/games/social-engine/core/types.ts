@@ -602,8 +602,9 @@ export type Player = {
   ozel?: Ozel[];
   racon?: Record<string, RaconHal>;
   /** A thing on a counter of the covered bazaar that is being haggled over, today (sim/play/semtoyun.ts). */
-  /** What one has for the air: a seat for a day to come, a passport and until when, a visa, whose citizen one is if not Turkey's, a suitcase that is still somewhere else (sim/street/ucus.ts). */
-  ucus?: { bilet?: import("../sim/street/ucus.ts").Bilet; pas?: number; vize?: { ulke: "tr" | "pl"; id: string; bit: number }; yurt?: "tr" | "pl"; kayip?: number };
+  /** What one has for the air and the border: a seat for a day to come, a suitcase that is still somewhere else (sim/street/ucus.ts); a permit to live in another country, whose citizen one is
+   *  if not Turkey's, where one is a guest since which day (`kisa`: on the stamp), the stays on the stamp from day to day, and until when one is not let in (sim/street/sinir.ts). The passport and the stamp are in `yol`. */
+  ucus?: { bilet?: import("../sim/street/ucus.ts").Bilet; kayip?: number; izin?: { ulke: "tr" | "pl"; id: string; bit: number }; yurt?: "tr" | "pl"; girdi?: { ulke: "tr" | "pl"; g: number; kisa?: true }; kal?: [number, number][]; yasak?: number };
   pazarlik?: { y: string; g: number; i: number; iste: number; sabir: number; elle?: 1 | 2; kusur?: 1; yuru?: 1 };
   /** The matches one has been to, by quarter: the day of the last, how each ended (g, b, m), the season one has a seat for. */
   tribun?: Record<string, { gun: number; son: string; cikti?: 1; kombine?: number }>;

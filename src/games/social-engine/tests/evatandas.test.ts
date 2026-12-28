@@ -22,7 +22,7 @@ const paper = (w: World, id: string) => belgeler(w).find((q) => q.id === id)!;
 test("the papers are read from the life, and opening the page changes nothing", () => {
   const w = at(4, 10, hm(11)),
     p = w.player;
-  assert.deepEqual(belgeler(w).map((q) => q.id), ["nufus", "calisma", "diploma", "adres", "arac", "borc", "sicil", "askerlik"]);
+  assert.deepEqual(belgeler(w).map((q) => q.id), ["nufus", "calisma", "diploma", "adres", "pasaport", "arac", "borc", "sicil", "askerlik"]);
   assert.equal(ozet(w), "Kuyruk yok, sıra no yok. Kayıtların temiz.");
   assert.equal(paper(w, "nufus").son, "bekâr");
   assert.equal(paper(w, "adres").son, "tapu yok");

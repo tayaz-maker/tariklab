@@ -23,6 +23,8 @@ export const UCSOZ: Record<string, string[]> = {
   gez: ["“Turist.” Memur dönüş biletini de sordu. Vardı."],
   okul: ["“Öğrenci.” Memur ilk kez başını kaldırdı. “Dayan,” dedi, kendi dilinde."],
   is: ["“Çalışmaya.” Memur ellerine baktı, sonra damgaya."],
+  ihtar: ["Memur takvime baktı, sonra sana. {n} gün fazla. “Bu sefer yazmıyorum,” dedi, yazdı.", "{n} gün fazla kalmışsın. Damga indi, memurun kaşı inmedi."],
+  yasak: ["{n} gün fazla. Memur ikinci damgayı çıkardı, daha büyüğünü. {y} yıl giriş yok.", "“{n} gün.” Bir kâğıt imzaladın. {y} yıl buraya kartpostaldan bakacaksın."],
   tutmadi: ["Vizende başka şey yazıyor. Memur iki kelimeyi yan yana koydu, uzun uzun baktı. Yan odada on dakika oturdun."],
   kapi: ["Kapının önünde herkes ayakta. Uçak yok, sıra var.", "Anons yapıldı. Kimse anlamadı, herkes kalktı, sonra oturdu.", "Çocuğun biri cama uçak çizdi, gerçeği gelince beğenmedi."],
   rotar: ["{h} {n} dakika rötar bildirdi. Sebep olarak “operasyon” dediler. Kime operasyon, söylemediler.", "Tabelada saatin yanına ikinci bir saat geldi: {n} dakika sonrası. Birincisi alınmadı."],
@@ -54,6 +56,16 @@ export const UCSOZ: Record<string, string[]> = {
   sehir: ["Kapı açıldı, şehrin havası içeri girdi, senden önce.", "Karşılayanların elinde kâğıtlar var. Hiçbirinde adın yok, birine az kalsın gidiyordun."],
 };
 export const BELGE: Record<string, string> = { pas: "Pasaport", harc: "Harç pulu", vize: "Vize" };
+/** Where a paper is had, and what the consulate writes about the days. */
+export const SINIR = {
+  pasaport: ["Pasaport karakoldan alınır, hafta içi. Bir haftada gelir.", "Pasaport muhtarlığın yanındaki nüfus gişesinden alınır. Bir haftada gelir."],
+  vize: "Vize dosyası Rüzgâr Turizm’e verilir, Daramcık’ta, Yokuş Han’ın altında. On beş gün sürer.",
+  doldu: "Yüz seksen günde doksan gün kalınır. Seninki doldu, eski günler düştükçe açılır.",
+  yasak: "Geçen sefer fazla kaldın. Kapı bir süre kapalı.",
+  kaldi: "Sayın misafir, {n} gününüz kaldı. Son gün {t}. Uzatmak için izin gerekir, güzel söz yetmiyor.",
+  sonGun: "Bugün son gününüz. Yarın hâlâ buradaysanız biz sizi değil, sınır sizi sayar.",
+  gecti: "Süreniz dün doldu. Çıkarken memur günleri sayacak, parmaklarıyla.",
+};
 export const UCMESAJ = {
   bulundu: "Bavulunuz bulundu. Diyarbakır’ı çok sevmiş, zor ikna ettik. Kapınıza bıraktık; geciktiğimiz için {tl} hesabınızda.",
   kacirdi: "{no} sizsiz kalktı. Koltuğunuzda biraz boşluk, biraz da bir gazete var. Bilet yandı.",

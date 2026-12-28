@@ -49,7 +49,7 @@ export async function havalimaniChecks(browser, base, out) {
       assert.ok(Date.now() < son, `${tur}: yolculuk bitmedi (${JSON.stringify(d)})`);
       adimlar.add(d.adim);
       // this one goes as if a border lay between, so that the officer is seen as well
-      if (d.adim === "guvenlik") await se(() => { const w = window.__se.world(), u = w.yolda.bus.uc; u.dis = true; (w.player.ucus ??= {}).pas = 1e9; });
+      if (d.adim === "guvenlik") await se(() => { const w = window.__se.world(), u = w.yolda.bus.uc; u.dis = true; });
       const ad = d.damga ? `${d.adim}-damga` : d.adim;
       if (!bakildi.has(ad) && d.p > (d.damga ? 0 : 0.12)) {
         bakildi.add(ad);

@@ -39,8 +39,6 @@ export const HATLAR: { a: AlanId; b: AlanId; dk: number; tl: number }[] = [
 ];
 /** The hours at which one leaves, before each day has shifted them a little. */
 export const SAATLER = [385, 505, 640, 790, 925, 1060, 1185, 1310];
-/** What the state asks of whoever leaves the country, in the lira of its day (law 5597 and its changes). Those after 2022 are to be looked up again. */
-export const CIKIS_HARCI: [yil: number, tl: number][] = [[2017, 15], [2019, 50], [2022, 150], [2024, 500], [2025, 710]];
 /** What a ticket costs by the days one is ahead of it. */
 export const ERKEN: [gun: number, k: number][] = [[14, 0.74], [7, 0.88], [3, 1.08], [1, 1.3], [0, 1.55]];
 export const BAVULLAR = ["kirmizi", "siyah", "mavi"] as const;

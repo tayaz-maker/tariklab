@@ -42,11 +42,15 @@ export async function vatandasChecks(browser, base, out) {
     p.school.docs = ["lise", "teknik", "saglik", "ticaret", "usta", "kamu"];
     p.school.level = 3;
     p.money = p.fin.bank = 0;
+    // a guest in another country, on the last days of the ninety
+    const w = window.__se.world(), gun = Math.floor((w.tick / 20 + 300) / 1440);
+    p.yol = { at: null, soz: null, pas: 5000 * 1440, vize: 4000 * 1440, bas: null, gitti: {}, posta: [], f: {} };
+    p.ucus = { girdi: { ulke: "pl", g: gun - 87, kisa: true } };
   });
   await open();
-  assert.match(await page.textContent(".vatandas"), /Bakman gereken 3 kayıt var\./);
+  assert.match(await page.textContent(".vatandas"), /Bakman gereken 4 kayıt var\./);
   await look("something wrong everywhere", "dolu");
-  for (const id of ["nufus", "calisma", "diploma", "adres", "arac", "borc", "askerlik", "sicil"]) {
+  for (const id of ["nufus", "calisma", "diploma", "adres", "pasaport", "kalis", "arac", "borc", "askerlik", "sicil"]) {
     await open();
     await page.locator(`[data-belge="${id}"]`).tap();
     await page.waitForFunction(() => !document.querySelector(".vatandas"), null, { timeout: 5000 });

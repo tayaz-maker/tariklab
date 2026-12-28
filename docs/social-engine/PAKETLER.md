@@ -1508,7 +1508,20 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Seçmeyen de varır:** hiç dokunmadan yolculuk biter, biraz geç ve biraz sinirli.
 - **Teknik:** `world/havalimani.ts`, `world/street/ucus.ts`, `sim/street/ucus.ts`, sahnesi `render/yol/ucak.ts`. Hayatta isteğe bağlı `Player.ucus` ve `BusTicket.uc`; kayıt biçimi 11.
 - **Sınav:** `tests/ucus.test.ts` (yüz yolculuk dahil); sayfada `havalimani` denetimi; sahnelere bakmak için `ucak-bak.mjs`.
-- **Kalan (G2):** pasaport çıkarmak, vize başvurusu. O gelene kadar oyuncu yurt dışına çıkamaz.
+- **Kâğıtları:** [G2a](#g2a-kâğıtlar).
+
+## G2a Kâğıtlar
+
+**Yazıldı, yayınlanmadı.** Oyunda pasaport ve vize zaten vardı (karakol, Nisan 2018'den sonra nüfus gişesi; vize Rüzgâr Turizm'de), ama uçak onları tanımıyor, kendi kaydını arıyordu. Artık tek pasaport, tek vize var.
+
+- **Sınır neye bakar:** pasaport (üç ay daha geçerli), vize ya da oturum, askerlik, süren dava, giriş yasağı. Eksik olan, uçak sayfasında nereden alınacağıyla yazar.
+- **Doksan gün:** Schengen vizesiyle yüz seksen günde doksan gün kalınır, giriş ve çıkış günü sayılır. Acenteyle gidilen vizeli tatil de bu hesaptan düşer. Oturum izni sayılmaz.
+- **Uyarı:** konsolosluk on dört gün kala, üç gün kala, son gün ve bittiği gün yazar; ajandada da son gün görünür.
+- **Fazla kalan [Öneri]:** çıkarken memur sayar. Üç güne kadar azar, doksan güne kadar bir yıl, fazlası üç yıl giriş yasağı. Eve dönüş yolu hiçbir zaman kapanmaz.
+- **e-Vatandaş:** pasaport satırı (yoksa nereden alınacağı) ve yurt dışındayken kalan gün.
+- **Yan düzeltme:** çıkış harcının iki ayrı tablosu vardı, günü gününe olan kaldı.
+- **Teknik:** `sim/street/sinir.ts`; `Player.ucus` içinde isteğe bağlı `izin`, `girdi`, `kal`, `yasak`. Kayıt biçimi 11.
+- **Sınav:** `tests/sinir.test.ts`, `tests/ucus.test.ts` (yüz gün kalan konuk); sayfada `vatandas`, `havalimani`, `yol`.
 
 ## V5 Duraklar
 
