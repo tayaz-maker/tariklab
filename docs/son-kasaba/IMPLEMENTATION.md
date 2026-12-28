@@ -106,6 +106,9 @@ TR/EN prose is stored as pairs; changing language does not advance the clock, sp
 
 ## Verification
 
+`node --test scripts/son-koy-paths.test.mjs` compares road clearances in both renderers with a full scan of the original samples.
+The drawing code checks each road's bounds first and measures the exact distance only for nearby points.
+
 `scripts/son-koy-manzara.test.mjs` covers the ground plan, the album, old and damaged saves, month news, requests and voices, the film's plan, the encoder's checksum, offers against their effects, the triangle budget of the 3D village, the still camera, and that every sentence of the game has its Polish. `scripts/son-kasaba.test.mjs` covers economy, action safety, causal chains, investors, people, coalitions, delayed outcomes, seven final fixtures, corruption and 100 varied 24-month campaigns. `scripts/son-kasaba-browser.mjs` uses real buttons for purchases, negotiation, follow-ups, reload, save and a full campaign in both languages; it also reads the painted village, opens doors from the map, leafs through the album, opens the 3D village where the machine can draw it, takes the card away in the middle of the game, and decodes the finished GIF with the browser's own decoder. The canonical CI also measures every live route across mobile, short landscape, tablet and desktop viewports.
 
 ## Phone, money scale, vehicles and seasons (2026-12-24)

@@ -3700,3 +3700,10 @@ and saves are untouched. What was found and repaired:
 - A scrolled page keeps its closing button in a strip of its own; on a phone on its side a venue's picture stands beside the words.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
+
+## 2026-12-29 — Son Köy road clearances
+
+- Both village renderers skip distant roads and samples before measuring the distance to a path.
+- The road samples, clearance rules, scene detail and animation timing stay the same.
+- No changes to save keys or fields, the offline file list, permissions or dependencies.
+- Native follow-up: no.
