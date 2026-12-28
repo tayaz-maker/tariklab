@@ -70,4 +70,5 @@ Real substance names and street slang appear; dosing, use methods and supply inf
   7. `GIF'i paylaş` opens the share sheet, the chat app plays the card, and making it does not stall the phone.
 - The TarikLab build is silent: no audio and no vibration (site policy); feedback is a light screen shake.
 - Saves: `localStorage` keys `addicted_kayit_v3`, `addicted_18`, `addicted_sert`, `addicted_titresim`, `addicted_basarim`; since v15 also `addicted_film`, `addicted_duello`, `addicted_sakin`, `addicted_rekor`; since v15.1 `addicted_yakin` (map zoom); since v16 `addicted_minik` (minimap on). New optional fields inside the save since v16: `hareket`, `yazdi`, `skuter`, `adim`, and with Amhane `bulas`, `amhaneSay`, `amhaneGun`, `amhaneBiliyor`, `denizBulas`, `sonTest`; a save without them reads as empty. Since v17 also `kom` (the neighbours) and `rafNo`. Older saves continue.
-- Test: `scripts/addicted.test.mjs` (offline single file, 18+ gate and support lines, no dosing quantities).
+- The 18+ prompt requires a saved `addicted_18` value of `1` or an explicit yes on this page. If storage is unavailable, the answer lasts until the page closes or reloads.
+- Test: `scripts/addicted.test.mjs` (offline single file, 18+ gate with working, blocked and read-only storage, support lines, no dosing quantities).

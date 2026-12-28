@@ -3700,3 +3700,9 @@ and saves are untouched. What was found and repaired:
 - A scrolled page keeps its closing button in a strip of its own; on a phone on its side a venue's picture stands beside the words.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
+
+## 2026-12-29 — ADDICTED age prompt when browser storage fails
+
+- A failed read now shows the 18+ prompt. An explicit yes lasts on the current page even if the browser cannot store it.
+- The existing age and language preferences, game saves, visible text and rules are unchanged. No new keys, permissions, assets or dependencies.
+- Native follow-up: no.

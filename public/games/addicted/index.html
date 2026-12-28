@@ -10255,6 +10255,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
       <button class="primary">Tamam</button>`, true);
     m.querySelector('.primary').onclick = () => (geri ? geri() : devamEt());
   }
+  let yasOnayi = false;
   function yasKapisi() {
     document.body.classList.add('giris'); WD.sinema(true);
     const m = modal(`<div class="end title kapi"><div class="sub">İçerik uyarısı</div><h1 class="logo" style="font-size:44px">18+</h1>
@@ -10263,12 +10264,16 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
       <label class="ksw"><input type="checkbox" id="sertsec" ${SERT ? 'checked' : ''}> Sert dil (küfür ve argo açık). Sonradan oyundaki telefonda Ayarlar'dan değiştirebilirsin.</label>
       <button class="primary" data-x="evet">18 yaşından büyüğüm, devam</button><button class="ghost" data-x="hayir">Çık</button>
       <p style="font-size:12px;margin-top:12px">Ücretsiz danışmanlık: <b>ALO 191</b> (Sağlık Bakanlığı, 7/24) · <b>115 YEDAM</b> (Yeşilay) · Acil durumda: <b>112</b></p></div>`, false, { ad: 'giris', anahtar: 'giris', renk: SH.sesRenk(null), hex: '#a678ff' });
-    m.querySelector('[data-x=evet]').onclick = () => { SERT = m.querySelector('#sertsec').checked; try { localStorage.setItem('addicted_18', '1'); localStorage.setItem('addicted_sert', SERT ? '1' : '0'); } catch (e) { /* yok */ } giris(); };
+    m.querySelector('[data-x=evet]').onclick = () => {
+      SERT = m.querySelector('#sertsec').checked;
+      yasOnayi = true;
+      try { localStorage.setItem('addicted_18', '1'); localStorage.setItem('addicted_sert', SERT ? '1' : '0'); } catch (e) { /* Keep this visit's answer in memory. */ }
+      giris();
+    };
     m.querySelector('[data-x=hayir]').onclick = () => { m.innerHTML = '<h2>Görüşmek üzere</h2><p>Bu oyun 18 yaş altı için uygun değil.</p><a class="primary" href="/" target="_top" style="display:block;text-align:center;padding:12px;text-decoration:none">Oyunlara dön</a>'; };
   }
   function giris() {
-    let ok18 = false; try { ok18 = localStorage.getItem('addicted_18') === '1'; } catch (e) { ok18 = true; }
-    if (!ok18) return yasKapisi();
+    if (!yasOnayi && depo('addicted_18') !== '1') return yasKapisi();
     document.body.classList.add('giris'); WD.sinema(true);
     WD.guncelle({ faz: 'gece', saat: 22, hava: 'acik', istek: 20 });
     const var_ = yukle(), surer = var_ && !var_.bitti, gmd = surer ? var_.madde || 'alkol' : null;
