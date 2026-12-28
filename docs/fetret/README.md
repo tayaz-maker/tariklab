@@ -30,3 +30,9 @@ node --test 'scripts/fetret-*.test.mjs'
 node scripts/fetret-harita-kabartma-browser.mjs      # the map, Chromium
 node scripts/fetret-denge.mjs --oyun 200             # balance
 ```
+
+### Production JSON
+
+`npm run build` runs `scripts/fetret-build-assets.mjs` on the production copies of the data, image index and dictionaries
+before the release manifests are written. Only whitespace outside strings is removed. Edit the readable files under
+`public/games/fetret/` as before.

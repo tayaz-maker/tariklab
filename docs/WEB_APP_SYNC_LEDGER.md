@@ -3700,3 +3700,8 @@ and saves are untouched. What was found and repaired:
 - A scrolled page keeps its closing button in a strip of its own; on a phone on its side a venue's picture stands beside the words.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
+
+## 2026-12-29 — FETRET production JSON
+
+- Compact nine production JSON files before the release hashes are computed. Source data, strings, numbers and URLs remain intact.
+- No changes to the worker, save format, game rules, art or permissions. No native follow-up.
