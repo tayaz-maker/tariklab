@@ -35,7 +35,7 @@ export const GERCEK = { bina: 22, mekan: 6, komsu: 28, bosluk: 0.08, yapi: 5, re
 export const ISTANBUL = { bina: 28, mekan: 7, komsu: 42, bosluk: 0.06, yapi: 8, resim: 14, taninan: 9, kaynak: 8, is: 4, hikaye: 6, soylenti: 14, sohbet: 8 } as const;
 const cita = (ilce: string, id: string): Record<keyof typeof ISTANBUL, number> => (ilceOf(ilce)?.il === "istanbul" && id !== "karagumruk" ? ISTANBUL : GERCEK);
 /** What a quarter's file may take from elsewhere, and what never stands in one. */
-const ICERI = /^(\.\.\/)+(core\/time|world\/(kisi|oda|areas\/semt|areas\/ortak\.yapilar|areas\/istanbul\/metrobus\.yapilar|areas\/mekan|areas\/mulk|plan)|kisi|oda|plan|semt|mekan|mulk|ortak\.yapilar|metrobus\.yapilar)\.ts$|^\.\/[a-z-]+(\.yapilar|\.mekanlar|\.mulk)?\.ts$/,
+const ICERI = /^(\.\.\/)+(core\/time|world\/(kisi|oda|areas\/semt|areas\/halk|areas\/hikaye|areas\/ortak\.yapilar|areas\/istanbul\/metrobus\.yapilar|areas\/mekan|areas\/mulk|plan)|kisi|oda|plan|semt|halk|hikaye|mekan|mulk|ortak\.yapilar|metrobus\.yapilar)\.ts$|^\.\/[a-z-]+(\.yapilar|\.mekanlar|\.mulk|\.halk|\.hikayeler)?\.ts$/,
   DISARI = /\b(document|window|fetch|localStorage|Math\.random|Date\.now|new Date|Image|Audio|eval)\b|url\(|data:|\.(png|jpe?g|webp|gif|svg|mp3|ogg|wav|ttf|woff2?)\b/;
 function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: string) => void, GERCEK: Record<keyof typeof ISTANBUL, number>, ada = false): void {
   const q = s.plan,
@@ -133,7 +133,7 @@ function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: st
   no((head("Sıra")[0] ?? "").split(">").length >= 5, 'dosyanın başında "// Sıra: a > b > c > d > e" yok (gelen, hangi sırayla yürür)');
   no((head("Tanınan")[0] ?? "").split(",").length >= GERCEK.taninan, `dosyanın başında "// Tanınan: …" en az ${GERCEK.taninan} yer saymalı`);
   no(new Set(head("Kaynak").filter((t) => /^(?!https?:)[\w-]+(\.[\w-]+)+\/\S+$/.test(t))).size >= GERCEK.kaynak, `dosyanın başında en az ${GERCEK.kaynak} ayrı "// Kaynak: tr.wikipedia.org/wiki/…" satırı olmalı (başına protokol yazılmaz; oyun ağdan bir şey almaz, testi de böyle bakar)`);
-  for (const f of [file, file.replace(/\.ts$/, ".yapilar.ts"), file.replace(/\.ts$/, ".mekanlar.ts"), file.replace(/\.ts$/, ".mulk.ts")]) {
+  for (const f of [file, file.replace(/\.ts$/, ".yapilar.ts"), file.replace(/\.ts$/, ".mekanlar.ts"), file.replace(/\.ts$/, ".mulk.ts"), file.replace(/\.ts$/, ".halk.ts"), file.replace(/\.ts$/, ".hikayeler.ts")]) {
     if (!existsSync(f)) continue;
     const code = readFileSync(f, "utf8"),
       bare = code.replace(/^\s*\/\/.*$/gm, "");

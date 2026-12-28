@@ -88,7 +88,11 @@ Sıra **[Öneri]**: Astra G1'i çizerken Claude G2'yi yazar; ikisi birlikte yay�
 
 ## Sahibinin Varşova karakterleri
 
-**[Karar]** (28 Aralık 2026): sahibi kendi karakterlerini liste olarak verecek; o gelene kadar yerleri boş bırakılır (Mokotów ve Śródmieście'de onar kişilik). Bir kişi için yeten bilgi:
+**[Karar]** (28 Aralık 2026, 11:54): "Varşova’ya sen normal sayıda karakter npc yerleştir. Ben listeyi sonra atacağım eklersin ona göre."
+
+**Yazıldı:** Śródmieście'de 36, Mokotów'da 36 komşu (Kadıköy'de 45, öbür semtlerde en az 28); her birinin evi, işi, saatleri, üç günlük sözü ve üç cümlelik geçmişi var. Yirmi üçü bekârdır, sevgili olunabilir. Çoğu Polonyalı; beş Türk, dört Ukraynalı, üç Vietnamlı, bir Belaruslu. Her semtte üç hikâye. Harita gelmeden yazıldı: `world/areas/varsova/<ilçe>/<semt>.halk.ts` ve `<semt>.hikayeler.ts`; haritadaki kapıları `world/areas/halk.ts` bulur. Sınaması `tests/varsova.test.ts`.
+
+Sahibinin listesi gelince aynı dosyaya birer satır eklenir. Bir kişi için yeten bilgi:
 
 | Alan | Örnek |
 |---|---|
@@ -102,4 +106,4 @@ Sıra **[Öneri]**: Astra G1'i çizerken Claude G2'yi yazar; ikisi birlikte yay�
 | Bekâr mı, sevgili olabilir mi | Evet |
 | Sırrı ya da hikâyesi, bir cümle | Okulu bırakmış, evdekiler bilmiyor |
 
-Boş kalanı Claude tamamlar ve **[Öneri]** diye işaretler. Kişiler `world/areas/varsova/<ilçe>/<semt>.ts` içinde, diğerleri gibi `P(...)` ile yazılır; kimlikleri semtin ön ekiyle başlar.
+Boş kalanı Claude tamamlar ve **[Öneri]** diye işaretler. Biçimi: `<semt>.halk.ts` içinde bir satır.

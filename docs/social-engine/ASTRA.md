@@ -97,7 +97,7 @@ Uçuş çalışıyor: bilet, yol, salon, güvenlik, pasaport, kapı, uçuş, bav
 
 ## 5. Varşova'nın ilk iki semti
 
-Śródmieście ve Mokotów. Biçim [SEMT_REHBERI.md](SEMT_REHBERI.md) ile aynıdır, çıta İstanbul'unkidir (28 bina, 42 komşu, 8 büyük yapı, 8 mekân, 4 iş, 6 hikâye).
+Śródmieście ve Mokotów. Biçim [SEMT_REHBERI.md](SEMT_REHBERI.md) ile aynıdır, çıta İstanbul'unkidir (28 bina, 8 büyük yapı, 8 mekân, 4 iş); komşusu ve hikâyesi hazırdır.
 
 ```
 node scripts/social-engine/semt-yeni.mjs varsova srodmiescie srodmiescie srd "Śródmieście"
@@ -112,8 +112,11 @@ node scripts/social-engine/semt-yeni.mjs varsova mokotow mokotow mok "Mokotów"
 | Mokotów | `Pole Mokotowskie` | SGH'nin ana binası ve piramit camlı aulası, kütüphanesi, Pole Mokotowskie parkı, Puławska caddesi, Morskie Oko parkı, Królikarnia, Mordor denen ofis bölgesi | Öğrenci evi, kampüs çimi, bisiklet, süt barı, ofis servisi, kiralık oda |
 
 - **Kapılar:** `durak` (otobüs ve tramvay) ve `metro`. `iskele`, `otogar`, `metrobus` konmaz. Tramvay hattı (`hat`) Śródmieście'de Marszałkowska'dan geçer.
-- **Halk:** çoğu Polonyalı, birkaç Ukraynalı ve Vietnamlı, üç dört Türk. Hepsi uydurma ve yetişkin. Oyuncu Türkçe okur: Polonyalılar Türkçe yazılır, araya kısa Lehçe söz girer (`Dzień dobry`, `Dziękuję`, `Na zdrowie`), anlamı cümleden belli olur. Şaka herkese eşittir; millet aşağılanmaz.
-- **Sahibinin kendi Varşova karakterleri gelecek.** Komşu listesinde **on kişilik yer bırak** (42'nin üstüne), evleri dolu ama kapısı boş üç daire ayır. Onların adını sen yazma.
+- **Halk hazır, sen komşu yazma [Karar]** (28 Aralık 2026, 11:54): "Varşova’ya sen normal sayıda karakter npc yerleştir. Ben listeyi sonra atacağım eklersin ona göre." Her iki semtin otuz altı komşusu, sözleri, dedikodusu, yol sözleri, kedileri ve üçer hikâyesi yanındaki `<kimlik>.halk.ts` ve `<kimlik>.hikayeler.ts` dosyalarında. `semt-yeni.mjs` onları semtin dosyasına kendisi bağlar; bu iki dosyaya dokunma.
+- **Haritada şu binalar olacak:** `<kimlik>.halk.ts` başındaki `binalar`. Kimlik ön ekle yazılır (`srd.sutbari`), adı aynen kullanılır, kapısı (`res` ya da girilen yerde `door`) olur. Eksik kalan olursa oyun adıyla söyler. Üstüne istediğin binayı ekle.
+- **Tezgâh yerleri** (`spots`): Śródmieście'de `w.corba`, `w.cicek`, `w.halka`, `w.busk`; Mokotów'da `w.sebze`, `w.bufe`.
+- **Sahibinin kendi karakterleri sonra gelecek:** üç dairenin kapısını boş bırak, Claude yerleştirir.
+- Polonyalılar Türkçe konuşur, araya kısa Lehçe söz girer, anlamı cümleden belli olur. Şaka herkese eşittir; millet aşağılanmaz. Bu, mekân ve iş sözlerinde de böyledir.
 - **Yıl 2017:** fiyat, dükkân, iş 2017'dir; ulaşım 2027'dir. Pazar günleri dükkân kapanması Mart 2018'de başlar, sözlerde "geçen yıl" gibi zaman verme.
 - **Olmaz:** pavyon, meyhane, hamam, amhane, dolmuş, simitçi, vapur, nargile, düğün salonu. Süt barı `lezzet`, votka barı `bar` türüdür.
 - **SGH ve oturum dairesinin** binasını çiz, önünü boş bırak; kuralını Claude yazar.

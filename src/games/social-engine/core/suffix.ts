@@ -15,7 +15,7 @@ function heard(t: string): string {
   const word = low(t.normalize("NFC")).replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").pop() ?? "",
     figures = /[0-9]+$/.exec(word);
   if (figures) return lastSaid(Number(figures[0].slice(-12)));
-  const plain = [...word].map((ch) => ("öüçşğı".includes(ch) ? ch : ch.normalize("NFD").replace(/\p{M}/gu, ""))).join("");
+  const plain = [...word].map((ch) => ("öüçşğı".includes(ch) ? ch : ch === "ł" ? "l" : ch.normalize("NFD").replace(/\p{M}/gu, ""))).join("");
   if (!/[a-zçğıöşü]$/.test(plain)) return "en"; // a script the rules know nothing about, or no letter at all
   if (![...plain].some((ch) => VOWELS.includes(ch))) return plain.length > 1 && plain.endsWith("y") ? `${plain.slice(0, -1)}i` : `${plain}e`;
   return /[^aıoueiöü]y$/.test(plain) ? `${plain.slice(0, -1)}i` : plain;
