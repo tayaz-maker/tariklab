@@ -20,6 +20,7 @@ import { hash, hashStr, rnd, rint } from "../core/rng.ts";
 import { chatMinute, isRaining, npcMinute, npcTick, say, till, walkers } from "./people/npc.ts";
 import { ferryMinute } from "./street/ferry.ts";
 import { haber } from "./people/ses.ts";
+import { uzakHaber } from "./people/yerel.ts";
 import { playerMinute, playerTick } from "./player.ts";
 import { catMinute, catTick } from "./people/cats.ts";
 import { marketMinute } from "./money/market.ts";
@@ -334,6 +335,7 @@ function elsewhere(w: World, m: number): void {
   mekanMinute(w, m); // (a table left standing, a name in a book)
   kayipMinute(w, m); // (and so does this one, when the red lamp goes out)
   if (w.player.wesele) weseleMinute(w, m, (id, what, own) => sorDis(w, id, what, own));
+  uzakHaber(w, m);
 }
 
 /** The same for days that are only told of (sim/time/years.ts): everything with a date of its own, and nothing that walks. */

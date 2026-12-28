@@ -3,7 +3,8 @@
 import type { Taslak } from "../plan.ts";
 import { ALL, P, WEEK, hiddenJob, vendor } from "../kisi.ts";
 import type { Kapi, Semt } from "./semt.ts";
-import "./varsova/yemek.ts";
+import { ITEMS } from "../people.ts";
+import { YEMEK_PL } from "./varsova/yemek.ts";
 
 /** What for, and where: the name of a building without its prefix; "@cicek": at a stand or a counter of their own, the spot `w.cicek`; "-": elsewhere in the city, by the stop;
  *  "~": music in the street, the spot `w.busk`. Then from when to when, in hours of the clock (6.5 is half past six), and on which days. */
@@ -28,6 +29,7 @@ const dk = (saat: number): number => Math.round(saat * 60) % 1440;
 export const yerleri = (h: Halk): string[] => [...new Set(h.satirlar.flatMap((q) => (q.is?.[1].startsWith("@") ? [`w.${q.is[1].slice(1)}`] : q.is?.[1] === "~" ? ["w.busk"] : [])))];
 
 export function halk(h: Halk, plan: Pick<Taslak, "buildings">, kapilar: Pick<Kapi, "tur" | "x" | "y">[]): Pick<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio"> {
+  Object.assign(ITEMS, YEMEK_PL);
   const bina = (ad: string) => plan.buildings.find((b) => b.id === h.on + ad),
     yok = [...new Set(h.satirlar.flatMap((q) => [q.ev, ...(q.is && !/^[@~-]/.test(q.is[1]) ? [q.is[1]] : [])]))].filter((ad) => !bina(ad)?.res && !bina(ad)?.door),
     durak = kapilar.find((k) => k.tur === "durak") ?? kapilar[0];

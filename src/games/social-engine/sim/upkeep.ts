@@ -33,6 +33,7 @@ import { powerOn, waterOn } from "./money/bills.ts";
 import { yolOver } from "./play/yol.ts";
 import { allHere } from "../core/late.ts";
 import { sabah, sozAt } from "./people/ses.ts";
+import { oranin } from "./people/yerel.ts";
 import { roomOver } from "./street/quarter.ts";
 import { gate } from "./crime/jail.ts";
 import { taburcu } from "./body/fate.ts";
@@ -254,7 +255,7 @@ export function playerMinute(w: World, m: number): "karakol" | "burada" | typeof
     if (out) p.energy = Math.max(0, p.energy - 0.02);
     if (p.cold >= 45) bump(p, "moral", -0.004);
     if (p.cold >= 90) bump(p, "saglik", -0.006);
-    if (before < 45 && p.cold >= 45) w.toast = { text: "İliklerine kadar üşüdün. Bir çay ocağına, bir dükkâna gir; ısın.", tick: w.tick };
+    if (before < 45 && p.cold >= 45) w.toast = { text: oranin(w, "İliklerine kadar üşüdün. Bir çay ocağına, bir dükkâna gir; ısın."), tick: w.tick };
     if (before >= 45 && p.cold < 20) w.toast = { text: "Isındın; parmakların yeniden senin.", tick: w.tick };
   } else if (p.cold) p.cold = 0;
   // the body and the mood keep their own accounts
@@ -286,7 +287,7 @@ export function playerMinute(w: World, m: number): "karakol" | "burada" | typeof
     p.done.tuttu = (p.done.tuttu ?? 0) + 1;
     train(w, "irade", 0.8); // patience at the rail
     bump(p, "moral", weary ? 0.03 : 0.15); // a worn-out angler hardly feels the tug
-    w.toast = { text: p.fish >= BUCKET ? `Kova doldu (${p.fish}). Kaptan'ın tezgâhına götür.` : sozAt(w, m, undefined, ["{b} çektin! Kovada {k} balık var."], "TUTTU").replace(/\{b\}/, (_, at: number) => (at ? pick(w, CATCH).toLocaleLowerCase("tr") : pick(w, CATCH))).replace("{k}", String(p.fish)), tick: w.tick };
+    w.toast = { text: p.fish >= BUCKET ? `Kova doldu (${p.fish}). ${w.place ? "Bir balıkçı" : "Kaptan'ın"} tezgâhına götür.` : sozAt(w, m, undefined, ["{b} çektin! Kovada {k} balık var."], "TUTTU").replace(/\{b\}/, (_, at: number) => (at ? pick(w, CATCH).toLocaleLowerCase("tr") : pick(w, CATCH))).replace("{k}", String(p.fish)), tick: w.tick };
   }
   const e = p.errand;
   if (e && m > e.due) {

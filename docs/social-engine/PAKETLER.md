@@ -1622,6 +1622,8 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Taksi:** çağrılan taksi bekleyenin ayağının üstünde değil, bir adım ötede durur (bütün semtler, 1.011 kapıda ölçüldü).
 - **Levhalar:** altı sokak levhası otobüsten inenin önünü kapatıyordu, kaydı (Praga-Północ, Wola, Żoliborz, Eminönü, Balat, Emirgan). Kural semt denetimine eklendi, yeni semtlerde de bakılır.
 - **Küçükler:** mekânda tanışılan sayılır; tezgâhında çalışan, kendi mekânında "işte" sayılmaz; Anneler Günü Polonya'da 26 Mayıs; hediye çeki mesajı yerel; "Çarşı Bakkalı'ndan"; kapalı günde "açık günler" yazar; 320 pikselde durak adları ve telefonun simge adları taşmaz.
+- **Söz yerinde (Claude'un kendi denetimi):** Varşova'da ikişer aylık üç hayat dinlendi, otuz iki söz Daramcık'tan sızıyordu; Ankara, İzmir ve Beşiktaş'ta da birkaçı. Artık başka semtte oturan: komşusuyla **o semtin kendi kahvesinde** buluşur (eskiden yol tarifi Karabatak'ı gösteriyordu); Daramcık sokaklarının haberini almaz (orada tayfası ya da dükkânı yoksa); iş haberini yaşadığı yerden alır; Varşova'da "lira", "simitçi", "çay ocağı" yerine zloty, halkacı, kafe okur. Mahalle kartı yapılamayacak iş vermez. Adın ardından gelen "da / de" ada uyar.
+- **Teknik:** `sim/people/yerel.ts` (`yerel`, `oranin`, `uzakHaber`, `cayYeri`), `core/suffix.ts` (`yerden`, `dahi`). `package.json` "sideEffects: false" dediği için yalnız yüklenince iş yapan dosya yazılmaz; sınavı var.
 - **Sınav:** `tests/denetim.test.ts`, `tests/semt-kurallari.ts` (levha kuralı).
 
 ## W4 Açık hava

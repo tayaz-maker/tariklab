@@ -11,6 +11,7 @@ import { pick2, rnd2 } from "../../core/rng.ts";
 import { bump } from "../stats.ts";
 import { remember } from "../people/memory.ts";
 import { rumour } from "../people/gossip.ts";
+import { cayYeri, oranin } from "../people/yerel.ts";
 import { semtAdi } from "../../world/areas/index.ts";
 import { evSahibi } from "../player.ts";
 import { heatingSeason, usesStove } from "./winter.ts";
@@ -174,7 +175,7 @@ export function nameTime(w: World, n: Npc, at: number, ref = ""): string {
   if (!why) {
     promise(w, n, at, home, turns);
     text(w, n.id, words(w, n, "olur", at), { read: true });
-    return `Sözleştiniz: ${whenWord(w, at)}, ${home ? "senin evin" : "çay ocağı"}.`;
+    return `Sözleştiniz: ${whenWord(w, at)}, ${home ? "senin evin" : oranin(w, "çay ocağı")}.`;
   }
   const other = slots(w, n, Math.max(at - 3 * 60, minuteOf(w) + 60), 1)[0];
   if (!other) {
@@ -187,7 +188,7 @@ export function nameTime(w: World, n: Npc, at: number, ref = ""): string {
 /** Write a promise down. */
 export function promise(w: World, n: Npc, at: number, home = false, put = 0): Meet {
   const p = w.player,
-    t: Meet = { who: n.id, m: at, place: home ? "Evin" : "Karabatak Çay Ocağı", x: 11.5, y: 16.5, st: "soz", ...(home ? { home } : {}), ...(put ? { put } : {}) };
+    t: Meet = { who: n.id, m: at, ...cayYeri(w), ...(home ? { place: "Evin" } : {}), st: "soz", ...(home ? { home } : {}), ...(put ? { put } : {}) };
   if (home) {
     const s = SPOTS[`${homeOfTier(p.home.tier)}.misafir`];
     [t.x, t.y] = [s.x, s.y];

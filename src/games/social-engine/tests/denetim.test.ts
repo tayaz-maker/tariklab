@@ -1,14 +1,17 @@
 // What a month lived in Warsaw brought to light (Astra's audit, #589): each of them once, so that it does not come back.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { dosyalar } from "./kaynak.ts";
 import { DAY, START_MIN, TPM, dateOfDay, hm, minuteOf } from "../core/time.ts";
 import { amountOf, birim, tl, typed } from "../core/money.ts";
-import { yerden } from "../core/suffix.ts";
+import { dahi, yerden } from "../core/suffix.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { gec, seferler } from "../sim/gecis.ts";
 import { durak } from "../sim/street/dama.ts";
 import { orali } from "../sim/yer.ts";
+import { cayYeri, daramciktan, oranin, uzakHaber, yerel } from "../sim/people/yerel.ts";
 import { daysMinute } from "../sim/time/days.ts";
 import { handOver } from "../sim/time/routine.ts";
 import { momentAct, momentView } from "../sim/work/career.ts";
@@ -118,4 +121,47 @@ test("Mother's Day comes where the mother lives: the second Sunday of May, in Po
   };
   assert.deepEqual(gunu("pl.londra"), ["26"]);
   assert.deepEqual(gunu(""), ["14"]);
+});
+
+test("what happens to anybody is told in Warsaw with Warsaw's words", () => {
+  const w = createWorld(3), once = "Üç yüz lira. Simitçiymiş; çay ocağında bekliyor.";
+  assert.equal(oranin(w, once), once);
+  gec(w, "ulus");
+  assert.equal(oranin(w, once), once);
+  gec(w, "wola");
+  assert.equal(oranin(w, once), "Üç yüz zloty. Halkacıymış; kafede bekliyor.");
+  for (const [tr, pl] of [["lirayı saydın", "zlotiyi saydın"], ["çay ocağına uğra", "kafeye uğra"], ["çay ocağının önü", "kafenin önü"], ["çay ocağını kapattı", "kafeyi kapattı"], ["simit aldın", "obwarzanek aldın"]]) assert.equal(oranin(w, tr), pl);
+  assert.match(oranin(w, "Zarftan ₺60 çıktı"), /^Zarftan \d+\szł çıktı$/);
+  assert.deepEqual(yerel(undefined, ["Bir simit nerede, ben oradayım.", "Uyandın."], "wola"), ["Uyandın."]);
+  assert.ok(daramciktan("Bu akşam muhtarlıkta toplantı var.", "wola") && !daramciktan("Bu akşam muhtarlıkta toplantı var.", "ulus"));
+});
+
+test("people of a quarter meet at its own café, and Daramcık's news stays behind for whoever has moved", () => {
+  for (const id of ["srodmiescie", "wola", "cankaya", "karsiyaka", "besiktas"]) {
+    const w = createWorld(3), p = w.player;
+    gec(w, id);
+    const q = cayYeri(w);
+    assert.ok(!/Karabatak/.test(q.place) && q.place.length > 2, `${id}: ${q.place}`);
+    assert.ok(Math.hypot(q.x - SPOTS["w.cay"].x, q.y - SPOTS["w.cay"].y) < 3, id);
+    const m = minuteOf(w), l = ["Keten Sokak'a iki lamba kondu.", `${p.name} rıhtımda görülmüş.`, `${w.npcs.find((n) => n.area === id)!.title} kapının önünü süpürdü.`];
+    const haber = (): string[] => ((w.feed = l.map((text) => ({ m, text }))), uzakHaber(w, m), w.feed.map((f) => f.text));
+    assert.deepEqual(haber(), l, "a visitor still hears of home");
+    p.home.semt = id;
+    assert.deepEqual(haber(), l.slice(1), id);
+  }
+  assert.equal(cayYeri(createWorld(3)).place, "Karabatak Çay Ocağı");
+});
+
+test("the word that follows a name goes with it", () => {
+  assert.equal(dahi("Selin da oradaymış."), "Selin de oradaymış.");
+  assert.equal(dahi("Zofia de geldi."), "Zofia da geldi.");
+  assert.equal(dahi("Ercan Dayı de güldü."), "Ercan Dayı da güldü.");
+  assert.equal(dahi("Merhaba de geç."), "Merhaba de geç.");
+  assert.equal(dahi("Gerisini de yürürken düşünürsün."), "Gerisini de yürürken düşünürsün.");
+});
+
+test("the built game has them as well: no file of it counts on being loaded for what it does", () => {
+  const kok = new URL("../../../../", import.meta.url), oyun = new URL("public/games/social-engine/", kok);
+  assert.ok(readdirSync(oyun).some((f) => f.endsWith(".js") && readFileSync(new URL(f, oyun), "utf8").includes("Obwarzanek")));
+  for (const dir of ["core", "world", "sim", "render", "ui"]) for (const f of dosyalar(dir)) if (f.endsWith(".ts")) assert.ok(!/^import ["']/m.test(readFileSync(new URL(`../${dir}/${f}`, import.meta.url), "utf8")), `${dir}/${f}`);
 });

@@ -208,7 +208,7 @@ function finish(w: World, n: Npc, ok: boolean, m: number): void {
   a.since = m;
   a.told = Math.min(a.told, 1);
   const line = named(n, ok ? d.done : d.fail);
-  say(w, m, line);
+  if (n.area || !w.player.home.semt) say(w, m, line); // (whoever has moved away does not hear of it)
   rumour(w, `dert:${n.id}`, n.id, line, ok ? 3 : 0, [n.id, ...(o ? [o.id] : [])]);
   if (o && (d.feud || d.pair)) {
     n.rel[o.id] = ok ? 70 : -30;

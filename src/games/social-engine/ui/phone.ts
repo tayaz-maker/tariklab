@@ -15,6 +15,7 @@ import { PEOPLE, isi } from "../world/people.ts";
 import { instalmentOf, loanLeft } from "../sim/money/finance.ts";
 import { OFFICES, PLAN, answer, callChoose, canDo, gigStop, hangUp, open, planOn, presence, quitGig, renewPlan, rentByPhone, repay, ring, sender, starsOf, takeGig, unread } from "../sim/phone.ts";
 import { groupChat } from "../sim/people/group.ts";
+import { oranin } from "../sim/people/yerel.ts";
 import { bondWord } from "../sim/people/memory.ts";
 import { pedalAl } from "../sim/street/bisiklet.ts";
 import { VEHICLES, advertise, callTow, enrol, insure, KINDS, LICENCE, nameOf, parkedAway, pumpHere, WINCH, worthOf } from "../sim/street/wheels.ts";
@@ -118,7 +119,7 @@ const rows = (list: [string, string][]): string => `<div class="ph-rows">${list.
 const starText = (v: number): string => "★★★★★".slice(0, Math.round(v)) + "☆☆☆☆☆".slice(0, 5 - Math.round(v));
 
 /** Where an appointment stands: at the tea house or at home, still to come or already there. */
-const meetWord = (t: Meet): string => (t.st === "bekliyor" ? (t.home ? "evinde bekliyor" : "çay ocağında bekliyor") : t.st === "yolda" ? "yolda" : t.home ? "sana geliyor" : "çay ocağı");
+const meetWord = (w: World, t: Meet): string => (t.st === "bekliyor" ? (t.home ? "evinde bekliyor" : oranin(w, "çay ocağında bekliyor")) : t.st === "yolda" ? "yolda" : t.home ? "sana geliyor" : oranin(w, "çay ocağı"));
 
 const APPS: [string, string, string][] = [["mesaj", "Mesajlar", "mesaj"], ["rehber", "Rehber", "ara"], ["is", "İş Kapısı", "is"], ["banka", "Bankam", "atm"], ["harita", "Harita", "harita"], ["arac", "Araç", "arac"], ["esya", "Ev", "koltuk"], ["grup", "Mahalle", "konus"], ["balkon", "Balkon", "ip"], ["kibrit", "Kibrit", "kibrit"], ["tayfa", "Tayfa", "tayfa"], ["aile", "Aile", "aile"], ["elden", "Elden", "elden"], ["okul", "Okul", "defter"], ["dukkan", "Dükkân", "dukkan"], ["mulk", "Mülk", "anahtar"], ["ajanda", "Ajanda", "takvim"], ["program", "Akşam", "bilet"], ["radyo", "Radyo", "radyo"], ["zaman", "Zaman", "saat"], ["vatandas", "e-Vatandaş", "muhur"]];
 /** The apps on it. The street's own group is only on the phone of somebody who has met anybody of it. */
@@ -134,7 +135,7 @@ function home(w: World): string {
     stop = gigStop(w);
   return `<div class="ph-home" style="background-image:url(${wall(todOf(m), allHere() && ulkesi(evSemti(w)) === "pl", isWinter(m))})">
     <div class="ph-clock"><b>${clockText(m)}</b><span>${dateText(m, false)}</span></div>
-    ${ph.gig && stop ? `<button class="ph-note" data-ph="app:is">${icon("is", 1.5)}<span><small>${ph.gig.kind === "vardiya" ? `Vardiya ${clockText(ph.gig.start!)}` : `${Math.max(0, ph.gig.due - m)} dk kaldı · ${tl(ph.gig.pay)}`}</small>${esc(stop.label)}: ${esc(stop.name)}</span></button>` : next ? `<button class="ph-note" data-ph="kisi:${next.who}">${icon("cay", 1.5)}<span><small>${clockText(next.m)}</small>${esc(sender(w, next.who))} · ${meetWord(next)}</span></button>` : ""}
+    ${ph.gig && stop ? `<button class="ph-note" data-ph="app:is">${icon("is", 1.5)}<span><small>${ph.gig.kind === "vardiya" ? `Vardiya ${clockText(ph.gig.start!)}` : `${Math.max(0, ph.gig.due - m)} dk kaldı · ${tl(ph.gig.pay)}`}</small>${esc(stop.label)}: ${esc(stop.name)}</span></button>` : next ? `<button class="ph-note" data-ph="kisi:${next.who}">${icon("cay", 1.5)}<span><small>${clockText(next.m)}</small>${esc(sender(w, next.who))} · ${meetWord(w, next)}</span></button>` : ""}
     <div class="ph-apps">${uygulamalar(w).map(([id, label, pic]) => `<button data-ph="app:${id}"><i>${icon(pic)}</i>${badge[id] ? `<em>${badge[id]}</em>` : ""}<span>${label}</span></button>`).join("")}</div></div>`;
 }
 
@@ -176,7 +177,7 @@ function card(w: World, id: string): string {
     iou = ph.ious.filter((x) => x.who === id),
     seen = (ph.seen[id] ?? 0) > m && n && !n.hidden;
   return `${head(sender(w, id), "", "rehber")}<div class="ph-body ph-card">${face(w, id)}<h3>${esc(sender(w, id))}</h3><p>${esc(n ? isi(n) : "mahalleli")} · ${esc(presence(w, id))}</p>
-    ${rows([["Aranız", `${hearts(n?.rel.player ?? 0)} ${bondWord(n?.rel.player ?? 0, n)}`.trim()], ...(meet ? ([["Buluşma", `${clockText(meet.m)} · ${meetWord(meet)}`]] as [string, string][]) : []), ...iou.map((x): [string, string] => [x.v > 0 ? "Sana borcu" : "Ona borcun", `${tl(Math.abs(x.v))} · ${dateText(x.due, false)}`]), ...(seen ? ([["Konumu", areaName(n!.x, n!.y)]] as [string, string][]) : [])])}</div>
+    ${rows([["Aranız", `${hearts(n?.rel.player ?? 0)} ${bondWord(n?.rel.player ?? 0, n)}`.trim()], ...(meet ? ([["Buluşma", `${clockText(meet.m)} · ${meetWord(w, meet)}`]] as [string, string][]) : []), ...iou.map((x): [string, string] => [x.v > 0 ? "Sana borcu" : "Ona borcun", `${tl(Math.abs(x.v))} · ${dateText(x.due, false)}`]), ...(seen ? ([["Konumu", areaName(n!.x, n!.y)]] as [string, string][]) : [])])}</div>
     <footer class="ph-foot">${act(`ara:${id}`, "Ara", planOn(w) ? "" : "paket bitti", "call")}${act(`konu:${id}`, "Mesajlar")}${seen ? act(`yol:${n!.x.toFixed(1)}:${n!.y.toFixed(1)}`, "Yanına git") : ""}${n ? act(`hediye:${id}`, "Hediye yolla") : ""}</footer>`;
 }
 function call(w: World): string {

@@ -302,7 +302,7 @@ export function partyMinute(w: World, q: Quarter, m: number): void {
     q.tarz = null;
     q.f.tarz = d;
   }
-  if (!t && !w.paper && tod === hm(11) && dowOf(m) === 3 && !kapaliMi(m + 3 * DAY) && d >= 24 && d - (q.f.tarz ?? 0) >= 36 && !["cezaevi", "asker", "memleket", "tutuklu"].includes(p.held ?? "")) {
+  if (!t && !w.paper && !p.home.semt && tod === hm(11) && dowOf(m) === 3 && !kapaliMi(m + 3 * DAY) && d >= 24 && d - (q.f.tarz ?? 0) >= 36 && !["cezaevi", "asker", "memleket", "tutuklu"].includes(p.held ?? "")) {
     const x = TEMA[Math.floor(hash(w.seed, d, 9903) * TEMA.length)];
     q.tarz = { m: (d + 3) * DAY + hm(15), tema: x.id };
     text(w, "arif", `Pazar günü üçte Martı'nın önü: kim ne giymiş. Konu ${x.ad}. Ben, Cansu, Zeliha bakacağız. ${x.soz}`, { kind: "yaris", n: q.tarz.m, opts: [{ id: "tarz", label: "Gelirim" }, { id: "yok", label: "Bu sefer değil" }] });

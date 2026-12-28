@@ -3687,5 +3687,6 @@ and saves are untouched. What was found and repaired:
 - A wedding feast of two days in Warsaw, and a table in Praga where the yard settles its own affairs.
 - What has a date of its own (a note of hand, a passport, a parent who has fallen, the great days) reaches whoever has moved to another quarter; it used to wait in Daramcık.
 - From an audit of Warsaw: no shared minibus there, somebody at every open counter, złoty at the cash machine, a called taxi a step away from whoever waits, and no street sign in front of whoever gets off, in every city.
+- Whoever lives in another quarter meets neighbours at that quarter's own café, hears of work there, and is no longer told the news of Daramcık's streets.
 - `player.acik` and `player.wesele` are optional; saves keep version 11 and the existing keys. No new maps, permissions, media files or dependencies.
 - Native follow-up: no.

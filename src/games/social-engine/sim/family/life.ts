@@ -40,6 +40,7 @@ import { ozelAdi, ozelGrubu } from "../money/ozel.ts";
 import { alimEngeli, baskaYerler, ilanOf, nerede, satilik, uzakMi, yeri } from "../money/uzak.ts";
 import { ODA } from "../../world/money/uzak.ts";
 import { sozAt } from "../people/ses.ts";
+import { oranin } from "../people/yerel.ts";
 import { disLines } from "../play/dis.ts";
 import { vefaLines } from "./vefa.ts";
 import { edebLines } from "../people/edebiyat.ts";
@@ -355,7 +356,7 @@ export function loveAct(w: World, n: Npc, id: string): string {
     l.since = m;
     rel(8);
     bump(p, "moral", 8);
-    w.feed.push({ m, text: `${p.name} ile ${n.title} el ele görülmüş; çay ocağında günün konusu bu.` });
+    w.feed.push({ m, text: oranin(w, `${p.name} ile ${n.title} el ele görülmüş; çay ocağında günün konusu bu.`) });
     return "“Ben de bunu bekliyordum,” dedi. Artık birliktesiniz.";
   }
   if (id === "love:propose") {

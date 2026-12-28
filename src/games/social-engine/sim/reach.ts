@@ -305,7 +305,7 @@ export function interact(w: World): boolean {
     return true;
   }
   if (t.kind === "fish" && p.fish >= BUCKET) {
-    w.toast = { text: "Kova dolu. Balıkları Kaptan'ın tezgâhına sat.", tick: w.tick };
+    w.toast = { text: w.place ? "Kova dolu. Balıkları bir balıkçı tezgâhına sat." : "Kova dolu. Balıkları Kaptan'ın tezgâhına sat.", tick: w.tick };
     return false;
   }
   if (t.kind === "fish") p.done.cast = 1;

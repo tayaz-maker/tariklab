@@ -26,6 +26,7 @@ import { SPOTS } from "../../world/district.ts";
 import { PL_GUN, PL_HABER, PL_SAAT, YILBASI, plGunu } from "../../world/time/plgun.ts";
 import { burasi, disarida, evSemti, semtiOf, ulkesi } from "../yer.ts";
 import { yurdu } from "../street/sinir.ts";
+import { daramciktan } from "../people/yerel.ts";
 
 const clamp = (v: number, a = 0, b = 100): number => Math.max(a, Math.min(b, v));
 const by = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
@@ -214,7 +215,9 @@ function tell(w: World, id: string, m: number, who = ""): Day | undefined {
       }
     },
     list = sozler(w, id),
-    all = list.filter(fits),
+    // (away from Daramcık nobody tells of its baker)
+    burada = w.place ? list.filter((q) => fits(q) && !daramciktan(q.text, w.place)) : [],
+    all = burada.length ? burada : list.filter(fits),
     rest = all.length > 1 ? all.filter((q) => list.indexOf(q) !== c.f[`~${id}`] - 1) : all,
     own = rest.filter((q) => q.if).sort((a, b) => ORDER.indexOf(a.if!) - ORDER.indexOf(b.if!)),
     r = hash(w.seed, dayOf(m), 8111),

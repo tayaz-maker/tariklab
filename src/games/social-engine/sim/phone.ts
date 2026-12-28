@@ -50,6 +50,7 @@ import { RIDE } from "../world/street/garage.ts";
 import { allHere } from "../core/late.ts";
 import { YAZAN } from "../world/people/ses.ts";
 import { soz, sozAt } from "./people/ses.ts";
+import { cayYeri, oranin } from "./people/yerel.ts";
 import { saatAnswer } from "./body/saat.ts";
 import { yerSoz } from "./people/edebiyat.ts";
 
@@ -202,7 +203,7 @@ export function answer(w: World, id: number, optId: string): string {
       if (n) promise(w, n, q.n!, home, Number(/\d+/.exec(q.ref ?? "")?.[0] ?? 0));
       like(w, q.from, 1);
       text(w, q.from, home && !(n && voice(n) === "genc") ? "Güzel. Kapıyı açık bırak." : soz(w, rnd2(w), [n && voice(n) === "genc" ? "süper, görüşürüz" : "Güzel. Orada görüşürüz."], n && voice(n) !== "orta" ? `OLUR.${voice(n)}` : "OLUR", n), { read: true });
-      return `Sözleştiniz: ${whenWord(w, q.n!)}, ${home ? "senin evin" : "çay ocağı"}.`;
+      return `Sözleştiniz: ${whenWord(w, q.n!)}, ${home ? "senin evin" : oranin(w, "çay ocağı")}.`;
     }
     if (optId === "karsi" && n) {
       askWhen(w, n, q.n!, q.ref);
@@ -508,8 +509,8 @@ export function callChoose(w: World, opt: string): string {
         words = `${atTime(clockText(at))} oradayım. ${y === "genc" ? "çay var di mi" : y === "yasli" ? "Eli boş gelmem, börek var." : "Bir şey lazım mı gelirken?"}`;
       } else {
         const shut = kapaliMi(at);
-        ph.meets.push({ who: n.id, m: at, place: shut ? "Karabatak'ın önü" : "Karabatak Çay Ocağı", x: 11.5, y: 16.5, st: "soz" });
-        words = shut ? `Ocak kapalı. ${atTime(clockText(at))} önünde, iki adım arayla. ${y === "genc" ? "termos bende" : "Termosu ben getiririm."}` : `Olur. ${atTime(clockText(at))} çay ocağında. ${y === "genc" ? "geç kalma" : "Beklerim."}`;
+        ph.meets.push({ who: n.id, m: at, ...cayYeri(w), ...(shut && !w.place ? { place: "Karabatak'ın önü" } : {}), st: "soz" });
+        words = shut ? `Ocak kapalı. ${atTime(clockText(at))} önünde, iki adım arayla. ${y === "genc" ? "termos bende" : "Termosu ben getiririm."}` : oranin(w, `Olur. ${atTime(clockText(at))} çay ocağında. ${y === "genc" ? "geç kalma" : "Beklerim."}`);
       }
     }
   } else if (opt === "is") {

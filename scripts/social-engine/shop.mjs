@@ -81,6 +81,11 @@ export async function shopChecks(browser, base, out) {
     enter = async (says, inside, label) => {
       for (let i = 0; i < 60; i++) {
         await alone();
+        // (somebody's birthday may come between: it is answered, as whoever plays would, and the door is still there)
+        for (let k = 0; k < 3 && await page.locator("#panel .an").isVisible(); k++) {
+          await page.locator("#panel .an button").last().tap({ timeout: 1000 }).catch(() => {});
+          await page.waitForTimeout(120);
+        }
         if (await inside()) return;
         if (says.test((await page.textContent("#prompt")) ?? "")) await page.tap("#prompt", { timeout: 1000 }).catch(() => {});
         await page.waitForTimeout(150);

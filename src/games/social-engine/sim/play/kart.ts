@@ -2,6 +2,7 @@
 // getting it wrong; and stone, paper, scissors against a face that gives something away, a different thing on every face. The words are in
 // world/play/kart.ts. It comes after the first screen (core/late.ts).
 import { disarida } from "../yer.ts";
+import { oranin } from "../people/yerel.ts";
 import type { Npc, Quarter, World } from "../../core/types.ts";
 import { DAY, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { r2, tl } from "../../core/money.ts";
@@ -45,7 +46,7 @@ export function sayac(w: World, id: string): number {
   return 0;
 }
 /** Whether an errand can be done by this life at all just now. */
-const olur = (w: World, id: string): boolean => (id === "ara" ? w.player.phone.who.length > 1 : id === "pisir" ? (w.player.inv.erzak ?? 0) > 0 : id === "erzak" ? (w.player.inv.erzak ?? 0) < 6 : id === "hediye" ? w.player.money + w.player.fin.bank > 120 && w.player.phone.who.length > 1 : true);
+const olur = (w: World, id: string): boolean => (w.player.home.semt && ["balik", "uc", "tramvay"].includes(id) ? false : id === "ara" ? w.player.phone.who.length > 1 : id === "pisir" ? (w.player.inv.erzak ?? 0) > 0 : id === "erzak" ? (w.player.inv.erzak ?? 0) < 6 : id === "hediye" ? w.player.money + w.player.fin.bank > 120 && w.player.phone.who.length > 1 : true);
 type Kart = NonNullable<Quarter["kart"]>;
 /** This morning's card: three that are not alike, the same three for the same life on the same day. */
 function yeni(w: World, m: number, old?: Kart | null): Kart {
@@ -79,7 +80,7 @@ function odul(w: World, k: Kart): string {
     } else p.money = r2(p.money + 60);
   }
   bump(p, "itibar", 1.5);
-  return line;
+  return oranin(w, w.place && /muhtar/i.test(line) ? line.replace(/Muhtarlık bir/, "Mahalle bir").replace("tadından Zeliha Abla", "tadından belli, komşu eli").replace(/Muhtarlık kasasından değil, muhtarın cebinden/, "Kasadan değil, kendi cebimden") : line);
 }
 function kartMinute(w: World, q: Quarter, m: number): void {
   const p = w.player,

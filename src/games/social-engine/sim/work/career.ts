@@ -15,6 +15,7 @@ import { type Post, type Rung, POSTS, duyulan, havuz, isOf, postFrom, postOf } f
 import { FIRST } from "../../world/district.ts";
 import { DENKLIK } from "../../world/work/sgh.ts";
 import { ANLAR, semtAdi } from "../../world/areas/index.ts";
+import { oranin } from "../people/yerel.ts";
 import { burasi, disarida, evSemti, ulkesi } from "../yer.ts";
 import { ANYWHERE, MOMENTS, type Moment } from "../../world/work/moments.ts";
 import { classDo, examAct, examView, nextClass, okulDk, schoolAt, schoolCall, schoolDoor } from "./school.ts";
@@ -441,7 +442,7 @@ export type View = { k: string; title: string; who: Face; text: string; ways: Wa
 /** The way out of a question whose every answer costs what one has not got: nobody is ever left standing before a page without a button. */
 const GEC = "gec-";
 export function momentView(w: World): View | null {
-  const v = askedView(w);
+  const q = askedView(w), v = q && w.place ? { ...q, text: oranin(w, q.text), ways: q.ways.map((y) => ({ ...y, label: oranin(w, y.label) })) } : q;
   return v && !v.ways.length ? { ...v, ways: [{ id: GEC, label: "Boş ver, geç" }] } : v;
 }
 function askedView(w: World): View | null {
@@ -567,7 +568,8 @@ function weigh(w: World, fx: string): void {
   }
 }
 /** Answer what has come up. Returns what came of it. */
-export function momentAct(w: World, id: string): string {
+export const momentAct = (w: World, id: string): string => oranin(w, momentDone(w, id));
+function momentDone(w: World, id: string): string {
   const p = w.player,
     c = p.career,
     at = c.at,
@@ -956,7 +958,7 @@ export function retire(w: World): string {
   if (level() !== 1) c.f.aylik = level();
   c.f.emekli = minuteOf(w) + 30 * DAY;
   bump(p, "moral", 12);
-  w.feed.push({ m: minuteOf(w), text: `${p.name} emekli oldu. Çay ocağında bir tabure ayrıldı.` });
+  w.feed.push({ m: minuteOf(w), text: oranin(w, `${p.name} emekli oldu. Çay ocağında bir tabure ayrıldı.`) });
   return `Kart çıktı, üstünde gençlik fotoğrafın. Ayda ${tl(c.pension)}. Sabah alarmı bir kez daha çaldı, sen kapattın.`;
 }
 
@@ -1082,7 +1084,8 @@ function jobMinute(w: World, j: NonNullable<Career["job"]>, m: number, tod: numb
 /** A friend has heard of something. A name put in is worth two good answers. */
 function tipOff(w: World): void {
   const m = minuteOf(w),
-    open = POSTS.filter((q) => !refused(w, q, m) && near(w, q, m) < 0 && !lacks(w, q)),
+    // (whoever has moved hears of what is to be had where they live)
+    open = (evSemti(w) === FIRST ? POSTS : duyulan(evSemti(w), (id) => !!w.player.done[`semt:${id}`])).filter((q) => !refused(w, q, m) && near(w, q, m) < 0 && !lacks(w, q)),
     pals = w.npcs.filter((n) => (n.rel.player ?? 0) >= 25 && hasNumber(w, n.id));
   if (!open.length || !pals.length) return;
   const post = pick2(w, open),
