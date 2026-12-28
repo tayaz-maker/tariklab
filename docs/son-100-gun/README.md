@@ -83,6 +83,9 @@ Two games in a row share 44 % of their events.
 
 ## Checks
 
+`node --test scripts/son100-canli.test.mjs` checks that a picture scrolled completely out of view stops painting.
+Particles keep their usual timing and random draws so the first frame back is up to date.
+
 `node --test scripts/son100-oyun.test.mjs` (rules, texts, balance, saves, with ten real saves of the first edition in
 `scripts/fixtures/son-100-gun/`), `node scripts/son100-browser.mjs` (whole lives at seven sizes and in three languages; a turn on
 390 x 632 is one screen, never more than one and a half).

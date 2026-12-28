@@ -3700,3 +3700,10 @@ and saves are untouched. What was found and repaired:
 - A scrolled page keeps its closing button in a strip of its own; on a phone on its side a venue's picture stands beside the words.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
+
+## 2026-12-29 — Son 100 Gün scene painting
+
+- Scrolling a scene completely out of view stops canvas painting. Particle movement and random draws continue on the same schedule.
+- The first frame back shows the current scene, even when only one pixel is visible.
+- Save keys and fields and the offline file list stay the same. No new permissions or dependencies.
+- Native follow-up: no.
