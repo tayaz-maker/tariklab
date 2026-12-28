@@ -9,6 +9,9 @@ The home itself, a room built in code that changes with the decade, the home and
 grows old in it. Around it one dark glass interface; the leaf of the wall calendar ends the week. Without 3D the same room is a
 still picture and the game goes on.
 
+The opening screen and the character form share one resize listener. `acilisDurdur()` in `ekran/acilis.js` removes it and
+cancels the room preview timers before either screen is replaced or play begins.
+
 **The watch.** The three numbers of the body stand beside a watch in the corner of the room. It is a wind-up watch before 1990, a
 digital one until 2015 and a smartwatch after that, with five faces: time and pulse, pulse, sleep, steps, blood oxygen. The
 readings are computed from energy, stress, health and the choices of the week (`ekran/saat.js`, `olcum`); nothing is stored and no

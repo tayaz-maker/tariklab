@@ -3700,3 +3700,10 @@ and saves are untouched. What was found and repaired:
 - A scrolled page keeps its closing button in a strip of its own; on a phone on its side a venue's picture stands beside the words.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
+
+## 2026-12-29 — TC SIM releases the previous opening screen
+
+- Returning from character creation or switching slots left a window resize listener holding each old screen. The game now removes it and cancels the preview timers when the opening screen changes or play begins.
+- In headless Chromium at all four viewport sizes, ten visits to the form and back left one opening listener instead of 21. Starting a new life then left zero instead of 22.
+- The regression test is `scripts/tc-sim-intro.test.mjs`. Save keys, fields, rules and artwork are unchanged.
+- Native clients that embed this opening screen should take the same cleanup.
