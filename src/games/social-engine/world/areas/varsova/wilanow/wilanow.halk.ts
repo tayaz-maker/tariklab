@@ -21,7 +21,7 @@ export const HALK: Halk = {
     spor: ["Düz Çizgi", "basketbol salonu ve spor ayakkabıları"],
     terzi: ["Biye", "prova odası ve terzi masası"],
     eczane: ["Gül", "mahalle eczanesi"],
-    karakol: ["Wilanów Karakolu", "polis merkezi"],
+    karakol: ["Wilanów Polis Merkezi", "polis merkezi"],
     oranzeria: ["Oranżeria", "saray bahçesindeki limonluk"],
     kitap: ["Kurşun Kalem", "kitap ve kırtasiye"],
     berber: ["Gümüş Makas", "mahalle berberi"],

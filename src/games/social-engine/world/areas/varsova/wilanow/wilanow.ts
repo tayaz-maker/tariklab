@@ -49,7 +49,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       { id: "wil.avlu", name: "Asma Avlusu", x0: 23, y0: 3, x1: 29, y1: 9, floors: 4, res: [24, 9], venue: true, door: { out: [26, 9], in: [26, 8] } },
       { id: "wil.bisiklet", name: "İki Pedal", x0: 29, y0: 3, x1: 35, y1: 9, floors: 3, res: [30, 9], venue: true, door: { out: [32, 9], in: [32, 8] } },
       { id: "wil.blok", name: "İnci Blok", x0: 35, y0: 3, x1: 44, y1: 9, floors: 5, res: [39, 9] },
-      { id: "wil.karakol", name: "Wilanów Karakolu", x0: 44, y0: 3, x1: 50, y1: 9, floors: 3, res: [47, 9] },
+      { id: "wil.karakol", name: "Wilanów Polis Merkezi", x0: 44, y0: 3, x1: 50, y1: 9, floors: 3, res: [47, 9] },
       { id: "wil.swiatynia", name: "Świątynia Opatrzności Bożej", x0: 50, y0: 3, x1: 63, y1: 9, floors: 6, res: [56, 9] },
       { id: "wil.bakkal", name: "Taze Dal", x0: 63, y0: 3, x1: 70, y1: 9, floors: 3, res: [64, 9], venue: true, door: { out: [66, 9], in: [66, 8] } },
       { id: "wil.spor", name: "Düz Çizgi", x0: 70, y0: 3, x1: 77, y1: 9, floors: 3, res: [71, 9], venue: true, door: { out: [73, 9], in: [73, 8] } },
@@ -114,7 +114,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       [14, 23.95], [23, 23.95], [35, 23.95], [41, 23.95], [55, 23.95], [65, 23.95],
       [78, 23.95], [89, 23.95], [100, 23.95], [114, 23.95]],
     services: [
-      { id: "karakol", label: "Wilanów Karakolu · İçeri gir", x: 47, y: 9.5 },
+      { id: "karakol", label: "Wilanów Polis Merkezi · İçeri gir", x: 47, y: 9.5 },
       { id: "sube", label: "Şube · Söğüt İş Hanı", x: 103.5, y: 17.5 },
       { id: "benzin", label: "Pompaya yanaş · Çıkış", x: 117.5, y: 20.5 },
       { id: "ibadet", label: "Kościół św. Anny · İbadet et", x: 17.5, y: 20.5 },
