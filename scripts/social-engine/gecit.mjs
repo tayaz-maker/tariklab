@@ -22,8 +22,8 @@ export async function gecitChecks(browser, base, out) {
         s.rain(false);
         Object.assign(p, { x: at[0], y: at[1], money, hunger: 8, energy: 95, seat: null, on: null });
       }, [at, m, money]),
-      gate = async (to, how) => {
-        await page.waitForFunction(() => window.__se.target()?.id === "kapi", null, { timeout: 8000 });
+      gate = async (to, how, at = "kapi") => {
+        await page.waitForFunction((at) => window.__se.target()?.id === at, at, { timeout: 8000 });
         await page.keyboard.press("e");
         const nereye = page.locator(`[data-svc="go:kapi:${to}"]`); // a gate with many places asks first where to
         if (await nereye.count()) await nereye.click();
@@ -101,8 +101,19 @@ export async function gecitChecks(browser, base, out) {
     await gate("kadikoy", "araba");
     took.araba = await ride("araba", "araba", "kadikoy");
     await stand([18.5, 28.5], 1000);
+    // the boats of Kadıköy and of Daramcık both go across; between the two of them runs the tram
+    await gate("eminonu", "iskele");
+    took.vapur = await ride("vapur", "vapur", "eminonu");
+    await stand([83.5, 28.5], 1060);
     await gate("daramcik", "iskele");
-    took.vapur = await ride("vapur", "vapur", "daramcik");
+    took.donus = await ride("donus", "vapur", "daramcik");
+    await stand([24.5, 9.5], 640);
+    await gate("kadikoy", "tramvay", "tramvay");
+    took.tramvay = await ride("tramvayla", "tramvay", "kadikoy");
+    assert.deepEqual(await se(() => [window.__se.world().player.x, window.__se.world().player.y]), [51.5, 9.5], "set down at the Altıyol");
+    await stand([51.5, 9.5], 700);
+    await gate("daramcik", "tramvay", "tramvay");
+    took.geri = await ride("tramvayla-geri", "tramvay", "daramcik");
     await stand([1.5, 25.5], 600);
     await gate("kadikoy", "yaya");
     took.yaya = await ride("yaya", "yaya", "kadikoy");
