@@ -79,7 +79,7 @@ import { passengerTick } from "./street/yolcu.ts";
 import { quarterMinute } from "./street/quarter.ts";
 import { halMinute } from "./body/hal.ts";
 import { aksMinute } from "./play/aksam.ts";
-import { disMinute, disTick, sorDis } from "./play/dis.ts";
+import { disMinute, disTick, disUzakta, sorDis } from "./play/dis.ts";
 import { weseleMinute } from "./family/wesele.ts";
 import { dogMinute, dogTick } from "./people/kopek.ts";
 import { secretStep } from "./people/secret.ts";
@@ -305,6 +305,7 @@ function elsewhere(w: World, m: number): void {
   quarterMinute(w, m);
   halMinute(w, m);
   aksMinute(w, m);
+  disUzakta(w, m);
   witnessMinute(w, m);
   taniMinute(w, m);
   gorusMinute(w, m);

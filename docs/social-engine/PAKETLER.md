@@ -1607,6 +1607,7 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 
 - **Wesele, iki gün:** Varşova'da nikâhı kıyılan, doksan gün içinde üst katta bir salon tutar (itfaiye salonu, Kültür Evi, saray bahçesinde çadır). Cumartesi beşte dört sahne: ekmek ve tuz, "gorzko", gece yarısı duvak ile kravat, zarflar. Pazar ikide bir daha: dünkü bigos. Zarflar masrafı aşağı yukarı çıkarır. Gitmeyenin eşi tek başına dans eder.
 - **Praga'nın masası:** avlunun dibinde Pani Bożena'nın limonlu çayı; Karagümrük'teki kuralın aynısı, sözü ve on meselesi Praga'nın kendi.
+- **Taşınanın takvimi (bütün semtler):** başka semtte oturanın senedi, kefilliği, düşen annesi ya da babası, karakoldan beklediği pasaport ve büyük günler artık orada da geliyor. Eskiden hepsi Daramcık'a dönene kadar bekliyordu. Büyük günler uzakta haber olarak duyulur; salgının kapanma saatleri yalnız Daramcık'ta uygulanır **[Öneri]** (`sim/play/dis.ts: disUzakta`).
 - **Teknik:** `sim/family/wesele.ts`, `world/family/wesele.ts`, `world/crime/raconpl.ts`, `sim/crime/racon.ts` (`dil`). Kayıtta `player.wesele` (seçmeli).
 - **Sınav:** `tests/wesele.test.ts`, `tests/racon.test.ts`.
 

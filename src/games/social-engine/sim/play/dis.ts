@@ -33,7 +33,7 @@ import { ZAN_LABEL, zanAct, zanBaslik, zanCall, zanDates, zanDo, zanKim, zanLine
 import { cakisAct, cakisBaslik, cakisKim, cakisMinute, cakisTale, cakisYuzsuz } from "../people/cakisma.ts";
 import { conkPress, conkSheet, conkSoz } from "../people/conk.ts";
 import { EDEB_LABELS, edebAct, edebBaslik, edebCall, edebDates, edebDo, edebKim, edebMinute, edebNow, edebTale, radyoPress, radyoSheet } from "../people/edebiyat.ts";
-import { asiGrup, asiPress, daskGrup, daskPress, donemAct, donemBaslik, donemDates, donemLines, donemMinute, donemTale, kapida, nalburPress, nalburSheet } from "../time/donem.ts";
+import { asiGrup, asiPress, daskGrup, daskPress, donemAct, donemBaslik, donemDates, donemLines, donemMinute, donemPaper, donemTale, kapida, nalburPress, nalburSheet } from "../time/donem.ts";
 import { rnd2 } from "../../core/rng.ts";
 import { FIRST } from "../../world/district.ts";
 import { carsiAct, carsiGrup, tribunAct, tribunGrup } from "./semtoyun.ts";
@@ -219,6 +219,13 @@ export function disMinute(w: World, m: number): void {
   oyunMinute(w, m);
   suMinute(w, m);
   if (!w.player.career.at) lafGel(w, m, ask(w));
+}
+/** The same in another quarter: what has a date of its own goes on (a paper from the police, a bill of exchange, a parent who has fallen, the great days of the
+ *  years, which are heard of), and what belongs to Daramcık's pavements waits there. */
+export function disUzakta(w: World, m: number): void {
+  yolMinute(w, m, ask(w));
+  donemPaper(w, m);
+  vefaMinute(w, m);
 }
 export function disDates(w: World): { id: string; m: number; title: string; note: string }[] {
   const m = minuteOf(w),

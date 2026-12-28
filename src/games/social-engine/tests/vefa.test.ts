@@ -19,6 +19,11 @@ import { decodeSave, encodeSave } from "../sim/save.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { talkChoose, talkStart } from "../sim/player.ts";
 import { eldenOptions, takasCheck, takaslik, worth } from "../sim/money/trade.ts";
+import { gunNo } from "../core/genelge.ts";
+import { stepMany } from "../sim/engine.ts";
+import { gec } from "../sim/gecis.ts";
+import { emptyYol } from "../sim/play/yol.ts";
+import { semtiGetir } from "../world/areas/index.ts";
 import { YUVA_TL, aday, duserMi, evNotu, imzaSans, okunan, senetAy, vefaDates, vefaLines, vefaMinute, vefaOf, yas65Grup, yas65Why, YAS65_TL, yuvaWhy } from "../sim/family/vefa.ts";
 import { GOODS } from "../world/money/goods.ts";
 import type { Way } from "../world/crime/nizam.ts";
@@ -637,4 +642,30 @@ test("whoever is sixty-five and has nothing coming in fills in a form: two peopl
   go(q, 421 * DAY + hm(10));
   vefaMinute(q, minuteOf(q));
   assert.ok(!q.player.vefa!.f.yas65 && !lost(q.player.phone.msgs.at(-1)!.text) && q.player.fin.bank === 20000);
+});
+
+test("whoever has moved away is not let off: a note falls due, a passport comes, the great days are heard of", async () => {
+  await semtiGetir("kadikoy");
+  const w = life(60, hm(9)), p = w.player, v = vefaOf(w);
+  p.home.semt = "kadikoy";
+  gec(w, "kadikoy");
+  p.fin.bank = 5000;
+  v.senet.push({ id: 1, k: "koltuk", ad: "Koltuk", ay: 90, kalan: 5, next: 61 * DAY + hm(11), gec: 0 });
+  (p.yol ??= emptyYol()).bas = { k: "pasaport", m: 61 * DAY, ok: 1 };
+  const soruldu = new Set<string>();
+  for (let i = 0; i < 3 * 1440 && dayOf(minuteOf(w)) < 63; i++) {
+    stepMany(w, TPM);
+    if (p.career.at?.k === "dis") {
+      soruldu.add(p.career.at.id.split(":").slice(0, 2).join(":"));
+      momentAct(w, quietWay(w));
+    }
+    Object.assign(p, { energy: 90, hunger: 20 });
+  }
+  assert.equal(w.place, "kadikoy");
+  assert.ok((p.yol!.pas ?? 0) > minuteOf(w), "the passport");
+  assert.ok([...soruldu].some((k) => k.startsWith("vefa:senet")) || v.senet[0].next > 63 * DAY, `the note: ${[...soruldu]}`);
+  // the day on which every door had a paper on it
+  go(w, gunNo("2020-03-16") * DAY + hm(20, 55));
+  stepMany(w, 10 * TPM);
+  assert.ok(p.donem?.gor.kapandi && w.feed.some((q) => /kâğıt asıldı/.test(q.text)));
 });

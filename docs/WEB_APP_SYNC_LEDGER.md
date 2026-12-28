@@ -3685,5 +3685,6 @@ and saves are untouched. What was found and repaired:
 - Eleven things to learn, a step a day, each where there is room for it: a sail in the gulf of İzmir, a rowing crew on the Bosporus, a wing over the lakes south of Ankara, a carpet with a mill, a wreck off the Islands, and the rest. Six hills, a tent, a jar that belongs to a museum.
 - Three more games of the hand (golf, a wing, a sail); all of them can be left to the dice. One more badge.
 - A wedding feast of two days in Warsaw, and a table in Praga where the yard settles its own affairs.
+- What has a date of its own (a note of hand, a passport, a parent who has fallen, the great days) reaches whoever has moved to another quarter; it used to wait in Daramcık.
 - `player.acik` and `player.wesele` are optional; saves keep version 11 and the existing keys. No new maps, permissions, media files or dependencies.
 - Native follow-up: no.
