@@ -78,7 +78,7 @@ export function daireView(w: World): View {
     lines: [string, string][] = [["Hakkın", !h ? "yok" : h.tur === "yurttas" ? "vatandaş" : h.son > HEP / 2 / DAY ? h.ad : `${h.ad}, ${dateText(h.son * DAY, false)} gününe kadar`], ...(u?.basvuru ? [["Dosyan", `${izinOf(u.basvuru.id)?.ad ?? ""}, inceleniyor`] as [string, string]] : [])],
     v = { title: "Yabancılar Dairesi", sub: DAIRE.sub[Math.floor(hash(w.seed, dayOf(m), 972) * DAIRE.sub.length)], lines };
   // before it opens there is the list on the bonnet of a car
-  if (dowOf(m) < 5 && tod >= hm(5) && tod < hm(8)) return { ...v, sub: "Kapı kapalı, önünde kırk kişi. Aralarında bir liste dolaşıyor.", groups: [{ title: "Liste", note: no ? `Numaran ${no}. Kapı sekizde açılır.` : "Resmî değil ama herkes uyuyor.", actions: no ? [{ id: "bekle", label: `Kapıda bekle · ${gelecek(no, m)} dk` }] : [{ id: "liste", label: "Adını yazdır" }] }] };
+  if (h?.tur !== "yurttas" && dowOf(m) < 5 && tod >= hm(5) && tod < hm(8)) return { ...v, sub: "Kapı kapalı, önünde kırk kişi. Aralarında bir liste dolaşıyor.", groups: [{ title: "Liste", note: no ? `Numaran ${no}. Kapı sekizde açılır.` : "Resmî değil ama herkes uyuyor.", actions: no ? [{ id: "bekle", label: `Kapıda bekle · ${gelecek(no, m)} dk` }] : [{ id: "liste", label: "Adını yazdır" }] }] };
   if (!acik(m)) return { ...v, closed: DAIRE.kapali, groups: [] };
   if (h?.tur === "yurttas") return { ...v, sub: yurdu(w) === "pl" ? pick(w, m) : DAIRE.vatandas, groups: [...(yurdu(w) === "pl" ? pasaportGrup(w) : []), ...nikahGrup(w)] };
   const groups: Group[] = [], numara = verilecek(w, m), k = (ad: string): boolean => (u?.kagit?.[ad] ?? 0) > m;

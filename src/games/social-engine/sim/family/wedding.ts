@@ -417,8 +417,8 @@ export function nikahGrup(w: World): Group[] {
   if (!n || (l.stage !== 2 && l.stage !== 3) || ulkesi(evSemti(w)) !== "pl") return [];
   const parasiz = (v: number): { off?: string } => (able(p) < v ? { off: "yetmiyor" } : {});
   if (l.stage === 2) return p.inv.yuzuk ? [] : [{ title: NIKAH.baslik, note: NIKAH.yuzuk, actions: [{ id: "nk:yuzuk", label: `${NIKAH.yuzukDugme} · ${tl(RING)}`, ...parasiz(RING) }] }];
-  return [gun ? { title: NIKAH.baslik, note: gun > m ? NIKAH.not : NIKAH.hazir, actions: [{ id: "nk:evet", label: NIKAH.evet, ...(gun > m ? { off: `${dateText(gun, false)} gününden sonra` } : {}) }] }
-    : { title: NIKAH.baslik, note: NIKAH.not, actions: [{ id: "nk:beyan", label: `${NIKAH.beyan} · ${tl(harc)}`, ...parasiz(harc) }] }];
+  return [gun ? { title: NIKAH.baslik, pic: "nikah", note: gun > m ? NIKAH.not : NIKAH.hazir, actions: [{ id: "nk:evet", label: NIKAH.evet, ...(gun > m ? { off: `${dateText(gun, false)} gününden sonra` } : {}) }] }
+    : { title: NIKAH.baslik, pic: "nikah", note: NIKAH.not, actions: [{ id: "nk:beyan", label: `${NIKAH.beyan} · ${tl(harc)}`, ...parasiz(harc) }] }];
 }
 export function nikahAl(w: World, id: string): string {
   const p = w.player, m = minuteOf(w), n = other(w)!, u = (p.ucus ??= {});

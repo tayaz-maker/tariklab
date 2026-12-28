@@ -1,8 +1,8 @@
-import { burasi, disarida } from "../yer.ts";
-import { kapilarOf, seferVar } from "../../world/areas/index.ts";
+import { burasi, disarida, evSemti, evdenUzak, ulkesi } from "../yer.ts";
+import { kapilarOf, kayitOf, seferVar } from "../../world/areas/index.ts";
 import type { Npc, World } from "../../core/types.ts";
 import { clockText, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
-import { BUILDINGS, SERVICES, SPOTS, buildingById, homeOfTier, homeSpots, isHere, isOpenAt, venueAt } from "../../world/district.ts";
+import { BUILDINGS, FIRST, SERVICES, SPOTS, buildingById, homeOfTier, homeSpots, isHere, isOpenAt, venueAt } from "../../world/district.ts";
 import { ITEMS } from "../../world/people.ts";
 import { ROOMS } from "../../world/work/shops.ts";
 import { goalMet, hedefler, nextGoal, type Goal } from "./goals.ts";
@@ -181,10 +181,18 @@ export function leadOf(w: World, held = ""): Lead | null {
   if (!lead?.at || !disarida(w) || lead.id === "mesai") return lead;
   const n = lead.npc ? w.npcs.find((q) => q.id === lead.npc) : undefined;
   if (n && visible(n)) return lead;
-  // it is about something in Daramcık: the way there begins at the gate
+  const amac = !TELDEN.has(lead.id), evde = amac ? EVDE.has(lead.id) : lead.id === "bulusma" && !!w.player.phone.meets.find((q) => q.m - minuteOf(w) < 60)?.home;
+  // what an aim asks for is looked for on the map of this quarter, and what is not on it lies nowhere (world/map.ts: lay)
+  if (evde ? !evdenUzak(w) : amac && lead.at[0] >= 0) return lead;
+  // over a border nobody is sent for it: it is said, and that is all
+  const nerede = evde ? evSemti(w) : FIRST;
+  if (ulkesi(nerede) !== ulkesi(burasi(w))) return { id: lead.id, chapter: lead.chapter, text: lead.text };
+  // it is about something in Daramcık, or at home: the way there begins at the gate
   const k = kapilarOf(burasi(w)).filter((q) => seferVar(burasi(w), q.x, q.y)).sort((a, b) => far(w, a.x, a.y) - far(w, b.x, b.y))[0];
-  return { ...lead, chapter: `${lead.chapter} · Daramcık`, at: k && [k.x, k.y], npc: undefined, svc: k && "kapi" };
+  return { ...lead, chapter: `${lead.chapter} · ${nerede === FIRST ? "Daramcık" : kayitOf(nerede)?.ad ?? ""}`, at: k && [k.x, k.y], npc: undefined, svc: k && "kapi" };
 }
+/** Those that come over the telephone or from a neighbour rather than from the list of aims; and the aims that are met at home. */
+const TELDEN = new Set(["baskin", "gig", "bulusma", "elden", "is", "sabah"]), EVDE = new Set(["out", "slept", "cook"]);
 function leadAt(w: World, held: string): Lead | null {
   const p = w.player,
     m = minuteOf(w),

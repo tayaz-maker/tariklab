@@ -26,7 +26,7 @@ export const emptyFin = (): Fin => ({ bank: 0, deposit: null, usd: 0, eur: 0, al
 /** `amount` asks for a number and says of what; `not` is a word under the label and asks for nothing. */
 export type Action = { id: string; label: string; amount?: string; not?: string; off?: string };
 /** `soz`: words that are somebody else's, in the language they were written in. */
-export type Group = { title: string; note?: string; /** What is drawn beside it (ui/play/zanaat.ts). */ pic?: string; soz?: { t: string; dil: string; eser: string }; lines?: [string, string][]; actions: Action[] };
+export type Group = { title: string; note?: string; /** What is drawn beside it (ui/play/zanaat.ts; "nikah": ui/street/varsova.ts). */ pic?: string; soz?: { t: string; dil: string; eser: string }; lines?: [string, string][]; actions: Action[] };
 /** Long lists keep their entries separate, including any punctuation in a name. */
 export type Row = [string, string, { pic: string; items: string[] }?];
 export type View = { title: string; sub: string; lines: Row[]; groups: Group[]; closed?: string };

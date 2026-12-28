@@ -3,7 +3,7 @@
 // pressed. Every page is a string of markup built from the world as it stands.
 import type { Gig, Meet, Msg, Wheels, World } from "../core/types.ts";
 import { yediemin } from "../sim/crime/karakol.ts";
-import { burasi, ulkesi } from "../sim/yer.ts";
+import { burasi, evSemti, ulkesi } from "../sim/yer.ts";
 import { semtte } from "../world/areas/index.ts";
 import { cagir, damaWhy, kareliBirak, kareliOf, kareliler, plakasi, saati, soforOf, taksiSemtleri, ucret, vazgec, yerler } from "../sim/street/dama.ts";
 import { DAMA, KARELI } from "../world/street/dama.ts";
@@ -23,6 +23,8 @@ import { symptom, upkeep } from "../sim/street/bakim.ts";
 import { neighbours, passengerAct, seat } from "../sim/street/yolcu.ts";
 import { faceLook, portrait } from "../render/folk.ts";
 import { Pix, hex, blend, type Ink } from "../render/pix.ts";
+import { varsovaDuvar } from "../render/varsova/duvar.ts";
+import { isWinter } from "../core/season.ts";
 import { icon, iconUrl } from "./icons.ts";
 import { clash } from "../sim/time/agenda.ts";
 import { jobPage, jobPress, postsPage, workTabs } from "./work/work.ts";
@@ -69,10 +71,16 @@ export const face = (w: World, id: string): string => `<img class="${OFFICES[id]
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 /** The picture behind the home screen: the ferry crossing, by day, at sunset and under the moon. */
 const walls = new Map<string, string>();
-function wall(tod: number): string {
-  const part = tod < 300 || tod >= 1230 ? "gece" : tod < 480 || tod >= 1080 ? "aksam" : "gun";
-  let u = walls.get(part);
+function wall(tod: number, varsova = false, kar = false): string {
+  const part = tod < 300 || tod >= 1230 ? "gece" : tod < 480 || tod >= 1080 ? "aksam" : "gun", ad = varsova ? `pl:${part}:${kar}` : part;
+  let u = walls.get(ad);
   if (u) return u;
+  if (varsova) {
+    const g = new Pix(60, 104);
+    varsovaDuvar(g, part, kar);
+    walls.set(ad, (u = g.canvas().toDataURL()));
+    return u;
+  }
   const W = 60,
     H = 104,
     g = new Pix(W, H),
@@ -124,7 +132,7 @@ function home(w: World): string {
     badge: Record<string, number> = { mesaj: unread(w), aile: (w.player.family?.debt && m > w.player.family.due ? 1 : 0) + (callNow(w) ? 1 : 0), tayfa: crewBadge(w), elden: eldenBadge(w), okul: choices(w).length ? 1 : 0, dukkan: shopCall(w) ? 1 : 0, vatandas: belgeler(w).filter((q) => q.kotu && q.id !== "sicil").length, banka: bankBadge(w), mulk: w.player.props.reduce((v, q) => v + (q.offers?.length ?? 0) + (q.faults ?? []).filter((x) => !x.by).length, 0), is: ph.gig ? 0 : ph.offers.filter((g) => !canDo(w, g)).length },
     next = [...ph.meets].sort((a, b) => a.m - b.m)[0],
     stop = gigStop(w);
-  return `<div class="ph-home" style="background-image:url(${wall(todOf(m))})">
+  return `<div class="ph-home" style="background-image:url(${wall(todOf(m), allHere() && ulkesi(evSemti(w)) === "pl", isWinter(m))})">
     <div class="ph-clock"><b>${clockText(m)}</b><span>${dateText(m, false)}</span></div>
     ${ph.gig && stop ? `<button class="ph-note" data-ph="app:is">${icon("is", 1.5)}<span><small>${ph.gig.kind === "vardiya" ? `Vardiya ${clockText(ph.gig.start!)}` : `${Math.max(0, ph.gig.due - m)} dk kaldı · ${tl(ph.gig.pay)}`}</small>${esc(stop.label)}: ${esc(stop.name)}</span></button>` : next ? `<button class="ph-note" data-ph="kisi:${next.who}">${icon("cay", 1.5)}<span><small>${clockText(next.m)}</small>${esc(sender(w, next.who))} · ${meetWord(next)}</span></button>` : ""}
     <div class="ph-apps">${uygulamalar(w).map(([id, label, pic]) => `<button data-ph="app:${id}"><i>${icon(pic)}</i>${badge[id] ? `<em>${badge[id]}</em>` : ""}<span>${label}</span></button>`).join("")}</div></div>`;

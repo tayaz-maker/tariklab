@@ -33,7 +33,7 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | 5 | [Varşova'nın ilk iki semti](#5-varşovanın-ilk-iki-semti) | **Bitti** (PR #584, denetlendi, `social-engine-k0` içinde) |
 | 6 | [Varşova'nın kalan beş semti](#6-varşovanın-kalanı) | **Bitti** (PR #585, `social-engine-k0` içinde; özel mülkleri ve şehrin kendi oyunları da yazıldı) |
 | 7 | [Varşova'nın araçları ve ufku](#7-varşovanın-araçları-ve-ufku) | **Bitti** (PR #586, `social-engine-k0` içinde; tramvay hatası ve taksi plakası düzeldi) |
-| 8 | [Varşova'nın kartları](#8-varşovanın-kartları) | **Bekliyor** |
+| 8 | [Varşova'nın kartları](#8-varşovanın-kartları) | **Bitti** (PR #587, `social-engine-k0` içinde, sayfalara bağlandı) |
 | 9 | [Varşova'da bir ay: bağımsız denetim](#9-varşovada-bir-ay-bağımsız-denetim) | **Bekliyor** (8 bitince) |
 
 ## 1. Durakların binası
@@ -206,4 +206,5 @@ Kod yazmadığın, oyunu oynadığın bir iş. Amaç, yazanın görmediğini bul
 | Beş havalimanı, pasaport kulübeleri, uçaktan görünen şehirler (#583) | 28 Aralık 2026, `social-engine-k0` içinde, olduğu gibi alındı |
 | Śródmieście ve Mokotów (#584) | 28 Aralık 2026, `social-engine-k0` içinde. Claude özel mülklerini ve Pani Wiesia’nın yerini yazar |
 | Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów (#585) | 28 Aralık 2026, `social-engine-k0` içinde. Özel mülkleri yazıldı. Haritada düzelen: üç lokantanın masası yan duvara giriyordu (praga, wola, zoliborz; bina genişledi), park eden yedi araç lambaya ya da kapıya değiyordu, Plac Wilsona'nın tabelası durak direğinin arkasındaydı. Özel mülk eksikken denetim bunları göstermiyordu |
+| Varşova'nın kartları (#587) | 28 Aralık 2026, `social-engine-k0` içinde, olduğu gibi alındı. Claude telefona, Aile'ye, Yabancılar Dairesi'ne, nikâha ve dil dersine bağladı, içine insanları koydu |
 | Varşova'nın ufku, sarı kırmızı otobüs ve tramvay, M1 ve M2, beyaz taksi, kar (#586) | 28 Aralık 2026, `social-engine-k0` içinde, olduğu gibi alındı. Bulduğu tramvay hatası düzeldi (Türkiye'deki semtlerde de vardı); taksinin plakası ve sürücüleri artık şehrin kendisinin |

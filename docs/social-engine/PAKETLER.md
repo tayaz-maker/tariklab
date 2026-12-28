@@ -1595,9 +1595,11 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Wisła gemisi** (Stare Miasto): mayıstan eylüle, on yerlik defter.
 - **Bazar Różyckiego'da pazarlık** (Praga): kapalı çarşının kuralı, avlunun kendi sözü ve malı.
 - **Taksi:** beyaz araba, `WA` plaka, dört Varşovalı sürücü ve yolda çıkan beş kısa hikâye. Ankara'da plaka 06, İzmir'de 35.
+- **Kartlar** (Astra, #587): Varşova'da oturanın telefonunda Wisła ve köprüden geçen tramvay; Polonya'daki sekiz memleketin her birinin kendi manzarası; Yabancılar Dairesi'nin kapısı, salonu, gişesi ve yan kapısı; nikâhta masa, salon ve kapıda ekmek ile tuz; dil dersinin defteri. İnsanları oyun koyar.
+- **Rehber:** başka semtteyken hedef artık bulunduğun semtte aranır; ev işleri kendi evini gösterir. Varşova'da doğana ilk gün "Daramcık" yazıyor, onu durağa yolluyordu.
 - **Denetimde düzelen:** üç lokantanın masası yan binanın duvarına giriyordu, binalar genişledi; park eden yedi araçtan altısı ve bir şerit çakışıyordu, kaydı; Plac Zamkowy'nin faytonunda Adalar'ın turu çıkıyordu, artık çıkmıyor.
-- **Teknik:** `world/play/varsovaoyun.ts`, `sim/play/semtoyun.ts` (`neonGrup`, `hatOf`), `world/street/dama.ts` (`SOFORLER_PL`), `world/areas/varsova/*/*.mulk.ts`.
-- **Sınav:** `tests/semtoyun.test.ts`, `tests/dama.test.ts`, `tests/semtler.test.ts`, `tests/ozel.test.ts`, `tests/varsova.test.ts`.
+- **Teknik:** `world/play/varsovaoyun.ts`, `sim/play/semtoyun.ts` (`neonGrup`, `hatOf`), `world/street/dama.ts` (`SOFORLER_PL`), `world/areas/varsova/*/*.mulk.ts`, `render/varsova/`, `ui/street/varsova.ts`.
+- **Sınav:** `tests/semtoyun.test.ts`, `tests/varsova-kart.test.ts`, `tests/dogum.test.ts` (rehber), `tests/dama.test.ts`, `tests/semtler.test.ts`, `tests/ozel.test.ts`, `tests/varsova.test.ts`.
 
 ## V5 Duraklar
 

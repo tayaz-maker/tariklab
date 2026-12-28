@@ -3674,6 +3674,7 @@ and saves are untouched. What was found and repaired:
 - To live there: a contract signed there, rent and wages in złoty that keep their worth, a letter for whoever has no card yet, and what working without one costs. `ucus.soz`, `ucus.pit` and `house.palet` are optional. Under it: Astra's standing list of jobs (`docs/social-engine/ASTRA.md`).
 - Born in Warsaw: the creator asks where a life begins; eight pasts, a first morning, a family and feasts of that country, an e-visa and a residence permit for Turkey, its citizenship, and a registry office in Warsaw. `bio.kok`, `ucus.yurt`, `ucus.evize` and `ucus.nikah` are optional.
 - Five more districts of Warsaw with a property each, fourteen neons to be found on foot after dark, a boat on the Vistula from May to September, haggling in the yard of Praga, and the city's own buses, trams, metro and taxis; a taxi has the number of the city it is in.
+- Pictures of its own for a telephone in Warsaw, for the eight towns a Polish family can live in, for the office for foreigners, the registry and the language notebook. The goal card points at what is in the quarter one stands in, and at one's own home for what is done there.
 - Whoever lives in another quarter comes home there from a ward or a journey, not to Daramcık; a ride on the tram of another quarter ends in it.
 - After 2017 the removal van and the week's money of a corner no longer grow twice with prices.
 - Saves keep version 11 and the existing keys. `player.ucus` and the ticket of a flight are optional. No new permissions, media files or dependencies.

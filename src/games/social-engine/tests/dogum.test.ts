@@ -31,7 +31,7 @@ import { bilinen, dilAdi, lehceAct, lehceView, seviye } from "../sim/street/lehc
 import { calisabilir, kontratEngeli, plEvde } from "../sim/money/varsova.ts";
 import { basvur, basvurular, belgeler, hizmetAdi } from "../sim/money/evatandas.ts";
 import { evSemti, ulkesi } from "../sim/yer.ts";
-import { semtiGetir } from "../world/areas/index.ts";
+import { kayitOf, semtiGetir } from "../world/areas/index.ts";
 import { buildingById, homeOfTier, isOpen, venueAt } from "../world/district.ts";
 import { AKRABA, ADLAR, KOKLER, RINGS_PL, TOWNS_PL, YERLI_ARAMA } from "../world/family/pl.ts";
 import { RINGS } from "../world/family/kin.ts";
@@ -136,6 +136,29 @@ test("its aims lead through Warsaw and then over the border; those of Daramcık 
   assert.equal(nextGoal(w)!.id, "out");
   assert.ok(!goalMet(w, l.find((g) => g.id === "plucus")!));
   assert.ok(goalMet(daramcikta(), l.find((g) => g.id === "plucus")!));
+  // and the card points at what is on this map, never at a street in another country
+  const v = dogdu(), p = v.player, ev = evSemti(v), oteki = ev === "mokotow" ? "srodmiescie" : "mokotow", yerler = { ev: 0, kapi: 0 };
+  p.money = 400;
+  p.inv.erzak = 1;
+  if (p.opening) p.opening.at = "";
+  for (const semt of [ev, oteki]) {
+    if (semt !== ev) gec(v, oteki);
+    for (const g of l) delete p.done[`g:${g.id}`];
+    for (const g of l) {
+      for (const m of [hm(10), hm(22)]) {
+        saatte(v, 3 * DAY + m);
+        const q = leadOf(v, g.id);
+        if (q?.id !== g.id) continue;
+        assert.ok(!q.chapter.includes("Daramcık"), `${semt} ${g.id}: ${q.chapter}`);
+        if (!q.at) continue;
+        assert.ok(q.at[0] >= 0 && q.at[1] >= 0, `${semt} ${g.id}: ${q.at}`);
+        yerler[q.svc === "kapi" ? "kapi" : "ev"]++;
+        if (q.svc === "kapi") assert.ok(semt !== ev && q.chapter.endsWith(kayitOf(ev)!.ad), q.chapter);
+      }
+      p.done[`g:${g.id}`] = 1;
+    }
+  }
+  assert.ok(yerler.ev > 12 && yerler.kapi >= 2, JSON.stringify(yerler));
 });
 
 test("who rings from Poland rings about carp and jars; and everything they say can be answered", () => {
