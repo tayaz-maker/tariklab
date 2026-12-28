@@ -284,6 +284,7 @@ export const semt: Semt = {
     { tur: "iskele", ad: "Aşiyan kıyısı · Sarıyer vapurlarına aktarma", x: 109.5, y: 28.5 },
     { tur: "durak", ad: "Hisarüstü durağı", x: 60.5, y: 23.55 },
     { tur: "metro", ad: "Boğaziçi Üniversitesi · M6 ve F4", x: 42.5, y: 18.5 },
+    { tur: "yaya", ad: "Baltalimanı üzerinden Emirgan’a", x: 116.5, y: 22.5 },
   ],
   imza: {
     yer: "Kuzeyden çıktın. Güney’e geçene kadar eline iki ilan, bir de sıcak tost verdiler.",
