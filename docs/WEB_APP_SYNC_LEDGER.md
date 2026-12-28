@@ -3710,4 +3710,5 @@ and saves are untouched. What was found and repaired:
 - UI/presentation: yes. Only the data shown on the existing cards changes.
 - Shared-content source: no.
 - Native follow-up: yes. Use the same recovery order for the preview and the load action.
+- Verification: both the live pinned file and the Racon archive continuity record track the new index. The historical snapshot is unchanged.
 - Commits: pending.
