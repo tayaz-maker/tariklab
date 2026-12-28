@@ -3700,3 +3700,9 @@ and saves are untouched. What was found and repaired:
 - A scrolled page keeps its closing button in a strip of its own; on a phone on its side a venue's picture stands beside the words.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
+
+### 2026-12-29 — Irrevocable roadside animals
+- Web change: Replacing or passing an animal now frees its geometry. Rebuilding the road clears any remaining animal and keeps the shared material.
+- Content, artwork, gameplay, rules, UI design, save keys and shared content are unchanged.
+- Native follow-up: no.
+- Commits: pending
