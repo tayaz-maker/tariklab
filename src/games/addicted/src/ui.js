@@ -667,14 +667,25 @@
 
   /* ---------- modal ---------- */
   const SH = window.ADX_SAHNE, PXR = window.ADX_PIX;
-  // sah verilirse pencere altta durur, arkada piksel sahne açılır
+  // The overlay survives every dialog. Stop listening when the dialog is replaced or closed.
+  function revealScene(e) {
+    if (e.target.closest && e.target.closest('.modal')) return;
+    e.currentTarget.classList.remove('gecik');
+    e.currentTarget.removeEventListener('pointerdown', revealScene);
+  }
+  // A scene puts the dialog below the pixel art.
   function modal(html, wide, sah) {
     const ov = $('#ov');
     ov.innerHTML = `<div class="modal ${wide ? 'wide' : 'vn'}" role="dialog" aria-modal="true">${html}</div>`;
     const sahAcik = !!(sah && SH && SH.ac(sah.ad, sah)); if (!sahAcik && SH) SH.kapat();
     if (sahAcik || $('.kartw')) { const tt = $('#toast'); if (tt.classList.contains('on')) { tt.classList.remove('on'); if (toastSon) toastKuyruk.push(toastSon); } }
     ov.classList.remove('duel'); ov.classList.add('on'); ov.classList.toggle('sah', sahAcik); ov.classList.toggle('mid', !!wide);
-    const gec = sahAcik && sah.gecik && !SH.azHareket(); ov.classList.toggle('gecik', !!gec); if (gec) { ov.style.setProperty('--gc', sah.gecik + 's'); const hz = (e) => { if (e.target.closest && e.target.closest('.modal')) return; ov.classList.remove('gecik'); ov.removeEventListener('pointerdown', hz); }; ov.addEventListener('pointerdown', hz); }
+    const gec = sahAcik && sah.gecik && !SH.azHareket();
+    ov.classList.toggle('gecik', !!gec);
+    if (gec) {
+      ov.style.setProperty('--gc', sah.gecik + 's');
+      ov.addEventListener('pointerdown', revealScene);
+    } else ov.removeEventListener('pointerdown', revealScene);
     telKapat(); saatKapat();
     setTimeout(kilitle, 0);
     devamVar(ov.firstElementChild);
@@ -697,7 +708,17 @@
     m.scrollTop = 0; const k = m.getBoundingClientRect(), f = dugme.getBoundingClientRect().bottom + 14 - (k.bottom - 8);
     if (f > 0) m.scrollTop = Math.min(f, (soz || dugme).getBoundingClientRect().top - k.top - 16);
   }
-  function kapat() { $('#ov').classList.remove('on', 'sah', 'duel', 'gecik', 'film'); $('#ov').innerHTML = ''; if (SH) SH.kapat(); kilitle(); if (toastKuyruk.length) setTimeout(() => { if (!SH.acikMi()) toastKuyruk.splice(0).forEach((t, i) => setTimeout(() => toast(t), i * 2600)); }, 500); }
+  function kapat() {
+    const ov = $('#ov');
+    ov.removeEventListener('pointerdown', revealScene);
+    ov.classList.remove('on', 'sah', 'duel', 'gecik', 'film');
+    ov.innerHTML = '';
+    if (SH) SH.kapat();
+    kilitle();
+    if (toastKuyruk.length) setTimeout(() => {
+      if (!SH.acikMi()) toastKuyruk.splice(0).forEach((t, i) => setTimeout(() => toast(t), i * 2600));
+    }, 500);
+  }
   // sahnelerin ortak durumu: hava, saat, istek, maddenin rengi, evin hâli
   function sahDurum(ek) {
     return Object.assign({ saat: S.saat || 8, hava: S.hava, istek: S.istek, mood: S.mood, renk: SH ? SH.sesRenk(S.madde) : null, madde: S.madde, geceler: S.geceler || [], partnerGitti: S.partnerGitti, gitar: S.esyalar.includes('gitar'), dagik: S.hangover || S.dunKullandi, telNot: S.gelen.some((m) => m.cevap == null), gun: S.gun }, ek || {});

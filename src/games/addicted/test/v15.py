@@ -12,6 +12,17 @@ def bak(ad, kosul):
         hata.append(ad)
 
 
+def overlay_handlers(pg):
+    session = pg.context.new_cdp_session(pg)
+    try:
+        return session.send('Runtime.evaluate', {
+            'expression': "(getEventListeners(document.querySelector('#ov')).pointerdown || []).length",
+            'includeCommandLineAPI': True,
+        })['result']['value']
+    finally:
+        session.detach()
+
+
 def gune_gec(pg):
     for _ in range(12):
         if not pg.locator('#ov.on').count():
@@ -67,10 +78,12 @@ with sync_playwright() as p:
     pg.click('[data-x=atla]')
     pg.wait_for_timeout(300)
     bak('Geç sabaha götürür', pg.locator('[data-a=gunbasla]').count() == 1)
+    bak('the delayed morning listens for a backdrop tap', overlay_handlers(pg) == 1)
     pg.click('[data-a=gunbasla]')
     pg.wait_for_timeout(400)
     gune_gec(pg)
     pg.wait_for_timeout(300)
+    bak('starting the day releases the backdrop listener', overlay_handlers(pg) == 0)
     bak('gün başlayınca sahne kapanır', not pg.evaluate("document.body.classList.contains('sahneli') || !!WORLD.durdu"))
     pg.close()
 
@@ -252,6 +265,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(400)
     pg.click('[data-a=hizli]')
     pg.wait_for_timeout(300)
+    bak('reduced motion does not install a delay listener', overlay_handlers(pg) == 0)
     bak('hareket azaltmada film yok, pencere beklemez', pg.locator('[data-a=gunbasla]').count() == 1 and not pg.evaluate("document.querySelector('#ov').classList.contains('gecik')"))
     cx.close()
 
@@ -262,6 +276,7 @@ with sync_playwright() as p:
     bak('bitmiş hayat menüden açılır', pg.evaluate("ADX_SAHNE.acikMi('son')"))
     pg.click('[data-a=kart]')
     pg.wait_for_timeout(500)
+    bak('replacing the ending releases the backdrop listener', overlay_handlers(pg) == 0)
     bak('sonuç kartı çizilir', pg.evaluate("() => { const i = document.querySelector('.kartw img'); return i.naturalWidth === 1080 && i.naturalHeight === 1350 && i.src.length > 9000; }"))
     pg.click('[data-x=geri]')
     pg.wait_for_timeout(300)

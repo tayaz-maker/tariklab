@@ -3700,3 +3700,10 @@ and saves are untouched. What was found and repaired:
 - A scrolled page keeps its closing button in a strip of its own; on a phone on its side a venue's picture stands beside the words.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
+
+## 2026-12-29 — ADDICTED backdrop listener lifetime
+
+- Closing a chapter morning or replacing an ending with the result card now releases the tap listener on the shared overlay.
+- The scene delay, early reveal on a backdrop tap and reduced motion behavior are unchanged.
+- Save key `addicted_kayit_v3` and all save fields are unchanged. No new permissions, assets or dependencies.
+- Native follow-up: no.
