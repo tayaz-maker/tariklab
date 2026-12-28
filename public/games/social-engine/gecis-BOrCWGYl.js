@@ -1,0 +1,1 @@
+export{W as gec}from"./world-C1daCl0Y.js";

@@ -3700,3 +3700,10 @@ and saves are untouched. What was found and repaired:
 - A scrolled page keeps its closing button in a strip of its own; on a phone on its side a venue's picture stands beside the words.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
+
+## 2026-12-29 — SOCIAL ENGINE room images after travel
+
+- On arriving in another quarter, the renderer releases the previous quarter's room canvases along with its ground and façade images.
+- A return visit draws the room again from the building and its furnishings. The simulation, save keys and version 11 fields are unchanged.
+- The generated script names changed with their content hashes. No new permissions, assets or dependencies.
+- Native follow-up: no.
