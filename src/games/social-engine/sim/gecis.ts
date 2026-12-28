@@ -99,7 +99,7 @@ const VAPURLAR = [
   ["kadikoy", "galata", "besiktas"], ["kadikoy", "eminonu"], ["uskudar", "eminonu"],
   ["ortakoy", "uskudar", "kadikoy"],
   ["eminonu", "besiktas", "ortakoy", "bebek", "sariyer"], // Rumelikavağı
-  ["eminonu", "besiktas", "ortakoy", "bebek", "beykoz"], // Boğaz
+  ["eminonu", "besiktas", "ortakoy", "bebek", "beykoz", "emirgan"], // Boğaz; Bebek–Anadolu Hisarı–Kanlıca–Emirgan (Beykoz lands at Kanlıca)
   ["eminonu", "besiktas", "kuzguncuk", "beykoz"],
   ["kadikoy", "besiktas", "sariyer"], ["beykoz", "uskudar"], ["beykoz", "sariyer"],
   ["eminonu", "adalar"], ["kadikoy", "adalar"], ["besiktas", "adalar"], ["maltepe", "adalar"], ["pendik", "adalar"],
@@ -116,7 +116,8 @@ const VAPUR_DK: Record<string, Record<string, number>> = {
   uskudar: { eminonu: 15, besiktas: 10, galata: 15, balat: 35, ortakoy: 15, eyupsultan: 45 },
   eminonu: { besiktas: 25, galata: 10, ortakoy: 30, bebek: 45, kuzguncuk: 30, sariyer: 75, adalar: 85 },
   besiktas: { galata: 20, ortakoy: 10, bebek: 25, kuzguncuk: 15, sariyer: 50, eyupsultan: 45, adalar: 100 },
-  galata: { balat: 20, eyupsultan: 30 }, balat: { eyupsultan: 10 }, ortakoy: { bebek: 15, sariyer: 45 }, bebek: { sariyer: 30 },
+  galata: { balat: 20, eyupsultan: 30 }, balat: { eyupsultan: 10 }, ortakoy: { bebek: 15, sariyer: 45 }, bebek: { sariyer: 30, beykoz: 15, emirgan: 25 },
+  beykoz: { eminonu: 60, besiktas: 45, ortakoy: 35, uskudar: 40, kuzguncuk: 30, sariyer: 25, emirgan: 10 }, emirgan: { eminonu: 70, besiktas: 55, ortakoy: 45 },
 };
 const vapurDk = (a: string, b: string): number | undefined => VAPUR_DK[a]?.[b] ?? VAPUR_DK[b]?.[a];
 /** Where one can go from this gate, how, and why not just now. */

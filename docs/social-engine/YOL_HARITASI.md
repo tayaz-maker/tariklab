@@ -85,6 +85,7 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **V3** | **Metrobüs [Karar]** (27 Aralık 20:53): gerçek hat, 44 durak, 24 saat; yalnız hattın yanındaki semtlerde (Kadıköy, Karagümrük, Balat; Mecidiyeköy ve Eyüpsultan A5 ile) ([V3](PAKETLER.md#v3-metrobüs)) | **Bitti, canlıda** | 1 var |
 | **U1** | **Boğaziçi [Karar]** (27 Aralık 21:20): başlangıçta Galatasaray Lisesi mezunu olana Boğaziçi'nde lisans, sekiz bölüm; kulüpler, çim, bahar şenliği; üniversiteden arkadaş ve sevgili (hepsi yetişkin) ([U1](PAKETLER.md#u1-boğaziçi)) | **Bitti, canlıda** | 1 var |
 | **G0** | **Küreselleşme [Karar]** (28 Aralık 00:16): Varşova’nın altyapısı; ülke, zloty, vize ve oturum kuralları, uçak, şehre göre hava ([KURESEL.md](KURESEL.md)) | **Bitti** (oyunda görünmez) | 1 var |
+| **A6** | İstanbul, üçüncü dalga (5): Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir, Emirgan ([ASTRA.md](ASTRA.md)) | Astra'da; limit 28 Aralık'ta yenilendi | |
 | **V4** | **Uçak [Karar]** (28 Aralık 01:09): Sabiha Gökçen, İstanbul, Esenboğa, Adnan Menderes; Varşova gelince Chopin. Bilet, salon, güvenlik, pasaport memuru ve damgası, uçuş, bavul bandı ([V4](PAKETLER.md#v4-uçak)) | **Yazıldı, yayınlanmadı** | 1 var |
 | **V5** | **Duraklar bulunsun [Karar]** (28 Aralık 01:28): her durağa tabela, iki haritaya işaret, ekran kenarına ok, binaların rengi, **Rota**; Daramcık–Kadıköy tramvayı ([V5](PAKETLER.md#v5-duraklar)) | **Yazıldı, yayınlanmadı** | 1 var |
 | **G1–G6** | Varşova: ilk iki semt, taşınma ve kâğıtlar, SGH Management, ekonomi, Polonyalı doğmak, kalan semtler ([KURESEL.md](KURESEL.md)); çizimi Astra'nın listesinde ([ASTRA.md](ASTRA.md)) | Plan hazır, zemini yazıldı | 3 yok |
@@ -602,6 +603,7 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
+- **28 Aralık 2026, 11:30.** Astra'nın limiti yenilendi (sahibi). Ertelenen İstanbul semtleri açıldı: durakların binasından sonra Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir, Emirgan; Varşova onların arkasında **[Öneri]**.
 - **28 Aralık 2026, V4 ve V5.** Uçak yazıldı: dört havalimanı, uydurma dört şirket, pasaport memuru. Sahibi Daramcık'tan nasıl çıkılacağını bulamadı; haritadaki listede otobüs durağı hiç yokmuş. Her durağa tabela, iki haritaya işaret, kenara ok ve **Rota** geldi. Kadıköy'e artık tramvayla gidilir: Daramcık onun mahallesidir **[Karar]** (02:02). Astra'nın sırası ve kuralları [ASTRA.md](ASTRA.md)'de. **Yayınlanmadı [Karar]** (01:09, 01:28, 01:31).
 - **28 Aralık 2026 [Karar]** (01:12): başka yıldan başlama yapılmayacak: "başka yıldan başlama özelliğine gerek yok." Oyun 2017'de başlar.
 - **28 Aralık 2026, G0.** Sahibi oyunu dünyaya açmaya karar verdi: önce Varşova. Şimdilik yalnız altyapı ve plan. Yedi oyunun taraması yenilendi: on üç bağımlılığın hepsi (eroin, amfetamin, kristal dahil) var; şehre göre hava geldi.

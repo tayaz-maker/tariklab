@@ -19,7 +19,7 @@ Sahibinin sözü **[Karar]** (28 Aralık 2026, 00:16): "şimdi oyunu artık glob
 | **G5** | Polonyalı doğmak: Varşova'da başlangıç, Lehçe adlar, Türkiye'ye taşınma ve oradaki ikamet | Claude | Yok |
 | **G6** | Varşova'nın kalan semtleri ve kendi oyunları | Astra, Claude | Yok |
 
-Sıra **[Öneri]**: Astra G1'i çizerken Claude G2'yi yazar; ikisi birlikte yayınlanır. Ertelenen İstanbul semtleri sahibinin sözünü bekler.
+Sıra **[Öneri]**: Astra G1'i çizerken Claude G2'yi yazar; ikisi birlikte yayınlanır. İstanbul'un kalan beş semti Varşova'dan önce gelir ([ASTRA.md](ASTRA.md)).
 
 ## G0: altyapı nerede
 

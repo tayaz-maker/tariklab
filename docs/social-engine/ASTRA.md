@@ -6,7 +6,7 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 
 ## Başlarken
 
-1. `git fetch origin`. `origin/social-engine-k0` dalı duruyor ve main'e girmemişse **oradan** başla; girmişse `origin/main`'den. Dalının adı `social-engine-astra-<iş>`.
+1. `git fetch origin main` ve `git fetch origin social-engine-k0:refs/remotes/origin/social-engine-k0` (kopyan yalnız main'i izliyorsa düz `git fetch` bu dalı getirmez). Dal duruyor ve main'e girmemişse **oradan** başla; girmişse `origin/main`'den. Dalının adı `social-engine-astra-<iş>`.
 2. Oku: bu belge, [SEMT_REHBERI.md](SEMT_REHBERI.md) (biçim), [YERLER.md](YERLER.md) (yerler), Varşova için [KURESEL.md](KURESEL.md).
 3. Aşağıdaki listeden **durumu "Bekliyor" olan ilk işi** al. Sahibi başka bir iş söylediyse o geçerlidir.
 4. Bitince dalı gönder (`git push`), taslak PR aç: ne yaptın, hangi kaynağa baktın, neyi eksik gördün. Sonra dur ve sahibine kısa bir özet yaz.
@@ -27,11 +27,11 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | No | İş | Durum |
 |---|---|---|
 | 1 | [Durakların binası](#1-durakların-binası) | **Bekliyor** |
-| 2 | [Metrobüs durakları](#2-metrobüs-durakları) | **Bekliyor** |
-| 3 | [Havalimanı sahneleri](#3-havalimanı-sahneleri) | **Bekliyor** |
-| 4 | [Varşova: Śródmieście ve Mokotów](#4-varşovanın-ilk-iki-semti) | **Bekliyor** |
-| 5 | [Varşova'nın kalanı](#5-varşovanın-kalanı) | 4 denetlenince |
-| 6 | [Ertelenen İstanbul](#6-ertelenen-istanbul) | Sahibi söyleyince |
+| 2 | [İstanbul'un kalan beş semti](#2-istanbulun-kalan-beş-semti) | **Bekliyor** (limit 28 Aralık 2026'da yenilendi) |
+| 3 | [Metrobüs durakları](#3-metrobüs-durakları) | **Bekliyor** |
+| 4 | [Havalimanı sahneleri](#4-havalimanı-sahneleri) | **Bekliyor** |
+| 5 | [Varşova: Śródmieście ve Mokotów](#5-varşovanın-ilk-iki-semti) | **Bekliyor** |
+| 6 | [Varşova'nın kalanı](#6-varşovanın-kalanı) | 5 denetlenince |
 
 ## 1. Durakların binası
 
@@ -52,7 +52,30 @@ Sahibi (28 Aralık 2026, 01:28): "oyunda ulaşım noktaları tam belli olmuyor d
 **Kural:** kapının durduğu hücre ve iki yanındaki birer hücre boş kalır (direk oraya dikilir). Durağın önünden caddeye çıkan yol kapanmaz.
 **Bakmak:** `node --experimental-strip-types --no-warnings scripts/social-engine/semt-bak.mjs <semt>`.
 
-## 2. Metrobüs durakları
+## 2. İstanbul'un kalan beş semti
+
+**[Karar]** (27 Aralık 2026, 21:21): bu semtler limit yenilenene kadar ertelenmişti; yenilendi. "belki zaten daha çok semti daha ekleyebiliriz istanbula veya daha çok detay ile." Biçim [SEMT_REHBERI.md](SEMT_REHBERI.md), yerler ve mekânlar [YERLER.md](YERLER.md), çıta İstanbul'unkidir (28 bina, 42 komşu, 8 büyük yapı, 8 mekân, 4 iş, 6 hikâye).
+
+**Sırayla, birer birer yaz; her biten semti ayrı gönder.** Limit yetmezse kalan semtler bozulmadan bekler.
+
+| Sıra | Semt | Başlatma | Durağı (haritaya yakın olanı doğrula) | Dikkat |
+|---|---|---|---|---|
+| 1 | Gaziosmanpaşa | `istanbul gaziosmanpasa gaziosmanpasa gop "Gaziosmanpaşa"` | T4 `Karadeniz` ya da `Taşköprü` | Racon burada da olur: tayfanın adı Son Durak, reisi Akordeon Bahri, yeri üstteki kahve (`world/crime/racon.ts`, değiştirme). Suç bedelini öder, yöntem öğretilmez, fakirlik alay konusu olmaz |
+| 2 | Beykoz | `istanbul beykoz beykoz byk "Beykoz"` | yok | `iskele` kapısı Kanlıca İskelesi'dir. Pavyon, kulüp, hal, sanayi, racon olmaz |
+| 3 | Bakırköy | `istanbul bakirkoy bakirkoy bkr "Bakırköy"` | Marmaray `Bakırköy` ya da M3 `Özgürlük Meydanı` | **`iskele` kapısı koyma:** bugün çalıştığı doğrulanan bir hat yok. İskelenin binası resim olarak durabilir |
+| 4 | Ataşehir | `istanbul atasehir atasehir ats "Ataşehir"` | M12 `Ataşehir` ya da `Finans Merkezi`, M8 `İçerenköy` | 2017'de finans merkezi şantiyedir: vinç, tel örgü, boş kat |
+| 5 | Emirgan | `istanbul sariyer emirgan emg "Emirgan"` | yok | Sarıyer'in kalanı **[Öneri]**. Koru ve köşkleri, çınaraltı çay bahçesi, Emirgan İskelesi (`iskele`), Baltalimanı, İstinye koyu. Kampüs bugünkü Sarıyer haritasındadır, tekrar çizme |
+
+Her satırın başına `node scripts/social-engine/semt-yeni.mjs` yaz.
+
+- **Hazır olan:** ilçe satırları, yollar, vapur hatları, hangi mekân olur ve olmaz. Tabela, haritadaki işaret, bina rengi ve **Rota** kendiliğinden gelir.
+- **Her semtin yalnız kendine ait bir havası olsun:** saatine göre değişen kalabalık, kendi sesi ve kokusu, başka yerde duyulmayan altı hikâye. Kurulu semtlerin kopyası kabul edilmez.
+- **Özel mülkünü Claude ekler.** Sen her semtte bir kişinin satın almak isteyeceği, o semte benzeyen bir yapı bırak ve PR'da adını yaz.
+- **Dosyalar:** `world/areas/istanbul/<ilçe>/**`, `world/areas/index.ts` içinde kendi satırların.
+- **Yapılmaz [Karar]:** Maltepe, Kartal, Pendik, Beylikdüzü, Zeytinburnu, Esenyurt.
+- **Sahibi isterse sonra [Öneri]:** Sarıyer Merkez (çarşı, balıkçı barınağı, börek).
+
+## 3. Metrobüs durakları
 
 Metrobüsün penceresinden bakınca hangi durakta olduğun arkadaki yapıdan anlaşılmalı. Örnek çizilmiş durak: Edirnekapı.
 
@@ -61,7 +84,7 @@ Metrobüsün penceresinden bakınca hangi durakta olduğun arkadaki yapıdan anl
 - **Sokaktaki merdivenler** (`world/areas/istanbul/metrobus.yapilar.ts`) birbirine benziyor: Söğütlüçeşme, Edirnekapı, Ayvansaray ve Mecidiyeköy kendi hâlini alsın. Ölçü ve kapının yeri aynı kalır.
 - **Bakmak:** `node scripts/social-engine/yol-bak.mjs Söğütlüçeşme` → `/tmp/yol/metrobus.png`.
 
-## 3. Havalimanı sahneleri
+## 4. Havalimanı sahneleri
 
 Uçuş çalışıyor: bilet, yol, salon, güvenlik, pasaport, kapı, uçuş, bavul bandı. Sahneleri Claude örnek olarak çizdi (`render/yol/ucak.ts`); sen zenginleştireceksin.
 
@@ -72,7 +95,7 @@ Uçuş çalışıyor: bilet, yol, salon, güvenlik, pasaport, kapı, uçuş, bav
 - **Dosyalar:** `render/yol/ucak.ts`; büyürse yanına `render/yol/alanlar.ts`. Dışarı verilen `ucakta(c, q)` imzası ve `UcSahne` alanları değişmez.
 - **Bakmak:** `node scripts/social-engine/ucak-bak.mjs salon pasaport` → `/tmp/yol/ucak.png` (adsız: hepsi).
 
-## 4. Varşova'nın ilk iki semti
+## 5. Varşova'nın ilk iki semti
 
 Śródmieście ve Mokotów. Biçim [SEMT_REHBERI.md](SEMT_REHBERI.md) ile aynıdır, çıta İstanbul'unkidir (28 bina, 42 komşu, 8 büyük yapı, 8 mekân, 4 iş, 6 hikâye).
 
@@ -96,13 +119,9 @@ node scripts/social-engine/semt-yeni.mjs varsova mokotow mokotow mok "Mokotów"
 - **SGH ve oturum dairesinin** binasını çiz, önünü boş bırak; kuralını Claude yazar.
 - **Dosyalar:** `world/areas/varsova/**`, `world/areas/index.ts` içinde kendi satırların.
 
-## 5. Varşova'nın kalanı
+## 6. Varşova'nın kalanı
 
-Stare Miasto (`staremiasto` · `stm`, ilçesi `srodmiescie`, durağı `Ratusz Arsenał`), Praga-Północ (`praga` · `prg`, ilçesi `pragapolnoc`, `Dworzec Wileński`), Wola (`wola` · `wol`, `Rondo Daszyńskiego`), Żoliborz (`zoliborz` · `zol`, `Plac Wilsona`), Wilanów (`wilanow` · `wil`, durağı yok). Nesi özgün: [KURESEL.md](KURESEL.md#varşovanın-semtleri-öneri). Sıra ve kurallar 4. işle aynıdır.
-
-## 6. Ertelenen İstanbul
-
-**[Karar]** (27 Aralık 2026, 21:21): Gaziosmanpaşa, Bakırköy, Ataşehir, Beykoz ve Sarıyer'in kalanı bekliyor. "belki zaten daha çok semti daha ekleyebiliriz istanbula veya daha çok detay ile." Sahibi söylemeden başlanmaz. Bilgisi [YERLER.md](YERLER.md#i̇stanbul)'dedir.
+Stare Miasto (`staremiasto` · `stm`, ilçesi `srodmiescie`, durağı `Ratusz Arsenał`), Praga-Północ (`praga` · `prg`, ilçesi `pragapolnoc`, `Dworzec Wileński`), Wola (`wola` · `wol`, `Rondo Daszyńskiego`), Żoliborz (`zoliborz` · `zol`, `Plac Wilsona`), Wilanów (`wilanow` · `wil`, durağı yok). Nesi özgün: [KURESEL.md](KURESEL.md#varşovanın-semtleri-öneri). Sıra ve kurallar 5. işle aynıdır.
 
 ## Biten işler
 
