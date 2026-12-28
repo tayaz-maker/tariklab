@@ -50,3 +50,7 @@ node ../ip/render-original-art.mjs                                   # the pictu
 
 `scripts/portal-kitaplar.test.mjs` checks that every live game has its photographs, that they are light enough, and that
 page and studio agree about camera, engraving and gate.
+
+The home page loads the two visible covers first. Taking out another book loads its shelf, so the previous cover can slide
+back during the transition. On Sources the catalogue keeps space for every cover and requests them near the viewport.
+Check touch selection and all three languages with `node scripts/portal-covers-browser.mjs http://127.0.0.1:8789` against a local build.

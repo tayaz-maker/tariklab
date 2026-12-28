@@ -3700,3 +3700,9 @@ and saves are untouched. What was found and repaired:
 - A scrolled page keeps its closing button in a strip of its own; on a phone on its side a venue's picture stands beside the words.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
+
+## 2026-12-29 — Portal and Sources cover loading
+
+- Request the two displayed covers first and fill a shelf on selection. A tap without focus or movement now selects a book in WebKit.
+- Reserve the same space on Sources and request covers as the reader approaches them, including after language switches.
+- No asset, storage, game or offline release format changes. No native follow-up.
