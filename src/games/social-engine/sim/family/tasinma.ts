@@ -57,6 +57,8 @@ function engel(w: World): string {
 }
 /** What a contract in the other country asks for besides; between two quarters of one's own, nothing. */
 const yabanci = (w: World, id: string, tier?: number): string => (ulkesi(id) === "pl" || ulkesi(evSemti(w)) !== ulkesi(id) ? kontratEngeli(w, id, tier) : "");
+/** What is paid at the signing: a deposit, the agent, and the lorry when there is one. */
+const pesin = (w: World, tier: number, semt: string): number => r2(kirasi(w, tier, semt) * (onPayroll(w.player) ? 1.5 : 2) + (semt === evSemti(w) ? 0 : nakliye(w, semt)));
 /** The other quarters on the agent's page: what rooms cost there, how far one's work is from it, and what the lorry takes. */
 export function tasinmaGruplari(w: World, only?: string): Group[] {
   const why = engel(w);
@@ -68,9 +70,9 @@ export function tasinmaGruplari(w: World, only?: string): Group[] {
     const sinir = ulkesi(id) !== ulkesi(evSemti(w));
     return {
       title: `${semtAdi(id)} · kiralık`,
-      note: ulkesi(id) === "pl" || sinir ? `${ulkesi(id) === "pl" ? `${TASIN.not} ` : ""}${sinir ? `${TASIN.sinir} Palet ${tl(PALET)}.` : `Kamyonet ${tl(nakliye(w, id))}, ertesi sabah dokuzda kapında.`}${far ? ` ${far.replace(/^./, (c) => c.toLocaleUpperCase("tr"))}.` : ""}` : `${ilceOf(kayitOf(id)!.ilce)!.ad}, ${ilOf(kayitOf(id)!.ilce)!.ad}. Kiralar Daramcık'ın ${k.toFixed(2).replace(".", ",")} katı${far ? `; ${far}` : ""}. Kamyonet ${tl(nakliye(w, id))}, ertesi sabah dokuzda kapında. Eşyan gelir; dükkânın, okulun, tayfan ve dostların yerinde kalır.`,
+      note: ulkesi(id) === "pl" || sinir ? `${ulkesi(id) === "pl" ? `${TASIN.not} ` : ""}${sinir ? `${TASIN.sinir} Palet ${tl(PALET)}.` : `Kamyonet ${tl(nakliye(w, id))}, ertesi sabah dokuzda kapında. Peşin yazan: depozito, komisyon ve kamyonet.`}${far ? ` ${far.replace(/^./, (c) => c.toLocaleUpperCase("tr"))}.` : ""}` : `${ilceOf(kayitOf(id)!.ilce)!.ad}, ${ilOf(kayitOf(id)!.ilce)!.ad}. Kiralar Daramcık'ın ${k.toFixed(2).replace(".", ",")} katı${far ? `; ${far}` : ""}. Kamyonet ${tl(nakliye(w, id))}, ertesi sabah dokuzda kapında. Eşyan gelir; dükkânın, okulun, tayfan ve dostların yerinde kalır.`,
       lines: RENTALS.map((_, i): [string, string] => [`${BOY(i, id)} · ${evAdi(i, id)}`, `${tl(kirasi(w, i, id))}/ay`]),
-      actions: RENTALS.map((_, i) => ({ id: `tasin:${i}:${id}`, label: `${BOY(i, id)} · ${semtte(id)}`, off: why || yabanci(w, id, i) || undefined })),
+      actions: RENTALS.map((_, i) => ({ id: `tasin:${i}:${id}`, label: `${BOY(i, id)} · ${ulkesi(id) === ulkesi(evSemti(w)) ? `peşin ${tl(pesin(w, i, id))}` : semtte(id)}`, off: why || yabanci(w, id, i) || undefined })),
     };
   });
 }
@@ -82,7 +84,7 @@ export function burada(w: World): Group[] {
   return [{
     title: `${semtAdi(id)} · oturduğun yer`, note: "Aynı semtte ev değiştirmek kamyonet istemez; bir kira depozito, bir kira komisyon.",
     lines: RENTALS.map((_, i): [string, string] => [`${BOY(i, id)} · ${evAdi(i, id)}${h.tier === i ? " · oturduğun" : ""}`, `${tl(kirasi(w, i, id))}/ay`]),
-    actions: RENTALS.map((_, i) => ({ id: `tasin:${i}:${id}`, label: `${BOY(i, id)} tut`, off: h.tier === i ? "buradasın" : engel(w) || yabanci(w, id, i) || undefined })),
+    actions: RENTALS.map((_, i) => ({ id: `tasin:${i}:${id}`, label: `${BOY(i, id)} tut · peşin ${tl(pesin(w, i, id))}`, off: h.tier === i ? "buradasın" : engel(w) || yabanci(w, id, i) || undefined })),
   }];
 }
 export function ayniSemt(w: World, tier: number): string {

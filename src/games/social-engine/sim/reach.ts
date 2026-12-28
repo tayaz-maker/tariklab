@@ -43,6 +43,7 @@ import { talkStart } from "./people/talk.ts";
 import { burasi, disarida } from "./yer.ts";
 import { seferVar } from "../world/areas/index.ts";
 import { gunDo, gunNear } from "./semtgunu.ts";
+import { bosTezgah, seslen } from "./street/tezgah.ts";
 
 export type Target = { kind: "npc" | "zil" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook" | "job" | "wheels" | "steal" | "off" | "use" | "dolap" | "aile"; id: string; label: string; x: number; y: number };
 
@@ -215,6 +216,11 @@ export function findTarget(w: World): Target | null {
     // walking past doesn't steal the prompt (a tram stop is on a busy pavement)
     offer({ kind: "svc", id: s.id, label: s.label, x: s.x, y: s.y }, d < 0.45 ? d - 1 : d + 0.2, 1.2);
   }
+  // nothing at all to do in a lit shop: its counter is empty, and one can call out
+  if (!best && room !== 0 && allHere()) {
+    const q = bosTezgah(w);
+    if (q) offer({ kind: "use", id: "tezgah", label: `Seslen · ${q.n.title}`, x: q.x, y: q.y }, 0.5, 9);
+  }
   return best;
 }
 
@@ -257,7 +263,7 @@ export function interact(w: World): boolean {
       olayaBak(w);
       return true;
     }
-    const said = t.id === "gun" ? gunDo(w) : t.id.startsWith("cop:") ? copeBak(w, Number(t.id.slice(4))) : t.id.startsWith("kopek:") ? dogTouch(w, t.id.slice(6)) : t.id === "otomat" || t.id === "bostan" ? yapiUse(w, t.id) : t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "not" ? digUp(w) : t.id === "kiyi" ? shore(w) : t.id === "sokak" ? sayStreet(w) : t.id === "taksi" ? binTaksi(w) : t.id.startsWith("kareli:") ? kareliAl(w, Number(t.id.slice(7))) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : t.id === "cuma" ? cumaDur(w) : doThing(w, Number(t.id));
+    const said = t.id === "gun" ? gunDo(w) : t.id.startsWith("cop:") ? copeBak(w, Number(t.id.slice(4))) : t.id.startsWith("kopek:") ? dogTouch(w, t.id.slice(6)) : t.id === "otomat" || t.id === "bostan" ? yapiUse(w, t.id) : t.id === "dal" ? duck(w) : t.id === "garaj" ? garageAct(w, "garaj", "sok") : t.id === "kesif" ? lookAround(w) : t.id === "kulak" ? listen(w) : t.id === "not" ? digUp(w) : t.id === "kiyi" ? shore(w) : t.id === "sokak" ? sayStreet(w) : t.id === "taksi" ? binTaksi(w) : t.id.startsWith("kareli:") ? kareliAl(w, Number(t.id.slice(7))) : t.id === "isbasi" ? begin(w) : t.id === "yukle" ? load(w) : t.id === "masa" ? sitDown(w) : t.id === "cuma" ? cumaDur(w) : t.id === "tezgah" ? seslen(w) : doThing(w, Number(t.id));
     if (said) w.toast = { text: said, tick: w.tick };
     return p.held !== null;
   }

@@ -49,7 +49,7 @@ export function evSahibi(w: World): string {
   if (own && w.npcs.some((n) => n.id === own)) return own;
   return w.npcs.filter((n) => n.area === id).sort((a, b) => b.age - a.age)[0]?.id ?? LANDLORD;
 }
-const sahip = (w: World): string => (w.player.home.semt ? (w.npcs.find((n) => n.id === evSahibi(w))?.title ?? "Ev sahibin") : "Şükran Hanım");
+export const sahip = (w: World): string => (w.player.home.semt ? (w.npcs.find((n) => n.id === evSahibi(w))?.title ?? "Ev sahibin") : "Şükran Hanım");
 const CATCH = ["Bir istavrit", "Bir çinekop", "Bir izmarit", "Bir kefal", "Bir istavrit"];
 
 /** Where people are let out: the hospital and the prison are across the water, so their ferry lands them in the square,
@@ -296,6 +296,7 @@ export function playerMinute(w: World, m: number): "karakol" | "burada" | typeof
     bump(p, "itibar", -2);
     p.errand = null;
     w.toast = { text: `Geç kaldın: ${from.title} işi başkasına verdi.`, tick: w.tick };
+    if (w.place) sms(w, from.id, "Paketi bekledik, gelmedin. İşi başkasına verdim.", { kind: "bilgi" }); // (on the road a word in passing is lost)
   }
 }
 

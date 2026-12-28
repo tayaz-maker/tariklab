@@ -193,7 +193,7 @@ export function createFacades() {
       if (!word || !seen(X(q.x) - 30, Y(q.y) - 40, 60, 40)) continue;
       const cv = pic(`kagit${word}`, () => plate(word, word === "SATILIK" ? "#c22a2a" : "#ffc93f", word === "SATILIK" ? "#fff2d0" : "#3a1f14")),
         side = !!styleOf(id).side;
-      nodes.push({ d: q.y * CH, draw: () => put(cv, X(q.x) - (cv.width >> 1) + (side ? 14 : 0), Y(q.y) - (side ? 12 : 27)) });
+      nodes.push({ d: (q.y - 0.7) * CH, draw: () => put(cv, X(q.x) - (cv.width >> 1) + (side ? 14 : 0), Y(q.y) - (side ? 12 : 27)) }); // (it hangs on the wall: whoever stands there stands before it)
     }
   }
 

@@ -7,7 +7,7 @@ import type { Cat, Npc, World } from "../core/types.ts";
 import { DAY, clockText, dayOf, hm, minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { r2, tl } from "../core/money.ts";
-import { CAT_NAPS, FIRST, isKnown } from "../world/district.ts";
+import { CAT_NAPS, FIRST, HERE, isKnown } from "../world/district.ts";
 import { SEMTLER, TRAMLA, gider, kapilarOf, kayitOf, semtAdi, semtOf, semte, semtte, semtiGetir } from "../world/areas/index.ts";
 import type { Kapi } from "../world/areas/semt.ts";
 import { ELSEWHERE } from "../world/crime/turf.ts";
@@ -335,6 +335,9 @@ export function yoldaMinute(w: World, m: number): void {
     }
     y.kapi = inilen(y);
     gec(w, y.to, y.kapi, y.how.startsWith("araba:") ? Number(y.how.slice(6)) : -1);
+    // the last station on the board is where one gets off, when it is a stop of the tram on this map
+    const inis = kapilarOf(y.to)[y.kapi]?.tur === "durak" ? HERE.hat?.duraklar.find(([, ad]) => ad === y.ray?.d.at(-1)) : undefined;
+    if (inis) Object.assign(w.player, { x: inis[0], y: 9.5 });
     if (y.how === "tramvay" && y.nerden && TRAMLA[y.nerden] === y.to) {
       const d = duraklar().find((q) => q.name === TRAMDAN[y.to]);
       if (d) Object.assign(w.player, { x: d.x, y: 9.5 });

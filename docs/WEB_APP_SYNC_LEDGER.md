@@ -3690,3 +3690,13 @@ and saves are untouched. What was found and repaired:
 - Whoever lives in another quarter meets neighbours at that quarter's own café, hears of work there, and is no longer told the news of Daramcık's streets.
 - `player.acik` and `player.wesele` are optional; saves keep version 11 and the existing keys. No new maps, permissions, media files or dependencies.
 - Native follow-up: no.
+
+## 2026-12-28 — SOCIAL ENGINE: what three lives in Turkey brought to light
+
+- The first day ends for whoever moves away on it; before that no time could be let go by in another city.
+- A tram puts one down at the stop on its board; İstanbul's T4 and T5 are trams on every sign; from an island one is at work with the first boat.
+- What is paid at the signing of a lease stands on its button; the page of the bank says at what hour the rent is due.
+- In a lit shop with an empty counter one can call out. Markets of cloth, toys and rings sell no groceries.
+- A scrolled page keeps its closing button in a strip of its own; on a phone on its side a venue's picture stands beside the words.
+- Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
+- Native follow-up: no.

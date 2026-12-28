@@ -12,7 +12,7 @@ import { duraklar } from "../sim/street/tram.ts";
 /** What is on the dark while the player is out of the world for a while. */
 const AWAY: Record<string, string> = {
   denetim: "Şubenin fişlerini sayıyorsun…",
-  nobet: "Koridordasın, saat ilerlemiyor…", gorus: "Görüş günü…", dans: "Pisttesin…", semt: "Daramcık, bir süre sensiz…", nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar kürüyorsun…", yemek: "Yemek pişiyor…",
+  nobet: "Koridordasın, saat ilerlemiyor…", gorus: "Görüş günü…", dans: "Pisttesin…", semt: "Bir süre buradasın…", nezaret: "İçeridesin…", tutuklu: "Duruşmayı bekliyorsun…", cezaevi: "İçeridesin…", hastane: "Hastanedesin…", kaldirim: "Olduğun yerde sızdın…", gece: "Gece…", ibadet: "Huzur içinde…", dugun: "Düğün…", kurek: "Kar kürüyorsun…", yemek: "Yemek pişiyor…",
   sokakta: "Kaldırımda kalabalık…", yati: "Başka bir tavanın altında gece…", cekcek: "Kapağı açtın, ayırıyorsun…",
   oyun: "Bir el daha…", pota: "Top sende, güneş yüzünde…", mac: "Düdük çaldı…", kar: "Kar, eldiven, kahkaha…",
   salon: "Demir ağır, müzik kötü…", dovme: "İğne konuşuyor, sen susuyorsun…", tirnak: "Kurumasını bekliyorsun…", gezi: "Işıklar söndü…", ring: "Zil sesi, ter, alkış…", poligon: "Kulaklık, nefes, kâğıt…", kitap: "Sayfa çevriliyor…",
@@ -38,6 +38,7 @@ export function deed(t: Target, touch: boolean): { icon: string; verb: string; o
   if (t.kind === "use" && t.id === "not") return { icon: "mercek", verb: "Buraya bak", of: touch ? "" : t.label.split(" · ")[1] };
   if (t.kind === "use" && t.id === "kiyi") return { icon: "mercek", verb: "Kıyıda ara", of: touch ? "" : "yağmurdan sonra" };
   if (t.kind === "use" && t.id === "sokak") return { icon: /salla/.test(t.label) ? "hsalla" : /oyna/.test(t.label) ? "hdans" : "halkis", verb: /salla/.test(t.label) ? "El salla" : /oyna/.test(t.label) ? "Oyna" : "Alkışla", of: touch ? (/salla/.test(t.label) ? "vapura" : "Ozan'a") : t.label };
+  if (t.id === "tezgah") return { icon: "konus", verb: "Seslen", of: t.label.split(" · ")[1] ?? "" };
   if (t.id === "kulak") return { icon: "kulak", verb: "Kulak ver", of: touch ? "iki kişi konuşuyor" : t.label.split(" · ")[1] ?? "" };
   if (t.id === "taksi") return { icon: "arac", verb: "Bin", of: touch ? t.label.split(" · ")[1] : t.label };
   if (t.id.startsWith("kareli:")) return { icon: "arac", verb: "Kirala", of: touch ? "dakikalık moped" : t.label };

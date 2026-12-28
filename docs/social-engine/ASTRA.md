@@ -35,7 +35,7 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | 7 | [Varşova'nın araçları ve ufku](#7-varşovanın-araçları-ve-ufku) | **Bitti** (PR #586, `social-engine-k0` içinde; tramvay hatası ve taksi plakası düzeldi) |
 | 8 | [Varşova'nın kartları](#8-varşovanın-kartları) | **Bitti** (PR #587, `social-engine-k0` içinde, sayfalara bağlandı) |
 | 9 | [Varşova'da bir ay: bağımsız denetim](#9-varşovada-bir-ay-bağımsız-denetim) | **Bitti** (konu #589; on yedi bulgu düzeltildi, `social-engine-k0` içinde) |
-| 10 | [Türkiye'de üç hafta: ikinci denetim](#10-türkiyede-üç-hafta-ikinci-denetim) | **Bekliyor** |
+| 10 | [Türkiye'de üç hafta: ikinci denetim](#10-türkiyede-üç-hafta-ikinci-denetim) | **Bitti** (konu #590; yirmi dokuz bulgu, `social-engine-k0` içinde düzeltildi) |
 
 ## 1. Durakların binası
 

@@ -15,7 +15,7 @@ const KIM = [...new Set(PEOPLE.map((q) => q.title.split(" ")[0]))].join("|"),
   rx = (known: readonly string[], pl: boolean): RegExp => new RegExp(`(?:^|[^\\p{L}])(?:${[...YER.filter((t) => !known.includes(t)), ...(pl ? YURT : [])].join("|")}|(?:${KIM})(?!\\p{L}))`, "iu"),
   kept: Record<string, RegExp> = {};
 /** Whether a line is about Daramcık and nowhere else, to somebody of this quarter. */
-export const daramciktan = (t: string, area = ""): boolean => (kept[area] ??= rx(semtOf(area)?.bilir ?? [], ulkesi(area) === "pl")).test(t);
+export const daramciktan = (t: string, area = ""): boolean => (kept[area] ??= rx(semtOf(area)?.bilir ?? [], ulkesi(area) === "pl")).test(t) || (!!area && /Martı['’]/.test(t));
 /** Of these lines, those that somebody who lives where this one does would say; `yer`: where it is said, when nobody says it. */
 export function yerel(n: Npc | undefined, l: readonly string[], yer = n?.area): readonly string[] {
   if (!yer) return l;

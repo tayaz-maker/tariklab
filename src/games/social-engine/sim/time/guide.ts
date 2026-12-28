@@ -1,4 +1,5 @@
 import { burasi, disarida, evSemti, evdenUzak, ulkesi } from "../yer.ts";
+import { cayYeri } from "../people/yerel.ts";
 import { kapilarOf, kayitOf, seferVar } from "../../world/areas/index.ts";
 import type { Npc, World } from "../../core/types.ts";
 import { clockText, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
@@ -132,6 +133,7 @@ const WHERE: Record<string, (w: World) => Place | null> = {
     const p = w.player,
       full = p.fish >= Math.min(5, BUCKET),
       kaptan = nearest(w, (n) => atWork(n) && tillOf(n) === "balik", ["sell"]);
+    if (p.fish && !kaptan && disarida(w)) return { at: [-1, -1] }; // (nobody buys any here: the way to Daramcık)
     if (p.fish && (full || !p.seat) && kaptan) return kaptan;
     if (p.seat && SPOTS[p.seat].t === "fish") return {}; // at the rail already: wait for a bite
     // Kaptan's tea break is no reason to send anybody away from the water: he is back before the bucket is full
@@ -181,6 +183,7 @@ export function leadOf(w: World, held = ""): Lead | null {
   if (!lead?.at || !disarida(w) || lead.id === "mesai") return lead;
   const n = lead.npc ? w.npcs.find((q) => q.id === lead.npc) : undefined;
   if (n && visible(n)) return lead;
+  if (lead.id === "bulusma" && w.player.phone.meets.some((q) => !q.home && q.x === lead.at![0] && q.y === lead.at![1] && q.place === cayYeri(w).place)) return lead; // (at this quarter's own café)
   const amac = !TELDEN.has(lead.id), evde = amac ? EVDE.has(lead.id) : lead.id === "bulusma" && !!w.player.phone.meets.find((q) => q.m - minuteOf(w) < 60)?.home;
   // what an aim asks for is looked for on the map of this quarter, and what is not on it lies nowhere (world/map.ts: lay)
   if (evde ? !evdenUzak(w) : amac && lead.at[0] >= 0) return lead;

@@ -9,7 +9,7 @@ import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
 import { netWorth } from "../sim/money/finance.ts";
 import { homeOfTier, buildingById } from "../world/district.ts";
 import { semtAdi, semtte } from "../world/areas/index.ts";
-import { burasi } from "../sim/yer.ts";
+import { burasi, disarida } from "../sim/yer.ts";
 import { FERRIES } from "../sim/street/ferry.ts";
 import { yearLines } from "../sim/time/days.ts";
 import { kokOf } from "../world/family/pl.ts";
@@ -71,7 +71,7 @@ export function book(w: World, tab: string, svc: Counter, lead: Lead | null, per
       ${bolumler(w).slice(Math.max(0, at - 1), at + 2).map((ch) => `<h3>${esc(ch)}</h3>${hedefler(w).filter((g) => g.chapter === ch).map((g) => `<div class="check ${goalMet(w, g) ? "done" : ""}"><i></i><span>${esc(g.text(w))}</span></div>`).join("")}`).join("")}
       ${at + 2 < bolumler(w).length ? `<p class="note">Daha ileride ${bolumler(w).length - at - 2} bölüm daha var.</p>` : ""}
       <h3>Hesap</h3><div class="times"><span>Cüzdan ${tl(p.money)}</span><span>Banka ${tl(p.fin.bank)}</span>${p.golge?.kirli ? `<span>Kutu ${tl(p.golge.kirli)}</span>` : ""}<span>Net varlık ${tl(netWorth(w))}</span><span>Kovada ${p.fish} balık</span><span>Teslim edilen iş ${count(p.done.errand ?? 0)}</span><span>${p.rent.owed ? `Kira borcu ${tl(p.rent.owed)}` : p.home.rent ? `Kiraya ${Math.floor(left / DAY)} gün ${Math.floor((left % DAY) / 60)} saat` : "Kira yok"}</span></div>
-      <h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
+      ${disarida(w) ? "" : `<h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`}`;
   } else if (tab === "raf") {
     body = `<h2>Raf</h2>${seg([["goals", "Hedefler"], ["stories", "Hikâyeler"], ["raf", "Raf"]])}${rafPage(w)}`;
   } else if (tab === "stories") {

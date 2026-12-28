@@ -21,9 +21,11 @@ export function noktalar(w: World): Nokta[] {
   if (son.k !== k) son = { k, l: say(yer) };
   return son.l;
 }
+/** What it says over a gate: İstanbul's T4 and T5 go by the same door as its trains, and are trams. */
+const gorunen = (k: Pick<Kapi, "tur" | "ad">): Isaret => (k.tur === "metro" && /· T\d/.test(k.ad) ? "tramvay" : k.tur);
 function say(yer: string): Nokta[] {
   return [
-    ...kapilarOf(yer).flatMap((k, i): Nokta[] => (seferVar(yer, k.x, k.y) ? [{ id: `kapi-${i}`, tur: k.tur, ad: k.ad, x: k.x, y: k.y }] : [])),
+    ...kapilarOf(yer).flatMap((k, i): Nokta[] => (seferVar(yer, k.x, k.y) ? [{ id: `kapi-${i}`, tur: gorunen(k), ad: k.ad, x: k.x, y: k.y }] : [])),
     ...SERVICES.flatMap((s, i): Nokta[] => (s.id === "tramvay" && isHere(s) ? [{ id: `tram-${i}`, tur: "tramvay", ad: `${duraklar().reduce((a, b) => (Math.abs(b.x - s.x) < Math.abs(a.x - s.x) ? b : a)).name} tramvay durağı`, x: s.x, y: s.y }] : [])),
     ...SERVICES.flatMap((s, i): Nokta[] => (s.id === "kiralik" && isHere(s) ? [{ id: `kira-${i}`, tur: "scooter", ad: "Kiralık scooter", x: s.x, y: s.y }] : [])),
   ];
@@ -32,7 +34,7 @@ function say(yer: string): Nokta[] {
 const ADIM = 14;
 export const uzaklik = (w: World, q: { x: number; y: number }): number => Math.hypot(q.x - w.player.x, q.y - w.player.y);
 /** Whether it takes one out of the quarter. */
-export const cikis = (q: Nokta): boolean => q.tur !== "tramvay" && q.tur !== "scooter";
+export const cikis = (q: Nokta): boolean => q.id.startsWith("kapi-");
 
 /** How to get to a quarter: the stops of this street from which one goes there, the quickest first; and, where nothing goes there from here, the quarter one
  *  has to go to first. `sayfa`: what is opened on getting to the stop. */
@@ -43,7 +45,7 @@ export function tarifler(w: World): { il: string; ad: string; semtler: Tarif[]; 
     /** The gates that lead to a quarter without a change, the quickest first, the steps to it counted in. */
     dogru = (id: string): Tarif["yol"] => kapilar.flatMap(({ k, sefer }) => {
       const l = sefer.filter((s) => s.to === id && s.tur !== "araba");
-      return l.length ? [{ tur: k.tur as Isaret, ad: k.ad, x: k.x, y: k.y, dk: Math.min(...l.map((s) => s.dk)) }] : [];
+      return l.length ? [{ tur: gorunen(k), ad: k.ad, x: k.x, y: k.y, dk: Math.min(...l.map((s) => s.dk)) }] : [];
     }).sort((a, b) => a.dk + uzaklik(w, a) / ADIM - b.dk - uzaklik(w, b) / ADIM),
     /** Which quarters one can be in after one ride. */
     ilk = SEMTLER.filter((s) => s.id !== yer && dogru(s.id).length),

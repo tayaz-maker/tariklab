@@ -64,10 +64,10 @@ import { akis } from "../sim/street/akis.ts";
 import { busPace } from "../sim/street/otobus.ts";
 import { yolculuk } from "./yolculuk.ts";
 import { gecit, gecitAtla, gecitHali, gecitHizi, gecitOrter, gecitSesi } from "./street/gecit.ts";
-import { bagliSemtler, beklenen, burasi, saati, yerles } from "../sim/yer.ts";
+import { bagliSemtler, beklenen, burasi, saati, semtiOf, yerles } from "../sim/yer.ts";
 import { kokOf } from "../world/family/pl.ts";
 import { dogumSemti } from "../sim/time/dogum.ts";
-import { OZEL_KAPI, SEMTLER, kapilarOf, kayitOf, seferVar, semtAdi, semtOf, semtiGetir, tamAdi } from "../world/areas/index.ts";
+import { OZEL_KAPI, SEMTLER, kapilarOf, kayitOf, seferVar, semtAdi, semtOf, semtiGetir, semtte, tamAdi } from "../world/areas/index.ts";
 import { buyukHarf } from "../world/ulke.ts";
 import { sozBas, sozCiz, sozTus } from "./people/soz.ts";
 import { book } from "./book.ts";
@@ -804,7 +804,7 @@ function hud(w: World, now: number): void {
   job.hidden = !e || onIt;
   if (e) {
     const to = w.npcs.find((n) => n.id === e.to)!;
-    const where = to.hidden === "tramvay" ? "tramvayda; durakta inince yakala" : to.hidden ? "şu an içeride; biraz bekle" : `${areaName(to.x, to.y)} taraflarında`;
+    const where = semtiOf(to) !== burasi(w) ? `${semtte(semtiOf(to))} bekliyor` : to.hidden === "tramvay" ? "tramvayda; durakta inince yakala" : to.hidden ? "şu an içeride; biraz bekle" : `${areaName(to.x, to.y)} taraflarında`;
     job.innerHTML = `<small>İş · ${Math.max(0, e.due - m)} dk kaldı · ${tl(e.pay)}</small>${esc(`${cap(e.what)} ${dative(to.title)} götür`)}<span>${esc(where)}</span>`;
   }
   const bag: string[] = [];
@@ -823,7 +823,7 @@ function hud(w: World, now: number): void {
   if (p.rent.owed) bag.push(`<span class="warn">Kira borcu ${tlShort(p.rent.owed)}</span>`);
   else if (p.rent.due - m <= DAY) bag.push(`Kira günü ${p.rent.due - m <= DAY - todOf(m) ? "bu akşam" : "yarın akşam"} · ${tl(p.home.rent)}`);
   // On a small screen the rest scrolls under the urgent news.
-  const weight = (t: string): number => (t.includes("warn") ? 0 : t.startsWith("Kovada") ? 2 : 1),
+  const weight = (t: string): number => (t.startsWith("Kira günü") ? -1 : t.includes("warn") ? 0 : t.startsWith("Kovada") ? 2 : 1),
     lines = touching() && bag.length > 1 ? [...bag].sort((a, b) => weight(a) - weight(b)) : bag;
   $("bag").hidden = !lines.length;
   if ($("bag").dataset.h !== lines.join("|")) {
@@ -1554,6 +1554,7 @@ function openPanel(name: string, tab = "goals"): void {
     journalTab = tab;
     if (tab === "goals") lead = leadOf(w, lead?.id);
     el.innerHTML = book(w, tab, svc, lead, perkMsg);
+    serit(el.querySelector(".book-page"));
     if (!touching()) el.querySelector<HTMLButtonElement>(".book-top .on")?.focus({ preventScroll: true });
     return;
   }
@@ -1562,7 +1563,17 @@ function openPanel(name: string, tab = "goals"): void {
 }
 /** The cross in the corner of a sheet: always in reach, however long the page. */
 function crossOut(el: HTMLElement): void {
-  el.querySelector(".sheet")?.insertAdjacentHTML("afterbegin", `<button type="button" class="x" data-a="close" aria-label="Kapat">${icon("kapat", 1.5)}</button>`);
+  const kagit = el.querySelector<HTMLElement>(".sheet");
+  if (!kagit) return;
+  kagit.insertAdjacentHTML("afterbegin", `<button type="button" class="x" data-a="close" aria-label="Kapat">${icon("kapat", 1.5)}</button>`);
+  serit(kagit);
+}
+/** Once a page has been scrolled its cross stands in a strip of its own, and no number ends under it. */
+function serit(kagit: HTMLElement | null): void {
+  if (!kagit) return;
+  const bak = (): void => void kagit.classList.toggle("kaydi", kagit.scrollTop > 14);
+  kagit.addEventListener("scroll", bak, { passive: true });
+  requestAnimationFrame(bak);
 }
 let mapK = 12;
 

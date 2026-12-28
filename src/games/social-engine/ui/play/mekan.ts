@@ -606,7 +606,10 @@ export function disari(g: Pix, e: Ekip, q: Pick<Mekan, "tur" | "yer"> & { yakin?
   const L = HERE.look, bina = L?.houses[q.yer], ad = bina?.anit ?? q.yer, ilk = L?.resimler?.[ad], res = ilk && q.benim ? tabelasiz(ilk) : ilk;
   if (res) {
     // (what is small is gone up to: twice as large)
-    const s = resim(res), r = t === "gun" ? s.g : (s.lit ?? s.g), z = q.yakin && r.w <= 92 && r.h <= 42 ? 2 : 1, x0 = Math.round(W / 2 - (r.w * z) / 2) + (z > 1 ? 8 : 0), y0 = 61 - r.h * z;
+    const s = resim(res), r = t === "gun" ? s.g : (s.lit ?? s.g), z = q.yakin && r.w <= 92 && r.h <= 42 ? 2 : 1, x0 = Math.round(W / 2 - (r.w * z) / 2) + (z > 1 ? 8 : 0),
+      // a name that the upper edge would cut through is let down on to the pavement by as much as it takes
+      kes = r.h * z - 61, ust = kes > 0 ? res.ciz.flatMap((k) => (k[0] === "levha" && k[2] * z >= kes - 8 && k[2] * z < kes ? [k[2] * z] : [])).sort((m, n) => m - n)[0] : undefined,
+      y0 = -kes + (ust === undefined ? 0 : kes - ust + 1);
     for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) {
       const ink = r.d[y * r.w + x];
       if (ink !== CLEAR && y0 + y * z + z > 0) g.r(x0 + x * z, y0 + y * z, z, z, t === "gece" && !(s.parlak ?? []).some(([px, py, pw, ph]) => x >= px && x < px + pw && y >= py && y < py + ph) ? blend(ink, c("#1c1244"), 0.3) : ink);

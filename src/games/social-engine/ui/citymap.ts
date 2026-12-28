@@ -369,7 +369,7 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
 export const durakAt = (w: World, x: number, y: number): Nokta | undefined => (allHere() ? noktalar(w) : []).filter((q) => Math.abs(q.x - x) < 1.3 && Math.abs(q.y - y) < 1.2).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
 /** The stops as buttons: the picture of the sign, the name and how far it is; whatever takes one out of the quarter first, the nearest before the rest. */
 export const durakDugme = (w: World): string => {
-  const l = allHere() ? noktalar(w) : [], tram = l.filter((q) => q.tur === "tramvay").sort((a, b) => uzaklik(w, a) - uzaklik(w, b))[0];
+  const l = allHere() ? noktalar(w) : [], tram = l.filter((q) => q.tur === "tramvay" && !cikis(q)).sort((a, b) => uzaklik(w, a) - uzaklik(w, b))[0];
   return [...l.filter(cikis).sort((a, b) => uzaklik(w, a) - uzaklik(w, b)), ...(tram ? [tram] : []), ...l.filter((q) => q.tur === "scooter").slice(0, 1)]
     .map((q) => `<button data-durak="${q.id}"><img class="ico isaret" alt="" src="${isaretUrl(q.tur)}" /><span>${esc(q.ad.replace(" tramvay durağı", ""))}<small>${ISARET[q.tur].yazi.toLocaleLowerCase("tr").replace(/^./, (c) => c.toLocaleUpperCase("tr"))} · ${Math.round(uzaklik(w, q))}\u00a0m</small></span></button>`).join("");
 };

@@ -80,6 +80,8 @@ const fiyat = (w: World, q: Mekan, v: number): number => (mudavim(w, q) ? Math.r
 
 // ---- who ------------------------------------------------------------------------------------------------------------------------------------------------
 const uyanik = (n: Npc): boolean => n.hidden !== "away" && n.act.type !== "sleep";
+/** Markets where nobody sells anything to eat: cloth, toys, rings, pictures, what is left of a house; and a pot of rice, which is not taken home. */
+const ERZAKSIZ = new Set(["gop.tezgah", "umr.tezgah", "bkr.pazar", "eyp.kutu", "ort.pazar", "stm.resim", "mcd.sokak", "blt.carsi", "sis.pazar"]);
 /** At work in that very house: behind its door, or at the counter that stands inside it. */
 const evinde = (q: Mekan, n: Npc): boolean => {
   const b = q.yer ? buildingById(q.yer) : undefined, t = n.job?.spot ? SPOTS[n.job.spot] : undefined;
@@ -202,7 +204,7 @@ function turGrup(w: World, q: Mekan): Group[] {
   if (t === "bisiklet") out.push({ title: "Yol", actions: [{ id: "pedal", label: `Bir tur at · ${lira(TL.pedal)}`, not: "50 dk", ...bir("pedal", TL.pedal, 12) }] });
   if (t === "lunapark") out.push({ title: "Tezgâh", actions: [{ id: "balon", label: `Balon vur · ${lira(TL.balon)}`, ...bir("balon", TL.balon, 2, 3) }] });
   if (t === "spor" && !kendiSporu(q.id)) out.push({ title: "Pota", actions: [{ id: "pota", label: "Birkaç atış", not: "25 dk", ...bir("pota", 0, 10) }] });
-  if (t === "pazar" || t === "hal") {
+  if ((t === "pazar" && !ERZAKSIZ.has(q.id)) || t === "hal") {
     const v = fileTl(w, q), dolu = (p.inv.erzak ?? 0) + GROCERY_MEALS > GROCERY_MAX;
     out.push({ title: "File", note: t === "pazar" ? (aksamPazari(m) ? "Akşam pazarı. Tezgâhlar toplanırken fiyat da toplanır." : "Beş buçuktan sonra yarı fiyatına iner.") : "Kasayla alana ucuz.", actions: [{ id: "file", label: `Haftalık erzak · ${lira(v)}`, ...kapiOff(dolu ? "dolabın dolu" : yok(w, v)) }] });
   }
@@ -424,6 +426,7 @@ function turAct(w: World, q: Mekan, id: string, el: number | null): string {
     if (!fromPurse(w, fileTl(w, q), "market")) return "Yetmiyor.";
     p.inv.erzak = (p.inv.erzak ?? 0) + GROCERY_MEALS;
     p.done.pazar = (p.done.pazar ?? 0) + 1;
+    p.hunger = Math.max(0, p.hunger - 12); // (one tastes one's way along the stalls)
     return pick2(w, aksamPazari(m) && q.tur === "pazar" ? PAZAR.aksam : PAZAR.gunduz);
   }
   if (id === "kasa") {

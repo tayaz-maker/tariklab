@@ -82,6 +82,13 @@ export function openingMinute(w: World, m: number): void {
     o.at = "";
   }
 }
+/** The same for somebody who has left Daramcık that very morning: nobody comes to a door that is no longer theirs. It is over when they live elsewhere,
+ *  and a day later in any case; until then it waits for them at home. */
+export function openingUzakta(w: World, m: number): void {
+  const o = w.player.opening;
+  if (!o?.at || plAcilis(w) || !(w.player.home.semt || m - o.since > DAY)) return;
+  o.at = "";
+}
 /** Walk up to the player's side and, once there and the player has stopped, begin the conversation. */
 function come(w: World, n: Npc): void {
   const p = w.player,

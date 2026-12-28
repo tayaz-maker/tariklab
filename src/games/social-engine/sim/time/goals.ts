@@ -4,7 +4,8 @@ import { RENT } from "../../world/people.ts";
 import { netWorth } from "../money/finance.ts";
 import { bump } from "../stats.ts";
 import { say } from "../people/npc.ts";
-import { genitive } from "../player.ts";
+import { dative, genitive } from "../player.ts";
+import { sahip } from "../upkeep.ts";
 import { usesStove } from "./winter.ts";
 import { bilinen } from "../street/lehce.ts";
 import { yurdu } from "../street/sinir.ts";
@@ -40,12 +41,12 @@ export const GOALS: Goal[] = [
   { id: "tea", chapter: "İlk gün", text: () => "Karabatak Çay Ocağı'nda bir çay iç", done: (w) => !!w.player.done.tea },
   { id: "ate", chapter: "İlk gün", text: () => "Karnını doyur: simit, lokanta ya da bakkal", done: (w) => !!w.player.done.ate },
   { id: "errand", chapter: "Geçim", text: () => "Bir esnafa “Yapılacak bir iş var mı?” diye sor, emaneti sahibine ulaştır", done: (w) => !!w.player.done.errand },
-  { id: "fish", chapter: "Geçim", text: () => "Rıhtımda olta at, tuttuğun balıkları Kaptan'ın tezgâhına sat", done: (w) => !!w.player.done.fishSold },
+  { id: "fish", chapter: "Geçim", text: (w) => (!disarida(w) ? "Rıhtımda olta at, tuttuğun balıkları Kaptan'ın tezgâhına sat" : w.player.fish ? "Kovandaki balıkları Daramcık'ta Kaptan'ın tezgâhına sat" : "Olta at; balıkları Daramcık'ta Kaptan alır"), done: (w) => !!w.player.done.fishSold },
   { id: "treat", chapter: "Geçim", text: () => "Çay içen bir komşuna çay ısmarla", done: (w) => !!w.player.done.treat },
   { id: "slept", chapter: "Geçim", text: () => "Akşam evine dön ve sabaha kadar uyu", done: (w) => !!w.player.done.slept },
-  { id: "tram", chapter: "Mahalleli", text: () => "Tramvaya bin, mahallenin öbür ucunu gör", done: (w) => !!w.player.done.tram },
+  { id: "tram", chapter: "Mahalleli", text: () => "Tramvaya bin, mahallenin öbür ucunu gör", done: (w) => !!w.player.done.tram || !!w.player.home.semt },
   { id: "friends", chapter: "Mahalleli", text: (w) => `Üç komşuyla ahbap ol ${count(ahbap(w), 3)}`, done: (w) => ahbap(w) >= 3 },
-  { id: "rent", chapter: "Mahalleli", text: (w) => `Ayın biri kira günü: Şükran Hanım'a ${tl(w.player.home.rent || RENT)} öde`, done: (w) => !!w.player.done.rent || w.player.home.kind === "mulk" },
+  { id: "rent", chapter: "Mahalleli", text: (w) => `Ayın biri kira günü: ${dative(sahip(w))} ${tl(w.player.home.rent || RENT)} öde`, done: (w) => !!w.player.done.rent || w.player.home.kind === "mulk" },
   { id: "story", chapter: "Mahalleli", text: () => "Başında sarı ünlem olan bir komşunun derdini dinle (Defter › Hikâyeler)", done: (w) => Object.values(w.player.story).some((t) => !!t.end || (!!t.at && !FIRST_SCENES.includes(t.at))) },
   { id: "number", chapter: "Mahalleli", text: (w) => `Üç komşunun telefon numarasını al ${count(w.player.phone.who.length - 1, 3)}`, done: (w) => w.player.phone.who.length >= 4 },
   // the middle of the road: a steady living

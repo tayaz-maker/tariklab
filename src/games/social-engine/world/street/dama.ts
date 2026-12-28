@@ -14,7 +14,7 @@ const LADY = 1 << 20;
 export type Sofor = { id: string; ad: string; plaka: string; look: Look; /** On the way: longer pauses, a radio, a school book. */ gel: string; yol: string[]; son: string };
 export const SOFORLER: Sofor[] = [
   { id: "rahmi", ad: "Rahmi Abi", plaka: "34 DMA 14", look: { skin: 2, hair: 4, style: 1, top: 6, bottom: 1, build: 2, extra: 1 }, gel: "Kornayı iki kere çaldı: biri sana, biri alışkanlıktan.",
-    yol: ["\"Kırk yıldır bu direksiyondayım,\" dedi. \"Otuz dokuzu kırmızıda geçti.\"", "\"Eskiden burası dutluktu,\" dedi. Deniz tarafını gösteriyordu.", "\"Oğlan mühendis oldu,\" dedi. \"Arabadan yine ben anlıyorum.\""], son: "\"Hayırlı işler,\" dedi. İşin olmadığını biliyordu, yine de dedi." },
+    yol: ["\"Kırk yıldır bu direksiyondayım,\" dedi. \"Otuz dokuzu kırmızıda geçti.\"", "\"Eskiden burası dutluktu,\" dedi. Deniz tarafını gösteriyordu.", "\"Oğlan mühendis oldu,\" dedi. \"Arabadan yine ben anlıyorum.\""], son: "\"Hayırlı işler,\" dedi. Hangi iş olduğunu sormadı, yine de dedi." },
   { id: "selami", ad: "Selami", plaka: "34 DMA 27", look: { skin: 3, hair: 0, style: 5, top: 2, bottom: 0, build: 1, extra: 2 }, gel: "Durdu, camı indirmedi. Kapıyı sen açtın.",
     yol: ["\"Uzun mu gidiyoruz?\" dedi. Beraberce mahalleye baktınız. Uzun değildi.", "Üç tümsekte üç kere iç çekti. Dördüncüde sen de çektin.", "Radyoyu açtı, haberi duydu, radyoyu kapattı. Araba biraz daha hızlandı."], son: "\"Kapıyı yavaş,\" dedi. Yavaş kapattın. \"O kadar da değil,\" dedi." },
   { id: "nurten", ad: "Nurten Hanım", plaka: "34 DMA 33", look: { skin: 1, hair: 2, style: 3, top: 11, bottom: 1, build: 1, extra: LADY }, gel: "Beş dakika dedi, beş dakikada geldi. Durakta buna hâlâ alışamadılar.",

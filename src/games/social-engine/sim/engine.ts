@@ -11,7 +11,7 @@ import { chaseMinute, chaseTick } from "./crime/chase.ts";
 import { garageMinute } from "./street/garage.ts";
 import { FIRST, isKnown } from "../world/district.ts";
 import { layStreet } from "../world/time/fairs.ts";
-import { openingMinute } from "./time/opening.ts";
+import { openingMinute, openingUzakta } from "./time/opening.ts";
 import { DOLU } from "../core/genelge.ts";
 import { isWinter, stillAt } from "../core/season.ts";
 import type { World } from "../core/types.ts";
@@ -269,6 +269,7 @@ function elsewhere(w: World, m: number): void {
   pricesMinute(w, m);
   const out = playerMinute(w, m);
   if (w.player.opening?.f.pl) openingMinute(w, m); // the first morning of whoever wakes in Warsaw
+  else openingUzakta(w, m);
   if (out === "karakol" || out === "burada") ({ x, y } = p);
   if (w.dogs?.length) dogMinute(w, m);
   fightMinute(w, m);

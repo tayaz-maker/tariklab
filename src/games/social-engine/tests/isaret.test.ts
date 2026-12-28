@@ -31,7 +31,7 @@ test("in every quarter: each way out that leads somewhere has its sign, where on
     if (burasi(w) !== s.id) gec(w, s.id);
     const l = noktalar(w), k = kapilarOf(s.id).filter((q) => seferler(w, q).length);
     assert.ok(k.length, s.id);
-    for (const q of k) assert.ok(l.some((n) => cikis(n) && n.x === q.x && n.y === q.y && n.ad === q.ad && n.tur === q.tur), `${s.id}: ${q.ad}`);
+    for (const q of k) assert.ok(l.some((n) => cikis(n) && n.x === q.x && n.y === q.y && n.ad === q.ad && n.tur === (/· T\d/.test(q.ad) ? "tramvay" : q.tur)), `${s.id}: ${q.ad}`); // (T4 and T5 share a door with the trains, and say what they are)
     for (const n of l) assert.ok(isOpen(Math.floor(n.x), Math.floor(n.y)), `${s.id}: ${n.ad}`);
     assert.equal(new Set(l.map((n) => n.id)).size, l.length);
   }

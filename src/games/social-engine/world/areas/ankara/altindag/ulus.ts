@@ -279,7 +279,7 @@ export const semt: Semt = {
   kediler: [["uls.kef", "Kefe", 2], ["uls.tura", "Tura", 4], ["uls.som", "Som", 0], ["uls.kirik", "Kırık", 1]],
   kapilar: [
     { tur: "durak", ad: "Ulus Meydanı", x: 44.5, y: 23.6 },
-    { tur: "metro", ad: "Ulus metrosu", x: 19.5, y: 17.5 },
+    { tur: "metro", ad: "Ulus metrosu", x: 20.5, y: 17.5 },
   ],
   imza: {
     yer: "Ulus'ta “Atın oradayım” deyince kimse hangi at diye sormuyor. Hangi tarafında, onu soruyorlar.",

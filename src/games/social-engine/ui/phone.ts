@@ -214,7 +214,7 @@ function bank(w: World): string {
   if (tel.arg) return `${head("Bankam", `Hesapta ${tl(p.fin.bank)}`)}${leaves}<div class="ph-body">${bankLeaf(w, tel.arg, act, rows)}</div>`;
   return `${head("Bankam", sender(w, "banka"))}${leaves}<div class="ph-body"><div class="ph-sum"><small>Hesapta</small><b>${tl(p.fin.bank)}</b><span>Cebinde ${tl(p.money)}</span></div>
     <h4>Ödemeler</h4>
-    ${act("kira", p.rent.owed ? `Kirayı gönder · ${tl(due)}` : p.home.rent ? `Kira · ${dateText(p.rent.due, false)}` : "Kira yok", p.rent.owed ? (p.fin.bank < due ? "hesap yetmiyor; ATM'den yatır" : "") : p.home.rent ? "günü gelmedi" : "ev senin")}
+    ${act("kira", p.rent.owed ? `Kirayı gönder · ${tl(due)}` : p.home.rent ? `Kira · ${dateText(p.rent.due, false)}` : "Kira yok", p.rent.owed ? (p.fin.bank < due ? "hesap yetmiyor; ATM'den yatır" : "") : p.home.rent ? (dayOf(p.rent.due) === dayOf(minuteOf(w)) ? `bugün, saat ${clockText(p.rent.due)}` : "günü gelmedi") : "ev senin")}
     ${act("paket", `Telefon paketi · ${tl(PLAN.price)}`, "")}
     <p class="ph-none">${ph.plan > m ? `Paket ${dateText(ph.plan, false)} gününe kadar.` : "Paketin bitti: arayamaz, yazamaz, iş alamazsın."}</p>
     ${p.fin.loan ? rows([["Kredi taksiti", `${tl(p.fin.loan.instalment)} · ${dateText(p.fin.loan.nextDue, false)}`], ["Kalan kredi", tl(loanLeft(p.fin))]]) : ""}
@@ -253,7 +253,7 @@ function garage(w: World): string {
       <div class="ph-two">${vehicleRoute(w, c)}${c.how === "own" && c.k !== "bisiklet" ? act(`sigorta:${c.id}`, `Sigorta · ${tl(KINDS[c.k].tax)}`) : ""}${isHere(c) && !c.towed && c.how !== "stolen" && ((c.k !== "bisiklet" && c.fuel <= 0.02) || c.cond <= 8) ? act(`cekici:${c.id}`, `Çekici · ${tl(WINCH)}`) : ""}</div>
       ${c.how === "own" && !c.towed ? (c.sale ? act(`ilan:${c.id}:0`, "İlanı kaldır") : `<div class="ph-two three">${act(`ilan:${c.id}:0.85`, `Hızlı sat ${tl(Math.round((worthOf(c) * 0.85) / 50) * 50)}`)}${act(`ilan:${c.id}:1`, `Ederi ${tl(worthOf(c))}`)}${act(`ilan:${c.id}:1.2`, `Nazlan ${tl(Math.round((worthOf(c) * 1.2) / 50) * 50)}`)}</div>`) : ""}</div>`).join("")}
     ${((l) => (l.length ? `<h4>Trafik cezaları</h4>${l.map((q) => `<div class="ph-job"><b>${esc(q.t)}</b><small>${esc(q.alt)}</small>${act(`cezaode:${q.id}`, `Öde · ${q.tl}`)}</div>`).join("")}` : ""))(cezaSatir(w))}
-    ${p.cars.some((c) => !c.dk) ? "" : `<p class="ph-none">Aracın yok. ${ulkesi(burasi(w)) !== "tr" ? "Burada bisiklet satılır; araba Daramcık’ta, Yokuş Han’ın altındaki galeride." : `${w.place ? "Daramcık rıhtımında" : "Rıhtımda"} günlük scooter kiralanır, Yokuş Han'ın altındaki galeride satılık var.`}</p>`}
+    ${p.cars.some((c) => !c.dk) ? "" : `<p class="ph-none">Aracın yok. ${ulkesi(burasi(w)) !== "tr" ? "Burada bisiklet satılır; araba Daramcık’ta, Yokuş Han’ın altındaki galeride." : `${w.place ? "Kiralık scooter ve satılık araba İstanbul'da, Daramcık'ta: rıhtımda ve Yokuş Han'ın altındaki galeride." : "Rıhtımda günlük scooter kiralanır, Yokuş Han'ın altındaki galeride satılık var."}`}</p>`}
     ${motorServices(w)}
     ${p.cars.some((c) => c.k === "bisiklet") ? "" : `<h4>İki teker</h4>${act("pedal", `Bisiklet al · ${tl(VEHICLES.bisiklet.price)}`)}<small>Sokakta teslim. Benzin istemez, biraz yorar.</small>`}
     <h4>Ehliyet</h4>${st === 3 ? `<p class="ph-none">Cebinde. Fotoğrafta gözün kapalı.</p>` : act("kurs", `Sürücü kursuna yazıl · ${tl(LICENCE.course)}`, st ? (st === 1 ? "kurs sürüyor" : "sınavını bekliyor") : "")}</div>`;

@@ -68,7 +68,7 @@ export const YIKAN = {
 export const KUREK_ = { iyi: ["Kürekler aynı anda girdi, aynı anda çıktı. Bir ördek yarıştı, bıraktı.", "Kıyıdakiler küçüldü. Sesleri geldi, dertleri gelmedi."], orta: ["Bir daire çizdin. İsteyerek çizdiğini söyledin, kayık da sustu.", "Ortada durup kürekleri bıraktın. En iyi yeri orasıymış."], kotu: ["Kürek boşa gitti, sırtına su geldi. Sahibi kıyıdan “ters oturdun” diye seslendi."] };
 export const PEDAL = ["Rüzgâr önce karşıdan geldi, sonra arkana geçti. Dönüşte hiç pedal çevirmedin.", "Zincir ses çıkardı, sen de bir şarkı. Uydu.", "Önünden bir çocuk geçti, dört tekerle. Dönüp güldü."];
 export const PAZAR = {
-  gunduz: ["Domatesi sen seçecektin, o seçti, daha iyisini seçti. Filenin dibine ezik bir tane de koymuş, dürüstçe.", "“Tadına bak abi.” Üç tezgâhta baktın, doydun, yine de aldın."],
+  gunduz: ["Domatesi sen seçecektin, o seçti, daha iyisini seçti. Filenin dibine ezik bir tane de koymuş, dürüstçe.", "“Tadına bak abi.” Üç tezgâhta baktın, açlığın yatıştı, yine de aldın."],
   aksam: ["Akşam pazarı. Tartıya koymadan poşete doldurdu. “Gözümle ölçtüm, senin lehine.”", "“Batan geminin malları!” Gemi batmamış, tezgâh toplanıyor. File yarı fiyatına doldu."],
 };
 export const HAL_ = { kasa: ["Kasalar kamyondan omzuna, omzundan tezgâha. Gün doğarken elin portakal kokuyordu.", "Sabaha karşı şehir burada uyanıyor. Yüz kırkıncı kasada sen de uyandın.", "Usta çayı uzattı. “Belin yarın konuşur.” Belin o gün konuştu."] };

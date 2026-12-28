@@ -17,6 +17,7 @@ import { DENKLIK } from "../../world/work/sgh.ts";
 import { ANLAR, semtAdi } from "../../world/areas/index.ts";
 import { oranin } from "../people/yerel.ts";
 import { burasi, disarida, evSemti, ulkesi } from "../yer.ts";
+import { FERRIES } from "../street/ferry.ts";
 import { ANYWHERE, MOMENTS, type Moment } from "../../world/work/moments.ts";
 import { classDo, examAct, examView, nextClass, okulDk, schoolAt, schoolCall, schoolDoor } from "./school.ts";
 import { serviceAct, serviceCall, serviceDo, serviceView } from "./service.ts";
@@ -306,7 +307,7 @@ function postStop(w: World, m: number): { x: number; y: number; name: string; la
   const at = shiftAt(w, 45);
   if (!at) return null;
   const post = postOf(c.job!.post);
-  return post.uzakta ? null : { x: post.x, y: post.y, name: post.name, label: post.ferry ? `${BIN[post.yol ?? "vapurla"]}, işe git` : "İşbaşı yap", m: at };
+  return post.uzakta ? null : { x: post.x, y: post.y, name: post.name, label: post.ferry ? `${BIN[post.yol ?? "vapurla"]}, işe git` : "İşbaşı yap", m: post.yol === "vapurla" ? Math.max(at, dayOf(at) * DAY + FERRIES[0]) : at }; // (from an island one is there with the first boat)
 }
 /** At the door: report for work, or for the interview. */
 export function workDo(w: World): string {

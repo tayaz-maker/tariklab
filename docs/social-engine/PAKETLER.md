@@ -1626,6 +1626,22 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Teknik:** `sim/people/yerel.ts` (`yerel`, `oranin`, `uzakHaber`, `cayYeri`), `core/suffix.ts` (`yerden`, `dahi`). `package.json` "sideEffects: false" dediği için yalnız yüklenince iş yapan dosya yazılmaz; sınavı var.
 - **Sınav:** `tests/denetim.test.ts`, `tests/semt-kurallari.ts` (levha kuralı).
 
+## G9 Türkiye denetiminin düzeltmeleri
+
+**Yazıldı, yayınlanmadı.** Astra Beşiktaş, Çankaya ve Karşıyaka'da birer hayat yaşadı, dokuz semte uğradı ve yirmi dokuz bulgu yazdı (konu #590). Beşi G8 ile zaten düzelmişti (vapur düdüğü, "Simge da", mahalle kartı, Martı, buluşma yeri).
+
+- **İlk günün kilidi:** ilk sabah Daramcık'tan taşınan "bugün ilk günün" yazısında kalıyor, gün atlayamıyordu. Başka semtte ev tutan için ilk sabah biter; yalnız gezmeye giden onu evinde bulur.
+- **İniş yeri:** raylı yolculuk tabelanın son durağında bırakır (Karşıyaka İskele). T4 ve T5 bütün tabelalarda tramvaydır.
+- **Kira ve ev:** düğmede peşin toplam yazar; vade günü ödeme saati görünür; hedef, oturulan evin sahibini söyler; kira uyarısı ruh hâlinin üstünde durur.
+- **İş ve emanet:** adadan işe ilk vapurla gidilir; emaneti başka semtte beklenen kişi "içeride" değil "Daramcık'ta bekliyor" diye yazar, süre yolda biterse telefona haber gelir.
+- **Boş tezgâh:** açık dükkânda görevli yoksa "Seslen" çıkar; kimin geleceğini ya da saatini söyler, moladakini çağırır.
+- **Balık:** kovası dolu olan, başka semtteyse Daramcık'taki alıcıya yönlendirilir.
+- **Pazarlar:** kumaş, oyuncak, takı, antika, resim pazarında erzak satılmaz; tadına bakan biraz doyar.
+- **Görünüm:** kaydırılan sayfada kapatma düğmesi kendi şeridinde durur, hiçbir sayının üstüne gelmez; yatık telefonda mekânın resmi yazının yanına geçer; sinemanın tabelası kesilmez; Ulus metrosu dönme dolabın yanına, "SATILIK" levhası duvara alındı.
+- **Kabul edilen [Öneri]:** Daramcık'ın Kanal durağında tramvay ve otobüs levhaları yan yana kalır; geçen araç oyuncunun önüne gelince saydamlaşır.
+- **Teknik:** `sim/street/tezgah.ts`, `sim/time/opening.ts` (`openingUzakta`), `sim/street/isaret.ts` (`gorunen`), `sim/play/mekan.ts` (`ERZAKSIZ`), `ui/app.ts` (`serit`).
+- **Sınav:** `tests/turkiye.test.ts`.
+
 ## W4 Açık hava
 
 **Bitti, canlıda.** Yedi oyunun listesinde "Yok" yazan son iki satır. Yeni harita yok; her iş, yeri zaten olan bir mekâna kondu.
