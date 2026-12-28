@@ -31,6 +31,18 @@ export const SOFORLER: Sofor[] = [
     yol: ["\"Bu şarkıda hızlanmıyorum, söz,\" dedi. Şarkı bitti, yavaşladı.", "Nakarata sen de girdin. Aynada göz göze geldiniz; ikiniz de bunu konuşmadınız.", "Tümseği ritme denk getirdi. İlk seferde olmamış, dedi; üç yıldır çalışıyormuş."], son: "Sen inince sesi açtı. Yarım sokak boyunca hâlâ yolcuydun." },
 ];
 
+/** Those who drive one in Warsaw: a white car with a yellow and a red band, and the city's number on the door. In a cab `who` counts them from PL on. */
+export const PL = 100;
+export const SOFORLER_PL: Sofor[] = [
+  { id: "zdzichu", ad: "Pan Zdzichu", plaka: "WA 27M4", look: { skin: 0, hair: 4, style: 1, top: 6, bottom: 1, build: 2, extra: 1 }, gel: "Kornaya basmadı, saatine baktı. İki dakika erkendi; o iki dakikayı sana yazmadı.",
+    yol: ["\"Bu köprü eskiden yoktu,\" dedi. Köprüde değildiniz. Köprüyü yine de anlattı.", "\"Metro iyi de,\" dedi, \"metroda kim konuşacak seninle?\" Yol boyunca o konuştu.", "Radyoda bir polka çaldı. İkiniz de sevmediniz, ikiniz de kapatmadınız."], son: "\"Do widzenia,\" dedi. Paranın üstünü üç kere saydı, üçü de aynı çıktı." },
+  { id: "bozena", ad: "Pani Bożena", plaka: "WA 61K8", look: { skin: 0, hair: 2, style: 3, top: 11, bottom: 1, build: 1, extra: LADY }, gel: "Tam kapının önünde durdu, su birikintisinin öte yanında. Onu da düşünmüş.",
+    yol: ["\"Şemsiye arkada,\" dedi. Arkada dört şemsiye vardı; hiçbiri onun değildi.", "Kırmızıda termosunu açtı. Araba bir anda zencefil koktu, trafik biraz iyileşti.", "\"Yirmi iki yıl anaokulunda çalıştım,\" dedi. Önünüze kıran adama bakışından belliydi."], son: "\"Şapkanı tak,\" dedi. Şapkan yoktu. Arkadaki kutudan birini uzattı, geri aldı: \"Bu Marek'inmiş.\"" },
+  { id: "olek", ad: "Olek", plaka: "WA 90P3", look: { skin: 1, hair: 1, style: 2, top: 9, bottom: 0, build: 0, extra: 0 }, gel: "Yan koltukta bir çello, emniyet kemeri takılı. Sana arkayı gösterdi.",
+    yol: ["\"Gündüz konservatuvar, gece bu,\" dedi. \"İkisinde de sayaç var.\"", "Kasislerde yavaşladı. Senin için değil, çello için; ama sen de yararlandın.", "Bir ara direksiyonda parmaklarıyla bir şey çaldı. Sağa sinyal, ölçünün içindeydi."], son: "\"Perşembe konser var,\" dedi. Bilet uzattı. Üstünde \"şoför indirimi\" yazıyordu." },
+  { id: "rysiek", ad: "Rysiek", plaka: "WA 08T6", look: { skin: 0, hair: 5, style: 0, top: 3, bottom: 0, build: 2, extra: 4 }, gel: "Aynada bir atkı, camda bir atkı, boynunda bir atkı. Üçü de aynı takım.",
+    yol: ["\"Bu yıl olacak,\" dedi. Neyin olacağını sormadın; atkılar anlatıyordu.", "Önünüzdeki tramvayı geçmedi. \"Tramvay geçilmez,\" dedi. \"Tramvaya yer verilir.\"", "Bir çukura girdiniz. \"Bu eski dostum,\" dedi. Çukurun adı Wiesiek'miş."], son: "Parayı aldı, \"berabere,\" dedi. İkiniz de ne oynadığınızı bilmiyordunuz." },
+];
 /** What can come up: before the ride, on the way, or with a hand on the purse. `when` says which of them, `need` what must be so (sim/street/dama.ts). */
 export type Yolluk = Tale & { when: "once" | "yolda" | "son" };
 const T = (when: Yolluk["when"], id: string, need: string, text: string, ...ways: Tale["ways"]): Yolluk => ({ when, id, ...(need ? { need } : {}), text, ways });
@@ -65,9 +77,30 @@ export const YOLLUK: Yolluk[] = [
     ["Yüz lira bırak", null, "\"Ben kimseyi görmedim,\" dedi. Parayı da görmedi; parayı görmeden cebine koydu.", "p-100 r1 y-2"],
     ["Olduğun yerde in", null, "Kapıyı açık bıraktın. Arkandan o kapattı, yavaşça.", "H3 m-2"]),
 ];
+/** The same in Warsaw. */
+export const YOLLUK_PL: Yolluk[] = [
+  T("once", "pl.kopek", "", "Ön koltukta bir köpek oturuyor. Kalkmaya niyeti yok. {ad}: \"O da çalışıyor.\"",
+    ["Arkaya geç", null, "Köpek yol boyunca aynadan sana baktı. İnerken patisini uzattı; sayaçtan sonraki en dürüst selamdı.", "m4 !yildiz"],
+    ["\"Alerjim var\"", ["karizma", 3], "Köpeği arkaya aldı, seni öne. Yerler değişti, bakışlar değişmedi.", "m1", "\"Onun da sana var,\" dedi. Bir sonraki arabayı bekledin.", "m-2 !indir"]),
+  T("yolda", "pl.eldiven", "", "Koltuğun kenarında tek bir eldiven. Yün, kırmızı, içinde bir tramvay kartı.",
+    ["{ada} uzat", null, "Torpido gözünü açtı. İçeride on dokuz eldiven vardı, on dokuzu da tek. \"Yirmi oldu,\" dedi, sesi titredi.", "y3 m5 !yildiz"],
+    ["Kartın sahibini ara", ["zihin", 3], "Kartın üstünden numarayı buldun. Karşıdaki ses önce ağladı, sonra öteki elini sordu.", "y5 m4", "Kart 2009'dan kalmaymış. Eldiven hâlâ sıcaktı.", "m1"]),
+  T("yolda", "pl.radyo", "", "Radyoda bir dinleyici soruyor: pierogi kızartılır mı, haşlanır mı? {ad} sesi açtı. Aynadan sana bakıyor.",
+    ["\"Haşlanır\"", ["karizma", 3], "\"İnsan evladı,\" dedi. Kırmızı ışık bile sizi bekletmeden döndü.", "m3 !yildiz", "Sustu. Anneannesi kızartırmış. Bunu üç sokak sonra söyledi.", "m-2 !eksi"],
+    ["\"Önce haşlanır, ertesi gün kızartılır\"", null, "Arabayı kenara çekti. \"Bunu yazacağım,\" dedi. Yazdı.", "m4 !yildiz"]),
+  T("yolda", "pl.kontrol", "gece", "Yolda bir üfleme kontrolü. {ad} camı indirdi, üfledi; memur cihaza baktı, sonra sana: \"Siz de ister misiniz?\"",
+    ["Üfle", null, "Cihaz sıfır yazdı ya da yazmadı; memur sadece \"iyi geceler\" dedi. Yolcuya ceza yokmuş, merak varmış.", "m2"],
+    ["\"Ben almayayım\"", null, "\"Doğru cevap,\" dedi memur. Sınav olduğunu bilmiyordun.", "m1"]),
+  T("son", "pl.kart", "nakitsiz", "\"Kart?\" dedin. {ad} terminali çıkardı, camdan dışarı uzattı, gökyüzüne doğru tuttu. \"Burada çekiyor,\" dedi. Çekti.",
+    ["Kartı uzat", null, "Yeşil yandı. İkiniz de şaşırmamış gibi yaptınız.", "!banka m1 !yildiz"],
+    ["\"Bankamatikte duralım\"", null, "Durdunuz. Bankamatik dört dilde özür diledi, sonra parayı verdi.", "!banka e-1"]),
+];
 /** Said when nobody is on that tale and it is only a ride. */
 export const DAMA = {
   slogan: "Sarı, kareli, beş dakikaya orada. (Beş dakika bir temennidir.)",
+  sloganPl: "Beyaz, sarı kırmızı kuşaklı, beş dakikaya orada. (Beş dakika burada da bir temennidir.)",
+  yokPl: ["Yakınında araç yok. Haritada altı tane görünüyor; altısı da vardiya değiştiriyor.", "Kimse kalmamış. Yağmurda bütün şehir aynı anda aynı arabayı çağırıyor."],
+  geliyorPl: ["{ad} geliyor, {plaka}. {n} dakika, ışıklar izin verirse.", "{plaka}, {ad}. {n} dakikaya orada; yalnız önündeki tramvayı geçmiyor."],
   yok: ["Yakınında araç yok. Haritada altı tane görünüyor; altısı da çay içiyor.", "Durakta kimse kalmamış. Yağmur bir taksiciyi iki şeye dönüştürür: zengin ya da görünmez."],
   geliyor: ["{ad} yola çıktı, {plaka}. {n} dakika.", "{plaka}, {ad}. {n} dakikaya orada; dükkânların önünden geliyor, hepsine selam veriyor."],
   gitti: "{ad} altı dakika bekledi, iki kere kornaya bastı, gitti. Yıldızın bir eksildi.",

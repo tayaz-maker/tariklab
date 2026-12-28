@@ -5,7 +5,7 @@ import type { Gig, Meet, Msg, Wheels, World } from "../core/types.ts";
 import { yediemin } from "../sim/crime/karakol.ts";
 import { burasi, ulkesi } from "../sim/yer.ts";
 import { semtte } from "../world/areas/index.ts";
-import { cagir, damaWhy, kareliBirak, kareliOf, kareliler, saati, soforOf, taksiSemtleri, ucret, vazgec, yerler } from "../sim/street/dama.ts";
+import { cagir, damaWhy, kareliBirak, kareliOf, kareliler, plakasi, saati, soforOf, taksiSemtleri, ucret, vazgec, yerler } from "../sim/street/dama.ts";
 import { DAMA, KARELI } from "../world/street/dama.ts";
 import { clockText, dateText, dayOf, minuteOf, todOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
@@ -270,7 +270,7 @@ function damaCard(w: World): string {
     out = kareliOf(w),
     near = out || w.place ? null : kareliler(w).filter((q) => q.var).sort((a, b) => Math.hypot(a.x - w.player.x, a.y - w.player.y) - Math.hypot(b.x - w.player.x, b.y - w.player.y))[0],
     s = t ? soforOf(t) : null;
-  return `<div class="ph-job dama"><b>Dama</b><small>${t && s ? `${esc(s.ad)} · ${esc(s.plaka)}<br>${t.st === "yolda" ? `${Math.max(1, t.son - m)} dakikaya ${esc(areaName(t.at[0], t.at[1]))} önünde` : t.st === "bekler" ? `kapıda bekliyor · ${Math.max(0, t.son - m)} dk` : t.st === "tasir" ? "yoldasınız" : "durağa dönüyor"}` : `${esc(DAMA.slogan)}<br>Senin yıldızın ${puan} · mahalle içi ${tl(ucret(m))}`}</small>
+  return `<div class="ph-job dama"><b>Dama</b><small>${t && s ? `${esc(s.ad)} · ${esc(plakasi(w, t))}<br>${t.st === "yolda" ? `${Math.max(1, t.son - m)} dakikaya ${esc(areaName(t.at[0], t.at[1]))} önünde` : t.st === "bekler" ? `kapıda bekliyor · ${Math.max(0, t.son - m)} dk` : t.st === "tasir" ? "yoldasınız" : "durağa dönüyor"}` : `${esc(ulkesi(burasi(w)) === "pl" ? DAMA.sloganPl : DAMA.slogan)}<br>Senin yıldızın ${puan} · mahalle içi ${tl(ucret(m))}`}</small>
       ${t && (t.st === "yolda" || t.st === "bekler") ? `<div class="ph-two">${act(`yol:${t.c.x.toFixed(1)}:${(t.st === "bekler" ? t.c.y : t.at[1]).toFixed(1)}`, "Yanına git", t.st === "bekler" ? "" : "daha gelmedi", "go")}${act("damadur", "Vazgeç")}</div>` : `<div class="ph-two three">${yerler(w).map((q) => act(`dama:${q.id}`, q.ad, why)).join("")}</div>`}
       ${t ? `<small>${esc(t.ad)} · ${tl(t.ucret)}</small>` : `<small>Semtler arası</small>${taksiSemtleri(w, m).map((q) => act(`dama:${q.id}`, `${q.ad} · ${tl(q.fare)}`, why || q.off, "go")).join("")}`}
       ${w.place && !out ? "" : `<small>${out ? `Kareli moped sende · ${saati(w, out).n} dk · ${tl(saati(w, out).sum)}` : `Kareli moped: ${tl(KARELI.acilis)} açılış, dakikası ${tl(KARELI.dakika)}. En yakını ${near ? esc(areaName(near.x, near.y)) : "bugün yok"}.`}</small>

@@ -12,6 +12,7 @@ import { ARKA } from "../../render/yol/duraklar.ts";
 import { SURE, YOLU, ciz } from "../../render/yol/index.ts";
 import { type Sahne, type Tur, gidilen, hizi } from "../../render/yol/kit.ts";
 import { soforOf, taksiVaris } from "../../sim/street/dama.ts";
+import { PL } from "../../world/street/dama.ts";
 import { busPace } from "../../sim/street/otobus.ts";
 import { duraklar, rideX } from "../../sim/street/tram.ts";
 import { KINDS } from "../../sim/street/wheels.ts";
@@ -79,7 +80,7 @@ function kur(w: World, key: string): Yol {
   if (tur === "dolmus") q.renk = il === "istanbul" ? "#ffc21f" : "#3a7ad0";
   if (tur === "vapur") q.nereden = semtAdi(nerden);
   if (tur === "otogar") Object.assign(q, { nereden: sehir(nerden), nereye: sehir(y.to), soz: laf("otogar") });
-  if (tur === "taksi") Object.assign(q, { o: soforOf({ who: Math.floor(hash(w.seed, m, 80) * 4) } as never)?.look, soz: laf("taksi") });
+  if (tur === "taksi") Object.assign(q, { o: soforOf({ who: (il === "varsova" ? PL : 0) + Math.floor(hash(w.seed, m, 80) * 4) })?.look, soz: laf("taksi") });
   if (tur === "araba" || tur === "motor") q.renk = css(PAINT[(benim?.col ?? 0) % PAINT.length]);
   if (tur === "misafir") Object.assign(q, { o: w.npcs.find((n) => `misafir:${n.id}` === y.how)?.look, renk: css(PAINT[(y.misafir?.araba ?? 3) % PAINT.length]) });
   // on the way to a place one hears what is said of it there

@@ -1,6 +1,7 @@
 import { HERE } from "../world/district.ts";
 import { allHere } from "../core/late.ts";
 import { kareliler, soforOf } from "../sim/street/dama.ts";
+import { PL } from "../world/street/dama.ts";
 import { gorusNow } from "../sim/crime/gorus.ts";
 import { olayAraclar } from "../sim/street/body.ts";
 import { akis } from "../sim/street/akis.ts";
@@ -41,7 +42,7 @@ export function streetTraffic(w: World, f: Frame, m: number): Vehicle[] {
     const cab = w.taksi;
     if (cab && (cab.st !== "yolda" || m >= cab.m)) {
       const [qx, qy] = cab.st === "tasir" ? f.at("player", cab.c.x, cab.c.y) : [cab.c.x, cab.c.y];
-      traffic.push({ c: { ...cab.c, k: "taksi" }, x: qx, y: qy, a: cab.c.a, who: soforOf(cab).look, me: false, load: false });
+      traffic.push({ c: { ...cab.c, k: "taksi", ...(cab.who >= PL ? { mod: ["waw"] } : {}) }, x: qx, y: qy, a: cab.c.a, who: soforOf(cab).look, me: false, load: false });
     }
     // whoever is after the player
     w.chase?.units.forEach((u) => {
