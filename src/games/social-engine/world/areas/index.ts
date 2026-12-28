@@ -86,6 +86,14 @@ export const SEMTLER: Kayit[] = [
     haber: "Ümraniye’de metrodan çıkınca fırın kokusunu izle. Sabah servisini beklerken aynı bankta gece vardiyasıyla tanışırsın." },
   { id: "sariyer", on: "sar.", ad: "Sarıyer", ilce: "sariyer", sube: "Yokuş Han", istasyon: "Boğaziçi Üniversitesi", yuru: 2, getir: () => import("./istanbul/sariyer/sariyer.ts"),
     haber: "Hisarüstü’nde metrodan çık. Bir yanda kütüphane, bir yanda Güney Kapı. Hangisine gideceğini çimde oturanlara sorma." },
+  { id: "gaziosmanpasa", on: "gop.", ad: "Gaziosmanpaşa", ilce: "gaziosmanpasa", sube: "Yokuş Han", istasyon: "Taşköprü", yuru: 14, getir: () => import("./istanbul/gaziosmanpasa/gaziosmanpasa.ts"),
+    haber: "Taşköprü’den meydana çık. Alt katta paça kıvrılır, üst katta kira konuşulur." },
+  { id: "beykoz", on: "byk.", ad: "Beykoz", ilce: "beykoz", sube: "İnci Han", getir: () => import("./istanbul/beykoz/beykoz.ts"),
+    haber: "Kanlıca’da inince yoğurdu al, vapurun düdüğünü dinle. Köşkteki davetin öteki kapısı Göksu’ya açılıyor." },
+  { id: "bakirkoy", on: "bkr.", ad: "Bakırköy", ilce: "bakirkoy", sube: "Peron Han", istasyon: "Özgürlük Meydanı", yuru: 2, getir: () => import("./istanbul/bakirkoy/bakirkoy.ts"),
+    haber: "Özgürlük Meydanı’nda tren yolcusu tiyatro kuyruğuna karışır. Eski iskeleden tekne kalkmıyor, kıyıdan bisikletle dön." },
+  { id: "atasehir", on: "ats.", ad: "Ataşehir", ilce: "atasehir", sube: "Tuğla Han", istasyon: "İçerenköy", yuru: 3, getir: () => import("./istanbul/atasehir/atasehir.ts"),
+    haber: "İçerenköy’den yukarı bakınca önce vinçleri görürsün. Akşam servisleri dönünce çarşıdaki son masa boşalır." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
 ];
 export const semtAdi = (id: string): string => SEMTLER.find((s) => s.id === id)?.ad ?? id;
