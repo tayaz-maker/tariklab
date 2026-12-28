@@ -1628,7 +1628,7 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 
 ## G9 Türkiye denetiminin düzeltmeleri
 
-**Yazıldı, yayınlanmadı.** Astra Beşiktaş, Çankaya ve Karşıyaka'da birer hayat yaşadı, dokuz semte uğradı ve yirmi dokuz bulgu yazdı (konu #590). Beşi G8 ile zaten düzelmişti (vapur düdüğü, "Simge da", mahalle kartı, Martı, buluşma yeri).
+**Bitti, canlıda.** Astra Beşiktaş, Çankaya ve Karşıyaka'da birer hayat yaşadı, dokuz semte uğradı ve yirmi dokuz bulgu yazdı (konu #590). Beşi G8 ile zaten düzelmişti (vapur düdüğü, "Simge da", mahalle kartı, Martı, buluşma yeri).
 
 - **İlk günün kilidi:** ilk sabah Daramcık'tan taşınan "bugün ilk günün" yazısında kalıyor, gün atlayamıyordu. Başka semtte ev tutan için ilk sabah biter; yalnız gezmeye giden onu evinde bulur.
 - **İniş yeri:** raylı yolculuk tabelanın son durağında bırakır (Karşıyaka İskele). T4 ve T5 bütün tabelalarda tramvaydır.

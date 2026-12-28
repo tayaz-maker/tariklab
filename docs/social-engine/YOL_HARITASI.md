@@ -97,7 +97,7 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **G6** | **Varşova'nın tamamı:** Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów; beş özel mülk; neon avı, Wisła gemisi, Praga'da pazarlık; şehrin kendi otobüsü, tramvayı, metrosu, taksisi ([G6](PAKETLER.md#g6-varşovanın-tamamı)) | **Bitti, canlıda** | — |
 | **G7** | **Varşova'nın düğünü ve raconu:** iki günlük wesele, Praga'da Pani Bożena'nın masası ([G7](PAKETLER.md#g7-varşovanın-düğünü-ve-raconu)) | **Bitti, canlıda** | 1 var |
 | **G8** | **Varşova denetiminin düzeltmeleri:** dolmuş kalktı, boş tezgâhlar doldu, para birimi, taksi, levhalar ([G8](PAKETLER.md#g8-varşova-denetiminin-düzeltmeleri)) | **Bitti, canlıda** | 1 var |
-| **G9** | **Türkiye denetiminin düzeltmeleri:** ilk günün kilidi, iniş yeri, peşin toplam, boş tezgâh, kapatma düğmesi ([G9](PAKETLER.md#g9-türkiye-denetiminin-düzeltmeleri)) | **Yazıldı, yayınlanmadı** | |
+| **G9** | **Türkiye denetiminin düzeltmeleri:** ilk günün kilidi, iniş yeri, peşin toplam, boş tezgâh, kapatma düğmesi ([G9](PAKETLER.md#g9-türkiye-denetiminin-düzeltmeleri)) | **Bitti, canlıda** | |
 | **W4** | **Açık hava:** on bir uğraş, altı tepe, çadır, üç yeni el oyunu; yedi oyunun listesinde "Yok" kalan son iki satır ([W4](PAKETLER.md#w4-açık-hava)) | **Bitti, canlıda** | 1 var |
 | W5–W8 | Yeni şehirler | Sonra (Claude) | |
 

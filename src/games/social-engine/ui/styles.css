@@ -218,7 +218,7 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; background: #2a164
 .sheet.intro .eyebrow { font-size: 12px; color: var(--gold); }
 .x { position: sticky; float: right; top: 0; right: 0; z-index: 3; margin: 0 -8px 0 0; padding: 0; display: grid; place-items: center; }
 .x .ico { width: 24px; height: 24px; }
-.kaydi > .x::before { content: ""; position: absolute; z-index: -1; top: -10px; bottom: -3px; right: -12px; width: 100vw; background: #1b1235; box-shadow: 0 2px 0 #4a3590; }
+.kaydi > .x::before { content: ""; position: absolute; z-index: -1; top: -10px; bottom: -3px; right: -8px; width: 100vw; background: #1b1235; box-shadow: 0 2px 0 #4a3590; }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 6px; }
 /* the book: one row of pictures across the top that stays in reach, whatever page is open */
 .sheet.book { display: flex; flex-direction: column; overflow: hidden; padding: 4px 12px 10px; height: min(720px, 100%); }

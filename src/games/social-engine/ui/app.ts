@@ -1036,8 +1036,13 @@ function setIcon(el: HTMLElement, name: string): void {
 /** How far down the cards reach on either side of a phone held upright: what is drawn over the street keeps clear of them. */
 let cards = { at: -1e9, left: 0, right: 0, toast: 0, words: { left: 0, right: 0, top: 0, bottom: 0 }, dolu: [] as Kutu[] };
 const KARTLAR = ["#need", "#goal", "#job", "#self", "#ping", "#arrange", "#feed", "#mini-open", "#hud .me", "#hud .clock", "#toast", "#prompt", "#coach", "#stick .ring", ".keys", "#horn", "#dash", "#zoom"];
+let haritaVardi = true;
 function cardsEnd(now: number): typeof cards {
   // (for the half second in which a notice is still sliding to its place, it is looked at with every picture)
+  // (the corner map leaves the picture for an announcement and for a room: when it is back, the street signs have to know in that very picture)
+  const haritaVar = $("banner").hidden && !$("mini-open").hidden;
+  if (haritaVar !== haritaVardi) cards.at = -1e9;
+  haritaVardi = haritaVar;
   if (now - cards.at > (toastUntil - now > MOTION.toast - 500 ? 0 : 300)) {
     const foot = (id: string): number => ($(id).hidden ? 0 : $(id).getBoundingClientRect().bottom);
     const { left, right, top, bottom } = $("toast").getBoundingClientRect();
