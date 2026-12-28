@@ -928,7 +928,7 @@ yalnız başına bırakandan belirgin biçimde sık başarır; metin taraması d
 - **Kart (mahalle görevi ve günlük ödül):** Defter › Mahallen'de her sabah on altı küçük işten üçü durur (bir kediyi sev, üç kişiye selam ver, bir bankta otur). Bitirilen bir damgadır; on iki damga beş ödülden birini getirir. **Kaçırılan gün ceza getirmez, geri sayım yoktur.**
 - **Hediye:** telefondan altı paketten biri (₺9–26) kurye ile yollanır; elli dakikada varır, gece verilen sabaha kalır. Herkesin sevdiği ve sevmediği birer şey vardır; üçte biri karşılık yollar. Aynı kişiye on günde bir.
 - **Taş, kâğıt, makas:** kaldırımda, arası iyi olan biriyle günde bir el. İkiye gelen kazanır; karşıdakinin yüzü dört seferde üç doğruyu söyler ve yüzleri okumak kişiden kişiye değişir.
-- **Raf:** yirmi sekiz rozet ve dört takım (plak, kartpostal, deniz camı, eski para; sekizer parça). Kutu haftada ₺6, kıyı yağmurdan sonra, bir de zarf. Dört ipucu dört gerçek yerdir.
+- **Raf:** yirmi dokuz rozet ve dört takım (plak, kartpostal, deniz camı, eski para; sekizer parça). Kutu haftada ₺6, kıyı yağmurdan sonra, bir de zarf. Dört ipucu dört gerçek yerdir.
 
 ---
 
@@ -1600,6 +1600,28 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Denetimde düzelen:** üç lokantanın masası yan binanın duvarına giriyordu, binalar genişledi; park eden yedi araçtan altısı ve bir şerit çakışıyordu, kaydı; Plac Zamkowy'nin faytonunda Adalar'ın turu çıkıyordu, artık çıkmıyor.
 - **Teknik:** `world/play/varsovaoyun.ts`, `sim/play/semtoyun.ts` (`neonGrup`, `hatOf`), `world/street/dama.ts` (`SOFORLER_PL`), `world/areas/varsova/*/*.mulk.ts`, `render/varsova/`, `ui/street/varsova.ts`.
 - **Sınav:** `tests/semtoyun.test.ts`, `tests/varsova-kart.test.ts`, `tests/dogum.test.ts` (rehber), `tests/dama.test.ts`, `tests/semtler.test.ts`, `tests/ozel.test.ts`, `tests/varsova.test.ts`.
+
+## G7 Varşova'nın düğünü ve raconu
+
+**Yazıldı, yayınlanmadı.** İkisi de G5 ve G6'da öneri olarak durmuştu.
+
+- **Wesele, iki gün:** Varşova'da nikâhı kıyılan, doksan gün içinde üst katta bir salon tutar (itfaiye salonu, Kültür Evi, saray bahçesinde çadır). Cumartesi beşte dört sahne: ekmek ve tuz, "gorzko", gece yarısı duvak ile kravat, zarflar. Pazar ikide bir daha: dünkü bigos. Zarflar masrafı aşağı yukarı çıkarır. Gitmeyenin eşi tek başına dans eder.
+- **Praga'nın masası:** avlunun dibinde Pani Bożena'nın limonlu çayı; Karagümrük'teki kuralın aynısı, sözü ve on meselesi Praga'nın kendi.
+- **Teknik:** `sim/family/wesele.ts`, `world/family/wesele.ts`, `world/crime/raconpl.ts`, `sim/crime/racon.ts` (`dil`). Kayıtta `player.wesele` (seçmeli).
+- **Sınav:** `tests/wesele.test.ts`, `tests/racon.test.ts`.
+
+## W4 Açık hava
+
+**Yazıldı, yayınlanmadı.** Yedi oyunun listesinde "Yok" yazan son iki satır. Yeni harita yok; her iş, yeri zaten olan bir mekâna kondu.
+
+- **On bir uğraş, günde bir basamak** (üç ile beş arası): yelken ve ondan sonra rüzgâr sörfü (Karşıyaka), kürek takımı (Beykoz), yamaç paraşütü ve kaçak avcı nöbeti (Gölbaşı), mini golf (Konak, Etimesgut), golf (Wilanów), batığa dalış (Adalar), drone yarışı (Gaziemir), motor gösterisi (Sincan), mantar günü (Żoliborz). Her birinin ayı, saati, bedeli ve düşünce söylenen sözü var. Üçünü bitirene "Açık Hava" rozeti.
+- **Zirve defteri:** Kayışdağı, Yücetepe, Balçova sırtı, Hüseyin Gazi, Uzundere sırtı, Kopiec. Her biri bir kere.
+- **Çadır:** Balçova ve Kayışdağı. Akşam kurulur, sabah yedide biter; sekiz ayrı gece.
+- **Mühürlü testi:** batığın son dalışında bulunur. Müzeye haber vermek itibar, satmak para getirir ve iki hafta sonra duyulur. Üç gün susana eğitmenin haberi yeter.
+- **Üç yeni el oyunu:** golf (duvar, değirmen, güç), kanat (paraşüt ve drone), yelken (rüzgâra karşı zikzak). Hepsi zarla da geçilir.
+- **Kurallar:** av hayvanı vurulmaz; mantarda hangisinin yendiği yazmaz; gösteri motoru ekip, kask ve sağlıkçı olmadan çıkmaz.
+- **Teknik:** `sim/play/acikhava.ts`, `world/play/acikhava.ts`, `sim/play/el7.ts`, `ui/play/el7.ts`; kayıtta `player.acik` (seçmeli). Yeni şans `rnd2`.
+- **Sınav:** `tests/acikhava.test.ts`, `tests/el.test.ts`.
 
 ## V5 Duraklar
 

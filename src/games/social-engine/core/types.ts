@@ -621,6 +621,10 @@ export type Player = {
     nikah?: number };
   /** Polish (sim/street/lehce.ts): how well each word is known, a digit for each; the day of the last lesson; what is being asked; the day of the examination; the paper. */
   dil?: { k: string; g: number; d?: { l: number[]; n: number; o: number[]; ters?: boolean; sinav?: true }; sinav?: number; b1?: true };
+  /** Under the open sky (sim/play/acikhava.ts): how many steps of each have gone well, the best hand (of a hundred), the day it was finished; hills, nights in a tent; the jar in the wreck: 1 found, 2 told of, 3 sold, and since when. */
+  acik?: { d: Record<string, { n: number; en?: number; bit?: number }>; zirve: string[]; kamp: number; testi?: 1 | 2 | 3; testiG?: number };
+  /** The two days after the registry in Warsaw (sim/family/wesele.ts): the room, the Saturday, how many scenes are behind one, over. */
+  wesele?: { s: number; g: number; adim: number; bitti?: 1 };
   pazarlik?: { y: string; g: number; i: number; iste: number; sabir: number; elle?: 1 | 2; kusur?: 1; yuru?: 1 };
   /** The matches one has been to, by quarter: the day of the last, how each ended (g, b, m), the season one has a seat for. */
   tribun?: Record<string, { gun: number; son: string; cikti?: 1; kombine?: number }>;

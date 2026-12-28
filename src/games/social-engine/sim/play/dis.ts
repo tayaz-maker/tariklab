@@ -28,6 +28,7 @@ import { daireAct, daireView, dVizeAct, dVizeGrup } from "../street/daire.ts";
 import { lehceAct, lehceView } from "../street/lehce.ts";
 import { sghAct, sghView } from "../work/sgh.ts";
 import { YOL_LABEL, acentePress, acenteSheet, pasaportGrup, pasaportPress, pasaportYeri, yolAct, yolBaslik, yolCall, yolDates, yolDo, yolLines, yolMinute, yolNow, yolTale } from "./yol.ts";
+import { weseleAct, weseleDates, weseleKim, weseleMinute, weseleTale } from "../family/wesele.ts";
 import { ZAN_LABEL, zanAct, zanBaslik, zanCall, zanDates, zanDo, zanKim, zanLines, zanMinute, zanNow, zanTale } from "./zanaat.ts";
 import { cakisAct, cakisBaslik, cakisKim, cakisMinute, cakisTale, cakisYuzsuz } from "../people/cakisma.ts";
 import { conkPress, conkSheet, conkSoz } from "../people/conk.ts";
@@ -111,6 +112,12 @@ const questions = new Map<string, Question>([
     title: (w, at) => vefaBaslik(w, at),
     answer: (...args) => vefaAct(...args),
     face: (w, at) => portrait(vefaKim(w, at)),
+  }],
+  ["wesele", {
+    story: (_, at) => weseleTale(at),
+    title: () => "Wesele",
+    answer: (w, at, i, ok) => weseleAct(w, at, i, ok, ask(w)),
+    face: (w) => portrait(weseleKim(w)),
   }],
   ["zan", {
     story: (w, at) => zanTale(w, at),
@@ -205,6 +212,7 @@ export function disMinute(w: World, m: number): void {
   donemMinute(w, m, ask(w));
   vefaMinute(w, m);
   zanMinute(w, m);
+  weseleMinute(w, m, ask(w));
   edebMinute(w, m);
   cakisMinute(w, m);
   if (m % 5) return;
@@ -217,7 +225,7 @@ export function disDates(w: World): { id: string; m: number; title: string; note
     { mo, d } = dateOf(m),
     // the lamps are spoken of a fortnight before they are lit
     soon = mo === 7 && d >= 6 && d < 20 ? [{ id: "luna", m: (dayOf(m) + 20 - d) * DAY + hm(18), title: LUNA.ad, note: "Selvili pazar yeri, 5 Ağustos'a kadar" }] : [];
-  return [...kupaDates(w), ...soon, ...yolDates(w), ...donemDates(w), ...vefaDates(w), ...zanDates(w), ...edebDates(w)];
+  return [...kupaDates(w), ...soon, ...yolDates(w), ...donemDates(w), ...vefaDates(w), ...zanDates(w), ...edebDates(w), ...weseleDates(w)];
 }
 /** Every tick of it: whoever runs, runs (sim/engine.ts). */
 export const disTick = (w: World): void => olayTick(w, ask(w));

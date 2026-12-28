@@ -120,7 +120,7 @@ export const UYGUN: Record<string, Uygun> = {
   // Warsaw: a milk bar is a `lezzet`, a vodka bar a `bar`; what belongs to Turkey stays there
   srodmiescie: { olur: ["kulup", "bar", "manzara", "sahne", "sinema", "muze", "lezzet", "gazoz", "atolye"], olmaz: TURKIYENIN, icki: true },
   mokotow: { olur: ["okulbahcesi", "koru", "bar", "bisiklet", "lezzet", "gazoz", "spor"], olmaz: TURKIYENIN, icki: true },
-  pragapolnoc: { olur: ["pazar", "atolye", "bar", "kulup", "sahne", "muze", "ziyaret", "lezzet"], olmaz: TURKIYENIN, icki: true },
+  pragapolnoc: { olur: ["pazar", "atolye", "bar", "kulup", "sahne", "muze", "ziyaret", "lezzet", "racon"], olmaz: TURKIYENIN.filter((t) => t !== "racon"), icki: true },
   wola: { olur: ["bar", "sanayi", "muze", "spor", "gazoz", "lezzet"], olmaz: TURKIYENIN, icki: true },
   zoliborz: { olur: ["koru", "bisiklet", "sinema", "spor", "ziyaret", "lezzet"], olmaz: TURKIYENIN, icki: true },
   wilanow: { olur: ["muze", "koru", "bisiklet", "spor", "lezzet"], olmaz: TURKIYENIN, icki: true },

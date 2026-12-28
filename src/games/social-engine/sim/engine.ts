@@ -79,7 +79,8 @@ import { passengerTick } from "./street/yolcu.ts";
 import { quarterMinute } from "./street/quarter.ts";
 import { halMinute } from "./body/hal.ts";
 import { aksMinute } from "./play/aksam.ts";
-import { disMinute, disTick } from "./play/dis.ts";
+import { disMinute, disTick, sorDis } from "./play/dis.ts";
+import { weseleMinute } from "./family/wesele.ts";
 import { dogMinute, dogTick } from "./people/kopek.ts";
 import { secretStep } from "./people/secret.ts";
 import { burasi, disarida, evSemti, evdenUzak, semtiOf, ulkesi, yerles } from "./yer.ts";
@@ -331,6 +332,7 @@ function elsewhere(w: World, m: number): void {
   if (w.player.racon) raconMinute(w, m);
   mekanMinute(w, m); // (a table left standing, a name in a book)
   kayipMinute(w, m); // (and so does this one, when the red lamp goes out)
+  if (w.player.wesele) weseleMinute(w, m, (id, what, own) => sorDis(w, id, what, own));
 }
 
 /** The same for days that are only told of (sim/time/years.ts): everything with a date of its own, and nothing that walks. */

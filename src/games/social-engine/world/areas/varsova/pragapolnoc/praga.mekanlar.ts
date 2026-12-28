@@ -84,4 +84,15 @@ export const MEKANLAR: Mekan[] = [
         olur: ["Bardakların sapını aynı yana çevirdin. Ivan tek hamlede hepsini topladı.", "“Şu birini bırak.” Ivan dibinde iki erik kalanı sana geri verdi."] },
     ],
   },
+  {
+    id: "prg.masa", tur: "racon", ad: "Pani Bożena’nın arka masası", x: 75.5, y: 20.5, yer: "prg.konak", saat: [hm(10), hm(24)],
+    karsila: ["Avlunun dibinde bir masa, dört tabure, bir limon. Limon kesilmişse mesele var demek.", "Pani Bożena bezi omzuna attı, seni baştan aşağı okudu, çayı yine de koydu."],
+    isler: [
+      { id: "dama", ad: "Pan Zenek’le dama oyna", dk: 40, zar: ["zihin", 5], etki: "m4 zi2", olmazEtki: "m1 zi1",
+        olur: ["Son taşını dama yaptın. Pan Zenek kırk yıldır ilk kez tahtayı kendi topladı.", "Bir taş feda ettin, üçünü aldın. “Kimden öğrendin?” dedi. Ondan."],
+        olmaz: ["Pan Zenek konuşarak oynadı, sen dinleyerek kaybettin. Hikâye de yarım kaldı.", "Taşların bitti, onunkiler sıraya girdi. “Çay da benden,” dedi, teselli olsun diye."] },
+      { id: "limon", ad: "Limonu kes, bardakları diz", dk: 20, etki: "m3 i0.4",
+        olur: ["On iki dilim, on iki bardak. Pani Bożena dilimleri tek tek ışığa tuttu, birini geri verdi.", "Tepsiyi avluya sen çıkardın. Herkes çayına baktı, sonra sana, sonra yine çayına."] },
+    ],
+  },
 ];

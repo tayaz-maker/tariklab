@@ -10,6 +10,7 @@ export const RAKIP: Record<string, Rakip> = {
   ulus: { tayfa: "Kantarcılar", reis: "Dirhem Şaban", yer: "hanın kahvesi", taban: 24 },
   mamak: { tayfa: "Kırk Basamak", reis: "Soba Cevat", yer: "istasyonun kahvesi", taban: 28 },
   karabaglar: { tayfa: "Talaşlılar", reis: "Rende Osman", yer: "sanayinin kahvesi", taban: 26 },
+  praga: { tayfa: "Alt Avlu", reis: "Uzun Maniek", yer: "kemerin altı", taban: 30 },
   // at home it is the two crews of the street (turf.ts), over a table in the coffee house instead of a corner
   daramcik: { tayfa: "Bulutlar", reis: "Bulut Ferdi", yer: "Selvili köşesi", taban: 34 },
 };

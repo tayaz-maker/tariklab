@@ -39,6 +39,9 @@ aynı adla durur. Örnek: fatura → `sim/money/bills.ts`, `world/money/bills.ts
 | SGH Management: başvuru, kayıt, dönem harcı, kulüpler, denklik | `sim/work/sgh.ts`, sözleri ve takvimi `world/work/sgh.ts`; ders ve sınav `sim/work/school.ts` | `tests/sgh.test.ts` |
 | Varşova'da ev, kira, çalışma mektubu, kâğıtsız iş, vergi iadesi | `sim/money/varsova.ts`, sözleri ve fiyatları `world/money/varsova.ts`; zlotynin yılları `core/para.ts` | `tests/varsovaevi.test.ts` |
 | Polonyalı doğmak: geçmişler, aile, ilk sabah, e-vize, Türkiye'de ikamet, Varşova'da nikâh | `world/family/pl.ts`, `sim/time/dogum.ts`, `sim/time/acilis.ts`, `world/time/acilis.ts`, `sim/street/gurbet.ts`, `world/street/gurbet.ts`; nikâh `sim/family/wedding.ts` | `tests/dogum.test.ts` |
+| Açık hava: yelken, kürek, paraşüt, golf, dalış, drone, gösteri, nöbet, mantar, çadır, tepeler | `world/play/acikhava.ts`, `sim/play/acikhava.ts`; el oyunları `sim/play/el7.ts`, `ui/play/el7.ts` | `tests/acikhava.test.ts`, `tests/el.test.ts` |
+| Varşova'da iki günlük düğün | `sim/family/wesele.ts`, `world/family/wesele.ts` | `tests/wesele.test.ts` |
+| Praga'nın raconu | `world/crime/raconpl.ts`, `sim/crime/racon.ts` | `tests/racon.test.ts` |
 | Varşova'nın kendi oyunları: neon avı, Wisła gemisi, Praga'da pazarlık | `world/play/varsovaoyun.ts`, `sim/play/semtoyun.ts` | `tests/semtoyun.test.ts` |
 | Varşova'nın kartları: telefonun arka planı, memleketler, Yabancılar Dairesi, nikâh, dil defteri | `render/varsova/`, `ui/street/varsova.ts`, `ui/scene.ts` (`TOPRAK_PL`), `ui/phone.ts` (`wall`) | `tests/varsova-kart.test.ts` |
 | Varşova'nın kendi günleri | `world/time/plgun.ts`, `sim/time/days.ts` | `tests/varsovaevi.test.ts` |

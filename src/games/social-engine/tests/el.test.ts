@@ -6,12 +6,13 @@ import { DEMIR, NISAN, PIST, demirHiz, halka, itis, salinim, solukta, type Bilek
 import { BILARDO, enIyi, type Bilardo } from "../sim/play/el3.ts";
 import { MASAJ, degeri, type Masaj } from "../sim/play/el5.ts";
 import { ILMEK, KARE, RAKET, gecis, kareDeger, type Ilmek, type Kare, type Raket } from "../sim/play/el6.ts";
+import { YELKEN, cekis, saha, type Golf, type Yelken } from "../sim/play/el7.ts";
 import { ONDA, YETER } from "../sim/play/oyun.ts";
 import { hash } from "../core/rng.ts";
 import { ATES, KABLO, TEL, TEZGAH, elsiz, istek, kabloY, kasikta, oyna, yolu, type Ates, type Giris, type Kablo, type OyunId, type Tel, type Tezgah } from "../sim/play/el.ts";
 
 /** The eight of a cellar, a hoop, a road, the water and a green table (sim/play/el3.ts, sim/play/el4.ts, sim/play/el6.ts) are asked the same things further down, against what it takes to win them. */
-const DIS = ["bilardo", "basket", "yaris", "kulac", "kurek", "vapur", "tirtil", "raket"] as const satisfies readonly OyunId[],
+const DIS = ["bilardo", "basket", "yaris", "kulac", "kurek", "vapur", "tirtil", "raket", "golf", "kanat", "yelken"] as const satisfies readonly OyunId[],
   ALL = (Object.keys(TEZGAH) as OyunId[]).filter((id): id is Exclude<OyunId, (typeof DIS)[number]> => !(DIS as readonly string[]).includes(id)),
   HARD = [0, 1, 2, 3, 4, 5],
   mean = (l: number[]): number => l.reduce((a, b) => a + b, 0) / l.length,
@@ -317,7 +318,7 @@ test("a breath held steadies a hand and held too long unsteadies it; ten is in t
 
 // ---- a cellar, a hoop, a road, the water -------------------------------------------------------------------------------------------------------------------------
 /** What it takes to have won, as the rules have it (sim/play/oyun.ts, sim/play/su.ts); a boat and two machines are not won, they are done well. */
-const CIZGI: Record<(typeof DIS)[number], (z: number) => number> = { bilardo: (z) => YETER[z], basket: (z) => ONDA[z], yaris: () => 0.62, kulac: () => 0.62, kurek: () => 0.7, vapur: () => 0.6, tirtil: () => 0.6, raket: () => 0.55 };
+const CIZGI: Record<(typeof DIS)[number], (z: number) => number> = { bilardo: (z) => YETER[z], basket: (z) => ONDA[z], yaris: () => 0.62, kulac: () => 0.62, kurek: () => 0.7, vapur: () => 0.6, tirtil: () => 0.6, raket: () => 0.55, golf: () => 0.6, kanat: () => 0.6, yelken: () => 0.6 };
 test("a heart is kept going by pushes that are deep enough, quick enough and let go of: too soft, too slow or never quite up is worth less each", () => {
   // what is in front of whoever presses is what a course says: 100 to 120 a minute, and green is five to six centimetres of seven and a half
   assert.ok(60 / MASAJ.vurus >= 100 && 60 / MASAJ.vurus <= 120 && MASAJ.adet === 30);
@@ -379,6 +380,28 @@ test("the eight out of the house: a hand that is late and lets go now and then d
   }
   // the boat forgives everybody; it is an hour on the water
   for (const z of [0, 5]) assert.ok(play("kurek", 7919, z, 0.14, 0.08) >= 0.75);
+});
+
+test("a wing tells a quick eye from a slow one; a sail is not worked up into the wind by whoever points at the buoy, nor a ball round a wall by whoever points at the flag", () => {
+  const gec = (z: number, late: number, slip: number): number => mean(Array.from({ length: 12 }, (_, q) => {
+    const s = TEZGAH.kanat.kur((q + 1) * 7919, z, z), was: Giris[] = [];
+    for (let i = 0; i < 100 * 60 && !TEZGAH.kanat.bitti(s); i++) {
+      was.push(TEZGAH.kanat.kendi(s));
+      TEZGAH.kanat.adim(s, 1 / 60, hash(q, Math.floor(i / 12), 9987) < slip ? elsiz() : was[Math.max(0, was.length - 1 - Math.round(late * 60))]);
+    }
+    return TEZGAH.kanat.puan(s);
+  }));
+  for (const z of [0, 3, 5]) assert.ok(gec(z, 0.07, 0.02) > gec(z, 0.22, 0.12) && gec(z, 0.22, 0.12) > gec(z, 0.3, 0.15) + 0.05, String(z));
+  assert.ok(gec(0, 0.3, 0.15) >= 0.6, "the first flight is for everybody");
+  const duz = (id: "yelken" | "golf", z: number): number => mean(Array.from({ length: 12 }, (_, q) => oyna(id, (q + 1) * 7919, z, z, (id === "yelken"
+    ? ((s: Yelken): Giris => { const [x, y] = s.samandira[Math.min(s.n, YELKEN.samandira - 1)], off = Math.atan2(Math.sin(Math.atan2(y - s.y, x - s.x) - s.a), Math.cos(Math.atan2(y - s.y, x - s.x) - s.a)); return { tut: Math.abs(off) < 0.05 ? [] : [off < 0, off > 0], vur: [] }; })
+    : ((s: Golf): Giris => ({ tut: [false, !s.yuruyor && s.guc < 0.55, false], vur: [], yer: saha(s, Math.min(2, s.tur)).delik }))) as (s: never) => Giris)));
+  for (const z of [0, 2, 5]) {
+    assert.ok(duz("yelken", z) < 0.75, `sail ${z}: ${duz("yelken", z)}`);
+    assert.ok(duz("golf", z) < 0.75, `ball ${z}: ${duz("golf", z)}`);
+  }
+  // it draws nothing into the wind, and best across it
+  assert.ok(cekis(0) === 0 && cekis(0.5) === 0 && cekis(1.7) > cekis(0.8) && cekis(1.7) > cekis(3.1));
 });
 
 test("a green table with a finger on it: a steady hand beats all eight of them, a shaky one the first three, and nobody the owner without luck", () => {

@@ -12,6 +12,7 @@ import { bilardoRessam, potaRessam, yarisRessam } from "./el3.ts";
 import { kulacRessam, kurekRessam, tirtilRessam, vapurRessam } from "./el4.ts";
 import { masajRessam } from "./el5.ts";
 import { ilmekRessam, kareRessam, raketRessam } from "./el6.ts";
+import { golfRessam, kanatRessam, yelkenRessam } from "./el7.ts";
 import { esc } from "../esc.ts";
 import { TEN, label, r, type Is, type Ressam } from "./ressam.ts";
 import { backdrop, stamp } from "../scene.ts";
@@ -271,7 +272,7 @@ const kutu: Ressam = {
 const RESSAM: Record<OyunId, Ressam> = {
   ates: ocak, tel: teller, kablo: kutu, demir: agirlik, dans: pistRessam, bilek: bilekRessam, nisan: poligonRessam,
   get bilardo() { return bilardoRessam; }, get basket() { return potaRessam; }, get yaris() { return yarisRessam; }, get kulac() { return kulacRessam; }, get kurek() { return kurekRessam; }, get vapur() { return vapurRessam; }, get tirtil() { return tirtilRessam; }, get masaj() { return masajRessam; },
-  get ilmek() { return ilmekRessam; }, get kare() { return kareRessam; }, get raket() { return raketRessam; },
+  get ilmek() { return ilmekRessam; }, get kare() { return kareRessam; }, get raket() { return raketRessam; }, get golf() { return golfRessam; }, get kanat() { return kanatRessam; }, get yelken() { return yelkenRessam; },
 };
 
 /** What is written on a key, for whoever has keys. */

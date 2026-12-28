@@ -1,6 +1,7 @@
 // The islands: no motor there, so the carriage takes one round, short or long, with one more thing to see each time and a horse to be good to. The calendar
 // is the real one: in December of 2019 the stables were shut, in January the carriages were gone, in the summer of 2020 quiet electric cars came. And a
 // night away from one's own bed, here or in any other quarter, for whoever has missed the last boat. It comes after the first screen (core/late.ts).
+import { kampSabah } from "./acikhava.ts";
 import type { World } from "../../core/types.ts";
 import { DAY, dateOf, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { hash, pick2, rnd2 } from "../../core/rng.ts";
@@ -174,6 +175,7 @@ export function yatiDakika(w: World, m: number): void {
   }
 }
 export function yatiSabah(w: World): string {
+  if (w.player.done.yati === 4) return kampSabah(w);
   const p = w.player, k: Yatak = (["oda", "kendi", "bank"] as const)[(p.done.yati ?? 1) - 1], kayip = k === "bank" && hash(w.seed, dayOf(minuteOf(w)), 811) < 0.25 ? Math.min(Math.floor(p.money), 10 + Math.floor(rnd2(w) * 40)) : 0;
   if (k !== "bank") p.done.slept = 1;
   if (kayip) p.money = r2(p.money - kayip);

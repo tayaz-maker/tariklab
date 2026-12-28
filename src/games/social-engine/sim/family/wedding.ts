@@ -1,6 +1,7 @@
 // From a ring to a wedding. Two families at one table, coffee with salt in it, a plan that costs what it costs, a list with
 // somebody's name missing, and a day. Every lira that is pinned on comes out of somebody's pocket: the neighbours' out of
 // theirs, the two families' out of what such families have. What is chosen from and what is said is in world/family/wedding.ts.
+import { weseleGrup, weseleTut } from "./wesele.ts";
 import type { Look, Npc, Plan, World } from "../../core/types.ts";
 import { DAY, clockText, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { hash, hashStr } from "../../core/rng.ts";
@@ -414,6 +415,7 @@ export function weddingMinute(w: World, m: number): void {
 /** The top floor of the office for foreigners, for whoever lives there and has somebody: a ring by the door, a paper, a month, and a yes. */
 export function nikahGrup(w: World): Group[] {
   const p = w.player, l = p.love, m = minuteOf(w), n = other(w), gun = p.ucus?.nikah ?? 0, harc = zl(NIKAH.harc, m);
+  if (l.stage === 4) return weseleGrup(w);
   if (!n || (l.stage !== 2 && l.stage !== 3) || ulkesi(evSemti(w)) !== "pl") return [];
   const parasiz = (v: number): { off?: string } => (able(p) < v ? { off: "yetmiyor" } : {});
   if (l.stage === 2) return p.inv.yuzuk ? [] : [{ title: NIKAH.baslik, note: NIKAH.yuzuk, actions: [{ id: "nk:yuzuk", label: `${NIKAH.yuzukDugme} · ${tl(RING)}`, ...parasiz(RING) }] }];
@@ -422,6 +424,7 @@ export function nikahGrup(w: World): Group[] {
 }
 export function nikahAl(w: World, id: string): string {
   const p = w.player, m = minuteOf(w), n = other(w)!, u = (p.ucus ??= {});
+  if (id[0] === "w") return weseleTut(w, Number(id[1]));
   if (id === "yuzuk") {
     if (!fromPurse(w, RING, "aile")) return "Yetmiyor.";
     p.inv.yuzuk = 1;

@@ -1,0 +1,1 @@
+export{W as gec}from"./world-2HNwuUF4.js";
