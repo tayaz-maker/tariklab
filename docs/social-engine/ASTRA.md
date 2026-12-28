@@ -119,7 +119,8 @@ node scripts/social-engine/semt-yeni.mjs varsova mokotow mokotow mok "Mokotów"
 - Polonyalılar Türkçe konuşur, araya kısa Lehçe söz girer, anlamı cümleden belli olur. Şaka herkese eşittir; millet aşağılanmaz. Bu, mekân ve iş sözlerinde de böyledir.
 - **Yıl 2017:** fiyat, dükkân, iş 2017'dir; ulaşım 2027'dir. Pazar günleri dükkân kapanması Mart 2018'de başlar, sözlerde "geçen yıl" gibi zaman verme.
 - **Olmaz:** pavyon, meyhane, hamam, amhane, dolmuş, simitçi, vapur, nargile, düğün salonu. Süt barı `lezzet`, votka barı `bar` türüdür.
-- **SGH ve oturum dairesinin** binasını çiz, önünü boş bırak; kuralını Claude yazar.
+- **SGH ve oturum dairesi:** Mokotów'da `mok.sgh`, Śródmieście'de `srd.daire`. Binasını çiz, kapısını (`res`) ver, önünde üç hücre boş kalsın; tezgâhı kendiliğinden açılır, kuralı yazıldı.
+- **Kiralık evler** (`homes`): Mokotów'da ilki `mok.yurt` (öğrencinin ilk odası), kalan dördü `mok.tugla`; Śródmieście'de kendi seçtiğin iki ev. Hepsinin içine `daire(…)` konur.
 - **Dosyalar:** `world/areas/varsova/**`, `world/areas/index.ts` içinde kendi satırların.
 
 ## 6. Varşova'nın kalanı

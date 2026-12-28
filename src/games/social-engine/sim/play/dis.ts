@@ -26,6 +26,7 @@ import { bilgi, kalpEl, kursGrup, kursPress, olayAct, olayBak, olayBaslik, olayD
 import { kefilGrup, kefilPress, senetGrup, senetPress, vasiyetGrup, vasiyetPress, yas65Grup, yas65Press, vefaAct, vefaBaslik, vefaDates, vefaKim, vefaMinute, vefaTale, yuvaGrup, yuvaPress } from "../family/vefa.ts";
 import { daireAct, daireView, dVizeAct, dVizeGrup } from "../street/daire.ts";
 import { lehceAct, lehceView } from "../street/lehce.ts";
+import { sghAct, sghView } from "../work/sgh.ts";
 import { YOL_LABEL, acentePress, acenteSheet, pasaportGrup, pasaportPress, pasaportYeri, yolAct, yolBaslik, yolCall, yolDates, yolDo, yolLines, yolMinute, yolNow, yolTale } from "./yol.ts";
 import { ZAN_LABEL, zanAct, zanBaslik, zanCall, zanDates, zanDo, zanKim, zanLines, zanMinute, zanNow, zanTale } from "./zanaat.ts";
 import { cakisAct, cakisBaslik, cakisKim, cakisMinute, cakisTale, cakisYuzsuz } from "../people/cakisma.ts";
@@ -303,13 +304,14 @@ export function disBench(w: World, page: string, id: string): DisBench | null {
 }
 
 // ---- the pages (sim/services.ts) --------------------------------------------------------------------------------------------------------------------------------------------------------------
-export const DIS = new Set(["jeton", "konsol", "pota", "sandal", "luna", "kar", "deste", "hurda", "acente", "nalbur", "radyo", "conk", "lehce", "daire"]);
+export const DIS = new Set(["jeton", "konsol", "pota", "sandal", "luna", "kar", "deste", "hurda", "acente", "nalbur", "radyo", "conk", "lehce", "daire", "sgh"]);
 export function disSheets(w: World, id: string): Sheet {
   if (id === "deste") return desteSheet(w);
   if (id === "hurda") return tezgahli(w, cekSheet(w));
   if (id === "acente") return ((v) => (v.closed ? v : { ...v, groups: [...dVizeGrup(w), ...v.groups] }))(acenteSheet(w));
   if (id === "lehce") return lehceView(w);
   if (id === "daire") return daireView(w);
+  if (id === "sgh") return sghView(w);
   if (id === "nalbur") return nalburSheet(w);
   if (id === "radyo") return radyoSheet(w);
   if (id === "conk") return conkSheet(w);
@@ -323,6 +325,7 @@ export function disPress(w: World, svc: string, id: string): string {
   if (svc === "acente") return id === "dvize" ? dVizeAct(w) : acentePress(w, id);
   if (svc === "lehce") return lehceAct(w, id);
   if (svc === "daire") return daireAct(w, id);
+  if (svc === "sgh") return sghAct(w, id);
   if (svc === "nalbur") return nalburPress(w, id);
   if (svc === "radyo") return radyoPress(w, id);
   if (svc === "conk") return conkPress(w, id);

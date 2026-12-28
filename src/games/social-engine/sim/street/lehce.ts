@@ -49,6 +49,12 @@ function dersi(w: World, d: Dil): number[] {
   }
   return out;
 }
+/** An hour in a class where everybody says it together (sim/work/sgh.ts): so many of the words that are weakest go one step up, and nobody is asked. */
+export function kursta(w: World, n: number): void {
+  const d = (w.player.dil ??= { k: "", g: -1 });
+  for (const i of dersi(w, d).slice(0, n)) yazGuc(d, i, guc(d, i) + 1);
+  train(w, "zihin", 2);
+}
 const sinavGunu = (w: World): number => {
   let g = dayOf(minuteOf(w)) + 28;
   while (dowOf(g * DAY) !== 5) g++;

@@ -13,6 +13,9 @@ import { level } from "../../core/prices.ts";
 import { ablative, atTime, dative } from "../../core/suffix.ts";
 import { type Post, type Rung, POSTS, duyulan, havuz, isOf, postFrom, postOf } from "../../world/work/jobs.ts";
 import { FIRST } from "../../world/district.ts";
+import { kayitOf } from "../../world/areas/index.ts";
+import { ulkeOf } from "../../world/ulke.ts";
+import { DENKLIK } from "../../world/work/sgh.ts";
 import { ANLAR, semtAdi } from "../../world/areas/index.ts";
 import { burasi, disarida, evSemti } from "../yer.ts";
 import { ANYWHERE, MOMENTS, type Moment } from "../../world/work/moments.ts";
@@ -112,6 +115,8 @@ export function lacks(w: World, post: Post, rung = 0): string | null {
     r = post.rungs[rung];
   if (post.clean && p.law.sabika > 0) return "sabıka kaydı temiz olmalı";
   if (post.clean && p.law.trial) return "süren bir davan var";
+  // a degree from abroad is one there; here it has to have been looked at first (sim/work/sgh.ts)
+  if (r.school === "lisans" && p.school.level >= 3 && p.school.f.yabanci && !p.school.f.denk && ulkeOf(kayitOf(post.semt ?? FIRST)?.ilce ?? "") !== "pl") return DENKLIK.ister;
   if (r.school && !(r.school === "lisans" ? p.school.level >= 3 : p.school.docs.includes(r.school))) return { saglik: "sağlık kursu belgesi istiyor", ticaret: "muhasebe belgesi istiyor", lisans: "üniversite diploması istiyor", kamu: "kamu sınavı istiyor" }[r.school];
   if (p.service.st === "kacak" && !post.small) return "askerlik belgesi istiyor";
   if (r.need && p.rpg.attr[r.need[0]] < r.need[1]) return `${ATTR_LABELS[r.need[0]][0]} ${r.need[1]} istiyor`;

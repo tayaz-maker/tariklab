@@ -1531,11 +1531,24 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Dosya:** salonda fotoğraf kabini, fotokopi, sigorta. Gişede yasadaki bütün izinler durur, eksik olan düğmenin üstünde yazar. Harç yasadaki zlotydir.
 - **Beklemek:** pasaporta "bekliyor" damgası vurulur. O damgayla kalınır, ama çıkan geri giremez. Karar kırk ile doksan gün arasında mektupla gelir (vatandaşlık dört ay ve üstü); o gün şartlardan biri bozulmuşsa ret gelir, on dört gün verir.
 - **Yıllar sayılır:** eş oturumu iki yıl olunca sürekli oturum, o da iki yıl olunca vatandaşlık. Dosya beklerken yıl kesilmez. Vatandaş olan Türk pasaportunu da tutar.
-- **Uzun kalış vizesi (D):** okuldan kabul yazısı olana Rüzgâr Turizm'de açılır. Kabulü G3 (SGH) verecek.
+- **Uzun kalış vizesi (D):** okuldan kabul yazısı olana Rüzgâr Turizm'de açılır. Kabulü [G3](#g3-sgh-management) (SGH) verir.
 - **Lehçe:** telefonda günde altı kelime, 116 kelime. Üç kere doğru bilinen öğrenilir; A1 (15), A2 (42), B1 (80). Dil bilene gişede yeni form daha az çıkar. B1 belgesi sınavla alınır (cumartesi, on iki sorudan sekizi); vatandaşlık onu ister. Sınavın 120 avroluk ücreti **[Öneri]**.
 - **Teknik:** `sim/street/daire.ts` (`halim`: hayatın gişeden görünüşü), `sim/street/lehce.ts`; `Player.ucus` içinde `sira`, `kagit`, `basvuru`, `gecmis`, `cifte`, ayrıca `Player.dil`, hepsi isteğe bağlı. Tezgâh, yurt dışındaki semtin `<ön ek>daire` kimlikli binasında kendiliğinden açılır. Kayıt biçimi 11.
-- **Kalan:** iş sözleşmesi ve şirket (G4), okul kaydı (G3), Polonyalı doğana Türkiye ikameti (G5).
+- **Kalan:** iş sözleşmesi ve şirket (G4), Polonyalı doğana Türkiye ikameti (G5).
 - **Sınav:** `tests/daire.test.ts`; sayfada `vatandas` (Lehçe sayfası dahil).
+
+## G3 SGH Management
+
+**Yazıldı, yayınlanmadı.** Mokotów haritaya girene kadar oyunda görünmez.
+
+- **Başvuru:** telefonda Okul sayfasından (ya da okulun kapısından), lise diplomasıyla, 85 zł dosya parası. Lise mezunu her zaman kabul edilir **[Karar]**. Mektup iki üç haftada gelir, on dört ay geçerlidir ve uzun kalış vizesinin istediği kabul yazısıdır. Sayfa sıradaki adımı söyler: kabul, vize, kayıt.
+- **Kayıt:** okulun kapısında, hafta içi 10:00–15:00. Dönemler gerçektekine uyar: 1 Ekim ve 20 Şubat; üç haftaya kadar geç gelen de alınır. Altı dönem, üç yıl. Ders pazartesi–perşembe 09:50–13:20; Polonya'nın kendi tatilleri geçerlidir.
+- **Harç:** dönemi 2.000 € **[Öneri]**, dönem başlamadan on gün önce mektup gelir, son gün başladıktan on dört gün sonra. Yatmazsa kayıt donar, öğrenci oturumunun dayandığı kayıt da düşer. Ortalaması seksen olana rektör bursu.
+- **İnsanları:** okul ilk gün yan sıradakilerden birini "kardeş öğrenci" yapar, önce o yazar. Dört kulüp (Girişim, Yabancılar Sofrası, Koşu Takımı, Öğrenci Radyosu), yazın parkta çim, kışın piramidin altında kaloriferin dibi, 12–14 Mayıs'ta Juwenalia, bedava Lehçe kursu. Hepsi yetişkin.
+- **Denklik:** dışarıda diplomadır; Daramcık'ta üniversite diploması isteyen iş YÖK'ün denkliğini de sorar. Dosya telefondan gider (600 TL **[Öneri]**), iki ile beş ay arasında döner, yarısı bir kere eksik belgeyle.
+- **Teknik:** `sim/work/sgh.ts`, `world/work/sgh.ts`; ders ve sınav `sim/work/school.ts`; kulüp ve çim Boğaziçi ile ortak (`sim/work/bogazici.ts`, farkı bir veri satırı: `Kampus`). Tezgâh, yurt dışındaki semtin `<ön ek>sgh` kimlikli binasında kendiliğinden açılır. Kayıtta yalnız isteğe bağlı `school.at.harc`. Kayıt biçimi 11.
+- **Yan düzeltme:** kaydı üç aydan uzak bir döneme yapılan okulda telefon "dersler bitti" diyordu.
+- **Sınav:** `tests/sgh.test.ts`; harita gelmeden Varşova'yı deneyen vekil semt: `tests/fixtures/varsova.ts`.
 
 ## V5 Duraklar
 

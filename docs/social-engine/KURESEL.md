@@ -58,9 +58,11 @@ Sıra **[Öneri]**: Astra G1'i çizerken Claude G2'yi yazar; ikisi birlikte yay�
 ## SGH Management
 
 - Lisans, İngilizce, altı dönem, tek alım yazın; lise diploması ve İngilizce belgesi istenir ([SGH](https://www.sgh.waw.pl/en/first-cycle-studies/bachelor-studies-management), [study.gov.pl](https://study.gov.pl/sgh-warsaw-school-economics-17)). Oyunda **[Karar]**: lise mezunu doğrudan kabul alır.
+- **Yazıldı** ([G3](PAKETLER.md#g3-sgh-management)). Dönemler 1 Ekim ve 20 Şubat; SGH o yıl iki dönem için de öğrenci aldı ([2017/2018 kabul kuralları](https://www.otouczelnie.pl/uczelnia_dzial/682/Zasady-rekrutacji-na-SGH-20172018)).
 - Ücret yayınlanan eski sayfalarda dönemi 2.000 €; oyunun 2017 fiyatı budur **[Öneri]**.
 - Kampüs Mokotów'da, Al. Niepodległości 162; metro M1 Pole Mokotowskie.
-- Kuralı hazır: başka semtte okul (`school.ts: okulYolu`), kabul, yan sıradakiler, kulüpler (Boğaziçi, U1) aynı kalıptır.
+- Ana binanın camlı salonunun adı gerçekten Aula Spadochronowa, Paraşüt Salonu ([SGH](https://www.sgh.waw.pl/en/campus-history)).
+- Türkiye'de geçmesi için YÖK denkliği gerekir; dosya onaylı tercüme, not dökümü ve giriş çıkış kaydı ister ([YÖK](https://denklik.yok.gov.tr/)).
 
 ## Varşova'nın semtleri **[Öneri]**
 

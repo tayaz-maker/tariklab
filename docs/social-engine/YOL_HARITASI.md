@@ -89,11 +89,12 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **V4** | **Uçak [Karar]** (28 Aralık 01:09): Sabiha Gökçen, İstanbul, Esenboğa, Adnan Menderes; Varşova gelince Chopin. Bilet, salon, güvenlik, pasaport memuru ve damgası, uçuş, bavul bandı ([V4](PAKETLER.md#v4-uçak)) | **Yazıldı, yayınlanmadı** | 1 var |
 | **G2a** | **Kâğıtlar:** tek pasaport, tek vize, doksan gün kuralı, fazla kalana giriş yasağı, e-Vatandaş satırları ([G2a](PAKETLER.md#g2a-kâğıtlar)) | **Yazıldı, yayınlanmadı** | |
 | **G2b** | **Oturum ve Lehçe:** Yabancılar Dairesi, numara, dosya, karar; uzun kalış vizesi; telefonda Lehçe dersi ve B1 sınavı; vatandaşlığa kadar giden yol ([G2b](PAKETLER.md#g2b-oturum-ve-lehçe)) | **Yazıldı, yayınlanmadı**; Varşova’yla görünür | |
+| **G3** | **SGH Management:** lise mezununa kabul, kayıt, altı dönem, dönem harcı, kulüpler, Juwenalia, rektör bursu, Türkiye'de denklik ([G3](PAKETLER.md#g3-sgh-management)) | **Yazıldı, yayınlanmadı**; Varşova’yla görünür | 1 var |
 | **V5** | **Duraklar bulunsun [Karar]** (28 Aralık 01:28): her durağa tabela, iki haritaya işaret, ekran kenarına ok, binaların rengi, **Rota**; Daramcık–Kadıköy tramvayı ([V5](PAKETLER.md#v5-duraklar)) | **Yazıldı, yayınlanmadı** | 1 var |
 | **G1–G6** | Varşova: ilk iki semt, taşınma ve kâğıtlar, SGH Management, ekonomi, Polonyalı doğmak, kalan semtler ([KURESEL.md](KURESEL.md)); çizimi Astra'nın listesinde ([ASTRA.md](ASTRA.md)) | Plan hazır, zemini yazıldı | 3 yok |
 | W4–W8 | İlçelerin kendi düzeni ve ekonomisi, yolda yaşananlar, spor ve su, yeni şehirler | Sonra (Claude) | 2 yok |
 
-**Sayıyla:** 12. bölümdeki 166 satırın 161’i çalışıyor, beşi yok (üçü Varşova, ikisi doğa sporları ve golf). Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** 12. bölümdeki 166 satırın 161’i çalışıyor, ikisi yok (doğa sporları ve golf), üçü Varşova’nın haritasını bekliyor. Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -598,13 +599,14 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Durak tabelaları, haritada ulaşım ve binaların ne olduğu, Rota | Sahibinin sözü | **Var** (`isaret.ts`, `semtler.ts`) | V5 |
 | Başka ülkeye taşınmak: vize, oturum, okul, iş, evlilik ya da şirketle; oranın parası ve dili | Sahibinin sözü | Yok (altyapısı hazır) | G1–G4 |
 | Başka ülkede doğmak, Türkiye’ye taşınmak ve vatandaş olmak | Sahibinin sözü | Yok (altyapısı hazır) | G5 |
-| SGH Management: lise diplomasıyla kabul, kampüs, arkadaş ve sevgili | Sahibinin sözü | Yok | G3 |
+| SGH Management: lise diplomasıyla kabul, kampüs, arkadaş ve sevgili | Sahibinin sözü | **Yazıldı** (Mokotów’un haritasıyla görünür) | G3 |
 
 Eski ilhamlar da geçerlidir: Sleeping Dogs'un sokak havası ve Bully'nin sosyal grupları. Karşılığı bugün tayfa, dedikodu ve hafıza
 sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e girer.
 
 ## 13. Günlük
 
+- **28 Aralık 2026, G3.** SGH yazıldı: başvurudan denkliğe kadar. Metrobüsün on dört manzarası da (#582) denetlendi. Sırada G4: Varşova'da ev, iş, banka ve kira.
 - **28 Aralık 2026, A6.** Astra İstanbul'un kalan beş semtini bir saatte yazdı (#581). Denetlendi, özel mülkleri eklendi. İstanbul Daramcık'la yirmi dört semt oldu; oyunda kırk semt var.
 - **28 Aralık 2026, G2b.** Yabancılar Dairesi, uzun kalış vizesi ve Lehçe yazıldı; Varşova'nın haritası gelince görünecek. Sırada G3 (SGH) ve yeni beş İstanbul semtinin özel mülkleri.
 - **28 Aralık 2026, 11:54.** Sahibi: Varşova'nın halkını Claude yazsın, kendi listesi sonra eklensin. Yazıldı: 72 komşu, 6 hikâye; haritadan önce, ayrı dosyada. Astra durakların binasını bitirdi (#580); denetlendi, on bir iskelede oyuncu binanın arkasında kalıyordu, düzeldi.

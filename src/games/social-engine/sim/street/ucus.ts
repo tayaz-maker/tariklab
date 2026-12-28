@@ -21,6 +21,7 @@ import { burasi, evSemti } from "../yer.ts";
 import type { BusTicket } from "./otobus.ts";
 import { daireMinute } from "./daire.ts";
 import { lehceMinute } from "./lehce.ts";
+import { sghMinute } from "../work/sgh.ts";
 import { asim, gectin, hakki, nereden, sinirMinute, sinirWhy, yasakGunu, yurdu } from "./sinir.ts";
 
 const fill = (t: string, v: Record<string, string>): string => t.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
@@ -504,6 +505,7 @@ export function ucHiz(w: World): number {
 export function ucusMinute(w: World, m: number): void {
   if (m % 10) return;
   lehceMinute(w, m);
+  sghMinute(w, m);
   const u = w.player.ucus;
   if (!u) return;
   daireMinute(w, m);

@@ -167,6 +167,8 @@ export type Schooling = {
     burs: boolean;
     /** Two who sit nearby. */
     pals: string[];
+    /** Where one pays by the term: how many have been paid for (sim/work/sgh.ts). */
+    harc?: number;
   } | null;
   /** Terms finished at a school that was left. */
   left: Record<string, number>;

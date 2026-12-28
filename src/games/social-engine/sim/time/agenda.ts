@@ -19,7 +19,7 @@ import { turfDef } from "../../world/crime/turf.ts";
 import { SPOTS, homeOfTier } from "../../world/district.ts";
 import { PLAN, text, voice } from "../phone.ts";
 import { atWorkAt, engaged, nerede } from "../work/career.ts";
-import { ekranda, nextClass, schoolAt } from "../work/school.ts";
+import { donemTl, ekranda, nextClass, schoolAt } from "../work/school.ts";
 import { keepsShopAt, monthBill, shopName } from "../work/shop.ts";
 import { kindOf } from "../../world/work/shops.ts";
 import { schoolOf } from "../../world/work/schools.ts";
@@ -31,6 +31,7 @@ import { visits } from "../body/clinic.ts";
 import { roofDates } from "../money/dues.ts";
 import { wheelDates } from "../street/garage.ts";
 import { lehceDates } from "../street/lehce.ts";
+import { sghDates } from "../work/sgh.ts";
 import { ucusDates } from "../street/ucus.ts";
 import { caperDates } from "../crime/caper.ts";
 import { fateDates } from "../body/fate.ts";
@@ -288,7 +289,7 @@ export function agenda(w: World, days = 31): Entry[] {
       place = (at: number): string => `${s.name}, ${ekranda(at) ? "evde ekranda" : s.semt ? "kampüste" : s.ferry ? "iskelede" : "Sahaf Pasajı üst kat"}`;
     if (next) add("ders", next, "defter", "Ders", place(next));
     if (!a.frozen) add("sinav", a.exam, "defter", a.again ? "Bütünleme" : "Sınav", place(a.exam), { heavy: true });
-    else add("harc", m, "para", "Harç bekliyor", `${tl(s.month)} · kaydın donuk`, { heavy: true });
+    else add("harc", m, "para", "Harç bekliyor", `${tl(s.donem ? donemTl(w, s) : s.month)} · kaydın donuk`, { heavy: true });
   }
   if (p.service.st === "cagri") add("yoklama", p.service.due, "haber", "Yoklama için son gün", "Telefon › Okul", { heavy: true });
   if (p.service.st === "tecil" && !p.service.f.okul) add("tecil", p.service.due, "haber", "Tecilin bitiyor", "şube yeniden soracak");
@@ -325,6 +326,7 @@ export function agenda(w: World, days = 31): Entry[] {
   if (allHere()) for (const q of [...aksDates(w), ...disDates(w)]) add(`aks:${q.id}`, q.m, "davet", q.title, q.note);
   if (allHere()) for (const q of wheelDates(w)) add(q.id, q.m, q.id === "bulusma" ? "yildiz" : "arac", q.title, q.note);
   if (allHere()) for (const q of ucusDates(w)) add("ucus", q.m, "bavul", q.title, q.note, { heavy: true });
+  if (allHere()) for (const q of sghDates(w)) add("sghharc", q.m, "para", q.title, q.note, { heavy: true });
   if (allHere()) for (const q of lehceDates(w)) add("lehce", q.m, "defter", q.title, q.note, { heavy: true });
   if (p.licence.st === 1) add("kurs", p.licence.at, "arac", "Sürücü kursu bitiyor", "sonra sınav");
   if (p.law.trial) add("dava", p.law.trial, "polis", "Duruşma", p.law.lawyer === 2 ? "Av. Selim Bey hazır" : p.law.lawyer ? "baro avukatı bakacak" : "avukatın yok", { heavy: true });

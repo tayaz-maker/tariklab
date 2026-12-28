@@ -194,8 +194,12 @@ export function ekle(id: string, s: Semt): void {
   const ev = s.plan.buildings.find((b) => b.id === s.plan.homes[0])?.res;
   const mekanlar = (s.mekanlar ?? []).map((q) => ({ id: `mekan:${q.id}`, label: `${KAPIDA[q.tur]} · ${q.ad}`, x: q.x, y: q.y }));
   // the office for foreigners, where a quarter abroad has the house for it (sim/street/daire.ts)
-  const dr = s.plan.buildings.find((b) => b.id === `${s.on}daire`), daire = dr && ulkeOf(kayitOf(id)?.ilce ?? "") !== "tr" ? (dr.door?.out ?? dr.res) : undefined;
-  addServices(id, [...gates(s.kapilar), ...(daire ? [{ id: "daire", label: "Yabancılar Dairesi", x: daire[0] + 0.5, y: daire[1] + 0.5 }] : []), ...mekanlar, ...(s.mulk ? [ozelKapi(s.mulk)] : []), ...(ev && !s.plan.services.some((v) => v.id === "emlak") ? [{ id: "emlak", label: "Camdaki ilanı oku", x: ev[0] + 0.5, y: ev[1] + 0.5 }] : [])]);
+  // and the school of economics, where the quarter has that (sim/work/sgh.ts)
+  const binada = ulkeOf(kayitOf(id)?.ilce ?? "") === "tr" ? [] : ([["daire", "Yabancılar Dairesi"], ["sgh", "SGH"]] as const).flatMap(([k, label]) => {
+    const b = s.plan.buildings.find((q) => q.id === s.on + k), d = b?.door?.out ?? b?.res;
+    return d ? [{ id: k, label, x: d[0] + 0.5, y: d[1] + 0.5 }] : [];
+  });
+  addServices(id, [...gates(s.kapilar), ...binada, ...mekanlar, ...(s.mulk ? [ozelKapi(s.mulk)] : []), ...(ev && !s.plan.services.some((v) => v.id === "emlak") ? [{ id: "emlak", label: "Camdaki ilanı oku", x: ev[0] + 0.5, y: ev[1] + 0.5 }] : [])]);
 }
 const yolda: Record<string, Promise<void>> = {};
 /** Fetch it, once; whoever asks again while it is on its way waits for the same one, and a road that was closed is tried again. */

@@ -36,6 +36,7 @@ aynı adla durur. Örnek: fatura → `sim/money/bills.ts`, `world/money/bills.ts
 | Uçak, havalimanı, bilet, pasaport kontrolü | `world/havalimani.ts`, `world/street/ucus.ts`, `sim/street/ucus.ts`; sahnesi `render/yol/ucak.ts` (bakmak: `scripts/social-engine/ucak-bak.mjs`) | `tests/ucus.test.ts` |
 | Sınır: pasaport, vize, doksan gün, giriş yasağı | `sim/street/sinir.ts`, sözleri `world/street/ucus.ts: SINIR`; pasaportu ve vizeyi `sim/play/yol.ts` verir | `tests/sinir.test.ts` |
 | Yabancılar Dairesi, uzun vize, vatandaşlık; Lehçe dersi ve sınavı | `sim/street/daire.ts`, `sim/street/lehce.ts`, sözleri `world/street/daire.ts`, `world/street/lehce.ts` | `tests/daire.test.ts` |
+| SGH Management: başvuru, kayıt, dönem harcı, kulüpler, denklik | `sim/work/sgh.ts`, sözleri ve takvimi `world/work/sgh.ts`; ders ve sınav `sim/work/school.ts` | `tests/sgh.test.ts` |
 | Haritası gelmeden yazılan halk (Varşova) | `world/areas/halk.ts`; kişiler `world/areas/varsova/<ilçe>/<semt>.halk.ts`, hikâyeler `<semt>.hikayeler.ts` | `tests/varsova.test.ts` |
 | Durak tabelası, haritadaki işaret, binanın türü, Rota | `world/street/isaret.ts`, `world/street/neresi.ts`, `sim/street/isaret.ts`, `render/durak.ts`, `ui/street/semtler.ts`, `ui/citymap.ts` | `tests/isaret.test.ts` |
 | Ülke, zloty, vize ve oturum, şehrin havası | `world/ulke.ts`, `core/para.ts`, `world/oturum.ts`, `sim/oturum.ts` ([KURESEL.md](KURESEL.md)) |
