@@ -85,7 +85,7 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **V3** | **Metrobüs [Karar]** (27 Aralık 20:53): gerçek hat, 44 durak, 24 saat; yalnız hattın yanındaki semtlerde (Kadıköy, Karagümrük, Balat; Mecidiyeköy ve Eyüpsultan A5 ile) ([V3](PAKETLER.md#v3-metrobüs)) | **Bitti, canlıda** | 1 var |
 | **U1** | **Boğaziçi [Karar]** (27 Aralık 21:20): başlangıçta Galatasaray Lisesi mezunu olana Boğaziçi'nde lisans, sekiz bölüm; kulüpler, çim, bahar şenliği; üniversiteden arkadaş ve sevgili (hepsi yetişkin) ([U1](PAKETLER.md#u1-boğaziçi)) | **Bitti, canlıda** | 1 var |
 | **G0** | **Küreselleşme [Karar]** (28 Aralık 00:16): Varşova’nın altyapısı; ülke, zloty, vize ve oturum kuralları, uçak, şehre göre hava ([KURESEL.md](KURESEL.md)) | **Bitti** (oyunda görünmez) | 1 var |
-| **A6** | İstanbul, üçüncü dalga (5): Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir, Emirgan ([ASTRA.md](ASTRA.md)) | Astra'da; limit 28 Aralık'ta yenilendi | |
+| **A6** | İstanbul, üçüncü dalga (5): Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir, Emirgan; her birinin özel mülkü ([ASTRA.md](ASTRA.md)) | **Yazıldı, yayınlanmadı** (28 Aralık) | |
 | **V4** | **Uçak [Karar]** (28 Aralık 01:09): Sabiha Gökçen, İstanbul, Esenboğa, Adnan Menderes; Varşova gelince Chopin. Bilet, salon, güvenlik, pasaport memuru ve damgası, uçuş, bavul bandı ([V4](PAKETLER.md#v4-uçak)) | **Yazıldı, yayınlanmadı** | 1 var |
 | **G2a** | **Kâğıtlar:** tek pasaport, tek vize, doksan gün kuralı, fazla kalana giriş yasağı, e-Vatandaş satırları ([G2a](PAKETLER.md#g2a-kâğıtlar)) | **Yazıldı, yayınlanmadı** | |
 | **G2b** | **Oturum ve Lehçe:** Yabancılar Dairesi, numara, dosya, karar; uzun kalış vizesi; telefonda Lehçe dersi ve B1 sınavı; vatandaşlığa kadar giden yol ([G2b](PAKETLER.md#g2b-oturum-ve-lehçe)) | **Yazıldı, yayınlanmadı**; Varşova’yla görünür | |
@@ -605,6 +605,7 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
+- **28 Aralık 2026, A6.** Astra İstanbul'un kalan beş semtini bir saatte yazdı (#581). Denetlendi, özel mülkleri eklendi. İstanbul Daramcık'la yirmi dört semt oldu; oyunda kırk semt var.
 - **28 Aralık 2026, G2b.** Yabancılar Dairesi, uzun kalış vizesi ve Lehçe yazıldı; Varşova'nın haritası gelince görünecek. Sırada G3 (SGH) ve yeni beş İstanbul semtinin özel mülkleri.
 - **28 Aralık 2026, 11:54.** Sahibi: Varşova'nın halkını Claude yazsın, kendi listesi sonra eklensin. Yazıldı: 72 komşu, 6 hikâye; haritadan önce, ayrı dosyada. Astra durakların binasını bitirdi (#580); denetlendi, on bir iskelede oyuncu binanın arkasında kalıyordu, düzeldi.
 - **28 Aralık 2026, G2a.** Uçak, karakolun verdiği pasaportu tanımıyordu; ikisi birleşti. Yurt dışında doksan gün sayılıyor, fazla kalan çıkarken öğreniyor.

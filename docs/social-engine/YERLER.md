@@ -18,7 +18,7 @@ Gerçek marka, dükkân, kulüp, parti, şirket kulesi ve alışveriş merkezi a
 | **A3** | Ankara'nın yedisine mekân ve düzeltme, ardından İzmir'in sekizi | **Canlıda** (Astra yazdı, Claude denetledi, 27 Aralık 2026) |
 | **A4** | **İstanbul, birinci dalga (12):** Eminönü, Sultanahmet, Beyoğlu, Galata, Beşiktaş, Ortaköy, Bebek, Üsküdar, Kuzguncuk, Balat, Karagümrük, Adalar | **Bitti, canlıda** |
 | A5 | **İstanbul, ikinci dalga (5):** Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye, Sarıyer (Boğaziçi) | **Canlıda** (Astra yazdı, Claude denetledi, 27 Aralık 2026) |
-| A6 | **İstanbul, üçüncü dalga (5):** Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir, Emirgan (Sarıyer'in kalanı) | Astra'da, sırası [ASTRA.md](ASTRA.md#2-istanbulun-kalan-beş-semti)'de. 27 Aralık'ta ertelenmişti, limit 28 Aralık'ta yenilendi |
+| A6 | **İstanbul, üçüncü dalga (5):** Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir, Emirgan (Sarıyer'in kalanı) | **Yazıldı** (28 Aralık 2026, #581), özel mülkleri: konfeksiyon atölyesi, kayıkhane, bisikletçi, maket atölyesi, lale fidanlığı. Yayın sahibinin sözünü bekler |
 
 Her paket **tek PR**, her yer kendi kayıtlarıyla (commit). Bir yer bitmeden öbürüne geçilmez; yarım yer gönderilmez. Paket uzun sürerse bitenlerle ikiye bölünebilir. **[Öneri]**
 
