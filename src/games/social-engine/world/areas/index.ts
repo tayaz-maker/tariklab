@@ -5,7 +5,7 @@ import { WOMEN } from "../people.ts";
 import { mapOf } from "../plan.ts";
 import { mbYolu } from "../metrobus.ts";
 import { ilOf, ilceOf } from "../turkiye.ts";
-import { yurtdisi } from "../ulke.ts";
+import { ulkeOf, yurtdisi } from "../ulke.ts";
 import { dative, dativeOf, locative, locativeOf } from "../../core/suffix.ts";
 import type { Post } from "../work/jobs.ts";
 import type { Moment } from "../work/moments.ts";
@@ -183,7 +183,9 @@ export function ekle(id: string, s: Semt): void {
   // a paper on the door of the cheapest house: rooms to let
   const ev = s.plan.buildings.find((b) => b.id === s.plan.homes[0])?.res;
   const mekanlar = (s.mekanlar ?? []).map((q) => ({ id: `mekan:${q.id}`, label: `${KAPIDA[q.tur]} · ${q.ad}`, x: q.x, y: q.y }));
-  addServices(id, [...gates(s.kapilar), ...mekanlar, ...(s.mulk ? [ozelKapi(s.mulk)] : []), ...(ev && !s.plan.services.some((v) => v.id === "emlak") ? [{ id: "emlak", label: "Camdaki ilanı oku", x: ev[0] + 0.5, y: ev[1] + 0.5 }] : [])]);
+  // the office for foreigners, where a quarter abroad has the house for it (sim/street/daire.ts)
+  const dr = s.plan.buildings.find((b) => b.id === `${s.on}daire`), daire = dr && ulkeOf(kayitOf(id)?.ilce ?? "") !== "tr" ? (dr.door?.out ?? dr.res) : undefined;
+  addServices(id, [...gates(s.kapilar), ...(daire ? [{ id: "daire", label: "Yabancılar Dairesi", x: daire[0] + 0.5, y: daire[1] + 0.5 }] : []), ...mekanlar, ...(s.mulk ? [ozelKapi(s.mulk)] : []), ...(ev && !s.plan.services.some((v) => v.id === "emlak") ? [{ id: "emlak", label: "Camdaki ilanı oku", x: ev[0] + 0.5, y: ev[1] + 0.5 }] : [])]);
 }
 const yolda: Record<string, Promise<void>> = {};
 /** Fetch it, once; whoever asks again while it is on its way waits for the same one, and a road that was closed is tried again. */

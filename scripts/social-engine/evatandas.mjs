@@ -55,6 +55,23 @@ export async function vatandasChecks(browser, base, out) {
     await page.locator(`[data-belge="${id}"]`).tap();
     await page.waitForFunction(() => !document.querySelector(".vatandas"), null, { timeout: 5000 });
   }
+  // the Polish lessons: a page of their own from the telephone
+  await se(() => { const p = window.__se.world().player; p.dil = { k: "3".repeat(70), g: -1 }; p.energy = 80; });
+  await page.evaluate(() => { if (!document.querySelector(".phone")) window.__se.phone(); });
+  await page.waitForSelector(".phone");
+  if (!(await page.$('.ph-apps [data-ph="app:lehce"]'))) await page.locator('.ph-nav [data-ph="app:home"]').tap();
+  await look("the telephone with one more on it", "lehce-ana");
+  await page.locator('.ph-apps [data-ph="app:lehce"]').tap();
+  await page.waitForSelector('#panel [data-svc="ders"]');
+  await look("the lessons", "lehce");
+  await page.locator('#panel [data-svc="ders"]').tap();
+  for (let i = 0; i < 6; i++) {
+    await page.waitForSelector('#panel [data-svc="cevap:0"]');
+    if (!i) await look("a question", "lehce-soru");
+    await page.locator('#panel [data-svc^="cevap:"]').last().tap();
+    await page.waitForTimeout(80);
+  }
+  await page.waitForSelector('#panel [data-svc="ders"]');
   const errors = errs.slice();
   await ctx.close();
   return { looked, problems, errors };

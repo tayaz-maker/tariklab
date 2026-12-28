@@ -604,7 +604,11 @@ export type Player = {
   /** A thing on a counter of the covered bazaar that is being haggled over, today (sim/play/semtoyun.ts). */
   /** What one has for the air and the border: a seat for a day to come, a suitcase that is still somewhere else (sim/street/ucus.ts); a permit to live in another country, whose citizen one is
    *  if not Turkey's, where one is a guest since which day (`kisa`: on the stamp), the stays on the stamp from day to day, and until when one is not let in (sim/street/sinir.ts). The passport and the stamp are in `yol`. */
-  ucus?: { bilet?: import("../sim/street/ucus.ts").Bilet; kayip?: number; izin?: { ulke: "tr" | "pl"; id: string; bit: number }; yurt?: "tr" | "pl"; girdi?: { ulke: "tr" | "pl"; g: number; kisa?: true }; kal?: [number, number][]; yasak?: number };
+  ucus?: { bilet?: import("../sim/street/ucus.ts").Bilet; kayip?: number; izin?: { ulke: "tr" | "pl"; id: string; bit: number }; yurt?: "tr" | "pl"; girdi?: { ulke: "tr" | "pl"; g: number; kisa?: true }; kal?: [number, number][]; yasak?: number;
+    /** At the office for foreigners (sim/street/daire.ts): one's number for a day; papers in hand and until when; what has been asked for and when it is answered; every permit one has had, from day to day; a second citizenship. */
+    sira?: { g: number; no: number }; kagit?: Record<string, number>; basvuru?: { ulke: "tr" | "pl"; id: string; m: number; /** The day it was handed in. */ g: number }; gecmis?: [id: string, bas: number, son: number][]; cifte?: "tr" | "pl" };
+  /** Polish (sim/street/lehce.ts): how well each word is known, a digit for each; the day of the last lesson; what is being asked; the day of the examination; the paper. */
+  dil?: { k: string; g: number; d?: { l: number[]; n: number; o: number[]; ters?: boolean; sinav?: true }; sinav?: number; b1?: true };
   pazarlik?: { y: string; g: number; i: number; iste: number; sabir: number; elle?: 1 | 2; kusur?: 1; yuru?: 1 };
   /** The matches one has been to, by quarter: the day of the last, how each ended (g, b, m), the season one has a seat for. */
   tribun?: Record<string, { gun: number; son: string; cikti?: 1; kombine?: number }>;

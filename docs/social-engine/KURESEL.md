@@ -14,7 +14,7 @@ Sahibinin sözü **[Karar]** (28 Aralık 2026, 00:16): "şimdi oyunu artık glob
 | **V4** | Uçak ve havalimanları, pasaport memuru ([PAKETLER.md](PAKETLER.md#v4-uçak)) | Claude | **Yazıldı, yayınlanmadı** |
 | **G1** | Varşova'nın ilk iki semti: Śródmieście ve Mokotów (SGH) | Astra yazar, Claude denetler | Yok |
 | **G2a** | Tek pasaport, tek vize, doksan gün kuralı, kâğıtların telefonda sayfası ([PAKETLER.md](PAKETLER.md#g2a-kâğıtlar)) | Claude | **Yazıldı, yayınlanmadı** |
-| **G2b** | Oturum dairesi ve sırası, uzun kalış (D) vizesi, dil (Lehçe) | Claude | Yok |
+| **G2b** | Oturum dairesi ve sırası, uzun kalış (D) vizesi, dil (Lehçe) ([PAKETLER.md](PAKETLER.md#g2b-oturum-ve-lehçe)) | Claude | **Yazıldı, yayınlanmadı**; Varşova haritası gelince görünür |
 | **G3** | SGH Management: kabul, altı dönem, kampüs arkadaşları ve sevgili (hepsi yetişkin) | Claude | Yok |
 | **G4** | İş, ev, banka, vergi, kira: Varşova'nın 2017 ekonomisi zloty ile | Claude | Yok |
 | **G5** | Polonyalı doğmak: Varşova'da başlangıç, Lehçe adlar, Türkiye'ye taşınma ve oradaki ikamet | Claude | Yok |

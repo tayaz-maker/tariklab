@@ -3669,6 +3669,7 @@ and saves are untouched. What was found and repaired:
 - Every stop has a sign in the colour of its kind, on the street and on both maps; the nearest two are pointed to while they are out of sight. "Rota" on the map asks where one wants to be, walks one to the right stop and opens its page. Every house on the big map has the colour and the picture of what it is.
 - Daramcık is a part of Kadıköy: the tram runs through both, from any stop of the one to the middle of the other. The boat from its pier goes across the water.
 - One passport and one visa for the whole game: the flight reads what the police and the travel agency gave. A guest abroad has ninety days in a hundred and eighty; e-Vatandaş shows the passport and the days that are left.
+- Under it, unseen until Warsaw has a street: its seventy-two neighbours, the office for foreigners from the queue to the passport, and Polish, six words a day. `player.dil` is optional.
 - Under it: Warsaw's districts, its metro as of 2027, Polish letters, and Astra's standing list of jobs (`docs/social-engine/ASTRA.md`).
 - Saves keep version 11 and the existing keys. `player.ucus` and the ticket of a flight are optional. No new permissions, media files or dependencies.
 - Native follow-up: no.

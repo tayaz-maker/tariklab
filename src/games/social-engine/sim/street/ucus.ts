@@ -19,6 +19,8 @@ import { cikisHarci, pasaportYeri } from "../play/yol.ts";
 import { bump } from "../stats.ts";
 import { burasi, evSemti } from "../yer.ts";
 import type { BusTicket } from "./otobus.ts";
+import { daireMinute } from "./daire.ts";
+import { lehceMinute } from "./lehce.ts";
 import { asim, gectin, hakki, nereden, sinirMinute, sinirWhy, yasakGunu, yurdu } from "./sinir.ts";
 
 const fill = (t: string, v: Record<string, string>): string => t.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
@@ -91,7 +93,7 @@ function olmaz(w: World, b: Bilet, m = b.kalkis): string {
 /** For the diary: the seat that has been bought, when one has to set out at the latest and when it leaves; and the last day one may stay where one is a guest. */
 export function ucusDates(w: World): { m: number; title: string; note: string }[] {
   const b = w.player.ucus?.bilet, g = w.player.ucus?.girdi, h = g && g.ulke !== yurdu(w) ? hakki(w, g.ulke) : null;
-  return [...(h && Number.isFinite(h.son) ? [{ m: h.son * DAY + hm(20), title: "Kalabileceğin son gün", note: `${h.ad} · sonrasını sınırda memur sayar` }] : []), ...(b ? [{ m: b.kalkis, title: `Uçuş · ${b.no}`, note: `${alanOf(b.a).ad} – ${alanOf(b.b).ad} · en geç ${atText(minuteOf(w), Math.floor(yetisir(w, b) / 5) * 5)} yola çık` }] : [])];
+  return [...(h && h.son < 1e6 ? [{ m: h.son * DAY + hm(20), title: "Kalabileceğin son gün", note: `${h.ad} · sonrasını sınırda memur sayar` }] : []), ...(b ? [{ m: b.kalkis, title: `Uçuş · ${b.no}`, note: `${alanOf(b.a).ad} – ${alanOf(b.b).ad} · en geç ${atText(minuteOf(w), Math.floor(yetisir(w, b) / 5) * 5)} yola çık` }] : [])];
 }
 export const ucakVar = (w: World): boolean => ucakIlleri(w).length > 0;
 /** The cities one can fly to from here. */
@@ -500,8 +502,11 @@ export function ucHiz(w: World): number {
 }
 /** What happens about a ticket or a suitcase while one is somewhere else. Every ten minutes. */
 export function ucusMinute(w: World, m: number): void {
+  if (m % 10) return;
+  lehceMinute(w, m);
   const u = w.player.ucus;
-  if (!u || m % 10) return;
+  if (!u) return;
+  daireMinute(w, m);
   sinirMinute(w, m);
   const b = u.bilet;
   if (b && todOf(m) === hm(19) && dayOf(b.kalkis) === dayOf(m) + 1) text(w, "havayolu", fill(UCMESAJ.yarin, { no: b.no, s: clockText(b.kalkis), a: alanOf(b.a).ad }));

@@ -45,7 +45,9 @@ import { bankBadge, bankLeaf, bankLeaves, bankPress, monthPage } from "./money/b
 import { balkonPage, famePress, kibritPage } from "./street/fame.ts";
 import { paketPage } from "./street/quarter.ts";
 import { yolla } from "../sim/play/kart.ts";
+import { allHere } from "../core/late.ts";
 import { basvur, belgeler } from "../sim/money/evatandas.ts";
+import { lehceVar } from "../sim/street/lehce.ts";
 import { vatandasPage } from "./money/evatandas.ts";
 import { esc } from "./esc.ts";
 
@@ -120,7 +122,7 @@ function home(w: World): string {
   return `<div class="ph-home" style="background-image:url(${wall(todOf(m))})">
     <div class="ph-clock"><b>${clockText(m)}</b><span>${dateText(m, false)}</span></div>
     ${ph.gig && stop ? `<button class="ph-note" data-ph="app:is">${icon("is", 1.5)}<span><small>${ph.gig.kind === "vardiya" ? `Vardiya ${clockText(ph.gig.start!)}` : `${Math.max(0, ph.gig.due - m)} dk kaldı · ${tl(ph.gig.pay)}`}</small>${esc(stop.label)}: ${esc(stop.name)}</span></button>` : next ? `<button class="ph-note" data-ph="kisi:${next.who}">${icon("cay", 1.5)}<span><small>${clockText(next.m)}</small>${esc(sender(w, next.who))} · ${meetWord(next)}</span></button>` : ""}
-    <div class="ph-apps">${APPS.map(([id, label, pic]) => `<button data-ph="app:${id}"><i>${icon(pic)}</i>${badge[id] ? `<em>${badge[id]}</em>` : ""}<span>${label}</span></button>`).join("")}</div></div>`;
+    <div class="ph-apps">${[...APPS, ...(allHere() && lehceVar(w) ? [["lehce", "Lehçe", "konus"]] : [])].map(([id, label, pic]) => `<button data-ph="app:${id}"><i>${icon(pic)}</i>${badge[id] ? `<em>${badge[id]}</em>` : ""}<span>${label}</span></button>`).join("")}</div></div>`;
 }
 
 /** One line for each correspondent, the latest first. */
@@ -318,7 +320,7 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
     hangUp(w);
     if (a === "harita") return { panel: "map" };
     if (a === "zaman") return { panel: "zaman" };
-    if (a === "program" || a === "radyo") return { svc: a };
+    if (a === "program" || a === "radyo" || a === "lehce") return { svc: a };
     return go(a);
   }
   if (["hediye", "banka", "konu", "kisi", "adam", "bolge", "ilanbak", "mal", "bende", "mulkum", "aile"].includes(verb)) return go(verb, a);

@@ -31,11 +31,12 @@ export function sonGun(w: World, gun: number): number {
   return d - 1;
 }
 export type Hak = { tur: "yurttas" | "izin" | "kisa"; ad: string; /** The last day of it. */ son: number };
-/** What lets one into a country on a day, the strongest first. */
-export function hakki(w: World, ulke: UlkeId, m = minuteOf(w)): Hak | null {
+/** What lets one stay in a country on a day, the strongest first; into it (`giris`) the stamp of a file that is being looked at does not lead. */
+export function hakki(w: World, ulke: UlkeId, m = minuteOf(w), giris = false): Hak | null {
   const u = w.player.ucus, g = dayOf(m), z = u?.izin;
-  if (yurdu(w) === ulke) return { tur: "yurttas", ad: ULKELER[ulke].halk, son: Infinity };
+  if (yurdu(w) === ulke || u?.cifte === ulke) return { tur: "yurttas", ad: ULKELER[ulke].halk, son: Infinity };
   if (z && z.ulke === ulke && z.bit > m) return { tur: "izin", ad: izinOf(z.id)?.ad ?? "Oturum", son: dayOf(z.bit) };
+  if (!giris && u?.basvuru?.ulke === ulke && izinOf(u.basvuru.id)?.tur !== "vize") return { tur: "izin", ad: "Başvuru damgası", son: dayOf(u.basvuru.m) + 1 };
   if (ulke === "pl" && (w.player.yol?.vize ?? 0) > m && sonGun(w, g) >= g) return { tur: "kisa", ad: "Schengen vizesi", son: sonGun(w, g) };
   return null;
 }
@@ -46,11 +47,11 @@ export function sinirWhy(w: World, from: UlkeId, to: UlkeId, m: number): string 
     if (p.service.st === "kacak") return "önce askerlik şubesi";
     if (yasakli(w)) return "çıkış yasağın var";
   }
-  if (to === yurt) return "";
+  if (to === yurt || p.ucus?.cifte === to) return "";
   if ((p.yol?.pas ?? 0) < m) return "pasaportun yok";
   if ((p.yol?.pas ?? 0) < m + 90 * DAY) return "pasaportun bitiyor";
   if ((p.ucus?.yasak ?? 0) > m) return "giriş yasağın var";
-  if (hakki(w, to, m)) return "";
+  if (hakki(w, to, m, true)) return "";
   return to === "pl" && (p.yol?.vize ?? 0) > m ? "90 günün doldu" : "vizen yok";
 }
 /** Where the paper that is missing is to be had. */
@@ -65,14 +66,22 @@ export function gectin(w: World, ulke: UlkeId, m: number): void {
   delete u.girdi;
   if (ulke !== yurdu(w)) u.girdi = { ulke, g: dayOf(m), ...(h?.tur === "kisa" ? { kisa: true as const } : {}) };
 }
+/** From here on it is not the stamp that lets one stay: a file has been handed in. The days on it up to now are kept. */
+export function damgalandin(w: World, m: number): void {
+  const u = w.player.ucus, g = u?.girdi;
+  if (!u || !g?.kisa) return;
+  (u.kal ??= []).push([g.g, dayOf(m)]);
+  delete g.kisa;
+}
 /** By how many days one has outstayed one's welcome. */
 export function asim(w: World, m = minuteOf(w)): number {
   const u = w.player.ucus, g = u?.girdi, d = dayOf(m);
   if (!g || g.ulke === yurdu(w)) return 0;
   const h = hakki(w, g.ulke, m);
   if (h) return 0;
-  if (!g.kisa) return u?.izin ? Math.max(0, d - dayOf(u.izin.bit)) : 0;
-  return Math.max(0, d - sonGun(w, g.g)); // counted from the first day of this stay
+  // from the last day of whatever let one stay: the stamp, counted from the first day of this stay, or a permit that has run out
+  const l = [...(g.kisa ? [sonGun(w, g.g)] : []), ...(u?.izin?.ulke === g.ulke ? [dayOf(u.izin.bit)] : [])];
+  return l.length ? Math.max(0, d - Math.max(...l)) : 0;
 }
 /** What the officer does about it on the way out: a word for a few days, a closed door for more. In days; nought is the word. */
 export const yasakGunu = (gun: number): number => (gun <= 3 ? 0 : gun <= 90 ? 365 : 3 * 365);
@@ -95,5 +104,7 @@ export function kalisSatiri(w: World): { ad: string; son: string; kotu: boolean 
   const u = w.player.ucus, g = u?.girdi, m = minuteOf(w);
   if (!g || g.ulke === yurdu(w)) return null;
   const h = hakki(w, g.ulke, m), a = asim(w, m);
+  if (h?.tur === "yurttas") return null;
+  if (h && h.son > 1e6) return { ad: h.ad, son: "süresiz", kotu: false };
   return h ? { ad: h.ad, son: `${h.son - dayOf(m) + 1} gün`, kotu: h.son - dayOf(m) < 14 } : { ad: "İznin bitti", son: a ? `${a} gün geçti` : "bitti", kotu: true };
 }

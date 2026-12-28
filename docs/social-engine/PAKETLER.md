@@ -1523,6 +1523,20 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Teknik:** `sim/street/sinir.ts`; `Player.ucus` içinde isteğe bağlı `izin`, `girdi`, `kal`, `yasak`. Kayıt biçimi 11.
 - **Sınav:** `tests/sinir.test.ts`, `tests/ucus.test.ts` (yüz gün kalan konuk); sayfada `vatandas`, `havalimani`, `yol`.
 
+## G2b Oturum ve Lehçe
+
+**Yazıldı, yayınlanmadı.** Yurt dışında bir semt haritaya girene kadar oyunda görünmez.
+
+- **Sıra:** Yabancılar Dairesi hafta içi sekizde açılır. Beşten sonra kapıda elden ele dolaşan bir liste vardır, adını yazdıran öne geçer; sekizden sonra makineden numara alınır, geç gelenin numarası uzaktır, öğleden sonra biter. Beklenir ya da çıkıp gezilir; kaçan numara yanar.
+- **Dosya:** salonda fotoğraf kabini, fotokopi, sigorta. Gişede yasadaki bütün izinler durur, eksik olan düğmenin üstünde yazar. Harç yasadaki zlotydir.
+- **Beklemek:** pasaporta "bekliyor" damgası vurulur. O damgayla kalınır, ama çıkan geri giremez. Karar kırk ile doksan gün arasında mektupla gelir (vatandaşlık dört ay ve üstü); o gün şartlardan biri bozulmuşsa ret gelir, on dört gün verir.
+- **Yıllar sayılır:** eş oturumu iki yıl olunca sürekli oturum, o da iki yıl olunca vatandaşlık. Dosya beklerken yıl kesilmez. Vatandaş olan Türk pasaportunu da tutar.
+- **Uzun kalış vizesi (D):** okuldan kabul yazısı olana Rüzgâr Turizm'de açılır. Kabulü G3 (SGH) verecek.
+- **Lehçe:** telefonda günde altı kelime, 116 kelime. Üç kere doğru bilinen öğrenilir; A1 (15), A2 (42), B1 (80). Dil bilene gişede yeni form daha az çıkar. B1 belgesi sınavla alınır (cumartesi, on iki sorudan sekizi); vatandaşlık onu ister. Sınavın 120 avroluk ücreti **[Öneri]**.
+- **Teknik:** `sim/street/daire.ts` (`halim`: hayatın gişeden görünüşü), `sim/street/lehce.ts`; `Player.ucus` içinde `sira`, `kagit`, `basvuru`, `gecmis`, `cifte`, ayrıca `Player.dil`, hepsi isteğe bağlı. Tezgâh, yurt dışındaki semtin `<ön ek>daire` kimlikli binasında kendiliğinden açılır. Kayıt biçimi 11.
+- **Kalan:** iş sözleşmesi ve şirket (G4), okul kaydı (G3), Polonyalı doğana Türkiye ikameti (G5).
+- **Sınav:** `tests/daire.test.ts`; sayfada `vatandas` (Lehçe sayfası dahil).
+
 ## V5 Duraklar
 
 **[Karar]** (sahibi, 28 Aralık 2026, 01:28): "oyunda ulaşım noktaları tam belli olmuyor duraklar istasyonlar falan. Haritada bulmakta zorlandır yürürken. Çöz." Ardından: "daramcık’tan başka semtlere ya da şehirlere gitmenin yolu yok mu?"
