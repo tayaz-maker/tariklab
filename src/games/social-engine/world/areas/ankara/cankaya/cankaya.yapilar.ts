@@ -38,6 +38,25 @@ const swan = (x: number, y: number, dark: boolean): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // Güvenpark. Blue solar cells over the red fascia, a backlit timetable and a slatted bench.
+  durak: {
+    w: 58, h: 46, ox: 0, oy: -46, sh: [29, 42, 27, 3],
+    ciz: [
+      ["r", 5, 11, 48, 29, "#377098"], ["r", 7, 15, 44, 12, "#669fb4"],
+      ...her([8, 22], (x) => [
+        ["l", x, 24, x + 7, 17, "#8dd4d9"], ["l", x + 3, 24, x + 10, 17, "#baecea"],
+        ["r", x, 26, 11, 2, "#cbebec"], ["r", x + 11, 17, 2, 22, steel],
+      ]),
+      ["blok", 35, 18, 15, 20, ink], ["r", 37, 20, 11, 16, milk], ["r", 37, 20, 11, 3, "#d4243a"],
+      ...her([24, 27, 30, 33], (y) => [["r", 38, y, 5, 1, steel], ["r", 45, y, 2, 1, ink]]),
+      ...her([4, 51], (x) => [["blok", x, 13, 3, 31, steel], ["r", x, 34, 3, 8, "#d72143"]]),
+      ...her([11, 28], (x) => [["r", x, 32, 2, 12, ink], ["r", x, 35, 1, 7, "#afcddb"]]),
+      ...her([30, 33, 36], (y) => [["blok", 9, y, 23, 3, "#cc753c"]]),
+      ["r", 4, 2, 50, 5, "#8ba9bc"], ...her([5, 15, 25, 35, 45], (x) => [["r", x, 2, 8, 4, "#233d61"], ["r", x, 4, 8, 1, "#426691"]]),
+      ["blok", 1, 6, 56, 11, "#cf1a38"], ["harf", 3, 7, "GÜVENPARK", milk],
+    ],
+    parlak: [[2, 6, 54, 11], [37, 20, 11, 16]], gece: [["r", 7, 17, 43, 1, blue]], projektor: [[27, 25, 29, blue]],
+  },
   // The sheer ends and the gridded glass curtain of the tall block, on a long, low shop front.
   gokdelen: {
     w: 158, h: 136, ox: 0, oy: 0,
@@ -292,17 +311,32 @@ export const YAPILAR: Record<string, Resim> = {
     gece: [["e", 53, 66, 9, 1, "#e4aa69"], ["e", 118, 71, 13, 1, "#e4aa69"]],
     projektor: [[44, 51, 36, "#ffe784"], [134, 45, 39, "#a2efff"]],
   },
-  // A red M and separate colours for the two lines at the stairs.
+  // Kızılay. Keep the two line colours left of the street sign. The treads darken down into the square.
   metro: {
-    w: 73, h: 63, ox: 0, oy: -61, sh: [36, 58, 34, 4],
+    w: 76, h: 39, ox: 0, oy: -39, sh: [38, 34, 36, 4],
     ciz: [
-      ["r", 6, 41, 60, 19, "#151937"], ...her([45, 49, 53, 57], (y) => [["r", 12, y, 47, 1, "#788299"]]),
-      ...her([4, 62], (x) => [["blok", x, 26, 5, 35, steel], ["r", x + 1, 27, 1, 29, "#bdc9d0"]]),
-      ["r", 2, 22, 68, 15, "#262e48"], ["r", 2, 22, 32, 2, "#ed252f"], ["r", 34, 22, 36, 2, "#12c5ac"], ["harf", 15, 27, "KIZILAY", milk],
-      ["e", 36, 12, 10, 10, "#cf243e"], ["harf", 33, 9, "M", "#ffffff"], ["r", 13, 40, 46, 2, "#798f9f"],
-      ["l", 4, 37, 10, 59, "#cad7e2"], ["l", 67, 37, 61, 59, "#cad7e2"],
+      ["blok", 2, 13, 72, 23, "#8293a6"], ["r", 7, 15, 62, 19, "#10172d"],
+      ["r", 4, 9, 66, 7, steel], ["r", 6, 10, 62, 1, "#e4e9ee"], ["r", 9, 16, 58, 1, "#b2effa"],
+      ["r", 6, 2, 15, 12, "#cb1532"], ["r", 21, 2, 15, 12, "#058774"],
+      ...her([18, 21, 24, 27, 30, 33], (y) => [
+        ["r", 8, y, 35, 2, y < 25 ? "#36405a" : "#798395"], ["r", 8, y, 35, 1, y < 25 ? "#65728a" : "#bcc6d1"],
+      ]),
+      ...her([5, 25, 44], (x) => [
+        ["r", x, 14, 2, 4, "#b5becb"], ["r", x, 25, 2, 8, steel], ["r", x, 25, 1, 7, milk],
+        ["l", x + 1, 13, x + 1, 26, ink], ["l", x, 13, x, 26, "#fcffff"],
+      ]),
+      ["blok", 47, 17, 26, 19, steel], ["r", 52, 17, 16, 17, ink],
+      ...her([19, 21, 23, 25, 27, 29, 31, 33], (y) => [["r", 54, y, 12, 1, y < 25 ? "#495a6a" : "#929fa9"]]),
+      ...her([48, 68], (x) => [
+        ["r", x, 13, 5, 19, "#c8d5dc"], ["r", x, 13, 3, 16, ink], ["e", x + 1, 29, 2, 3, ink],
+        ["r", x + 3, 16, 1, 13, "#f3ffff"], ["p", x + 1, 30, "#50efa6"],
+      ]),
+      ["r", 7, 35, 35, 2, "#f8bb20"], ["r", 54, 34, 12, 1, "#ffcc30"],
+      ...her([9, 13, 17, 21, 25, 29, 33, 37, 41], (x) => [["p", x, 36, "#b97524"]]),
+      ["harf", 8, 3, "M1", milk], ["harf", 23, 3, "A1", milk],
     ],
-    parlak: [[1, 21, 70, 16], [26, 2, 21, 19]], gece: [["r", 11, 41, 50, 1, "#f3d889"]], projektor: [[36, 48, 29, "#94deff"]],
+    parlak: [[6, 2, 30, 12]], gece: [["r", 8, 16, 35, 1, "#ddfbff"], ["r", 54, 17, 12, 1, "#a9f6ff"]],
+    projektor: [[19, 21, 23, "#7ef2ff"], [60, 32, 17, blue]],
   },
   // Buckets of carnations in the pedestrian market, just under a scissor awning.
   buket: {
@@ -358,14 +392,28 @@ export const YAPILAR: Record<string, Resim> = {
       ["l", 23, 6, 11, 20, "#ffe398"], ["l", 23, 6, 34, 20, "#ffe398"], ["r", 2, 19, 42, 3, "#fa5a42"], ["e", 23, 5, 2, 2, "#ffae47"],
     ],
   },
-  durak: {
-    w: 58, h: 48, ox: 0, oy: -45, sh: [29, 43, 26, 4],
+  // High windscreen, open boarding door, two cases waiting by the hold.
+  asti: {
+    w: 65, h: 45, ox: 0, oy: -45, sh: [32, 39, 31, 5],
     ciz: [
-      ["r", 5, 14, 48, 28, "#5fabb5"], ["r", 8, 16, 22, 16, "#a7cada"], ["r", 34, 16, 16, 20, milk],
-      ...her([4, 30, 51], (x) => [["blok", x, 12, 3, 32, steel]]), ["blok", 1, 10, 56, 5, "#298ab0"],
-      ...her([19, 23, 27, 31], (y) => [["r", 36, y, 12, 1, "#3775b6"]]), ["blok", 10, 33, 18, 3, "#db6c30"], ["levha", 29, 1, "AŞTİ", "#1c537c", milk],
+      ["r", 6, 4, 49, 31, "#d0dded"], ["r", 3, 7, 56, 28, "#f9f9f3"], ["r", 8, 3, 32, 2, "#fafaff"],
+      ["blok", 13, 1, 21, 4, "#b2bdce"], ["r", 15, 3, 17, 1, steel],
+      ["r", 5, 8, 52, 14, ink], ["r", 4, 25, 53, 2, "#6782a4"], ["r", 4, 33, 54, 3, "#566074"],
+      ["r", 8, 10, 25, 10, "#284364"], ["harf", 9, 10, "AŞTİ", sun],
+      ["r", 36, 8, 10, 27, ink], ["r", 37, 10, 7, 11, "#28506c"], ["l", 37, 18, 42, 11, "#70bcd3"],
+      ["r", 37, 25, 1, 7, "#ffb527"], ["r", 37, 32, 8, 1, steel], ["r", 37, 35, 8, 1, milk],
+      ["r", 48, 9, 10, 14, "#45628a"], ["r", 49, 10, 8, 4, "#8dcad9"], ["r", 50, 14, 10, 8, "#436180"],
+      ["l", 49, 19, 55, 12, "#c6f3fc"], ["l", 53, 22, 58, 20, ink], ["r", 58, 11, 5, 2, ink], ["blok", 61, 11, 3, 6, "#98acbb"],
+      ["r", 47, 22, 14, 4, ink], ["r", 47, 26, 14, 8, "#bbc8d3"], ["r", 53, 29, 8, 4, "#394757"],
+      ["blok", 47, 28, 5, 3, sun], ["r", 3, 25, 2, 5, "#d52646"], ["r", 52, 34, 9, 2, steel],
+      ...her([13, 48], (x) => [["e", x, 35, 5, 5, "#161727"], ["e", x, 35, 3, 3, "#a3b1c0"], ["e", x, 35, 1, 1, steel]]),
+      ["r", 20, 27, 2, 6, ink], ["r", 24, 27, 2, 6, ink], ["r", 20, 26, 6, 2, ink],
+      ["blok", 17, 31, 11, 11, "#e2473c"], ["r", 20, 33, 1, 7, "#ff9384"], ["r", 24, 33, 1, 7, "#af2244"],
+      ["r", 30, 32, 7, 4, ink], ["blok", 27, 35, 13, 8, "#ec932c"], ["r", 30, 35, 2, 7, "#91523f"],
+      ["p", 19, 42, ink], ["p", 25, 42, ink], ["p", 29, 43, ink], ["p", 37, 43, ink],
     ],
-    parlak: [[15, 1, 27, 10]], projektor: [[39, 25, 20, blue]],
+    parlak: [[8, 10, 25, 10]], gece: [["r", 38, 31, 7, 1, sun], ["r", 48, 28, 4, 2, milk], ["r", 3, 25, 2, 3, "#ff3343"]],
+    projektor: [[43, 34, 18, "#ffe097"]],
   },
   // Down from Gazi Mustafa Kemal towards Maltepe, and down from the flower sellers of Sakarya.
   sarizarf: neonKapi("SARI ZARF", "#ff2f6e", "#ffd34d", "yildiz", "#3a1630"),

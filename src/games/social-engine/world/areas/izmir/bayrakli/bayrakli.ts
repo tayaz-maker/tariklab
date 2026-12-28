@@ -224,7 +224,7 @@ export const semt: Semt = {
       decor: [
         { k: "neon", x: 92.6, y: 9.06 },
         { k: "pazar", x: 33.9, y: 14.9 }, { k: "bisiklet", x: 7.5, y: 25.9 }, { k: "pota", x: 39.1, y: 25.1 },
-        { k: "sundurma", x: 81.2, y: 25 }, { k: "dolmus", x: 71.2, y: 25.7 }, { k: "bahce", x: 73, y: 16.9 },
+        { k: "adliyeBekleme", x: 81.55, y: 25 }, { k: "dolmus", x: 71.2, y: 25.7 }, { k: "bahce", x: 73, y: 16.9 },
         { k: "bayrak", x: 72.7, y: 9.4 }, { k: "bayrak", x: 83.7, y: 9.4 }, { k: "palmiye", x: 2.6, y: 25.5 },
         { k: "palmiye", x: 12, y: 25.2 }, { k: "palmiye", x: 26, y: 25.3 }, { k: "palmiye", x: 36, y: 25.6 },
         { k: "palmiye", x: 61.2, y: 25.7 }, { k: "palmiye", x: 86.5, y: 25.5 }, { k: "palmiye", x: 103, y: 25.8 },

@@ -225,7 +225,7 @@ export const semt: Semt = {
         { k: "alman", x: 47, y: 18 }, { k: "havuz", x: 58, y: 18 }, { k: "sehpa", x: 52, y: 14 },
         { k: "lala", x: 57, y: 19.7 }, { k: "lala", x: 63.6, y: 19.7 }, { k: "lala", x: 100.5, y: 14.5 },
         { k: "lala", x: 107, y: 15 }, { k: "dolmus", x: 94, y: 25.5 }, { k: "bayrak", x: 79, y: 9.7 },
-        { k: "sundurma", x: 85, y: 25.3 }, { k: "levha", x: 5.8, y: 25.5, a: 0 }, { k: "levha", x: 13, y: 25.4, a: 1 },
+        { k: "camDurak", x: 85.6, y: 25.3 }, { k: "levha", x: 5.8, y: 25.5, a: 0 }, { k: "levha", x: 13, y: 25.4, a: 1 },
         { k: "levha", x: 24, y: 25.4, a: 2 }, { k: "levha", x: 32, y: 25.5, a: 3 }, { k: "levha", x: 39, y: 25.4, a: 4 },
         { k: "levha", x: 48.5, y: 25.4, a: 5 }, { k: "levha", x: 58.5, y: 25.4, a: 6 }, { k: "levha", x: 66, y: 25.4, a: 7 },
         { k: "levha", x: 76, y: 25.4, a: 8 }, { k: "levha", x: 89.8, y: 25.5, a: 9 }, { k: "levha", x: 103, y: 25.4, a: 10 },

@@ -294,7 +294,7 @@ export const semt: Semt = {
         ["TOPTANCI", "HALİ"], ["AKKÖPRÜ", "ANKARA ÇAYI"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
-        { k: "salon", x: 53.1, y: 21 }, { k: "tente", x: 67, y: 19 }, { k: "merdiven", x: 39.82, y: 15 }, { k: "sundurma", x: 34.85, y: 25 }, { k: "traktor", x: 78.2, y: 25 },
+        { k: "salon", x: 53.1, y: 21 }, { k: "tente", x: 67, y: 19 }, { k: "ivedikGiris", x: 39.82, y: 15 }, { k: "caddeBekleme", x: 34.85, y: 25 }, { k: "traktor", x: 78.2, y: 25 },
         { k: "gazete", x: 60.1, y: 15 }, { k: "bidon", x: 93, y: 15 }, { k: "levha", x: 6.6, y: 12.75, a: 0 },
         { k: "levha", x: 22, y: 13, a: 1 }, { k: "levha", x: 41.8, y: 20.6, a: 2 }, { k: "levha", x: 47.7, y: 21.55, a: 3 },
         { k: "levha", x: 56, y: 12.85, a: 4 }, { k: "levha", x: 76.2, y: 13.25, a: 5 }, { k: "levha", x: 84.6, y: 20.4, a: 6 },

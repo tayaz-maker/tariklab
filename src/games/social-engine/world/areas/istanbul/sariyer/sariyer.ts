@@ -237,7 +237,7 @@ export const semt: Semt = {
         ["HAMLIN", "HALL"], ["MİRAS", "MÜZESİ"], ["KENNEDY", "LODGE"], ["AŞİYAN", "KIYISI"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
-        { k: "sundurma", x: 59, y: 25 }, { k: "merdiven", x: 39, y: 18 }, { k: "cim", x: 75, y: 17 },
+        { k: "camDurak", x: 56.3, y: 25 }, { k: "hisarInis", x: 38.95, y: 17.85 }, { k: "cim", x: 75, y: 17 },
         { k: "seyir", x: 68, y: 26 }, { k: "pano", x: 39, y: 15 }, { k: "kedi", x: 81, y: 19 },
         { k: "yokus", x: 110.5, y: 17 }, { k: "iskele", x: 106, y: 30 }, { k: "dolmus", x: 34.5, y: 25 },
         { k: "bayrak", x: 5, y: 9.6 }, { k: "levha", x: 4, y: 25, a: 0 }, { k: "levha", x: 13, y: 25, a: 1 },

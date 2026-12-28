@@ -31,6 +31,48 @@ const fin = (): Komut[] => Array.from({ length: 35 }, (_, j): Komut[] => {
 }).flat();
 
 export const YAPILAR: Record<string, Resim> = {
+  // The İstasyon Caddesi shelter has paired seats below a narrow glass skylight.
+  istasyonBekleme: {
+    w: 62, h: 46, ox: 0, oy: -46, sh: [31, 42, 29, 3],
+    ciz: [
+      ["r", 5, 13, 52, 26, "#335679"], ["r", 7, 16, 48, 15, "#6aa8b9"],
+      ...her([9, 23], (x) => [
+        ["l", x, 25, x + 6, 19, "#b1e2eb"], ["l", x + 3, 25, x + 10, 18, "#9ad6dd"],
+        ["r", x, 27, 12, 2, white], ["r", x + 12, 17, 2, 19, steel],
+        ["r", x + 4, 36, 3, 8, ink], ["blok", x, 31, 11, 6, "#ab3b2b"], ["blok", x, 36, 12, 3, "#cf5f35"],
+      ]),
+      ["r", 38, 19, 15, 19, ink], ["r", 39, 20, 13, 17, "#e4edd9"], ["r", 39, 20, 13, 3, rose],
+      ...her([24, 27, 30, 33], (y) => [["r", 40, y, 6, 1, steel], ["r", 48, y, 3, 1, ink]]),
+      ...her([4, 55], (x) => [["blok", x, 14, 3, 30, steel], ["r", x, 35, 3, 7, "#ad213a"]]),
+      ["blok", 4, 1, 54, 5, "#477999"], ...her([7, 19, 31, 43], (x) => [["r", x, 2, 10, 2, "#92c7d2"]]),
+      ["blok", 1, 5, 60, 12, "#c71c37"], ["harf", 9, 6, "İSTASYON", white],
+    ],
+    parlak: [[2, 6, 58, 10], [39, 20, 13, 17]], gece: [["r", 7, 17, 47, 1, cyan]], projektor: [[31, 24, 27, cyan]],
+  },
+  // Eryaman 1-2. The stairs rise to the viaduct beneath the open steel trusses.
+  eryamanGiris: {
+    w: 76, h: 46, ox: 0, oy: -46, sh: [38, 42, 36, 3],
+    ciz: [
+      ["r", 5, 12, 66, 29, "#315270"], ["r", 7, 15, 62, 24, "#174061"],
+      ...her([6, 21, 36, 51, 66], (x) => [["blok", x, 12, 4, 30, "#879aa9"]]),
+      ["r", 8, 20, 60, 23, ink],
+      ...her([21, 24, 27, 30, 33, 36, 39, 42], (y) => [
+        ["r", 10, y, 55, 3, y < 32 ? "#525b6e" : "#757b89"], ["r", 10, y, 55, 1, y < 32 ? "#8996a7" : "#c9d3d7"],
+      ]),
+      ...her([8, 30, 44, 64], (x) => [
+        ["r", x, 19, 3, 24, steel], ["r", x, 17, 1, 20, "#e9f1f6"], ["r", x + 2, 17, 1, 21, "#a7bfc9"],
+      ]),
+      ["r", 11, 43, 19, 2, "#f2b42e"], ["r", 47, 43, 17, 2, "#f2b42e"],
+      ["r", 3, 4, 70, 11, "#30485f"], ["blok", 1, 1, 74, 5, "#3f9ba7"],
+      ...her([3, 17, 31, 45, 59], (x) => [
+        ["l", x, 6, x + 7, 13, "#dee5e8"], ["l", x + 7, 13, x + 13, 6, "#91a4b6"], ["r", x, 6, 1, 7, "#758d9c"],
+      ]),
+      ["blok", 2, 13, 72, 5, "#297687"], ["r", 6, 18, 63, 1, "#ade6ed"],
+      ["r", 4, 8, 23, 12, "#b61c3d"], ["harf", 7, 9, "1-2", white],
+    ],
+    parlak: [[4, 8, 23, 12]], gece: [["r", 28, 18, 41, 1, cyan], ["r", 12, 22, 17, 1, white]],
+    projektor: [[20, 22, 26, "#bbf6ff"], [59, 24, 25, cyan]],
+  },
   // The beet wagon that never left: a counter where its door was, a striped awning, a lamp over the steps (etimesgut.mulk.ts).
   vagon: {
     w: 76, h: 34, ox: 0, oy: -32, sh: [37, 31, 34, 2],

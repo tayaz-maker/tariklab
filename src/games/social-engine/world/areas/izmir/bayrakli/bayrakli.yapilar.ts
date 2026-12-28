@@ -34,6 +34,26 @@ const hillside = (x: number, y: number, colour: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // The glazed wings at Adliye reflect the high rises. The timetable sits to the right of the streetlight.
+  adliyeBekleme: {
+    w: 70, h: 44, ox: 0, oy: -44, sh: [35, 40, 33, 3],
+    ciz: [
+      ["r", 5, 9, 60, 29, "#153b74"],
+      ...her([7, 19, 31, 43, 55], (x) => [
+        ["r", x, 10, 10, 27, "#4d7fa2"], ["r", x, 10, 10, 8, sky],
+        ["l", x, 23, x + 9, 14, "#a3dbf4"], ["r", x, 28, 10, 1, "#2a52ae"],
+        ["r", x + 2, x % 5 + 19, 4, 7, blue], ["r", x + 3, x % 5 + 20, 1, 3, sky],
+      ]),
+      ...her([4, 28, 62], (x) => [["blok", x, 10, 3, 32, steel], ["r", x - 1, 40, 5, 2, ink]]),
+      ["r", 10, 34, 3, 7, ink], ["r", 23, 34, 3, 7, ink],
+      ["blok", 8, 31, 19, 5, sand], ["r", 9, 33, 17, 1, wood],
+      ["blok", 2, 6, 66, 5, "#195aa1"], ["r", 6, 4, 58, 3, "#357fca"],
+      ...her([6, 16, 26, 36, 46, 56], (x) => [["l", x, 6, x + 5, 2, "#a7e5f4"]]),
+      ["r", 5, 10, 60, 1, aqua], ["blok", 33, 12, 30, 22, ink],
+      ["r", 34, 23, 27, 1, blue], ["harf", 35, 13, "08:40", gold], ["harf", 35, 24, "08:55", white],
+    ],
+    gece: [["r", 6, 10, 58, 1, aqua]], parlak: [[33, 12, 30, 22], [6, 10, 58, 1]], projektor: [[45, 22, 29, "#71c7ff"]],
+  },
   // The sign on the tower's shoulder: forty metres of pink and blue tubes (bayrakli.mulk.ts). It reads from Karşıyaka.
   neon: {
     w: 88, h: 32, ox: 0, oy: -90,

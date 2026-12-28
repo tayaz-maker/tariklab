@@ -216,7 +216,7 @@ export const semt: Semt = {
         ["AKÇAY", "CADDESİ"], ["UÇAK", "SEYRİ"], ["AKÇAY", "KAVŞAĞI"]],
       yazilar: { bufe: "GEVREK" },
       decor: [
-        { k: "pazar", x: 52.5, y: 15.1 }, { k: "spor", x: 89, y: 17.1 }, { k: "sundurma", x: 63.1, y: 25 },
+        { k: "pazar", x: 52.5, y: 15.1 }, { k: "spor", x: 89, y: 17.1 }, { k: "seydikoyDurak", x: 63.35, y: 25 },
         { k: "dolmus", x: 50, y: 25.7 }, { k: "ucak", x: 87.2, y: 25.3 }, { k: "emekli", x: 104, y: 26 }, { k: "davul", x: 69, y: 24.9 },
         { k: "zeytin", x: 2, y: 25 }, { k: "zeytin", x: 17, y: 25 }, { k: "zeytin", x: 22, y: 25 },
         { k: "zeytin", x: 43, y: 25.5 }, { k: "zeytin", x: 57, y: 25.3 }, { k: "zeytin", x: 83, y: 25.3 },

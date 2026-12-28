@@ -237,7 +237,7 @@ export const semt: Semt = {
         ["FENER", "YOLU"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
-        { k: "metrobus", x: 7, y: 25 }, { k: "sundurma", x: 63, y: 25 }, { k: "merdiven", x: 38, y: 19 }, { k: "mezat", x: 32, y: 18 },
+        { k: "metrobus", x: 7, y: 25 }, { k: "camDurak", x: 60.9, y: 25 }, { k: "halic", x: 38, y: 18.79 }, { k: "mezat", x: 32, y: 18 },
         { k: "ip", x: 58, y: 16 }, { k: "basamak", x: 57, y: 19 }, { k: "iskele", x: 31, y: 30 },
         { k: "karsi", x: 73, y: 35 }, { k: "bayrak", x: 5.5, y: 9.7 }, { k: "dolmus", x: 107, y: 25.1 },
         { k: "levha", x: 4, y: 25, a: 0 }, { k: "levha", x: 12, y: 25, a: 1 }, { k: "levha", x: 21, y: 25, a: 2 },

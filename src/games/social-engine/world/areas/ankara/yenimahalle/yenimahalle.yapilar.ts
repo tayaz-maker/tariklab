@@ -38,6 +38,48 @@ const span = (x: number, y: number, r: number): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // Along the cable car route the yellow warning strip runs across both panes.
+  caddeBekleme: {
+    w: 67, h: 44, ox: 0, oy: -44, sh: [32, 40, 30, 3],
+    ciz: [
+      ["r", 4, 11, 56, 27, "#315478"], ["r", 6, 14, 52, 12, "#629fae"],
+      ...her([24, 41], (x) => [
+        ["l", x, 23, x + 6, 17, "#bfe2e3"], ["l", x + 3, 23, x + 9, 17, "#90cfdd"],
+        ["r", x, 25, 15, 2, gold], ["r", x - 2, 14, 2, 22, iron],
+      ]),
+      ["r", 8, 16, 13, 19, ink], ["r", 9, 17, 11, 16, "#edeace"], ["r", 9, 17, 11, 3, red],
+      ...her([21, 24, 27, 30], (y) => [["r", 10, y, 6, 1, "#387388"], ["r", 17, y, 2, 1, ink]]),
+      ...her([4, 57], (x) => [["blok", x, 11, 3, 31, iron], ["r", x, 35, 3, 5, red]]),
+      ...her([28, 50], (x) => [["r", x, 31, 2, 11, ink]]),
+      ["blok", 26, 29, 28, 5, "#b55b3e"], ["blok", 25, 35, 30, 3, "#df8a44"],
+      ["blok", 1, 1, 65, 13, "#c51d36"], ["harf", 3, 3, "YENİMAHALLE", milk],
+    ],
+    parlak: [[2, 2, 63, 11], [9, 17, 11, 16]], gece: [["r", 7, 14, 50, 1, cyan]], projektor: [[32, 21, 27, cyan]],
+  },
+  // İvedik Caddesi. An ochre entrance and a curved translucent hood with a red rim.
+  ivedikGiris: {
+    w: 80, h: 49, ox: 0, oy: -49, sh: [40, 45, 38, 3],
+    ciz: [
+      ["blok", 2, 5, 76, 39, "#d99b4c"], ["r", 2, 4, 75, 3, "#f7c380"], ["r", 3, 8, 73, 2, "#a76443"],
+      ["r", 6, 15, 67, 29, "#603e3c"], ["r", 9, 19, 62, 25, ink],
+      ...her([11, 24, 37, 50, 63], (x) => [
+        ["r", x, 21, 5, 10, "#345071"], ["l", x, 27, x + 4, 23, "#658692"], ["r", x + 6, 20, 1, 14, "#b4997a"],
+      ]),
+      ...her([32, 35, 38, 41, 44], (y) => [
+        ["r", 10, y, 60, 3, y < 38 ? "#4e5064" : "#7e7f89"], ["r", 10, y, 60, 1, y < 38 ? "#6f7481" : "#c2bbac"],
+      ]),
+      ["r", 10, 47, 60, 1, gold],
+      ...her([9, 37, 69], (x) => [
+        ["r", x, 25, 2, 20, "#727b87"], ["r", x, 24, 1, 15, "#e8ecf4"], ["r", x + 2, 32, 1, 9, "#909ba1"],
+      ]),
+      ["kubbe", 40, 18, 37, 16, "#b72539"], ["kubbe", 40, 18, 34, 14, "#7ba3ac"],
+      ["l", 9, 15, 20, 9, "#d9ecec"], ["l", 15, 15, 29, 7, "#bbebf7"],
+      ["r", 3, 17, 73, 3, red], ["r", 7, 19, 65, 1, "#97233e"], ["r", 10, 20, 59, 1, milk],
+      ["r", 10, 8, 18, 12, "#b81535"], ["harf", 13, 9, "M1", milk],
+    ],
+    parlak: [[10, 8, 18, 12]], gece: [["r", 10, 20, 59, 1, milk], ["r", 10, 34, 26, 1, cyan]],
+    projektor: [[23, 26, 27, amber], [59, 25, 26, "#8bf2ff"]],
+  },
   // Repeated cooperative blocks. The stairwells are set half a storey below the landings.
   batikent: {
     w: 185, h: 140, ox: 0, oy: 0,

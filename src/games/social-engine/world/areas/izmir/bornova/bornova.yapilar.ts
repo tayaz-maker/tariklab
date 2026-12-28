@@ -35,6 +35,73 @@ const spray = (night: boolean): Komut[] => her(jets, (x) => {
 });
 
 export const YAPILAR: Record<string, Resim> = {
+  // The ends of the two flights meet a broad, louvred fan housing on the campus side.
+  bornovaInis: {
+    w: 53, h: 37, ox: 0, oy: -37, sh: [26, 34, 25, 2],
+    ciz: [
+      ["blok", 3, 4, 18, 27, "#86979f"], ["r", 5, 7, 14, 18, slate],
+      ...her([8, 11, 14, 17, 20], (y) => [["r", 6, y, 12, 1, "#b6c9c7"]]),
+      ["blok", 16, 14, 34, 20, "#97958a"], ["r", 18, 16, 30, 17, ink],
+      ["r", 20, 18, 26, 2, "#434458"], ["r", 20, 21, 26, 1, "#6b7585"],
+      ["r", 19, 23, 28, 2, "#77899b"], ["r", 19, 26, 28, 2, "#97acb2"],
+      ["r", 18, 29, 30, 2, "#c4d2d4"], ["r", 18, 32, 30, 2, "#e7d9b9"],
+      ...her([18, 32, 46], (x) => [
+        ["r", x, 18, 2, 16, slate], ["r", x, 16, 1, 15, snow], ["r", x, 31, 1, 3, gold],
+      ]),
+      ["blok", 2, 2, 21, 5, "#3579a2"], ["r", 4, 2, 17, 1, pool],
+      ["blok", 14, 12, 37, 5, "#296896"], ["r", 17, 13, 31, 1, "#99dae3"], ["r", 18, 17, 29, 1, cream],
+      ["r", 8, 24, 7, 8, poppy], ["l", 9, 27, 11, 29, snow], ["l", 11, 29, 13, 27, snow],
+    ],
+    gece: [["r", 18, 17, 29, 1, pool], ["r", 11, 24, 1, 6, cream], ["r", 21, 19, 23, 1, "#82cee2"]],
+    isiyan: true, projektor: [[33, 24, 24, "#8fddff"]],
+  },
+  // A pair of glazed bays with a high shared edge and a timetable at the campus end.
+  kampusAktarma: {
+    w: 86, h: 47, ox: 0, oy: -47, sh: [43, 43, 41, 3],
+    ciz: [
+      ["blok", 5, 10, 76, 30, "#1f5787"],
+      ...her([23, 42, 61], (x) => [
+        ["r", x, 14, 17, 23, "#6d9abc"], ["r", x, 24, 17, 11, "#4d779d"],
+        ["l", x + 1, 26, x + 12, 15, "#b3d9ea"], ["l", x + 5, 26, x + 15, 16, "#94c3da"],
+        ["r", x, 28, 17, 2, "#306eac"], ["r", x - 2, 14, 2, 24, teal],
+      ]),
+      ["r", 7, 15, 13, 23, snow], ["r", 8, 16, 11, 4, poppy],
+      ...her([21, 24, 27, 30, 33], (y) => [
+        ["r", 9, y, 3, 1, "#285281"], ["r", 14, y, 4, 1, slate], ["p", 13, y + 1, stone],
+      ]),
+      ...her([4, 39, 78], (x) => [
+        ["blok", x, 9, 4, 35, "#366da1"], ["r", x + 1, 15, 1, 25, "#8bd3eb"], ["blok", x - 1, 41, 6, 3, slate],
+      ]),
+      ...her([25, 51, 66], (x) => [
+        ["r", x, 35, 3, 9, ink], ["r", x - 1, 43, 5, 1, slate],
+      ]),
+      ...her([22, 32, 45, 55, 65], (x) => [
+        ["blok", x, 31, 9, 7, "#df813b"], ["r", x, 33, 9, 2, "#ffd287"], ["r", x, 36, 9, 1, "#ad4e29"],
+      ]),
+      ...her([2, 43], (x) => [
+        ["blok", x, 5, 41, 7, "#1461ab"], ["r", x, 3, 41, 3, "#c6e0ec"],
+        ["r", x + 1, 2, 39, 1, snow], ["r", x + 2, 12, 37, 2, "#b8ecff"],
+      ]),
+      ["r", 5, 5, 45, 10, "#144783"], ["r", 52, 6, 29, 10, ink],
+      ["harf", 7, 5, "BORNOVA", snow], ["harf", 54, 6, "07:45", gold],
+    ],
+    gece: [["r", 23, 16, 15, 1, pool], ["r", 45, 16, 31, 1, pool], ["r", 9, 17, 9, 1, "#ff9981"]],
+    parlak: [[5, 5, 77, 12], [8, 16, 12, 21]], projektor: [[54, 22, 33, "#89ceff"]],
+  },
+  // Handbills on a covered noticeboard at the edge of Küçükpark.
+  ilanPanolari: {
+    w: 78, h: 36, ox: 0, oy: -36, sh: [39, 32, 36, 3],
+    ciz: [
+      ...her([6, 36, 68], (x) => [["blok", x, 6, 4, 28, brown], ["r", x - 1, 31, 6, 3, slate]]),
+      ["blok", 4, 6, 70, 22, "#956344"], ["r", 6, 8, 66, 18, "#bf8954"],
+      ...her([8, 21, 31, 45, 56], (x) => [
+        ["r", x, 10 + x % 2, 10, 13, cream], ["r", x + 1, 12, 8, 4, x % 2 ? teal : poppy],
+        ["r", x + 1, 18, 7, 1, brown], ["r", x + 1, 20, 5, 1, brown], ["p", x + 4, 11, ink],
+      ]),
+      ["r", 69, 12, 2, 10, gold], ["blok", 2, 3, 74, 5, "#843a30"], ["r", 6, 2, 66, 2, "#d8794a"],
+      ...her([5, 15, 25, 35, 45, 55, 65], (x) => [["r", x, 4, 7, 2, "#be503a"]]),
+    ],
+  },
   // The pediment, tiers of columns and little central fountain seen between the two cypresses.
   paterson: {
     w: 180, h: 137, ox: 0, oy: 0,

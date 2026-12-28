@@ -242,7 +242,7 @@ export const semt: Semt = {
         { k: "kopru", x: 52, y: 35 }, { k: "iskele", x: 80, y: 30 }, { k: "vapur", x: 87, y: 31 },
         { k: "galata", x: 63, y: 34 }, { k: "tekne", x: 43, y: 29 }, { k: "hamal", x: 21, y: 12.7 },
         { k: "misirci", x: 56.8, y: 14.8 }, { k: "dolmus", x: 30, y: 25.8 }, { k: "bayrak", x: 76, y: 10.2 },
-        { k: "sundurma", x: 69, y: 25 }, { k: "merdiven", x: 100, y: 18 }, { k: "levha", x: 4, y: 24.4, a: 0 },
+        { k: "camDurak", x: 69.3, y: 25 }, { k: "sirkeci", x: 99.65, y: 17.87 }, { k: "levha", x: 4, y: 24.4, a: 0 },
         { k: "levha", x: 16.2, y: 24.5, a: 1 }, { k: "levha", x: 27, y: 24.3, a: 2 }, { k: "levha", x: 37, y: 24.6, a: 3 },
         { k: "levha", x: 46.4, y: 24.7, a: 4 }, { k: "levha", x: 54.8, y: 24.8, a: 5 }, { k: "levha", x: 63, y: 19.6, a: 6 },
         { k: "levha", x: 77.4, y: 24.6, a: 7 }, { k: "levha", x: 88, y: 24.9, a: 8 }, { k: "levha", x: 98.5, y: 24.4, a: 9 },

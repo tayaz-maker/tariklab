@@ -32,6 +32,30 @@ const roof = (x: number, y: number, w: number): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // The three bays by the Şirinyer interchange echo the nearby arches.
+  sirinyerPeron: {
+    w: 73, h: 46, ox: 0, oy: -46, sh: [36, 42, 34, 3],
+    ciz: [
+      ...her([3, 25, 47], (x) => [
+        ["blok", x, 10, 22, 27, blue], ["r", x + 3, 13, 17, 21, "#639cb9"],
+        ["l", x + 4, 26, x + 15, 15, mint], ["l", x + 8, 26, x + 18, 16, "#a3cdd4"],
+        ["r", x + 3, 26, 17, 2, milk], ["r", x + 3, 28, 17, 2, "#2579ad"],
+        ["kubbe", x + 11, 10, 11, 8, "#4285be"], ["kubbe", x + 11, 10, 9, 6, "#8cc2db"],
+        ["blok", x, 9, 22, 6, "#215790"], ["r", x + 2, 14, 18, 1, mint],
+      ]),
+      ...her([4, 25, 47, 67], (x) => [["r", x, 16, 2, 27, blue], ["r", x - 1, 41, 4, 2, ink]]),
+      ...her([7, 29], (x) => [
+        ["r", x + 2, 35, 3, 8, slate], ["r", x + 13, 35, 3, 8, slate],
+        ["blok", x, 31, 17, 6, wood], ["r", x + 1, 32, 15, 2, "#dd9854"],
+      ]),
+      ["blok", 51, 18, 14, 17, milk], ["r", 53, 20, 2, 12, poppy],
+      ...her([21, 24, 27, 30], (y) => [["r", 56, y, 6, 1, blue]]),
+      ["r", 6, 8, 31, 10, ink], ["r", 38, 8, 29, 10, ink],
+      ["harf", 8, 8, "06:10", gold], ["harf", 40, 8, "06:35", milk],
+    ],
+    gece: [["r", 8, 18, 15, 1, mint], ["r", 29, 18, 16, 1, mint]],
+    parlak: [[6, 8, 61, 11], [51, 18, 14, 17]], projektor: [[37, 26, 31, "#75cfff"]],
+  },
   // The box of a horse called Geç Kalan: he looks out over the half-door, and somebody has hung a horseshoe above it (buca.mulk.ts).
   ahir: {
     w: 44, h: 36, ox: 0, oy: -34, sh: [22, 33, 19, 2],

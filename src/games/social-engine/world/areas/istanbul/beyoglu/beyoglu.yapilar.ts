@@ -38,6 +38,54 @@ const afis = (x: number, y: number, c: string, ay: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // The square entrance: glass panels above a black zigzag in the pale stone, one central rail.
+  taksimInis: {
+    w: 58, h: 39, ox: 0, oy: -39, sh: [29, 35, 27, 3],
+    ciz: [
+      ["r", 5, 7, 48, 27, "#ede4d4"], ["r", 7, 5, 44, 3, "#a5c7ca"], ["r", 7, 4, 44, 1, BEYAZ],
+      ...her([0, 1], i => {
+        const x = i ? 55 : 2, d = i ? -1 : 1;
+        return [
+          ["r", x - i * 6, 10, 7, 21, "#86acbd"],
+          ...her([0, 1, 2, 3, 4, 5, 6], j => [
+            ["l", x + d * j, 33, x + d * (7 + j), 17, j === 4 ? "#a69b8f" : TAS],
+          ]),
+          ["l", x, 23, x + d * 6, 7, "#dbeef3"], ["l", x, 24, x + d * 6, 8, "#536775"],
+          ...her([0, 1, 2], j => [
+            ["l", x + d * (2 + 2 * j), 27 - 5 * j, x + d * (5 + 2 * j), 29 - 5 * j, DEMIR],
+            ["l", x + d * (5 + 2 * j), 29 - 5 * j, x + d * (5 + 2 * j), 23 - 5 * j, DEMIR],
+          ]),
+        ];
+      }),
+      ["r", 13, 18, 32, 16, DEMIR], ["r", 14, 19, 30, 2, "#ffbc51"],
+      ...her(sira(0, 5, 1), i => [
+        ["r", 12 - i, 22 + 3 * i, 34 + 2 * i, 2, ton("#bdb2a8", 0.51 + i * 0.13)],
+      ]),
+      ["r", 28, 21, 3, 16, "#554954"], ["r", 28, 21, 1, 15, "#edede5"],
+      ["r", 11, 16, 36, 2, "#f8fafa"], ["harf", 18, 7, "TAKSİM", DEMIR],
+    ],
+    gece: [["r", 12, 16, 34, 1, "#c0f6ff"], ["r", 14, 19, 30, 2, "#ffbc54"], ["r", 28, 22, 1, 14, "#ead5ba"]],
+    isiyan: true, parlak: [[18, 7, 33, 9]], projektor: [[29, 23, 22, "#ffbf60"]],
+  },
+  tarlabasi: {
+    w: 62, h: 47, ox: 0, oy: -47, sh: [31, 44, 29, 2],
+    ciz: [
+      ["blok", 5, 12, 52, 26, "#2b4460"], ["r", 7, 14, 48, 22, "#4f8797"],
+      ...her([8, 24], x => [
+        ["l", x, 25, x + 10, 15, "#a4e1e1"], ["l", x + 4, 25, x + 13, 16, "#9acee0"],
+        ["r", x + 13, 14, 2, 23, "#21435c"],
+      ]),
+      ...her([5, 54], x => [["blok", x, 15, 3, 28, DEMIR]]),
+      ["blok", 38, 14, 17, 24, "#e3e4cd"], ["r", 40, 16, 13, 7, DEMIR],
+      ...her([42, 45, 50], x => [["r", x, 18, 2, 3, ISIK]]),
+      ...her([25, 29, 33], y => [["r", 41, y, 2, 2, "#c4464f"], ["r", 45, y, 7, 1, "#353455"]]),
+      ...her([13, 30], x => [["r", x, 38, 2, 5, DEMIR]]),
+      ["blok", 10, 34, 24, 5, "#d69958"], ["r", 11, 36, 22, 1, "#90523c"],
+      ["blok", 1, 2, 60, 12, "#1bbec0"], ["levha", 31, 3, "TARLABAŞI", "#0a696c", BEYAZ],
+    ],
+    gece: [["r", 5, 14, 31, 1, "#9aeff6"], ...her([42, 45, 50], x => [["r", x, 18, 2, 3, ISIK]])],
+    isiyan: true, parlak: [[3, 3, 56, 10]], projektor: [[24, 20, 24, "#6cf8fb"]],
+  },
   // The old AKM was dark in 2017. Its steel screen is denser at the top.
   akm: {
     w: 198, h: 131, ox: 0, oy: 0,

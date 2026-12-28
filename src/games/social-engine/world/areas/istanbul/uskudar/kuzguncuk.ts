@@ -239,7 +239,7 @@ export const semt: Semt = {
         ["SARAY", "KAPISI"], ["BEYLERBEYİ", "YOLU"], ["ÇENGELKÖY", "ÇINARI"], ["ÇENGELKÖY", "KIYISI"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
-        { k: "sundurma", x: 31, y: 25 }, { k: "set", x: 34, y: 17 }, { k: "bostan", x: 52, y: 18 },
+        { k: "camDurak", x: 31.7, y: 25 }, { k: "set", x: 34, y: 17 }, { k: "bostan", x: 52, y: 18 },
         { k: "cinar", x: 101.5, y: 17 }, { k: "iskele", x: 20, y: 30 }, { k: "kopru", x: 64, y: 35 },
         { k: "karsi", x: 48, y: 35 }, { k: "bayrak", x: 8, y: 9.7 }, { k: "dolmus", x: 84, y: 25 },
         { k: "levha", x: 6, y: 25, a: 0 }, { k: "levha", x: 15, y: 25, a: 1 }, { k: "levha", x: 23.5, y: 25, a: 2 },
