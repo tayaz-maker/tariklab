@@ -44,7 +44,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       { id: "wol.spire", name: "Plac Europejski Kulesi", x0: 23, y0: 3, x1: 36, y1: 9, floors: 9, res: [29, 9] },
       { id: "wol.cam", name: "Mercek Kule", x0: 36, y0: 3, x1: 44, y1: 9, floors: 8, res: [40, 9] },
       { id: "wol.ofis", name: "Kırkıncı Kat", x0: 44, y0: 3, x1: 50, y1: 9, floors: 7, res: [45, 9], venue: true, door: { out: [47, 9], in: [47, 8] } },
-      { id: "wol.karakol", name: "Wola Karakolu", x0: 50, y0: 3, x1: 56, y1: 9, floors: 4, res: [53, 9] },
+      { id: "wol.karakol", name: "Wola Polis Merkezi", x0: 50, y0: 3, x1: 56, y1: 9, floors: 4, res: [53, 9] },
       { id: "wol.muze", name: "Muzeum Powstania Warszawskiego", x0: 56, y0: 3, x1: 69, y1: 9, floors: 4, res: [62, 9] },
       { id: "wol.blok", name: "Turna Blok", x0: 69, y0: 3, x1: 75, y1: 9, floors: 6, res: [70, 9], venue: true, door: { out: [72, 9], in: [72, 8] } },
       { id: "wol.kahve", name: "Yarım Mola", x0: 75, y0: 3, x1: 81, y1: 9, floors: 2, res: [76, 9], venue: true, door: { out: [78, 9], in: [78, 8] } },
@@ -109,7 +109,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       [32, 23.95], [42, 23.95], [54, 23.95], [63, 23.95], [79, 23.95], [89, 23.95],
       [100, 23.95], [115, 23.95]],
     services: [
-      { id: "karakol", label: "Wola Karakolu · İçeri gir", x: 53, y: 9.5 },
+      { id: "karakol", label: "Wola Polis Merkezi · İçeri gir", x: 53, y: 9.5 },
       { id: "sube", label: "Şube · Vardiya İş Hanı", x: 97.5, y: 17.5 },
       { id: "benzin", label: "Pompaya yanaş · Çıkış", x: 117.5, y: 20.5 },
       { id: "ibadet", label: "Kościół św. Karola Boromeusza · İbadet et", x: 86.5, y: 9.5 },

@@ -27,7 +27,7 @@ export const HALK: Halk = {
     bakkal: ["Vagon", "dar mahalle bakkalı"],
     eczane: ["Mor Şişe", "mahalle eczanesi"],
     terzi: ["Pens", "prova aynalı küçük terzi"],
-    karakol: ["Wola Karakolu", "polis merkezi"],
+    karakol: ["Wola Polis Merkezi", "polis merkezi"],
   },
   satirlar: [
     { id: "danuta", ad: "Danuta Leszczyniec", hitap: "Pani Danuta", yas: 64, cins: "k", ev: "avlu", gorunus: [0, 6, 3, 4, 1, 2, 580], kalk: 5.5, yat: 22.25, sosyal: 0.9, sever: "stroll meet watch shop",
