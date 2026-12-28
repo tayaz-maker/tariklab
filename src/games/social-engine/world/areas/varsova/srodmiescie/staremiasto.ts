@@ -36,7 +36,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       [1,13,119,20,"ALLEY"], [1,24,119,27,"QUAY"], [23,13,35,20,"PLAZA"], [54,13,69,20,"PLAZA"],
     ],
     buildings: [
-      { id: "stm.karakol", name: "Eski Şehir Karakolu", x0: 1, y0: 3, x1: 6, y1: 9, floors: 3, res: [3, 9] },
+      { id: "stm.karakol", name: "Eski Şehir Polis Merkezi", x0: 1, y0: 3, x1: 6, y1: 9, floors: 3, res: [3, 9] },
       { id: "stm.anna", name: "Kościół św. Anny", x0: 6, y0: 3, x1: 14, y1: 9, floors: 4, res: [10, 9] },
       { id: "stm.avlu", name: "Çanlı Avlu", x0: 14, y0: 3, x1: 20, y1: 9, floors: 4, res: [15, 9], venue: true, door: { out: [17, 9], in: [17, 8] } },
       { id: "stm.zamek", name: "Zamek Królewski", x0: 20, y0: 3, x1: 34, y1: 9, floors: 4, res: [27, 9] },
@@ -108,7 +108,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       [22, 23.95], [34, 23.95], [46, 23.95], [56, 23.95], [68, 23.95], [77, 23.95],
       [88, 23.95], [99, 23.95], [116, 23.95]],
     services: [
-      { id: "karakol", label: "Eski Şehir Karakolu · İçeri gir", x: 3.5, y: 9.5 },
+      { id: "karakol", label: "Eski Şehir Polis Merkezi · İçeri gir", x: 3.5, y: 9.5 },
       { id: "sube", label: "Şube · Kiremit Han", x: 102.5, y: 17.5 },
       { id: "benzin", label: "Pompaya yanaş · Çıkış", x: 117.5, y: 20.5 },
       { id: "ibadet", label: "Archikatedra św. Jana · İbadet et", x: 44.5, y: 9.5 },
