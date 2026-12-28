@@ -13,11 +13,9 @@ import { level } from "../../core/prices.ts";
 import { ablative, atTime, dative } from "../../core/suffix.ts";
 import { type Post, type Rung, POSTS, duyulan, havuz, isOf, postFrom, postOf } from "../../world/work/jobs.ts";
 import { FIRST } from "../../world/district.ts";
-import { kayitOf } from "../../world/areas/index.ts";
-import { ulkeOf } from "../../world/ulke.ts";
 import { DENKLIK } from "../../world/work/sgh.ts";
 import { ANLAR, semtAdi } from "../../world/areas/index.ts";
-import { burasi, disarida, evSemti } from "../yer.ts";
+import { burasi, disarida, evSemti, ulkesi } from "../yer.ts";
 import { ANYWHERE, MOMENTS, type Moment } from "../../world/work/moments.ts";
 import { classDo, examAct, examView, nextClass, okulDk, schoolAt, schoolCall, schoolDoor } from "./school.ts";
 import { serviceAct, serviceCall, serviceDo, serviceView } from "./service.ts";
@@ -62,6 +60,12 @@ import { cvPay } from "../play/oyun.ts";
 import { disAct, disCall, disDo, disLabel, disOwn, disStop, disView } from "../play/dis.ts";
 import { belgePay } from "../street/meclis.ts";
 import { allHere } from "../../core/late.ts";
+import { plUcret, zlotyde } from "../../core/para.ts";
+import { IS } from "../../world/money/varsova.ts";
+import { plTatil } from "../../world/work/sgh.ts";
+import { GENC_ARTI, calisabilir, gencMi, mektup, plMaas, sozu } from "../money/varsova.ts";
+import { seviyeNo } from "../street/lehce.ts";
+import { yurdu } from "../street/sinir.ts";
 
 export { emptyCareer } from "../bare.ts";
 
@@ -85,9 +89,12 @@ const bits = (d: number): number => {
   return n;
 };
 export const rungOf = (c: Career): Rung => postOf(c.job!.post).rungs[c.job!.rung];
-/** What a wage is worth here and now: the year and the district will have their say in this one place. */
-export const wageNow = (w: World, pay: number): number => {
+/** Whether a post is in Warsaw, where wages are złoty, the feasts are other ones and one has to be let work (sim/money/varsova.ts). */
+const plde = (post: Pick<Post, "semt">): boolean => ulkesi(post.semt ?? FIRST) === "pl";
+/** What a wage is worth here and now: the year and the district have their say in this one place. */
+export const wageNow = (w: World, pay: number, post?: Post): number => {
   const m = minuteOf(w);
+  if (post && plde(post)) return r2((pay * plUcret(m)) / zlotyde(m)); // in the net złoty of 2017
   return level() === 1 ? pay : r2(pay * wageLevel(m));
 };
 export const ageOf = (w: World): number => {
@@ -116,9 +123,11 @@ export function lacks(w: World, post: Post, rung = 0): string | null {
   if (post.clean && p.law.sabika > 0) return "sabıka kaydı temiz olmalı";
   if (post.clean && p.law.trial) return "süren bir davan var";
   // a degree from abroad is one there; here it has to have been looked at first (sim/work/sgh.ts)
-  if (r.school === "lisans" && p.school.level >= 3 && p.school.f.yabanci && !p.school.f.denk && ulkeOf(kayitOf(post.semt ?? FIRST)?.ilce ?? "") !== "pl") return DENKLIK.ister;
+  if (r.school === "lisans" && p.school.level >= 3 && p.school.f.yabanci && !p.school.f.denk && !plde(post)) return DENKLIK.ister;
   if (r.school && !(r.school === "lisans" ? p.school.level >= 3 : p.school.docs.includes(r.school))) return { saglik: "sağlık kursu belgesi istiyor", ticaret: "muhasebe belgesi istiyor", lisans: "üniversite diploması istiyor", kamu: "kamu sınavı istiyor" }[r.school];
-  if (p.service.st === "kacak" && !post.small) return "askerlik belgesi istiyor";
+  if (p.service.st === "kacak" && !post.small && !plde(post)) return "askerlik belgesi istiyor";
+  // the first rung needs two hands; from the second on one is spoken to
+  if (rung > 0 && plde(post) && seviyeNo(w) < Math.min(3, rung)) return IS.dil.replace("{s}", ["", "A1", "A2", "B1"][Math.min(3, rung)]);
   if (r.need && p.rpg.attr[r.need[0]] < r.need[1]) return `${ATTR_LABELS[r.need[0]][0]} ${r.need[1]} istiyor`;
   const weeks = Math.ceil(r.weeks * learnt(p, post, rung));
   if ((c.exp[post.way] ?? 0) < weeks) return `${weeks} hafta deneyim istiyor`;
@@ -145,6 +154,7 @@ const refused = (w: World, post: Post, m: number): boolean => w.player.career.jo
  *  in the thinnest week, and one of the three asks a beginner for nothing. */
 export function vacant(w: World, post: Post, m = minuteOf(w)): boolean {
   if (refused(w, post, m)) return false;
+  if (sozu(w, post.id)) return true; // it is kept
   const at = near(w, post, m);
   if (at < 0) return true;
   if (w.player.career.job) return false;
@@ -182,6 +192,12 @@ export function apply(w: World, id: string, ref = ""): string {
   if (c.seek) return `Önce ${postOf(c.seek.post).at} görüşmen var: ${whenWord(w, c.seek.m)}.`;
   const why = lacks(w, post);
   if (why) return `Kâğıdın altında yazıyor: ${why}.`;
+  const soz = sozu(w, id);
+  if (soz) {
+    if (!calisabilir(w)) return `${bossOf(w, post).name}: ${IS.soz}.`;
+    delete p.ucus!.soz;
+    return `${IS.basla} ${hire(w, post, Math.min(soz.rung, entryRung(w, post)), false)}`;
+  }
   c.seek = { post: id, m: interviewAt(w, post), ref };
   p.done.basvuru = (p.done.basvuru ?? 0) + 1;
   return `${bossOf(w, post).name} seni ${whenWord(w, c.seek.m)} için bekliyor${post.yol ? `: ${post.name}, ${nerede(id)}` : post.ferry ? "; o saatte iskelede olacak" : `: ${post.name}`}. Üstüne başına bir bak.${m - (c.f.ipucu ?? -1e9) > 5 * DAY ? " Ajandana yazıldı." : ""}`;
@@ -195,8 +211,10 @@ export function withdraw(w: World): string {
 }
 
 // ---- the working day --------------------------------------------------------------------------------------------------------------
+/** A feast where the post is. */
+const bayram = (post: Post, day: number): boolean => (plde(post) ? plTatil(day) : isHoliday(day));
 /** Desks are empty on a holiday; an oven, a chemist and a ferry are not, and pay double for it. */
-export const shutOn = (post: Post, day: number): boolean => (post.way === "buro" || post.way === "kamu" || post.way === "depo") && isHoliday(day);
+export const shutOn = (post: Post, day: number): boolean => (post.way === "buro" || post.way === "kamu" || post.way === "depo") && bayram(post, day);
 export const worksOn = (c: Career, day: number): boolean => !!c.job && !!(postOf(c.job.post).days & (1 << ((day + 1) % 7))) && day >= c.job.away && !shutOn(postOf(c.job.post), day);
 /** The start of the working day that is on now or comes next within `ahead` minutes, or 0. A night's work belongs to the evening it began. */
 export function shiftAt(w: World, ahead = 60): number {
@@ -320,7 +338,7 @@ export function workDo(w: World): string {
   job.day = dayOf(stop.m);
   job.in = m;
   job.worked++;
-  if (isHoliday(job.day)) c.f.tatil = (c.f.tatil ?? 0) + 1; // paid once more on the fifth
+  if (bayram(post, job.day)) c.f.tatil = (c.f.tatil ?? 0) + 1; // paid once more on the fifth
   c.exp[post.way] = r2((c.exp[post.way] ?? 0) + 1 / bits(post.days) + 0.0001);
   p.done.mesai = (p.done.mesai ?? 0) + 1;
   hold(w, "mesai", Math.max(30, end - m));
@@ -381,7 +399,7 @@ export function shiftOnPaper(w: World): void {
   const post = postOf(j.post);
   j.day = day;
   j.worked++;
-  if (isHoliday(day)) c.f.tatil = (c.f.tatil ?? 0) + 1;
+  if (bayram(post, day)) c.f.tatil = (c.f.tatil ?? 0) + 1;
   c.exp[post.way] = r2((c.exp[post.way] ?? 0) + 1 / bits(post.days) + 0.0001);
   w.player.done.mesai = (w.player.done.mesai ?? 0) + 1;
   rate(c, 1.1);
@@ -456,7 +474,7 @@ function askedView(w: World): View | null {
     const up = post.rungs[c.job!.rung + 1];
     return {
       k: at.k, title: "Boş koltuk", who: boss,
-      text: `"${up.title} lazım. Ya sen ya ${mateOf(w, post).name}." ${boss.name} ikinize de aynı çayı söyledi. Maaşı ${tl(wageNow(w, up.pay))}.`,
+      text: `"${up.title} lazım. Ya sen ya ${mateOf(w, post).name}." ${boss.name} ikinize de aynı çayı söyledi. Maaşı ${tl(wageNow(w, up.pay, post))}.`,
       ways: [way("iste", "\"O koltuk benim işim\"", [up.need?.[0] ?? "karizma", 4 + c.job!.rung]), way("anlat", "Bugüne kadar yaptıklarını say", ["zihin", 5 + c.job!.rung]), way("cekil", `"Önce ${mateOf(w, post).name}"`)],
     };
   }
@@ -474,10 +492,15 @@ function question(w: World, post: Post, step: number, way: Maker): { text: strin
   if (step === 1) return { text: `"Bu işi daha önce yaptın mı?"`, ways: [...(weeks >= 3 ? [way("evet", `"Yaptım, ${weeks} hafta"`)] : []), way("ogren", "\"Yapmadım. Öğrenirim\"", ["irade", 3]), ...(weeks < 3 ? [way("yalan", "\"Yıllarca yaptım\"", ["maske", 4])] : [])] };
   if (step === 2 && last?.why === "kovuldu") return { text: `"${postOf(last.post).name}… Oradan niye ayrıldın?" Cevabı biliyor gibi sordu.`, ways: [way("itiraf", "\"Kovuldum. Haklılardı\"", ["karizma", 4]), way("sucla", "\"Patronla anlaşamadık\""), way("sakla", "\"Orayı hiç bilmem\"", ["maske", 5])] };
   if (step === 2) return { text: `"Peki neden burası?"`, ways: [way("yakin", post.yol ? "\"Bu semti seviyorum\"" : post.ferry ? "\"Vapuru seviyorum\"" : "\"Mahalledenim, yürüyerek gelirim\""), way("para", "\"Kira ayın birinde\"", ["sokak", 3]), way("ovgu", "\"Burayı hep beğenirdim\"", ["karizma", 4])] };
-  const r = post.rungs[c.at!.rung ?? 0];
+  const r = post.rungs[c.at!.rung ?? 0], ay = wageNow(w, r.pay, post);
+  if (plde(post) && !calisabilir(w))
+    return {
+      text: `"${r.title}. Ayda ${tl(ay)}, ayın beşinde. ${IS.teklif}`,
+      ways: [way("mektup", IS.mektup), ...(post.small ? [{ ...way("elden", IS.kacak.replace("{n}", tl(Math.round(ay * OFF_BOOK)))), far: true }] : []), way("yok", "\"Düşünmem lazım\"")],
+    };
   return {
-    text: `"${r.title}. Ayda ${tl(wageNow(w, r.pay))}, ayın beşinde. İki ay birbirimizi deneriz."${post.small ? " Sonra sesini alçalttı: \"Sigortasız olursa elden, biraz fazla veririm.\"" : ""}`,
-    ways: [way("kabul", "\"Yarın buradayım\""), ...(post.small ? [way("elden", `Sigortasız, elden ${tl(Math.round(wageNow(w, r.pay) * OFF_BOOK))}`)] : []), way("yok", "\"Düşünmem lazım\"")],
+    text: `"${r.title}. Ayda ${tl(ay)}, ayın beşinde. İki ay birbirimizi deneriz."${post.small ? " Sonra sesini alçalttı: \"Sigortasız olursa elden, biraz fazla veririm.\"" : ""}`,
+    ways: [way("kabul", "\"Yarın buradayım\""), ...(post.small ? [way("elden", `Sigortasız, elden ${tl(Math.round(ay * OFF_BOOK))}`)] : []), way("yok", "\"Düşünmem lazım\"")],
   };
 }
 /** Work off the books: a little more in the hand, and nothing behind it. */
@@ -583,7 +606,7 @@ export function momentAct(w: World, id: string): string {
     // six in a hundred; or, once wages have run away from it, half of the way to what the post is advertised at
     const j = c.job!,
       was = j.pay;
-    j.pay = r2(Math.max(was * 1.06, (was + wageNow(w, postOf(j.post).rungs[j.rung].pay)) / 2));
+    j.pay = r2(Math.max(was * 1.06, (was + wageNow(w, postOf(j.post).rungs[j.rung].pay, postOf(j.post))) / 2));
     return `${cast}"Yüzde ${count(Math.round((j.pay / was - 1) * 100))}" dedi, "kimseye söyleme." Maaşın ${tl(j.pay)} oldu. {mate} aynı akşam öğrendi.`.replace("{mate}", mateOf(w, postOf(c.job!.post)).name);
   }
   const q = [...(MOMENTS[at.id] ?? ANLAR[at.id] ?? []), ...ANYWHERE].find((x) => x.id === at.what)!,
@@ -608,6 +631,7 @@ function answerBoss(w: World, at: NonNullable<Career["at"]>, id: string, ok: boo
       c.f[`ret:${post.id}`] = minuteOf(w) + 10 * DAY;
       return `"Düşün" dedi ${boss}. "Ama kâğıt camda durur, ben de durmam."`;
     }
+    if (id === "mektup") return mektup(w, post.id, at.rung ?? 0);
     return hire(w, post, at.rung ?? 0, id === "elden");
   }
   const by = id === "sus" || id === "sucla" || id === "yakin" ? (id === "yakin" ? 1 : 0) : id === "evet" ? 2 : ok ? (id === "yalan" || id === "suslu" || id === "sakla" ? 2 : 1.5) : id === "yalan" || id === "sakla" ? -2 : id === "suslu" ? -1 : 0;
@@ -635,7 +659,7 @@ export function hire(w: World, post: Post, rung: number, off: boolean): string {
     c = p.career,
     m = minuteOf(w);
   if (c.job) close(w, "istifa");
-  c.job = { post: post.id, rung, m, up: m, trial: m + 60 * DAY, note: 50, off, pay: r2(wageNow(w, post.rungs[rung].pay)), day: dayOf(m), in: 0, miss: 0, worked: 0, since: dayOf(m), leave: 0, away: 0, mate: 0, ...(level() === 1 ? {} : { lev: level() }) };
+  c.job = { post: post.id, rung, m, up: m, trial: m + 60 * DAY, note: 50, off, pay: r2(wageNow(w, post.rungs[rung].pay, post)), day: dayOf(m), in: 0, miss: 0, worked: 0, since: dayOf(m), leave: 0, away: 0, mate: 0, ...(level() === 1 ? {} : { lev: level() }) };
   p.done.isegiris = (p.done.isegiris ?? 0) + 1;
   if (!off && !c.first) c.first = m;
   c.dole = null;
@@ -682,7 +706,7 @@ function chair(w: World, id: string, ok: boolean): string {
   }
   j.rung++;
   j.up = minuteOf(w);
-  const more = r2(wageNow(w, post.rungs[j.rung].pay));
+  const more = r2(wageNow(w, post.rungs[j.rung].pay, post));
   if (more > j.pay) {
     j.pay = more;
     if (level() !== 1) j.lev = level();
@@ -704,7 +728,8 @@ export function severance(w: World): { notice: number; years: number; kidem: num
     weeks = months < 6 ? 2 : months < 18 ? 4 : months < 36 ? 6 : 8,
     full = Math.floor(years(w)),
     notice = j.off || minuteOf(w) < j.trial ? 0 : Math.round((j.pay / 4.33) * weeks),
-    kidem = j.off ? 0 : Math.round(full * j.pay * GROSS);
+    // there it is a month's wage under two years, two under eight, three after that, for whoever is sent away through no fault
+    kidem = j.off ? 0 : plde(postOf(j.post)) ? (minuteOf(w) < j.trial ? 0 : Math.round(j.pay * GROSS * (full < 2 ? 1 : full < 8 ? 2 : 3))) : Math.round(full * j.pay * GROSS);
   return { notice, years: full, kidem, sum: notice + kidem };
 }
 /** The end of a post, whichever way it came. Wages for the days worked are paid out. */
@@ -718,7 +743,7 @@ function close(w: World, why: "istifa" | "kovuldu" | "cikarildi" | "deneme" | "e
     extra = why === "cikarildi" || (why === "emekli" && years(w) >= 1) ? severance(w).sum : why === "asker" ? severance(w).kidem : 0;
   c.past.push({ post: j.post, rung: j.rung, from: j.m, to: m, why });
   if (c.past.length > 8) c.past.shift();
-  if (why === "cikarildi" && !j.off && m - j.m >= 120 * DAY && c.days >= 600) c.f.issiz = m + 30 * DAY;
+  if (why === "cikarildi" && !j.off && !plde(post) && m - j.m >= 120 * DAY && c.days >= 600) c.f.issiz = m + 30 * DAY;
   if (why === "cikarildi" || why === "kovuldu" || why === "istifa") c.f[`ret:${j.post}`] = m + (why === "kovuldu" ? 180 : 45) * DAY;
   c.job = null;
   c.at = null;
@@ -758,6 +783,7 @@ export function askBooks(w: World): string {
   if (!j?.off) return "Sigortan zaten yatıyor.";
   if ((c.f.sgk ?? 0) > m) return `"Konuştuk ya" dedi ${bossOf(w, postOf(j.post)).name}. Bu ay bir daha açılmaz bu konu.`;
   c.f.sgk = m + 30 * DAY;
+  if (plde(postOf(j.post)) && !calisabilir(w)) return `"Önce kartın," dedi ${bossOf(w, postOf(j.post)).name}. "Deftere kartı olmayanın adı sığmıyor."`;
   const ok = rnd2(w) < Math.min(0.92, chanceOf(p, { attr: "karizma", diff: 4 }) + (j.note >= 70 ? 0.25 : j.note < 40 ? -0.25 : 0)),
     boss = bossOf(w, postOf(j.post)).name;
   train(w, "karizma", ok ? 6 : 3);
@@ -838,7 +864,9 @@ function payDay(w: World, m: number): void {
     c = p.career,
     j = c.job!,
     post = postOf(j.post),
-    sum = payFor(w);
+    burada = plde(post),
+    sum = r2(payFor(w) * (burada && !j.off && gencMi(w, m) ? GENC_ARTI : 1));
+  if (burada && !j.off && sum > 0) plMaas(w, m);
   if (sum > 0) {
     const got = earn(w, sum);
     if (j.off) p.money = r2(p.money + got);
@@ -854,8 +882,8 @@ function payDay(w: World, m: number): void {
     text(w, "isyeri", `${bossOf(w, post).name}: Eski işyerini aradım bugün, başka bir şey için. Seni tanımadılar. Yarın konuşuruz.`, { kind: "bilgi" });
   }
   // the wage of the month that is over has been paid; the next one is what January made of it
-  if (raiseMonth(m) && j.lev !== level()) {
-    j.pay = Math.max(j.pay, raised(j.pay, j.lev, m, !j.off));
+  if ((burada ? dateOf(m).mo === 1 : raiseMonth(m)) && j.lev !== level()) {
+    j.pay = burada ? r2(j.pay * (plUcret(m) / plUcret(m - 40 * DAY))) : Math.max(j.pay, raised(j.pay, j.lev, m, !j.off));
     j.lev = level();
     text(w, "isyeri", `${bossOf(w, post).name}: Yeni maaşın ${tl(j.pay)}. Zam değil, düzeltme. Zam isteyen gelsin, konuşalım.`, { kind: "bilgi" });
   }
@@ -905,7 +933,7 @@ export function askDole(w: World): string {
   const days = GAP.find(([n]) => c.days >= n)?.[1] ?? 0,
     last = c.past.at(-1)!;
   c.f.issiz = 0;
-  c.dole = { until: m + days * DAY, pay: Math.round(Math.min(1422, wageNow(w, postOf(last.post).rungs[last.rung].pay) * GROSS * 0.4)), next: m + 30 * DAY };
+  c.dole = { until: m + days * DAY, pay: Math.round(Math.min(1422, wageNow(w, postOf(last.post).rungs[last.rung].pay, postOf(last.post)) * GROSS * 0.4)), next: m + 30 * DAY };
   return `Kurum dosyana baktı: ${days} gün, ayda ${tl(c.dole.pay)}. İş bulunca kesilir.`;
 }
 export const PENSION = { days: 7200, age: 60 };
@@ -1060,10 +1088,12 @@ function tipOff(w: World): void {
 /** What is said to a boss about a post, standing in front of them. */
 export const postAt = (w: World, id: string): Post | undefined => duyulan(burasi(w), () => false).find((q) => q.boss === id && vacant(w, q));
 /** The line under the name of a post: what it asks and when it works. */
-export function terms(w: World, post: Post, rung = 0): string {
+export const terms = (w: World, post: Post, rung = 0, pay = wageNow(w, post.rungs[rung].pay, post)): string => `${mesaiSozu(post)} · ${tl(pay)}/ay`;
+/** The hours alone. */
+export function mesaiSozu(post: Post): string {
   const names = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"],
     list = names.filter((_d, i) => post.days & (1 << i));
-  return `${clockText(post.from)}–${clockText(post.to)} · ${list[0]}–${list[list.length - 1]} · ${tl(wageNow(w, post.rungs[rung].pay))}/ay`;
+  return `${clockText(post.from)}–${clockText(post.to)} · ${list[0]}–${list[list.length - 1]}`;
 }
 /** What the player has undertaken to be at between two minutes: work, a lesson, an examination. Nothing: "". */
 export function engaged(w: World, from: number, to = from): string {

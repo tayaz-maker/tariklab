@@ -10,7 +10,8 @@ import { FIYAT, ODA, TAPU_SOZ } from "../../world/money/uzak.ts";
 import { SALES, askingPrice, emlakOpen, instalmentMortgage, mortgageRate, stateWord } from "../family/life.ts";
 import { burada, evAdi, kirasi, tasinmaGruplari } from "../family/tasinma.ts";
 import { minuteOf } from "../../core/time.ts";
-import { burasi, evSemti } from "../yer.ts";
+import { KONTRAT } from "../../world/money/varsova.ts";
+import { burasi, evSemti, ulkesi } from "../yer.ts";
 import { condOf, stateOf, valueOf } from "./estate.ts";
 import type { Group, View } from "./finance.ts";
 
@@ -31,6 +32,8 @@ export function ilanOf(id: string): Ilan | undefined {
     say: TAPU_SOZ[Math.floor(hash(hashStr(id), 97) * TAPU_SOZ.length)],
   };
 }
+/** Why a place in the other country cannot be bought: the deed is signed there, and no bank here lends on it. */
+export const alimEngeli = (w: World, id: string, kredi = false): string => (!uzakMi(id) || ulkesi(yeri(id)) !== "pl" ? "" : kredi ? KONTRAT.kredi : ulkesi(burasi(w)) !== "pl" ? KONTRAT.orada : "");
 export const satiliklar = (semt: string): string[] => (semt === FIRST || !isKnown(semt) ? [] : FIYAT.map((_, i) => `ev.${semt}.${i}`));
 /** Where one stands before it, when one is in its quarter. */
 export function kapisi(w: World, q: Pick<Property, "id">): [number, number] | null {
@@ -59,14 +62,14 @@ export function satilik(w: World, semt: string): Group[] {
     l = satiliklar(semt);
   if (!l.length) return [];
   return [{
-    title: `${semtAdi(semt)} · satılık`, note: `${ilceOf(kayitOf(semt)!.ilce)!.ad}. Tapu harcı ve komisyon yüzde 4. Kiraya telefonundan verirsin; istersen bir müdür bakar.`,
+    title: `${semtAdi(semt)} · satılık`, note: `${ilceOf(kayitOf(semt)!.ilce)!.ad}. ${ulkesi(semt) === "pl" ? KONTRAT.tapu : "Tapu harcı ve komisyon yüzde 4."} Kiraya telefonundan verirsin; istersen bir müdür bakar.`,
     lines: l.map((id): [string, string] => {
       const own = p.props.find((x) => x.id === id);
-      return [`${ilanOf(id)!.label.split(" · ").slice(1).join(" · ")} · ${stateWord(own ? condOf(own) : stateOf(w, id))}`, own ? `senin · ${tl(valueOf(w, own))}` : `${tl(askingPrice(w, id))} · kredili taksit ${tl(instalmentMortgage(askingPrice(w, id), mortgageRate(w)))}/ay`];
+      return [`${ilanOf(id)!.label.split(" · ").slice(1).join(" · ")} · ${stateWord(own ? condOf(own) : stateOf(w, id))}`, own ? `senin · ${tl(valueOf(w, own))}` : ulkesi(semt) === "pl" ? tl(askingPrice(w, id)) : `${tl(askingPrice(w, id))} · kredili taksit ${tl(instalmentMortgage(askingPrice(w, id), mortgageRate(w)))}/ay`];
     }),
     actions: l.filter((id) => !p.props.some((x) => x.id === id)).flatMap((id) => {
-      const ad = ilanOf(id)!.label.split(" · ").slice(1).join(" · ");
-      return [{ id: `al:${id}`, label: `${ad} · peşin` }, { id: `kredi:${id}`, label: `${ad} · krediyle`, off: p.fin.mortgage ? "kredin var" : undefined }];
+      const ad = ilanOf(id)!.label.split(" · ").slice(1).join(" · "), dis = alimEngeli(w, id);
+      return [{ id: `al:${id}`, label: `${ad} · peşin`, ...(dis ? { off: dis } : {}) }, ...(ulkesi(semt) === "pl" ? [] : [{ id: `kredi:${id}`, label: `${ad} · krediyle`, off: p.fin.mortgage ? "kredin var" : undefined }])];
     }),
   }];
 }

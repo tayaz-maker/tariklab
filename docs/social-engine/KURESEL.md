@@ -12,11 +12,11 @@ Sahibinin sözü **[Karar]** (28 Aralık 2026, 00:16): "şimdi oyunu artık glob
 |---|---|---|---|
 | **G0** | Ülke, para birimi, izin kuralları, uçak, şehre göre hava | Claude | **Bitti** |
 | **V4** | Uçak ve havalimanları, pasaport memuru ([PAKETLER.md](PAKETLER.md#v4-uçak)) | Claude | **Yazıldı, yayınlanmadı** |
-| **G1** | Varşova'nın ilk iki semti: Śródmieście ve Mokotów (SGH) | Astra yazar, Claude denetler | Yok |
+| **G1** | Varşova'nın ilk iki semti: Śródmieście ve Mokotów (SGH) | Astra çizdi (#584), halkı ve özel mülkleri Claude'un | **Yazıldı, yayınlanmadı** |
 | **G2a** | Tek pasaport, tek vize, doksan gün kuralı, kâğıtların telefonda sayfası ([PAKETLER.md](PAKETLER.md#g2a-kâğıtlar)) | Claude | **Yazıldı, yayınlanmadı** |
-| **G2b** | Oturum dairesi ve sırası, uzun kalış (D) vizesi, dil (Lehçe) ([PAKETLER.md](PAKETLER.md#g2b-oturum-ve-lehçe)) | Claude | **Yazıldı, yayınlanmadı**; Varşova haritası gelince görünür |
-| **G3** | SGH Management: kabul, altı dönem, kampüs arkadaşları ve sevgili (hepsi yetişkin) | Claude | Yok |
-| **G4** | İş, ev, banka, vergi, kira: Varşova'nın 2017 ekonomisi zloty ile | Claude | Yok |
+| **G2b** | Oturum dairesi ve sırası, uzun kalış (D) vizesi, dil (Lehçe) ([PAKETLER.md](PAKETLER.md#g2b-oturum-ve-lehçe)) | Claude | **Yazıldı, yayınlanmadı** |
+| **G3** | SGH Management: kabul, altı dönem, kampüs arkadaşları ve sevgili, hepsi yetişkin ([PAKETLER.md](PAKETLER.md#g3-sgh-management)) | Claude | **Yazıldı, yayınlanmadı** |
+| **G4** | İş, ev, banka, vergi, kira: Varşova'nın 2017 ekonomisi zloty ile ([PAKETLER.md](PAKETLER.md#g4-varşovada-ev-ve-iş)) | Claude | **Yazıldı, yayınlanmadı** |
 | **G5** | Polonyalı doğmak: Varşova'da başlangıç, Lehçe adlar, Türkiye'ye taşınma ve oradaki ikamet | Claude | Yok |
 | **G6** | Varşova'nın kalan semtleri ve kendi oyunları | Astra, Claude | Yok |
 
@@ -77,7 +77,13 @@ Sıra **[Öneri]**: Astra G1'i çizerken Claude G2'yi yazar; ikisi birlikte yay�
 
 **Olur:** gece kulübü, süt barı, votka barı, Vistül kıyısı, bilet kontrolü, Mart 2018'den sonra pazar günleri kapalı dükkân, 13 zł saat ücreti. **Olmaz:** pavyon, meyhane, amhane, hamam, dolmuş, simitçi, vapur. Gerçek marka ve gerçek kişi yine yok.
 
-**Ekonomi 2017:** asgari ücret 2.000 zł brüt, 1.459 zł net ([infor.pl](https://kadry.infor.pl/kadry/wynagrodzenia/rozliczanie_wynagrodzen/749698,Minimalne-wynagrodzenie-2017-r-wplyw-na-swiadczenia-pracownicze.html)); ev metrekaresi 7–8 bin zł ([bankier.pl](https://www.bankier.pl/wiadomosc/Ceny-transakcyjne-mieszkan-IV-kw-2016-r-Raport-7502959,2.html)). Kiralar G4'te semt semt bakılacak.
+**Ekonomi 2017:** asgari ücret 2.000 zł brüt, 1.459 zł net ([infor.pl](https://kadry.infor.pl/kadry/wynagrodzenia/rozliczanie_wynagrodzen/749698,Minimalne-wynagrodzenie-2017-r-wplyw-na-swiadczenia-pracownicze.html)); ev metrekaresi 7–8 bin zł ([bankier.pl](https://www.bankier.pl/wiadomosc/Ceny-transakcyjne-mieszkan-IV-kw-2016-r-Raport-7502959,2.html)).
+
+**Kira:** 2017 sonunda Warszawa'da metrekaresi ortalama 53,5 zł ([Forsal, NBP verisi](https://forsal.pl/artykuly/1179700,czynsze-rosna-wraz-z-cenami-lokali.html)); 45 metrelik ev 2.400 zł eder. Oyunda merkezde 1+1 2.380, Mokotów'da 2.010, ortak evde oda 1.060 zł. Oda ve yurt (öğrenciye 480, konuğa 900 zł) tahmindir **[Öneri]**.
+
+**Maaş:** iş ilanlarındaki sayı 2017'nin net zlotysidir: süt barı 1.720, votka barı 1.900, ofis 2.300, en üst basamak 4.700 **[Öneri]**. Yıllar içinde asgari ücretle birlikte artar: brüt 2018'de 2.100, 2020'de 2.600, 2023'te 3.490 ve 3.600, 2025'te 4.666, 2026'da 4.806 zł ([ZUS](https://www.zus.pl/baza-wiedzy/skladki-wskazniki-odsetki/wskazniki/minimalne-wynagrodzenie-za-prace-od-2003-r), [pit.pl](https://www.pit.pl/wynagrodzenie-minimalne/)).
+
+**Ev fiyatı:** 2017'de metrekaresi 7–8 bin, 2026'da 17 bine yakın ([NBP verisiyle](https://sonarhome.pl/blog/artykuly/ceny-mieszkan-w-polsce-2006-vs-2026)); aradaki yıllar yuvarlak **[Öneri]**.
 
 **Ulaşım 2027:** metro M1 ve M2 (M2'nin Karolin'e uzanan son üç durağının inşaatı Kasım 2026'da bitti, açılışı 2027 başında bekleniyor; oyunda açıktır, [Super Express](https://www.se.pl/warszawa/koniec-budowy-metra-kiedy-otwarcie-stacji-na-bemowie-aa-c5pE-q1mT-u8KR.html)), tramvay (Wilanów hattı dahil), banliyö treni, otobüs. İstanbul–Varşova uçakla.
 

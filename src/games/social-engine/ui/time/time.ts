@@ -8,7 +8,7 @@ import { agenda, callOff, clash, laterTimes, putOff, whenWord, wordWord } from "
 import { answer, open, sender } from "../../sim/phone.ts";
 import { PASSES, passTo, passWhy, passed, yearWhy, type Go, type Pass, type Stop, type StopKind } from "../../sim/time/pass.ts";
 import { tell, span } from "../../sim/time/diary.ts";
-import { hoursFor, momentAct, momentView, rungOf, terms } from "../../sim/work/career.ts";
+import { hoursFor, mesaiSozu, momentAct, momentView, rungOf } from "../../sim/work/career.ts";
 import { shopName } from "../../sim/work/shop.ts";
 import { postOf, type Post } from "../../world/work/jobs.ts";
 import { schoolOf, type School } from "../../world/work/schools.ts";
@@ -124,7 +124,7 @@ function routineLeaf(w: World): string {
     <div class="seg n4 hazir" role="group" aria-label="Hazır düzenler">${Object.entries(SETS).map(([id, s]) => btn(`hazir:${id}`, s.label)).join("")}</div>
     <div class="saatler">${hour("kalk", "Kalkış", r.wake)}${hour("yat", "Yatış", r.bed)}</div>
     ${late ? `<p class="gec-kal" role="status">${post ? "Mesai" : "Dükkân"} ${atTime(clockText(set.from))} ${post ? "başlıyor" : "açılıyor"}. ${clockText(r.wake)} kalkışla geç kalırsın.</p>` : ""}
-    <h3>İş</h3>${post ? `<p class="note post">${esc(rungOf(w.player.career).title)} · ${esc(post.name)}<br>${esc(terms(w, post).replace(/ · ₺.*/, ""))}</p><h3>Mesai dışında</h3>` : set ? `<p class="note post">${esc(set.name)}<br>${esc(`${clockText(set.from)}–${clockText(set.to)}`)} · saatleri Dükkân sayfasından değişir</p><h3>Dükkân dışında</h3>` : ""}${seg("is", r.work.k, [...(set ? ([["isim", "İş alma"]] as Seg) : []), ["cikar", "Ne çıkarsa"], ["kapi", "İş Kapısı"], ["balik", "Balık"], ...(post ? [] : ([["yok", "Çalışma"]] as Seg))])}
+    <h3>İş</h3>${post ? `<p class="note post">${esc(rungOf(w.player.career).title)} · ${esc(post.name)}<br>${esc(mesaiSozu(post))}</p><h3>Mesai dışında</h3>` : set ? `<p class="note post">${esc(set.name)}<br>${esc(`${clockText(set.from)}–${clockText(set.to)}`)} · saatleri Dükkân sayfasından değişir</p><h3>Dükkân dışında</h3>` : ""}${seg("is", r.work.k, [...(set ? ([["isim", "İş alma"]] as Seg) : []), ["cikar", "Ne çıkarsa"], ["kapi", "İş Kapısı"], ["balik", "Balık"], ...(post ? [] : ([["yok", "Çalışma"]] as Seg))])}
     ${r.work.k === "yok" || r.work.k === "isim" ? "" : `<div class="saatler">${hour("isbas", "Başlangıç", r.work.from)}${hour("isbit", "Bitiş", r.work.to)}</div>${daysRow("isgun", r.work.days)}`}
     <h3>Yemek</h3>${seg("yemek", r.food, [["ev", "Evde pişir"], ["ucuz", "Ucuza doy"], ["disari", "Güzel ye"]])}
     <h3>Spor</h3>${seg("spor", r.sport.k, [["yok", "Yok"], ["kosu", "Koşu"], ["idman", "İdman"], ["salon", "Salon"], ["mac", "Halı saha"], ...(halter ? ([["halter", "Halter"]] as Seg) : [])])}

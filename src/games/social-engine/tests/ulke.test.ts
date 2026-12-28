@@ -48,9 +48,9 @@ test("a sum is said in the money of the place: near par in 2017, and by the rate
   const m = gun(2017);
   paraSec((n) => zloty(n * zlotyde(m)));
   try {
-    assert.equal(tl(966), "1\u00a0000 zł");
-    assert.equal(priced("Bilet ₺4,25"), "Bilet 4,40 zł");
-    assert.equal(tl(-50), "−52 zł");
+    assert.equal(tl(966), "1\u00a0000\u00a0zł");
+    assert.equal(priced("Bilet ₺4,25"), "Bilet 4,40\u00a0zł");
+    assert.equal(tl(-50), "−52\u00a0zł");
   } finally {
     paraSec(null);
   }

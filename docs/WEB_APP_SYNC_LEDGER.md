@@ -3665,12 +3665,13 @@ and saves are untouched. What was found and repaired:
 
 ## 2026-12-28 — SOCIAL ENGINE: by air, and stops one can find
 
-- Four airports under their own names, four airlines that exist nowhere else: a ticket at any stop, the hall, the gate that whistles, the seats, the belt. An officer with a stamp stands at every border; none is crossed before Warsaw has a street.
+- Four airports under their own names, four airlines that exist nowhere else: a ticket at any stop, the hall, the gate that whistles, the seats, the belt. An officer with a stamp stands at every border; none is crossed without papers.
 - Every stop has a sign in the colour of its kind, on the street and on both maps; the nearest two are pointed to while they are out of sight. "Rota" on the map asks where one wants to be, walks one to the right stop and opens its page. Every house on the big map has the colour and the picture of what it is.
 - Daramcık is a part of Kadıköy: the tram runs through both, from any stop of the one to the middle of the other. The boat from its pier goes across the water.
 - One passport and one visa for the whole game: the flight reads what the police and the travel agency gave. A guest abroad has ninety days in a hundred and eighty; e-Vatandaş shows the passport and the days that are left.
 - Istanbul has its last five quarters: Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir and Emirgan, each with a property of its own. Every stop has a building; fourteen stations of the metrobus have their own skyline.
-- Under it, unseen until Warsaw has a street: its seventy-two neighbours, the office for foreigners from the queue to the passport, Polish, six words a day, and SGH, from the application to the diploma and what Ankara says to it. `player.dil` and `school.at.harc` are optional.
-- Under it: Warsaw's districts, its metro as of 2027, Polish letters, and Astra's standing list of jobs (`docs/social-engine/ASTRA.md`).
+- Warsaw, by air: Śródmieście and Mokotów with seventy-two neighbours, its metro as of 2027, the office for foreigners from the queue to the passport, Polish, six words a day, and SGH, from the application to the diploma and what Ankara says to it. `player.dil` and `school.at.harc` are optional.
+- To live there: a contract signed there, rent and wages in złoty that keep their worth, a letter for whoever has no card yet, and what working without one costs. `ucus.soz`, `ucus.pit` and `house.palet` are optional. Under it: Astra's standing list of jobs (`docs/social-engine/ASTRA.md`).
+- After 2017 the removal van and the week's money of a corner no longer grow twice with prices.
 - Saves keep version 11 and the existing keys. `player.ucus` and the ticket of a flight are optional. No new permissions, media files or dependencies.
 - Native follow-up: no.

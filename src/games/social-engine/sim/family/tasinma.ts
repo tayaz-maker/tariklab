@@ -10,13 +10,15 @@ import { dative } from "../../core/suffix.ts";
 import { FIRST, buildingById, evlerOf, homeOfTier, isKnown, venueAt } from "../../world/district.ts";
 import { SEMTLER, kapilarOf, semtinden, kayitOf, semtAdi, semtte } from "../../world/areas/index.ts";
 import { ilOf, ilceOf, yolu } from "../../world/turkiye.ts";
+import { PALET, TASIN } from "../../world/money/varsova.ts";
 import { ES, KAPI, KIRIK, SOZ, VEDA, YALNIZ, YENI, type Sahne, type Yol } from "../../world/family/tasinma.ts";
 import { postOf } from "../../world/work/jobs.ts";
 import { hiddenJob } from "../../world/kisi.ts";
 import { rentLevel } from "../money/prices.ts";
 import { fromPurse } from "../money/estate.ts";
 import type { Group } from "../money/finance.ts";
-import { burasi, evSemti, evdenUzak, yerles } from "../yer.ts";
+import { kontratEngeli, odaAdi, plKira, sinirOtesi } from "../money/varsova.ts";
+import { burasi, evSemti, evdenUzak, ulkesi, yerles } from "../yer.ts";
 import { UYKU } from "../gecis.ts";
 import { hold } from "../body/vice.ts";
 import { bump } from "../stats.ts";
@@ -29,16 +31,17 @@ import { RENTALS } from "./life.ts";
 
 const clamp = (v: number, lo = 0, hi = 100): number => Math.max(lo, Math.min(hi, v));
 /** What the rooms of a size are called away from Daramcık, where none of them looks at this sea. */
-const BOY = ["Bodrum kat stüdyo", "Giriş kat 1+1", "Ferah 2+1", "Geniş 3+1", "Arka sokakta 2+1"];
+const BOY_TR = ["Bodrum kat stüdyo", "Giriş kat 1+1", "Ferah 2+1", "Geniş 3+1", "Arka sokakta 2+1"];
+const BOY = (tier: number, semt: string): string => (ulkesi(semt) === "pl" ? odaAdi(semt, tier) : BOY_TR[tier]);
 /** The lorry: within one district, across the city, from one city to another. */
 const KAMYON = [300, 450, 1800];
 const kat = (id: string): number => (ilceOf(kayitOf(id)?.ilce ?? "")?.kira ?? 1) * (kayitOf(id)?.kat ?? 1);
 /** What rooms of a size are let for in a quarter now, under a new contract. */
-export const kirasi = (w: World, tier: number, semt: string): number => (semt === FIRST && level() === 1 ? RENTALS[tier].rent : q25(RENTALS[tier].rent * kat(semt) * (level() === 1 ? 1 : rentLevel(w))));
+export const kirasi = (w: World, tier: number, semt: string): number => (ulkesi(semt) === "pl" ? plKira(w, tier, semt) : semt === FIRST && level() === 1 ? RENTALS[tier].rent : q25(RENTALS[tier].rent * kat(semt) * (level() === 1 ? 1 : rentLevel(w))));
 const yol = (a: string, b: string): { dk: number; uzak: boolean } => yolu(kayitOf(a)!.ilce, kayitOf(b)!.ilce);
 const nakliye = (w: World, to: string): number => {
   const y = yol(evSemti(w), to);
-  return Math.round(KAMYON[y.uzak ? 2 : y.dk <= 12 ? 0 : 1] * level());
+  return KAMYON[y.uzak ? 2 : y.dk <= 12 ? 0 : 1];
 };
 export const evAdi = (tier: number, semt: string): string => evlerOf(semt)[tier] ?? evlerOf(semt)[3];
 
@@ -52,6 +55,8 @@ function engel(w: World): string {
   if (p.house.work) return "ustalar içeride";
   return "";
 }
+/** What a contract in the other country asks for besides; between two quarters of one's own, nothing. */
+const yabanci = (w: World, id: string, tier?: number): string => (ulkesi(id) === "pl" || ulkesi(evSemti(w)) !== ulkesi(id) ? kontratEngeli(w, id, tier) : "");
 /** The other quarters on the agent's page: what rooms cost there, how far one's work is from it, and what the lorry takes. */
 export function tasinmaGruplari(w: World, only?: string): Group[] {
   const why = engel(w);
@@ -60,11 +65,12 @@ export function tasinmaGruplari(w: World, only?: string): Group[] {
       k = kat(id),
       semt = job?.semt ?? FIRST,
       far = job ? (yol(id, semt).uzak ? `işin (${job.name}) başka şehirde kalır, ayrılırsın` : id === semt ? "işine yürürsün" : `işin yolda ${yol(id, semt).dk} dakika`) : "";
+    const sinir = ulkesi(id) !== ulkesi(evSemti(w));
     return {
       title: `${semtAdi(id)} · kiralık`,
-      note: `${ilceOf(kayitOf(id)!.ilce)!.ad}, ${ilOf(kayitOf(id)!.ilce)!.ad}. Kiralar Daramcık'ın ${k.toFixed(2).replace(".", ",")} katı${far ? `; ${far}` : ""}. Kamyonet ${tl(nakliye(w, id))}, ertesi sabah dokuzda kapında. Eşyan gelir; dükkânın, okulun, tayfan ve dostların yerinde kalır.`,
-      lines: RENTALS.map((_, i): [string, string] => [`${BOY[i]} · ${evAdi(i, id)}`, `${tl(kirasi(w, i, id))}/ay`]),
-      actions: RENTALS.map((_, i) => ({ id: `tasin:${i}:${id}`, label: `${BOY[i]} · ${semtte(id)}`, off: why || undefined })),
+      note: ulkesi(id) === "pl" || sinir ? `${ulkesi(id) === "pl" ? `${TASIN.not} ` : ""}${sinir ? `${TASIN.sinir} Palet ${tl(PALET)}.` : `Kamyonet ${tl(nakliye(w, id))}, ertesi sabah dokuzda kapında.`}${far ? ` ${far.replace(/^./, (c) => c.toLocaleUpperCase("tr"))}.` : ""}` : `${ilceOf(kayitOf(id)!.ilce)!.ad}, ${ilOf(kayitOf(id)!.ilce)!.ad}. Kiralar Daramcık'ın ${k.toFixed(2).replace(".", ",")} katı${far ? `; ${far}` : ""}. Kamyonet ${tl(nakliye(w, id))}, ertesi sabah dokuzda kapında. Eşyan gelir; dükkânın, okulun, tayfan ve dostların yerinde kalır.`,
+      lines: RENTALS.map((_, i): [string, string] => [`${BOY(i, id)} · ${evAdi(i, id)}`, `${tl(kirasi(w, i, id))}/ay`]),
+      actions: RENTALS.map((_, i) => ({ id: `tasin:${i}:${id}`, label: `${BOY(i, id)} · ${semtte(id)}`, off: why || yabanci(w, id, i) || undefined })),
     };
   });
 }
@@ -75,14 +81,14 @@ export function burada(w: World): Group[] {
   if (!id || id !== burasi(w)) return [];
   return [{
     title: `${semtAdi(id)} · oturduğun yer`, note: "Aynı semtte ev değiştirmek kamyonet istemez; bir kira depozito, bir kira komisyon.",
-    lines: RENTALS.map((_, i): [string, string] => [`${BOY[i]} · ${evAdi(i, id)}${h.tier === i ? " · oturduğun" : ""}`, `${tl(kirasi(w, i, id))}/ay`]),
-    actions: RENTALS.map((_, i) => ({ id: `tasin:${i}:${id}`, label: `${BOY[i]} tut`, off: h.tier === i ? "buradasın" : engel(w) || undefined })),
+    lines: RENTALS.map((_, i): [string, string] => [`${BOY(i, id)} · ${evAdi(i, id)}${h.tier === i ? " · oturduğun" : ""}`, `${tl(kirasi(w, i, id))}/ay`]),
+    actions: RENTALS.map((_, i) => ({ id: `tasin:${i}:${id}`, label: `${BOY(i, id)} tut`, off: h.tier === i ? "buradasın" : engel(w) || yabanci(w, id, i) || undefined })),
   }];
 }
 export function ayniSemt(w: World, tier: number): string {
   const p = w.player,
     id = evSemti(w),
-    why = engel(w);
+    why = engel(w) || yabanci(w, id, tier);
   if (!RENTALS[tier] || p.home.tier === tier) return "Zaten orada oturuyorsun.";
   if (why) return `Olmaz: ${why}.`;
   const rent = kirasi(w, tier, id),
@@ -93,7 +99,7 @@ export function ayniSemt(w: World, tier: number): string {
   const es = p.love.stage >= 4 && p.love.who ? w.npcs.find((n) => n.id === p.love.who) : undefined;
   if (es) es.home = homeOfTier(tier);
   bump(p, "moral", tier >= 2 ? 6 : 1);
-  return `${BOY[tier]} tutuldu: ${evAdi(tier, id)}. Aylık kira ${tl(rent)}; ${tl(down)} ödedin. Kutular elden taşındı, kapıdan kapıya.`;
+  return `${BOY(tier, id)} tutuldu: ${evAdi(tier, id)}. Aylık kira ${tl(rent)}; ${tl(down)} ödedin. Kutular elden taşındı, kapıdan kapıya.`;
 }
 /** Sign for rooms in another quarter: deposit, commission and the lorry are paid now, the move is tomorrow. */
 export function kontrat(w: World, tier: number, semt: string, mulk = ""): string {
@@ -102,6 +108,9 @@ export function kontrat(w: World, tier: number, semt: string, mulk = ""): string
     why = engel(w);
   if (!RENTALS[tier] || !isKnown(semt) || semt === evSemti(w)) return "Öyle bir ilan yok.";
   if (why) return `Olmaz: ${why}.`;
+  const dis = yabanci(w, semt, mulk ? undefined : tier);
+  if (dis) return `Olmaz: ${dis}.`;
+  if (ulkesi(semt) !== ulkesi(evSemti(w))) return sinirOtesi(w, tier, semt, mulk ? 0 : kirasi(w, tier, semt), mulk);
   const es = p.love.stage >= 4 && p.love.who ? w.npcs.find((n) => n.id === p.love.who) : undefined;
   if (es && p.love.huzur < 35) {
     p.love.huzur = clamp(p.love.huzur - 3);
@@ -162,7 +171,7 @@ function etki(w: World, fx: string, n?: Npc): string {
     if (q[0] === "m") bump(p, "moral", v);
     else if (q[0] === "i") bump(p, "itibar", v);
     else if (q[0] === "e") p.energy = clamp(p.energy + v, 4);
-    else if (q[0] === "p") fromPurse(w, Math.min(-v * level(), r2(p.money + p.fin.bank)), "taşınma");
+    else if (q[0] === "p") fromPurse(w, Math.min(-v, r2(p.money + p.fin.bank)), "taşınma");
     else if (q[0] === "r" && n) n.rel.player = clamp((n.rel.player ?? 0) + v, -100);
     else if (q[0] === "k") {
       packUp(w);
@@ -174,7 +183,7 @@ function etki(w: World, fx: string, n?: Npc): string {
   return more;
 }
 /** The boxes are in the lorry: from here on the home is the new one. */
-function evDegis(w: World): void {
+export function evDegis(w: World): void {
   const p = w.player,
     t = p.tasin!,
     old = evSemti(w),

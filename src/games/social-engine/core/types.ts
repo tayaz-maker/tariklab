@@ -334,6 +334,8 @@ export type House = {
   next: number;
   rev: number;
   orders: { k: string; m: number }[];
+  /** Boxes on their way over a border, and when they come. */
+  palet?: { m: number; k: string[] };
   /** The day each thing was last used: the first time in a day does the most good. */
   used: Record<string, number>;
   doing: string | null;
@@ -608,7 +610,9 @@ export type Player = {
    *  if not Turkey's, where one is a guest since which day (`kisa`: on the stamp), the stays on the stamp from day to day, and until when one is not let in (sim/street/sinir.ts). The passport and the stamp are in `yol`. */
   ucus?: { bilet?: import("../sim/street/ucus.ts").Bilet; kayip?: number; izin?: { ulke: "tr" | "pl"; id: string; bit: number }; yurt?: "tr" | "pl"; girdi?: { ulke: "tr" | "pl"; g: number; kisa?: true }; kal?: [number, number][]; yasak?: number;
     /** At the office for foreigners (sim/street/daire.ts): one's number for a day; papers in hand and until when; what has been asked for and when it is answered; every permit one has had, from day to day; a second citizenship. */
-    sira?: { g: number; no: number }; kagit?: Record<string, number>; basvuru?: { ulke: "tr" | "pl"; id: string; m: number; /** The day it was handed in. */ g: number }; gecmis?: [id: string, bas: number, son: number][]; cifte?: "tr" | "pl" };
+    sira?: { g: number; no: number }; kagit?: Record<string, number>; basvuru?: { ulke: "tr" | "pl"; id: string; m: number; /** The day it was handed in. */ g: number }; gecmis?: [id: string, bas: number, son: number][]; cifte?: "tr" | "pl";
+    /** Work in Warsaw (sim/money/varsova.ts): the post that is kept for whoever waits for a card, and until when; how many wages were paid there on the books in a year. */
+    soz?: { id: string; rung: number; bit: number; dedi?: 1 }; pit?: Record<string, number> };
   /** Polish (sim/street/lehce.ts): how well each word is known, a digit for each; the day of the last lesson; what is being asked; the day of the examination; the paper. */
   dil?: { k: string; g: number; d?: { l: number[]; n: number; o: number[]; ters?: boolean; sinav?: true }; sinav?: number; b1?: true };
   pazarlik?: { y: string; g: number; i: number; iste: number; sabir: number; elle?: 1 | 2; kusur?: 1; yuru?: 1 };

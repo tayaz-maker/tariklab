@@ -1525,7 +1525,7 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 
 ## G2b Oturum ve Lehçe
 
-**Yazıldı, yayınlanmadı.** Yurt dışında bir semt haritaya girene kadar oyunda görünmez.
+**Yazıldı, yayınlanmadı.**
 
 - **Sıra:** Yabancılar Dairesi hafta içi sekizde açılır. Beşten sonra kapıda elden ele dolaşan bir liste vardır, adını yazdıran öne geçer; sekizden sonra makineden numara alınır, geç gelenin numarası uzaktır, öğleden sonra biter. Beklenir ya da çıkıp gezilir; kaçan numara yanar.
 - **Dosya:** salonda fotoğraf kabini, fotokopi, sigorta. Gişede yasadaki bütün izinler durur, eksik olan düğmenin üstünde yazar. Harç yasadaki zlotydir.
@@ -1534,12 +1534,12 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Uzun kalış vizesi (D):** okuldan kabul yazısı olana Rüzgâr Turizm'de açılır. Kabulü [G3](#g3-sgh-management) (SGH) verir.
 - **Lehçe:** telefonda günde altı kelime, 116 kelime. Üç kere doğru bilinen öğrenilir; A1 (15), A2 (42), B1 (80). Dil bilene gişede yeni form daha az çıkar. B1 belgesi sınavla alınır (cumartesi, on iki sorudan sekizi); vatandaşlık onu ister. Sınavın 120 avroluk ücreti **[Öneri]**.
 - **Teknik:** `sim/street/daire.ts` (`halim`: hayatın gişeden görünüşü), `sim/street/lehce.ts`; `Player.ucus` içinde `sira`, `kagit`, `basvuru`, `gecmis`, `cifte`, ayrıca `Player.dil`, hepsi isteğe bağlı. Tezgâh, yurt dışındaki semtin `<ön ek>daire` kimlikli binasında kendiliğinden açılır. Kayıt biçimi 11.
-- **Kalan:** iş sözleşmesi ve şirket (G4), Polonyalı doğana Türkiye ikameti (G5).
+- **Kalan:** Polonyalı doğana Türkiye ikameti (G5). İş sözleşmesi ve şirket [G4](#g4-varşovada-ev-ve-iş) ile geldi.
 - **Sınav:** `tests/daire.test.ts`; sayfada `vatandas` (Lehçe sayfası dahil).
 
 ## G3 SGH Management
 
-**Yazıldı, yayınlanmadı.** Mokotów haritaya girene kadar oyunda görünmez.
+**Yazıldı, yayınlanmadı.**
 
 - **Başvuru:** telefonda Okul sayfasından (ya da okulun kapısından), lise diplomasıyla, 85 zł dosya parası. Lise mezunu her zaman kabul edilir **[Karar]**. Mektup iki üç haftada gelir, on dört ay geçerlidir ve uzun kalış vizesinin istediği kabul yazısıdır. Sayfa sıradaki adımı söyler: kabul, vize, kayıt.
 - **Kayıt:** okulun kapısında, hafta içi 10:00–15:00. Dönemler gerçektekine uyar: 1 Ekim ve 20 Şubat; üç haftaya kadar geç gelen de alınır. Altı dönem, üç yıl. Ders pazartesi–perşembe 09:50–13:20; Polonya'nın kendi tatilleri geçerlidir.
@@ -1549,6 +1549,24 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Teknik:** `sim/work/sgh.ts`, `world/work/sgh.ts`; ders ve sınav `sim/work/school.ts`; kulüp ve çim Boğaziçi ile ortak (`sim/work/bogazici.ts`, farkı bir veri satırı: `Kampus`). Tezgâh, yurt dışındaki semtin `<ön ek>sgh` kimlikli binasında kendiliğinden açılır. Kayıtta yalnız isteğe bağlı `school.at.harc`. Kayıt biçimi 11.
 - **Yan düzeltme:** kaydı üç aydan uzak bir döneme yapılan okulda telefon "dersler bitti" diyordu.
 - **Sınav:** `tests/sgh.test.ts`; harita gelmeden Varşova'yı deneyen vekil semt: `tests/fixtures/varsova.ts`.
+
+## G4 Varşova'da ev ve iş
+
+**Yazıldı, yayınlanmadı.** Rakamların kaynağı [KURESEL.md](KURESEL.md) içinde.
+
+- **Ev:** kontrat orada imzalanır; uzun vizesi, oturumu ya da başvuru damgası olana yapılır, kısa vizeyle olmaz. Kamyonet sınır geçmez: ev o gün senindir, kutular iki haftada paletle gelir (2.400 lira **[Öneri]**). Evli olanın eşi, arası iyiyse birlikte gelir. Dönüş de böyledir. İki Varşova semti arasında kamyonet işler.
+- **Kira:** zloty ile, semtine göre. Yılda bir Polonya'nın enflasyonu kadar artar; Şükran Hanım'ın pazarlığı ve mahkemesi orada yoktur. Mokotów'daki yurt odası yalnız SGH öğrencisinedir, öğrencilik bitince konuk ücretine döner.
+- **Para:** evin neredeyse paran da oranındır. Varşova'da oturanın cebi, bankası, kirası ve maaşı zlotydir, liranın kaybıyla erimez; taşınırken yüzde bir makas ödenir. Gezmeye gidenin parası liradır, tabelada zloty okur.
+- **Satın almak:** aynı sayfadan, orada, peşin. Fiyatı Varşova'nın kendi yıllarıyla yürür; Türkiye'deki banka oraya kredi vermez.
+- **İş:** çalışma hakkı olmayana patron mektup yazar. Mektup Yabancılar Dairesi'nin "Çalışma ve oturum" için istediği kâğıttır; yeri iki yüz gün tutulur. Kart gelince patron yazar, ilk gün konuşulur. O karta bağlı iş biterse bir ay sonra kart da biter.
+- **Kâğıtsız çalışmak:** iki küçük yer elden para verir. Yeşil üniformalılar ortalama iki üç ayda bir gelir: ceza 1.000 zł, iş biter, on dört günde çıkış, bir yıl giriş yasağı. Yöntem öğretilmez, bedeli ödenir.
+- **Dil:** ilk basamak dil sormaz; ikincisi A1, üçüncüsü A2 ister.
+- **Şirket:** Daramcık'taki dükkânın Varşova'da iki şubesi olan (ya da bir şubesi bölgenin ortalama maaşı kadar kazanan) "iş kurana oturum" ister.
+- **Vergi:** nisanın son günü beyan kendi dolar; eksik ay çalışana kesilen geri gelir. Ağustos 2019'dan sonra yirmi altı yaşından küçüğün maaşından vergi kesilmez. Bayramlar Polonya'nınkidir; işten çıkarılana bir ile üç maaş arası ödenir.
+- **Yan düzeltme:** 2018'den sonra taşınma kamyoneti ve semt köşesinin haftalığı iki kere zamlanıyordu; artık bir kere. "İşim" sayfasında bir üst basamağın maaşı yıllara göre yazıyor.
+- **Teknik:** `sim/money/varsova.ts`, `world/money/varsova.ts`, yıllar `core/para.ts` (`plUcret`, `plDaire`, `zlotyKaldi`); iş `sim/work/career.ts` (`plde`), taşınma `sim/family/tasinma.ts`. Kayıtta isteğe bağlı `ucus.soz`, `ucus.pit`, `house.palet`; kayıt biçimi 11.
+- **Denge:** kendi kendine yaşayan karakterle dörder ay: ortak evde oturan ve barda çalışan ayda 200 zł artırıyor, aynı maaşla tek başına 1+1 tutan ayda 600 zł eksiliyor; Kadıköy'de oturan ayda 200–300 lira artırıyor.
+- **Sınav:** `tests/varsovaevi.test.ts`.
 
 ## V5 Duraklar
 

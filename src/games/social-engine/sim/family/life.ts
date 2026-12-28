@@ -35,7 +35,7 @@ import { BEKAR, semtAdi, semtOf } from "../../world/areas/index.ts";
 import { burasi, disarida, evSemti } from "../yer.ts";
 import { ayniSemt, burada, kontrat, tasinmaGruplari } from "./tasinma.ts";
 import { ozelAdi, ozelGrubu } from "../money/ozel.ts";
-import { baskaYerler, ilanOf, nerede, satilik, uzakMi, yeri } from "../money/uzak.ts";
+import { alimEngeli, baskaYerler, ilanOf, nerede, satilik, uzakMi, yeri } from "../money/uzak.ts";
 import { ODA } from "../../world/money/uzak.ts";
 import { sozAt } from "../people/ses.ts";
 import { disLines } from "../play/dis.ts";
@@ -88,7 +88,7 @@ export const mortgageRate = (w: World): number => (w.eco.lev === undefined || w.
 /** What the rooms of a tier are let for now, under a new contract. */
 export const rentalNow = (w: World, tier: number): number => (level() === 1 ? RENTALS[tier].rent : q25(RENTALS[tier].rent * rentLevel(w)));
 /** What something on the agent's list costs today, in the state it is in. */
-export const askingPrice = (w: World, id: string): number => worthOf(w, ilanOf(id)!.price, ilanOf(id)!.kind === "arsa" ? 100 : stateOf(w, id));
+export const askingPrice = (w: World, id: string): number => worthOf(w, ilanOf(id)!.price, ilanOf(id)!.kind === "arsa" ? 100 : stateOf(w, id), {}, id);
 export { emptyLove } from "../bare.ts";
 /** The state a place is in, in a word. */
 export const stateWord = (v: number): string => (v >= 90 ? "yeni gibi" : v >= 76 ? "bakımlı" : v >= 60 ? "idare eder" : v >= 42 ? "yorgun" : "dökülüyor");
@@ -122,6 +122,8 @@ function estateAct(w: World, id: string): string {
     const s = ilanOf(arg);
     if (!s || (uzakMi(arg) && !(p.done[`semt:${yeri(arg)}`] ?? 0))) return "Öyle bir ilan yok.";
     if (p.props.some((x) => x.id === arg)) return "O ilanı zaten sen aldın.";
+    const dis = alimEngeli(w, arg, verb === "kredi");
+    if (dis) return `Olmaz: ${dis}.`;
     const price = askingPrice(w, arg),
       fees = r2(price * FEES);
     if (verb === "al") {

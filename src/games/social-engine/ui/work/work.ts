@@ -4,11 +4,15 @@ import type { World } from "../../core/types.ts";
 import { dateText, dayOf, minuteOf } from "../../core/time.ts";
 import { count, tl } from "../../core/money.ts";
 import { ATTR_LABELS } from "../../sim/rpg.ts";
-import { PENSION, ageOf, apply, askBooks, askDole, bossOf, entryRung, insured, lacks, mateOf, momentAct, momentView, nerede, nextShift, pensionAge, resign, retire, rungOf, severance, takeLeave, tellOn, terms, vacancies, withdraw, type WayOut } from "../../sim/work/career.ts";
+import { PENSION, ageOf, apply, askBooks, askDole, bossOf, entryRung, insured, lacks, mateOf, momentAct, momentView, nerede, nextShift, pensionAge, resign, retire, rungOf, severance, takeLeave, tellOn, terms, vacancies, wageNow, withdraw, type WayOut } from "../../sim/work/career.ts";
 import { WAYS, postOf, type Post } from "../../world/work/jobs.ts";
 import { whenWord } from "../../sim/time/agenda.ts";
 import { faceLook, portrait } from "../../render/folk.ts";
-import { saati } from "../../sim/yer.ts";
+import { saati, ulkesi } from "../../sim/yer.ts";
+import { calisabilir } from "../../sim/money/varsova.ts";
+import { hakki } from "../../sim/street/sinir.ts";
+import { IS } from "../../world/money/varsova.ts";
+import { FIRST } from "../../world/district.ts";
 import { esc } from "../esc.ts";
 import { feastPic } from "../scene.ts";
 import { kidPic } from "../family/kids.ts";
@@ -101,8 +105,8 @@ export function jobPage(w: World, act: Act, rows: (r: [string, string][]) => str
     why = up && lacks(w, post, j.rung + 1),
     sev = severance(w),
     next = nextShift(w);
-  return `<div class="ph-job on"><b>${esc(rungOf(c).title)} · ${esc(post.name)}</b><small>${esc(terms(w, post, j.rung).replace(/₺[\d.,]+/, tl(j.pay)))}${j.off ? " · elden, sigortasız" : ""}</small>${bar(j.note)}<small>${esc(bossOf(w, post).name)}: ${j.note >= 80 ? "sana güveniyor" : j.note >= 60 ? "senden memnun" : j.note >= 40 ? "seni izliyor" : j.note >= 20 ? "canı sıkkın" : "sabrı bitti"}${j.miss ? ` · bu ay ${j.miss} gün gelmedin` : ""}</small></div>
-    ${rows([["Sıradaki mesai", next ? whenWord(w, next) : "—"], ...(m < j.trial ? [["Deneme", `${dateText(j.trial, false)} gününe dek`] as [string, string]] : []), ["Bu ay çalıştığın", `${Math.floor(j.worked)} gün`], ["Sıradaki basamak", up ? `${up.title} · ${tl(up.pay)}${why ? ` · ${why}` : j.note < 70 ? " · patron 70 puan bekliyor" : " · koltuk boşalınca"}` : "en üsttesin"], ["Yanındaki", mateOf(w, post).name], ...paid])}
+  return `<div class="ph-job on"><b>${esc(rungOf(c).title)} · ${esc(post.name)}</b><small>${esc(terms(w, post, j.rung, j.pay))}${j.off ? " · elden, sigortasız" : ""}</small>${bar(j.note)}<small>${esc(bossOf(w, post).name)}: ${j.note >= 80 ? "sana güveniyor" : j.note >= 60 ? "senden memnun" : j.note >= 40 ? "seni izliyor" : j.note >= 20 ? "canı sıkkın" : "sabrı bitti"}${j.miss ? ` · bu ay ${j.miss} gün gelmedin` : ""}</small></div>
+    ${rows([["Sıradaki mesai", next ? whenWord(w, next) : "—"], ...(ulkesi(post.semt ?? FIRST) === "pl" ? [[IS.hak, calisabilir(w) ? (hakki(w, "pl")?.ad ?? "var") : "yok"] as [string, string]] : []), ...(m < j.trial ? [["Deneme", `${dateText(j.trial, false)} gününe dek`] as [string, string]] : []), ["Bu ay çalıştığın", `${Math.floor(j.worked)} gün`], ["Sıradaki basamak", up ? `${up.title} · ${tl(wageNow(w, up.pay, post))}${why ? ` · ${why}` : j.note < 70 ? " · patron 70 puan bekliyor" : " · koltuk boşalınca"}` : "en üsttesin"], ["Yanındaki", mateOf(w, post).name], ...paid])}
     <h4>İzin</h4>${act("izin:1", j.leave ? "Bir gün izin kullan" : "Bir gün izin iste · ücretsiz", j.away > dayOf(m) ? "izindesin" : "")}${j.leave >= 7 ? act("izin:7", `Bir hafta yıllık izin · ${j.leave} gün hakkın var`, j.away > dayOf(m) ? "izindesin" : "") : ""}
     ${j.off ? `<h4>Sigorta</h4><p class="ph-none">Sigortan yatmıyor: ilacın, hastanen senden; bu günler emekliliğe sayılmaz.</p>${act("sigorta", "Sigortamı yaptır de")}${act(asking === "sikayet" ? "sikayet:evet" : "sikayet:sor", asking === "sikayet" ? "Eminim, şikâyet ediyorum" : "Kuruma şikâyet et", "", asking === "sikayet" ? "hang" : "")}` : ""}
     <h4>Ayrılmak</h4><p class="ph-none">${sev.sum ? `Çıkarılırsan ${tl(sev.sum)} tazminat alırsın; kendin ayrılırsan almazsın.` : "Kendin ayrılırsan yalnız çalıştığın günlerin parasını alırsın."}</p>${old}${act(asking === "istifa" ? "istifa:evet" : "istifa:sor", asking === "istifa" ? "Eminim, istifa ediyorum" : "İstifa et", "", asking === "istifa" ? "hang" : "")}`;

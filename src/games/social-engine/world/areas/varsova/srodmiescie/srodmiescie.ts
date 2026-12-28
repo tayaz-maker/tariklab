@@ -330,7 +330,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
     {
       id: "srd.kepce", way: "hizmet", name: "Süt Barı Papatya", at: "Süt Barı Papatya’da", x: 73.5, y: 20.5, boss: "srd.grazyna", mate: "srd.halina",
       from: hm(7), to: hm(14), days: SIX, tired: 34, eats: true, open: 53,
-      rungs: [{ title: "Tezgâh yardımcısı", pay: 2940, weeks: 0 }, { title: "Sıcakçı", pay: 3420, weeks: 16, need: ["irade", 4] }, { title: "Mutfak sorumlusu", pay: 4210, weeks: 44, need: ["zihin", 5] }],
+      rungs: [{ title: "Tezgâh yardımcısı", pay: 1720, weeks: 0 }, { title: "Sıcakçı", pay: 2050, weeks: 16, need: ["irade", 4] }, { title: "Mutfak sorumlusu", pay: 2900, weeks: 44, need: ["zihin", 5] }],
       card: "Süt barının küçük penceresinden koca bir öğle sırası doyuracaksın. Tepsiyi iki elle tut. Halina tabakları sayar, Grażyna kaşıkları.",
       anlar: [
         an("tahta", "Biri elinde bavul, pencereye eğildi. “Bar mleczny” yazısını gösterdi. “Bir bardak süt alacaktım. Herkesin önünde de mantı var.”",
@@ -350,7 +350,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
     {
       id: "srd.kulis", way: "zanaat", name: "Küçük Tiyatro Perde Arası", at: "Perde Arası’nda", x: 17.5, y: 20.5, boss: "srd.ola", mate: "srd.irena",
       from: hm(16), to: hm(22), days: SIX, tired: 36, open: 34,
-      rungs: [{ title: "Sahne işçisi", pay: 2980, weeks: 0 }, { title: "Dekor ustası", pay: 3640, weeks: 19, need: ["beden", 4] }, { title: "Sahne amiri", pay: 4520, weeks: 56, need: ["irade", 5] }],
+      rungs: [{ title: "Sahne işçisi", pay: 1850, weeks: 0 }, { title: "Dekor ustası", pay: 2450, weeks: 19, need: ["beden", 4] }, { title: "Sahne amiri", pay: 3400, weeks: 56, need: ["irade", 5] }],
       card: "Bu akşam Varşova’da bir mutfak, yarın açık deniz. İki dekor aynı depoya sığacak. Anahtar vestiyerde, Irena’da.",
       anlar: [
         an("kapi", "Oyuncu kapıyı çarpıp çıkacak. Dün menteşeyi yağlamışlar. Ola arka sıradan sesleniyor. “Küsüp gittiğini biz nereden anlayacağız?”",
@@ -370,7 +370,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
     {
       id: "srd.masa", way: "hizmet", name: "Votka Barı Son Tramvay", at: "Son Tramvay’da", x: 92.5, y: 20.5, boss: "srd.jacek", mate: "srd.natalia",
       from: hm(18), to: hm(24), days: SIX, tired: 37, small: true, open: 45,
-      rungs: [{ title: "Avlu garsonu", pay: 2620, weeks: 0 }, { title: "Bar görevlisi", pay: 3180, weeks: 15, need: ["karizma", 4] }, { title: "Gece sorumlusu", pay: 4060, weeks: 49, need: ["irade", 5] }],
+      rungs: [{ title: "Avlu garsonu", pay: 1900, weeks: 0 }, { title: "Bar görevlisi", pay: 2350, weeks: 15, need: ["karizma", 4] }, { title: "Gece sorumlusu", pay: 3200, weeks: 49, need: ["irade", 5] }],
       card: "Nowy Świat’tan avluya girince solda. İçeride ayakta servis, dışarıda yüksek masalar. Üst kattakilerin de sabah işi var.",
       anlar: [
         an("limon", "Biri avlunun öbür ucunda elini kaldırdı. “Bana da aynısından.” Masadaki üç bardakta da birer limon dilimi yüzüyor.",
@@ -390,7 +390,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
     {
       id: "srd.evrak", way: "buro", name: "Cam Ofis Kulesi", at: "Cam Ofis Kulesi’nde", x: 80.5, y: 20.5, boss: "srd.agnieszka", mate: "srd.elif",
       from: hm(9), to: hm(17), days: WEEK, tired: 27, smart: true, open: 35,
-      rungs: [{ title: "Ofis yardımcısı", pay: 3030, weeks: 0 }, { title: "Yazışma sorumlusu", pay: 3690, weeks: 17, need: ["zihin", 4] }, { title: "Büro şefi", pay: 4680, weeks: 53, need: ["karizma", 5] }],
+      rungs: [{ title: "Ofis yardımcısı", pay: 2300, weeks: 0 }, { title: "Yazışma sorumlusu", pay: 3100, weeks: 17, need: ["zihin", 4] }, { title: "Büro şefi", pay: 4700, weeks: 53, need: ["karizma", 5] }],
       card: "Merkezde küçük bir büro. Kuryeyi karşılayacak, gelen yazılara bakacak ve toplantı odasını akşam boş bırakacak biri aranıyor.",
       anlar: [
         an("kisa", "Elif toplantı listesini çıkardı. İsimlerin yarısı kesilmiş. Agnieszka kâğıda bakıp kaşlarını çattı. “Ben ilk defa Ag diye çağrılacağım.”",

@@ -333,7 +333,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
     {
       id: "mok.tabak", way: "hizmet", name: "Süt Barı Kepçe", at: "Süt Barı Kepçe’de", x: 27.5, y: 20.5, boss: "mok.dariusz", mate: "mok.wiesia",
       from: hm(7), to: hm(16), days: SIX, tired: 35, eats: true, open: 54,
-      rungs: [{ title: "Mutfak yardımcısı", pay: 2940, weeks: 0 }, { title: "Aşçı", pay: 3420, weeks: 14, need: ["irade", 4] }, { title: "Mutfak şefi", pay: 4190, weeks: 48, need: ["zihin", 5] }],
+      rungs: [{ title: "Mutfak yardımcısı", pay: 1720, weeks: 0 }, { title: "Aşçı", pay: 2100, weeks: 14, need: ["irade", 4] }, { title: "Mutfak şefi", pay: 2950, weeks: 48, need: ["zihin", 5] }],
       card: "Sabah yedide süt barının önlüğünü bağla. İlk dersten önce sıcak kahvaltı, öğlen pancar çorbası. Wiesia’nın elinde bir tebeşir, sattıkça siliyor.",
       anlar: [
         an("krep", "Bir masaya on dört lorlu krep lazım. Dariusz ilkini tadımlık diye ayırdı. Tepside on üç tane kaldı.",
@@ -353,7 +353,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
     {
       id: "mok.jant", way: "zanaat", name: "Bisikletçi Jant", at: "Bisikletçi Jant’ta", x: 34.5, y: 20.5, boss: "mok.michal", mate: { name: "Kalfa", look: { skin: 1, hair: 4, style: 2, top: 9, bottom: 2, build: 0, extra: 8 } },
       from: hm(10), to: hm(18), days: SIX, tired: 33, open: 42, small: true,
-      rungs: [{ title: "Bisikletçi çırağı", pay: 2630, weeks: 0 }, { title: "Atölye ustası", pay: 3550, weeks: 16, need: ["zihin", 4] }, { title: "Servis sorumlusu", pay: 4380, weeks: 50, need: ["beden", 5] }],
+      rungs: [{ title: "Bisikletçi çırağı", pay: 1800, weeks: 0 }, { title: "Atölye ustası", pay: 2600, weeks: 16, need: ["zihin", 4] }, { title: "Servis sorumlusu", pay: 3500, weeks: 50, need: ["beden", 5] }],
       card: "Parmakların yağa alışacak. Pole Mokotowskie’de bir tur atan ya lastik sorar ya zil. Dükkânın arkasında sabahları teker döner.",
       anlar: [
         an("ses", "Bisiklet dönemeçte tıkırdıyor. Kalfa çarkı çevirdi, ses yok. Sahibi seleye oturunca başladı.",
@@ -373,7 +373,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
     {
       id: "mok.sefer", way: "hizmet", name: "Mordor Ofis Servisi", at: "Domaniewska Ofisleri’nde", x: 7.5, y: 20.5, boss: { name: "Sefer amiri", look: { skin: 0, hair: 3, style: 3, top: 4, bottom: 1, build: 2, extra: 32 } }, mate: "mok.grzegorz",
       from: hm(5, 30), to: hm(13, 30), days: SIX, tired: 35, open: 46,
-      rungs: [{ title: "Servis görevlisi", pay: 2620, weeks: 0 }, { title: "Sefer sorumlusu", pay: 3280, weeks: 18, need: ["sokak", 4] }, { title: "Hareket amiri", pay: 4070, weeks: 52, need: ["irade", 5] }],
+      rungs: [{ title: "Servis görevlisi", pay: 2100, weeks: 0 }, { title: "Sefer sorumlusu", pay: 2700, weeks: 18, need: ["sokak", 4] }, { title: "Hareket amiri", pay: 3600, weeks: 52, need: ["irade", 5] }],
       card: "Beş buçukta burada ol. Mordor dedikleri ofislerin camları daha karanlıkken ilk yolcuları alacaksın. Grzegorz direksiyonda, liste sende.",
       anlar: [
         an("saat", "İlk yolcu koltuğa gömülürken üç kişi birden “Beni son duraktan bir önce uyandır” dedi. Üçünün de başka son durağı var.",

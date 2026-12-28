@@ -6,24 +6,26 @@ import type { World } from "../../core/types.ts";
 import { DAY, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { hash, pick2, rint2, rnd2 } from "../../core/rng.ts";
 import { tl } from "../../core/money.ts";
-import { zlotyde } from "../../core/para.ts";
+import { plUcret, zlotyde } from "../../core/para.ts";
+import { isUlkesi } from "../money/varsova.ts";
 import { IZINLER, type Hal, type Izin } from "../../world/oturum.ts";
 import { DAIRE } from "../../world/street/daire.ts";
-import { kayitOf, semtinden } from "../../world/areas/index.ts";
-import { type UlkeId, ulkeOf } from "../../world/ulke.ts";
+import { semtinden } from "../../world/areas/index.ts";
+import type { UlkeId } from "../../world/ulke.ts";
 import { hold } from "../body/vice.ts";
 import type { Group, View } from "../money/finance.ts";
 import { fromPurse } from "../money/estate.ts";
 import { eksikler, izinOf, suresi } from "../oturum.ts";
 import { text } from "../phone.ts";
 import { bump } from "../stats.ts";
-import { burasi, evSemti } from "../yer.ts";
+import { burasi, evSemti, ulkesi } from "../yer.ts";
 import { seviyeNo } from "./lehce.ts";
 import { damgalandin, hakki, yurdu } from "./sinir.ts";
 
 const HEP = 1e9, YIL = 365;
+/** About what people in and around Warsaw earned in 2017, gross, in a year. */
+const ORTALAMA_ZL = 12 * 5300;
 const GISE_DK = 5, SON_NO = 92;
-const ulkesi = (semt: string): UlkeId => ulkeOf(kayitOf(semt)?.ilce ?? "");
 const buUlke = (w: World): UlkeId => ulkesi(burasi(w));
 const ymd = (m: number): number => ((q) => q.y * 10000 + q.mo * 100 + q.d)(dateOf(m));
 /** A fee as the law names it, in what the game keeps its sums in. It does not grow with the prices: the law was not written again. */
@@ -37,15 +39,18 @@ function kesintisiz(w: World, olur: (q: Izin) => boolean, m: number): number {
 }
 /** One's life as it looks from behind the counter of a country. */
 export function halim(w: World, ulke: UlkeId, m = minuteOf(w)): Hal {
-  const p = w.player, u = p.ucus, k = (ad: string): boolean => (u?.kagit?.[ad] ?? 0) > m, es = p.love.stage === 4 ? p.love.who : null, burada = (q: Izin): boolean => q.ulke === ulke;
+  const p = w.player, u = p.ucus, k = (ad: string): boolean => (u?.kagit?.[ad] ?? 0) > m, es = p.love.stage === 4 ? p.love.who : null, burada = (q: Izin): boolean => q.ulke === ulke, is = p.career.job,
+    subeler = (p.shop?.subeler ?? []).filter((b) => ulkesi(b.semt) === ulke && b.ready <= m);
   return {
     yurttas: [yurdu(w), ...(u?.cifte ? [u.cifte] : [])],
-    kabul: k("kabul"), kayitli: k("kayitli"), isi: k("isi"), evi: ulkesi(evSemti(w)) === ulke,
+    kabul: k("kabul"), kayitli: k("kayitli"), isi: k("isi") || (!!is && !is.off && isUlkesi(is.post) === ulke), evi: ulkesi(evSemti(w)) === ulke,
     evli: es && ulkesi(semtinden(es)) === ulke ? (m - p.love.since) / DAY / YIL : undefined,
     yil: kesintisiz(w, (q) => burada(q) && q.tur !== "vize", m), ogrenciYili: kesintisiz(w, (q) => burada(q) && q.id.includes("ogrenci"), m),
     esIzni: kesintisiz(w, (q) => burada(q) && /\.(es|aile)$/.test(q.id) && q.tur === "gecici", m), surekli: kesintisiz(w, (q) => burada(q) && q.tur === "surekli", m),
     dil: ulke === "tr" ? yurdu(w) === "tr" : !!p.dil?.b1,
     gelir: !!(p.career.job && !p.career.job.off) || !!p.shop || !!p.career.pension || p.fin.bank >= 4000,
+    // each branch of one's own there has one person on its books; what the last day of them left, over a year, against what people there earn in one
+    calisan: subeler.length, sirketGeliri: (subeler.reduce((v, b) => v + Math.max(0, b.ciro - b.gider), 0) * 300 * zlotyde(m)) / (ORTALAMA_ZL * plUcret(m)),
     sigorta: k("sigorta") || !!(p.career.job && !p.career.job.off && buUlke(w) === ulke), temiz: !p.law.sabika && !p.law.trial,
   };
 }
