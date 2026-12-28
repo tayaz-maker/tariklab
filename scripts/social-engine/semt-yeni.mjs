@@ -19,8 +19,8 @@ if (index.includes(`id: "${id}"`) || index.includes(`on: "${on}."`)) die(`"${id}
 const file = `${root}/world/areas/${il}/${ilce}/${id}.ts`;
 if (existsSync(file)) die(`${file} zaten var.`);
 
-// the coaches from other cities stop in one place of each city: the first that is written there
-const gar = !index.split("\n").some((l) => l.includes("otogar: true") && [...table.matchAll(new RegExp(`q\\("${il}", "([a-z]+)"`, "g"))].some((m) => l.includes(`ilce: "${m[1]}"`)));
+// the coaches from other cities stop in one place of each city: the first that is written there (to another country one flies: world/havalimani.ts)
+const gar = !new RegExp(`id: "${il}"[^}]*ulke:`).test(table) && !index.split("\n").some((l) => l.includes("otogar: true") && [...table.matchAll(new RegExp(`q\\("${il}", "([a-z]+)"`, "g"))].some((m) => l.includes(`ilce: "${m[1]}"`)));
 const body = readFileSync(`${root}/tests/fixtures/ornek-semt.ts`, "utf8")
   .replace(/^(\/\/.*\n)+/, "")
   .replaceAll('"../../core/', '"../../../../core/')
@@ -34,7 +34,18 @@ const head = `// ${ad.toLocaleUpperCase("tr")}: burası neresi, hangi köşeleri
 // Kaynak: tr.wikipedia.org/wiki/…
 `;
 mkdirSync(dirname(file), { recursive: true });
-writeFileSync(file, head + body.replace('import type { Semt } from "../../semt.ts";\n', `import type { Semt } from "../../semt.ts";\nimport { MEKANLAR } from "./${id}.mekanlar.ts";\nimport { YAPILAR } from "./${id}.yapilar.ts";\n`).replace("  kisiler: [\n", "  mekanlar: MEKANLAR,\n  kisiler: [\n").replace("      resimler: {\n", "      resimler: {\n        ...YAPILAR,\n").replace("    look: {\n", "    // dışarıdan gelenler burada durur: x, y, yön (0 cadde boyunca, 1.57 aşağı doğru)\n    park: { arabalar: [], motorlar: [] },\n    look: {\n"));
+// where the people were written before the map was (<id>.halk.ts, areas/halk.ts), they come in with one line, and nobody from the example does
+const halkVar = existsSync(file.replace(/\.ts$/, ".halk.ts")), hikayeVar = existsSync(file.replace(/\.ts$/, ".hikayeler.ts")),
+  halkla = (t) => !halkVar ? t : `${t
+    .replace(/ {2}kisiler: \[[\s\S]*?\n {2}\],\n/, "").replace(/ {2}kadinlar: .*\n {2}kediler: .*\n/, "").replace(/ {2}(bio|own): \{.*\},\n/g, "")
+    .replace('import type { Semt } from "../../semt.ts";\n', `import { halk } from "../../halk.ts";\nimport type { Semt } from "../../semt.ts";\nimport { EV_SAHIBI, HALK, KEDILER, SOHBET, SOYLENTI, YOLDA } from "./${id}.halk.ts";\n${hikayeVar ? `import { HIKAYELER } from "./${id}.hikayeler.ts";\n` : ""}`)
+    .replace("export const semt: Semt = {", 'const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kediler"> = {')}
+/** Komşular kendi dosyasında; kapılarını haritadan bulurlar. Haritada olmayan bina adıyla söylenir. */
+export const semt: Semt = {
+  ...yer, ...halk(HALK, yer.plan, yer.kapilar), kediler: KEDILER, evSahibi: EV_SAHIBI, yolda: YOLDA, soylenti: SOYLENTI, sohbet: SOHBET,${hikayeVar ? " hikayeler: HIKAYELER," : ""}
+};
+`;
+writeFileSync(file, halkla(head + body.replace('import type { Semt } from "../../semt.ts";\n', `import type { Semt } from "../../semt.ts";\nimport { MEKANLAR } from "./${id}.mekanlar.ts";\nimport { YAPILAR } from "./${id}.yapilar.ts";\n`).replace("  kisiler: [\n", "  mekanlar: MEKANLAR,\n  kisiler: [\n").replace("      resimler: {\n", "      resimler: {\n        ...YAPILAR,\n").replace("    look: {\n", "    // dışarıdan gelenler burada durur: x, y, yön (0 cadde boyunca, 1.57 aşağı doğru)\n    park: { arabalar: [], motorlar: [] },\n    look: {\n")));
 writeFileSync(file.replace(/\.ts$/, ".yapilar.ts"), `// ${ad} yapıları: gerçeğe bakılarak çizilir; onu o yapan şey kalır, gerisi bırakılır. Çizim komutları world/plan.ts içinde: Komut.
 import type { Resim } from "../../../plan.ts";
 import { bayrakDiregi, dolmus, otobus, pencereler } from "../../ortak.yapilar.ts";

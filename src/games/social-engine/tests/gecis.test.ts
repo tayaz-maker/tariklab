@@ -15,6 +15,7 @@ import { makeWheels } from "../sim/street/wheels.ts";
 import { SEMTLER, ekle, kapilarOf, semtiGetir } from "../world/areas/index.ts";
 import { FIRST, HERE, SERVICES, SPOTS, buildingById, isHere, isOpen, lay } from "../world/district.ts";
 import { ILCELER, ILLER, YAKIN, ilceOf, yolu } from "../world/turkiye.ts";
+import { ulkeOf } from "../world/ulke.ts";
 import { semt as ornek } from "./fixtures/ornek-semt.ts";
 import { GERCEK, ISTANBUL, dosyaOf, semtHatalari } from "./semt-kurallari.ts";
 import { KINDS, setUp } from "./watcher.ts";
@@ -43,7 +44,7 @@ test("so does the one for the tests, and one that does not is told what is wrong
 ekle("ornek", ornek);
 
 test("the country: a figure for every district, and a road between any two of one city", () => {
-  assert.equal(ILCELER.length, 34);
+  assert.equal(ILCELER.filter((d) => ulkeOf(d.id) === "tr").length, 34);
   for (const d of ILCELER) {
     assert.ok(ILLER.some((q) => q.id === d.il));
     for (const v of [d.kira, d.satis, d.gecim]) assert.ok(v >= 0.5 && v <= 1.3, d.ad);

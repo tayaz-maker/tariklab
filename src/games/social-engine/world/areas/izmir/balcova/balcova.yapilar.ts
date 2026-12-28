@@ -32,6 +32,61 @@ const cabin = (x: number, y: number, paint: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // Blue steel, a lattice windbreak and individual seats along Mithatpaşa.
+  mithatpasaDurak: {
+    w: 74, h: 45, ox: 0, oy: -45, sh: [37, 41, 35, 3],
+    ciz: [
+      ["r", 6, 9, 62, 29, blue], ["r", 8, 11, 58, 25, "#5389a9"],
+      ...her([9, 22, 35], (x) => [
+        ["r", x, 14, 12, 16, "#6aadce"], ["l", x, 24, x + 9, 15, "#b3f0fc"], ["r", x, 25, 12, 4, blue],
+        ...her([1, 5, 9], (i) => [["p", x + i, 26, white], ["p", x + i + 1, 28, mint]]),
+      ]),
+      ...her([5, 49, 65], (x) => [["blok", x, 10, 3, 32, blue], ["r", x - 1, 40, 5, 2, ink]]),
+      ...her([11, 23, 35], (x) => [
+        ["r", x + 3, 34, 3, 8, steel], ["r", x + 1, 41, 7, 1, ink],
+        ["blok", x, 30, 10, 6, "#d9803d"], ["r", x + 1, 33, 8, 2, "#ffb658"],
+      ]),
+      ["r", 52, 16, 12, 18, white], ["r", 54, 18, 8, 3, red],
+      ...her([23, 26, 29], (y) => [["r", 54, y, 7, 1, blue], ["p", 54, y, red]]),
+      ["blok", 2, 4, 70, 9, "#245692"], ["r", 6, 2, 62, 3, "#5ba2d2"], ["r", 8, 13, 57, 1, mint],
+      ["r", 5, 5, 30, 10, ink], ["r", 37, 5, 30, 10, ink],
+      ["harf", 7, 5, "10:05", gold], ["harf", 39, 5, "10:25", white],
+    ],
+    gece: [["r", 8, 15, 39, 1, mint]], parlak: [[5, 5, 62, 11], [52, 16, 12, 18]], projektor: [[38, 21, 32, "#93d0ff"]],
+  },
+  // Balçova's white tensile roof curves over the escalators on slim, leaning ribs.
+  balcovaGiris: {
+    w: 58, h: 52, ox: 0, oy: -52, sh: [29, 49, 27, 2],
+    ciz: [
+      ["blok", 6, 31, 49, 18, steel], ["r", 10, 33, 42, 15, ink],
+      ...her([0, 1, 2, 3, 4], (i) => [
+        ["r", 18 - i, 34 + 3 * i, 10 + 2 * i, 2, ["#454963", "#5c6981", steel, "#beccd2", "#e8eef0"][i]],
+        ["r", 36, 34 + 3 * i, 10 + i, 2, ["#454963", "#5c6981", steel, "#beccd2", "#e8eef0"][i]],
+      ]),
+      ...her([0, 1, 2], (i) => {
+        const top = 17 + i * 15, foot = 11 + i * 20;
+        return [
+          ["r", foot, 42, 2, 7, blue], ["l", top, 31, foot, 46, ink], ["l", top + 1, 31, foot + 1, 46, white],
+        ];
+      }),
+      ["r", 15, 49, 35, 1, gold],
+      ...her([0, 1], (i) => [
+        ["l", 3 + i, 17, 7 + i, 44, white], ["l", 46 + i, 29, 10 + i, 43, "#e9e6df"],
+      ]),
+      ...her([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], (i) => {
+        const top = [15, 8, 5, 3, 2, 2, 4, 8, 14, 20, 24, 27, 28][i], x = 2 + i * 4;
+        const edge = [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 30, 30][i];
+        return [
+          ["r", x, top, 4, edge - top + 1, "#c4bcb1"], ["r", x, top, 4, 2, white],
+          ["r", x, edge, 4, 2, "#867f77"], ["r", x, edge + 2, 4, 1, white],
+        ];
+      }),
+      ["l", 4, 17, 10, 8, white], ["l", 10, 8, 18, 5, white], ["l", 18, 5, 27, 6, white],
+      ["l", 27, 6, 35, 17, white], ["l", 35, 17, 41, 28, white], ["l", 5, 17, 35, 26, "#a0988e"],
+    ],
+    gece: [["l", 6, 22, 43, 31, "#fff8d8"], ["r", 43, 32, 10, 1, mint], ["r", 16, 34, 31, 1, "#8abbed"]],
+    isiyan: true, projektor: [[28, 36, 26, "#96d6ff"]],
+  },
   // Two mandarin trees by the wire, a crate of what they gave (balcova.mulk.ts).
   mandalina: {
     w: 62, h: 38, ox: 0, oy: -36, sh: [30, 35, 27, 2],
@@ -221,6 +276,9 @@ export const YAPILAR: Record<string, Resim> = {
       ["r", 74, 34, 27, 10, ink], ["r", 87, 34, 1, 10, steel],
       ...her([9, 37, 66, 99, 128, 153], (x) => [
         ["r", x, 45, 12, 6, ink], ["r", x + 3, 46, 6, 2, "#555155"], ["r", x + 4, 54, 9, 1, "#93d5d7"],
+      ]),
+      ...her([25, 142], (x) => [
+        ["r", x, 44, 9, 2, ink], ["blok", x + 2, 39, 5, 6, "#db8d34"], ["blok", x, 38, 9, 3, gold],
       ]),
     ],
     gece: [["r", 74, 34, 27, 1, mint], ...her([12, 116], (x) => [["r", x, 29, 46, 1, gold]])],

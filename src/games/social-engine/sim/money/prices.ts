@@ -10,8 +10,13 @@ import { level, levelIn, monthNo, noughts, unit } from "../../core/prices.ts";
 import { lira, num, q25, r2, tl } from "../../core/money.ts";
 import { MIN_WAGE } from "../../world/work/jobs.ts";
 import { ERAS, PAPER } from "../../world/money/dues.ts";
-import { text } from "../phone.ts";
+import { kurumPl, text } from "../phone.ts";
 import { watch } from "../time/routine.ts";
+import { ASGARI_PL, plUcret, zloty, zlotyKaldi } from "../../core/para.ts";
+import { OCAK_PL } from "../../world/family/pl.ts";
+import { ulkesi } from "../yer.ts";
+import { isUlkesi, plEvde } from "./varsova.ts";
+import { yeri } from "./uzak.ts";
 
 const DECEMBER_2017 = 1.049,
   /** January 2026: from here on nobody knows. */
@@ -108,19 +113,23 @@ export const FALL: Record<number, number> = { 479: 0.15, 482: 0.07 };
 
 // ---- a month ------------------------------------------------------------------------------------------------------------------------------------------------------
 /** Still as many lira, and a little less for them. */
-export function fade(w: World, k: number): void {
+export function fade(w: World, k: number, kz = k): void {
   const p = w.player,
+    // whoever lives in Warsaw has złoty in the pocket and at the bank, and owes them; so with a wage and a flat there
+    kp = plEvde(w) ? kz : k,
     f = p.fin,
     s = p.shop,
-    less = <T extends object>(o: T | null | undefined, ...names: (keyof T)[]): void => {
-      if (o) for (const q of names) if (typeof o[q] === "number") (o as Record<keyof T, number>)[q] = r2((o[q] as number) * k);
+    kat = <T extends object>(by: number, o: T | null | undefined, ...names: (keyof T)[]): void => {
+      if (o) for (const q of names) if (typeof o[q] === "number") (o as Record<keyof T, number>)[q] = r2((o[q] as number) * by);
     },
+    less = <T extends object>(o: T | null | undefined, ...names: (keyof T)[]): void => kat(k, o, ...names),
     all = (o: Record<string, number>): void => {
       for (const q in o) o[q] *= k;
     };
   const had = p.money + f.bank;
-  less(p, "money", "gas");
-  less(f, "bank");
+  kat(kp, p, "money");
+  less(p, "gas");
+  kat(kp, f, "bank");
   watch.purse?.("erime", r2(p.money + f.bank - had));
   less(f.deposit, "amount");
   f.bonds.forEach((b) => less(b, "amount"));
@@ -128,14 +137,15 @@ export function fade(w: World, k: number): void {
   less(f.mortgage, "principal", "instalment");
   less(f.icra, "debt");
   all(f.cost);
-  less(p.home, "rent");
-  less(p.rent, "owed");
+  kat(kp, p.home, "rent");
+  kat(kp, p.rent, "owed");
   less(p.service, "rent");
   for (const q of p.props) {
-    less(q, "paid");
-    less(q.tenant, "rent", "dep", "owed");
+    const by = ulkesi(yeri(q.id)) === "pl" ? kz : k;
+    kat(by, q, "paid");
+    kat(by, q.tenant, "rent", "dep", "owed");
   }
-  less(p.career.job, "pay");
+  kat(p.career.job && isUlkesi(p.career.job.post) === "pl" ? kz : k, p.career.job, "pay");
   less(p.career.dole, "pay");
   less(p.career, "pension");
   if (s) {
@@ -191,7 +201,7 @@ export function pricesMinute(w: World, m: number): void {
     const was = e.lev;
     e.lev = now;
     if (was === undefined) adopt(w);
-    else fade(w, was / now);
+    else fade(w, was / now, zlotyKaldi(was, m));
   }
   if (now === 1 || todOf(m) !== hm(7, 30) || dateOf(m).d !== 1) return;
   const c = w.player.career;
@@ -210,6 +220,11 @@ export function pricesMinute(w: World, m: number): void {
 export const yearly = (y: number): number => (levelIn((y - 2018) * 12 + 11) / (y === 2018 ? DECEMBER_2017 : levelIn((y - 2018) * 12 - 1)) - 1) * 100;
 /** The front page on the first of January, and in the two Julys. */
 function front(w: World, m: number): void {
+  if (kurumPl(w)) {
+    // by the river nobody asks what a lira is worth
+    if (dateOf(m).mo === 1) text(w, "gazete", OCAK_PL.replace("{n}", zloty(ASGARI_PL * plUcret(m))), { kind: "bilgi" });
+    return;
+  }
   const d = dateOf(m),
     i = monthNo(m),
     fee = minWageIn(i) / 10 ** noughts(d.y),

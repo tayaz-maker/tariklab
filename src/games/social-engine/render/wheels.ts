@@ -41,7 +41,7 @@ class Blocks {
 }
 
 /** One extra model per paint job and heading for dents, regardless of the exact repair bill. */
-export const looksOf = (mod?: string[], cond = 100): string => (mod?.length ? ["jant", "cam", "ses", "yay"].filter((q) => mod.includes(q)).map((q) => q[0]).join("") : "") + (cond < 70 ? "x" : "");
+export const looksOf = (mod?: string[], cond = 100): string => (mod?.length ? ["jant", "cam", "ses", "yay", "waw"].filter((q) => mod.includes(q)).map((q) => q[0]).join("") : "") + (cond < 70 ? "x" : "");
 function finish(b: Blocks, mod: string): Blocks {
   if (!mod.includes("x")) return b;
   if (b.w === 14) {
@@ -150,7 +150,8 @@ function model(k: string, col: number, load: boolean, mod = "", step = 0): Block
   if (k === "fayton") return fayton(load, step);
   if (k === "elektrikli") return elektrikli(load);
   const yellow = hex("#ffc21f"),
-    paint = k === "ekip" ? c.white : k === "taksi" || k === "kareli" ? yellow : k === "ambulans" ? hex("#ff5a2a") : k === "itfaiye" ? hex("#ffe27a") : PAINT[col % PAINT.length];
+    waw = k === "taksi" && mod.includes("w"),
+    paint = k === "ekip" || waw ? c.white : k === "taksi" || k === "kareli" ? yellow : k === "ambulans" ? hex("#ff5a2a") : k === "itfaiye" ? hex("#ffe27a") : PAINT[col % PAINT.length];
   if (k === "bisiklet") return bicycle(paint, step);
   if (k === "scooter" || k === "kareli") {
     const b = new Blocks(32, 11, 24);
@@ -224,7 +225,8 @@ function model(k: string, col: number, load: boolean, mod = "", step = 0): Block
   }
   if (cab) {
     // chequers along both sides, and a lit box on the roof
-    for (const v of [0, Wd - 1]) for (let u = 3; u < L - 4; u += 2) b.box(u, v, sills + 3 + ((u >> 1) % 2) * 2, 2, 1, 2, c.dark).box(u, v, sills + 5 - ((u >> 1) % 2) * 2, 2, 1, 2, c.white);
+    if (waw) for (const v of [0, Wd - 1]) b.box(2, v, sills + 4, L - 4, 1, 2, hex("#ffcd26")).box(2, v, sills + 2, L - 4, 1, 2, hex("#d32439")); // Warsaw's band: yellow over red
+    else for (const v of [0, Wd - 1]) for (let u = 3; u < L - 4; u += 2) b.box(u, v, sills + 3 + ((u >> 1) % 2) * 2, 2, 1, 2, c.dark).box(u, v, sills + 5 - ((u >> 1) % 2) * 2, 2, 1, 2, c.white);
     b.box(16, 6, 20, 5, Wd - 12, 3, c.lamp).box(16, 6, 20, 5, Wd - 12, 1, c.dark).box(18, 6, 21, 1, Wd - 12, 1, c.dark);
   }
   if (mod.includes("s") && !van) b.box(6, 5, 18, 5, Wd - 10, 2, c.dark).box(7, 7, 20, 2, 2, 1, hex("#ff4fa3")).box(7, Wd - 9, 20, 2, 2, 1, hex("#4fe3e0"));

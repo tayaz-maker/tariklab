@@ -928,7 +928,7 @@ yalnız başına bırakandan belirgin biçimde sık başarır; metin taraması d
 - **Kart (mahalle görevi ve günlük ödül):** Defter › Mahallen'de her sabah on altı küçük işten üçü durur (bir kediyi sev, üç kişiye selam ver, bir bankta otur). Bitirilen bir damgadır; on iki damga beş ödülden birini getirir. **Kaçırılan gün ceza getirmez, geri sayım yoktur.**
 - **Hediye:** telefondan altı paketten biri (₺9–26) kurye ile yollanır; elli dakikada varır, gece verilen sabaha kalır. Herkesin sevdiği ve sevmediği birer şey vardır; üçte biri karşılık yollar. Aynı kişiye on günde bir.
 - **Taş, kâğıt, makas:** kaldırımda, arası iyi olan biriyle günde bir el. İkiye gelen kazanır; karşıdakinin yüzü dört seferde üç doğruyu söyler ve yüzleri okumak kişiden kişiye değişir.
-- **Raf:** yirmi sekiz rozet ve dört takım (plak, kartpostal, deniz camı, eski para; sekizer parça). Kutu haftada ₺6, kıyı yağmurdan sonra, bir de zarf. Dört ipucu dört gerçek yerdir.
+- **Raf:** yirmi dokuz rozet ve dört takım (plak, kartpostal, deniz camı, eski para; sekizer parça). Kutu haftada ₺6, kıyı yağmurdan sonra, bir de zarf. Dört ipucu dört gerçek yerdir.
 
 ---
 
@@ -1493,6 +1493,184 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Arkadaş:** yan sırada üç öğrenci. Derslerde yakınlaşır, numarasını kendi yollar. Orta Saha'da çay, ortak ders; Güney Kapı'da dört kulüp (dağcılık, tiyatro, caz korosu, münazara), her dördüncü toplantı bir gece; 18–20 Mayıs bahar şenliği.
 - **Sevgili:** Sarıyer'in on yetişkin öğrencisiyle Daramcık'takiler gibi flört, çıkma, nişan, evlilik (`Semt.bekar`; başka semt de bu listeyi yazabilir). Evlenen eşyasıyla gelir. Bir semt hikâyesi "sevgili" diye biterse artık hayatta da sevgilidir (Duru).
 - **Teknik:** `world/work/schools.ts` (`BOGAZICI`), sözler `world/work/bogazici.ts`, kural `sim/work/bogazici.ts` ve `sim/work/school.ts` (`okulYolu`). Kayıt biçimi 11, yeni alan yok; sayaçlar `done` ve `school.f` içinde. Sınama `tests/bogazici.test.ts`, sayfada `tour.mjs … bogazici`.
+
+## V4 Uçak
+
+**[Karar]** (sahibi, 28 Aralık 2026, 01:09): "Başka bir ülkeye Türkiye’den ancak uçakla gidilir … Mesela “Daramcık Airlines” ile uçuşlar. Ama airport isimleri orijinal olmalı nasıl olsa devletin. … Pasaport kontrolü animasyonu geçişi eklenmeli (paper’s please oyununda da vardı yani mesela)."
+
+**Bitti, canlıda.** Havalimanı semt değildir: herhangi bir otobüs durağından, metrodan ya da otogardan istenir, içinden geçilir, öbür şehirde çıkılır.
+
+- **Alanlar:** Sabiha Gökçen (M4), İstanbul (M11), Esenboğa (servis), Adnan Menderes (İZBAN); Varşova'nın ilk semti gelince Chopin kendiliğinden açılır. Yol 2026–2027'dir, fiyat 2017.
+- **Şirketler:** Daramcık Airlines (çayı ikram), Dalıyarak Jet (ucuz, geç kalır, bavulu paralı), Sikkale Air, Domalan Air (yalnız yurt dışı). Rötar ve bavul kaybı şirkete göredir.
+- **Bilet:** bugünkü uçuş ya da ilerisi için; erken alan ucuza alır, iptal edene yüzde kırkı döner, gelmeyenin bileti yanar. Akşamdan mesaj gelir.
+- **Yol:** salon (bavul, cam ya da koridor) → güvenlik (kemer, cep, su; unutan öter) → yurt dışıysa **pasaport** → kapı (rötar, simit, uyku; uyuyan uçağı kaçırabilir) → uçuş (ikram, pencere, sarsıntı) → bavul bandı (kendi rengini tanı) → şehir.
+- **Pasaport memuru:** kâğıtları sırayla ister, yanlış kâğıdı geri verir, yurt dışı çıkış harcının pulunu sorar, varışta tek soru sorar. Yeşil ya da kırmızı damga vurur; kırmızı eve döndürür. Harç yalnız Türk vatandaşından alınır.
+- **Seçmeyen de varır:** hiç dokunmadan yolculuk biter, biraz geç ve biraz sinirli.
+- **Teknik:** `world/havalimani.ts`, `world/street/ucus.ts`, `sim/street/ucus.ts`, sahnesi `render/yol/ucak.ts`. Hayatta isteğe bağlı `Player.ucus` ve `BusTicket.uc`; kayıt biçimi 11.
+- **Sınav:** `tests/ucus.test.ts` (yüz yolculuk dahil); sayfada `havalimani` denetimi; sahnelere bakmak için `ucak-bak.mjs`.
+- **Kâğıtları:** [G2a](#g2a-kâğıtlar).
+
+## G2a Kâğıtlar
+
+**Bitti, canlıda.** Oyunda pasaport ve vize zaten vardı (karakol, Nisan 2018'den sonra nüfus gişesi; vize Rüzgâr Turizm'de), ama uçak onları tanımıyor, kendi kaydını arıyordu. Artık tek pasaport, tek vize var.
+
+- **Sınır neye bakar:** pasaport (üç ay daha geçerli), vize ya da oturum, askerlik, süren dava, giriş yasağı. Eksik olan, uçak sayfasında nereden alınacağıyla yazar.
+- **Doksan gün:** Schengen vizesiyle yüz seksen günde doksan gün kalınır, giriş ve çıkış günü sayılır. Acenteyle gidilen vizeli tatil de bu hesaptan düşer. Oturum izni sayılmaz.
+- **Uyarı:** konsolosluk on dört gün kala, üç gün kala, son gün ve bittiği gün yazar; ajandada da son gün görünür.
+- **Fazla kalan [Öneri]:** çıkarken memur sayar. Üç güne kadar azar, doksan güne kadar bir yıl, fazlası üç yıl giriş yasağı. Eve dönüş yolu hiçbir zaman kapanmaz.
+- **e-Vatandaş:** pasaport satırı (yoksa nereden alınacağı) ve yurt dışındayken kalan gün.
+- **Yan düzeltme:** çıkış harcının iki ayrı tablosu vardı, günü gününe olan kaldı.
+- **Teknik:** `sim/street/sinir.ts`; `Player.ucus` içinde isteğe bağlı `izin`, `girdi`, `kal`, `yasak`. Kayıt biçimi 11.
+- **Sınav:** `tests/sinir.test.ts`, `tests/ucus.test.ts` (yüz gün kalan konuk); sayfada `vatandas`, `havalimani`, `yol`.
+
+## G2b Oturum ve Lehçe
+
+**Bitti, canlıda.**
+
+- **Sıra:** Yabancılar Dairesi hafta içi sekizde açılır. Beşten sonra kapıda elden ele dolaşan bir liste vardır, adını yazdıran öne geçer; sekizden sonra makineden numara alınır, geç gelenin numarası uzaktır, öğleden sonra biter. Beklenir ya da çıkıp gezilir; kaçan numara yanar.
+- **Dosya:** salonda fotoğraf kabini, fotokopi, sigorta. Gişede yasadaki bütün izinler durur, eksik olan düğmenin üstünde yazar. Harç yasadaki zlotydir.
+- **Beklemek:** pasaporta "bekliyor" damgası vurulur. O damgayla kalınır, ama çıkan geri giremez. Karar kırk ile doksan gün arasında mektupla gelir (vatandaşlık dört ay ve üstü); o gün şartlardan biri bozulmuşsa ret gelir, on dört gün verir.
+- **Yıllar sayılır:** eş oturumu iki yıl olunca sürekli oturum, o da iki yıl olunca vatandaşlık. Dosya beklerken yıl kesilmez. Vatandaş olan Türk pasaportunu da tutar.
+- **Uzun kalış vizesi (D):** okuldan kabul yazısı olana Rüzgâr Turizm'de açılır. Kabulü [G3](#g3-sgh-management) (SGH) verir.
+- **Lehçe:** telefonda günde altı kelime, 116 kelime. Üç kere doğru bilinen öğrenilir; A1 (15), A2 (42), B1 (80). Dil bilene gişede yeni form daha az çıkar. B1 belgesi sınavla alınır (cumartesi, on iki sorudan sekizi); vatandaşlık onu ister. Sınavın 120 avroluk ücreti **[Öneri]**.
+- **Teknik:** `sim/street/daire.ts` (`halim`: hayatın gişeden görünüşü), `sim/street/lehce.ts`; `Player.ucus` içinde `sira`, `kagit`, `basvuru`, `gecmis`, `cifte`, ayrıca `Player.dil`, hepsi isteğe bağlı. Tezgâh, yurt dışındaki semtin `<ön ek>daire` kimlikli binasında kendiliğinden açılır. Kayıt biçimi 11.
+- Polonyalı doğanın Türkiye ikameti [G5](#g5-polonyalı-doğmak), iş sözleşmesi ve şirket [G4](#g4-varşovada-ev-ve-iş) ile geldi.
+- **Sınav:** `tests/daire.test.ts`; sayfada `vatandas` (Lehçe sayfası dahil).
+
+## G3 SGH Management
+
+**Bitti, canlıda.**
+
+- **Başvuru:** telefonda Okul sayfasından (ya da okulun kapısından), lise diplomasıyla, 85 zł dosya parası. Lise mezunu her zaman kabul edilir **[Karar]**. Mektup iki üç haftada gelir, on dört ay geçerlidir ve uzun kalış vizesinin istediği kabul yazısıdır. Sayfa sıradaki adımı söyler: kabul, vize, kayıt.
+- **Kayıt:** okulun kapısında, hafta içi 10:00–15:00. Dönemler gerçektekine uyar: 1 Ekim ve 20 Şubat; üç haftaya kadar geç gelen de alınır. Altı dönem, üç yıl. Ders pazartesi–perşembe 09:50–13:20; Polonya'nın kendi tatilleri geçerlidir.
+- **Harç:** dönemi 2.000 € **[Öneri]**, dönem başlamadan on gün önce mektup gelir, son gün başladıktan on dört gün sonra. Yatmazsa kayıt donar, öğrenci oturumunun dayandığı kayıt da düşer. Ortalaması seksen olana rektör bursu.
+- **İnsanları:** okul ilk gün yan sıradakilerden birini "kardeş öğrenci" yapar, önce o yazar. Dört kulüp (Girişim, Yabancılar Sofrası, Koşu Takımı, Öğrenci Radyosu), yazın parkta çim, kışın piramidin altında kaloriferin dibi, 12–14 Mayıs'ta Juwenalia, bedava Lehçe kursu. Hepsi yetişkin.
+- **Denklik:** dışarıda diplomadır; Daramcık'ta üniversite diploması isteyen iş YÖK'ün denkliğini de sorar. Dosya telefondan gider (600 TL **[Öneri]**), iki ile beş ay arasında döner, yarısı bir kere eksik belgeyle.
+- **Teknik:** `sim/work/sgh.ts`, `world/work/sgh.ts`; ders ve sınav `sim/work/school.ts`; kulüp ve çim Boğaziçi ile ortak (`sim/work/bogazici.ts`, farkı bir veri satırı: `Kampus`). Tezgâh, yurt dışındaki semtin `<ön ek>sgh` kimlikli binasında kendiliğinden açılır. Kayıtta yalnız isteğe bağlı `school.at.harc`. Kayıt biçimi 11.
+- **Yan düzeltme:** kaydı üç aydan uzak bir döneme yapılan okulda telefon "dersler bitti" diyordu.
+- **Sınav:** `tests/sgh.test.ts`; harita gelmeden Varşova'yı deneyen vekil semt: `tests/fixtures/varsova.ts`.
+
+## G4 Varşova'da ev ve iş
+
+**Bitti, canlıda.** Rakamların kaynağı [KURESEL.md](KURESEL.md) içinde.
+
+- **Ev:** kontrat orada imzalanır; uzun vizesi, oturumu ya da başvuru damgası olana yapılır, kısa vizeyle olmaz. Kamyonet sınır geçmez: ev o gün senindir, kutular iki haftada paletle gelir (2.400 lira **[Öneri]**). Evli olanın eşi, arası iyiyse birlikte gelir. Dönüş de böyledir. İki Varşova semti arasında kamyonet işler.
+- **Kira:** zloty ile, semtine göre. Yılda bir Polonya'nın enflasyonu kadar artar; Şükran Hanım'ın pazarlığı ve mahkemesi orada yoktur. Mokotów'daki yurt odası yalnız SGH öğrencisinedir, öğrencilik bitince konuk ücretine döner.
+- **Para:** evin neredeyse paran da oranındır. Varşova'da oturanın cebi, bankası, kirası ve maaşı zlotydir, liranın kaybıyla erimez; taşınırken yüzde bir makas ödenir. Gezmeye gidenin parası liradır, tabelada zloty okur.
+- **Satın almak:** aynı sayfadan, orada, peşin. Fiyatı Varşova'nın kendi yıllarıyla yürür; Türkiye'deki banka oraya kredi vermez.
+- **İş:** çalışma hakkı olmayana patron mektup yazar. Mektup Yabancılar Dairesi'nin "Çalışma ve oturum" için istediği kâğıttır; yeri iki yüz gün tutulur. Kart gelince patron yazar, ilk gün konuşulur. O karta bağlı iş biterse bir ay sonra kart da biter.
+- **Kâğıtsız çalışmak:** iki küçük yer elden para verir. Yeşil üniformalılar ortalama iki üç ayda bir gelir: ceza 1.000 zł, iş biter, on dört günde çıkış, bir yıl giriş yasağı. Yöntem öğretilmez, bedeli ödenir.
+- **Dil:** ilk basamak dil sormaz; ikincisi A1, üçüncüsü A2 ister.
+- **Şirket:** Daramcık'taki dükkânın Varşova'da iki şubesi olan (ya da bir şubesi bölgenin ortalama maaşı kadar kazanan) "iş kurana oturum" ister.
+- **Vergi:** nisanın son günü beyan kendi dolar; eksik ay çalışana kesilen geri gelir. Ağustos 2019'dan sonra yirmi altı yaşından küçüğün maaşından vergi kesilmez. Bayramlar Polonya'nınkidir; işten çıkarılana bir ile üç maaş arası ödenir.
+- **Yan düzeltme:** 2018'den sonra taşınma kamyoneti ve semt köşesinin haftalığı iki kere zamlanıyordu; artık bir kere. "İşim" sayfasında bir üst basamağın maaşı yıllara göre yazıyor.
+- **Teknik:** `sim/money/varsova.ts`, `world/money/varsova.ts`, yıllar `core/para.ts` (`plUcret`, `plDaire`, `zlotyKaldi`); iş `sim/work/career.ts` (`plde`), taşınma `sim/family/tasinma.ts`. Kayıtta isteğe bağlı `ucus.soz`, `ucus.pit`, `house.palet`; kayıt biçimi 11.
+- **Denge:** kendi kendine yaşayan karakterle dörder ay: ortak evde oturan ve barda çalışan ayda 200 zł artırıyor, aynı maaşla tek başına 1+1 tutan ayda 600 zł eksiliyor; Kadıköy'de oturan ayda 200–300 lira artırıyor.
+- **Sınav:** `tests/varsovaevi.test.ts`.
+
+## G5 Polonyalı doğmak
+
+**Bitti, canlıda.** Yasanın ve harçların kaynağı [KURESEL.md](KURESEL.md) içinde.
+
+- **Başlangıç:** karakter yaparken "Nerede başlıyorsun?" sorusu: İstanbul ya da Varşova. Varşova sekiz geçmiş verir (Łódź'dan gelen, tersaneden çıkan, Politeknik'i bırakan, Londra'dan dönen, dükkânı batan, istifa eden memur, Polonezköylü torun, SGH'yi kazanan). Her biri Daramcık'taki bir geçmişin eşidir; hikâyeler, huylar, nitelikler aynen işler. Ad, aile adı ve memleket Polonya'dandır.
+- **İlk sabah:** Śródmieście'de avluya bakan oda, SGH'yi kazananda Mokotów'daki yurt. Kapıyı ev sahibi çalar; kira, bir kavanoz, bir tabak. Üç cevap da bir yere varır. Hedefler Varşova'dan başlar, sınırın öte yanına uzanır.
+- **Aile:** trenle iki üç saat uzakta. Sazan, isim günü, mantar, iki günlük düğün; Noel arifesinde ve Paskalya'dan önce arar. Arada sınır varken ne onlar gelir ne sen otobüse binersin.
+- **Varşova'nın günleri:** Daramcık'ın bayramı, fırını, davulu orada görünmez; Varşova'nın on beş günü kendi sözüyle, kapalı günü kapalı.
+- **Türkiye'ye gitmek:** pasaport Yabancılar Dairesi'nin yan kapısından, otuz günde. Türkiye e-vize ister, telefondan alınır; 2 Mart 2020'den sonra istemez. Yüz seksen günde doksan gün.
+- **Türkiye'de kalmak:** ev tutulur, sigorta alınır, ikamet telefondan istenir. Çalışma izni için patron başvurur; ikinci basamak A1 Türkçe ister. Türkçe, Lehçe dersinin öteki yüzüdür. Beş yıl sonra vatandaşlık; yirmi ikisini geçmiş erkek askerliğini yapmış sayılır, geçmemişse şube arar.
+- **Nikâh Varşova'da:** Yabancılar Dairesi'nin üst katında. Yüzük, beyan (84 zł), yasanın istediği bir ay, sonra "evet". Varşova'da oturan herkese açık. İki günlük Polonya düğünü yazılmadı **[Öneri]**.
+- **Çocuk ve miras:** çocuğun adı Polonyaca sorulur. Miras kalana ülke, vatandaşlık ve dil de kalır; ölenin son durduğu yerde değil, evinde uyanır.
+- **Telefon:** banka, hat ve gazete Varşova'nınkidir (hepsi uydurma ad); Daramcık'ın grubu, Daramcık'tan biriyle tanışınca gelir. Yurt dışındayken Daramcık'ın günlük işleri önerilmez.
+- **Yan düzeltmeler (Türkiye'yi de ilgilendirir):** aile ziyaretinden, hastaneden ve uzun yoldan dönen, başka semtte oturuyorsa artık kendi kapısına döner; eskiden Daramcık'a düşüyordu. Başka semtin tramvayından inen o semtte kalır (Astra buldu, #586). Yazdığın ad, ülke değiştirince silinmez.
+- **Teknik:** `world/family/pl.ts`, `sim/time/dogum.ts`, `world/time/acilis.ts`, `sim/time/acilis.ts`, `world/street/gurbet.ts`, `sim/street/gurbet.ts`, `world/time/plgun.ts`; dönüş `sim/engine.ts: donus`; nikâh `sim/family/wedding.ts: nikahGrup`. Kayıtta isteğe bağlı `bio.kok`, `ucus.yurt`, `ucus.evize`, `ucus.nikah`; kayıt biçimi 11.
+- **Sınav:** `tests/dogum.test.ts`; Varşova'nın günleri `tests/varsovaevi.test.ts`.
+
+## G6 Varşova'nın tamamı
+
+**Bitti, canlıda.** Haritaları ve yolun resimlerini Astra çizdi (#585, #586); denetim, mülkler ve oyunlar Claude'un.
+
+- **Beş semt:** Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów. Yedi semtte 212 bina, 252 komşu, 58 mekân. Stare Miasto ile Śródmieście arası yürünür (on sekiz dakika).
+- **Özel mülkler:** Akrep Yelkovan (saatçi), Koltuk Kabuğu (döşemeci), Bir Çift (kunduracı), Sırt Yazısı (ciltçi), Yağmur Payı (şemsiyeci).
+- **Neon avı** (yalnız Varşova): hava kararınca yürüyerek aranır, her semtte iki neon, on dördü bir defter. Voleybolcu kız ile dönen küre gerçektir, ötekiler uydurma.
+- **Wisła gemisi** (Stare Miasto): mayıstan eylüle, on yerlik defter.
+- **Bazar Różyckiego'da pazarlık** (Praga): kapalı çarşının kuralı, avlunun kendi sözü ve malı.
+- **Taksi:** beyaz araba, `WA` plaka, dört Varşovalı sürücü ve yolda çıkan beş kısa hikâye. Ankara'da plaka 06, İzmir'de 35.
+- **Kartlar** (Astra, #587): Varşova'da oturanın telefonunda Wisła ve köprüden geçen tramvay; Polonya'daki sekiz memleketin her birinin kendi manzarası; Yabancılar Dairesi'nin kapısı, salonu, gişesi ve yan kapısı; nikâhta masa, salon ve kapıda ekmek ile tuz; dil dersinin defteri. İnsanları oyun koyar.
+- **Rehber:** başka semtteyken hedef artık bulunduğun semtte aranır; ev işleri kendi evini gösterir. Varşova'da doğana ilk gün "Daramcık" yazıyor, onu durağa yolluyordu.
+- **Denetimde düzelen:** üç lokantanın masası yan binanın duvarına giriyordu, binalar genişledi; park eden yedi araçtan altısı ve bir şerit çakışıyordu, kaydı; Plac Zamkowy'nin faytonunda Adalar'ın turu çıkıyordu, artık çıkmıyor.
+- **Teknik:** `world/play/varsovaoyun.ts`, `sim/play/semtoyun.ts` (`neonGrup`, `hatOf`), `world/street/dama.ts` (`SOFORLER_PL`), `world/areas/varsova/*/*.mulk.ts`, `render/varsova/`, `ui/street/varsova.ts`.
+- **Sınav:** `tests/semtoyun.test.ts`, `tests/varsova-kart.test.ts`, `tests/dogum.test.ts` (rehber), `tests/dama.test.ts`, `tests/semtler.test.ts`, `tests/ozel.test.ts`, `tests/varsova.test.ts`.
+
+## G7 Varşova'nın düğünü ve raconu
+
+**Bitti, canlıda.** İkisi de G5 ve G6'da öneri olarak durmuştu.
+
+- **Wesele, iki gün:** Varşova'da nikâhı kıyılan, doksan gün içinde üst katta bir salon tutar (itfaiye salonu, Kültür Evi, saray bahçesinde çadır). Cumartesi beşte dört sahne: ekmek ve tuz, "gorzko", gece yarısı duvak ile kravat, zarflar. Pazar ikide bir daha: dünkü bigos. Zarflar masrafı aşağı yukarı çıkarır. Gitmeyenin eşi tek başına dans eder.
+- **Praga'nın masası:** avlunun dibinde Pani Bożena'nın limonlu çayı; Karagümrük'teki kuralın aynısı, sözü ve on meselesi Praga'nın kendi.
+- **Taşınanın takvimi (bütün semtler):** başka semtte oturanın senedi, kefilliği, düşen annesi ya da babası, karakoldan beklediği pasaport ve büyük günler artık orada da geliyor. Eskiden hepsi Daramcık'a dönene kadar bekliyordu. Büyük günler uzakta haber olarak duyulur; salgının kapanma saatleri yalnız Daramcık'ta uygulanır **[Öneri]** (`sim/play/dis.ts: disUzakta`).
+- **Teknik:** `sim/family/wesele.ts`, `world/family/wesele.ts`, `world/crime/raconpl.ts`, `sim/crime/racon.ts` (`dil`). Kayıtta `player.wesele` (seçmeli).
+- **Sınav:** `tests/wesele.test.ts`, `tests/racon.test.ts`.
+
+## G8 Varşova denetiminin düzeltmeleri
+
+**Bitti, canlıda.** Astra Varşova'da bir ay yaşadı ve on yedi bulgu yazdı (konu #589). Beşi eksik özel mülktü (G6'da yazıldı). Kalanlar:
+
+- **Dolmuş kalktı [Karar]** (sahibi, 28 Aralık 2026, 16:33): "Varşova’da “dolmuş” var mı? 2027’de? Dolmuş değil otobüs olmasın o?" Varşova'nın semtleri arasında tramvay ve otobüs, M1 ve M2, yürüyüş ve taksi var.
+- **Boş tezgâhlar:** beş yeni semtin açık dükkânlarında kimse yoktu, bu yüzden yiyecek alınamıyordu; Śródmieście de pazar günü tamamen kapalıydı. Pazar açlığının sebebi buydu. Artık her tezgâhın başında biri var; dönerci, pho çorbacısı, obwarzanek, piernik, salata, elma ve kestane satıcıları da sattıklarını satıyor. Śródmieście'nin gündüz kasiyeri Mirka geldi: Leszek'in on yıldır notlaştığı kişi.
+- **Günlük düzen:** başka semtte oturan, cumartesi öğleden sonra pazar için erzak alır; dükkân kapalıysa evindekini pişirir.
+- **Para:** ATM'de yazılan sayı zloty sayılır ve düğmesinde zloty yazar; banka bilgisi buranın makinelerini söyler; borç isteyen, kendi yaşadığı yerin parasıyla ister.
+- **Taksi:** çağrılan taksi bekleyenin ayağının üstünde değil, bir adım ötede durur (bütün semtler, 1.011 kapıda ölçüldü).
+- **Levhalar:** altı sokak levhası otobüsten inenin önünü kapatıyordu, kaydı (Praga-Północ, Wola, Żoliborz, Eminönü, Balat, Emirgan). Kural semt denetimine eklendi, yeni semtlerde de bakılır.
+- **Küçükler:** mekânda tanışılan sayılır; tezgâhında çalışan, kendi mekânında "işte" sayılmaz; Anneler Günü Polonya'da 26 Mayıs; hediye çeki mesajı yerel; "Çarşı Bakkalı'ndan"; kapalı günde "açık günler" yazar; 320 pikselde durak adları ve telefonun simge adları taşmaz.
+- **Söz yerinde (Claude'un kendi denetimi):** Varşova'da ikişer aylık üç hayat dinlendi, otuz iki söz Daramcık'tan sızıyordu; Ankara, İzmir ve Beşiktaş'ta da birkaçı. Artık başka semtte oturan: komşusuyla **o semtin kendi kahvesinde** buluşur (eskiden yol tarifi Karabatak'ı gösteriyordu); Daramcık sokaklarının haberini almaz (orada tayfası ya da dükkânı yoksa); iş haberini yaşadığı yerden alır; Varşova'da "lira", "simitçi", "çay ocağı" yerine zloty, halkacı, kafe okur. Mahalle kartı yapılamayacak iş vermez. Adın ardından gelen "da / de" ada uyar.
+- **Teknik:** `sim/people/yerel.ts` (`yerel`, `oranin`, `uzakHaber`, `cayYeri`), `core/suffix.ts` (`yerden`, `dahi`). `package.json` "sideEffects: false" dediği için yalnız yüklenince iş yapan dosya yazılmaz; sınavı var.
+- **Sınav:** `tests/denetim.test.ts`, `tests/semt-kurallari.ts` (levha kuralı).
+
+## G9 Türkiye denetiminin düzeltmeleri
+
+**Bitti, canlıda.** Astra Beşiktaş, Çankaya ve Karşıyaka'da birer hayat yaşadı, dokuz semte uğradı ve yirmi dokuz bulgu yazdı (konu #590). Beşi G8 ile zaten düzelmişti (vapur düdüğü, "Simge da", mahalle kartı, Martı, buluşma yeri).
+
+- **İlk günün kilidi:** ilk sabah Daramcık'tan taşınan "bugün ilk günün" yazısında kalıyor, gün atlayamıyordu. Başka semtte ev tutan için ilk sabah biter; yalnız gezmeye giden onu evinde bulur.
+- **İniş yeri:** raylı yolculuk tabelanın son durağında bırakır (Karşıyaka İskele). T4 ve T5 bütün tabelalarda tramvaydır.
+- **Kira ve ev:** düğmede peşin toplam yazar; vade günü ödeme saati görünür; hedef, oturulan evin sahibini söyler; kira uyarısı ruh hâlinin üstünde durur.
+- **İş ve emanet:** adadan işe ilk vapurla gidilir; emaneti başka semtte beklenen kişi "içeride" değil "Daramcık'ta bekliyor" diye yazar, süre yolda biterse telefona haber gelir.
+- **Boş tezgâh:** açık dükkânda görevli yoksa "Seslen" çıkar; kimin geleceğini ya da saatini söyler, moladakini çağırır.
+- **Balık:** kovası dolu olan, başka semtteyse Daramcık'taki alıcıya yönlendirilir.
+- **Pazarlar:** kumaş, oyuncak, takı, antika, resim pazarında erzak satılmaz; tadına bakan biraz doyar.
+- **Görünüm:** kaydırılan sayfada kapatma düğmesi kendi şeridinde durur, hiçbir sayının üstüne gelmez; yatık telefonda mekânın resmi yazının yanına geçer; sinemanın tabelası kesilmez; Ulus metrosu dönme dolabın yanına, "SATILIK" levhası duvara alındı.
+- **Kabul edilen [Öneri]:** Daramcık'ın Kanal durağında tramvay ve otobüs levhaları yan yana kalır; geçen araç oyuncunun önüne gelince saydamlaşır.
+- **Teknik:** `sim/street/tezgah.ts`, `sim/time/opening.ts` (`openingUzakta`), `sim/street/isaret.ts` (`gorunen`), `sim/play/mekan.ts` (`ERZAKSIZ`), `ui/app.ts` (`serit`).
+- **Sınav:** `tests/turkiye.test.ts`.
+
+## W4 Açık hava
+
+**Bitti, canlıda.** Yedi oyunun listesinde "Yok" yazan son iki satır. Yeni harita yok; her iş, yeri zaten olan bir mekâna kondu.
+
+- **On bir uğraş, günde bir basamak** (üç ile beş arası): yelken ve ondan sonra rüzgâr sörfü (Karşıyaka), kürek takımı (Beykoz), yamaç paraşütü ve kaçak avcı nöbeti (Gölbaşı), mini golf (Konak, Etimesgut), golf (Wilanów), batığa dalış (Adalar), drone yarışı (Gaziemir), motor gösterisi (Sincan), mantar günü (Żoliborz). Her birinin ayı, saati, bedeli ve düşünce söylenen sözü var. Üçünü bitirene "Açık Hava" rozeti.
+- **Zirve defteri:** Kayışdağı, Yücetepe, Balçova sırtı, Hüseyin Gazi, Uzundere sırtı, Kopiec. Her biri bir kere.
+- **Çadır:** Balçova ve Kayışdağı. Akşam kurulur, sabah yedide biter; sekiz ayrı gece.
+- **Mühürlü testi:** batığın son dalışında bulunur. Müzeye haber vermek itibar, satmak para getirir ve iki hafta sonra duyulur. Üç gün susana eğitmenin haberi yeter.
+- **Üç yeni el oyunu:** golf (duvar, değirmen, güç), kanat (paraşüt ve drone), yelken (rüzgâra karşı zikzak). Hepsi zarla da geçilir.
+- **Kurallar:** av hayvanı vurulmaz; mantarda hangisinin yendiği yazmaz; gösteri motoru ekip, kask ve sağlıkçı olmadan çıkmaz.
+- **Teknik:** `sim/play/acikhava.ts`, `world/play/acikhava.ts`, `sim/play/el7.ts`, `ui/play/el7.ts`; kayıtta `player.acik` (seçmeli). Yeni şans `rnd2`.
+- **Sınav:** `tests/acikhava.test.ts`, `tests/el.test.ts`.
+
+## V5 Duraklar
+
+**[Karar]** (sahibi, 28 Aralık 2026, 01:28): "oyunda ulaşım noktaları tam belli olmuyor duraklar istasyonlar falan. Haritada bulmakta zorlandır yürürken. Çöz." Ardından: "daramcık’tan başka semtlere ya da şehirlere gitmenin yolu yok mu?"
+
+**Eksik buydu:** çıkışlar vardı ama görünmüyordu. Köşedeki haritada ve büyük haritada durak işareti, Daramcık'ın yer listesinde otobüs durağı yoktu.
+
+- **Sokakta:** her durağın yanında direk, renkli tabela ve yerde dönen halka; ağacın, aracın arkasında kalmaz, gece ışır. Otobüs yeşil, metro kırmızı, metrobüs turuncu, vapur mavi, otogar mor, tramvay pembe, yürüyüş kahverengi; bütün şehirlerde aynı.
+- **Ekran kenarında:** görünmeyen en yakın iki durağın yönü ve uzaklığı. Kartların, düğmelerin ve sözlerin üstüne binmez. Mola menüsündeki "Yol işareti" kapatınca bunlar da kapanır.
+- **Köşedeki harita:** işaretler; dışarıda kalan durak kenarda bekler. Telefonda her sözde kaybolmaz, yalnız söz üstüne gelecekse çekilir.
+- **Büyük harita:** adıyla işaretler, üstte "Duraklar" listesi (en yakın önce, metresiyle). İşarete ya da listeye dokunan oraya yürür.
+- **Rota** (haritanın üstündeki düğme; adını Claude koydu, sahibinin isteği 02:02: "daha cool ve elit bir isim bul"): şehir seçilir, yer seçilir, karakter en çabuk gidilecek durağa yürür ve o yerin sayfası kendiliğinden açılır. Doğrudan gidilmeyen yerde önce nereye gidileceği yazar.
+- **Daramcık, Kadıköy'ün mahallesidir [Karar]** (28 Aralık 2026, 02:02): "Daramcıktan vapur değil, tramvay ile Kadıköy’e gidilir. Daramcık, Kadıköy’ün bir mahallesi gibi düşün tasarla." Aynı tramvay iki mahalleden geçer: Daramcık'ın yedi durağının her birinden Altıyol'a on dakika, dönüşte İskele Meydanı. Bilet aynı, abonman geçer. Daramcık İskelesi'nden vapur karşıya gider: Eminönü ve Beşiktaş **[Öneri]**. Vapurların süresi tarifeye yakındır (Kadıköy–Eminönü yirmi dakika; eskiden kara yolunun süresi yazıyordu).
+- **Binaların rengi [Karar]** ("haritada neyin ne olduğu iyi anlaşılsın"): büyük haritada her bina ne olduğunu simgesi ve rengiyle söyler (ev, yeme içme, dükkân, sağlık, resmî ve okul, kültür ve ibadet, park ve spor, gece); anahtarı haritanın üstünde, "Yerler" listesi aynı başlıklarla. Oyun bunu binanın adından ve tezgâhından kendisi çıkarır (`world/street/neresi.ts`).
+- **Yan düzeltme:** Konak'ta Alsancak Gar tramvay durağının yerinde saksı duruyordu, kaldırıldı.
+- **Teknik:** `world/street/isaret.ts` (renk, söz, şekil), `sim/street/isaret.ts` (duraklar ve yol tarifi), `render/durak.ts`, `world/street/neresi.ts`, `ui/street/semtler.ts`, `ui/citymap.ts`; iki mahallenin tramvayı `world/areas/index.ts: TRAMLA`, `sim/gecis.ts: tramKapilari`. Kayıt biçimi değişmez. Yeni semt hiçbir şey yazmadan bunları alır.
+- **Sınav:** `tests/isaret.test.ts` (her yerden her yere yol var mı); sayfada `durak` denetimi.
 
 ## W4–W8 Büyük dünya
 

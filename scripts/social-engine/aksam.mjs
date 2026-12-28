@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { ARADA, KUTU, MOTIF, SAKAL, TIRNAK } from "../../src/games/social-engine/world/body/govde.ts";
 import { ARMAGAN, FILMLER, KOMIKLER, GRUPLAR, OYUNLAR, PERDE, RAF, SOFRA } from "../../src/games/social-engine/world/play/gezi.ts";
 import { KAPIDA, KOSE, PISTTE } from "../../src/games/social-engine/world/play/ring.ts";
-import { SIZES, audit, parmak } from "./phone.mjs";
+import { SIZES, audit, parmak, tuslar } from "./phone.mjs";
 import { life } from "./road.mjs";
 import { misread } from "./worst.mjs";
 
@@ -109,40 +109,12 @@ export async function aksamChecks(browser, base, out) {
     /** One of the games, by whoever knows, with a finger on the buttons or with the keys. */
     play = async (how, picture = "", at = 4) => {
       await page.locator('#panel [data-el="basla"]').tap();
-      if (how === "finger") {
-        const over = se(parmak);
-        if (picture) {
-          await page.waitForFunction((at) => !(window.__se.el()?.s.t <= at), at, { timeout: 60000 });
-          await page.screenshot({ path: join(out, `aksam-${picture}.png`) });
-        }
-        await over;
-        return page.waitForTimeout(200);
+      const over = se(how === "finger" ? parmak : tuslar);
+      if (picture) {
+        await page.waitForFunction((at) => !(window.__se.el()?.s.t <= at), at, { timeout: 60000 });
+        await page.screenshot({ path: join(out, `aksam-${picture}.png`) });
       }
-      const held = [],
-        end = Date.now() + 240000;
-      let snapped = !picture,
-        keys = [];
-      for (;;) {
-        const d = await se(() => {
-          const q = window.__se.el();
-          return q && { t: q.s.t, tut: q.ister.tut, vur: q.ister.vur, keys: q.keys };
-        });
-        if (!d) break;
-        assert.ok(Date.now() < end, "it goes on for ever");
-        keys = d.keys;
-        for (let i = 0; i < keys.length; i++) {
-          if (!!d.tut[i] !== !!held[i]) {
-            held[i] = !!d.tut[i];
-            await page.keyboard[held[i] ? "down" : "up"](keys[i]);
-          }
-          if (d.vur[i]) await page.keyboard.press(keys[i]);
-        }
-        if (!snapped && d.t > at) {
-          snapped = true;
-          await page.screenshot({ path: join(out, `aksam-${picture}.png`) });
-        }
-      }
-      for (const [i, on] of held.entries()) if (on) await page.keyboard.up(keys[i]).catch(() => undefined);
+      await over;
       await page.waitForTimeout(200);
     };
 

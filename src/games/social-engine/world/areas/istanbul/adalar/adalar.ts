@@ -212,7 +212,7 @@ export const semt: Semt = {
         ["DİLBURNU", "ÇAMLIĞI"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
-        { k: "fayton", x: 48, y: 18 }, { k: "saat", x: 56, y: 17 }, { k: "iskele", x: 53, y: 30 },
+        { k: "fayton", x: 48, y: 18 }, { k: "saat", x: 56, y: 17 }, { k: "iskele", x: 53, y: 34.5 },
         { k: "camlik", x: 109.5, y: 18 }, { k: "plaj", x: 20, y: 27.85 }, { k: "mimoza", x: 20, y: 17 }, { k: "mimoza", x: 27, y: 17 },
         { k: "mimoza", x: 97, y: 13 }, { k: "mimoza", x: 111, y: 19.9 }, { k: "karsi", x: 11, y: 35 },
         { k: "bayrak", x: 114, y: 9.6 }, { k: "levha", x: 5, y: 25, a: 0 }, { k: "levha", x: 14, y: 25, a: 1 },

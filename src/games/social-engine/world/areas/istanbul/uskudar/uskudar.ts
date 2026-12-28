@@ -239,9 +239,9 @@ export const semt: Semt = {
         ["ÜSKÜDAR", "İSKELESİ"], ["III. AHMED", "ÇEŞMESİ"], ["MİHRİMAH", "SULTAN"], ["PAŞALİMANI", "CADDESİ"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
-        { k: "sundurma", x: 95, y: 25 }, { k: "merdiven", x: 66, y: 18 }, { k: "minder", x: 31.2, y: 31 },
+        { k: "meydanDuragi", x: 95.95, y: 25 }, { k: "marmaray", x: 65.95, y: 17.95 }, { k: "minder", x: 31.2, y: 31 },
         { k: "kule", x: 22.4, y: 35 }, { k: "karsi", x: 7.5, y: 35 }, { k: "ay", x: 37.8, y: 35 },
-        { k: "cesme", x: 76, y: 17 }, { k: "kalabalik", x: 69.5, y: 16 }, { k: "iskele", x: 69, y: 30 },
+        { k: "cesme", x: 76, y: 17 }, { k: "kalabalik", x: 71.8, y: 16.65 }, { k: "iskele", x: 71.5, y: 29.3 },
         { k: "bayrak", x: 111, y: 9.7 }, { k: "dolmus", x: 101, y: 25 }, { k: "levha", x: 5, y: 25, a: 0 },
         { k: "levha", x: 16, y: 25, a: 1 }, { k: "levha", x: 23, y: 25, a: 2 }, { k: "levha", x: 33, y: 25, a: 3 },
         { k: "levha", x: 40, y: 25, a: 4 }, { k: "levha", x: 48, y: 25, a: 5 }, { k: "levha", x: 55, y: 25, a: 6 },

@@ -127,6 +127,13 @@ button.self { border-image-source: var(--f-cyan); }
 .way { position: absolute; left: 0; top: 0; z-index: 1; width: 0; height: 0; will-change: transform; }
 .way i { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; background: center / 100% 100% no-repeat; image-rendering: pixelated; }
 .way b { position: absolute; top: 20px; left: 0; transform: translateX(-50%); padding: 0 5px; background: #130b1b; color: var(--gold); font: 800 12px/18px var(--num); white-space: nowrap; }
+/* the nearest stops, while they are out of sight: the sign of the street, which way it is, how far */
+.stops { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.stops > div { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.stops canvas { position: absolute; left: -17px; top: -21px; width: 34px; height: 30px; image-rendering: pixelated; box-shadow: 0 0 0 2px #130b1b; }
+.stops i { position: absolute; left: 0; top: -6px; width: 0; height: 0; }
+.stops i::after { content: ""; position: absolute; left: 21px; top: -5px; border: 5px solid transparent; border-left: 7px solid var(--hat); border-right: 0; filter: drop-shadow(0 0 0 #130b1b) drop-shadow(1px 0 0 #130b1b) drop-shadow(-1px 0 0 #130b1b); }
+.stops b { position: absolute; top: 11px; left: 0; transform: translateX(-50%); padding: 0 4px; background: #130b1b; color: #fff; font: 800 11px/15px var(--num); white-space: nowrap; }
 .coach { position: absolute; left: 50%; bottom: 152px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: rgba(13, 7, 24, 0.86); font-weight: 800; animation: pop 0.3s ease-out; }
 .coach .caps { display: grid; grid-template-columns: repeat(3, 28px); gap: 3px; }
 .coach .caps kbd { height: 26px; font-size: 14px; line-height: 26px; }
@@ -211,6 +218,7 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; background: #2a164
 .sheet.intro .eyebrow { font-size: 12px; color: var(--gold); }
 .x { position: sticky; float: right; top: 0; right: 0; z-index: 3; margin: 0 -8px 0 0; padding: 0; display: grid; place-items: center; }
 .x .ico { width: 24px; height: 24px; }
+.kaydi > .x::before { content: ""; position: absolute; z-index: -1; top: -10px; bottom: -3px; right: -8px; width: 100vw; background: #1b1235; box-shadow: 0 2px 0 #4a3590; }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 6px; }
 /* the book: one row of pictures across the top that stays in reach, whatever page is open */
 .sheet.book { display: flex; flex-direction: column; overflow: hidden; padding: 4px 12px 10px; height: min(720px, 100%); }
@@ -441,6 +449,25 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .place-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(166px, 1fr)); gap: 4px; }
 .place-row button { display: flex; align-items: center; gap: 6px; padding: 0 4px; text-align: left; font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
 .place-row .ico { width: 24px; height: 24px; }
+.place-row .isaret { flex: none; width: 34px; height: 30px; image-rendering: pixelated; }
+.duraklar button > span:last-child { min-width: 0; }
+.duraklar small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
+.duraklar { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
+.duraklar .isaret { width: 26px; height: 23px; }
+/* the longest names of stops keep their last syllable */
+@media (max-width: 374px) { .duraklar button { gap: 4px; padding: 0 2px; font-size: 13px; letter-spacing: -0.2px; } .duraklar .isaret { width: 21px; height: 19px; } }
+.isaretler { display: flex; gap: 3px; }
+.sheet.semtler .duraklar button { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 3px; padding: 2px 6px 5px; }
+.sheet.city .menu .primary { display: flex; flex: 1 1 100%; align-items: center; justify-content: center; gap: 10px; }
+.sheet.city .menu .primary > span:last-child { font-size: 18px; font-weight: 850; letter-spacing: 0.02em; text-align: left; line-height: 1.1; }
+.sheet.city .menu .primary small { display: block; font-size: 12px; font-weight: 650; letter-spacing: 0; opacity: 0.8; }
+.harita-anahtar { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0 4px; color: var(--muted); font-size: 12.5px; }
+.harita-anahtar span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.harita-anahtar i { display: grid; place-items: center; width: 22px; height: 22px; box-shadow: 0 0 0 1px #130b1b, inset 0 1px 0 #ffffff47; }
+.harita-anahtar .ico { width: 16px; height: 16px; }
+.sheet.semtler h2 span { color: var(--gold); font-size: 14px; margin-left: 6px; }
+.sheet.semtler .duraklar { margin: 8px 0; }
+.sheet.city h3 { margin: 10px 0 4px; }
 
 /* ---- the telephone: a frame like everything else, with a lit screen inside ---- */
 .phone { display: flex; flex-direction: column; width: min(392px, 100%); height: min(760px, 100%); min-height: 0; padding: 0; color: var(--paper); border: calc(3 * var(--u)) solid transparent; border-image: var(--f-panel) 3 fill / calc(3 * var(--u)) stretch; }
@@ -770,7 +797,7 @@ body[data-touch] .card.me .bag {
 }
 body[data-touch] .bag > div + div { margin-top: 3px; }
 @media (max-width: 860px) and (min-height: 481px) and (max-height: 719px) {
-  body[data-touch] #hud:has(.toast:not([hidden])) .mini { display: none; }
+  body[data-touch] #hud:has(.toast:not([hidden])) .mini.altta, body[data-touch] #hud:has(.toast:not([hidden])) .goal.altta { visibility: hidden; }
 }
 @media (max-width: 860px) and (min-height: 481px) and (max-height: 610px) {
   body[data-touch] #hud:has(.toast:not([hidden])) .ping { display: none; }
@@ -992,11 +1019,18 @@ body:has(#panel > .gecis) #hud { display: none; }
 }
 /* a phone held upright has room under the fold of every question: the one being made stands larger in it */
 @media (max-width: 480px) and (min-height: 600px) {
-  .creator[data-step="ad"] canvas, .creator[data-step="ozet"] canvas { width: 200px; height: 270px; }
+  .creator[data-step="ozet"] canvas { width: 200px; height: 270px; }
   .creator[data-step="gecmis"] canvas { width: 160px; height: 216px; }
 }
+@media (max-width: 480px) and (min-height: 600px) and (max-height: 779px) {
+  .creator[data-step="ad"] canvas { width: 100px; height: 135px; }
+}
+@media (max-width: 480px) and (max-height: 599px) {
+  .creator[data-step="ad"] canvas { width: 80px; height: 108px; }
+}
 @media (max-width: 480px) and (min-height: 780px) {
-  .creator[data-step="ad"] canvas, .creator[data-step="ozet"] canvas { width: 240px; height: 324px; }
+  .creator[data-step="ad"] canvas { width: 200px; height: 270px; }
+  .creator[data-step="ozet"] canvas { width: 240px; height: 324px; }
   .creator[data-step="gecmis"] canvas { width: 200px; height: 270px; }
   .creator[data-step="gorunus"] canvas { width: 160px; height: 216px; }
   .attrs { gap: 18px; }
@@ -1238,6 +1272,8 @@ body[data-touch] .tezgah { bottom: max(14px, var(--sab)); }
 .mirascilar small { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
 .mirascilar button.primary small { color: #5a3a10; }
 .masa { display: block; width: 100%; aspect-ratio: 176 / 70; image-rendering: pixelated; margin: 2px 0 8px; }
+/* a phone on its side: the picture beside the words, so that the first thing to do is seen at once */
+@media (max-height: 420px) and (orientation: landscape) { .sheet > .masa { float: left; width: min(42%, 260px); margin: 2px 12px 6px 0; } .sheet > .masa ~ h3 { clear: none; } }
 /* how loud it is, how long it has been, how full the bag */
 .an-cubuk { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 0 0 10px; }
 .an-cubuk span { display: grid; gap: 3px; min-width: 0; }

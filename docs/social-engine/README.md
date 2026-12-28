@@ -9,6 +9,8 @@ eskisinin yerine geçti: `/oyna/social-engine` adresi bu oyunu açar, dosyaları
 | **[YOL_HARITASI.md](YOL_HARITASI.md)** | **Önce bunu oku:** oyunun yönü, bugün ne var, ne eksik, sıradaki iş |
 | **[PAKETLER.md](PAKETLER.md)** | Her paketin ayrıntılı planı: kurallar, sayılar, bakılacak kod, kanıt, kaynaklar |
 | **[DOSYALAR.md](DOSYALAR.md)** | Neyi değiştirmek istersen hangi dosya |
+| **[ASTRA.md](ASTRA.md)** | Astra'nın iş listesi: sırada ne var, hangi dosya, nasıl bakılır |
+| **[KURESEL.md](KURESEL.md)** | Varşova ve sonrası: yasa, para, okul, semtler, sıradaki paketler |
 | **[SEMT_REHBERI.md](SEMT_REHBERI.md)** | Haritaya yeni semt nasıl yazılır, nasıl denetlenir |
 | **[YERLER.md](YERLER.md)** | Otuz ilçenin yerleri: adı, kimliği, tanınacak yapıları, sırası |
 | [GAME_DESIGN.md](GAME_DESIGN.md) | Oyunun ne olduğu, dünya, oyuncu ne yapar |

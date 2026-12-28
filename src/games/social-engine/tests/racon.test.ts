@@ -12,8 +12,9 @@ import { yerkoseAct, yerkoseView } from "../sim/crime/yerkose.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { semtOf, semtiGetir } from "../world/areas/index.ts";
 import { ALACAK, BORCLU, HABER, HABER_YOL, MESELE, RACON, RAKIP, YOL } from "../world/crime/racon.ts";
+import { ALACAK_PL, BORCLU_PL, HABER_PL, HABER_YOL_PL, MESELE_PL, RACON_PL, YOL_PL } from "../world/crime/raconpl.ts";
 
-for (const id of ["ulus", "mamak", "karabaglar", "cankaya", "kadikoy"]) await semtiGetir(id);
+for (const id of ["ulus", "mamak", "karabaglar", "cankaya", "kadikoy", "praga"]) await semtiGetir(id);
 function aksam(seed = 4, semt = "ulus", tod = hm(20, 30)): World {
   const w = createWorld(seed);
   while (todOf(minuteOf(w)) !== tod) w.tick += TPM;
@@ -31,6 +32,34 @@ test("it is said well: no word twice, none too long, nothing that teaches anythi
   for (const t of l) assert.ok(t.length >= 20 && t.length <= 170 && !/undefined|"/.test(t), t);
   assert.ok(MESELE.length >= 12 && new Set(MESELE.map((s) => s.id)).size === MESELE.length);
   for (const id in RAKIP) if (semtOf(id)) assert.notEqual(RAKIP[id].tayfa, semtOf(id)!.kose!.tayfa);
+});
+
+test("in a yard of Praga it is said in its own words, and it comes to the same", () => {
+  const hepsi = (y: typeof YOL, m: typeof MESELE, h: string[], hy: typeof HABER_YOL, b: typeof BORCLU, a: typeof ALACAK, r: typeof RACON): string[] => [
+    ...m.flatMap((s) => [s.soz, ...s.olur]), ...y.flatMap((q) => q.olmaz), ...h, ...Object.values(hy).flatMap((q) => q.soz), ...b.map((q) => q.soz), ...a.sure.soz, ...a.iste.tuttu, ...a.iste.olmadi, ...a.ode.soz, ...a.don.soz,
+    ...r.dinle, ...r.araya, ...r.arayaOlmaz, r.tanimaz, r.masa, r.bitti, r.yorgun, r.gece, r.uzak, r.kazandin, r.kaybettin, r.cik, r.cikti, r.mesaj.gergin, r.mesaj.cam],
+    pl = hepsi(YOL_PL, MESELE_PL, HABER_PL, HABER_YOL_PL, BORCLU_PL, ALACAK_PL, RACON_PL), tr = new Set(hepsi(YOL, MESELE, HABER, HABER_YOL, BORCLU, ALACAK, RACON));
+  assert.equal(new Set(pl).size, pl.length);
+  for (const t of pl) {
+    assert.ok(t.length >= 18 && t.length <= 175 && !/undefined|"|[—]/.test(t), t);
+    assert.ok(!tr.has(t) && !/kahveci|tespih|imtihan|Allah|köfte|börek|dolma/i.test(t), t);
+  }
+  assert.ok(MESELE_PL.length >= 10 && new Set(MESELE_PL.map((s) => s.id)).size === MESELE_PL.length);
+  assert.deepEqual([YOL_PL.map((y) => [y.id, y.zar]), RACON_PL.hal.map(([v]) => v)], [YOL.map((y) => [y.id, y.zar]), RACON.hal.map(([v]) => v)], "the same dice on both sides of a border");
+  const w = aksam(6, "praga"), p = w.player;
+  p.law.racon = 20;
+  const l = raconGrup(w);
+  assert.ok(MESELE_PL.some((s) => l.some((g) => g.note === s.soz)) && l[0].lines!.some((q) => q[1] === "İkinci Kat · Alt Avlu"));
+  for (const id of ["rc:dinle", "rc:yol:akil", "rc:haber:yumusak", "rc:alacak:sure"]) {
+    const soz = raconAct(w, id).replace(/^🎲 (Tuttu|Tutmadı)\. | Akşama ne dediğin.*$/g, "");
+    assert.ok(pl.includes(soz), `${id}: ${soz}`);
+  }
+  p.racon!.praga.ger = 90;
+  p.racon!.praga.gece = 1;
+  while (todOf(minuteOf(w)) !== hm(4)) w.tick += TPM;
+  w.tick += 3 * 1440 * TPM;
+  raconMinute(w, minuteOf(w));
+  assert.match(p.phone.msgs.at(-1)!.text, /^Praga.*Pani Bożena/);
 });
 
 test("only where the street is like that, and only as far as one's name goes", () => {

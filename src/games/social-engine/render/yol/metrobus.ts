@@ -207,7 +207,7 @@ function halatlar(c: Ctx, q: Sahne, a: number, b: number, ust: number): void {
 
 // ---- the whole of it --------------------------------------------------------------------------------------------------------
 export function metrobuste(c: Ctx, q: Sahne): void {
-  const a = METROBUS, dik = q.H > q.W, yer = Math.round(q.H * (dik ? 0.66 : 0.76)), ust = yer - 32, ufuk = ust - 26, l = isik(q),
+  const a = METROBUS, dik = q.H > q.W, dar = q.H < 230, yer = Math.round(q.H * (dik ? 0.66 : dar ? 0.84 : 0.76)), /* on a low screen the line map takes the top: what stands behind sinks a little behind the bus, so that the roofs show */ cok = dar ? 14 : 0, ust = yer - 32, ufuk = ust - 26, l = isik(q),
     x = gelis(q, a), y = yer - 7 - a.h + sallan(q), xr = gelis({ ...q, t: 1 }, a), sifir = xr + a.kapi - q.yol, k = koprusu(q), [ka, kb] = k ? [sifir + k[0], sifir + k[1]] : [1e9, 1e9],
     yakin = yer + 62, duraklar = q.hat?.duraklar ?? [q.nereden, q.nereye], n = duraklar.length;
   gokyuzu(c, q, ufuk);
@@ -216,15 +216,15 @@ export function metrobuste(c: Ctx, q: Sahne): void {
   const arkalari = yerleri.flatMap(([ad, v]): [string, number][] => { const e = ARKA[ad], ex = e ? Math.round(v + 30 - e.w / 2) : 0; return e && ex < q.W && ex + e.w > 0 ? [[ad, ex]] : []; }),
     bos: [number, number][] = [...(k && ka < q.W && kb > 0 ? [[ka, kb] as [number, number]] : []), ...arkalari.map(([ad, ex]): [number, number] => [ex + 8, ex + ARKA[ad].w - 8])];
   // the towers stand on land only
-  const kule = (): void => serit(c, saatinde(pic("yol:mbkuleler", () => kuleler(false)), q), q, q.yol * 0.34, ust - 150 - 14),
-    kuleGece = (): void => { c.globalAlpha = kelepce(l.dark * 1.6); serit(c, pic("yol:mbkuleler:g", () => kuleler(true)), q, q.yol * 0.34, ust - 150 - 14); c.globalAlpha = 1; },
+  const kule = (): void => serit(c, saatinde(pic("yol:mbkuleler", () => kuleler(false)), q), q, q.yol * 0.34, ust - 150 - 14 + cok),
+    kuleGece = (): void => { c.globalAlpha = kelepce(l.dark * 1.6); serit(c, pic("yol:mbkuleler:g", () => kuleler(true)), q, q.yol * 0.34, ust - 150 - 14 + cok); c.globalAlpha = 1; },
     // nowhere over the water, nor behind a station that has something of its own to show
     karada = (f: () => void): void => { c.save(); c.beginPath(); c.rect(0, 0, q.W, q.H); for (const [a0, a1] of bos) c.rect(Math.round(a0), 0, Math.round(a1 - a0), q.H); c.clip("evenodd"); f(); c.restore(); };
   karada(kule);
   if (l.dark > 0.12) karada(kuleGece);
   // what one knows the station by
   for (const [ad, ex] of arkalari) {
-    const e = ARKA[ad], ey = ust - 14 - ARKA_BOY;
+    const e = ARKA[ad], ey = ust - 14 - ARKA_BOY + cok;
     c.drawImage(saatinde(pic(`yol:mbarka:${ad}`, () => { const g = new Pix(e.w, ARKA_BOY); e.gun(g); return g.line(); }), q), ex, ey);
     if (l.dark <= 0.12) continue;
     for (const [x0, y0, r, renk] of e.isik ?? []) isilti(c, ex + x0, ey + y0, r, renk, l.dark * 0.8);

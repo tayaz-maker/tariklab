@@ -7,13 +7,13 @@
     <meta name="color-scheme" content="dark" />
     <meta name="robots" content="noindex" />
     <title>SOCIAL ENGINE · DARAMCIK</title>
-    <link rel="stylesheet" href="./styles-c80a270f2524.css" />
+    <link rel="stylesheet" href="./styles-b20a060bc84c.css" />
     <link rel="stylesheet" href="../shared/canlilik/canlilik.css" />
     <script src="../shared/canlilik/motor.js" defer></script>
     <script src="../shared/canlilik/social-engine.js" defer></script>
-    <link rel="modulepreload" href="./street-48SaoLP8.js" />
-    <link rel="modulepreload" href="./picture-BkyRHylp.js" />
-    <link rel="modulepreload" href="./world-CCy8Yz4_.js" />
+    <link rel="modulepreload" href="./street-DcSCEieb.js" />
+    <link rel="modulepreload" href="./picture-BOm9mNxX.js" />
+    <link rel="modulepreload" href="./world-q_kl-MpG.js" />
   </head>
   <body>
     <main id="game" aria-label="SOCIAL ENGINE · DARAMCIK">
@@ -27,7 +27,7 @@
               <span class="time" id="clock">07:00</span>
               <span class="sub" id="date">18 Nisan 2017 · Salı</span>
               <span class="sub" id="weather">Açık</span>
-              <span class="sub district" id="hud-district">DARAMCIK</span>
+              <span class="sub district" id="hud-district">DARAMCIK · KADIKÖY</span>
               <span class="sub ferry" id="ferry"></span>
             </span>
           </button>
@@ -57,6 +57,7 @@
           </div>
           <button type="button" class="card mini" id="mini-open" data-key="KeyM" aria-label="Haritayı aç" title="Harita (M)"><canvas id="mini" aria-hidden="true"></canvas><span id="mini-label">İskele Meydanı</span></button>
         </div>
+        <div id="stops" class="stops" aria-hidden="true" hidden></div>
         <div id="way" class="way" aria-hidden="true" hidden><i></i><b></b></div>
         <div id="area" class="area" aria-live="polite"></div>
         <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -137,6 +138,8 @@
             <div class="step" data-step="ad">
               <label class="field">Karakter adı<input id="name" name="name" maxlength="80" value="" placeholder="Adın" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" required /></label>
               <div class="field">Karakterin<div class="swatches text sexes" id="sex"><button type="button" data-sex="k">Kadın</button><button type="button" data-sex="e">Erkek</button></div></div>
+              <div class="field">Nerede başlıyorsun?<div class="swatches text sexes" id="dogum"><button type="button" data-yurt="tr">İstanbul</button><button type="button" data-yurt="pl">Varşova</button></div></div>
+              <p class="origin-text" id="dogum-text"></p>
               <button type="button" id="quick" class="primary big"><b>Rastgele başla</b><small>Kaderini mahalle seçsin, hemen sokağa çık</small></button>
               <button type="button" id="rpg-roll" class="ghost">Rastgele doldur</button>
               <p class="note warn" id="creator-risk" hidden></p>
@@ -180,6 +183,6 @@
         <footer>Yetişkin, kurgusal karakterler · Tek oyunculu · Kayıtlar bu tarayıcıda saklanır</footer>
       </section>
     </main>
-    <script type="module" src="./app-1d8417bb9d49.js"></script>
+    <script type="module" src="./app-966b88a3d010.js"></script>
   </body>
 </html>

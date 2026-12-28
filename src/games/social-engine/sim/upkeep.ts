@@ -33,6 +33,7 @@ import { powerOn, waterOn } from "./money/bills.ts";
 import { yolOver } from "./play/yol.ts";
 import { allHere } from "../core/late.ts";
 import { sabah, sozAt } from "./people/ses.ts";
+import { oranin } from "./people/yerel.ts";
 import { roomOver } from "./street/quarter.ts";
 import { gate } from "./crime/jail.ts";
 import { taburcu } from "./body/fate.ts";
@@ -48,7 +49,7 @@ export function evSahibi(w: World): string {
   if (own && w.npcs.some((n) => n.id === own)) return own;
   return w.npcs.filter((n) => n.area === id).sort((a, b) => b.age - a.age)[0]?.id ?? LANDLORD;
 }
-const sahip = (w: World): string => (w.player.home.semt ? (w.npcs.find((n) => n.id === evSahibi(w))?.title ?? "Ev sahibin") : "Şükran Hanım");
+export const sahip = (w: World): string => (w.player.home.semt ? (w.npcs.find((n) => n.id === evSahibi(w))?.title ?? "Ev sahibin") : "Şükran Hanım");
 const CATCH = ["Bir istavrit", "Bir çinekop", "Bir izmarit", "Bir kefal", "Bir istavrit"];
 
 /** Where people are let out: the hospital and the prison are across the water, so their ferry lands them in the square,
@@ -77,8 +78,8 @@ function woken(w: World): void {
   w.toast = { text: lost ? `Kaldırımda uyandın. Cebinden ${tl(lost)} eksilmiş; üstüne bir gazete örtmüşler, sağ olsunlar.` : "Boynun tutulmuş, yüzünde bir desen. Ama uyudun.", tick: w.tick };
 }
 
-/** A release away from Daramcık has an explicit destination. The engine need not infer a journey from the distance to that door. */
-export function playerMinute(w: World, m: number): "karakol" | typeof FIRST | void {
+/** Away from Daramcık every way out says where it leads: to the desk of the station here, to another stop of this quarter ("burada"), or home (FIRST). The engine need not infer a journey from the distance to that door. */
+export function playerMinute(w: World, m: number): "karakol" | "burada" | typeof FIRST | void {
   const p = w.player;
   rentMinute(w, m);
   if (p.sleepUntil && p.held) {
@@ -106,7 +107,7 @@ export function playerMinute(w: World, m: number): "karakol" | typeof FIRST | vo
       w.toast = { text: tramArrive(w), tick: w.tick };
       p.sleepUntil = 0;
       p.held = null;
-      return;
+      return "burada";
     }
     if (m >= p.sleepUntil && p.held === "ev") {
       p.sleepUntil = 0;
@@ -150,7 +151,7 @@ export function playerMinute(w: World, m: number): "karakol" | typeof FIRST | vo
       p.held = null;
       [p.x, p.y, p.fx, p.fy] = [25.5, 28.5, 0, -1]; // off the coach, across the water, and home from the pier
       w.toast = { text: homeAgain(w), tick: w.tick };
-      return;
+      return FIRST;
     }
     if (m >= p.sleepUntil && p.held === "uzak") {
       p.sleepUntil = 0;
@@ -159,7 +160,7 @@ export function playerMinute(w: World, m: number): "karakol" | typeof FIRST | vo
       if (p.yol?.at) [p.x, p.y, p.fx, p.fy] = [119.2, 10.6, 0, 1]; // out of the shuttle, where one got in
       w.toast = { text: p.yol?.at ? yolOver(w) : (p.house.laf ?? "Döndün."), tick: w.tick };
       delete p.house.laf;
-      return;
+      return FIRST;
     }
     if (m >= p.sleepUntil && (p.held === "mutfak" || p.held === "ariza" || p.held === "hobi" || p.held === "bakim" || p.held === "cocuk" || p.held === "hekim" || p.held === "gun" || p.held === "takvim" || p.held === "kesif" || p.held === "deniz" || p.held === "semt" || p.held === "dans" || p.held === "gorus" || p.held === "kulak" || p.held === "sokakta" || p.held === "cekcek")) {
       p.sleepUntil = 0;
@@ -254,7 +255,7 @@ export function playerMinute(w: World, m: number): "karakol" | typeof FIRST | vo
     if (out) p.energy = Math.max(0, p.energy - 0.02);
     if (p.cold >= 45) bump(p, "moral", -0.004);
     if (p.cold >= 90) bump(p, "saglik", -0.006);
-    if (before < 45 && p.cold >= 45) w.toast = { text: "İliklerine kadar üşüdün. Bir çay ocağına, bir dükkâna gir; ısın.", tick: w.tick };
+    if (before < 45 && p.cold >= 45) w.toast = { text: oranin(w, "İliklerine kadar üşüdün. Bir çay ocağına, bir dükkâna gir; ısın."), tick: w.tick };
     if (before >= 45 && p.cold < 20) w.toast = { text: "Isındın; parmakların yeniden senin.", tick: w.tick };
   } else if (p.cold) p.cold = 0;
   // the body and the mood keep their own accounts
@@ -286,7 +287,7 @@ export function playerMinute(w: World, m: number): "karakol" | typeof FIRST | vo
     p.done.tuttu = (p.done.tuttu ?? 0) + 1;
     train(w, "irade", 0.8); // patience at the rail
     bump(p, "moral", weary ? 0.03 : 0.15); // a worn-out angler hardly feels the tug
-    w.toast = { text: p.fish >= BUCKET ? `Kova doldu (${p.fish}). Kaptan'ın tezgâhına götür.` : sozAt(w, m, undefined, ["{b} çektin! Kovada {k} balık var."], "TUTTU").replace(/\{b\}/, (_, at: number) => (at ? pick(w, CATCH).toLocaleLowerCase("tr") : pick(w, CATCH))).replace("{k}", String(p.fish)), tick: w.tick };
+    w.toast = { text: p.fish >= BUCKET ? `Kova doldu (${p.fish}). ${w.place ? "Bir balıkçı" : "Kaptan'ın"} tezgâhına götür.` : sozAt(w, m, undefined, ["{b} çektin! Kovada {k} balık var."], "TUTTU").replace(/\{b\}/, (_, at: number) => (at ? pick(w, CATCH).toLocaleLowerCase("tr") : pick(w, CATCH))).replace("{k}", String(p.fish)), tick: w.tick };
   }
   const e = p.errand;
   if (e && m > e.due) {
@@ -295,6 +296,7 @@ export function playerMinute(w: World, m: number): "karakol" | typeof FIRST | vo
     bump(p, "itibar", -2);
     p.errand = null;
     w.toast = { text: `Geç kaldın: ${from.title} işi başkasına verdi.`, tick: w.tick };
+    if (w.place) sms(w, from.id, "Paketi bekledik, gelmedin. İşi başkasına verdim.", { kind: "bilgi" }); // (on the road a word in passing is lost)
   }
 }
 

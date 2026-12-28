@@ -131,7 +131,8 @@ test("the tram is a paid ride from stop to stop: every stop can be stood at, the
   p.money = 10;
   const view = serviceView(w, "tramvay");
   assert.match(view.title, /Martı/);
-  assert.equal(view.groups[0].actions.length, TRAM_STOPS.length - 1, "every stop but this one");
+  assert.deepEqual(view.groups[0].actions.map((q) => q.id), ["go:kapi:kadikoy"], "first of all, the line goes on to Kadıköy");
+  assert.equal(view.groups[1].actions.length, TRAM_STOPS.length - 1, "every stop but this one");
   assert.match(serviceAct(w, "tramvay", "git0", 0), /Zaten/);
   assert.match(serviceAct(w, "tramvay", "git9", 0), /durak yok/);
   assert.match(serviceAct(w, "tramvay", "git4", 0), /Sonraki durak: Cami/);

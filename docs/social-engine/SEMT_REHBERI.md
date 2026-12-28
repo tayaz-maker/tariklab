@@ -3,7 +3,7 @@
 Bu belge, haritaya yeni bir yer ekleyecek olan herkes içindir (Astra, Claude ya da sahibi). Kod bilmek gerekmez: bir semt **tek dosya veridir**, büyük yapıların resmi yanında ikinci bir dosyada durabilir.
 **Yer gerçektir** (4. bölüm): Kadıköy yazıyorsan Kadıköy'ü, Çankaya yazıyorsan Kızılay'ı yazarsın. Uydurma semt adı yoktur.
 En iyi örnek oynanan bir semttir: `src/games/social-engine/world/areas/istanbul/kadikoy/kadikoy.ts` (**Kadıköy**), yapıları yanındaki `kadikoy.yapilar.ts`. Yazmadan önce ikisini baştan sona oku.
-Hangi yerler yazılacak, adları, kimlikleri, ön ekleri ve tanınacak yapıları: [YERLER.md](YERLER.md).
+Hangi yerler yazılacak, adları, kimlikleri, ön ekleri ve tanınacak yapıları: [YERLER.md](YERLER.md). Astra'nın sıradaki işi: [ASTRA.md](ASTRA.md).
 
 ## 1. Beş adım
 
@@ -45,7 +45,7 @@ iki cadde haritanın bir ucundan öbürüne, boş toprak en çok yüzde sekiz. K
 | `kisiler` | En az 28 komşu. `P(kimlik, ad, hitap, yaş, ev, görünüş, kalkış, yatış, sosyallik, uğraşlar, iş)` (`world/kisi.ts`) |
 | `kadinlar` | Kadın olanların kimlikleri (portre ve ses için) |
 | `kediler` | En az 2: `[kimlik, ad, renk 0–5]` |
-| `kapilar` | Nereden gelinip gidilir: `iskele` (yalnız denizi olan yerde), `durak`, `metro`, `metrobus` (yalnız `world/metrobus.ts: MB` içindeki semtlerde; oradaysa zorunlu), `otogar` (şehirler arası; her şehirde **bir** yerde, listede `otogar: true` yazanda), `yaya` (aynı ilçenin öbür semtine yürüyen yol). İlki boş ve açık bir yerde dursun |
+| `kapilar` | Nereden gelinip gidilir: `iskele` (yalnız denizi olan yerde), `durak`, `metro`, `metrobus` (yalnız `world/metrobus.ts: MB` içindeki semtlerde; oradaysa zorunlu), `otogar` (şehirler arası; her şehirde **bir** yerde, listede `otogar: true` yazanda), `yaya` (aynı ilçenin öbür semtine yürüyen yol). İlki boş ve açık bir yerde dursun. **Tabelayı oyun koyar** (direk, renk, halka, haritadaki işaret): her kapının hücresi ve iki yanındaki birer hücre boş kalsın, yapının üstüne ayrıca "METRO" ya da "OTOBÜS" yazma. İskele binası kapının güneyinde durur: çatısı halkanın altında başlar. `tramvay` kapısı yazılmaz, Daramcık ile Kadıköy'ün tramvayı içindir |
 | `imza` | Semti kendisi yapan beş cümle: yer, ses, hava, yılda bir gün, başka yerde olmayan geçim. `yer` ilk gelişte ekranda okunur |
 | `own` | Her komşunun kendi gününe dair üçer cümlesi |
 | `bio` | Tanıştıkça anlattıkları: tam üç cümle, birbirinin devamı |
@@ -91,7 +91,7 @@ Bir yeri o yapan, içinde ne **olduğu** kadar ne **olmadığıdır**. Hangi il�
 Örnek dosya: `cankaya.mekanlar.ts` (altı mekân). Biçim: `world/areas/mekan.ts` içindeki `Mekan` ve `Eylem`; kuralları oyun yürütür (`sim/play/mekan.ts`), sen yalnız yazarsın.
 
 - **En az beş mekân**, her biri başka türden; dördü ilçenin kendi listesinden. En az biri akşam dokuzdan sonra açık. En az iki iş bir komşuyla (`biri`), en az iki iş zarla (`zar`).
-- **Görünür olsun.** `yer`: ya kapısı güneyinde duran bir bina, ya da dört karo içinde duran kendi çizimin (merdivenli neon kapı, sandal, kabin, tezgâh). Gece yerleri için hazır çizim var: `neonKapi("TEL KOPTU", "#2fd6a0", "#ffe9a8", "saz")`; `decor`daki y, ayağının bastığı çizgidir (binanın güney duvarı).
+- **Görünür olsun.** `yer`: ya kapısı güneyinde duran bir bina, ya da kenarı üç karodan yakın kendi çizimin (merdivenli neon kapı, sandal, kabin, tezgâh). Gece yerleri için hazır çizim var: `neonKapi("TEL KOPTU", "#2fd6a0", "#ffe9a8", "saz")`; `decor`daki y, ayağının bastığı çizgidir (binanın güney duvarı).
   Yalnız resim olan şeye hayat ver: teleferik binilsin, sandal açılsın, müze gezilsin, park oturulsun.
 - `x`, `y`: önünde durulan boş hücre. Bir tezgâha ya da başka mekâna 1,4 karodan yakın olmasın.
 - **`isler`**: iki-altı iş. `ad` düğmede yazar (en çok 34 harf, fiil), `dk` süresi, `tl` 2017 lirasıyla fiyatı (yazıda fiyat geçmez), `enerji`, `kere` günde kaç kez, `saat`, `mevsim`, `acik: true` (yağmurda, fırtınada olmaz).
@@ -127,6 +127,7 @@ Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. ka
 - **Satırlar sabittir:** iki cadde haritanın dışında da sürer, arkadaki evler bu satırlara göre dizilir; kaydırma. 0–2 boş kalsın. Evler 3–9, sokak 9–13, ikinci sıra ev 14–20, ikinci sokak 20–24. Denizi olan semtte 24–27 rıhtım, 27'den aşağısı su (`sea: true`). Denizsiz semtte
   26'dan aşağıya zemin yazma; oraya şehrin kalanı çizilir.
 - **`ground`**: `[x0, y0, x1, y1, tür]`; sonraki öncekinin üstüne yazılır. Türler: `COBBLE` sokak, `PLAZA` meydan, `GRASS` park, `ALLEY` aralık, `QUAY` rıhtım, `PIER` iskele, `BRIDGE` köprü.
+- **Binanın adı ne olduğunu söylesin** ("Kıtır Fırın", "Pens Terzi", "Bebek Camii"): büyük haritadaki rengi ve simgesi adından ve tezgâhından çıkar (`world/street/neresi.ts`). Adından anlaşılmayan bina "Dükkân, iş" sayılır.
 - **`buildings`**: en az 22. Kapı güneye bakar: `res` ev sahiplerinin kapısı (evin hemen altındaki hücre). Girilen yer (en az 6) `venue: true` ve
   `door: { out, in }` ister. Oda en az 6 × 6 olsun.
 - **`odalar`**: hazır odalar (`world/oda.ts`): `daire(ev, x0, y0)`, `bakkal`, `lokanta`, `cayOcagi`, `dukkan(ad, x0, y0, genişlik, mal)`. `mal` dükkânın duvarında duran şeydir, **işine uysun**: `"shelf"` bakkaliye, `"books"` kitap, `"giysi"`, `"kumas"`, `"saat"`, `"alet"` alet ve parça, `"bakir"`, `"cicek"`, `"kagit"`, `"tel"` bobin, `"bisiklet"`, `"elektrik"`, `"kutu"`. Saatçide konserve, çiçekçide gazoz durmasın. Kuralların adıyla aradığı yerleri kendileri koyar. Kendi odanı elle de yazabilirsin.

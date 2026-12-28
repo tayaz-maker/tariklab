@@ -3,13 +3,13 @@
 // gets out at the other end drier, less tired and eight liras lighter; whoever called and does not come is remembered with stars. Now and then
 // something comes up, and it is a question on the page of an evening (`career.at.k === "un"`, id "taksi:<which>"). The mopeds stand about in
 // chequered pairs; the clock on one of them runs until it is left. The words are in world/street/dama.ts. It comes after the first screen (core/late.ts).
-import { burasi, disarida, evdenUzak } from "../yer.ts";
+import { burasi, disarida, evdenUzak, ulkesi } from "../yer.ts";
 import type { Career, Player, Wheels, World } from "../../core/types.ts";
 import { DAY, TPM, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { r2, tl } from "../../core/money.ts";
 import { levelIn, monthNo, unit } from "../../core/prices.ts";
 import { hash, rint2, rnd2 } from "../../core/rng.ts";
-import { DAMA, KARELI, SOFORLER, TARIFE, YOLLUK, type Yolluk } from "../../world/street/dama.ts";
+import { DAMA, KARELI, PL, SOFORLER, SOFORLER_PL, TARIFE, YOLLUK, YOLLUK_PL, type Yolluk } from "../../world/street/dama.ts";
 import { FIRST, HERE, SERVICES, VENUES, homeOfTier, isHere, isOpen, roomAt } from "../../world/district.ts";
 import { SEMTLER, kapilarOf, kayitOf, semte, semtiGetir } from "../../world/areas/index.ts";
 import { ilceOf, yolu } from "../../world/turkiye.ts";
@@ -35,7 +35,12 @@ import { canTurn } from "./body.ts";
 type At = NonNullable<Career["at"]>;
 type Cab = NonNullable<World["taksi"]>;
 const book = (p: Player): NonNullable<Player["dama"]> => (p.dama ??= { puan: 4.8, n: 0, had: {}, f: {} });
-export const soforOf = (t: Cab): (typeof SOFORLER)[number] => SOFORLER[t.who];
+const plde = (w: World): boolean => ulkesi(burasi(w)) === "pl";
+/** Who is at the wheel; in Warsaw it is somebody else. */
+export const soforOf = (t: Pick<Cab, "who">): (typeof SOFORLER)[number] => (t.who >= PL ? SOFORLER_PL[t.who - PL] : SOFORLER[t.who]);
+/** The number on the plate begins with that of the city one is in. */
+const IL_NO: Record<string, string> = { ankara: "06", izmir: "35" };
+export const plakasi = (w: World, t: Pick<Cab, "who">): string => soforOf(t).plaka.replace(/^34/, IL_NO[ilceOf(kayitOf(burasi(w))!.ilce)!.il] ?? "34");
 
 // ---- the fare ---------------------------------------------------------------------------------------------------------------------------------------------
 /** The shortest ride, in the lira of 2017: in a place this size every ride is one. The tariff stands still from one list to the next, and prices do not;
@@ -56,13 +61,22 @@ function rank(): [number, number] {
 }
 const dar = (cx: number, cy: number): boolean => !fits("araba", cx + 0.5, cy + 0.5);
 const uzun = (a: readonly [number, number], b: readonly [number, number]): number => findPath(a[0], a[1], b[0], b[1], dar).length / 2;
+/** So far from the wheels one waits, in cells. */
+const ARA = 2;
 /** The place nearest to a point where such a car can stop: at the kerb there, or on the street above it where there is no road down. */
 export function durak(x: number, y: number): [number, number] {
   const q = roadNear("araba", x, y), from = rank();
   if (HERE.id !== FIRST) {
     // Leave the bay on the lower pavement at Rıhtım to the bus.
-    if (q[1] >= 9 && q[1] < 14) return roadNear("araba", q[0], HERE.id === "kadikoy" && q[0] < 55 ? 9.65 : 11.9);
-    return q;
+    const at: [number, number] = q[1] >= 9 && q[1] < 14 ? roadNear("araba", q[0], HERE.id === "kadikoy" && q[0] < 55 ? 9.65 : 11.9) : q,
+      ustunde = (r: readonly [number, number]): boolean => Math.abs(r[1] - y) < ARA - 0.3 && Math.abs(r[0] - x) < 3;
+    if (!ustunde(at)) return at;
+    // a step away from whoever waits, never over their feet: across the street from them, or a car's length along it
+    for (const [on, alt] of at[1] < 14 ? [[x + 3.4, at[1]], [x - 3.4, at[1]]] : [[x, y + ARA], [x, y - ARA], [x + 3.4, y], [x - 3.4, y]]) {
+      const r = roadNear("araba", on, alt);
+      if (!ustunde(r) && Math.hypot(r[0] - x, r[1] - y) < 5) return r;
+    }
+    return at;
   }
   if (uzun(from, q) > 0 || Math.hypot(q[0] - from[0], q[1] - from[1]) < 1.5) return q;
   const on = x > 44 && x < 48.8 ? (x < 46.4 ? 43 : 49.4) : clamp(x, 9.2, 119);
@@ -132,19 +146,20 @@ export function cagir(w: World, id: string): string {
   if (!cross && Math.hypot(at[0] - son[0], at[1] - son[1]) < 7) return "Orası burası. Yürü; sayaç bile utanır.";
   const angle = disarida(w) ? (at[0] < from[0] ? Math.PI : 0) : Math.PI / 2,
     space = park(w, "araba", ...from, [angle, 0, Math.PI / 2], 5);
-  if (!space) return DAMA.yok[0];
+  const pl = plde(w), yok = pl ? DAMA.yokPl : DAMA.yok, liste = pl ? SOFORLER_PL : SOFORLER, ilk = pl ? PL : 0;
+  if (!space) return yok[0];
   // now and then there is nobody, and oftener for whoever has kept them waiting
-  if (rnd2(w) < 0.05 + (isRaining(w, m) ? 0.1 : 0) + clamp((4.2 - d.puan) * 0.25, 0, 0.4)) return DAMA.yok[isRaining(w, m) ? 1 : 0];
-  let who = rint2(w, 0, SOFORLER.length - 1);
-  if (who === d.f.son) who = (who + 1 + rint2(w, 0, SOFORLER.length - 2)) % SOFORLER.length;
+  if (rnd2(w) < 0.05 + (isRaining(w, m) ? 0.1 : 0) + clamp((4.2 - d.puan) * 0.25, 0, 0.4)) return yok[isRaining(w, m) ? 1 : 0];
+  let who = ilk + rint2(w, 0, liste.length - 1);
+  if (who === d.f.son) who = ilk + ((who - ilk + 1 + rint2(w, 0, liste.length - 2)) % liste.length);
   d.f.son = who;
   const start: [number, number] = [space[0], space[1]],
     road = Math.ceil(uzun(start, at) / 6.2) + (at[1] > 13 ? 8 : 0), // on the quay it goes at the pace of whoever walks there
     n = Math.max(road, bekleme(w, m)),
-    q = SOFORLER[who];
+    q = soforOf({ who });
   w.taksi = { st: "yolda", who, c: { id: 9000, k: "araba", x: start[0], y: start[1], a: space[2], v: 0, fuel: 1, cond: 100, col: 6, how: "other", tax: 0 }, at, to: son, yol: yol(start, at), ad: to.ad, m: m + n - road, son: m + n, ucret: cross?.fare ?? ucret(m) };
   if (cross) w.taksi.semt = cross.semt;
-  return DAMA.geliyor[who % 2].replace("{ad}", q.ad).replace("{plaka}", q.plaka).replace("{n}", String(n));
+  return (pl ? DAMA.geliyorPl : DAMA.geliyor)[who % 2].replace("{ad}", q.ad).replace("{plaka}", plakasi(w, { who })).replace("{n}", String(n));
 }
 export function vazgec(w: World): string {
   const t = w.taksi;
@@ -235,7 +250,7 @@ export function damaTick(w: World): void {
       t.son = m + 6;
       const driver = soforOf(t),
         gel = disarida(w) && driver.id === "cihan" ? "Önce bas geldi, sonra araba. Dikiz aynasındaki nazar boncuğu hâlâ sallanıyor." : driver.gel;
-      w.toast = { text: `${driver.plaka}. ${gel}`, tick: w.tick };
+      w.toast = { text: `${plakasi(w, t)}. ${gel}`, tick: w.tick };
     }
   } else if (t.st === "bekler") {
     if (m < t.son || p.career.at?.id.startsWith("taksi:")) return;
@@ -412,18 +427,18 @@ function cikan(w: World, when: Yolluk["when"]): Yolluk | undefined {
     ok = (q: Yolluk): boolean =>
       q.when === when && m - (d.had[q.id] ?? -1e9) > 60 * DAY &&
       (!q.need || (q.need === "gece" ? tod >= hm(22) || tod < hm(5) : q.need === "gunduz" ? tod >= hm(12) && tod < hm(20) && [5, 6].includes(dowOf(m)) : q.need === "nakitsiz" ? p.money < t.ucret : q.need === "aranan" ? p.law.heat >= 22 : false));
-  const l = YOLLUK.filter(ok),
+  const l = (plde(w) ? YOLLUK_PL : YOLLUK).filter(ok),
     // whoever has no cash on them, or is being looked for, hears of it every time it is so
     must = l.find((q) => q.need === "nakitsiz" || q.need === "aranan");
   if (must) return must;
   return l.length && !t.oldu && rnd2(w) < (when === "yolda" ? 0.34 : 0.12) ? l[rint2(w, 0, l.length - 1)] : undefined;
 }
-const taleOf = (at: At): Yolluk | undefined => YOLLUK.find((q) => q.id === at.what);
+const taleOf = (at: At): Yolluk | undefined => [...YOLLUK, ...YOLLUK_PL].find((q) => q.id === at.what);
 const say_ = (w: World, s: string): string => {
   const ad = w.taksi ? soforOf(w.taksi).ad : "Şoför",
     // a name of two words ends in the second, and "Abi" and "Hanım" take their endings like any other
     e = /[aıou][^aeıioöuü]*$/i.test(ad) ? (/[aeıioöuü]$/i.test(ad) ? "ya" : "a") : /[aeıioöuü]$/i.test(ad) ? "ye" : "e";
-  return s.replaceAll("{ada}", `${ad}${/(Abi|Hanım)$/.test(ad) ? "" : "'"}${e}`).replaceAll("{ad}", ad);
+  return s.replaceAll("{ada}", `${ad}${/(Abi|Hanım)$|^Pan/.test(ad) ? "" : "'"}${e}`).replaceAll("{ad}", ad);
 };
 export function damaView(w: World): View | null {
   const at = w.player.career.at!,
@@ -431,7 +446,7 @@ export function damaView(w: World): View | null {
     t = w.taksi;
   if (!q || !t) return null;
   const s = soforOf(t);
-  return { k: "un", title: `Dama · ${s.plaka}`, who: { name: s.ad, look: s.look }, text: say_(w, q.text), ways: waysOf(w.player, q.ways, (x) => say_(w, x)) };
+  return { k: "un", title: `Dama · ${plakasi(w, t)}`, who: { name: s.ad, look: s.look }, text: say_(w, q.text), ways: waysOf(w.player, q.ways, (x) => say_(w, x)) };
 }
 export function damaAct(w: World, id: string, ok: boolean): string {
   const p = w.player,

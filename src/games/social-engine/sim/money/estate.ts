@@ -21,7 +21,8 @@ import { sender, text } from "../phone.ts";
 import type { View, WayOut } from "../work/career.ts";
 import { rentCap } from "./prices.ts";
 import { spend } from "./purse.ts";
-import { burasi } from "../yer.ts";
+import { plDaire, zlotyde } from "../../core/para.ts";
+import { burasi, ulkesi } from "../yer.ts";
 import { evi, kapisi, nerede, uzakMi, yeri } from "./uzak.ts";
 import { bakar, kiraGeldi, mudurCevap, mudurGunu, mudurMinute, mudurYazdi, mudurZam } from "./mudur.ts";
 
@@ -54,10 +55,12 @@ export const toBank = (w: World, sum: number, what = "kira geliri"): void => {
 /** The state a place on the market is in: it is that place's own, and the same for everybody who asks. */
 export const stateOf = (w: World, id: string): number => Math.round(62 + hash(w.seed, hashStr(id), 811) * 34);
 export const condOf = (p: Pick<Property, "cond">): number => p.cond ?? 100;
+/** What walls cost against 2017: here by the index of the agent's window, in Warsaw by its own, in złoty. */
+const duvar = (w: World, id: string): number => (id && ulkesi(yeri(id)) === "pl" ? plDaire(minuteOf(w)) / zlotyde(minuteOf(w)) : w.eco.emlak);
 /** The price of anything of that size in that state, with whatever has been made of it. */
-export const worthOf = (w: World, base: number, cond: number, done: Record<string, number> = {}): number =>
-  Math.round((base * w.eco.emlak * (0.84 + (0.16 * cond) / 100) * (1 + Object.keys(done).reduce((v, k) => v + (WORKS[k]?.worth ?? 0), 0) / 100)) / 500) * 500;
-export const valueOf = (w: World, p: Property): number => worthOf(w, p.base, condOf(p), p.done);
+export const worthOf = (w: World, base: number, cond: number, done: Record<string, number> = {}, id = ""): number =>
+  Math.round((base * duvar(w, id) * (0.84 + (0.16 * cond) / 100) * (1 + Object.keys(done).reduce((v, k) => v + (WORKS[k]?.worth ?? 0), 0) / 100)) / 500) * 500;
+export const valueOf = (w: World, p: Property): number => worthOf(w, p.base, condOf(p), p.done, p.id);
 /** What the street would pay for it by the month. */
 export const rentOf = (w: World, p: Property): number => whole(valueOf(w, p) * YIELD);
 export const propOf = (p: Player, id: string): Property | undefined => p.props.find((q) => q.id === id);

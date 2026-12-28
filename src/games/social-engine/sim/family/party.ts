@@ -1,6 +1,7 @@
 // An evening at one's own place: who comes, what is on the table, what is played; then three or four moments, and a staircase with an opinion. And once in
 // six weeks, of a Sunday, three chairs before the Martı block, on which a tailor, somebody who draws and somebody who rolls out dough look at what one has
 // on. The words are in world/family/party.ts. It comes after the first screen (core/late.ts).
+import { evSahibi } from "../upkeep.ts";
 import { uzaktasin } from "../yer.ts";
 import type { Npc, Quarter, World } from "../../core/types.ts";
 import { DAY, clockText, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
@@ -170,9 +171,9 @@ function over(w: World, q: Quarter, z: Parti): string {
   if (how === "iyi") unOf(w).olay.ev = m; // something to be hung out
   rumour(w, "ev", "sen", ERTESI[how][0].replaceAll("{sen}", p.name), how === "iyi" ? 4 : 2, l.map((n) => n.id));
   if (z.ses >= 4) {
-    const s = who(w, "sukran");
+    const id = evSahibi(w), s = who(w, id);
     if (s) s.rel.player = clamp((s.rel.player ?? 0) - 5, -100, 100);
-    text(w, "sukran", "Dün akşam hangi şarkıydı evladım? Duvardan tamamını duyamadım, yarısı kaldı aklımda. Bir daha duymayayım.", { kind: "bilgi" });
+    text(w, id, "Dün akşam hangi şarkıydı evladım? Duvardan tamamını duyamadım, yarısı kaldı aklımda. Bir daha duymayayım.", { kind: "bilgi" });
   }
   q.parti = null;
   return how === "iyi" ? "Sabah dört kişi teşekkür mesajı attı; beşincisi tabağını unutmuş, bilerek." : how === "orta" ? "Fena değildi. Bir tabak kırıldı, bir laf yarım kaldı, ikisi de tamir olur." : "Herkes erken kalktı. Ev bir anda büyüdü.";
@@ -301,7 +302,7 @@ export function partyMinute(w: World, q: Quarter, m: number): void {
     q.tarz = null;
     q.f.tarz = d;
   }
-  if (!t && !w.paper && tod === hm(11) && dowOf(m) === 3 && !kapaliMi(m + 3 * DAY) && d >= 24 && d - (q.f.tarz ?? 0) >= 36 && !["cezaevi", "asker", "memleket", "tutuklu"].includes(p.held ?? "")) {
+  if (!t && !w.paper && !p.home.semt && tod === hm(11) && dowOf(m) === 3 && !kapaliMi(m + 3 * DAY) && d >= 24 && d - (q.f.tarz ?? 0) >= 36 && !["cezaevi", "asker", "memleket", "tutuklu"].includes(p.held ?? "")) {
     const x = TEMA[Math.floor(hash(w.seed, d, 9903) * TEMA.length)];
     q.tarz = { m: (d + 3) * DAY + hm(15), tema: x.id };
     text(w, "arif", `Pazar günü üçte Martı'nın önü: kim ne giymiş. Konu ${x.ad}. Ben, Cansu, Zeliha bakacağız. ${x.soz}`, { kind: "yaris", n: q.tarz.m, opts: [{ id: "tarz", label: "Gelirim" }, { id: "yok", label: "Bu sefer değil" }] });

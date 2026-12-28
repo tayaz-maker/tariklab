@@ -12,8 +12,9 @@ import { lodos } from "../sim/body/fate.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
 import { macOf, oyunAct, oyunGrup, siradaki, tezgah, tribunAct, tribunGrup, ugur } from "../sim/play/semtoyun.ts";
 import { GOODS } from "../world/money/goods.ts";
-import { kapilarOf, semtiGetir } from "../world/areas/index.ts";
+import { kapilarOf, semtOf, semtiGetir } from "../world/areas/index.ts";
 import type { Mekan } from "../world/areas/mekan.ts";
+import { AV, CARSI_PL, ESYA_PL, NEON, WISLA } from "../world/play/varsovaoyun.ts";
 import { BOGAZ, CARSI, ESYA, HATLAR, MAC, MAHALLELER, PADOK, RAKIPLER, TAKIM, TUR } from "../world/play/semtoyun.ts";
 
 await semtiGetir("buca");
@@ -217,4 +218,54 @@ test("Daramcık has all of it as well: the boat at its own pier, a blanket of an
   const soz = kapiAct(w, "tur:avrupa");
   assert.ok(BOGAZ.avrupa.some((b) => soz.includes(b[1])), soz);
   assert.equal(w.player.held, "semt");
+});
+
+test("Warsaw has its own: a yard to haggle in, a boat from May to September, and two neons in every quarter after dark", async () => {
+  const l = [...Object.values(ESYA_PL), ...Object.values(CARSI_PL).flat(), WISLA.not, WISLA.bitti, WISLA.defter, ...WISLA.yer.map((b) => b[1]), ...Object.values(NEON).flatMap((q) => q.isik.map((b) => b[1])), ...Object.values(AV).filter((t): t is string => typeof t === "string" && t.length > 20)];
+  assert.equal(new Set(l).size, l.length);
+  for (const t of l) assert.ok(t.length >= 18 && t.length <= 190 && !/undefined|"/.test(t), t);
+  for (const k in ESYA_PL) assert.ok(GOODS[k], k);
+  const w = hayat(4), p = w.player;
+  p.yol = { ...(p.yol ?? ({} as never)), pas: 1e9, vize: 1e9 } as never;
+  const iste = (semt: string, id: string): Mekan => semtOf(semt)!.mekanlar!.find((q) => q.id === id)!;
+  for (const s of Object.keys(NEON)) await semtiGetir(s);
+  // the neons: none by day, one a night, all fourteen of them in fourteen nights and a word at the end
+  let gun = dayOf(minuteOf(w)), son = "";
+  for (let tur = 0; tur < 2; tur++) for (const s of Object.keys(NEON)) {
+    gec(w, s);
+    const q = iste(s, NEON[s].yer);
+    assert.ok(q, s);
+    git(w, ++gun, hm(12));
+    Object.assign(p, { energy: 90, held: null, sleepUntil: 0 });
+    assert.ok(!ids(w, q).includes("neon"), "by day it is a pipe");
+    git(w, gun, hm(22, 30));
+    assert.deepEqual(ids(w, q), ["neon"], s);
+    son = oyunAct(w, q, "neon", null);
+    assert.ok(NEON[s].isik.some((b) => son.startsWith(`${b[0]}. `)), son);
+    assert.ok(!ids(w, q).includes("neon"), "one a night");
+  }
+  assert.ok(son.endsWith(AV.defter));
+  // the boat, and the carriages that are not those of the islands
+  gec(w, "staremiasto");
+  const gemi = iste("staremiasto", "stm.wisla"), fayton = iste("staremiasto", "stm.gezinti");
+  assert.deepEqual(oyunGrup(w, fayton), []);
+  let gezi = 0;
+  for (let i = 0; i < 370 && gezi <= WISLA.yer.length; i++) {
+    git(w, ++gun, hm(12));
+    Object.assign(p, { energy: 90, held: null, sleepUntil: 0, money: 9000 });
+    const yaz = [5, 6, 7, 8, 9].includes(dateOf(gun * DAY).mo);
+    assert.equal(ids(w, gemi).includes("hat"), yaz);
+    if (yaz) son = (gezi++, oyunAct(w, gemi, "hat", null));
+  }
+  assert.equal(son, WISLA.bitti);
+  // the yard: other words, the same rules
+  gec(w, "praga");
+  const avlu = iste("praga", "prg.tezgah");
+  Object.assign(p, { held: null, sleepUntil: 0, energy: 90 });
+  assert.equal(new Set(tezgah(w, avlu).map((m) => m.k)).size, 3);
+  assert.ok(tezgah(w, avlu).every((m) => ESYA_PL[m.k]));
+  assert.ok(Object.values(ESYA_PL).includes(oyunAct(w, avlu, "seca", null)));
+  assert.match(oyunAct(w, avlu, "al", null), /Elden sayfasında/);
+  assert.deepEqual(ids(w, avlu), []);
+  assert.deepEqual(decodeSave(encodeSave(w))!.player.done, p.done);
 });

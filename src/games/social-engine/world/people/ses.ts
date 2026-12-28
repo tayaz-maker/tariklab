@@ -189,10 +189,10 @@ export const EK: Record<string, string[]> = {
     ">Hoş geldin evladım. Kimin nesisin, demem; söylersen de dinlerim.",
   ],
   INTRO: [
-    "Ben {t}. {job}; sabahları öyle, akşamları sadece {t}.",
-    "Adım {n}. İşim {job}, derdim aynı.",
+    "Ben {t}. {Job}; sabahları öyle, akşamları sadece {t}.",
+    "Adım {n}. İşimi sorarsan {job}; derdimi sorma.",
     "{t}. Tabelada yazmaz ama {job} deyince beni gösterirler.",
-    "Bana {t} derler. {job} arıyorsan buldun, aramıyorsan tanışmış olduk.",
+    "Bana {t} derler. {Job} arıyorsan buldun, aramıyorsan tanışmış olduk.",
   ],
   INTRO_FREE: [
     "Ben {t}. Ne iş yaptığımı sorma, onu ben de arada soruyorum.",

@@ -279,7 +279,7 @@ export const semt: Semt = {
         { k: "sera", x: 18.7, y: 9.1 },
         { k: "sazlik", x: 4.2, y: 26 }, { k: "gol", x: 19.2, y: 26 }, { k: "kule", x: 31.5, y: 26 },
         { k: "kopru", x: 51.25, y: 26 }, { k: "kayik", x: 27.4, y: 27.6 }, { k: "muhtarlik", x: 82.2, y: 10.1 },
-        { k: "sundurma", x: 46.4, y: 25 }, { k: "sevgi", x: 14.1, y: 15 }, { k: "olta", x: 17.15, y: 26 },
+        { k: "moganBekleme", x: 46.4, y: 25 }, { k: "sevgi", x: 14.1, y: 15 }, { k: "olta", x: 17.15, y: 26 },
         { k: "olta", x: 63.6, y: 26 }, { k: "olta", x: 80.2, y: 26 }, { k: "kiralik", x: 95.1, y: 15 },
         { k: "kiralik", x: 112, y: 15 }, { k: "kamis", x: 3.1, y: 26.9 }, { k: "kamis", x: 41.3, y: 26.8 },
         { k: "kamis", x: 75.5, y: 26.8 }, { k: "kamis", x: 110.4, y: 26.8 }, { k: "levha", x: 10.95, y: 13.1, a: 0 },

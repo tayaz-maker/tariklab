@@ -1,7 +1,7 @@
 // The landmarks of Kadıköy, drawn after the real ones: what makes each of them known at a glance is here, the rest is left out. None of them can be
 // gone into. (The strokes are explained in world/plan.ts: Komut.)
 import type { Komut, Resim } from "../../../plan.ts";
-import { balikTezgahi, bayrakDiregi, dolmus, her, kavanozlar, kayalar, neonKapi, ortu, otobus } from "../../ortak.yapilar.ts";
+import { balikTezgahi, bayrakDiregi, dolmus, her, kavanozlar, kayalar, neonKapi, ortu } from "../../ortak.yapilar.ts";
 
 const TAS = "#d2ba82", // the station's yellow sandstone
   KOYU = "#a88f5c",
@@ -50,20 +50,76 @@ export const YAPILAR: Record<string, Resim> = {
     parlak: [[127, 60, 18, 18], [101, 124, 70, 13]],
     projektor: [[34, 120, 46, "#ffc46a"], [238, 120, 46, "#ffc46a"], [136, 110, 64, "#ffc46a"], [34, 52, 26, "#ffb45a"], [238, 52, 26, "#ffb45a"]],
   },
-  // the old ferry house, white, arches below and two small domes
-  vapuriskelesi: {
-    w: 108, h: 98, ox: 0, oy: -98,
+  // The old landing: paired windows and two lead caps. Its apron meets the west side of the boarding pier.
+  iskele: {
+    w: 151, h: 101, ox: -126, oy: -35,
     ciz: [
-      ["r", 6, 28, 96, 54, SIVA], ["r", 6, 28, 2, 54, "#ffffff"], ["r", 99, 28, 3, 54, "#c4bca8"],
-      ["cati", 2, 14, 104, 14, "#c2603e", 10, "kiremit"],
-      ["r", 20, 12, 18, 6, SIVA], ["kubbe", 29, 12, 9, 9, KURSUN], ["l", 29, 0, 29, 3, "#d8c070"], ["r", 70, 12, 18, 6, SIVA], ["kubbe", 79, 12, 9, 9, KURSUN], ["l", 79, 0, 79, 3, "#d8c070"],
-      ["r", 4, 27, 100, 2, "#ffffff"], ["r", 6, 53, 96, 2, "#c4bca8"],
-      ...her([13, 27, 41, 58, 72, 86], (x): Komut[] => [["kemer", x, 33, 9, 16, "#ffffff"], ["kemer", x, 60, 9, 22, "#ffffff"]]),
-      ["levha", 54, 51, "KADIKÖY", "#1f4fae", "#ffffff"],
-      ["r", 1, 82, 106, 4, "#cfc4c8"], ["tas", 1, 86, 106, 9, "#a89c90"], ["r", 1, 94, 106, 2, "#5f8f62"],
+      ["tas", 11, 32, 112, 45, "#d8d0be"], ["r", 11, 36, 111, 3, "#a3968c"],
+      ["cati", 6, 18, 122, 15, "#994b3c", 20, "kiremit"], ["r", 5, 32, 124, 3, "#f6eee0"],
+      ...her([21, 36, 61, 76, 101, 116], x => [
+        ["kemer", x - 5, 38, 10, 15, "#fcf1d7"], ["r", x - 3, 44, 6, 1, "#b79e80"],
+      ]),
+      ...her([46, 90], x => [
+        ["blok", x - 7, 21, 14, 52, "#eee4d3"], ["kubbe", x, 21, 9, 8, "#62708e"],
+        ["r", x, 5, 1, 10, "#ce9850"], ["e", x, 11, 1, 2, "#ffde83"], ["r", x - 8, 23, 16, 2, "#96846f"],
+        ["r", x - 4, 28, 8, 2, "#778b9b"], ["r", x - 4, 33, 8, 17, "#e1d2be"],
+      ]),
+      ["r", 8, 53, 118, 3, "#fff4da"], ["r", 8, 56, 118, 1, "#9c8b7e"],
+      ...her([15, 33, 86, 104], x => [
+        ["kemer", x, 58, 15, 20, "#f8efdd"], ["r", x + 7, 61, 1, 16, "#59424a"], ["r", x, 66, 15, 1, "#59424a"],
+      ]),
+      ["r", 53, 60, 30, 19, "#2c2439"], ...her([55, 72], x => [
+        ["blok", x, 65, 9, 14, "#505e6c"], ["r", x + 1, 66, 7, 5, "#7fa9b0"], ["r", x + 1, 73, 7, 2, "#47c3b8"],
+      ]),
+      ["r", 5, 78, 143, 6, "#bdb7b2"], ["r", 5, 78, 143, 1, "#ece8de"],
+      ["r", 52, 78, 96, 2, "#f2ba37"], ["tas", 4, 84, 125, 9, "#87818a"],
+      ...her([10, 42, 95, 125], x => [
+        ["r", x - 3, 74, 6, 6, "#423b46"], ["blok", x - 5, 72, 10, 3, "#6e696c"],
+        ["e", x, 87, 5, 6, "#211e31"], ["e", x, 87, 2, 3, "#878591"],
+      ]),
+      ...her([126, 146], x => [["blok", x - 1, 63, 3, 13, "#496479"], ["r", x - 2, 61, 5, 3, "#fff0c2"]]),
+      ["korkuluk", 127, 68, 18, "#50677c"], ["levha", 68, 51, "KADIKÖY", "#254969", "#fff6df"],
     ],
-    parlak: [[29, 49, 50, 13]],
-    projektor: [[28, 60, 40, "#ffe0a0"], [80, 60, 40, "#ffe0a0"]],
+    gece: [
+      ...her([22, 55, 74, 109], x => [["r", x - 6, 95, 12, 1, "#ffa15f"], ["r", x - 2, 98, 6, 1, "#f39462"]]),
+      ...her([126, 146], x => [["r", x - 2, 61, 5, 3, "#fff2bc"]]), ["r", 56, 62, 24, 1, "#ffd87d"],
+    ],
+    isiyan: true, parlak: [[44, 51, 48, 11]], projektor: [[27, 57, 29, "#ffbe68"], [104, 57, 29, "#ffbe68"], [68, 72, 18, "#ffe1a0"]],
+  },
+  // Blue wall plate, glass escalator cheeks and yellow paving at the top of the M4 descent.
+  rihtimInis: {
+    w: 65, h: 45, ox: 0, oy: -45, sh: [32, 41, 30, 3],
+    ciz: [
+      ["blok", 5, 5, 55, 31, "#d7d6ce"], ["r", 11, 18, 43, 20, "#191b33"],
+      ...her([0, 1, 2, 3, 4], i => [
+        ["r", 17 - i, 23 + 3 * i, 30 + 2 * i, 2, ["#464658", "#5a5a6f", "#6f7083", "#9295a2", "#bebcc0"][i]!],
+      ]),
+      ...her([0, 1], i => {
+        const x = i ? 61 : 3, d = i ? -1 : 1;
+        return [
+          ...her([0, 1, 2, 3, 4, 5], j => [["l", x + j * d, 34, x + (j + 6) * d, 15, j === 3 ? "#d4f5f9" : "#85bccc"]]),
+          ["l", x, 34, x + d * 7, 12, "#262938"], ["l", x + d, 34, x + d * 8, 12, "#282e42"],
+          ["e", x + d * 2, 34, 3, 4, "#333346"], ["r", x + d * 2, 33, 1, 2, "#70e6a2"],
+          ["l", x + d * 8, 35, x + d * 14, 22, "#c8d8dd"],
+        ];
+      }),
+      ["r", 9, 38, 47, 4, "#e9b32b"], ...her([12, 17, 22, 27, 32, 37, 42, 47, 52], x => [["p", x, 39, "#ffec8b"]]),
+      ["levha", 32, 6, "KADIKÖY", "#294e91", "#ffffff"],
+    ],
+    gece: [["r", 13, 17, 39, 2, "#a7edff"], ["l", 11, 35, 17, 22, "#8cdef6"], ["l", 53, 35, 47, 22, "#8cdef6"]],
+    isiyan: true, parlak: [[8, 6, 48, 10]], projektor: [[32, 22, 22, "#69cdff"]],
+  },
+  rihtim: {
+    w: 51, h: 43, ox: 0, oy: -43, sh: [25, 39, 23, 3],
+    ciz: [
+      ["blok", 4, 13, 43, 24, "#254860"], ["r", 6, 15, 27, 18, "#66adbb"],
+      ...her([7, 20], x => [["l", x, 24, x + 8, 16, "#a5e5ee"], ["r", x + 11, 15, 1, 17, "#384364"]]),
+      ["blok", 33, 15, 12, 20, "#233148"], ...her([18, 22, 26, 30], y => [["r", 35, y, 5, 1, "#f5cc75"], ["r", 41, y, 2, 1, "#8adfe3"]]),
+      ...her([4, 44], x => [["r", x, 13, 2, 27, "#263046"]]), ...her([9, 26], x => [["r", x, 34, 2, 5, ARDUVAZ]]),
+      ["blok", 7, 31, 23, 4, "#e1a060"], ["blok", 1, 2, 49, 12, "#17b5b6"], ["levha", 25, 3, "RIHTIM", "#126b75", "#fffce1"],
+    ],
+    gece: [["r", 6, 14, 38, 1, "#bcffff"], ...her([18, 22, 26, 30], y => [["r", 35, y, 5, 1, "#ffd479"]])],
+    isiyan: true, parlak: [[4, 3, 42, 10]], projektor: [[21, 17, 21, "#62e4e4"]],
   },
   // İskele Camii: cut stone, one dome, one minaret, facing the square
   iskelecamii: {
@@ -171,7 +227,7 @@ export const YAPILAR: Record<string, Resim> = {
     projektor: [[64, 50, 40, "#ffd890"], [64, 84, 46, "#ffc870"]],
   },
   // (what other cities have as well is in world/areas/ortak.yapilar.ts)
-  bayrak: bayrakDiregi(), baliktezgahi: balikTezgahi("LÜFER"), kavanozlar: kavanozlar(), dolmus: dolmus("#ffc21f"), belediyeotobusu: otobus("#d8323f"), ortu: ortu("#e0476f"), kayalar: kayalar(),
+  bayrak: bayrakDiregi(), baliktezgahi: balikTezgahi("LÜFER"), kavanozlar: kavanozlar(), dolmus: dolmus("#ffc21f"), ortu: ortu("#e0476f"), kayalar: kayalar(),
   // what is painted on the wall of the rehearsal rooms: an octopus at the drums
   duvarresmi: {
     w: 88, h: 32, ox: 0, oy: -50,

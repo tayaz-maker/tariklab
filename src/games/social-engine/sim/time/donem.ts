@@ -309,10 +309,12 @@ export function donemPaper(w: World, m: number): void {
   if (d.gor[k]) return;
   d.gor[k] = m;
   if (k === "dolu") dolu(w, m);
-  if (k === "sarsinti" || k === "subat") bump(w.player, "moral", -3);
-  if (YILDAN[k]) w.feed.push({ m, text: YILDAN[k]! });
+  if (k === "subat" || (k === "sarsinti" && w.player.ucus?.yurt !== "pl")) bump(w.player, "moral", -3);
+  // whoever was born in Poland and is there hears of the two years that were everybody's, and not of a hailstorm over Daramcık
+  if (YILDAN[k] && (HERKESIN.has(k) || w.player.ucus?.yurt !== "pl")) w.feed.push({ m, text: YILDAN[k]! });
   if (k === "bitti" && d.asi === 0 && ageOf(w) >= 18) Object.assign(d, { asi: 2, asiM: m });
 }
+const HERKESIN = new Set<Gun>(["kapandi", "bitti"]);
 const YILDAN: Partial<Record<Gun, string>> = {
   dolu: "Temmuzda bir akşam dolu yağdı; ceviz kadar. Sokakta herkesin bir cam hikâyesi var.",
   sarsinti: "Eylülde yer sallandı. On beş saniye. Bütün mahalle o gün meydanda çay içti.",

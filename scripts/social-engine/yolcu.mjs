@@ -50,8 +50,8 @@ export async function yolcuChecks(browser, base, out) {
       await page.screenshot({ path: join(out, `yolcu-${place}-koltuk.png`) });
       await hit('#panel [data-ph="yolcu:git"]');
       let heard = false;
-      for (let i = 0; i < 40 && await se(() => !!window.__se.world().yolcu); i++) {
-        await page.clock.runFor(500);
+      for (let i = 0; i < 100 && await se(() => !!window.__se.world().yolcu); i++) {
+        await page.clock.runFor(200);
         if (!heard && await se(() => !!window.__se.world().yolcu?.laf)) {
           assert.ok((await page.textContent("#toast")).includes(name));
           heard = true;

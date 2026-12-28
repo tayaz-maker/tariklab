@@ -61,7 +61,7 @@ export const BOGAZ: Record<"avrupa" | "anadolu", [ad: string, soz: string][]> = 
   ],
 };
 /** The other boats: up the Golden Horn, and round the islands. One side of them is enough. */
-export type Hat = { ad: string; dugme: string; tl: number; dk: number; not: string; bitti: string; defter: string; yer: [ad: string, soz: string][] };
+export type Hat = { /** The months it runs in; all of them if left out. */ aylar?: number[]; ad: string; dugme: string; tl: number; dk: number; not: string; bitti: string; defter: string; yer: [ad: string, soz: string][] };
 export const HATLAR: Record<"halic" | "ada", Hat> = {
   halic: {
     ad: "Haliç turu", dugme: "Kıyıdan kıyıya git gel", tl: 9, dk: 50,

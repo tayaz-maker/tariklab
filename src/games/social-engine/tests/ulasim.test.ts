@@ -45,7 +45,7 @@ test("each line is written once, from end to end, and its stretches hang togethe
       assert.ok(d.every((s) => durakAdi(s) && !/[@|]/.test(durakAdi(s))));
     }
     assert.match(h.renk, /^#[0-9a-f]{6}$/);
-    const center = { ankara: "Kızılay", izmir: "Basmane", istanbul: "Otogar" }[h.il]!;
+    const center = { ankara: "Kızılay", izmir: "Basmane", istanbul: "Otogar", varsova: "Świętokrzyska" }[h.il]!;
     for (const s of seen) if (s !== center) {
       assert.ok(rayla(h.il, center, s, 0), center + " → " + s);
       assert.ok(rayla(h.il, s, center, 0), s + " → " + center);
@@ -283,7 +283,7 @@ test("Istanbul piers serve the 2026 routes, including the Golden Horn, before an
     assert.deepEqual(targets("eyupsultan"), halic.slice().sort());
     for (const id of halic) assert.ok(targets(id).includes("eyupsultan"), id);
     assert.deepEqual(targets("balat"), ["eyupsultan", "galata", "uskudar"]);
-    assert.deepEqual(targets("eminonu"), ["adalar", "bebek", "besiktas", "beykoz", "kadikoy", "kuzguncuk", "ortakoy", "sariyer", "uskudar"]);
+    assert.deepEqual(targets("eminonu"), ["adalar", "bebek", "besiktas", "beykoz", FIRST, "emirgan", "kadikoy", "kuzguncuk", "ortakoy", "sariyer", "uskudar"]);
     assert.ok(targets("galata").includes("eminonu"));
     for (const id of ["sariyer", "uskudar"]) {
       assert.ok(targets(id).includes("kuzguncuk"));
@@ -291,8 +291,9 @@ test("Istanbul piers serve the 2026 routes, including the Golden Horn, before an
     }
     assert.deepEqual(targets("adalar"), ["besiktas", "eminonu", "kadikoy", "kartal", "maltepe", "pendik"]);
     for (const from of targets("adalar")) assert.ok(targets(from).includes("adalar"));
-    assert.deepEqual(targets(FIRST), ["kadikoy"]);
-    assert.ok(targets("kadikoy").includes(FIRST));
+    // the owner's word (28 December 2026): to the rest of Kadıköy one goes from Daramcık by tram, the boat is for the other side of the water
+    assert.deepEqual(targets(FIRST), ["besiktas", "eminonu"]);
+    assert.ok(!targets("kadikoy").includes(FIRST));
   };
   check();
   for (const id of Object.keys(ports)) if (kayitOf(id)!.getir) {

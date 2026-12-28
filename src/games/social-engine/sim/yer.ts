@@ -3,7 +3,11 @@
 import type { Npc, Wheels, World } from "../core/types.ts";
 import { clockText, minuteOf } from "../core/time.ts";
 import { FIRST, HERE, evKur, evYeri, homeOfTier, homeSpots, isKnown, lay, spotsOf, venueAt } from "../world/district.ts";
-import { semtOf, semtinden } from "../world/areas/index.ts";
+import { kayitOf, semtOf, semtinden } from "../world/areas/index.ts";
+import { ulkeOf, type UlkeId } from "../world/ulke.ts";
+import { schoolOf } from "../world/work/schools.ts";
+import { liraya, paraSec } from "../core/money.ts";
+import { zloty, zlotyde } from "../core/para.ts";
 
 /** What a clock says where one is: nothing, behind the seventh machine. */
 export const saati = (w: World): string => (venueAt(w.player.x, w.player.y)?.gizli ? "··:··" : clockText(minuteOf(w)));
@@ -17,6 +21,8 @@ export const aracSemti = (w: World, c: Wheels): string | undefined =>
 export const evSemti = (w: World): string => w.player.home.semt ?? FIRST;
 /** Whether that house is the quarter's special property and one's own by now: it no longer says that it is for sale. */
 export const satildiMi = (w: World, bina: string): boolean => !!w.place && !!w.player.ozel?.some((q) => q.semt === w.place) && semtOf(w.place)?.mulk?.yer === bina;
+/** The country a quarter is in. */
+export const ulkesi = (semt: string): UlkeId => ulkeOf(kayitOf(semt)?.ilce ?? "");
 /** In another quarter than one's own bed is. */
 export const evdenUzak = (w: World): boolean => burasi(w) !== evSemti(w);
 /** The best name one has anywhere (sim/street/yeradi.ts): what is told of one in the end is told by those who knew one. */
@@ -35,8 +41,9 @@ export const semtiOf = (n: Npc): string => n.area ?? FIRST;
 export function bagliSemtler(w: World): { is: string[]; gidilen: string[] } {
   const c = w.player.career,
     not = (l: string[]): string[] => [...new Set(l)].filter((id) => id !== FIRST && !isKnown(id)),
-    posts = [c.job?.post, c.seek?.post, w.player.service.job?.post, ...c.past.map((q) => q.post)].flatMap((id) => (id ? [semtinden(id)] : [])),
-    is = not([...posts, ...(w.player.school.at?.id.startsWith("bgz.") ? ["sariyer"] : []), ...[...(w.player.shop?.subeler ?? []), ...(w.player.ozel ?? [])].map((q) => q.semt)]);
+    okulu = w.player.school.at && schoolOf(w.player.school.at.id)?.semt,
+    posts = [c.job?.post, c.seek?.post, w.player.ucus?.soz?.id, w.player.service.job?.post, ...c.past.map((q) => q.post)].flatMap((id) => (id ? [semtinden(id)] : [])),
+    is = not([...posts, ...(okulu ? [okulu] : []), ...[...(w.player.shop?.subeler ?? []), ...(w.player.ozel ?? [])].map((q) => q.semt)]);
   const visited = Object.keys(w.player.done).flatMap((k) => (k.startsWith("semt:") ? [k.slice(5)] : []));
   if (w.yolda) visited.push(w.yolda.to); // the first visit can be saved before the map has arrived
   return { is, gidilen: not(visited).filter((id) => !is.includes(id)) };
@@ -50,6 +57,10 @@ export function yerles(w: World, restoring = false): boolean {
   if (!restoring && HERE.id === id && evYeri() === ev) return true;
   if (!isKnown(id) || !isKnown(ev)) return false;
   if (HERE.id !== id) lay(id);
+  // one pays in the money of the country one is in
+  const yabanci = ulkesi(id) === "pl";
+  const kur = (): number => zlotyde(minuteOf(w));
+  paraSec(yabanci ? (n) => zloty(n * kur()) : null, yabanci ? kur : null);
   evKur(ev);
   // Travel swaps the animals after laying the map. Wait until the destination's lists are in place.
   if (!w.areas?.[id]) evcilYerles(w);
@@ -80,3 +91,5 @@ export function evcilYerles(w: World): void {
     }
   }
 }
+/** A sum as somebody who lives in that quarter would write it, wherever it is read. */
+export const orali = (w: World, semt: string, n: number): string => (ulkesi(semt) === "pl" ? zloty(n * zlotyde(minuteOf(w))) : liraya(n));

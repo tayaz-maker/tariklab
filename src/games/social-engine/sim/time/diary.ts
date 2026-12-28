@@ -12,6 +12,7 @@ import { hash } from "../../core/rng.ts";
 import { ATTR_LABELS } from "../rpg.ts";
 import { shopName } from "../work/shop.ts";
 import { bondWord } from "../people/memory.ts";
+import { oranin } from "../people/yerel.ts";
 import { yearSaid, type Pass } from "./pass.ts";
 import type { Attr } from "../../core/types.ts";
 
@@ -104,7 +105,7 @@ export function tell(w: World, pass: Pass): string[] {
     out.push(before !== after && /dost|ahbap|tanıdık/.test(after) ? pick(3, [`${her} ile artık ${after === "tanıdık" ? "tanış" : after} sayılırsınız.`, `Bir baktın, ${her} ile ${after === "tanıdık" ? "tanış" : after} olmuşsunuz.`]) : pick(4, [`En çok ${her} ile yakınlaştın.`, `${her} seni görünce gülümsüyor artık.`, `${genitive(her)} yanında zaman daha kolay geçti.`]));
   }
   if (cold) out.push(pick(5, [`${cold.n.title} ile aran soğudu.`, `${cold.n.title} sana kırgın; selamı kısaldı.`]));
-  if (missed > 0) out.push(missed === 1 ? "Birini çay ocağında bekletip gitmedin; duyulur böyle şeyler." : `${cap(count(missed))} sözünü tutmadın; duyulur böyle şeyler.`);
+  if (missed > 0) out.push(missed === 1 ? oranin(w, "Birini çay ocağında bekletip gitmedin; duyulur böyle şeyler.") : `${cap(count(missed))} sözünü tutmadın; duyulur böyle şeyler.`);
   else if (kept > 0) out.push(kept === 1 ? "Verdiğin sözü tuttun." : `Verdiğin ${count(kept)} sözün hepsini tuttun.`);
   else if (met >= 3) out.push(`${cap(count(met))} yeni yüzle tanıştın.`);
   if (calls > 0) {

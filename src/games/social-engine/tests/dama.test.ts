@@ -9,7 +9,7 @@ import { bekleme, binTaksi, cagir, damaPaper, damaWhy, durak, kareliAl, kareliBi
 import { step, stepMany } from "../sim/engine.ts";
 import { findTarget, interact } from "../sim/player.ts";
 import { dismount, fits } from "../sim/street/wheels.ts";
-import { DAMA, KARELI, SOFORLER, TARIFE, YOLLUK } from "../world/street/dama.ts";
+import { DAMA, KARELI, SOFORLER, SOFORLER_PL, TARIFE, YOLLUK, YOLLUK_PL } from "../world/street/dama.ts";
 
 function life(seed = 3, x = 60.5, y = 12.6, day = 20, tod = hm(11)): World {
   const w = createWorld(seed, "Deniz", undefined, true, {}),
@@ -271,7 +271,35 @@ test("every place it goes to can be driven to, and the words are whole", () => {
     const [x, y] = durak(q.at[0], q.at[1]);
     assert.ok(fits("araba", x, y) && Math.hypot(x - q.at[0], y - q.at[1]) < 9, `${q.id} ${x},${y}`);
   }
-  const all = [...SOFORLER.flatMap((s) => [s.gel, ...s.yol, s.son, s.plaka, s.ad]), ...YOLLUK.flatMap((t) => [t.text, ...t.ways.flatMap((q) => [q[0], q[2], q[4] ?? ""])]), DAMA.slogan, ...DAMA.yok, ...DAMA.geliyor, DAMA.gitti, DAMA.vazgec, DAMA.bin, ...KARELI.al, ...KARELI.birak, KARELI.unuttun, KARELI.uzak].filter(Boolean);
+  const all = [...[...SOFORLER, ...SOFORLER_PL].flatMap((s) => [s.gel, ...s.yol, s.son, s.plaka, s.ad]), ...[...YOLLUK, ...YOLLUK_PL].flatMap((t) => [t.text, ...t.ways.flatMap((q) => [q[0], q[2], q[4] ?? ""])]), DAMA.slogan, DAMA.sloganPl, ...DAMA.yokPl, ...DAMA.geliyorPl, ...DAMA.yok, ...DAMA.geliyor, DAMA.gitti, DAMA.vazgec, DAMA.bin, ...KARELI.al, ...KARELI.birak, KARELI.unuttun, KARELI.uzak].filter(Boolean);
   assert.equal(new Set(all).size, all.length);
   for (const s of all) assert.ok(s.length < 260 && !/undefined| {2}/.test(s), s);
+});
+
+test("in another city it has that city's number, and in Warsaw another car with somebody else at the wheel", async () => {
+  const { semtiGetir } = await import("../world/areas/index.ts"), { gec } = await import("../sim/gecis.ts");
+  for (const [semt, no] of [["cankaya", /06 DMA \d\d/], ["konak", /35 DMA \d\d/], ["kadikoy", /34 DMA \d\d/], ["srodmiescie", /WA \d\d[A-Z]\d/]] as const) {
+    await semtiGetir(semt);
+    const w = life(8), p = w.player;
+    p.done[`semt:${semt}`] = 1;
+    gec(w, semt);
+    const y = yerler(w).at(-1)!, said = call(w, y.id);
+    assert.match(said, no, semt);
+    assert.equal(w.taksi!.who >= 100, semt === "srodmiescie");
+    assert.ok(until(w, () => w.taksi?.st === "bekler"), semt);
+    assert.match(w.toast!.text, no);
+  }
+  // what comes up on the way there is of that place too, and each of its ways leads somewhere
+  const w = life(8), p = w.player;
+  p.done["semt:srodmiescie"] = 1;
+  gec(w, "srodmiescie");
+  call(w, yerler(w).at(-1)!.id);
+  for (const q of YOLLUK_PL) for (const [i, way] of q.ways.entries()) {
+    p.career.at = { k: "un", id: `taksi:${q.id}`, m: minuteOf(w), what: q.id, step: 0, score: 1 };
+    const v = momentView(w)!, taksi = structuredClone(w.taksi);
+    assert.ok(!/[{}]|undefined/.test(v.title + v.text + v.ways.map((x) => x.label).join()), v.text);
+    assert.ok(momentAct(w, v.ways[i].id).length > 10, way[0]);
+    Object.assign(p, { held: null, sleepUntil: 0 });
+    w.taksi = taksi;
+  }
 });

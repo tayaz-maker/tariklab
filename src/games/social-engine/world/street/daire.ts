@@ -1,0 +1,23 @@
+// What is said at the office for foreigners: in the queue before it opens, at window four, and in the letter that comes when one has stopped waiting.
+export const DAIRE = {
+  sub: ["Bekleme salonunda on dört dil, bir otomat, sıfır boş sandalye.", "Ekranda numaralar yavaş yavaş ilerliyor. Birisi alkışladı, sırası gelmiş.", "Duvarda bir saat, altında bir saat daha. İkisi aynı fikirde değil."],
+  kapali: "Hafta içi 08:00–16:00",
+  liste: ["Kapı sekizde açılıyor ama liste beşte. Tükenmez kalemle, bir araba kaputunun üstünde. Numaran {n}.", "Listeyi termosu olan bir kadın tutuyor. Adını yazdı, yanına çay içer diye not düştü. Numaran {n}."],
+  no: ["Makine kâğıdı verdi: {n}. Ekranda {s} yazıyor.", "Numaran {n}. Şu an {s}. Aradaki sayılar birer insan."],
+  bekledin: ["Bekledin. Yanındaki adam sana üç ülkenin damgasını gösterdi, dördüncüsünü sordu.", "Bekledin. Bir çocuk otomata aynı parayı on bir kere attı, on ikincide aldı.", "Bekledin. Sandalye boşaldı, sen de iki kişi de baktınız. Üçünüz de ayakta kaldınız."],
+  gecti: "Numaran geçmiş. Ekran bir kere yanar, ikincisi yarın.",
+  bitti: "bugünün numarası bitti",
+  foto: "Kabin dört kare çekti. Dördünde de suçlusun, birini seçtin.",
+  kopya: "Pasaportun yirmi dört sayfası, on ikisi boş. Boşları da çektirdiler.",
+  sigorta: "Poliçe on bir sayfa. Neyin karşılanmadığı on sayfa.",
+  verdin: ["Pani Beata dosyayı aldı, kenarlarını hizaladı, hizayı beğenmedi, bir daha hizaladı. Pasaportuna bir damga: bekliyor.", "“Karar yazıyla gelir,” dedi. “Ne zaman?” dedin. Kaktüse baktı. Damga indi: bekliyor."],
+  yeniform: ["“Bu form eski.” “Dün indirdim.” “Dün eskidi.” Yenisini ayakta doldurdun, yirmi beş dakika.", "Doğum yerini yanlış kutuya yazmışsın. Kutu da yanlış yerdeymiş. Baştan, yirmi beş dakika."],
+  dilli: "Lehçe konuştun. Pani Beata kalemi bıraktı. İki cümle sürdü ama yeni form çıkmadı.",
+  kabul: "Karar: {ad}. {t} gününe kadar. Kartın hazır, fotoğraftaki hâlâ suçlu görünüyor.",
+  kabulsuz: "Karar: {ad}. Süresi yok. Altında dört imza, bir mühür, bir de küçük bir çay lekesi.",
+  yurttas: "Artık Polonya vatandaşısın. Törende marş çaldı, ikinci kıtada dudakların durdu, kimse söylemedi. Türk pasaportun da duruyor.",
+  vatandas: "Pani Beata pasaportuna baktı. “Vatandaşlar yan bina,” dedi. Sonra kısık sesle ekledi: “Orada sıra daha uzun.”",
+  ret: "Karar: olumsuz. Sebep: {n}. On dört günün var, itiraz da edebilirsin, bavul da yapabilirsin.",
+  dvize: "Konsolosluk dosyayı aldı. Uzun kalış vizesi on beş günde çıkar. Pasaportta yarım sayfa, hayatta bir sayfa.",
+  dgeldi: "Uzun kalış vizen çıktı: {t} gününe kadar. Orada oturum için ayrıca başvuracaksın. Kuyruğu anlatmıyorum, göreceksin.",
+};

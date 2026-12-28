@@ -54,6 +54,25 @@ const ripple = (x: number, y: number, c: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // Mogan Park. A strip of rippling water, seen through blue glass beneath the shelter.
+  moganBekleme: {
+    w: 70, h: 44, ox: 0, oy: -44, sh: [35, 40, 32, 3],
+    ciz: [
+      ["r", 4, 11, 62, 27, "#2c7185"], ["r", 6, 13, 57, 11, "#76b0c1"],
+      ...her([8, 26], (x) => [
+        ["l", x, 22, x + 7, 15, "#c3f4f4"], ["l", x + 3, 23, x + 11, 15, "#9fdbe8"],
+        ["r", x + 15, 14, 2, 23, iron], ["r", x, 25, 10, 1, "#80cfe0"], ["r", x + 6, 27, 8, 1, "#c8f9ff"],
+      ]),
+      ["r", 44, 14, 17, 22, "#203245"], ["r", 46, 16, 13, 18, "#eee4bd"], ["r", 46, 16, 13, 3, "#ce2739"],
+      ...her([20, 23, 26, 29, 32], (y) => [["r", 47, y, 6, 1, iron], ["r", 55, y, 3, 1, ink]]),
+      ...her([4, 63], (x) => [["blok", x, 12, 3, 30, "#a42e3c"], ["r", x, 38, 3, 4, iron]]),
+      ...her([12, 34], (x) => [["r", x, 32, 3, 10, ink], ["r", x, 36, 1, 4, "#bec8c9"]]),
+      ...her([29, 32, 35], (y) => [["blok", 10, y, 29, 3, "#c47748"]]),
+      ["r", 4, 2, 62, 10, "#cd1a2f"], ["blok", 1, 6, 68, 7, "#ef3444"], ["r", 16, 2, 38, 11, "#cb1834"],
+      ["harf", 20, 3, "MOGAN", milk],
+    ],
+    parlak: [[16, 2, 38, 11], [46, 16, 13, 18]], gece: [["r", 7, 13, 55, 1, mint]], projektor: [[35, 24, 30, "#89ece8"]],
+  },
   // The glasshouse, with the one flower in it that grows round this lake and nowhere else (golbasi.mulk.ts).
   sera: {
     w: 46, h: 34, ox: 0, oy: -32, sh: [23, 31, 21, 2],

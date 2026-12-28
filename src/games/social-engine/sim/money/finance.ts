@@ -15,6 +15,7 @@ import { TRADES, rentalNow } from "../family/life.ts";
 import { coinOf, sellCoin } from "../family/family.ts";
 import { nestWorth } from "./nest.ts";
 import { owedOnCard } from "./purse.ts";
+import { kurumPl, sender } from "../phone.ts";
 
 // Banking as it worked for an ordinary customer in 2017: a current account and its ATM, a
 // 32-day time deposit or a participation account, a consumer loan with monthly instalments,
@@ -25,7 +26,7 @@ export const emptyFin = (): Fin => ({ bank: 0, deposit: null, usd: 0, eur: 0, al
 /** `amount` asks for a number and says of what; `not` is a word under the label and asks for nothing. */
 export type Action = { id: string; label: string; amount?: string; not?: string; off?: string };
 /** `soz`: words that are somebody else's, in the language they were written in. */
-export type Group = { title: string; note?: string; /** What is drawn beside it (ui/play/zanaat.ts). */ pic?: string; soz?: { t: string; dil: string; eser: string }; lines?: [string, string][]; actions: Action[] };
+export type Group = { title: string; note?: string; /** What is drawn beside it (ui/play/zanaat.ts; "nikah": ui/street/varsova.ts). */ pic?: string; soz?: { t: string; dil: string; eser: string }; lines?: [string, string][]; actions: Action[] };
 /** Long lists keep their entries separate, including any punctuation in a name. */
 export type Row = [string, string, { pic: string; items: string[] }?];
 export type View = { title: string; sub: string; lines: Row[]; groups: Group[]; closed?: string };
@@ -35,9 +36,10 @@ const FX_SPREAD = 0.004,
   COMMISSION = 0.002,
   STOPAJ = 0.15,
   TERM = 32,
-  /** The least that is asked for at the counter, and what a ring costs. */
-  LEAST = { hesap: 250, kredi: 500, tahvil: 100 },
-  RING = 1450;
+  /** The least that is asked for at the counter. */
+  LEAST = { hesap: 250, kredi: 500, tahvil: 100 };
+/** What a ring costs. */
+export const RING = 1450;
 /** What a consumer loan costs a month: 1,39 in a hundred in spring 2017, and a good five points a year above what the bank pays for money ever since. */
 export const loanRate = (w: World): number => (w.eco.lev === undefined || w.eco.lev === 1 ? 0.0139 : Math.round(((w.eco.faiz + 5.3) / 12) * 100) / 10000);
 
@@ -378,6 +380,7 @@ export function financeAct(w: World, svc: string, id: string, amount: number): s
 const TWO_NOUGHTS = 1196 * DAY;
 const arrow = (v: number): string => `${v >= 0 ? "▲" : "▼"} ${pct(Math.abs(v) * 100, 2)}`;
 
+const subeAdi = (w: World): string => `${sender(w, "banka")}${kurumPl(w) ? "" : " · Çarşı Şubesi"}`;
 /** Everything a service point shows, as plain data the interface lays out. */
 export function financeView(w: World, svc: string): View {
   const p = w.player,
@@ -387,12 +390,12 @@ export function financeView(w: World, svc: string): View {
   const account: [string, string][] = [["Cebindeki", tl(p.money)], ["Vadesiz hesap", tl(f.bank)]];
   if (svc === "atm")
     return {
-      title: "Daramcık Bankası · ATM", sub: "Günün her saati açık.", lines: account,
+      title: `${sender(w, "banka")} · ATM`, sub: "Günün her saati açık.", lines: account,
       groups: [{ title: "Hesap", actions: [{ id: "yatir", label: "Para yatır", amount: "TL" }, { id: "cek", label: "Para çek", amount: "TL", off: f.icra ? "icra blokesi" : undefined }] }],
     };
   if (svc === "banka") {
     const lines: [string, string][] = [...account, ["Kredi sicili", `${Math.round(f.sicil)}/100`], ["Net varlık", tl(netWorth(w))]];
-    if (!bankOpen(m)) return { title: "Daramcık Bankası · Çarşı Şubesi", sub: "Şube hafta içi 09:00–17:00 açık. Para yatırıp çekmek için dışarıdaki ATM her saat çalışır.", lines, groups: [], closed: "Şube kapalı" };
+    if (!bankOpen(m)) return { title: subeAdi(w), sub: "Şube hafta içi 09:00–17:00 açık. Para yatırıp çekmek için dışarıdaki ATM her saat çalışır.", lines, groups: [], closed: "Şube kapalı" };
     const groups: Group[] = [{ title: "Vadesiz hesap", actions: [{ id: "yatir", label: "Para yatır", amount: "TL" }, { id: "cek", label: "Para çek", amount: "TL", off: f.icra ? "icra blokesi" : undefined }] }];
     if (f.icra)
       groups.unshift({
@@ -428,7 +431,7 @@ export function financeView(w: World, svc: string): View {
       lines: f.bonds.map((b) => [`Tahvil · ${pct(b.rate)}`, `${tl(b.amount)} · vade ${dateText(b.until)}`]),
       actions: [{ id: "tahvil", label: "Tahvil al", amount: "TL" }, ...(f.bonds.length ? [{ id: "tahvilsat", label: "Son aldığını erken sat" }] : [])],
     });
-    return { title: "Daramcık Bankası · Çarşı Şubesi", sub: "Gişe, bireysel krediler ve yatırım masası.", lines, groups };
+    return { title: subeAdi(w), sub: "Gişe, bireysel krediler ve yatırım masası.", lines, groups };
   }
   // jeweller and exchange office
   const gram = priceOf(eco, "altin");

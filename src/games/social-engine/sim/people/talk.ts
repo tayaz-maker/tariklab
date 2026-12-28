@@ -54,7 +54,7 @@ import { atWork, KIND_OF, priceFor, canShovel, tillOf, FISH_PRICE } from "../wor
 
 const cap = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
 export const fill = (s: string, w: World, n: Npc): string =>
-  s.replaceAll("{p}", calledBy(w.player.name)).replaceAll("{t}", n.title).replaceAll("{n}", n.name).replaceAll("{job}", n.job?.label ?? "");
+  s.replaceAll("{p}", calledBy(w.player.name)).replaceAll("{t}", n.title).replaceAll("{n}", n.name).replaceAll("{job}", n.job?.label ?? "").replaceAll("{Job}", (n.job?.label ?? "").replace(/^./, (c) => c.toLocaleUpperCase("tr")));
 
 export function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   if (hurry) return [{ id: "bye", label: "İyi yolculuklar." }];

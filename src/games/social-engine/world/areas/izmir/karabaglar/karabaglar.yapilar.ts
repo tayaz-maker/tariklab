@@ -29,6 +29,56 @@ const couch = (x: number, y: number, c: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // The route card and the departure times share the deep blue backing at Bozyaka.
+  bozyakaSaat: {
+    w: 66, h: 44, ox: 0, oy: -44, sh: [33, 40, 31, 3],
+    ciz: [
+      ["r", 4, 10, 58, 27, blue], ["r", 7, 12, 53, 22, "#6591ac"],
+      ...her([10, 24], (x) => [
+        ["r", x, 13, 12, 19, "#477ba0"], ["l", x + 1, 21, x + 7, 15, sky],
+        ["l", x + 4, 22, x + 10, 16, "#93cbdb"], ["r", x, 24, 12, 1, cream],
+      ]),
+      ...her([4, 58], (x) => [["blok", x, 8, 4, 33, "#1d5394"], ["r", x - 1, 40, 6, 2, ink]]),
+      ["blok", 38, 13, 18, 20, white], ["r", 40, 15, 14, 3, red],
+      ...her([20, 23, 26, 29], (y) => [["r", 41, y, 3, 1, ink], ["r", 46, y, 7 - y % 3, 1, blue]]),
+      ...her([11, 32], (x) => [["r", x, 34, 3, 8, ink]]),
+      ["blok", 9, 30, 27, 7, wood], ...her([30, 33], (y) => [["r", 10, y, 25, 2, oak]]),
+      ["blok", 2, 4, 62, 8, "#195eae"], ["r", 7, 2, 52, 3, "#4898cc"],
+      ["r", 6, 12, 53, 1, "#9acde8"], ["r", 6, 5, 29, 10, ink],
+      ["harf", 8, 5, "09:20", gold], ...her([39, 45, 51, 57], (x) => [["r", x, 7, 3, 1, white], ["r", x, 9, 2, 1, sky]]),
+    ],
+    gece: [["r", 36, 12, 23, 1, frost], ["r", 11, 14, 21, 1, frost]],
+    parlak: [[6, 4, 54, 11], [39, 14, 16, 18]], projektor: [[30, 24, 30, "#85cbff"]],
+  },
+  // The deep Üçyol shaft: red handrails and a blue lintel between low concrete walls.
+  ucyolYuruyen: {
+    w: 49, h: 43, ox: 0, oy: -43, sh: [24, 40, 23, 2],
+    ciz: [
+      ["blok", 2, 15, 25, 23, "#aca29d"], ["blok", 26, 21, 20, 19, steel],
+      ["r", 4, 14, 22, 2, white], ["r", 5, 18, 16, 1, "#897e7d"],
+      ...her([6, 14, 22], (x) => [["r", x, 5, 2, 10, steel], ["r", x, 6, 1, 8, white]]),
+      ["r", 4, 4, 22, 2, "#627780"], ["r", 4, 4, 21, 1, white], ["r", 6, 10, 18, 1, steel],
+      ["r", 5, 22, 38, 18, ink], ["r", 5, 23, 36, 1, "#393858"],
+      ...her([0, 1, 2, 3, 4], (i) => {
+        const y = 25 + 3 * i, w = 8 + 2 * i, shade = ["#505066", "#696d7b", "#7b8591", "#94a3ab", "#cbd0ce"][i];
+        return [
+          ["r", 8 - i, y, w, 2, shade], ["r", 25, y, w, 2, shade],
+          ["r", 8 - i, y, 1, 2, gold], ["r", 24 + w, y, 1, 2, gold],
+        ];
+      }),
+      ...her([0, 1, 2], (i) => {
+        const x = 6 + 14 * i, end = 2 + 20 * i;
+        return [
+          ["l", x, 23, end, 39, "#202132"], ["l", x + 1, 23, end + 1, 39, "#ed4639"],
+          ["l", x + 2, 23, end + 2, 39, steel], ["r", end, 38, 3, 3, ink],
+        ];
+      }),
+      ["blok", 2, 20, 43, 4, blue], ["r", 6, 23, 34, 1, white],
+      ...her([7, 25], (x) => [["r", x, 40, 14, 1, gold]]),
+    ],
+    gece: [["r", 6, 20, 20, 1, "#709bd1"], ["r", 7, 23, 32, 1, white], ["p", 4, 37, frost], ["p", 43, 37, frost]],
+    isiyan: true, projektor: [[20, 28, 24, "#ffca83"]],
+  },
   // Cobalt edging, the arched gate and tiled minaret of Yeşilyurt Merkez.
   cami: {
     w: 160, h: 141, ox: 0, oy: 0,

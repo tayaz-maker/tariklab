@@ -244,8 +244,8 @@ export const semt: Semt = {
       yazilar: { bufe: "SİMİT" },
       decor: [
         { k: "morcep", x: 45, y: 10.4 }, { k: "bedesten", x: 86, y: 9 }, { k: "havuz", x: 18, y: 19.1 },
-        { k: "levha", x: 48.6, y: 13, a: 10 }, { k: "zafer", x: 41.15, y: 16 }, { k: "merdiven", x: 18.15, y: 16 }, { k: "bakir", x: 84.2, y: 16 },
-        { k: "sundurma", x: 37.9, y: 25 }, { k: "bayrak", x: 23.8, y: 9.5 }, { k: "bayrak", x: 32.6, y: 9.6 },
+        { k: "levha", x: 48.6, y: 13, a: 10 }, { k: "zafer", x: 41.15, y: 16 }, { k: "ulusGiris", x: 18.15, y: 16 }, { k: "bakir", x: 84.2, y: 16 },
+        { k: "meydanBekleme", x: 37.9, y: 25 }, { k: "bayrak", x: 23.8, y: 9.5 }, { k: "bayrak", x: 32.6, y: 9.6 },
         { k: "bayrak", x: 38.1, y: 20.4 }, { k: "dolmus", x: 4.3, y: 23.84 }, { k: "levha", x: 5.5, y: 12.85, a: 0 },
         { k: "levha", x: 15.6, y: 19.8, a: 1 }, { k: "levha", x: 27.8, y: 12.8, a: 2 }, { k: "levha", x: 42, y: 20.15, a: 3 },
         { k: "levha", x: 56.4, y: 23.6, a: 4 }, { k: "levha", x: 59.4, y: 12.6, a: 5 }, { k: "levha", x: 74.6, y: 20.4, a: 6 },
@@ -279,7 +279,7 @@ export const semt: Semt = {
   kediler: [["uls.kef", "Kefe", 2], ["uls.tura", "Tura", 4], ["uls.som", "Som", 0], ["uls.kirik", "Kırık", 1]],
   kapilar: [
     { tur: "durak", ad: "Ulus Meydanı", x: 44.5, y: 23.6 },
-    { tur: "metro", ad: "Ulus metrosu", x: 19.5, y: 17.5 },
+    { tur: "metro", ad: "Ulus metrosu", x: 20.5, y: 17.5 },
   ],
   imza: {
     yer: "Ulus'ta “Atın oradayım” deyince kimse hangi at diye sormuyor. Hangi tarafında, onu soruyorlar.",

@@ -4,11 +4,15 @@ import type { World } from "../../core/types.ts";
 import { dateText, dayOf, minuteOf } from "../../core/time.ts";
 import { count, tl } from "../../core/money.ts";
 import { ATTR_LABELS } from "../../sim/rpg.ts";
-import { PENSION, ageOf, apply, askBooks, askDole, bossOf, entryRung, insured, lacks, mateOf, momentAct, momentView, nerede, nextShift, pensionAge, resign, retire, rungOf, severance, takeLeave, tellOn, terms, vacancies, withdraw, type WayOut } from "../../sim/work/career.ts";
+import { PENSION, ageOf, apply, askBooks, askDole, bossOf, entryRung, insured, lacks, mateOf, momentAct, momentView, nerede, nextShift, pensionAge, resign, retire, rungOf, severance, takeLeave, tellOn, terms, vacancies, wageNow, withdraw, type WayOut } from "../../sim/work/career.ts";
 import { WAYS, postOf, type Post } from "../../world/work/jobs.ts";
 import { whenWord } from "../../sim/time/agenda.ts";
 import { faceLook, portrait } from "../../render/folk.ts";
-import { saati } from "../../sim/yer.ts";
+import { saati, ulkesi } from "../../sim/yer.ts";
+import { calisabilir } from "../../sim/money/varsova.ts";
+import { hakki, yurdu } from "../../sim/street/sinir.ts";
+import { IS } from "../../world/money/varsova.ts";
+import { FIRST } from "../../world/district.ts";
 import { esc } from "../esc.ts";
 import { feastPic } from "../scene.ts";
 import { kidPic } from "../family/kids.ts";
@@ -39,6 +43,8 @@ export const oddsOf = (o: WayOut): string => o.oyun ? ` · ${o.oyun}` : (o.sans 
 export const alinti = (t: string, dil: string, eser = ""): string => `<blockquote class="alinti" lang="${esc(dil)}">${esc(t)}${eser ? `<cite lang="tr">${esc(eser)}</cite>` : ""}</blockquote>`;
 /** What was answered last and what came of it, and the page it belongs to. */
 export const desk = { said: "", over: false, title: "", /** The picture that goes with it, for the evenings that have one. */ pic: "" };
+/** A wedding's night is told in one go; each of its scenes has its own hour (world/family/wesele.ts: SAHNE). */
+const GECE: Record<string, string> = { "wesele:0": "17:00", "wesele:1": "19:30", "wesele:2": "00:00", "wesele:3": "01:40" };
 /** What has come up, as a page of its own. `line`: how a line with a roll at its end is written. */
 export function workPage(w: World, line: (label: string) => string, rich: (t: string) => string): string {
   const v = momentView(w),
@@ -48,7 +54,7 @@ export function workPage(w: World, line: (label: string) => string, rich: (t: st
   if (!v || desk.over) return `<div class="sheet card an"><p class="eyebrow">${esc(desk.title)}</p>${pic()}<p class="an-son" role="status">${rich(desk.said)}</p><div class="menu"><button class="primary" data-w="kapat">Devam</button></div></div>`;
   desk.title = v.title;
   const bars = v.bars ? `<div class="an-cubuk">${v.bars.map(([name, part, tone]) => `<span class="${tone ?? ""}"><b>${esc(name)}</b><i class="gauge"><u style="transform:scaleX(${Math.max(0.02, part).toFixed(2)})"></u></i></span>`).join("")}</div>` : "";
-  return `<div class="sheet card an"><p class="eyebrow">${esc(v.title)} · ${saati(w)}</p>${tahtaOf(w) || pic()}${bars}
+  return `<div class="sheet card an"><p class="eyebrow">${esc(v.title)} · ${GECE[w.player.career.at?.id ?? ""] ?? saati(w)}</p>${tahtaOf(w) || pic()}${bars}
     ${desk.said ? `<p class="said" role="status">${rich(desk.said)}</p>` : ""}
     <div class="an-kisi">${v.who.kid ? kidPic(v.who.look) : faceOf(v.who)}<div><h2>${esc(v.who.name)}</h2><p>${esc(v.text)}</p></div></div>${v.soz ? alinti(v.soz.t, v.soz.dil, v.soz.eser) : ""}
     <div class="menu an-yol">${v.ways.map((o, i) => `<button data-w="yol:${esc(o.id)}"><span>${line(o.label + oddsOf(o))}</span><i class="n">${i + 1}</i></button>`).join("")}</div></div>`;
@@ -101,8 +107,8 @@ export function jobPage(w: World, act: Act, rows: (r: [string, string][]) => str
     why = up && lacks(w, post, j.rung + 1),
     sev = severance(w),
     next = nextShift(w);
-  return `<div class="ph-job on"><b>${esc(rungOf(c).title)} · ${esc(post.name)}</b><small>${esc(terms(w, post, j.rung).replace(/₺[\d.,]+/, tl(j.pay)))}${j.off ? " · elden, sigortasız" : ""}</small>${bar(j.note)}<small>${esc(bossOf(w, post).name)}: ${j.note >= 80 ? "sana güveniyor" : j.note >= 60 ? "senden memnun" : j.note >= 40 ? "seni izliyor" : j.note >= 20 ? "canı sıkkın" : "sabrı bitti"}${j.miss ? ` · bu ay ${j.miss} gün gelmedin` : ""}</small></div>
-    ${rows([["Sıradaki mesai", next ? whenWord(w, next) : "—"], ...(m < j.trial ? [["Deneme", `${dateText(j.trial, false)} gününe dek`] as [string, string]] : []), ["Bu ay çalıştığın", `${Math.floor(j.worked)} gün`], ["Sıradaki basamak", up ? `${up.title} · ${tl(up.pay)}${why ? ` · ${why}` : j.note < 70 ? " · patron 70 puan bekliyor" : " · koltuk boşalınca"}` : "en üsttesin"], ["Yanındaki", mateOf(w, post).name], ...paid])}
+  return `<div class="ph-job on"><b>${esc(rungOf(c).title)} · ${esc(post.name)}</b><small>${esc(terms(w, post, j.rung, j.pay))}${j.off ? " · elden, sigortasız" : ""}</small>${bar(j.note)}<small>${esc(bossOf(w, post).name)}: ${j.note >= 80 ? "sana güveniyor" : j.note >= 60 ? "senden memnun" : j.note >= 40 ? "seni izliyor" : j.note >= 20 ? "canı sıkkın" : "sabrı bitti"}${j.miss ? ` · bu ay ${j.miss} gün gelmedin` : ""}</small></div>
+    ${rows([["Sıradaki mesai", next ? whenWord(w, next) : "—"], ...(ulkesi(post.semt ?? FIRST) !== yurdu(w) ? [[IS.hak, calisabilir(w, m, ulkesi(post.semt ?? FIRST)) ? (hakki(w, ulkesi(post.semt ?? FIRST))?.ad ?? "var") : "yok"] as [string, string]] : []), ...(m < j.trial ? [["Deneme", `${dateText(j.trial, false)} gününe dek`] as [string, string]] : []), ["Bu ay çalıştığın", `${Math.floor(j.worked)} gün`], ["Sıradaki basamak", up ? `${up.title} · ${tl(wageNow(w, up.pay, post))}${why ? ` · ${why}` : j.note < 70 ? " · patron 70 puan bekliyor" : " · koltuk boşalınca"}` : "en üsttesin"], ["Yanındaki", mateOf(w, post).name], ...paid])}
     <h4>İzin</h4>${act("izin:1", j.leave ? "Bir gün izin kullan" : "Bir gün izin iste · ücretsiz", j.away > dayOf(m) ? "izindesin" : "")}${j.leave >= 7 ? act("izin:7", `Bir hafta yıllık izin · ${j.leave} gün hakkın var`, j.away > dayOf(m) ? "izindesin" : "") : ""}
     ${j.off ? `<h4>Sigorta</h4><p class="ph-none">Sigortan yatmıyor: ilacın, hastanen senden; bu günler emekliliğe sayılmaz.</p>${act("sigorta", "Sigortamı yaptır de")}${act(asking === "sikayet" ? "sikayet:evet" : "sikayet:sor", asking === "sikayet" ? "Eminim, şikâyet ediyorum" : "Kuruma şikâyet et", "", asking === "sikayet" ? "hang" : "")}` : ""}
     <h4>Ayrılmak</h4><p class="ph-none">${sev.sum ? `Çıkarılırsan ${tl(sev.sum)} tazminat alırsın; kendin ayrılırsan almazsın.` : "Kendin ayrılırsan yalnız çalıştığın günlerin parasını alırsın."}</p>${old}${act(asking === "istifa" ? "istifa:evet" : "istifa:sor", asking === "istifa" ? "Eminim, istifa ediyorum" : "İstifa et", "", asking === "istifa" ? "hang" : "")}`;

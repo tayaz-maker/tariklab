@@ -11,6 +11,7 @@ import { pick2, rnd2 } from "../../core/rng.ts";
 import { bump } from "../stats.ts";
 import { remember } from "../people/memory.ts";
 import { rumour } from "../people/gossip.ts";
+import { cayYeri, oranin } from "../people/yerel.ts";
 import { semtAdi } from "../../world/areas/index.ts";
 import { evSahibi } from "../player.ts";
 import { heatingSeason, usesStove } from "./winter.ts";
@@ -19,7 +20,7 @@ import { turfDef } from "../../world/crime/turf.ts";
 import { SPOTS, homeOfTier } from "../../world/district.ts";
 import { PLAN, text, voice } from "../phone.ts";
 import { atWorkAt, engaged, nerede } from "../work/career.ts";
-import { ekranda, nextClass, schoolAt } from "../work/school.ts";
+import { donemTl, ekranda, nextClass, schoolAt } from "../work/school.ts";
 import { keepsShopAt, monthBill, shopName } from "../work/shop.ts";
 import { kindOf } from "../../world/work/shops.ts";
 import { schoolOf } from "../../world/work/schools.ts";
@@ -30,6 +31,11 @@ import { kidDates } from "../family/child.ts";
 import { visits } from "../body/clinic.ts";
 import { roofDates } from "../money/dues.ts";
 import { wheelDates } from "../street/garage.ts";
+import { lehceDates } from "../street/lehce.ts";
+import { yurdu } from "../street/sinir.ts";
+import { burasi, evSemti, ulkesi } from "../yer.ts";
+import { sghDates } from "../work/sgh.ts";
+import { ucusDates } from "../street/ucus.ts";
 import { caperDates } from "../crime/caper.ts";
 import { fateDates } from "../body/fate.ts";
 import { shadeDates } from "../crime/shade.ts";
@@ -169,7 +175,7 @@ export function nameTime(w: World, n: Npc, at: number, ref = ""): string {
   if (!why) {
     promise(w, n, at, home, turns);
     text(w, n.id, words(w, n, "olur", at), { read: true });
-    return `Sözleştiniz: ${whenWord(w, at)}, ${home ? "senin evin" : "çay ocağı"}.`;
+    return `Sözleştiniz: ${whenWord(w, at)}, ${home ? "senin evin" : oranin(w, "çay ocağı")}.`;
   }
   const other = slots(w, n, Math.max(at - 3 * 60, minuteOf(w) + 60), 1)[0];
   if (!other) {
@@ -182,7 +188,7 @@ export function nameTime(w: World, n: Npc, at: number, ref = ""): string {
 /** Write a promise down. */
 export function promise(w: World, n: Npc, at: number, home = false, put = 0): Meet {
   const p = w.player,
-    t: Meet = { who: n.id, m: at, place: home ? "Evin" : "Karabatak Çay Ocağı", x: 11.5, y: 16.5, st: "soz", ...(home ? { home } : {}), ...(put ? { put } : {}) };
+    t: Meet = { who: n.id, m: at, ...cayYeri(w), ...(home ? { place: "Evin" } : {}), st: "soz", ...(home ? { home } : {}), ...(put ? { put } : {}) };
   if (home) {
     const s = SPOTS[`${homeOfTier(p.home.tier)}.misafir`];
     [t.x, t.y] = [s.x, s.y];
@@ -286,7 +292,7 @@ export function agenda(w: World, days = 31): Entry[] {
       place = (at: number): string => `${s.name}, ${ekranda(at) ? "evde ekranda" : s.semt ? "kampüste" : s.ferry ? "iskelede" : "Sahaf Pasajı üst kat"}`;
     if (next) add("ders", next, "defter", "Ders", place(next));
     if (!a.frozen) add("sinav", a.exam, "defter", a.again ? "Bütünleme" : "Sınav", place(a.exam), { heavy: true });
-    else add("harc", m, "para", "Harç bekliyor", `${tl(s.month)} · kaydın donuk`, { heavy: true });
+    else add("harc", m, "para", "Harç bekliyor", `${tl(s.donem ? donemTl(w, s) : s.month)} · kaydın donuk`, { heavy: true });
   }
   if (p.service.st === "cagri") add("yoklama", p.service.due, "haber", "Yoklama için son gün", "Telefon › Okul", { heavy: true });
   if (p.service.st === "tecil" && !p.service.f.okul) add("tecil", p.service.due, "haber", "Tecilin bitiyor", "şube yeniden soracak");
@@ -322,6 +328,9 @@ export function agenda(w: World, days = 31): Entry[] {
   if (allHere()) for (const q of halDates(w)) add(`hal:${q.id}`, q.m, "davet", q.title, q.note, { heavy: q.heavy });
   if (allHere()) for (const q of [...aksDates(w), ...disDates(w)]) add(`aks:${q.id}`, q.m, "davet", q.title, q.note);
   if (allHere()) for (const q of wheelDates(w)) add(q.id, q.m, q.id === "bulusma" ? "yildiz" : "arac", q.title, q.note);
+  if (allHere()) for (const q of ucusDates(w)) add("ucus", q.m, "bavul", q.title, q.note, { heavy: true });
+  if (allHere()) for (const q of sghDates(w)) add("sghharc", q.m, "para", q.title, q.note, { heavy: true });
+  if (allHere()) for (const q of lehceDates(w)) add("lehce", q.m, "defter", q.title, q.note, { heavy: true });
   if (p.licence.st === 1) add("kurs", p.licence.at, "arac", "Sürücü kursu bitiyor", "sonra sınav");
   if (p.law.trial) add("dava", p.law.trial, "polis", "Duruşma", p.law.lawyer === 2 ? "Av. Selim Bey hazır" : p.law.lawyer ? "baro avukatı bakacak" : "avukatın yok", { heavy: true });
   if (p.crew.raid?.come) add("baskin", p.crew.raid.m, "tayfa", `Baskın · ${turfDef(p.crew.raid.turf).name}`, "köşede olacağına söz verdin", { heavy: true });
@@ -348,7 +357,7 @@ export function agenda(w: World, days = 31): Entry[] {
   if (fam?.visit) add("misafirlik", m < fam.visit.from ? fam.visit.from : fam.visit.until, "aile", m < fam.visit.from ? "Memleketten geliyorlar" : "Memlekete dönüyorlar", "evde ol, kapı çalınca üzülmesinler");
   if (fam?.debt) add("evborcu", Math.max(m, fam.due), "para", "Eve borcunun günü", `${tl(fam.debt)} · faizsiz, dilsiz değil`, { heavy: m > fam.due });
   const feast = feastFrom(day);
-  add("bayram", feast.day * DAY + hm(8), "takvim", feast.name, `${feast.days} gün · memlekette sofra kurulur`);
+  if (yurdu(w) === "tr" || ulkesi(evSemti(w)) === "tr") add("bayram", feast.day * DAY + hm(8), "takvim", feast.name, `${feast.days} gün · memlekette sofra kurulur`);
   if (p.ortak?.f.cik) add("ortak", p.ortak.f.cik, "hayat", "Ev arkadaşın çıkıyor", p.ortak.owed ? `borcu ${tl(p.ortak.owed)}` : "bir raf boşalacak");
   for (const q of kidDates(w, days)) add(q.id, q.m, "aile", q.title, q.note);
   for (const q of visits(w)) add(`kontrol:${q.k}`, Math.max(m, q.m), "saglik", `${q.name}: kontrol`, "Köşe Han, giriş kat");
@@ -356,6 +365,6 @@ export function agenda(w: World, days = 31): Entry[] {
   if (p.love.expecting) add("bebek", p.love.expecting, "saglik", "Bebek bekleniyor", "aşağı yukarı");
   if (p.love.divorce) add("bosanma", p.love.divorce.until, "polis", "Boşanma davası", "karar günü", { heavy: true });
   if ((p.story.hasan?.f.meets ?? 0) > 0) add("toplanti", (day + ((3 - dowOf(m) + 7) % 7)) * DAY + hm(20) + (dowOf(m) === 3 && todOf(m) > hm(21, 30) ? 7 * DAY : 0), "konus", "Perşembe toplantısı", "muhtarlığın alt katı");
-  if (!marketOpen(m)) add("pazar", (day + ((1 - dowOf(m) + 7) % 7) + (dowOf(m) === 1 && todOf(m) >= hm(18) ? 7 : 0)) * DAY + hm(7, 30), "tokluk", "Salı pazarı", "sabah tezgâhlara el lazım");
+  if (!marketOpen(m) && ulkesi(burasi(w)) === "tr") add("pazar", (day + ((1 - dowOf(m) + 7) % 7) + (dowOf(m) === 1 && todOf(m) >= hm(18) ? 7 : 0)) * DAY + hm(7, 30), "tokluk", "Salı pazarı", "sabah tezgâhlara el lazım");
   return out.sort((a, b) => a.m - b.m || a.id.localeCompare(b.id));
 }

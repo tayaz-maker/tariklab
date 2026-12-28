@@ -89,6 +89,81 @@ const HIZLI: Arac = {
     return g.line();
   }),
 };
+// Warsaw. Both fleets have black glazed doors, with a button just inside the leading edge.
+const SARI = 0xffcd26, KIRMIZI = 0xd32439, LASTIK = 0x211d35;
+function camKapi(g: Pix, x: number, w: number, h: number): void {
+  kanat(g, x, 16, w, h, LASTIK);
+  for (const a of [x + 2, x + w / 2 + 2]) {
+    g.r(a, 18, w / 2 - 4, h - 8, 0x304768).r(a, 18, w / 2 - 4, 3, 0x506a86);
+    g.l(a + 1, 37, a + w / 2 - 6, 24, 0x678cab).r(a + 2, 42, 1, h - 33, 0xe9a841);
+  }
+  g.r(x, 14 + h, w, 2, 0x908e9a).r(x + w - 6, 44, 5, 5, OUT).r(x + w - 5, 45, 3, 3, 0x84ea79);
+}
+// Uneven snow on the roof pods and narrow ledges below the windows.
+function birikinti(g: Pix, x: number, y: number, w: number): void {
+  g.r(x, y, w, 2, 0xd6eafa).r(x + 1, y, w - 2, 1, 0xffffff);
+  for (let i = 2; i < w - 6; i += 11) g.r(x + i, y - 1, 2 + (x + i) % 5, 1, 0xf7fcff).p(x + i + 1, y + 2, 0xb2c8e6);
+}
+const VARSOVA_OTOBUS: Arac = {
+  ...OTOBUS, ic: ["#fff0d8", "#b43644"],
+  govde: (q) => pic(`yol:waw:bus:${q.nereye}:${+q.kar}`, () => {
+    const g = new Pix(276, 86);
+    g.r(3, 7, 270, 65, SARI); kose(g, 3, 7, 270, 65, 6);
+    g.r(8, 6, 258, 2, 0xffec8b).r(36, 2, 60, 5, 0x9faabe).r(38, 2, 56, 2, 0xd8dfeb);
+    for (let x = 41; x < 90; x += 4) g.r(x, 4, 2, 2, 0x4d5771);
+    g.r(4, 14, 268, 34, LASTIK).r(254, 43, 19, 8, LASTIK).r(4, 48, 221, 2, 0xffe780);
+    g.r(3, 60, 270, 10, KIRMIZI).r(4, 60, 268, 1, 0xff4b42).r(4, 67, 267, 3, 0x951d39).r(8, 70, 260, 2, OUT);
+    for (const [x, y, w, h] of OTOBUS.cam) {
+      g.r(x, y, w, h, 0x24304e);
+      if (q.kar && x < 250) birikinti(g, x + 1, y + h + 1, w - 5);
+    }
+    for (const x of [100, 138, 179, 224]) g.r(x, 50, 1, 17, 0xa85d35);
+    for (const x of OTOBUS.teker) g.e(x, 72, 17, 16, 0x71223a).e(x, 72, 15, 14, OUT);
+    for (const x of [12, 63, 104, 184, 258]) g.r(x, 62, 5, 3, LASTIK).r(x + 1, 63, 3, 1, 0xffc450);
+    for (let i = 0; i < 4; i++) g.r(11, 51 + 2 * i, 14, 1, 0x914537);
+    camKapi(g, 68, 28, 52); camKapi(g, 226, 26, 52);
+    g.r(3, 51, 4, 13, LASTIK).r(3, 53, 3, 6, 0xf32744).r(3, 60, 3, 2, 0xffaa20);
+    g.r(263, 55, 10, 8, LASTIK).r(265, 56, 8, 5, 0xfff6c0).r(262, 10, 13, 2, OUT).r(271, 12, 4, 11, OUT).r(273, 13, 2, 8, 0x7388aa);
+    const ad = q.nereye.toLocaleUpperCase("pl"), n = wordWidth(ad) + 8;
+    g.r(104, 4, n, 12, OUT).put(word(ad, 0xffb23f), 108, 5);
+    if (q.kar) { birikinti(g, 11, 5, 24); birikinti(g, 38, 1, 56); birikinti(g, 104, 3, n); birikinti(g, 214, 5, 42); }
+    return g.line();
+  }),
+};
+const VARSOVA_TRAM: Arac = {
+  ...HIZLI, ic: ["#ffedc8", "#ba3648"],
+  cam: [[18, 20, 58, 32], [118, 20, 40, 32], [171, 20, 39, 32], [254, 20, 36, 32]],
+  govde: (q) => pic(`yol:waw:tram:${+q.kar}`, () => {
+    const g = new Pix(312, 88);
+    // A continuous crimson brow, split by the bellows and the recessed pantograph base.
+    g.r(3, 9, 306, 70, SARI); kose(g, 3, 9, 306, 70, 14);
+    g.r(19, 5, 270, 11, KIRMIZI).r(12, 9, 284, 7, KIRMIZI).r(21, 5, 266, 1, 0xff6461);
+    g.r(46, 2, 66, 3, 0x989bab).r(139, 4, 20, 3, LASTIK).r(209, 2, 48, 3, 0x989bab);
+    g.r(7, 16, 287, 40, LASTIK).r(10, 56, 283, 2, 0xffed90).r(9, 70, 289, 5, 0xe39821);
+    for (const x of [30, 125, 250]) {
+      for (const a of [x + 7, x + 26]) g.e(a, 81, 6, 5, OUT).e(a, 81, 3, 2, 0x78768c);
+      g.r(x, 75, 33, 6, LASTIK).r(x + 2, 75, 29, 2, 0x554e6a);
+      for (let i = 0; i < 6; i++) g.r(x + i * 4, 64, 2, 4, 0xab5b31);
+    }
+    for (const [x, y, w, h] of VARSOVA_TRAM.cam) {
+      g.r(x, y, w, h, 0x24304e);
+      if (q.kar) birikinti(g, x + 2, y + h + 2, w - 7);
+    }
+    camKapi(g, 80, 34, 60); camKapi(g, 214, 34, 60);
+    g.r(159, 6, 11, 73, OUT);
+    for (const x of [160, 163, 166]) g.r(x, 7, 2, 70, 0x49405d).r(x, 8, 1, 68, 0x89869e);
+    // Long swept-back windscreen at the cab, above the paired low headlamps.
+    for (let i = 0; i < 40; i++) {
+      const k = Math.min(309, 293 + Math.floor(i * 0.55));
+      g.r(k, 16 + i, 18, 1, -1).r(291, 16 + i, k - 291, 1, LASTIK);
+      if (i > 7 && i < 38) g.r(293, 16 + i, k - 296, 1, 0x416587);
+    }
+    g.l(294, 30, 303, 48, 0xabdaec).r(298, 59, 11, 7, LASTIK).r(299, 60, 3, 4, 0xffd377).r(304, 60, 5, 4, 0xfff7d8);
+    g.r(3, 59, 6, 6, LASTIK).r(3, 60, 4, 4, 0xfb3852).r(282, 74, 21, 3, LASTIK);
+    if (q.kar) for (const [x, y, w] of [[20, 4, 26], [46, 1, 65], [111, 4, 26], [170, 4, 39], [209, 1, 47], [256, 4, 34]]) birikinti(g, x, y, w);
+    return g.line();
+  }),
+};
 // The suburban train: longer than anything else on rails above the ground, with two pairs of doors, in the colour of its line.
 const BANLIYO: Arac = {
   w: 396, h: 96, kapi: 118, odak: 150, taban: 68, teker: [], r: 0, fener: [389, 66], kanat: [100, 18, 36, 64], tutamak: true,
@@ -228,14 +303,38 @@ export const gelis = (q: Sahne, a: { w: number; odak: number }): number => {
 function durak(c: Ctx, q: Sahne, x: number, yer: number, ad: string, renk: string, harf: string): void {
   if (x < -90 || x > q.W + 90) return;
   const cv = pic(`yol:durak:${renk}:${harf}`, () => new Pix(20, 66).r(9, 14, 3, 50, 0x3a3550).r(9, 14, 1, 50, 0x7a7498).r(6, 60, 9, 5, 0x2a2540).e(10, 9, 9, 9, hex(renk)).e(10, 9, 7.4, 7.4, 0xffffff).e(10, 9, 6.4, 6.4, hex(renk)).put(word(harf, 0xffffff), 10 - Math.floor(wordWidth(harf) / 2), 4).line()),
-    t = yazi(ad.toLocaleUpperCase("tr"), "#ffffff", "#1c2f6a");
+    t = yazi(ad.toLocaleUpperCase(q.il === "varsova" ? "pl" : "tr"), "#ffffff", "#1c2f6a");
   c.drawImage(saatinde(cv, q), Math.round(x) - 10, yer - 60);
-  c.drawImage(isik(q).dark > 0.5 ? t : saatinde(t, q), Math.round(x) - Math.round(t.width / 2), yer - 34);
+  // a long name goes on to the right: whoever waits stands on the left of the pole
+  c.drawImage(isik(q).dark > 0.5 ? t : saatinde(t, q), Math.round(x) - Math.min(19, Math.round(t.width / 2)), yer - 34);
+}
+
+// Condensation stays with the pane, not the reflections. The centre has been wiped clear by hand.
+function buguluCam(c: Ctx, a: Arac, x: number, y: number): void {
+  const sis = pic(`yol:waw:bugu:${a.w}`, () => {
+    const g = new Pix(a.w, a.h);
+    for (const [u, v, w, h] of a.cam) {
+      const cx = u + Math.floor(w / 2), cy = v + Math.floor(h / 2);
+      g.r(u, v, w, h, 0xb6d7f0).r(u, v + h - 3, w, 3, 0xf2fbff);
+      g.e(cx, cy, w * 0.42, h * 0.34, -1).e(cx + 1, cy + 3, w * 0.39, h * 0.29, -1);
+      for (let i = 3; i < w; i += 7) {
+        const n = (i + u) % 4;
+        g.r(u + i, v, 1, n + 1, 0xdff6ff).r(u + i - 2, v + h - n - 4, 1, n + 2, 0xffffff).p(u + i, v + h - 2, 0x6e99ba);
+      }
+    }
+    return g;
+  });
+  c.globalAlpha = 0.47;
+  c.drawImage(sis, x, y);
+  c.globalAlpha = 1;
 }
 
 /** One of the vehicles on the city's streets. */
 export function sokakta(c: Ctx, q: Sahne): void {
-  const tram = q.tur === "tramvay", a = tram ? (q.banliyo ? BANLIYO : q.eski ? TRAMVAY : HIZLI) : ARACLAR[q.tur as keyof typeof ARACLAR], yer = Math.round(q.H * (q.H > q.W ? 0.72 : 0.8)),
+  const tram = q.tur === "tramvay", varsova = q.il === "varsova", eski = q.eski && !varsova,
+    a = tram ? (q.banliyo ? BANLIYO : eski ? TRAMVAY : varsova ? VARSOVA_TRAM : HIZLI)
+      : varsova && q.tur === "otobus" ? VARSOVA_OTOBUS : ARACLAR[q.tur as keyof typeof ARACLAR],
+    yer = Math.round(q.H * (q.H > q.W ? 0.72 : 0.8)),
     ust = yer - (tram ? 24 : 34), ufuk = ust - 26, x = gelis(q, a), y = yer - 6 - a.h + sallan(q) + (a.r ? 0 : 2), l = isik(q), xr = gelis({ ...q, t: 1 }, a);
   gokyuzu(c, q, ufuk);
   silueti(c, q, ufuk);
@@ -250,21 +349,22 @@ export function sokakta(c: Ctx, q: Sahne): void {
   }
   geceCok(c, q, 0, ust - 7, q.W, q.H);
   sokakIsik(c, q, ust);
-  const gx = xr + a.kapi + 44, ad = q.banliyo ? "B" : tram ? "T" : "D", renk = q.banliyo ? (q.renk ?? "#1f6fb0") : tram ? "#c8283a" : "#1f4ab0", ayak = yer + 26;
+  const gx = xr + a.kapi + 44, ad = q.banliyo ? "B" : tram ? "T" : a === VARSOVA_OTOBUS ? "A" : "D", renk = q.banliyo ? (q.renk ?? "#1f6fb0") : tram ? "#c8283a" : "#1f4ab0", ayak = yer + 26;
   if (tram) {
     // the pole that leans on the wire, and the spark where they touch
-    const px = x + (q.eski ? 96 : 150), ty = yer - 132;
+    const px = x + (eski ? 96 : 150), ty = yer - 132;
     c.fillStyle = "#1a1230";
-    if (q.eski) for (let k = 0; k < y + 4 - ty; k++) c.fillRect(px - Math.round(k * 0.5) + 14, y + 4 - k, 2, 1);
+    if (eski) for (let k = 0; k < y + 4 - ty; k++) c.fillRect(px - Math.round(k * 0.5) + 14, y + 4 - k, 2, 1);
     else for (let k = 0; k < (y + 6 - ty) / 2; k++) { c.fillRect(px + k, y + 6 - k, 2, 1); c.fillRect(px + Math.round((y + 6 - ty) / 2) - k, y + 6 - Math.round((y + 6 - ty) / 2) - k, 2, 1); }
-    const kx = q.eski ? px + 14 - Math.round((y + 4 - ty) * 0.5) : px;
+    const kx = eski ? px + 14 - Math.round((y + 4 - ty) * 0.5) : px;
     if (q.hiz > 0.4 && Math.sin(q.s * 23) + Math.sin(q.s * 7.7) > 1.25) { isilti(c, kx, ty, 22, "#a8e8ff", 0.9); c.fillStyle = "#ffffff"; c.fillRect(kx - 2, ty - 1, 5, 3); c.fillRect(kx, ty - 4, 1, 9); }
   }
   c.fillStyle = "#1c103466";
   c.fillRect(x + 6, yer - 7, a.w - 12, 5);
   c.drawImage(saatinde(a.govde(q), q, 0.3), x, y);
-  if (a.tabela && l.dark > 0.3) { const ad = q.nereye.toLocaleUpperCase("tr"); isilti(c, x + a.tabela[0] + 24, y + a.tabela[1] + 5, 26, "#ff9a30", l.dark * 0.7); c.drawImage(pic(`yol:led:${ad}:${q.tur}`, () => word(ad, hex(q.tur === "otobus" ? "#ffb23f" : "#ffffff"))), x + (q.tur === "otobus" ? a.tabela[0] : Math.round(76 - (wordWidth(ad) + 8) / 2) + 4), y + a.tabela[1]); }
+  if (a.tabela && l.dark > 0.3) { const ad = q.nereye.toLocaleUpperCase(varsova ? "pl" : "tr"); isilti(c, x + a.tabela[0] + 24, y + a.tabela[1] + 5, 26, "#ff9a30", l.dark * 0.7); c.drawImage(pic(`yol:led:${ad}:${q.tur}`, () => word(ad, hex(q.tur === "otobus" ? "#ffb23f" : "#ffffff"))), x + (q.tur === "otobus" ? a.tabela[0] : Math.round(76 - (wordWidth(ad) + 8) / 2) + 4), y + a.tabela[1]); }
   icini(c, q, a, x, y, q.t > 0.18);
+  if (q.kar && (a === VARSOVA_OTOBUS || a === VARSOVA_TRAM)) buguluCam(c, a, x, y);
   kapisi(c, q, a, x, y);
   for (const t of a.teker) teker(c, x + t, yer - 6 - a.r, a.r, q);
   if (q.tur === "dolmus") para(c, q, a, x, y);

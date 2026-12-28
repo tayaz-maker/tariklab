@@ -4,7 +4,8 @@ import { FIRST, addServices, isKnown, know } from "../district.ts";
 import { WOMEN } from "../people.ts";
 import { mapOf } from "../plan.ts";
 import { mbYolu } from "../metrobus.ts";
-import { ilceOf } from "../turkiye.ts";
+import { ilOf, ilceOf } from "../turkiye.ts";
+import { ulkeOf, yurtdisi } from "../ulke.ts";
 import { dative, dativeOf, locative, locativeOf } from "../../core/suffix.ts";
 import type { Post } from "../work/jobs.ts";
 import type { Moment } from "../work/moments.ts";
@@ -14,11 +15,11 @@ import type { Kapi, Semt } from "./semt.ts";
 import type { Mekan } from "./mekan.ts";
 import { KAPIDA } from "./kapida.ts";
 
-export type Kayit = { id: string; ad: string; ilce: string; /** Branch address on the phone, even before the map has been fetched. */ sube?: string; /** The coaches from other cities stop there: one place in each city. */ otogar?: true; /** What rooms cost there against the rest of its district: the middle of it is dearer. */ kat?: number; /** What every name in it begins with. */ on?: string; /** The station one takes the train from, as world/ulasim.ts writes it, and how many minutes it is on foot from where one asks. */ istasyon?: string; yuru?: number; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }>; /** What the paper of the street prints about it, once, to whoever has not been there. */ haber?: string };
+export type Kayit = { id: string; ad: string; ilce: string; /** Branch address on the phone, even before the map has been fetched. */ sube?: string; /** The coaches from other cities stop there: one place in each city. */ otogar?: true; /** The bus from the airport stops there, for whoever comes from another country: one place in a country, or two. */ havalimani?: true; /** What rooms cost there against the rest of its district: the middle of it is dearer. */ kat?: number; /** What every name in it begins with. */ on?: string; /** The station one takes the train from, as world/ulasim.ts writes it, and how many minutes it is on foot from where one asks. */ istasyon?: string; yuru?: number; /** The name is something's something (Saat-çayırı), and takes its endings with an n. */ nin?: true; /** Not there for Daramcık, which is never fetched. */ getir?: () => Promise<{ semt: Semt }>; /** What the paper of the street prints about it, once, to whoever has not been there. */ haber?: string };
 export const SEMTLER: Kayit[] = [
   { id: FIRST, ad: "Daramcık", ilce: "kadikoy", otogar: true, istasyon: "Ayrılık Çeşmesi", yuru: 8 },
   { id: "kadikoy", on: "kad.", ad: "Kadıköy", ilce: "kadikoy", sube: "Saatli Han", kat: 1.2, istasyon: "Kadıköy", yuru: 2, getir: () => import("./istanbul/kadikoy/kadikoy.ts"),
-    haber: "Kadıköy'e artık her yerden yol var: iskeleden vapur, Kanal durağından otobüs, rıhtımdan yürüyerek on sekiz dakika. Boğa yerinde duruyor, plakçı eleman arıyor." },
+    haber: "Kadıköy'e artık her duraktan yol var: tramvaydan inme, Altıyol'a kadar gider. Kanal durağından otobüs, rıhtımdan yürüyerek on sekiz dakika. Boğa yerinde duruyor, plakçı eleman arıyor." },
   { id: "cankaya", on: "cnk.", ad: "Çankaya", ilce: "cankaya", sube: "İlik Han", otogar: true, istasyon: "Kızılay", yuru: 2, getir: () => import("./ankara/cankaya/cankaya.ts"),
     haber: "Yokuş Han’dan Ankara otobüsüne bin, AŞTİ servisiyle Kızılay’a çık. Güvenpark’ta dolmuşçular sesleniyor, Hiza Cilt eleman arıyor." },
   { id: "ulus", on: "uls.", ad: "Ulus", ilce: "altindag", sube: "Kantarcı Han", istasyon: "Ulus", yuru: 3, getir: () => import("./ankara/altindag/ulus.ts"),
@@ -85,7 +86,31 @@ export const SEMTLER: Kayit[] = [
     haber: "Ümraniye’de metrodan çıkınca fırın kokusunu izle. Sabah servisini beklerken aynı bankta gece vardiyasıyla tanışırsın." },
   { id: "sariyer", on: "sar.", ad: "Sarıyer", ilce: "sariyer", sube: "Yokuş Han", istasyon: "Boğaziçi Üniversitesi", yuru: 2, getir: () => import("./istanbul/sariyer/sariyer.ts"),
     haber: "Hisarüstü’nde metrodan çık. Bir yanda kütüphane, bir yanda Güney Kapı. Hangisine gideceğini çimde oturanlara sorma." },
+  { id: "gaziosmanpasa", on: "gop.", ad: "Gaziosmanpaşa", ilce: "gaziosmanpasa", sube: "Yokuş Han", istasyon: "Taşköprü", yuru: 14, getir: () => import("./istanbul/gaziosmanpasa/gaziosmanpasa.ts"),
+    haber: "Taşköprü’den meydana çık. Alt katta paça kıvrılır, üst katta kira konuşulur." },
+  { id: "beykoz", on: "byk.", ad: "Beykoz", ilce: "beykoz", sube: "İnci Han", getir: () => import("./istanbul/beykoz/beykoz.ts"),
+    haber: "Kanlıca’da inince yoğurdu al, vapurun düdüğünü dinle. Köşkteki davetin öteki kapısı Göksu’ya açılıyor." },
+  { id: "bakirkoy", on: "bkr.", ad: "Bakırköy", ilce: "bakirkoy", sube: "Peron Han", istasyon: "Özgürlük Meydanı", yuru: 2, getir: () => import("./istanbul/bakirkoy/bakirkoy.ts"),
+    haber: "Özgürlük Meydanı’nda tren yolcusu tiyatro kuyruğuna karışır. Eski iskeleden tekne kalkmıyor, kıyıdan bisikletle dön." },
+  { id: "atasehir", on: "ats.", ad: "Ataşehir", ilce: "atasehir", sube: "Tuğla Han", istasyon: "İçerenköy", yuru: 3, getir: () => import("./istanbul/atasehir/atasehir.ts"),
+    haber: "İçerenköy’den yukarı bakınca önce vinçleri görürsün. Akşam servisleri dönünce çarşıdaki son masa boşalır." },
+  { id: "emirgan", on: "emg.", ad: "Emirgan", ilce: "sariyer", sube: "Revak Han", getir: () => import("./istanbul/sariyer/emirgan.ts"),
+    haber: "Vapurdan inince çay bahçesi, yukarıda üç köşk. Lale zamanı tepeden deniz görünür de korunun toprağı görünmez." },
+  { id: "staremiasto", on: "stm.", ad: "Stare Miasto", ilce: "srodmiescie", sube: "Kiremit Han", istasyon: "Ratusz Arsenał", yuru: 12, getir: () => import("./varsova/srodmiescie/staremiasto.ts"),
+    haber: "Ratusz Arsenał’dan sütuna yürü. Ressama oturmadan önce kâğıdın iki yüzünün de fiyatını sor." },
+  { id: "praga", on: "prg.", ad: "Praga-Północ", ilce: "pragapolnoc", sube: "Kalay İş Hanı", istasyon: "Dworzec Wileński", yuru: 2, getir: () => import("./varsova/pragapolnoc/praga.ts"),
+    haber: "Dworzec Wileński çıkışında kubbelere bak. Targowa’dan pazara in, Ząbkowska’da kapısı aralık avluları say." },
+  { id: "wola", on: "wol.", ad: "Wola", ilce: "wola", sube: "Vardiya İş Hanı", istasyon: "Rondo Daszyńskiego", yuru: 1, getir: () => import("./varsova/wola/wola.ts"),
+    haber: "M2’den çıkınca başını kaldır. Kuleler öğle güneşini karşı kaldırıma taşıyor. Akşam açık bir lokanta için eski bloklara sap." },
+  { id: "zoliborz", on: "zol.", ad: "Żoliborz", ilce: "zoliborz", sube: "Çınarlı Han", istasyon: "Plac Wilsona", yuru: 1, getir: () => import("./varsova/zoliborz/zoliborz.ts"),
+    haber: "Plac Wilsona’da in. Bir tarafta matineye son bilet, öbür tarafta köpeğiyle üçüncü turuna çıkan bir yazar var." },
+  { id: "wilanow", on: "wil.", ad: "Wilanów", ilce: "wilanow", sube: "Söğüt İş Hanı", getir: () => import("./varsova/wilanow/wilanow.ts"),
+    haber: "Tramvay yeni evlerin önünden geçer. Oś Królewska’da inip saraya doğru yürü. Gölün üstünde yaprak mı var, nilüfer mi, yakından bak." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
+  { id: "srodmiescie", on: "srd.", ad: "Śródmieście", ilce: "srodmiescie", sube: "Bez Çanta İş Hanı", istasyon: "Centrum", yuru: 2, getir: () => import("./varsova/srodmiescie/srodmiescie.ts"),
+    haber: "Centrum’dan çıkınca sarayın saatine bak. Chmielna’da akşam, dükkânlar kapanıp avlular açılınca başlıyor." },
+  { id: "mokotow", on: "mok.", ad: "Mokotów", ilce: "mokotow", sube: "Yeşil Merdiven İş Hanı", istasyon: "Pole Mokotowskie", yuru: 1, getir: () => import("./varsova/mokotow/mokotow.ts"),
+    haber: "Pole Mokotowskie’de çimden kalkıp SGH’ye yetişirsin. Domaniewska’da sekiz buçukta ofisin camını görür, dokuzda kapısına varırsın." },
 ];
 export const semtAdi = (id: string): string => SEMTLER.find((s) => s.id === id)?.ad ?? id;
 /** To a quarter, and in one: "Daramcık'a", "Feneryolu'nda". */
@@ -127,22 +152,32 @@ export function rayGunu(from: string, to: string): number | null {
   return (raylar[`${il}|${a.istasyon}|${b.istasyon}`] ??= ilkGun(il, a.istasyon, b.istasyon));
 }
 export const rayYolu = (from: string, to: string, gun: number): RayYolu | null => (rayGunu(from, to) === null ? null : rayla(ilceOf(kayitOf(from)!.ilce)!.il, kayitOf(from)!.istasyon!, kayitOf(to)!.istasyon!, gun));
+/** Daramcık is a part of Kadıköy, and one tram runs through both (the owner's word, 28 December 2026): from any of its stops one can stay on it to the other. */
+export const TRAMLA: Record<string, string> = { [FIRST]: "kadikoy", kadikoy: FIRST };
+/** "Daramcık · Kadıköy, İstanbul"; and where a quarter is the middle of its district, "Kadıköy · İstanbul". */
+export const tamAdi = (id: string): string => {
+  const d = ilceOf(kayitOf(id)?.ilce ?? ""), il = d && ilOf(d.id)?.ad;
+  return d ? `${semtAdi(id)} · ${d.ad === semtAdi(id) ? il : `${d.ad}, ${il}`}` : semtAdi(id);
+};
 /** Whether a way out leads anywhere: a coach goes to another city, to where the coaches stop there (the rest of that city is reached from it), a boat to where there is water, the rest within the city. */
 export const gider = (from: string, k: Kapi, to: Kayit): boolean =>
-  to.id !== from && (ilceOf(to.ilce)?.il !== ilceOf(kayitOf(from)?.ilce ?? "")?.il) === (k.tur === "otogar") &&
+  to.id !== from && (ilceOf(to.ilce)?.il !== ilceOf(kayitOf(from)?.ilce ?? "")?.il) === (k.tur === "otogar" || k.tur === "havalimani") &&
+  // to another country one flies, and nothing else goes there
+  yurtdisi(to.ilce, kayitOf(from)?.ilce ?? "") === (k.tur === "havalimani") && (k.tur !== "havalimani" || !!to.havalimani) &&
   (k.tur !== "otogar" || !!to.otogar) &&
   // one comes to an island by boat, and leaves the car on the shore
   (k.tur !== "durak" || !(ilceOf(to.ilce)?.ada || ilceOf(kayitOf(from)?.ilce ?? "")?.ada)) &&
   (k.tur !== "yaya" || to.ilce === kayitOf(from)?.ilce) &&
   (k.tur !== "metro" || rayGunu(from, to.id) !== null) &&
   (k.tur !== "metrobus" || !!mbYolu(from, to.id)) &&
+  (k.tur !== "tramvay" || TRAMLA[from] === to.id) &&
   (k.tur !== "iskele" || (kapilarOf(to.id).length ? kapilarOf(to.id).some((q) => q.tur === "iskele") : !!ilceOf(to.ilce)?.kiyi));
 /** The same for the way out that stands at a place. */
 export const seferVar = (from: string, x: number, y: number): boolean => {
   const k = kapilarOf(from).find((q) => q.x === x && q.y === y);
   return !!k && SEMTLER.some((s) => gider(from, k, s));
 };
-const label = { iskele: "İskeleye in", durak: "Durakta bekle", metro: "Metroya in", metrobus: "Metrobüse çık", otogar: "Otogara gir", yaya: "Yürü" };
+const label = { iskele: "İskeleye in", durak: "Durakta bekle", metro: "Metroya in", metrobus: "Metrobüse çık", tramvay: "Tramvayı bekle", otogar: "Otogara gir", havalimani: "Havalimanı servisine bin", yaya: "Yürü" };
 const gates = (l: Kapi[]) => l.map((k) => ({ id: "kapi", label: `${label[k.tur]} · ${k.ad}`, x: k.x, y: k.y }));
 let open = false;
 /** Daramcık has had a pier and a stop all along; they lead somewhere as soon as there is somewhere else. */
@@ -172,7 +207,13 @@ export function ekle(id: string, s: Semt): void {
   // a paper on the door of the cheapest house: rooms to let
   const ev = s.plan.buildings.find((b) => b.id === s.plan.homes[0])?.res;
   const mekanlar = (s.mekanlar ?? []).map((q) => ({ id: `mekan:${q.id}`, label: `${KAPIDA[q.tur]} · ${q.ad}`, x: q.x, y: q.y }));
-  addServices(id, [...gates(s.kapilar), ...mekanlar, ...(s.mulk ? [ozelKapi(s.mulk)] : []), ...(ev && !s.plan.services.some((v) => v.id === "emlak") ? [{ id: "emlak", label: "Camdaki ilanı oku", x: ev[0] + 0.5, y: ev[1] + 0.5 }] : [])]);
+  // the office for foreigners, where a quarter abroad has the house for it (sim/street/daire.ts)
+  // and the school of economics, where the quarter has that (sim/work/sgh.ts)
+  const binada = ulkeOf(kayitOf(id)?.ilce ?? "") === "tr" ? [] : ([["daire", "Yabancılar Dairesi"], ["sgh", "SGH"]] as const).flatMap(([k, label]) => {
+    const b = s.plan.buildings.find((q) => q.id === s.on + k), d = b?.door?.out ?? b?.res;
+    return d ? [{ id: k, label, x: d[0] + 0.5, y: d[1] + 0.5 }] : [];
+  });
+  addServices(id, [...gates(s.kapilar), ...binada, ...mekanlar, ...(s.mulk ? [ozelKapi(s.mulk)] : []), ...(ev && !s.plan.services.some((v) => v.id === "emlak") ? [{ id: "emlak", label: "Camdaki ilanı oku", x: ev[0] + 0.5, y: ev[1] + 0.5 }] : [])]);
 }
 const yolda: Record<string, Promise<void>> = {};
 /** Fetch it, once; whoever asks again while it is on its way waits for the same one, and a road that was closed is tried again. */

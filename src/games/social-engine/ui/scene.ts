@@ -5,6 +5,7 @@ import { minuteOf, todOf } from "../core/time.ts";
 import { hash, hashStr } from "../core/rng.ts";
 import { Pix, blend, dk, hex, lt, type Ink } from "../render/pix.ts";
 import { FH, FW, LADY, faceLook, person, type Dir, type Pose } from "../render/folk.ts";
+import { memleket } from "../render/varsova/memleket.ts";
 import { inLaw, planOf } from "../sim/family/wedding.ts";
 
 export const PW = 176;
@@ -198,6 +199,8 @@ export const stamp = (c: CanvasRenderingContext2D, look: Look, x: number, feet: 
   c.drawImage(person(look, { dir: o.dir ?? 0, pose: o.pose ?? "idle", step: o.step ?? 0 }, o.flip), Math.round(x - FW / 2), feet - FH + 4);
 };
 
+/** What one stands on in the towns of Poland, and in the one across the water where many of theirs live. */
+export const TOPRAK_PL: Record<string, string> = { lodz: "#7c6f78", krakow: "#8a9a5a", gdansk: "#8f8794", lublin: "#7a9a4a", bialystok: "#6f9446", zakopane: "#dbe6f4", poznan: "#a8937a", londra: "#6a6c78" };
 /** The house at home, at this hour, with everybody who is left in front of it. */
 export function homePic(w: World): string {
   const f = w.player.family;
@@ -206,15 +209,18 @@ export function homePic(w: World): string {
     there = f.kin.filter((k) => k.alive && !(f.visit && k.id !== "kardes" && minuteOf(w) >= f.visit.from));
   return keep(`ev|${f.town}|${f.ev}|${t}|${there.map((k) => k.id).join()}|${w.seed}|${w.player.name}`, () => {
     const g = new Pix(W, H);
-    dither(g, 0, 44, SKY[t].map(hex));
-    g.r(0, 44, W, GROUND - 44, hex(SKY[t][2]));
-    if (t === "gece") {
-      for (let i = 0; i < 40; i++) g.p((i * 47) % W, (i * 29) % 30, hex("#cfc4ff"));
-      g.e(24, 12, 5, 5, hex("#fff2d0")).e(26.5, 11, 4.4, 4.4, hex("#1c1244"));
-    } else g.e(t === "aksam" ? 30 : 20, t === "aksam" ? 28 : 12, 6, 6, hex(t === "aksam" ? "#ffd86a" : "#fff2a0"));
-    land(g, f.town, t);
+    if (f.town in TOPRAK_PL) memleket(g, f.town, t);
+    else {
+      dither(g, 0, 44, SKY[t].map(hex));
+      g.r(0, 44, W, GROUND - 44, hex(SKY[t][2]));
+      if (t === "gece") {
+        for (let i = 0; i < 40; i++) g.p((i * 47) % W, (i * 29) % 30, hex("#cfc4ff"));
+        g.e(24, 12, 5, 5, hex("#fff2d0")).e(26.5, 11, 4.4, 4.4, hex("#1c1244"));
+      } else g.e(t === "aksam" ? 30 : 20, t === "aksam" ? 28 : 12, 6, 6, hex(t === "aksam" ? "#ffd86a" : "#fff2a0"));
+      land(g, f.town, t);
+    }
     house(g, f.ev, f.ev === "dagilmis" ? 0 : 30, t);
-    const soil = night(hex(f.town === "duisburg" ? "#6a6c78" : ["konya", "sivas", "diyarbakir", "antep"].includes(f.town) ? "#b8945e" : "#7a9a4a"), t);
+    const soil = night(hex(TOPRAK_PL[f.town] ?? (f.town === "duisburg" ? "#6a6c78" : ["konya", "sivas", "diyarbakir", "antep"].includes(f.town) ? "#b8945e" : "#7a9a4a")), t);
     g.r(0, GROUND, W, H - GROUND, soil).r(0, GROUND, W, 1, dk(soil, 0.7));
     for (let i = 0; i < 60; i++) g.p((i * 31) % W, GROUND + 2 + ((i * 7) % 8), i % 2 ? dk(soil, 0.5) : lt(soil, 0.5));
     const cv = backdrop(g),

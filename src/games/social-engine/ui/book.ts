@@ -1,6 +1,6 @@
 // The six pages of the notebook and their subpages.
 import type { World } from "../core/types.ts";
-import { CHAPTERS, GOALS, goalMet, nextGoal } from "../sim/time/goals.ts";
+import { bolumler, goalMet, hedefler, nextGoal } from "../sim/time/goals.ts";
 import { DAY, clockText, dateOf, dateText, minuteOf } from "../core/time.ts";
 import { count, tl } from "../core/money.ts";
 import { ageOf } from "../sim/work/career.ts";
@@ -9,9 +9,10 @@ import { STAT_KEYS, STAT_LABELS, grade } from "../sim/stats.ts";
 import { netWorth } from "../sim/money/finance.ts";
 import { homeOfTier, buildingById } from "../world/district.ts";
 import { semtAdi, semtte } from "../world/areas/index.ts";
-import { burasi } from "../sim/yer.ts";
+import { burasi, disarida } from "../sim/yer.ts";
 import { FERRIES } from "../sim/street/ferry.ts";
 import { yearLines } from "../sim/time/days.ts";
+import { kokOf } from "../world/family/pl.ts";
 import { FAITHS, ORIGINS, PEOPLE, isi } from "../world/people.ts";
 import type { Lead } from "../sim/time/guide.ts";
 import { icon } from "./icons.ts";
@@ -62,15 +63,15 @@ export function book(w: World, tab: string, svc: Counter, lead: Lead | null, per
   let body = "";
   if (tab === "goals") {
     // chapters already behind you, the one you are in and the one after it; the rest stay a surprise
-    const at = CHAPTERS.indexOf(nextGoal(w)?.chapter ?? CHAPTERS[CHAPTERS.length - 1]),
+    const at = bolumler(w).indexOf(nextGoal(w)?.chapter ?? bolumler(w)[bolumler(w).length - 1]),
       left = p.rent.due - m0;
     body = `<h2>Defter</h2>${seg([["goals", "Hedefler"], ["stories", "Hikâyeler"], ["raf", "Raf"]])}
       ${lead ? `<div class="now">${icon("hedef", 2)}<span><small>Sırada</small><b>${esc(lead.text)}</b></span>${lead.at || lead.app ? `<button class="btn primary" data-a="go">${lead.at ? "Git" : "Telefonu aç"}</button>` : ""}</div>` : ""}
       ${allHere() ? kartRow(w) : ""}${aimsOf(w)}
-      ${CHAPTERS.slice(Math.max(0, at - 1), at + 2).map((ch) => `<h3>${esc(ch)}</h3>${GOALS.filter((g) => g.chapter === ch).map((g) => `<div class="check ${goalMet(w, g) ? "done" : ""}"><i></i><span>${esc(g.text(w))}</span></div>`).join("")}`).join("")}
-      ${at + 2 < CHAPTERS.length ? `<p class="note">Daha ileride ${CHAPTERS.length - at - 2} bölüm daha var.</p>` : ""}
+      ${bolumler(w).slice(Math.max(0, at - 1), at + 2).map((ch) => `<h3>${esc(ch)}</h3>${hedefler(w).filter((g) => g.chapter === ch).map((g) => `<div class="check ${goalMet(w, g) ? "done" : ""}"><i></i><span>${esc(g.text(w))}</span></div>`).join("")}`).join("")}
+      ${at + 2 < bolumler(w).length ? `<p class="note">Daha ileride ${bolumler(w).length - at - 2} bölüm daha var.</p>` : ""}
       <h3>Hesap</h3><div class="times"><span>Cüzdan ${tl(p.money)}</span><span>Banka ${tl(p.fin.bank)}</span>${p.golge?.kirli ? `<span>Kutu ${tl(p.golge.kirli)}</span>` : ""}<span>Net varlık ${tl(netWorth(w))}</span><span>Kovada ${p.fish} balık</span><span>Teslim edilen iş ${count(p.done.errand ?? 0)}</span><span>${p.rent.owed ? `Kira borcu ${tl(p.rent.owed)}` : p.home.rent ? `Kiraya ${Math.floor(left / DAY)} gün ${Math.floor((left % DAY) / 60)} saat` : "Kira yok"}</span></div>
-      <h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`;
+      ${disarida(w) ? "" : `<h3>Vapur saatleri</h3><div class="times">${FERRIES.map((a) => `<span>${clockText(a)}</span>`).join("")}</div>`}`;
   } else if (tab === "raf") {
     body = `<h2>Raf</h2>${seg([["goals", "Hedefler"], ["stories", "Hikâyeler"], ["raf", "Raf"]])}${rafPage(w)}`;
   } else if (tab === "stories") {
@@ -86,7 +87,7 @@ export function book(w: World, tab: string, svc: Counter, lead: Lead | null, per
       faith = FAITHS.find(([id]) => id === p.bio.faith)![1],
       born = p.bio.born === undefined ? dateOf(0).y - p.bio.age : dateOf(p.bio.born).y,
       traits = r.traits.map((id) => TRAITS.find((t) => t.id === id)?.label ?? id).join(", ");
-    body = `<h2>${esc(p.name)}</h2><p>${left}${esc(origin.label)} · ${esc(LEVELS[p.school.level])} · ${ageOf(w)} yaşında (${born} doğumlu) · ${esc(faith)} · ${esc(traits || "huyu yok")}</p>
+    body = `<h2>${esc(p.name)}</h2><p>${left}${esc(kokOf(p.bio.kok)?.label ?? origin.label)} · ${esc(LEVELS[p.school.level])} · ${ageOf(w)} yaşında (${born} doğumlu) · ${esc(faith)} · ${esc(traits || "huyu yok")}</p>
       <div class="sheet-lvl"><b>Seviye ${r.level}</b><span class="bar"><i style="transform:scaleX(${((r.xp) / levelNeed(r.level)).toFixed(3)})"></i></span><em>${Math.floor(r.xp)}/${levelNeed(r.level)} deneyim${r.points ? ` · <button data-tab="skills" class="link">${r.points} yetenek puanın var</button>` : ""}</em></div>
       ${ATTRS.map((a) => `<div class="stat attr"><b>${ATTR_LABELS[a][0]}</b><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < r.attr[a] ? "on" : ""}"></i>`).join("")}</span><em>${r.attr[a]}/10${r.attr[a] < 10 ? ` · ${Math.floor(r.axp[a])}/${attrNeed(r.attr[a])}` : ""}</em><small>${esc(ATTR_LABELS[a][1])}</small></div>`).join("")}<h3>Hâl ve şan</h3>${adlar(w)}
       ${STAT_KEYS.map((k) => `<div class="stat"><b>${STAT_LABELS[k][0]}</b><span class="bar"><i style="transform:scaleX(${Math.max(0.02, p.stats[k] / 100).toFixed(3)})"></i></span><em>${Math.round(p.stats[k])} · ${grade(p.stats[k])}</em><small>${STAT_LABELS[k][1]}</small></div>`).join("")}`;

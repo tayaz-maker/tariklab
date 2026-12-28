@@ -3,18 +3,19 @@
 // pressed. Every page is a string of markup built from the world as it stands.
 import type { Gig, Meet, Msg, Wheels, World } from "../core/types.ts";
 import { yediemin } from "../sim/crime/karakol.ts";
-import { burasi } from "../sim/yer.ts";
+import { burasi, evSemti, ulkesi } from "../sim/yer.ts";
 import { semtte } from "../world/areas/index.ts";
-import { cagir, damaWhy, kareliBirak, kareliOf, kareliler, saati, soforOf, taksiSemtleri, ucret, vazgec, yerler } from "../sim/street/dama.ts";
+import { cagir, damaWhy, kareliBirak, kareliOf, kareliler, plakasi, saati, soforOf, taksiSemtleri, ucret, vazgec, yerler } from "../sim/street/dama.ts";
 import { DAMA, KARELI } from "../world/street/dama.ts";
 import { clockText, dateText, dayOf, minuteOf, todOf } from "../core/time.ts";
-import { tl } from "../core/money.ts";
+import { tl, typed } from "../core/money.ts";
 import { atTime } from "../core/suffix.ts";
 import { SERVICES, areaName, isHere } from "../world/district.ts";
 import { PEOPLE, isi } from "../world/people.ts";
 import { instalmentOf, loanLeft } from "../sim/money/finance.ts";
 import { OFFICES, PLAN, answer, callChoose, canDo, gigStop, hangUp, open, planOn, presence, quitGig, renewPlan, rentByPhone, repay, ring, sender, starsOf, takeGig, unread } from "../sim/phone.ts";
 import { groupChat } from "../sim/people/group.ts";
+import { oranin } from "../sim/people/yerel.ts";
 import { bondWord } from "../sim/people/memory.ts";
 import { pedalAl } from "../sim/street/bisiklet.ts";
 import { VEHICLES, advertise, callTow, enrol, insure, KINDS, LICENCE, nameOf, parkedAway, pumpHere, WINCH, worthOf } from "../sim/street/wheels.ts";
@@ -23,6 +24,8 @@ import { symptom, upkeep } from "../sim/street/bakim.ts";
 import { neighbours, passengerAct, seat } from "../sim/street/yolcu.ts";
 import { faceLook, portrait } from "../render/folk.ts";
 import { Pix, hex, blend, type Ink } from "../render/pix.ts";
+import { varsovaDuvar } from "../render/varsova/duvar.ts";
+import { isWinter } from "../core/season.ts";
 import { icon, iconUrl } from "./icons.ts";
 import { clash } from "../sim/time/agenda.ts";
 import { jobPage, jobPress, postsPage, workTabs } from "./work/work.ts";
@@ -45,7 +48,9 @@ import { bankBadge, bankLeaf, bankLeaves, bankPress, monthPage } from "./money/b
 import { balkonPage, famePress, kibritPage } from "./street/fame.ts";
 import { paketPage } from "./street/quarter.ts";
 import { yolla } from "../sim/play/kart.ts";
-import { basvur, belgeler } from "../sim/money/evatandas.ts";
+import { allHere } from "../core/late.ts";
+import { basvur, belgeler, hizmetAdi } from "../sim/money/evatandas.ts";
+import { dilAdi, lehceVar } from "../sim/street/lehce.ts";
 import { vatandasPage } from "./money/evatandas.ts";
 import { esc } from "./esc.ts";
 
@@ -67,10 +72,16 @@ export const face = (w: World, id: string): string => `<img class="${OFFICES[id]
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 /** The picture behind the home screen: the ferry crossing, by day, at sunset and under the moon. */
 const walls = new Map<string, string>();
-function wall(tod: number): string {
-  const part = tod < 300 || tod >= 1230 ? "gece" : tod < 480 || tod >= 1080 ? "aksam" : "gun";
-  let u = walls.get(part);
+function wall(tod: number, varsova = false, kar = false): string {
+  const part = tod < 300 || tod >= 1230 ? "gece" : tod < 480 || tod >= 1080 ? "aksam" : "gun", ad = varsova ? `pl:${part}:${kar}` : part;
+  let u = walls.get(ad);
   if (u) return u;
+  if (varsova) {
+    const g = new Pix(60, 104);
+    varsovaDuvar(g, part, kar);
+    walls.set(ad, (u = g.canvas().toDataURL()));
+    return u;
+  }
   const W = 60,
     H = 104,
     g = new Pix(W, H),
@@ -108,19 +119,24 @@ const rows = (list: [string, string][]): string => `<div class="ph-rows">${list.
 const starText = (v: number): string => "★★★★★".slice(0, Math.round(v)) + "☆☆☆☆☆".slice(0, 5 - Math.round(v));
 
 /** Where an appointment stands: at the tea house or at home, still to come or already there. */
-const meetWord = (t: Meet): string => (t.st === "bekliyor" ? (t.home ? "evinde bekliyor" : "çay ocağında bekliyor") : t.st === "yolda" ? "yolda" : t.home ? "sana geliyor" : "çay ocağı");
+const meetWord = (w: World, t: Meet): string => (t.st === "bekliyor" ? (t.home ? "evinde bekliyor" : oranin(w, "çay ocağında bekliyor")) : t.st === "yolda" ? "yolda" : t.home ? "sana geliyor" : oranin(w, "çay ocağı"));
 
 const APPS: [string, string, string][] = [["mesaj", "Mesajlar", "mesaj"], ["rehber", "Rehber", "ara"], ["is", "İş Kapısı", "is"], ["banka", "Bankam", "atm"], ["harita", "Harita", "harita"], ["arac", "Araç", "arac"], ["esya", "Ev", "koltuk"], ["grup", "Mahalle", "konus"], ["balkon", "Balkon", "ip"], ["kibrit", "Kibrit", "kibrit"], ["tayfa", "Tayfa", "tayfa"], ["aile", "Aile", "aile"], ["elden", "Elden", "elden"], ["okul", "Okul", "defter"], ["dukkan", "Dükkân", "dukkan"], ["mulk", "Mülk", "anahtar"], ["ajanda", "Ajanda", "takvim"], ["program", "Akşam", "bilet"], ["radyo", "Radyo", "radyo"], ["zaman", "Zaman", "saat"], ["vatandas", "e-Vatandaş", "muhur"]];
+/** The apps on it. The street's own group is only on the phone of somebody who has met anybody of it. */
+const uygulamalar = (w: World): string[][] => [
+  ...APPS.filter(([id]) => id !== "grup" || w.player.ucus?.yurt !== "pl" || w.npcs.some((n) => !n.area && w.player.met[n.id])).map((q) => (q[0] === "vatandas" ? [q[0], hizmetAdi(w).replace("e-O", "O"), q[2]] : q)),
+  ...(allHere() && lehceVar(w) ? [["lehce", dilAdi(w), "konus"]] : []),
+];
 function home(w: World): string {
   const ph = w.player.phone,
     m = minuteOf(w),
     badge: Record<string, number> = { mesaj: unread(w), aile: (w.player.family?.debt && m > w.player.family.due ? 1 : 0) + (callNow(w) ? 1 : 0), tayfa: crewBadge(w), elden: eldenBadge(w), okul: choices(w).length ? 1 : 0, dukkan: shopCall(w) ? 1 : 0, vatandas: belgeler(w).filter((q) => q.kotu && q.id !== "sicil").length, banka: bankBadge(w), mulk: w.player.props.reduce((v, q) => v + (q.offers?.length ?? 0) + (q.faults ?? []).filter((x) => !x.by).length, 0), is: ph.gig ? 0 : ph.offers.filter((g) => !canDo(w, g)).length },
     next = [...ph.meets].sort((a, b) => a.m - b.m)[0],
     stop = gigStop(w);
-  return `<div class="ph-home" style="background-image:url(${wall(todOf(m))})">
+  return `<div class="ph-home" style="background-image:url(${wall(todOf(m), allHere() && ulkesi(evSemti(w)) === "pl", isWinter(m))})">
     <div class="ph-clock"><b>${clockText(m)}</b><span>${dateText(m, false)}</span></div>
-    ${ph.gig && stop ? `<button class="ph-note" data-ph="app:is">${icon("is", 1.5)}<span><small>${ph.gig.kind === "vardiya" ? `Vardiya ${clockText(ph.gig.start!)}` : `${Math.max(0, ph.gig.due - m)} dk kaldı · ${tl(ph.gig.pay)}`}</small>${esc(stop.label)}: ${esc(stop.name)}</span></button>` : next ? `<button class="ph-note" data-ph="kisi:${next.who}">${icon("cay", 1.5)}<span><small>${clockText(next.m)}</small>${esc(sender(w, next.who))} · ${meetWord(next)}</span></button>` : ""}
-    <div class="ph-apps">${APPS.map(([id, label, pic]) => `<button data-ph="app:${id}"><i>${icon(pic)}</i>${badge[id] ? `<em>${badge[id]}</em>` : ""}<span>${label}</span></button>`).join("")}</div></div>`;
+    ${ph.gig && stop ? `<button class="ph-note" data-ph="app:is">${icon("is", 1.5)}<span><small>${ph.gig.kind === "vardiya" ? `Vardiya ${clockText(ph.gig.start!)}` : `${Math.max(0, ph.gig.due - m)} dk kaldı · ${tl(ph.gig.pay)}`}</small>${esc(stop.label)}: ${esc(stop.name)}</span></button>` : next ? `<button class="ph-note" data-ph="kisi:${next.who}">${icon("cay", 1.5)}<span><small>${clockText(next.m)}</small>${esc(sender(w, next.who))} · ${meetWord(w, next)}</span></button>` : ""}
+    <div class="ph-apps">${uygulamalar(w).map(([id, label, pic]) => `<button data-ph="app:${id}"><i>${icon(pic)}</i>${badge[id] ? `<em>${badge[id]}</em>` : ""}<span>${label}</span></button>`).join("")}</div></div>`;
 }
 
 /** One line for each correspondent, the latest first. */
@@ -161,7 +177,7 @@ function card(w: World, id: string): string {
     iou = ph.ious.filter((x) => x.who === id),
     seen = (ph.seen[id] ?? 0) > m && n && !n.hidden;
   return `${head(sender(w, id), "", "rehber")}<div class="ph-body ph-card">${face(w, id)}<h3>${esc(sender(w, id))}</h3><p>${esc(n ? isi(n) : "mahalleli")} · ${esc(presence(w, id))}</p>
-    ${rows([["Aranız", `${hearts(n?.rel.player ?? 0)} ${bondWord(n?.rel.player ?? 0, n)}`.trim()], ...(meet ? ([["Buluşma", `${clockText(meet.m)} · ${meetWord(meet)}`]] as [string, string][]) : []), ...iou.map((x): [string, string] => [x.v > 0 ? "Sana borcu" : "Ona borcun", `${tl(Math.abs(x.v))} · ${dateText(x.due, false)}`]), ...(seen ? ([["Konumu", areaName(n!.x, n!.y)]] as [string, string][]) : [])])}</div>
+    ${rows([["Aranız", `${hearts(n?.rel.player ?? 0)} ${bondWord(n?.rel.player ?? 0, n)}`.trim()], ...(meet ? ([["Buluşma", `${clockText(meet.m)} · ${meetWord(w, meet)}`]] as [string, string][]) : []), ...iou.map((x): [string, string] => [x.v > 0 ? "Sana borcu" : "Ona borcun", `${tl(Math.abs(x.v))} · ${dateText(x.due, false)}`]), ...(seen ? ([["Konumu", areaName(n!.x, n!.y)]] as [string, string][]) : [])])}</div>
     <footer class="ph-foot">${act(`ara:${id}`, "Ara", planOn(w) ? "" : "paket bitti", "call")}${act(`konu:${id}`, "Mesajlar")}${seen ? act(`yol:${n!.x.toFixed(1)}:${n!.y.toFixed(1)}`, "Yanına git") : ""}${n ? act(`hediye:${id}`, "Hediye yolla") : ""}</footer>`;
 }
 function call(w: World): string {
@@ -185,8 +201,10 @@ function jobs(w: World): string {
       const why = canDo(w, o);
       return `<div class="ph-job"><b>${esc(cap(o.what))}</b><small>${tl(o.pay)} · ${o.kind === "vardiya" ? `${dayOf(o.start!) > dayOf(m) ? "yarın " : ""}${clockText(o.start!)}, ${Math.round(o.mins / 60)} saat` : `${o.mins} dk · ${NEED[o.need]}`} · ilan ${Math.max(1, o.until - m)} dk daha durur</small>${act(`al:${o.id}`, "İşi al", why ?? "", "go")}</div>`;
     }).join("")}
-    ${!g && !ph.offers.length ? `<p class="ph-none">${planOn(w) ? "Şu an ilan yok. Sabah sekizden akşam dokuza kadar düşer." : `Paketin bitti; ilanlar gelmiyor.`}</p>${planOn(w) ? "" : act("app:banka", "Paketi yenile")}` : ""}</div>`;
+    ${!g && !ph.offers.length ? `<p class="ph-none">${ulkesi(burasi(w)) !== "tr" ? "Buradaki işler <b>Kadrolu</b> sekmesinde; işyerinin tezgâhında da sorulur. Günlük ilanlar yalnız Daramcık’ta düşer." : planOn(w) ? "Şu an ilan yok. Sabah sekizden akşam dokuza kadar düşer." : `Paketin bitti; ilanlar gelmiyor.`}</p>${planOn(w) ? "" : act("app:banka", "Paketi yenile")}` : ""}</div>`;
 }
+/** Where the machines of this quarter stand; at home as everybody says it. */
+const atmler = (w: World): string => (w.place ? [...new Set(SERVICES.filter((s) => s.id === "atm" && isHere(s)).map((s) => s.label.split(" · ").pop()!))].join(", ") || "burada yok" : "rıhtım ve Değirmenaltı");
 function bank(w: World): string {
   const p = w.player,
     ph = p.phone,
@@ -194,15 +212,15 @@ function bank(w: World): string {
     due = Math.min(p.rent.owed, p.home.rent || p.rent.owed);
   const leaves = `<div class="ph-tabs">${bankLeaves(w).map(([id, label]) => `<button data-ph="banka:${id}" class="${tel.arg === id ? "on" : ""}">${label}</button>`).join("")}</div>`;
   if (tel.arg) return `${head("Bankam", `Hesapta ${tl(p.fin.bank)}`)}${leaves}<div class="ph-body">${bankLeaf(w, tel.arg, act, rows)}</div>`;
-  return `${head("Bankam", "Daramcık Bankası")}${leaves}<div class="ph-body"><div class="ph-sum"><small>Hesapta</small><b>${tl(p.fin.bank)}</b><span>Cebinde ${tl(p.money)}</span></div>
+  return `${head("Bankam", sender(w, "banka"))}${leaves}<div class="ph-body"><div class="ph-sum"><small>Hesapta</small><b>${tl(p.fin.bank)}</b><span>Cebinde ${tl(p.money)}</span></div>
     <h4>Ödemeler</h4>
-    ${act("kira", p.rent.owed ? `Kirayı gönder · ${tl(due)}` : p.home.rent ? `Kira · ${dateText(p.rent.due, false)}` : "Kira yok", p.rent.owed ? (p.fin.bank < due ? "hesap yetmiyor; ATM'den yatır" : "") : p.home.rent ? "günü gelmedi" : "ev senin")}
+    ${act("kira", p.rent.owed ? `Kirayı gönder · ${tl(due)}` : p.home.rent ? `Kira · ${dateText(p.rent.due, false)}` : "Kira yok", p.rent.owed ? (p.fin.bank < due ? "hesap yetmiyor; ATM'den yatır" : "") : p.home.rent ? (dayOf(p.rent.due) === dayOf(minuteOf(w)) ? `bugün, saat ${clockText(p.rent.due)}` : "günü gelmedi") : "ev senin")}
     ${act("paket", `Telefon paketi · ${tl(PLAN.price)}`, "")}
     <p class="ph-none">${ph.plan > m ? `Paket ${dateText(ph.plan, false)} gününe kadar.` : "Paketin bitti: arayamaz, yazamaz, iş alamazsın."}</p>
     ${p.fin.loan ? rows([["Kredi taksiti", `${tl(p.fin.loan.instalment)} · ${dateText(p.fin.loan.nextDue, false)}`], ["Kalan kredi", tl(loanLeft(p.fin))]]) : ""}
     ${ph.ious.length ? `<h4>Alacak verecek</h4>${ph.ious.map((x) => (x.v > 0 ? rows([[`${sender(w, x.who)} sana borçlu`, `${tl(x.v)} · ${dateText(x.due, false)}`]]) : act(`ode:${x.who}`, `${sender(w, x.who)} · ${tl(-x.v)} öde`, p.money + p.fin.bank < -x.v ? "paran yetmiyor" : ""))).join("")}` : ""}
     ${monthPage(w, rows)}
-    <h4>Bilgi</h4>${rows([["ATM", "rıhtım ve Değirmenaltı"], ["Kredi", p.fin.loan ? "açık" : `1.000 lirası ayda ${tl(instalmentOf(1000, 12))} (12 ay)`]])}</div>`;
+    <h4>Bilgi</h4>${rows([["ATM", atmler(w)], ["Kredi", p.fin.loan ? "açık" : `${tl(typed(1000))} için ayda ${tl(instalmentOf(typed(1000), 12))} (12 ay)`]])}</div>`;
 }
 function poundRoute(w: World, c: Wheels): string {
   const id = yediemin(w, c), door = SERVICES.find((s) => s.id === "karakol" && isHere(s));
@@ -235,7 +253,7 @@ function garage(w: World): string {
       <div class="ph-two">${vehicleRoute(w, c)}${c.how === "own" && c.k !== "bisiklet" ? act(`sigorta:${c.id}`, `Sigorta · ${tl(KINDS[c.k].tax)}`) : ""}${isHere(c) && !c.towed && c.how !== "stolen" && ((c.k !== "bisiklet" && c.fuel <= 0.02) || c.cond <= 8) ? act(`cekici:${c.id}`, `Çekici · ${tl(WINCH)}`) : ""}</div>
       ${c.how === "own" && !c.towed ? (c.sale ? act(`ilan:${c.id}:0`, "İlanı kaldır") : `<div class="ph-two three">${act(`ilan:${c.id}:0.85`, `Hızlı sat ${tl(Math.round((worthOf(c) * 0.85) / 50) * 50)}`)}${act(`ilan:${c.id}:1`, `Ederi ${tl(worthOf(c))}`)}${act(`ilan:${c.id}:1.2`, `Nazlan ${tl(Math.round((worthOf(c) * 1.2) / 50) * 50)}`)}</div>`) : ""}</div>`).join("")}
     ${((l) => (l.length ? `<h4>Trafik cezaları</h4>${l.map((q) => `<div class="ph-job"><b>${esc(q.t)}</b><small>${esc(q.alt)}</small>${act(`cezaode:${q.id}`, `Öde · ${q.tl}`)}</div>`).join("")}` : ""))(cezaSatir(w))}
-    ${p.cars.some((c) => !c.dk) ? "" : `<p class="ph-none">Aracın yok. ${w.place ? "Daramcık rıhtımında" : "Rıhtımda"} günlük scooter kiralanır, Yokuş Han'ın altındaki galeride satılık var.</p>`}
+    ${p.cars.some((c) => !c.dk) ? "" : `<p class="ph-none">Aracın yok. ${ulkesi(burasi(w)) !== "tr" ? "Burada bisiklet satılır; araba Daramcık’ta, Yokuş Han’ın altındaki galeride." : `${w.place ? "Kiralık scooter ve satılık araba İstanbul'da, Daramcık'ta: rıhtımda ve Yokuş Han'ın altındaki galeride." : "Rıhtımda günlük scooter kiralanır, Yokuş Han'ın altındaki galeride satılık var."}`}</p>`}
     ${motorServices(w)}
     ${p.cars.some((c) => c.k === "bisiklet") ? "" : `<h4>İki teker</h4>${act("pedal", `Bisiklet al · ${tl(VEHICLES.bisiklet.price)}`)}<small>Sokakta teslim. Benzin istemez, biraz yorar.</small>`}
     <h4>Ehliyet</h4>${st === 3 ? `<p class="ph-none">Cebinde. Fotoğrafta gözün kapalı.</p>` : act("kurs", `Sürücü kursuna yazıl · ${tl(LICENCE.course)}`, st ? (st === 1 ? "kurs sürüyor" : "sınavını bekliyor") : "")}</div>`;
@@ -263,7 +281,7 @@ function damaCard(w: World): string {
     out = kareliOf(w),
     near = out || w.place ? null : kareliler(w).filter((q) => q.var).sort((a, b) => Math.hypot(a.x - w.player.x, a.y - w.player.y) - Math.hypot(b.x - w.player.x, b.y - w.player.y))[0],
     s = t ? soforOf(t) : null;
-  return `<div class="ph-job dama"><b>Dama</b><small>${t && s ? `${esc(s.ad)} · ${esc(s.plaka)}<br>${t.st === "yolda" ? `${Math.max(1, t.son - m)} dakikaya ${esc(areaName(t.at[0], t.at[1]))} önünde` : t.st === "bekler" ? `kapıda bekliyor · ${Math.max(0, t.son - m)} dk` : t.st === "tasir" ? "yoldasınız" : "durağa dönüyor"}` : `${esc(DAMA.slogan)}<br>Senin yıldızın ${puan} · mahalle içi ${tl(ucret(m))}`}</small>
+  return `<div class="ph-job dama"><b>Dama</b><small>${t && s ? `${esc(s.ad)} · ${esc(plakasi(w, t))}<br>${t.st === "yolda" ? `${Math.max(1, t.son - m)} dakikaya ${esc(areaName(t.at[0], t.at[1]))} önünde` : t.st === "bekler" ? `kapıda bekliyor · ${Math.max(0, t.son - m)} dk` : t.st === "tasir" ? "yoldasınız" : "durağa dönüyor"}` : `${esc(ulkesi(burasi(w)) === "pl" ? DAMA.sloganPl : DAMA.slogan)}<br>Senin yıldızın ${puan} · mahalle içi ${tl(ucret(m))}`}</small>
       ${t && (t.st === "yolda" || t.st === "bekler") ? `<div class="ph-two">${act(`yol:${t.c.x.toFixed(1)}:${(t.st === "bekler" ? t.c.y : t.at[1]).toFixed(1)}`, "Yanına git", t.st === "bekler" ? "" : "daha gelmedi", "go")}${act("damadur", "Vazgeç")}</div>` : `<div class="ph-two three">${yerler(w).map((q) => act(`dama:${q.id}`, q.ad, why)).join("")}</div>`}
       ${t ? `<small>${esc(t.ad)} · ${tl(t.ucret)}</small>` : `<small>Semtler arası</small>${taksiSemtleri(w, m).map((q) => act(`dama:${q.id}`, `${q.ad} · ${tl(q.fare)}`, why || q.off, "go")).join("")}`}
       ${w.place && !out ? "" : `<small>${out ? `Kareli moped sende · ${saati(w, out).n} dk · ${tl(saati(w, out).sum)}` : `Kareli moped: ${tl(KARELI.acilis)} açılış, dakikası ${tl(KARELI.dakika)}. En yakını ${near ? esc(areaName(near.x, near.y)) : "bugün yok"}.`}</small>
@@ -293,7 +311,7 @@ export function phonePage(w: World): string {
   const p = w.player,
     m = minuteOf(w),
     page = p.phone.call ? call(w) : tel.app === "mesaj" ? messages(w) : tel.app === "konu" ? thread(w, tel.arg) : tel.app === "rehber" ? contacts(w) : tel.app === "kisi" ? card(w, tel.arg) : tel.app === "is" ? jobs(w) : tel.app === "hediye" ? paketPage(w, tel.arg, head, act) : tel.app === "vatandas" ? vatandasPage(w, head, act) : tel.app === "balkon" ? balkonPage(w, head, act) : tel.app === "kibrit" ? kibritPage(w, head, act) : tel.app === "okul" ? schoolPage(w, (t, s) => head(t, s), act, rows) : tel.app === "mulk" || tel.app === "mulkum" ? estatePage(w, tel.app === "mulkum" ? tel.arg : "", head, act, rows) : tel.app === "aile" ? familyPage(w, tel.arg, head, act, rows) : tel.app === "dukkan" ? shopPage(w, (t, s) => head(t, s), act, rows) : tel.app === "banka" ? bank(w) : tel.app === "arac" ? garage(w) : tel.app === "esya" ? things(w) : tel.app === "tayfa" ? crewPage(w, head, face) : tel.app === "adam" ? handPage(w, tel.arg, head, face) : tel.app === "bolge" ? turfPage(w, tel.arg, head) : tel.app === "elden" || tel.app === "bende" ? eldenPage(w, tel.app, head) : tel.app === "ilanbak" ? adPage(w, Number(tel.arg), head, face) : tel.app === "mal" ? goodPage(w, Number(tel.arg), head) : tel.app === "grup" ? group(w) : tel.app === "ajanda" ? `${head("Ajanda", "sözlerin ve günlerin")}<div class="ph-body ph-ajanda">${agendaList(w, true)}</div>` : home(w);
-  return `<div class="phone" role="group" aria-label="Telefon"><div class="ph-bar"><b>${clockText(m)}</b><span>${planOn(w) ? "Daram Cell" : "servis yok"}</span><i class="sig ${planOn(w) ? "" : "off"}"><u></u><u></u><u></u><u></u></i><i class="bat"><u></u></i></div>
+  return `<div class="phone" role="group" aria-label="Telefon"><div class="ph-bar"><b>${clockText(m)}</b><span>${planOn(w) ? esc(sender(w, "gsm")) : "servis yok"}</span><i class="sig ${planOn(w) ? "" : "off"}"><u></u><u></u><u></u><u></u></i><i class="bat"><u></u></i></div>
     <div class="ph-screen" data-app="${p.phone.call ? "call" : tel.app}">${page}</div>
     ${tel.said ? `<p class="ph-said" role="status">${esc(tel.said)}</p>` : ""}
     <nav class="ph-nav"><button data-ph="app:home" aria-label="Ana ekran">${icon("hayat", 1.25)}</button><button data-ph="kapa" aria-label="Telefonu kapat">${icon("kapat", 1.25)}</button></nav></div>`;
@@ -318,7 +336,7 @@ export function phonePress(w: World, code: string, typed = ""): Ask {
     hangUp(w);
     if (a === "harita") return { panel: "map" };
     if (a === "zaman") return { panel: "zaman" };
-    if (a === "program" || a === "radyo") return { svc: a };
+    if (a === "program" || a === "radyo" || a === "lehce") return { svc: a };
     return go(a);
   }
   if (["hediye", "banka", "konu", "kisi", "adam", "bolge", "ilanbak", "mal", "bende", "mulkum", "aile"].includes(verb)) return go(verb, a);

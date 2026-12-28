@@ -15,7 +15,7 @@ import { EK, HABER, SELAM, YAZAN } from "../world/people/ses.ts";
 
 const bare = (t: string): string => t.replace(/^[<>]/, "");
 /** What may stand in braces, by the pool: whoever fills it in knows no other (sim/player.ts). */
-const HOLES: Record<string, string[]> = { INTRO: ["t", "n", "job"], INTRO_FREE: ["t", "n"], GIVE_OK: ["p", "from"], FISH_SOLD: ["pay"], RENT_ASK: ["p", "owed"], ISINDI: ["t"], SOGUDU: ["t"], ANLATTIN: ["t"], BEN_MI: ["t"], FAZLA: ["t"], NUMARA: [], MIR: ["n"], MAMA: ["t"], TUTTU: ["b", "k"], INVITE: ["a", "t"], INVITE_DAY: ["w", "W"] };
+const HOLES: Record<string, string[]> = { INTRO: ["t", "n", "job", "Job"], INTRO_FREE: ["t", "n"], GIVE_OK: ["p", "from"], FISH_SOLD: ["pay"], RENT_ASK: ["p", "owed"], ISINDI: ["t"], SOGUDU: ["t"], ANLATTIN: ["t"], BEN_MI: ["t"], FAZLA: ["t"], NUMARA: [], MIR: ["n"], MAMA: ["t"], TUTTU: ["b", "k"], INVITE: ["a", "t"], INVITE_DAY: ["w", "W"] };
 /** Written with a thumb: no full stop, no capital. */
 const THUMB = /^(OLUR|INVITE|INVITE_DAY|MISSED|LATE)\.(genc|yasli)$/;
 const life = (seed: number, day = 12, tod = hm(13)): World => {

@@ -2,7 +2,9 @@
 // player well enough; whoever has the player's writes, asks, invites, borrows and warns. Work comes over it, money goes
 // over it, and a promise made on it has to be kept: somebody will really be sitting there at seven. Nothing here is a
 // network: every message is written by the neighbourhood's own rules.
-import { burasi, semtiOf, uzaktasin } from "./yer.ts";
+import { burasi, evSemti, orali, semtiOf, ulkesi, uzaktasin } from "./yer.ts";
+import { zl } from "../core/para.ts";
+import { KURUM_PL } from "../world/family/pl.ts";
 import { semtAdi, semtte } from "../world/areas/index.ts";
 import type { BillKind, ConvoOpt, Gig, Meet, Msg, Npc, Phone, Player, Stop, World } from "../core/types.ts";
 import { raiseRent, sueForRent } from "./money/estate.ts";
@@ -29,7 +31,7 @@ import { office } from "./work/service.ts";
 import { callOver, isRaining, moving, say, visible, visitHome } from "./people/npc.ts";
 import { VISIT_AT, atHome, welcome } from "./family/house.ts";
 import { LANDLORD, evSahibi, talkStart } from "./player.ts";
-import { ablative, atTime, dative, genitive } from "../core/suffix.ts";
+import { ablative, yerden, atTime, dative, genitive } from "../core/suffix.ts";
 import { dueScene } from "./people/story.ts";
 import { record } from "./crime/crime.ts";
 import { exam, nameOf, rideOf } from "./street/wheels.ts";
@@ -48,6 +50,7 @@ import { RIDE } from "../world/street/garage.ts";
 import { allHere } from "../core/late.ts";
 import { YAZAN } from "../world/people/ses.ts";
 import { soz, sozAt } from "./people/ses.ts";
+import { cayYeri, oranin } from "./people/yerel.ts";
 import { saatAnswer } from "./body/saat.ts";
 import { yerSoz } from "./people/edebiyat.ts";
 
@@ -56,7 +59,7 @@ export const PLAN = { price: 25, days: 30 };
 export const OFFICES: Record<string, { name: string; pic: string }> = {
   gsm: { name: "Daram Cell", pic: "telefon" }, banka: { name: "Daramcık Bankası", pic: "atm" }, is: { name: "İş Kapısı", pic: "is" }, galeri: { name: "Yokuş Oto Galeri", pic: "arac" },
   kiralik: { name: "Rasim · Kiralık Scooter", pic: "arac" }, karakol: { name: "Polis Merkezi", pic: "polis" }, trafik: { name: "Trafik Cezaları", pic: "polis" }, usta: { name: "Selami Usta · Kaporta", pic: "arac" }, garaj: { name: "Han Garajları", pic: "kilit" }, munir: { name: "Emanetçi Münir", pic: "saat" }, sabri: { name: "Faizci Sabri", pic: "para" }, sandik: { name: "Köprü altı", pic: "kilit" }, keten: { name: "Keten Necmi", pic: "tayfa" }, bulut: { name: "Bulut Ferdi", pic: "tayfa" }, kurs: { name: "Selvili Sürücü Kursu", pic: "arac" }, alici: { name: "0532 ··· 41 17", pic: "kisi" },
-  gazete: { name: "Daramcık Postası", pic: "haber" }, kulup: { name: "Kaybolanlar Kulübü", pic: "defter" }, dergi: { name: "Kenar Dergisi", pic: "defter" }, okul: { name: "Öğrenci İşleri", pic: "defter" }, not: { name: "Kendine not", pic: "defter" }, balkon: { name: "Balkon", pic: "cicek" }, saglik: { name: "Köşe Han", pic: "saglik" }, sube: { name: "Askerlik Şubesi", pic: "haber" },
+  gazete: { name: "Daramcık Postası", pic: "haber" }, havayolu: { name: "Havayolu", pic: "arac" }, konsolos: { name: "Konsolosluk", pic: "defter" }, kulup: { name: "Kaybolanlar Kulübü", pic: "defter" }, dergi: { name: "Kenar Dergisi", pic: "defter" }, okul: { name: "Öğrenci İşleri", pic: "defter" }, not: { name: "Kendine not", pic: "defter" }, balkon: { name: "Balkon", pic: "cicek" }, saglik: { name: "Köşe Han", pic: "saglik" }, sube: { name: "Askerlik Şubesi", pic: "haber" },
   gizli: { name: "Gizli numara", pic: "gece" }, cekilis: { name: "TEBRiKLER!!!", pic: "para" }, muhtar: { name: "Selvili Muhtarlığı", pic: "haber" }, mobilya: { name: "Tepe Mobilya", pic: "koltuk" }, nakliye: { name: "Satılmış Usta (nakliye)", pic: "koltuk" }, isyeri: { name: "İş yeri", pic: "is" },
   mudur: { name: "Mülk müdürün", pic: "anahtar" }, mulk: { name: "Mülkünden haber", pic: "anahtar" }, oranin: { name: "Oranın ustası", pic: "is" }, toptan: { name: "Toptancı", pic: "haber" }, sgk: { name: "Sosyal Güvenlik", pic: "haber" }, saadet: { name: "Müşavir Saadet", pic: "defter" }, nevzat: { name: "Emlakçı Nevzat", pic: "hayat" }, kiraci: { name: "Kiracın", pic: "anahtar" }, memleket: { name: "Memleket", pic: "aile" },
   saat: { name: "Kolundaki saat", pic: "kolsaati" }, selim: { name: "Av. Selim Bey", pic: "defter" }, anne: { name: "Bir anne", pic: "aile" }, kosehan: { name: "Köşe Han Sağlık", pic: "saglik" }, elektrik: { name: "Daram Elektrik", pic: "enerji" }, suidare: { name: "Daram Su", pic: "yagmur" }, net: { name: "Daram Net", pic: "bulut" }, uyelik: { name: "Üyeliklerin", pic: "film" }, birikim: { name: "Bireysel Emeklilik", pic: "yildiz" },
@@ -68,7 +71,9 @@ export const emptyPhone = (start = 0): Phone => ({ plan: start + PLAN.days * DAY
 
 const who = (w: World, id: string): Npc | undefined => w.npcs.find((n) => n.id === id);
 /** Whoever a message is from, as the telephone shows them. */
-export const sender = (w: World, id: string): string => OFFICES[id]?.name ?? who(w, id)?.title ?? PEOPLE.find((p) => p.id === id)?.title ?? "Bilinmeyen";
+/** An office by its name: whoever was born in Poland and lives there has others to deal with. */
+export const kurumPl = (w: World): boolean => w.player.ucus?.yurt === "pl" && ulkesi(evSemti(w)) === "pl";
+export const sender = (w: World, id: string): string => (kurumPl(w) ? KURUM_PL[id] : undefined) ?? OFFICES[id]?.name ?? who(w, id)?.title ?? PEOPLE.find((p) => p.id === id)?.title ?? "Bilinmeyen";
 function like(w: World, id: string, v: number): void {
   const n = who(w, id);
   if (n) n.rel.player = Math.max(-100, Math.min(100, (n.rel.player ?? 0) + v));
@@ -198,7 +203,7 @@ export function answer(w: World, id: number, optId: string): string {
       if (n) promise(w, n, q.n!, home, Number(/\d+/.exec(q.ref ?? "")?.[0] ?? 0));
       like(w, q.from, 1);
       text(w, q.from, home && !(n && voice(n) === "genc") ? "Güzel. Kapıyı açık bırak." : soz(w, rnd2(w), [n && voice(n) === "genc" ? "süper, görüşürüz" : "Güzel. Orada görüşürüz."], n && voice(n) !== "orta" ? `OLUR.${voice(n)}` : "OLUR", n), { read: true });
-      return `Sözleştiniz: ${whenWord(w, q.n!)}, ${home ? "senin evin" : "çay ocağı"}.`;
+      return `Sözleştiniz: ${whenWord(w, q.n!)}, ${home ? "senin evin" : oranin(w, "çay ocağı")}.`;
     }
     if (optId === "karsi" && n) {
       askWhen(w, n, q.n!, q.ref);
@@ -504,8 +509,8 @@ export function callChoose(w: World, opt: string): string {
         words = `${atTime(clockText(at))} oradayım. ${y === "genc" ? "çay var di mi" : y === "yasli" ? "Eli boş gelmem, börek var." : "Bir şey lazım mı gelirken?"}`;
       } else {
         const shut = kapaliMi(at);
-        ph.meets.push({ who: n.id, m: at, place: shut ? "Karabatak'ın önü" : "Karabatak Çay Ocağı", x: 11.5, y: 16.5, st: "soz" });
-        words = shut ? `Ocak kapalı. ${atTime(clockText(at))} önünde, iki adım arayla. ${y === "genc" ? "termos bende" : "Termosu ben getiririm."}` : `Olur. ${atTime(clockText(at))} çay ocağında. ${y === "genc" ? "geç kalma" : "Beklerim."}`;
+        ph.meets.push({ who: n.id, m: at, ...cayYeri(w), ...(shut && !w.place ? { place: "Karabatak'ın önü" } : {}), st: "soz" });
+        words = shut ? `Ocak kapalı. ${atTime(clockText(at))} önünde, iki adım arayla. ${y === "genc" ? "termos bende" : "Termosu ben getiririm."}` : oranin(w, `Olur. ${atTime(clockText(at))} çay ocağında. ${y === "genc" ? "geç kalma" : "Beklerim."}`);
       }
     }
   } else if (opt === "is") {
@@ -852,11 +857,12 @@ export function phoneMinute(w: World, m: number): void {
   if (!planOn(w)) return;
   // ---- work ----
   ph.offers = ph.offers.filter((x) => x.until > m);
-  if (tod >= hm(8) && tod < hm(21, 30) && ph.offers.length < 4 && rnd2(w) < (odd(p, day) > 4 ? 0.005 : 0.0125)) offer(w, m);
-  if (tod === hm(22, 10) && p.law.racon >= 6 && !ph.gig && rnd2(w) < 0.16 + p.law.racon / 400) {
+  const buralarda = ulkesi(burasi(w)) === "tr"; // whoever is abroad is not asked to carry a parcel up a street of Daramcık
+  if (buralarda && tod >= hm(8) && tod < hm(21, 30) && ph.offers.length < 4 && rnd2(w) < (odd(p, day) > 4 ? 0.005 : 0.0125)) offer(w, m);
+  if (buralarda && tod === hm(22, 10) && p.law.racon >= 6 && !ph.gig && rnd2(w) < 0.16 + p.law.racon / 400) {
     const n = makeGig(w, m, "gece")!;
     ph.offers.push(n);
-    text(w, "gizli", `Bir paket var. ${ablative(n.stops[0].name)} ${dative(n.stops[1].name)}. ${tl(n.pay)}. Soru yok.`, { kind: "gece", n: n.id, opts: [{ id: "al", label: "Tamam" }, { id: "yok", label: "Yanlış numara" }], until: m + 60 });
+    text(w, "gizli", `Bir paket var. ${yerden(n.stops[0].name)} ${dative(n.stops[1].name)}. ${tl(n.pay)}. Soru yok.`, { kind: "gece", n: n.id, opts: [{ id: "al", label: "Tamam" }, { id: "yok", label: "Yanlış numara" }], until: m + 60 });
   }
   // ---- people ----
   if (tod >= hm(9, 30) && tod < hm(21) && tod % 10 === 0) chatter(w, m);
@@ -870,7 +876,7 @@ export function phoneMinute(w: World, m: number): void {
       text(w, n.id, voice(n) === "genc" ? "müsait olunca bi uğra, konuşmamız lazım" : voice(n) === "yasli" ? "Evladım uğrarsan bir diyeceğim var. Telefonda olmaz" : "Müsait olunca bir uğra. Yüz yüze konuşalım.", { kind: "hikaye" });
       break;
     }
-  if (tod === hm(15, 40) && rnd2(w) < 0.07) text(w, "cekilis", "SAYIN ABONEMiZ 1000 TL HEDiYE CEKi KAZANDINIZ!!! 2 SAAT iCiNDE TIKLAYIN: bit.ly/daram-odul", { kind: "tuzak", opts: [{ id: "tikla", label: "Tıkla" }, { id: "sil", label: "Sil" }], until: m + 600 });
+  if (tod === hm(15, 40) && rnd2(w) < 0.07) text(w, "cekilis", kurumPl(w) ? "SAYIN ABONEMiZ 1000 ZL HEDiYE CEKi KAZANDINIZ!!! 2 SAAT iCiNDE TIKLAYIN: bit.ly/wisla-nagroda" : "SAYIN ABONEMiZ 1000 TL HEDiYE CEKi KAZANDINIZ!!! 2 SAAT iCiNDE TIKLAYIN: bit.ly/daram-odul", { kind: "tuzak", opts: [{ id: "tikla", label: "Tıkla" }, { id: "sil", label: "Sil" }], until: m + 600 });
 }
 /** A new job on the board, of a kind the player could do or might like to. */
 function offer(w: World, m: number): void {
@@ -918,9 +924,10 @@ function chatter(w: World, m: number): void {
     }
   }
   if (r >= 20 && roll >= 0.55 && roll < 0.7 && !ph.ious.some((x) => x.who === n.id) && p.money + p.fin.bank > 200 && (ph.f.asked ?? -9) < dayOf(m) - 4) {
-    const v = pick2(w, [40, 60, 80, 100, 150]);
+    // so many of their own money, wherever one happens to read it
+    const kendi = pick2(w, [40, 60, 80, 100, 150]), v = ulkesi(semtiOf(n)) === "pl" ? r2(zl(kendi, m)) : kendi, yaz = orali(w, semtiOf(n), v);
     ph.f.asked = dayOf(m);
-    return void text(w, n.id, y === "genc" ? `kanka çok sıkıştım, ${tl(v)} atabilir misin? haftaya kesin` : y === "yasli" ? `Evladım söylemeye utanıyorum, maaş gecikti. ${tl(v)} versen haftaya elden veririm` : `Söylemesi ayıp, bir ${tl(v)} lazım. Haftaya elim bollaşır, öderim.`, { kind: "borc", n: v, opts: [{ id: "ver", label: `Gönder · ${tl(v)}` }, { id: "yok", label: "Ben de sıkışığım" }], until: m + 480 });
+    return void text(w, n.id, y === "genc" ? `kanka çok sıkıştım, ${yaz} atabilir misin? haftaya kesin` : y === "yasli" ? `Evladım söylemeye utanıyorum, maaş gecikti. ${yaz} versen haftaya elden veririm` : `Söylemesi ayıp, bir ${yaz} lazım. Haftaya elim bollaşır, öderim.`, { kind: "borc", n: v, opts: [{ id: "ver", label: `Gönder · ${yaz}` }, { id: "yok", label: "Ben de sıkışığım" }], until: m + 480 });
   }
   const bank = yazar(y),
     said = soz(w, rnd2(w), bank.map((q) => q[0]), [], n),

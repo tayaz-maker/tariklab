@@ -5,6 +5,8 @@ import type { World } from "../core/types.ts";
 import { hash } from "../core/rng.ts";
 import { START_MIN, TPM } from "../core/time.ts";
 import { BINS, GANGWAY, HERE, TRAM_XS, W, isOpen, tileAt, T, isOpenAt } from "../world/district.ts";
+import { kayitOf } from "../world/areas/index.ts";
+import { ilceOf } from "../world/turkiye.ts";
 import { ferryAt } from "../sim/street/ferry.ts";
 import { tramCar } from "../sim/street/tram.ts";
 import { durakVar } from "../sim/street/otobus.ts";
@@ -28,6 +30,8 @@ const DECOR: Decor[] = [
   { k: "car", x: -3.2, y: 25.4, a: 2 }, { k: "car", x: -8.4, y: 25.4, a: 6 }, { k: "car", x: 123.4, y: 25.4, a: 1 }, { k: "car", x: 128.6, y: 25.4, a: 3 },
   { k: "flowers", x: 34.4, y: 23.25, a: 0 }, { k: "flowers", x: 35.25, y: 23.6, a: 1 }, { k: "flowers", x: 34.95, y: 22.7, a: 2 }, { k: "flowers", x: 35.8, y: 22.95, a: 0 },
   ...TRAM_XS.map((x) => ({ k: "stop", x: x + 1.7, y: 9.84 })),
+  // where one waits for the bus by the canal, and the white shuttle to the coaches (world/areas/daramcik.duraklar.ts)
+  { k: "kanal", x: 42.05, y: 8.75 }, { k: "ruzgar", x: 111.9, y: 13.2 },
   // the park: two swings and a sandpit
   { k: "kumluk", x: 64.9, y: 15.7 }, { k: "salincak", x: 67, y: 18.6 },
   ...DIKILI,
@@ -219,7 +223,7 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
   if (TRAM_XS.length && !f.posed) {
     const tx = tramCar(START_MIN + (w.tick + f.alpha) / TPM).x,
       yeni = !!HERE.hat?.yeni,
-      th = tram(dark > 0.3, yeni),
+      th = tram(dark > 0.3, yeni, ilceOf(kayitOf(HERE.id)?.ilce ?? "")?.il, season[3] > 0.5),
       sx = Math.round(tx * CW) + th.ox - ix,
       sy = Y(11.5) + th.oy;
     if (seen(sx, sy, th.cv.width, th.cv.height)) {

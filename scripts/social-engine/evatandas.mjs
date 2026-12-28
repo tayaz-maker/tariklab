@@ -42,15 +42,36 @@ export async function vatandasChecks(browser, base, out) {
     p.school.docs = ["lise", "teknik", "saglik", "ticaret", "usta", "kamu"];
     p.school.level = 3;
     p.money = p.fin.bank = 0;
+    // a guest in another country, on the last days of the ninety
+    const w = window.__se.world(), gun = Math.floor((w.tick / 20 + 300) / 1440);
+    p.yol = { at: null, soz: null, pas: 5000 * 1440, vize: 4000 * 1440, bas: null, gitti: {}, posta: [], f: {} };
+    p.ucus = { girdi: { ulke: "pl", g: gun - 87, kisa: true } };
   });
   await open();
-  assert.match(await page.textContent(".vatandas"), /Bakman gereken 3 kayıt var\./);
+  assert.match(await page.textContent(".vatandas"), /Bakman gereken 4 kayıt var\./);
   await look("something wrong everywhere", "dolu");
-  for (const id of ["nufus", "calisma", "diploma", "adres", "arac", "borc", "askerlik", "sicil"]) {
+  for (const id of ["nufus", "calisma", "diploma", "adres", "pasaport", "kalis", "arac", "borc", "askerlik", "sicil"]) {
     await open();
     await page.locator(`[data-belge="${id}"]`).tap();
     await page.waitForFunction(() => !document.querySelector(".vatandas"), null, { timeout: 5000 });
   }
+  // the Polish lessons: a page of their own from the telephone
+  await se(() => { const p = window.__se.world().player; p.dil = { k: "3".repeat(70), g: -1 }; p.energy = 80; });
+  await page.evaluate(() => { if (!document.querySelector(".phone")) window.__se.phone(); });
+  await page.waitForSelector(".phone");
+  if (!(await page.$('.ph-apps [data-ph="app:lehce"]'))) await page.locator('.ph-nav [data-ph="app:home"]').tap();
+  await look("the telephone with one more on it", "lehce-ana");
+  await page.locator('.ph-apps [data-ph="app:lehce"]').tap();
+  await page.waitForSelector('#panel [data-svc="ders"]');
+  await look("the lessons", "lehce");
+  await page.locator('#panel [data-svc="ders"]').tap();
+  for (let i = 0; i < 6; i++) {
+    await page.waitForSelector('#panel [data-svc="cevap:0"]');
+    if (!i) await look("a question", "lehce-soru");
+    await page.locator('#panel [data-svc^="cevap:"]').last().tap();
+    await page.waitForTimeout(80);
+  }
+  await page.waitForSelector('#panel [data-svc="ders"]');
   const errors = errs.slice();
   await ctx.close();
   return { looked, problems, errors };

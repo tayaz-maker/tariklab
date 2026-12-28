@@ -7,6 +7,7 @@ import { DAY, dateText, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { hash, hashStr } from "../../core/rng.ts";
 import { num, r2, tl } from "../../core/money.ts";
 import { able } from "./purse.ts";
+import { plEvde } from "./varsova.ts";
 import { level } from "../../core/prices.ts";
 import { dative } from "../../core/suffix.ts";
 import { COURT_SAID, FALLING, NEED_IT, RENT_SAID, RENT_TALK } from "../../world/money/dues.ts";
@@ -68,7 +69,7 @@ export function duesMinute(w: World, m: number): void {
     p.done.kur = dayOf(m);
     if (one) return raise("kur", one.id);
   }
-  if (h.kind !== "kira" || h.rent <= 0 || p.held === "asker") return;
+  if (h.kind !== "kira" || h.rent <= 0 || p.held === "asker" || plEvde(w)) return; // (in Warsaw the year is reckoned otherwise: sim/money/varsova.ts)
   const f = (h.f ??= {});
   f.yil ??= yearsOf(h, m); // a contract from before anybody counted
   if (f.cik && m >= f.cik) return putOut(w, m);

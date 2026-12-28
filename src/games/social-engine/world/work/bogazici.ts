@@ -100,3 +100,15 @@ export const SENLIK = {
     "Son şarkıda herkes telefonunun ışığını açtı. Boğaz’dan geçen bir gemi de düdük çaldı, tonunda.",
   ],
 };
+/** What a university has besides its lessons (sim/work/bogazici.ts). `k` is put before what is remembered of it, so that a life can have had two of them. */
+export type Kampus = {
+  k: string; okul: string; semt: string; on: string; sinif: string[]; /** Others who lie about on the grass. */ cimde: string[];
+  kulupler: typeof KULUPLER; senlik: { /** The first of its three days, in May. */ gun: number; baslik: string; not: string; olur: string[] };
+  cim: (m: number) => { baslik: string; not: string; bos: string; yer: string; otur: string[] };
+  ders: string[]; yuru: string; yuruyus: string[]; gece: string[];
+};
+export const BOUN: Kampus = {
+  k: "", okul: "bgz.", semt: "sariyer", on: "sar.", sinif: SINIF, cimde: ["sar.duru"], kulupler: KULUPLER, senlik: { gun: 18, ...SENLIK },
+  cim: () => ({ baslik: "Çimde", not: "Kim müsaitse yanına çök. Çay senden.", bos: "Tanıdığın kimse yok daha. Bir öğrenciyle tanış ya da derse gir; çim kalabalıklaşır.", yer: "Çimde yanındaki yeri ceketiyle tutmuş.", otur: CIM.otur }),
+  ders: CIM.ders, yuru: "Boğaz’a kadar yürüyün · bir saat", yuruyus: CIM.yuru, gece: CIM.gece,
+};

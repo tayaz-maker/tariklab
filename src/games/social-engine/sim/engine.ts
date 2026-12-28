@@ -9,9 +9,9 @@ import { nestMinute } from "./money/nest.ts";
 import { daysMinute } from "./time/days.ts";
 import { chaseMinute, chaseTick } from "./crime/chase.ts";
 import { garageMinute } from "./street/garage.ts";
-import { FIRST } from "../world/district.ts";
+import { FIRST, isKnown } from "../world/district.ts";
 import { layStreet } from "../world/time/fairs.ts";
-import { openingMinute } from "./time/opening.ts";
+import { openingMinute, openingUzakta } from "./time/opening.ts";
 import { DOLU } from "../core/genelge.ts";
 import { isWinter, stillAt } from "../core/season.ts";
 import type { World } from "../core/types.ts";
@@ -20,6 +20,7 @@ import { hash, hashStr, rnd, rint } from "../core/rng.ts";
 import { chatMinute, isRaining, npcMinute, npcTick, say, till, walkers } from "./people/npc.ts";
 import { ferryMinute } from "./street/ferry.ts";
 import { haber } from "./people/ses.ts";
+import { uzakHaber } from "./people/yerel.ts";
 import { playerMinute, playerTick } from "./player.ts";
 import { catMinute, catTick } from "./people/cats.ts";
 import { marketMinute } from "./money/market.ts";
@@ -37,7 +38,7 @@ import { furnish, houseMinute } from "./family/house.ts";
 import { crewMinute } from "./crime/crew.ts";
 import { aimsMinute } from "./people/aims.ts";
 import { gossipMinute } from "./people/gossip.ts";
-import { tasinMinute } from "./family/tasinma.ts";
+import { evOnu, tasinMinute } from "./family/tasinma.ts";
 import { kayipMinute } from "./play/kayip.ts";
 import { mekanMinute } from "./play/mekan.ts";
 import { yerkoseMinute } from "./crime/yerkose.ts";
@@ -79,19 +80,24 @@ import { passengerTick } from "./street/yolcu.ts";
 import { quarterMinute } from "./street/quarter.ts";
 import { halMinute } from "./body/hal.ts";
 import { aksMinute } from "./play/aksam.ts";
-import { disMinute, disTick } from "./play/dis.ts";
+import { disMinute, disTick, disUzakta, sorDis } from "./play/dis.ts";
+import { weseleMinute } from "./family/wesele.ts";
 import { dogMinute, dogTick } from "./people/kopek.ts";
 import { secretStep } from "./people/secret.ts";
-import { burasi, disarida, evdenUzak, semtiOf, yerles } from "./yer.ts";
+import { burasi, disarida, evSemti, evdenUzak, semtiOf, ulkesi, yerles } from "./yer.ts";
 import { gunMinute } from "./semtgunu.ts";
 import { gec, semtHaberi, yoldaMinute } from "./gecis.ts";
 import { iadeDakika } from "./street/metrobus.ts";
+import { ucusMinute } from "./street/ucus.ts";
+import { kapilarOf, kayitOf } from "../world/areas/index.ts";
+import { iklim } from "../world/ulke.ts";
 
 export function rollWeather(w: World, m: number): void {
   const r = rnd(w),
     day = dayOf(m) * 1440;
-  if (r < 0.58) w.weather = { kind: "clear", from: 0, to: 0 };
-  else if (r < 0.82) w.weather = { kind: "cloudy", from: 0, to: 0 };
+  const [acik, bulut] = iklim(kayitOf(burasi(w))?.ilce ?? "");
+  if (r < acik) w.weather = { kind: "clear", from: 0, to: 0 };
+  else if (r < bulut) w.weather = { kind: "cloudy", from: 0, to: 0 };
   else {
     const from = day + hm(rint(w, 8, 17), rint(w, 0, 59));
     w.weather = { kind: "rain", from, to: from + rint(w, 80, 220) };
@@ -161,6 +167,7 @@ function minute(w: World, m: number): void {
   if (!allHere()) return wheelsMinute(w, m); // the street behind the title is nobody's life yet
   if (w.yolda) yoldaMinute(w, m);
   else if (w.player.done.mbiade) iadeDakika(w, m);
+  ucusMinute(w, m);
   if (away) return elsewhere(w, m);
   pricesMinute(w, m);
   const seen = haber(w, m);
@@ -238,6 +245,21 @@ function minute(w: World, m: number): void {
   if (w.player.racon) raconMinute(w, m);
 }
 
+/** Let out of a ward or a cell, or off a coach: at the pier of Daramcık for whoever lives there, before one's own door for whoever lives in another
+ *  quarter; and never over a border, where one is put down at the way out of the quarter one was in. */
+function donus(w: World): void {
+  const p = w.player, at = { x: p.x, y: p.y }, ev = evSemti(w), ayni = (id: string): boolean => ulkesi(id) === ulkesi(burasi(w));
+  if (ev !== FIRST && ayni(ev) && isKnown(ev)) {
+    gec(w, ev);
+    Object.assign(p, evOnu(w), { fx: 0, fy: 1 });
+  } else if (ayni(FIRST)) {
+    gec(w, FIRST);
+    Object.assign(p, at);
+  } else {
+    const k = kapilarOf(burasi(w))[0];
+    Object.assign(p, { x: k.x, y: k.y, fx: 0, fy: 1 });
+  }
+}
 /** A minute in another quarter. What is about the player goes on wherever they are: hunger, money, papers, the telephone, a conversation. What is
  *  about Daramcık's own streets waits there. A local station can let somebody out a long way from where they were taken in. Only the
  *  moves after that release still need to be checked for a return to Daramcık. */
@@ -246,7 +268,9 @@ function elsewhere(w: World, m: number): void {
   let { x, y } = p;
   pricesMinute(w, m);
   const out = playerMinute(w, m);
-  if (out === "karakol") ({ x, y } = p);
+  if (w.player.opening?.f.pl) openingMinute(w, m); // the first morning of whoever wakes in Warsaw
+  else openingUzakta(w, m);
+  if (out === "karakol" || out === "burada") ({ x, y } = p);
   if (w.dogs?.length) dogMinute(w, m);
   fightMinute(w, m);
   marketMinute(w, m);
@@ -283,6 +307,7 @@ function elsewhere(w: World, m: number): void {
   quarterMinute(w, m);
   halMinute(w, m);
   aksMinute(w, m);
+  disUzakta(w, m);
   witnessMinute(w, m);
   taniMinute(w, m);
   gorusMinute(w, m);
@@ -304,16 +329,14 @@ function elsewhere(w: World, m: number): void {
     weddingMinute(w, m);
     houseMinute(w, m);
   }
-  if (disarida(w) && (out === FIRST || Math.abs(p.x - x) + Math.abs(p.y - y) > 3)) {
-    const at = { x: p.x, y: p.y };
-    gec(w, FIRST);
-    Object.assign(p, at);
-  }
+  if (disarida(w) && (out === FIRST || Math.abs(p.x - x) + Math.abs(p.y - y) > 3)) donus(w);
   tasinMinute(w, m); // (which puts one down before a door of this quarter)
   yerkoseMinute(w, m);
   if (w.player.racon) raconMinute(w, m);
   mekanMinute(w, m); // (a table left standing, a name in a book)
   kayipMinute(w, m); // (and so does this one, when the red lamp goes out)
+  if (w.player.wesele) weseleMinute(w, m, (id, what, own) => sorDis(w, id, what, own));
+  uzakHaber(w, m);
 }
 
 /** The same for days that are only told of (sim/time/years.ts): everything with a date of its own, and nothing that walks. */

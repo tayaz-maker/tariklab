@@ -21,6 +21,7 @@ export const ROZETLER: [id: string, ad: string, nasil: string, soz: string][] = 
   ["temiz30", "Otuz Gece", "bir alışkanlıktan otuz gece uzak dur", "Otuz gece. Hepsi tek tek."],
   ["temiz365", "Bir Yıl", "bir yıl uzak dur", "Kimse alkışlamadı; sen duydun."],
   ["kar", "İlk İz", "kar yağarken sokakta ol", "Arkana baktın: bir kişi geçmiş. Sen."],
+  ["acik", "Açık Hava", "açık havada üç işi sonuna kadar öğren", "Rüzgâr, su, toprak. Üçü de seni bir kere düşürdü, üçü de kaldırdı."],
   ["gece", "Şafağı Gören", "bir geceyi sokakta bitir", "Fırının ışığı ilk yanan ışıkmış."],
   ["sir", "Ağzı Sıkı", "beş sır öğren", "Beşini de bilen yok; beşini de bilen sensin."],
   ["bakan", "Kabine", "Balkon'da iki yüz elli bakan", "Kabine kuruldu, bütçe yok."],

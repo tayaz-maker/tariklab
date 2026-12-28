@@ -9,7 +9,7 @@ import { bodyLine } from "../sim/body/vice.ts";
 import { doing, handOver } from "../sim/time/routine.ts";
 import { beginPass, endPass, passMinute, passWhy, resumePass, type Go, type Stop } from "../sim/time/pass.ts";
 import type { Run } from "./time/time.ts";
-import { BUILDINGS, SERVICES, SHOP_ROOMS, SPOTS, W, areaName, buildingById, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/district.ts";
+import { FIRST, BUILDINGS, SERVICES, SHOP_ROOMS, SPOTS, W, areaName, buildingById, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/district.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/street/ferry.ts";
@@ -22,7 +22,7 @@ import { openingStart } from "../sim/time/opening.ts";
 import { findPath } from "../sim/path.ts";
 import { icon, iconUrl, logo, paintIcons } from "./icons.ts";
 import { createStick, hostInsets, watchHand, watchPicture } from "./touch.ts";
-import { wayPoint } from "./way.ts";
+import { type Free, wayPoint } from "./way.ts";
 import { driveTo, steerTo } from "../sim/time/autopilot.ts";
 import { hangUp, sender, unread } from "../sim/phone.ts";
 import { allHere, whenHere } from "../core/late.ts";
@@ -33,7 +33,7 @@ import { disBench } from "../sim/play/dis.ts";
 import { mekanBench } from "../sim/play/mekan.ts";
 import { mikCal, resimYap } from "../sim/play/hobi.ts";
 import { KADRAJ, albume } from "../sim/play/zanaat.ts";
-import { cityAt, cityX, closet, closetPage, closetPress, desk, drawCity, drawMini, elDurum, elKendi, elKey, elOyna, elOynuyor, gorulen, helpPage, kol, kolBakildi, kolDugme, kolPage, kolPress, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, placeIcon, places, ringPic, runPress, sendLife, sendPage, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, yuzDurum, yuzles, yuzlesKey, yuzlesiyor, zaman } from "./pages.ts";
+import { cityAt, cityX, closet, closetPage, closetPress, desk, drawCity, drawMini, durakAt, durakDugme, durakOklari, haritaAnahtar, type Kutu, yerDugme, elDurum, elKendi, elKey, elOyna, elOynuyor, gorulen, helpPage, kol, kolBakildi, kolDugme, kolPage, kolPress, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, places, ringPic, runPress, semtYolu, semtlerIl, semtlerPage, sendLife, sendPage, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, yuzDurum, yuzles, yuzlesKey, yuzlesiyor, zaman } from "./pages.ts";
 import { VEHICLES, horn, rideOf, roadNear } from "../sim/street/wheels.ts";
 import { decor, decorBar, decorFrame, decorPress, decorTap } from "./family/decor.ts";
 import { dukkan } from "./work/shop.ts";
@@ -64,12 +64,17 @@ import { akis } from "../sim/street/akis.ts";
 import { busPace } from "../sim/street/otobus.ts";
 import { yolculuk } from "./yolculuk.ts";
 import { gecit, gecitAtla, gecitHali, gecitHizi, gecitOrter, gecitSesi } from "./street/gecit.ts";
-import { bagliSemtler, beklenen, burasi, saati, yerles } from "../sim/yer.ts";
-import { OZEL_KAPI, SEMTLER, kapilarOf, seferVar, semtAdi, semtOf, semtiGetir } from "../world/areas/index.ts";
+import { bagliSemtler, beklenen, burasi, saati, semtiOf, yerles } from "../sim/yer.ts";
+import { kokOf } from "../world/family/pl.ts";
+import { dogumSemti } from "../sim/time/dogum.ts";
+import { OZEL_KAPI, SEMTLER, kapilarOf, kayitOf, seferVar, semtAdi, semtOf, semtiGetir, semtte, tamAdi } from "../world/areas/index.ts";
+import { buyukHarf } from "../world/ulke.ts";
 import { sozBas, sozCiz, sozTus } from "./people/soz.ts";
 import { book } from "./book.ts";
 import { counterPage, type Counter } from "./work/counter.ts";
 import { mapMarks, marksOf } from "./marks.ts";
+import { noktalar } from "../sim/street/isaret.ts";
+import { kapiAt } from "../sim/gecis.ts";
 import { rich, withOdds } from "./odds.ts";
 import { deed, goWhere, waitLabel } from "./prompt.ts";
 import { createTalk, moodOf } from "./people/talk.ts";
@@ -122,7 +127,7 @@ function releaseControls(): void {
   delete world?.player.brake;
 }
 /** Where the player was asked to walk, and what they were asked to do there. */
-type Aim = { kind: "npc"; id: string } | { kind: "at"; x: number; y: number };
+type Aim = { kind: "npc"; id: string } | { kind: "at"; x: number; y: number; /** The page to open there. */ sayfa?: string };
 type Walk = { x: number; y: number; aim: Aim | null; run: boolean; still: number; lx: number; ly: number };
 let auto: Walk | null = null;
 /** Days being let go by (ui/time/time.ts), when the street is to be glimpsed next and when the life was last written down meanwhile. */
@@ -183,7 +188,7 @@ function walk(w: World, x: number, y: number, aim: Aim | null = null): void {
   if (c) {
     // at the wheel one drives as near as the road goes; the last steps are walked
     [x, y] = roadNear(c.k, x, y);
-    aim = w.yolcu && !w.yolcu.teklif ? null : { kind: "at", x, y };
+    aim = w.yolcu && !w.yolcu.teklif ? null : { kind: "at", x, y, sayfa: aim && "sayfa" in aim ? aim.sayfa : undefined };
   }
   auto = { x, y, aim, run: Math.hypot(x - p.x, y - p.y) > 5, still: 0, lx: p.x, ly: p.y };
 }
@@ -307,6 +312,8 @@ function onArrival(w: World): void {
     if (n && !n.hidden && Math.hypot(n.x - p.x, n.y - p.y) < 1.7) talkStart(w, a.id);
     return;
   }
+  // whoever said where they want to be is not asked again at the stop
+  if (a.sayfa && kapiAt(w)) return openService(a.sayfa);
   const t = findTarget(w);
   if (t && Math.hypot(t.x - a.x, t.y - a.y) < 0.9) press(w, "KeyE");
 }
@@ -676,6 +683,7 @@ function frame(now: number): void {
       if (cv && n) drawFace(cv, faceLook(n.id, n.look), moodOf(t, ""), speaking ? [1, 2, 1, 0][Math.floor(now / 85) % 4] : 0, !speaking && (now / 3100) % 1 < 0.05);
     }
     pointWay(w, now);
+    pointStops(w, now);
     autosave(w);
   }
   requestAnimationFrame(frame);
@@ -702,8 +710,10 @@ function hud(w: World, now: number): void {
   $("ferry").hidden = !/İskele|Rıhtım/.test(area) || p.x > 45;
   $("weather").classList.toggle("plain", !raining && !winter && w.weather.kind !== "rain");
   drawMini($<HTMLCanvasElement>("mini"), w, mapMarks(w, lead), now);
+  cardsEnd(now);
   $("mini-label").textContent = area;
-  $("hud-district").textContent = semtAdi(burasi(w)).toLocaleUpperCase("tr");
+  // (Daramcık is a part of Kadıköy, and says so)
+  $("hud-district").textContent = burasi(w) === FIRST ? "DARAMCIK · KADIKÖY" : buyukHarf(semtAdi(burasi(w)), kayitOf(burasi(w))?.ilce ?? "");
   $("mini-open").hidden = !!inside && touching(); // a phone's screen belongs to the room
   $("hud-name").textContent = p.name;
   // the wrist: how fast, and what time it is
@@ -794,7 +804,7 @@ function hud(w: World, now: number): void {
   job.hidden = !e || onIt;
   if (e) {
     const to = w.npcs.find((n) => n.id === e.to)!;
-    const where = to.hidden === "tramvay" ? "tramvayda; durakta inince yakala" : to.hidden ? "şu an içeride; biraz bekle" : `${areaName(to.x, to.y)} taraflarında`;
+    const where = semtiOf(to) !== burasi(w) ? `${semtte(semtiOf(to))} bekliyor` : to.hidden === "tramvay" ? "tramvayda; durakta inince yakala" : to.hidden ? "şu an içeride; biraz bekle" : `${areaName(to.x, to.y)} taraflarında`;
     job.innerHTML = `<small>İş · ${Math.max(0, e.due - m)} dk kaldı · ${tl(e.pay)}</small>${esc(`${cap(e.what)} ${dative(to.title)} götür`)}<span>${esc(where)}</span>`;
   }
   const bag: string[] = [];
@@ -813,7 +823,7 @@ function hud(w: World, now: number): void {
   if (p.rent.owed) bag.push(`<span class="warn">Kira borcu ${tlShort(p.rent.owed)}</span>`);
   else if (p.rent.due - m <= DAY) bag.push(`Kira günü ${p.rent.due - m <= DAY - todOf(m) ? "bu akşam" : "yarın akşam"} · ${tl(p.home.rent)}`);
   // On a small screen the rest scrolls under the urgent news.
-  const weight = (t: string): number => (t.includes("warn") ? 0 : t.startsWith("Kovada") ? 2 : 1),
+  const weight = (t: string): number => (t.startsWith("Kira günü") ? -1 : t.includes("warn") ? 0 : t.startsWith("Kovada") ? 2 : 1),
     lines = touching() && bag.length > 1 ? [...bag].sort((a, b) => weight(a) - weight(b)) : bag;
   $("bag").hidden = !lines.length;
   if ($("bag").dataset.h !== lines.join("|")) {
@@ -1024,13 +1034,25 @@ function setIcon(el: HTMLElement, name: string): void {
 }
 
 /** How far down the cards reach on either side of a phone held upright: what is drawn over the street keeps clear of them. */
-let cards = { at: -1e9, left: 0, right: 0, toast: 0, words: { left: 0, right: 0, top: 0, bottom: 0 } };
+let cards = { at: -1e9, left: 0, right: 0, toast: 0, words: { left: 0, right: 0, top: 0, bottom: 0 }, dolu: [] as Kutu[] };
+const KARTLAR = ["#need", "#goal", "#job", "#self", "#ping", "#arrange", "#feed", "#mini-open", "#hud .me", "#hud .clock", "#toast", "#prompt", "#coach", "#stick .ring", ".keys", "#horn", "#dash", "#zoom"];
+let haritaVardi = true;
 function cardsEnd(now: number): typeof cards {
   // (for the half second in which a notice is still sliding to its place, it is looked at with every picture)
+  // (the corner map leaves the picture for an announcement and for a room: when it is back, the street signs have to know in that very picture)
+  const haritaVar = $("banner").hidden && !$("mini-open").hidden;
+  if (haritaVar !== haritaVardi) cards.at = -1e9;
+  haritaVardi = haritaVar;
   if (now - cards.at > (toastUntil - now > MOTION.toast - 500 ? 0 : 300)) {
     const foot = (id: string): number => ($(id).hidden ? 0 : $(id).getBoundingClientRect().bottom);
     const { left, right, top, bottom } = $("toast").getBoundingClientRect();
-    cards = { at: now, left: Math.max(...["need", "goal", "job", "self", "ping", "arrange", "feed"].map(foot)), right: Math.max(foot("mini-open"), foot("bag"), foot("wanted")), toast: $("toast").offsetHeight, words: { left, right, top, bottom } };
+    // the corner map gives way only to words that would lie across it
+    const mini = $("mini-open"), kutu = mini.getBoundingClientRect(), altta = !$("toast").hidden && touching() && innerHeight > 480 && innerHeight < 720 && kutu.height > 0 && kutu.bottom + 8 > top;
+    mini.classList.toggle("altta", altta);
+    // and so does the aim: under a long message on a small screen nothing of it could be read
+    const hedef = $("goal"), son = hedef.getBoundingClientRect();
+    hedef.classList.toggle("altta", !$("toast").hidden && touching() && son.height > 0 && son.bottom > top + 1 && son.top < bottom && son.right > left && son.left < right);
+    cards = { at: now, left: Math.max(...["need", "goal", "job", "self", "ping", "arrange", "feed"].map(foot)), right: Math.max(altta ? 0 : foot("mini-open"), foot("bag"), foot("wanted")), toast: $("toast").offsetHeight, words: { left, right, top, bottom }, dolu: KARTLAR.flatMap((q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r && r.width ? [r] : []; }) };
   }
   return cards;
 }
@@ -1059,6 +1081,26 @@ function placeBanner(now: number): void {
   el.classList.toggle("yan", aside);
   if (el.style.top !== top) el.style.top = top;
 }
+/** What the cards and the buttons leave free of the picture, on the side a thing lies. */
+const freeOf = (dx: number, end: typeof cards): Free => !touching()
+  ? { l: 60, r: 60, t: 70, b: $("prompt").hidden ? 110 : 190 } // over what is being offered, not across it
+  : innerHeight < 480
+    ? { l: 190, r: 130, t: 40, b: 70 }
+    : { l: 34, r: 34, t: Math.max(190, 30 + (dx > innerWidth * 0.1 ? end.right : end.left)), b: $("coach").hidden ? 262 : 300 };
+/** The nearest stops at the edge of the picture while they are out of sight (ui/street/semtler.ts). */
+let stopsAt = -1e9, wayWas = "";
+function pointStops(w: World, now: number): void {
+  const p = w.player,
+    on = showWay && allHere() && $("banner").hidden && !panel && !camera.current && !w.convo && !w.fight && !w.over && !p.sleepUntil && !p.held && !p.seat && !decor.on && !venueAt(p.x, p.y);
+  // (they step aside for the arrow of the goal in the very picture it turns up in or moves in, not two pictures later)
+  const ok = $("way"), way = ok.hidden ? "" : ok.style.transform;
+  if (!allHere() || (!on && $("stops").hidden) || (on && now - stopsAt < 30 && way === wayWas)) return;
+  stopsAt = now;
+  wayWas = way;
+  if (!on) return durakOklari($("stops"), w, null);
+  const [tw, th] = renderer.tile(), end = cardsEnd(now), yer = ok.hidden ? null : /translate\((-?\d+)px, (-?\d+)px\)/.exec(ok.style.transform);
+  durakOklari($("stops"), w, { at: (q) => [(q.x - view.x) * tw, (q.y - view.y) * th - 14], w: innerWidth, h: innerHeight, free: (dx) => freeOf(dx, end), dolu: yer ? [...end.dolu, { left: Number(yer[1]) - 24, right: Number(yer[1]) + 24, top: Number(yer[2]) - 24, bottom: Number(yer[2]) + 40 }] : end.dolu });
+}
 /** An arrow at the edge of the picture towards the next goal, while it is out of sight (ui/way.ts). */
 function pointWay(w: World, now: number): void {
   const el = $("way"),
@@ -1072,11 +1114,7 @@ function pointWay(w: World, now: number): void {
     dx = ((n ? n.x : to[0]) - view.x) * tw,
     dy = ((n ? n.y : to[1]) - view.y) * th - 14,
     end = cardsEnd(now),
-    free = !touching()
-      ? { l: 60, r: 60, t: 70, b: $("prompt").hidden ? 110 : 190 } // over what is being offered, not across it
-      : innerHeight < 480
-        ? { l: 190, r: 130, t: 40, b: 70 }
-        : { l: 34, r: 34, t: Math.max(190, 30 + (dx > innerWidth * 0.1 ? end.right : end.left)), b: $("coach").hidden ? 262 : 300 },
+    free = freeOf(dx, end),
     spot = wayPoint(dx, dy, innerWidth, innerHeight, free),
     // where something is being said just now, it is the words that are read; the arrow is back in three seconds
     q = end.words,
@@ -1483,14 +1521,18 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Ömür</h3><p class="note">${onlyOld(w) ? "Kimse yaşlanmadan ölmez; kaza ve hastalık hastanede biter." : "Kendine bakan uzun yaşar; bakmayana beden, yol ve sokak önce haber verir, sonra hesap sorar."}</p><div class="menu even" role="group" aria-label="Ömür"><button data-a="omur:gercek" class="${onlyOld(w) ? "" : "on"}" aria-pressed="${!onlyOld(w)}">Gerçekçi</button><button data-a="omur:yasli" class="${onlyOld(w) ? "on" : ""}" aria-pressed="${onlyOld(w)}">Yalnız yaşlılıktan</button></div>
       <h3>Görüntünün boyu</h3><div class="menu even three"><button data-z="out" aria-label="Uzaklaş">−</button><button data-z="reset">Eski boyu</button><button data-z="in" aria-label="Yaklaş">+</button></div></div>`;
   } else if (name === "map") {
-    el.innerHTML = `<div class="sheet card city"><h2>Harita <span>${esc(semtAdi(burasi(w)))}</span></h2><p>Gitmek istediğin yere dokun, oraya yürü.</p>
+    el.innerHTML = `<div class="sheet card city"><h2>Harita <span>${esc(tamAdi(burasi(w)))}</span></h2><div class="menu"><button class="primary wide" data-a="semtler"><span class="rota-ikon">${icon("harita", 1.5)}</span><span>Rota<small>Semt ya da şehir seç</small></span></button></div>
+      <h3>Duraklar</h3><div class="place-row duraklar">${durakDugme(w)}</div>
+      <h3>Sokaklar</h3>${haritaAnahtar()}
       <div class="city-scroll"><canvas id="city" aria-label="${esc(semtAdi(burasi(w)))} sokakları"></canvas></div>
-      <div class="place-row">${places(w).map((q) => `<button data-place="${q.id}">${placeIcon(q)}${esc(q.name)}</button>`).join("")}</div></div>`;
+      <p>Dokunduğun yere yürürsün.</p>${yerDugme(w)}</div>`;
     const cv = $<HTMLCanvasElement>("city"),
       box = cv.parentElement!;
     mapK = Math.max(12, Math.min(16, Math.floor(box.clientWidth / (W + 12))));
     drawCity(cv, w, mapMarks(w, lead), mapK, performance.now());
     box.scrollLeft = cityX(w.player.x, mapK) - box.clientWidth / 2;
+  } else if (name === "semtler") {
+    el.innerHTML = semtlerPage(w);
   } else if (name === "help") {
     el.innerHTML = helpPage(w, {
       title: "<h2>Nasıl oynanır</h2>",
@@ -1517,6 +1559,7 @@ function openPanel(name: string, tab = "goals"): void {
     journalTab = tab;
     if (tab === "goals") lead = leadOf(w, lead?.id);
     el.innerHTML = book(w, tab, svc, lead, perkMsg);
+    serit(el.querySelector(".book-page"));
     if (!touching()) el.querySelector<HTMLButtonElement>(".book-top .on")?.focus({ preventScroll: true });
     return;
   }
@@ -1525,7 +1568,17 @@ function openPanel(name: string, tab = "goals"): void {
 }
 /** The cross in the corner of a sheet: always in reach, however long the page. */
 function crossOut(el: HTMLElement): void {
-  el.querySelector(".sheet")?.insertAdjacentHTML("afterbegin", `<button type="button" class="x" data-a="close" aria-label="Kapat">${icon("kapat", 1.5)}</button>`);
+  const kagit = el.querySelector<HTMLElement>(".sheet");
+  if (!kagit) return;
+  kagit.insertAdjacentHTML("afterbegin", `<button type="button" class="x" data-a="close" aria-label="Kapat">${icon("kapat", 1.5)}</button>`);
+  serit(kagit);
+}
+/** Once a page has been scrolled its cross stands in a strip of its own, and no number ends under it. */
+function serit(kagit: HTMLElement | null): void {
+  if (!kagit) return;
+  const bak = (): void => void kagit.classList.toggle("kaydi", kagit.scrollTop > 14);
+  kagit.addEventListener("scroll", bak, { passive: true });
+  requestAnimationFrame(bak);
 }
 let mapK = 12;
 
@@ -1541,6 +1594,8 @@ $("panel").addEventListener("click", (e) => {
   if (cv.id !== "city" || !world) return;
   const [x, y] = cityAt(cv as HTMLCanvasElement, e.clientX, e.clientY, mapK);
   closePanel();
+  const durak = durakAt(world, x, y);
+  if (durak) return walk(world, durak.x, durak.y, { kind: "at", x: durak.x, y: durak.y });
   tapWorld(world, x, y);
 });
 $("menu-button").onclick = () => {
@@ -1592,6 +1647,21 @@ $("panel").addEventListener("click", (e) => {
     }
     if (world.player.phone.call && b.dataset.ph.startsWith("ara")) audio.ui.ring();
     return openPanel("phone");
+  }
+  if (b.dataset.durak) {
+    const q = noktalar(world).find((x) => x.id === b.dataset.durak)!;
+    closePanel();
+    return walk(world, q.x, q.y, { kind: "at", x: q.x, y: q.y });
+  }
+  if (b.dataset.il) {
+    semtlerIl(b.dataset.il);
+    return openPanel("semtler");
+  }
+  if (b.dataset.semt) {
+    const q = semtYolu(world, b.dataset.semt);
+    if (!q) return;
+    closePanel();
+    return walk(world, q.x, q.y, { kind: "at", x: q.x, y: q.y, sayfa: q.sayfa });
   }
   if (b.dataset.place) {
     const q = places(world).find((x) => x.id === b.dataset.place)!;
@@ -1810,14 +1880,20 @@ const theCreator = (): ReturnType<typeof mountCreator> => (creator ??= mountCrea
     $("menu").hidden = false;
   },
   start: (b) => {
-    // every life is another one; the automatic player may ask for one it has lived before
-    const w = createWorld((qa && Number(new URLSearchParams(location.search).get("seed"))) || (Date.now() % 2147483000) + 1, b.name, b.look, true, { sex: b.sex, origin: b.origin, bolum: b.bolum, faith: b.faith, age: b.age, traits: b.traits, spend: b.spend, ev: b.ev, town: b.town });
-    openingStart(w);
-    const moved = savePrevious();
-    if (moved === null) return;
-    begin(w);
-    if (moved) w.toast = { text: `Önceki hayatın ${moved}. kayda alındı.`, tick: w.tick };
-    caption(`Daramcık'ta ilk sabah`, `${dateText(minuteOf(w))} · ${DAY_NAMES[dowOf(minuteOf(w))]}`);
+    const basla = (): void => {
+      // every life is another one; the automatic player may ask for one it has lived before
+      const w = createWorld((qa && Number(new URLSearchParams(location.search).get("seed"))) || (Date.now() % 2147483000) + 1, b.name, b.look, true, { sex: b.sex, origin: b.kok ? kokOf(b.kok)!.gibi : b.origin, kok: b.kok, bolum: b.bolum, faith: b.faith, age: b.age, traits: b.traits, spend: b.spend, ev: b.ev, town: b.town });
+      openingStart(w);
+      const moved = savePrevious();
+      if (moved === null) return;
+      begin(w);
+      if (moved) w.toast = { text: `Önceki hayatın ${moved}. kayda alındı.`, tick: w.tick };
+      caption(b.kok ? "Varşova'da ilk sabah" : "Daramcık'ta ilk sabah", `${dateText(minuteOf(w))} · ${DAY_NAMES[dowOf(minuteOf(w))]}`);
+    };
+    if (!b.kok) return basla();
+    // its street is not here yet
+    $("boot").textContent = $("creator-error").textContent = "Varşova hazırlanıyor…";
+    semtiGetir(dogumSemti(b.kok)).then(basla, () => ($("boot").textContent = $("creator-error").textContent = "Bağlantı koptu. Bir daha dene."));
   },
 }));
 $("new").onclick = () => onceHere(() => {
@@ -2284,6 +2360,14 @@ if (qa) {
       mekanlar: (id: string) => (semtOf(id)?.mekanlar ?? []).map(({ id, tur, ad, x, y, saat }) => ({ id, tur, ad, x, y, saat })),
       ozelKapi: (id: string) => { const q = id === "daramcik" ? OZEL_KAPI : semtOf(id)?.mulk; return q && { id: `ozel:${q.id}`, x: q.x, y: q.y }; },
       kapilar: (id: string) => kapilarOf(id).map(({ tur, ad, x, y }) => ({ tur, ad, x, y })),
+      /** Where a cell of the big map is on the screen; the map is moved until it can be touched. */
+      haritada: (x: number, y: number) => {
+        const cv = $<HTMLCanvasElement>("city"), box = cv.parentElement!;
+        box.scrollIntoView({ block: "center" });
+        box.scrollLeft = cityX(x, mapK) - box.clientWidth / 2;
+        const r = cv.getBoundingClientRect();
+        return [r.left + cityX(x, mapK), r.top + (y + 1) * mapK];
+      },
       git: async (id: string) => {
         await semtiGetir(id);
         const { gec } = await import("../sim/gecis.ts");

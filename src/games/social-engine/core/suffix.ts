@@ -15,7 +15,7 @@ function heard(t: string): string {
   const word = low(t.normalize("NFC")).replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").pop() ?? "",
     figures = /[0-9]+$/.exec(word);
   if (figures) return lastSaid(Number(figures[0].slice(-12)));
-  const plain = [...word].map((ch) => ("öüçşğı".includes(ch) ? ch : ch.normalize("NFD").replace(/\p{M}/gu, ""))).join("");
+  const plain = [...word].map((ch) => ("öüçşğı".includes(ch) ? ch : ch === "ł" ? "l" : ch.normalize("NFD").replace(/\p{M}/gu, ""))).join("");
   if (!/[a-zçğıöşü]$/.test(plain)) return "en"; // a script the rules know nothing about, or no letter at all
   if (![...plain].some((ch) => VOWELS.includes(ch))) return plain.length > 1 && plain.endsWith("y") ? `${plain.slice(0, -1)}i` : `${plain}e`;
   return /[^aıoueiöü]y$/.test(plain) ? `${plain.slice(0, -1)}i` : plain;
@@ -40,6 +40,15 @@ export const accusative = (t: string): string => `${t}'${open(heard(t)) ? "y" : 
 export const locative = (t: string): string => `${t}'${hard(heard(t))}${two(heard(t))}`;
 /** From somebody or somewhere: "Rıza Usta'dan", "Songül'den", "Tarık'tan". */
 export const ablative = (t: string): string => `${locative(t)}n`;
+/** From a shop or a street: "Çarşı Bakkalı'ndan", "Keten Sokak'tan". A name of two words that ends as something's something has an n in between. */
+export function yerden(t: string): string {
+  const son = low(t).split(" ").pop()!;
+  return t.includes(" ") && /([bcçdfgğhjklmnprstvyz][ıiuü])$/.test(son) && !/^(taksi|kuyu|kapı|mavi|tarihi|yeni|gümrükçü)$/.test(son) ? `${locativeOf(t)}n` : ablative(t);
+}
+/** "Selin de", "Zofia da": the word that stands by itself goes with whatever is before it as well, and in a line with a name put into it nobody has
+ *  looked at that. What is said to somebody ("Merhaba de") is left alone. */
+export const dahi = (t: string): string =>
+  t.replace(/(\p{Lu}[\p{L}]+) d[ae](?= \p{Ll})/gu, (s, ad: string) => (/^(Merhaba|Evet|Hayır|Selam|Günaydın|Tamam|Olur|Peki|Teşekkürler|Eyvallah)$/.test(ad) ? s : `${ad} d${two(heard(ad))}`));
 /** Towards a clock time: "18:30'a", "12:00'ye", "15:05'e". */
 export const toTime = (hhmm: string): string => `${hhmm}'${to(said(hhmm))}`;
 /** Until a clock time: "18:30'a kadar". */

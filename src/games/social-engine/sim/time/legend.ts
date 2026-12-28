@@ -7,7 +7,7 @@ import { allHere } from "../../core/late.ts";
 import type { World } from "../../core/types.ts";
 import { DAY, dateText, dayOf, minuteOf, START_MIN } from "../../core/time.ts";
 import { count, tl } from "../../core/money.ts";
-import { ablative } from "../../core/suffix.ts";
+import { yerden } from "../../core/suffix.ts";
 import { ageOf, rungOf } from "../work/career.ts";
 import { netWorth } from "../money/finance.ts";
 import { ahbap } from "./goals.ts";
@@ -157,7 +157,7 @@ export function legendOf(w: World): Legend {
   tell(!!w.over && allHere() && !!okunan(w), 11, 9.8, allHere() ? okunan(w) : "");
   tell(days <= 3 && !from, 3, 0, "Bir bavulla geldi. Bavul hâlâ kapının yanında.");
   tell(!from, 1, 0, "Bir sabah vapurdan indi, dönüş bileti almadı.");
-  if (from) tell(true, 7, 0, `Anahtarı ${ablative(from.name)} aldı; kapı aynı kapıydı.`);
+  if (from) tell(true, 7, 0, `Anahtarı ${yerden(from.name)} aldı; kapı aynı kapıydı.`);
   const best = told.sort((a, b) => b.k - a.k || a.at - b.at || (a.text < b.text ? -1 : 1)).slice(0, 4).sort((a, b) => a.at - b.at);
 
   // ---- the figures ----

@@ -24,12 +24,16 @@ import { copBak, cekPress, cekSheet, destePress, desteSheet, kapiya, ufakAct, uf
 import { KONUSAN } from "../../world/people/olay.ts";
 import { bilgi, kalpEl, kursGrup, kursPress, olayAct, olayBak, olayBaslik, olayDef, olayLines, olayMinute, olaySans, olayTale, olayTick } from "../people/olay.ts";
 import { kefilGrup, kefilPress, senetGrup, senetPress, vasiyetGrup, vasiyetPress, yas65Grup, yas65Press, vefaAct, vefaBaslik, vefaDates, vefaKim, vefaMinute, vefaTale, yuvaGrup, yuvaPress } from "../family/vefa.ts";
+import { daireAct, daireView, dVizeAct, dVizeGrup } from "../street/daire.ts";
+import { lehceAct, lehceView } from "../street/lehce.ts";
+import { sghAct, sghView } from "../work/sgh.ts";
 import { YOL_LABEL, acentePress, acenteSheet, pasaportGrup, pasaportPress, pasaportYeri, yolAct, yolBaslik, yolCall, yolDates, yolDo, yolLines, yolMinute, yolNow, yolTale } from "./yol.ts";
+import { weseleAct, weseleDates, weseleKim, weseleMinute, weseleTale } from "../family/wesele.ts";
 import { ZAN_LABEL, zanAct, zanBaslik, zanCall, zanDates, zanDo, zanKim, zanLines, zanMinute, zanNow, zanTale } from "./zanaat.ts";
 import { cakisAct, cakisBaslik, cakisKim, cakisMinute, cakisTale, cakisYuzsuz } from "../people/cakisma.ts";
 import { conkPress, conkSheet, conkSoz } from "../people/conk.ts";
 import { EDEB_LABELS, edebAct, edebBaslik, edebCall, edebDates, edebDo, edebKim, edebMinute, edebNow, edebTale, radyoPress, radyoSheet } from "../people/edebiyat.ts";
-import { asiGrup, asiPress, daskGrup, daskPress, donemAct, donemBaslik, donemDates, donemLines, donemMinute, donemTale, kapida, nalburPress, nalburSheet } from "../time/donem.ts";
+import { asiGrup, asiPress, daskGrup, daskPress, donemAct, donemBaslik, donemDates, donemLines, donemMinute, donemPaper, donemTale, kapida, nalburPress, nalburSheet } from "../time/donem.ts";
 import { rnd2 } from "../../core/rng.ts";
 import { FIRST } from "../../world/district.ts";
 import { carsiAct, carsiGrup, tribunAct, tribunGrup } from "./semtoyun.ts";
@@ -108,6 +112,12 @@ const questions = new Map<string, Question>([
     title: (w, at) => vefaBaslik(w, at),
     answer: (...args) => vefaAct(...args),
     face: (w, at) => portrait(vefaKim(w, at)),
+  }],
+  ["wesele", {
+    story: (_, at) => weseleTale(at),
+    title: () => "Wesele",
+    answer: (w, at, i, ok) => weseleAct(w, at, i, ok, ask(w)),
+    face: (w) => portrait(weseleKim(w)),
   }],
   ["zan", {
     story: (w, at) => zanTale(w, at),
@@ -202,6 +212,7 @@ export function disMinute(w: World, m: number): void {
   donemMinute(w, m, ask(w));
   vefaMinute(w, m);
   zanMinute(w, m);
+  weseleMinute(w, m, ask(w));
   edebMinute(w, m);
   cakisMinute(w, m);
   if (m % 5) return;
@@ -209,12 +220,19 @@ export function disMinute(w: World, m: number): void {
   suMinute(w, m);
   if (!w.player.career.at) lafGel(w, m, ask(w));
 }
+/** The same in another quarter: what has a date of its own goes on (a paper from the police, a bill of exchange, a parent who has fallen, the great days of the
+ *  years, which are heard of), and what belongs to Daramcık's pavements waits there. */
+export function disUzakta(w: World, m: number): void {
+  yolMinute(w, m, ask(w));
+  donemPaper(w, m);
+  vefaMinute(w, m);
+}
 export function disDates(w: World): { id: string; m: number; title: string; note: string }[] {
   const m = minuteOf(w),
     { mo, d } = dateOf(m),
     // the lamps are spoken of a fortnight before they are lit
     soon = mo === 7 && d >= 6 && d < 20 ? [{ id: "luna", m: (dayOf(m) + 20 - d) * DAY + hm(18), title: LUNA.ad, note: "Selvili pazar yeri, 5 Ağustos'a kadar" }] : [];
-  return [...kupaDates(w), ...soon, ...yolDates(w), ...donemDates(w), ...vefaDates(w), ...zanDates(w), ...edebDates(w)];
+  return [...kupaDates(w), ...soon, ...yolDates(w), ...donemDates(w), ...vefaDates(w), ...zanDates(w), ...edebDates(w), ...weseleDates(w)];
 }
 /** Every tick of it: whoever runs, runs (sim/engine.ts). */
 export const disTick = (w: World): void => olayTick(w, ask(w));
@@ -301,11 +319,14 @@ export function disBench(w: World, page: string, id: string): DisBench | null {
 }
 
 // ---- the pages (sim/services.ts) --------------------------------------------------------------------------------------------------------------------------------------------------------------
-export const DIS = new Set(["jeton", "konsol", "pota", "sandal", "luna", "kar", "deste", "hurda", "acente", "nalbur", "radyo", "conk"]);
+export const DIS = new Set(["jeton", "konsol", "pota", "sandal", "luna", "kar", "deste", "hurda", "acente", "nalbur", "radyo", "conk", "lehce", "daire", "sgh"]);
 export function disSheets(w: World, id: string): Sheet {
   if (id === "deste") return desteSheet(w);
   if (id === "hurda") return tezgahli(w, cekSheet(w));
-  if (id === "acente") return acenteSheet(w);
+  if (id === "acente") return ((v) => (v.closed ? v : { ...v, groups: [...dVizeGrup(w), ...v.groups] }))(acenteSheet(w));
+  if (id === "lehce") return lehceView(w);
+  if (id === "daire") return daireView(w);
+  if (id === "sgh") return sghView(w);
   if (id === "nalbur") return nalburSheet(w);
   if (id === "radyo") return radyoSheet(w);
   if (id === "conk") return conkSheet(w);
@@ -316,7 +337,10 @@ export function disPress(w: World, svc: string, id: string): string {
     el = v === undefined ? null : Number(v);
   if (svc === "deste") return destePress(w, id);
   if (svc === "hurda") return id.startsWith("bit:") ? carsiAct(w, BIT, id.slice(4)) : cekPress(w, id);
-  if (svc === "acente") return acentePress(w, id);
+  if (svc === "acente") return id === "dvize" ? dVizeAct(w) : acentePress(w, id);
+  if (svc === "lehce") return lehceAct(w, id);
+  if (svc === "daire") return daireAct(w, id);
+  if (svc === "sgh") return sghAct(w, id);
   if (svc === "nalbur") return nalburPress(w, id);
   if (svc === "radyo") return radyoPress(w, id);
   if (svc === "conk") return conkPress(w, id);

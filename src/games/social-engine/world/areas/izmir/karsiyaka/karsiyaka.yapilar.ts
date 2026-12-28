@@ -21,12 +21,40 @@ const tyres = (xs: number[], y: number): Komut[] => her(xs, (x) => [
   ["e", x, y, 5, 5, ink], ["e", x, y, 2, 2, "#886e5e"], ["r", x - 3, y - 4, 3, 1, slate],
   ["r", x - 6, y + 6, 13, 1, "#92d2d8"],
 ]);
+const bollards = (left: number, right: number, y: number): Komut[] => her([left, right], (x) => [
+  ["blok", x - 4, y, 9, 2, ink], ["r", x - 2, y - 5, 5, 6, "#be762a"],
+  ["r", x - 1, y - 4, 2, 4, gold], ["blok", x - 4, y - 6, 9, 3, gold],
+]);
 const wake = (x: number, y: number, c: string): Komut[] => [
   ["r", x - 7, y, 16, 1, c], ["r", x - 10, y + 3, 8, 1, c], ["r", x + 2, y + 3, 9, 1, c],
   ["r", x - 5, y + 6, 10, 1, c],
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // Blue ripples on the windscreen at Yunuslar, with a timber bench overlooking the gulf.
+  yunuslarDurak: {
+    w: 67, h: 43, ox: 0, oy: -43, sh: [33, 39, 31, 3],
+    ciz: [
+      ["r", 5, 11, 56, 24, blue], ["r", 7, 12, 52, 21, "#6294bd"],
+      ...her([8, 22], (x) => [
+        ["r", x, 12, 1, 21, "#b6eff9"], ["l", x + 1, 23, x + 11, 13, "#8ccae1"],
+        ["l", x + 5, 24, x + 12, 17, "#b6eff9"], ["r", x, 26, 13, 4, "#287aa7"],
+        ["l", x, 26, x + 7, 23, mint], ["l", x + 7, 23, x + 14, 26, mint],
+      ]),
+      ...her([4, 34, 59], (x) => [
+        ["blok", x, 10, 3, 30, "#23569a"], ["r", x - 1, 38, 5, 3, slate],
+      ]),
+      ...her([11, 27], (x) => [["r", x, 33, 3, 7, ink]]),
+      ["blok", 9, 30, 23, 6, honey], ["r", 9, 32, 23, 1, wood], ["r", 9, 34, 23, 1, wood],
+      ["blok", 39, 15, 17, 17, white], ["r", 42, 18, 2, 11, red],
+      ...her([19, 22, 25, 28], (y) => [["r", 45, y, 8 - y % 4, 1, blue]]),
+      ["blok", 2, 5, 63, 7, "#1862ab"], ["r", 4, 3, 59, 3, "#4594ce"], ["r", 9, 2, 49, 1, mint],
+      ["r", 6, 12, 56, 1, white], ["r", 32, 4, 30, 10, ink],
+      ["harf", 3, 4, "YUNUS", white], ["harf", 34, 4, "06:20", gold],
+    ],
+    gece: [["r", 7, 12, 24, 1, mint], ["r", 40, 16, 15, 1, "#aee5ff"]],
+    parlak: [[5, 4, 56, 10], [40, 16, 15, 15]], projektor: [[27, 20, 30, "#75d1ff"]],
+  },
   // The uncut stone, bronze inset and flower beds facing the path.
   anit: {
     w: 160, h: 110, ox: 0, oy: 0,
@@ -228,7 +256,7 @@ export const YAPILAR: Record<string, Resim> = {
       ["harf", 63, 31, "KARŞIYAKA", ink], ["r", 13, 42, 152, 14, ink],
       ...her([16, 40, 64, 112, 136, 160], (x) => [["blok", x, 42, 4, 14, "#deddd4"]]),
       ["r", 73, 44, 31, 12, blue], ["r", 88, 44, 2, 12, "#b2c4bf"], ["blok", 4, 56, 170, 6, wood],
-      ...tyres([13, 36, 61, 116, 139, 163], 60),
+      ...tyres([13, 36, 61, 116, 139, 163], 60), ...bollards(25, 152, 56),
     ],
     gece: [["r", 10, 40, 158, 1, mint], ["r", 73, 44, 31, 1, gold]],
     parlak: [[63, 31, 54, 9], [10, 40, 158, 1], [73, 44, 31, 1]],
@@ -245,7 +273,13 @@ export const YAPILAR: Record<string, Resim> = {
       ...pencereler(54, 130, 6, [39, 52], 10, 8, white), ["r", 54, 50, 76, 1, slate],
       ["blok", 47, 29, 88, 10, white], ["harf", 68, 29, "BOSTANLI", ink],
       ["alinlik", 132, 18, 19, 15, "#dddccd"], ["govde", 132, 33, 19, 28, "#f4f0e3"],
-      ["blok", 2, 61, 154, 5, "#80615b"], ...tyres([10, 32, 58, 83, 111, 142], 66),
+      ["blok", 2, 61, 154, 5, "#80615b"], ...tyres([10, 32, 58, 83, 111, 142], 66), ...bollards(21, 126, 61),
+      ["r", 68, 40, 25, 21, ink], ["r", 69, 41, 23, 2, gold],
+      ...her([70, 81], (x) => [
+        ["r", x, 44, 10, 16, blue], ["r", x, 44, 10, 1, mint], ["l", x + 2, 52, x + 8, 46, "#7db9cb"],
+        ["r", x, 55, 10, 1, slate],
+      ]),
+      ["r", 78, 52, 1, 4, white], ["r", 82, 52, 1, 4, white],
     ],
     gece: [["r", 55, 50, 75, 1, gold], ["r", 8, 41, 38, 1, mint]],
     parlak: [[66, 29, 50, 9], [55, 50, 75, 1], [8, 41, 38, 1]], projektor: [[90, 44, 28, gold], [26, 43, 19, mint]],

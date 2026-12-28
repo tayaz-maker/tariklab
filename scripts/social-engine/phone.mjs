@@ -41,6 +41,27 @@ export const parmak = () => new Promise((done, lost) => {
   tick();
 });
 
+/** The same with the keys of a keyboard, as they reach the page, and for the same reason. */
+export const tuslar = () => new Promise((done, lost) => {
+  const held = [],
+    end = performance.now() + 240000,
+    key = (code, down) => (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", { code, key: code, bubbles: true, cancelable: true })),
+    tick = () => {
+      const q = window.__se.el();
+      if (!q) return done();
+      if (performance.now() > end) return lost(new Error("it goes on for ever"));
+      const { tut, vur } = q.ister;
+      for (let i = 0; i < q.keys.length; i++) {
+        if (!!tut[i] !== !!held[i]) key(q.keys[i], (held[i] = !!tut[i]));
+        if (!vur[i]) continue;
+        key(q.keys[i], true);
+        key(q.keys[i], false);
+      }
+      requestAnimationFrame(tick);
+    };
+  tick();
+});
+
 /** Everything wrong with the page as it stands, once whatever is sliding in has arrived. */
 export const audit = async () => {
   for (let i = 0; i < 5; i++) {
@@ -103,7 +124,7 @@ export const audit = async () => {
         s = getComputedStyle(e);
       return r.width > 0 && s.visibility !== "hidden" && Number(s.opacity) > 0.3 ? r : null;
     };
-    for (const [a, b] of [["#way i", "#toast"], ["#way b", "#toast"], ["#way i", "#coach"], ["#way b", "#coach"], ...["#goal", "#job", "#need", "#ping", "#mini-open", "#hud .me", "#hud .clock"].map((q) => ["#area.show", q])]) {
+    for (const [a, b] of [["#way i", "#toast"], ["#way b", "#toast"], ["#way i", "#coach"], ["#way b", "#coach"], ...["#stops > :nth-child(1) canvas", "#stops > :nth-child(2) canvas"].flatMap((q) => ["#toast", "#coach", "#prompt", "#goal", "#need", "#ping", "#job", "#self", "#mini-open", "#hud .me", "#hud .clock", "#way i", "#stick .ring", ".keys"].map((k) => [q, k])), ["#stops > :nth-child(1) canvas", "#stops > :nth-child(2) canvas"], ...["#goal", "#job", "#need", "#ping", "#mini-open", "#hud .me", "#hud .clock"].map((q) => ["#area.show", q])]) {
       const r = there(a),
         s = there(b);
       if (r && s && Math.min(r.right, s.right) - Math.max(r.left, s.left) > 2 && Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 2) bad.push(`${a} and ${b} lie on top of each other`);

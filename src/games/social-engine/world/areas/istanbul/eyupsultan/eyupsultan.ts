@@ -237,9 +237,9 @@ export const semt: Semt = {
         ["ALİBEYKÖY", "YOLU"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
-        { k: "metrobus", x: 7, y: 25 }, { k: "sundurma", x: 55, y: 25 }, { k: "merdiven", x: 98, y: 18 }, { k: "sadirvan", x: 50, y: 17 },
+        { k: "metrobus", x: 7, y: 25 }, { k: "camDurak", x: 57.6, y: 25 }, { k: "kiyi", x: 98.18, y: 17.93 }, { k: "sadirvan", x: 50, y: 17 },
         { k: "guvercin", x: 55, y: 19 }, { k: "lokma", x: 62, y: 19 }, { k: "teleferik", x: 88.5, y: 17 },
-        { k: "iskele", x: 55, y: 30 }, { k: "karsi", x: 30, y: 35 }, { k: "bayrak", x: 4, y: 9.6 },
+        { k: "iskele", x: 55, y: 33.3 }, { k: "karsi", x: 30, y: 35 }, { k: "bayrak", x: 4, y: 9.6 },
         { k: "dolmus", x: 37, y: 25 }, { k: "levha", x: 4, y: 25, a: 0 }, { k: "levha", x: 13, y: 25, a: 1 },
         { k: "levha", x: 22, y: 25, a: 2 }, { k: "levha", x: 32, y: 25, a: 3 }, { k: "levha", x: 45, y: 25, a: 4 },
         { k: "levha", x: 51, y: 25, a: 5 }, { k: "levha", x: 62, y: 25, a: 6 }, { k: "levha", x: 70, y: 25, a: 7 },

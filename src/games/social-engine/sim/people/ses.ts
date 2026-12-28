@@ -18,7 +18,7 @@ const bare = (t: string): string => (t[0] === "<" || t[0] === ">" ? t.slice(1) :
 /** One of `base` and of whatever else belongs to these keys. `r`: a number from 0 to 1, out of whichever luck the caller draws from. */
 export function soz(w: World, r: number, base: readonly string[], keys: string | string[], n?: Npc): string {
   const more = allHere() ? [keys].flat().flatMap((k) => EK[k] ?? []) : [],
-    all = yerel(n, [...base, ...more.filter((t) => fits(t, n)).map(bare)]),
+    all = yerel(n, [...base, ...more.filter((t) => fits(t, n)).map(bare)], n ? n.area : w.place),
     heard = (w.player.duyulan ??= []),
     when = all.map((t) => heard.lastIndexOf(hashStr(t))),
     // what has not been heard for long; when everything has been, the older half of it

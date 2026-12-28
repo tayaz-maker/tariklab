@@ -2,7 +2,7 @@
 
 Üç şehrin her ilçesinden birer yer: ne adla, hangi dosyada, nesi tanınacak. **[Karar]** (sahibi, 26 Aralık 2026, 21:37): "astra aynı formatta diğer şehir ve semtleri halletsin sen gerekli altyapıyı falan kurduktan
 sonra. asıl harita ve görsel yükü astraya verelim. ama astra formattan dışarı çıkmasın." Yazan: ChatGPT Codex Astra 6.3 Ultra. Altyapı, denetim, cila, yayın: Claude.
-Nasıl yazılacağı: [SEMT_REHBERI.md](SEMT_REHBERI.md). Kalite ölçüsü: oynanan Kadıköy.
+Sıradaki iş ve kuralları: [ASTRA.md](ASTRA.md). **Daramcık, Kadıköy'ün bir mahallesidir [Karar]** (28 Aralık 2026): uydurma tek yer odur, Kadıköy'le arasında tramvay işler. Nasıl yazılacağı: [SEMT_REHBERI.md](SEMT_REHBERI.md). Kalite ölçüsü: oynanan Kadıköy.
 
 **Tablo nasıl okunur.** Tanınacak yerler **başlangıç listesidir, kaynak değildir.** Yazan her birini kaynaktan doğrular, eksiğini tamamlar, yanlışını düzeltir ve PR'a yazar. "2017" sütunu o yıl bugünkünden farklı olandır. **Toplu taşımada bu sütuna bakılmaz [Karar]** (sahibi, 27 Aralık 2026): bütün şehirlerde metro, tramvay, banliyö ve vapur 2026–2027'deki gibidir ve baştan açıktır; hatları ve duraklarını Astra güncelliyor (`world/ulasim.ts`).
 Kimlik ve ön ek değişmez: `node scripts/social-engine/semt-yeni.mjs <il> <ilçe> <kimlik> <ön ek> "<Ad>"`.
@@ -18,7 +18,9 @@ Gerçek marka, dükkân, kulüp, parti, şirket kulesi ve alışveriş merkezi a
 | **A3** | Ankara'nın yedisine mekân ve düzeltme, ardından İzmir'in sekizi | **Canlıda** (Astra yazdı, Claude denetledi, 27 Aralık 2026) |
 | **A4** | **İstanbul, birinci dalga (12):** Eminönü, Sultanahmet, Beyoğlu, Galata, Beşiktaş, Ortaköy, Bebek, Üsküdar, Kuzguncuk, Balat, Karagümrük, Adalar | **Bitti, canlıda** |
 | A5 | **İstanbul, ikinci dalga (5):** Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye, Sarıyer (Boğaziçi) | **Canlıda** (Astra yazdı, Claude denetledi, 27 Aralık 2026) |
-| — | **Ertelendi [Karar]** (27 Aralık 2026, 21:21): Gaziosmanpaşa, Bakırköy, Ataşehir, Beykoz, Sarıyer'in kalanı. Limit yenilenince ya bunlar ya yeni semtler ya da eldekilere ayrıntı | |
+| A6 | **İstanbul, üçüncü dalga (5):** Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir, Emirgan (Sarıyer'in kalanı) | **Yazıldı** (28 Aralık 2026, #581), özel mülkleri: konfeksiyon atölyesi, kayıkhane, bisikletçi, maket atölyesi, lale fidanlığı. Yayın sahibinin sözünü bekler |
+| G1 | **Varşova, ilk iki semt:** Śródmieście, Mokotów | **Yazıldı** (28 Aralık 2026, #584), özel mülkleri: avlu fotoğrafçısı, bisiklet atölyesi. |
+| G6 | **Varşova, kalan beş semt:** Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów | **Yazıldı** (28 Aralık 2026, #585), özel mülkleri: saatçi, döşemeci, kunduracı, ciltçi, şemsiyeci |
 
 Her paket **tek PR**, her yer kendi kayıtlarıyla (commit). Bir yer bitmeden öbürüne geçilmez; yarım yer gönderilmez. Paket uzun sürerse bitenlerle ikiye bölünebilir. **[Öneri]**
 
@@ -90,8 +92,9 @@ Tablonun kalanı (birinci dalganın öbür dördü ve ikinci dalga):
 | Şişli | `sisli` · `sis` · Şişli | yok | Şişli Camii, Halaskargazi Caddesi, Osmanbey, Teşvikiye Camii, Nişantaşı köşeleri, eski Bomonti fabrikası | Tekstil toptanı, vitrin, muayenehane | |
 | Ümraniye | `umraniye` · `umr` · Ümraniye | yok | Alemdağ Caddesi, meydan ve merkez camii, belediye, sanayi siteleri | Sanayi, servis, gece vardiyası | Metro ancak 15 Aralık 2017'de açıldı |
 | Ataşehir | `atasehir` · `ats` · Ataşehir | yok | Mimar Sinan Camii, gökdelen inşaatları, eski İçerenköy çarşısı, Kayışdağı | Ofis, güvenlik, kurye, şantiye | Finans merkezi inşaattı |
-| Bakırköy | `bakirkoy` · `bkr` · Bakırköy | var | Özgürlük Meydanı, çarşı, istasyon, deniz otobüsü iskelesi, sahil, Yeşilköy Feneri | Mağaza, hastane, sahil yürüyüşü | Banliyö treni çalışmıyor |
-| Sarıyer | `sariyer` · `sar` · Sarıyer | var | Sarıyer çarşısı ve balıkçı barınağı, Rumeli Hisarı, Emirgan Korusu, Tarabya koyu, yalılar | Balıkçı, bahçıvan, yalı kapıcısı | |
+| Bakırköy | `bakirkoy` · `bkr` · Bakırköy | var | Özgürlük Meydanı, çarşı, istasyon, sahil, eski iskele binası, Yeşilköy Feneri | Mağaza, hastane, sahil yürüyüşü | Ulaşım 2026–2027'dir: Marmaray ve M3 var, vapur kapısı yok (hat 2026'da çalışmıyordu) |
+| Sarıyer | `sariyer` · `sar` · Sarıyer | var | **Canlıda:** Hisarüstü ve üniversitenin iki yerleşkesi | Öğrenci, kopyacı, yurt | |
+| Sarıyer | `emirgan` · `emg` · Emirgan **[Öneri]** | var | Emirgan Korusu ve köşkleri, çınaraltı, iskele, Baltalimanı, İstinye koyu, yalılar | Balıkçı, bahçıvan, yalı kapıcısı | |
 | Eyüpsultan | `eyupsultan` · `eyp` · Eyüpsultan | yok | Eyüp Sultan Camii ve meydanı, türbeler, mezarlık yamacı, Pierre Loti tepesi ve teleferik, Haliç | Oyuncakçı, tesbihçi, sünnet kafilesi | Haliç haritada `sea: true` ile çizilebilir; iskele kapısı isterse Claude `turkiye.ts`e işler |
 
 ## Her yerin hayatı [Karar] (sahibi, 27 Aralık 2026, 16:23)
@@ -139,7 +142,7 @@ Bir yer ne olduğu kadar ne olmadığıyla kendisidir. **Daramcık'ta her şey v
 | Ümraniye | Sanayi; pazar; halı saha; çay bahçesi; dernek; gece çorbacısı | muhtar |
 | Ataşehir | Yürüyüş parkuru (`spor`); kafe; tepede piknik; sinema; içkili ofis çıkışı (`bar`) | salon |
 | Bakırköy | Sahilde bisiklet; balıkçı meyhanesi; belediye tiyatrosu; fenerde manzara; sinema | |
-| Sarıyer | Börek (`lezzet`); balık meyhanesi; koru ve lale; hisarda manzara, yazın konser; barınakta ağ onarmak | |
+| Emirgan | Çınaraltında çay ve börek (`lezzet`); balık meyhanesi; koru ve nisanda lale (`koru`); kıyıda manzara; barınakta ağ onarmak (`balik`); koru köşkü (`muze`); Boğaz turu | |
 | Eyüpsultan | Tepe kahvesinde manzara (teleferikle); türbe ziyareti ve sessizlik; oyuncak ustası (`atolye`); nargile; helvacı (`lezzet`) | |
 
 **Yolun kendisi de oranındır** (hafifçe): `yolda` sözleri ve durak. Ankara'da dolmuş kâhyası, "müsait bir yerde", ayaz; İzmir'de vapurda gevrek atmak, imbat, "inecek var" yerine "burda inem"; İstanbul'da sarı dolmuş, akbil sesi, martı.

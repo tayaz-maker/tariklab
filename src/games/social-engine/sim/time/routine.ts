@@ -270,10 +270,12 @@ function next(w: World, r: Routine, m: number): Chore {
   if (p.money < 30 && p.fin.bank >= 40 && !p.fin.icra && !kal && again(r, "atm", m)) return chore("atm", m, 80);
   // before an evening or a day at home something is put by for it
   if (!kal && (evde(m) || evdeKal(m + 200)) && (p.inv.erzak ?? 0) < 2 && p.money >= 40 && again(r, "erzak", m) && grocer(w)) return chore("erzak", m, 60);
+  // away from Daramcık nobody stands at a counter on a Sunday: the day before, two suppers' worth is carried home
+  if (w.place && dowOf(m) === 5 && tod >= hm(13) && (p.inv.erzak ?? 0) < 3 && p.money >= 40 && again(r, "erzak", m) && grocer(w)) return chore("erzak", m, 60);
   // hungry: at mealtimes a little sooner
   const meal = inWindow(tod, hm(12), hm(14)) || inWindow(tod, hm(18, 30), hm(20, 30)) || inWindow(tod, hm(7), hm(9));
   if (p.hunger >= (fasting(w, m) ? 93 : meal ? 46 : 62) && again(r, "ye", m)) {
-    if (r.food === "ev" || evde(m)) {
+    if (r.food === "ev" || evde(m) || (w.place && (p.inv.erzak ?? 0) > 0 && !table(w, false))) {
       if ((p.inv.erzak ?? 0) > 0) return chore("pisir", m, 70);
       if (again(r, "erzak", m) && p.money >= 40 && !kal && grocer(w)) return chore("erzak", m, 60);
     }

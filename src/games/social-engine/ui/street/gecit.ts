@@ -2,7 +2,7 @@
 // picture to be over when one arrives, and a button for whoever has seen it. Nothing of a life is decided here, and nothing is written into it.
 import type { Look, World } from "../../core/types.ts";
 import { hash } from "../../core/rng.ts";
-import { TPM, minuteOf, todOf } from "../../core/time.ts";
+import { TPM, clockText, minuteOf, todOf } from "../../core/time.ts";
 import { r2 } from "../../core/money.ts";
 import { isWinter } from "../../core/season.ts";
 import { RENK } from "../../render/otobus.ts";
@@ -12,12 +12,14 @@ import { ARKA } from "../../render/yol/duraklar.ts";
 import { SURE, YOLU, ciz } from "../../render/yol/index.ts";
 import { type Sahne, type Tur, gidilen, hizi } from "../../render/yol/kit.ts";
 import { soforOf, taksiVaris } from "../../sim/street/dama.ts";
+import { PL } from "../../world/street/dama.ts";
 import { busPace } from "../../sim/street/otobus.ts";
 import { duraklar, rideX } from "../../sim/street/tram.ts";
 import { KINDS } from "../../sim/street/wheels.ts";
 import { burasi, semtiOf } from "../../sim/yer.ts";
 import { kapilarOf, kayitOf, semtAdi, semtOf } from "../../world/areas/index.ts";
 import { MB_ARA } from "../../world/metrobus.ts";
+import { HAVALAR, alanOf } from "../../world/havalimani.ts";
 import { LAFLAR } from "../../world/street/laflar.ts";
 import { MBLAF } from "../../world/street/metrobus.ts";
 import { ilOf } from "../../world/turkiye.ts";
@@ -26,7 +28,7 @@ import { ilOf } from "../../world/turkiye.ts";
 const VARIS = 0.9,
   /** Where it begins for whoever has been watching the bus come in on the street. */
   KAPIDA = 0.115;
-type Yol = { key: string; tur: Tur; m0: number; t0: number; T: number; q: Partial<Sahne>; canli?: (w: World) => { sayac?: number; agiz?: "ben" | "o"; yer?: string } };
+type Yol = { key: string; tur: Tur; m0: number; t0: number; T: number; q: Partial<Sahne>; canli?: (w: World) => { sayac?: number; agiz?: "ben" | "o"; yer?: string; uc?: Sahne["uc"] } };
 type Hal = Yol & { t: number; s: number; son: number; atla: boolean; bitti: number; el: HTMLElement; cv: HTMLCanvasElement; soz: HTMLElement; duyuldu: boolean; ust: number; /** Seconds driven while the clock stood. */ bekle: number; /** What the meter last had to run up to. */ tl?: number };
 let hal: Hal | null = null;
 let tek: { key: string; m0: number } | null = null; // a journey already begun keeps its beginning
@@ -36,7 +38,7 @@ const buyuk = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.sli
 const seyrek = (d: string[]): string[] => (d.length <= 6 ? d : Array.from({ length: 6 }, (_, i) => d[Math.round((i * (d.length - 1)) / 5)]));
 /** Of the metrobus's many, rather those one can tell by what stands behind them (render/yol/duraklar.ts). */
 const taninan = (d: string[]): string[] => { const l = d.filter((s, i) => i === 0 || i === d.length - 1 || ARKA[s]); return l.length < 4 ? seyrek(d) : seyrek(l); };
-const HOW: Record<string, Tur> = { durak: "otobus", dolmus: "dolmus", taksi: "taksi", metro: "metro", metrobus: "metrobus", tramvay: "tramvay", iskele: "vapur", otogar: "otogar", yaya: "yaya", kamyon: "tasima" };
+const HOW: Record<string, Tur> = { durak: "otobus", dolmus: "dolmus", taksi: "taksi", metro: "metro", metrobus: "metrobus", tramvay: "tramvay", iskele: "vapur", otogar: "otogar", yaya: "yaya", kamyon: "tasima", havalimani: "ucak" };
 
 /** Seconds a journey with choices in it takes at its own pace (sim/street/otobus.ts), from one minute to another. */
 function sureler(w: World, a: number, b: number): number {
@@ -51,7 +53,7 @@ function simdi(w: World): { key: string; son: number } | null {
   // a taxi to another quarter drives off in this one: the same passenger, the same picture
   if (p.held === "yolda" && y?.how === "taksi") return { key: `taksi|${(p.done.taksi ?? 1) - 1}|${y.to}`, son: y.at };
   if (p.held === "taksi" && w.taksi) return { key: `taksi|${p.done.taksi ?? 0}|${w.taksi.semt ?? w.taksi.ad}`, son: taksiVaris(w) };
-  if (p.held === "yolda") return y && !(y.bus && !y.bus.mb && saat(w) < y.bus.kalkis) ? { key: `${y.to}|${y.how}|${p.done.yolda ?? 0}`, son: y.at } : null;
+  if (p.held === "yolda") return y && !(y.bus && !y.bus.mb && !y.bus.uc && saat(w) < y.bus.kalkis) ? { key: `${y.to}|${y.how}|${p.done.yolda ?? 0}`, son: y.at } : null;
   if (p.held === "tramvay") return p.ride && rideX(w) !== null ? { key: `tram|${p.ride.m0}`, son: p.ride.m1 } : null;
   return null;
 }
@@ -78,7 +80,7 @@ function kur(w: World, key: string): Yol {
   if (tur === "dolmus") q.renk = il === "istanbul" ? "#ffc21f" : "#3a7ad0";
   if (tur === "vapur") q.nereden = semtAdi(nerden);
   if (tur === "otogar") Object.assign(q, { nereden: sehir(nerden), nereye: sehir(y.to), soz: laf("otogar") });
-  if (tur === "taksi") Object.assign(q, { o: soforOf({ who: Math.floor(hash(w.seed, m, 80) * 4) } as never)?.look, soz: laf("taksi") });
+  if (tur === "taksi") Object.assign(q, { o: soforOf({ who: (il === "varsova" ? PL : 0) + Math.floor(hash(w.seed, m, 80) * 4) })?.look, soz: laf("taksi") });
   if (tur === "araba" || tur === "motor") q.renk = css(PAINT[(benim?.col ?? 0) % PAINT.length]);
   if (tur === "misafir") Object.assign(q, { o: w.npcs.find((n) => `misafir:${n.id}` === y.how)?.look, renk: css(PAINT[(y.misafir?.araba ?? 3) % PAINT.length]) });
   // on the way to a place one hears what is said of it there
@@ -87,8 +89,16 @@ function kur(w: World, key: string): Yol {
   // the suburban lines run under the open sky, past the town
   const ustte = !!y.ray && BANLIYO.has(y.ray.hat);
   if (y.bus?.mb) Object.assign(q, { soz: MBLAF[Math.floor(hash(w.seed, m, 83) * MBLAF.length)], yon: y.bus.mb.yon, dolu: y.bus.mb.dolu, kopru: y.bus.mb.kopru === undefined ? undefined : (y.bus.mb.kopru - y.bus.kalkis + MB_ARA / 2) / (y.bus.mb.in - y.bus.kalkis) });
-  if (y.ray) Object.assign(q, { ...(ustte ? { banliyo: true } : {}), hat: { ad: y.ray.hat, renk: y.ray.renk, duraklar: y.bus?.mb ? taninan(y.ray.d) : seyrek(y.ray.d) }, nereden: y.ray.d[0], nereye: y.ray.d.at(-1), renk: y.ray.renk });
+  if (y.ray) Object.assign(q, { ...(ustte ? { banliyo: true } : {}), ...(y.ray.hat === "TRAMVAY" ? { eski: true } : {}), hat: { ad: y.ray.hat, renk: y.ray.renk, duraklar: y.bus?.mb ? taninan(y.ray.d) : seyrek(y.ray.d) }, nereden: y.ray.d[0], nereye: y.ray.d.at(-1), renk: y.ray.renk });
   // those that have something to choose on the way keep their own pace; the others take as long as their picture does
+  if (y.bus?.uc) {
+    const a = alanOf(y.bus.uc.a), b = alanOf(y.bus.uc.b), hv = HAVALAR[y.bus.uc.hava];
+    return { key, tur: "ucak", m0, t0: 0, T: 60, q: { ...q, renk: hv.renk, nereden: a.ad, nereye: b.ad, sayac: undefined }, canli: (v) => {
+      const u = v.yolda?.bus?.uc;
+      return !u ? {} : { uc: { adim: u.adim, p: Math.max(0, Math.min(1, (saat(v) - u.bas) / Math.max(1, u.bit - u.bas))), hava: hv.ad, renk: HAVALAR[u.hava].renk, no: u.no, a: alanOf(u.a).kod, b: alanOf(u.b).kod, kalkis: clockText(u.kalkis), rotar: u.rotar && u.yap.includes("rotar") ? u.rotar : undefined, yap: u.yap, bavul: u.bagaj ? u.renk : undefined, cam: u.yer !== "koridor",
+        uyku: !!u.uyku, sarsinti: u.sarsildi !== undefined && saat(v) - u.sarsildi < 5, gise: u.gise ? { ister: u.gise.sira[0], damga: u.gise.damga, dm: u.gise.m === undefined ? 0 : saat(v) - u.gise.m, soru: u.gise.soru } : undefined, pl: alanOf(u.adim === "giris" ? u.b : u.a).ulke === "pl", hat: u.geri ? undefined : u.adim === "sehir" ? b.hat && { ...b.hat, duraklar: [...b.hat.duraklar].reverse() } : a.hat } };
+    } };
+  }
   return { key, tur: ustte ? "tramvay" : tur, m0: y.bus ? y.bus.kalkis : m0, t0: y.bus?.mb ? 0 : y.bus || y.misafir ? KAPIDA : 0, q,
     T: y.bus ? sureler(w, y.bus.kalkis, y.bus.mb?.in ?? y.at) / (VARIS - KAPIDA) : y.misafir ? Math.max(5, (y.at - m0) / 2 / (VARIS - KAPIDA)) : SURE[ustte ? "tramvay" : tur],
     canli: y.bus?.mb ? (v) => ({ yer: v.yolda?.bus?.mb?.yer }) : tur === "misafir" ? () => ({ agiz: "o" }) : tur === "taksi" ? (v) => ({ sayac: v.yolda?.tl }) : undefined };
@@ -193,6 +203,7 @@ export function gecit(w: World | null, dt: number, dur: boolean, sabit: boolean)
     const m1 = w.yolda?.bus?.mb?.in ?? y.son, mb = w.yolda?.bus?.mb, hedef = mb
       // one waits on the platform until it comes in; then the picture goes as the minutes do, and what is walked afterwards is not looked at
       ? saat(w) < w.yolda!.bus!.kalkis ? KAPIDA * Math.max(0, 1 - (w.yolda!.bus!.kalkis - saat(w)) / 1.4) : KAPIDA + (VARIS - KAPIDA) * Math.min(1, 1 - sureler(w, Math.min(saat(w), m1), m1) / Math.max(0.5, (VARIS - KAPIDA) * h.T))
+      : w.yolda?.bus?.uc ? VARIS * Math.min(1, (saat(w) - h.m0) / Math.max(1, m1 - h.m0))
       : w.yolda?.bus
       ? h.t0 + (VARIS - h.t0) * Math.min(1, 1 - sureler(w, saat(w), m1) / Math.max(0.5, (VARIS - KAPIDA) * h.T))
       : h.t0 + (VARIS - h.t0) * Math.min(1, (saat(w) - h.m0) / Math.max(1, m1 - h.m0));
@@ -212,7 +223,7 @@ export function gecit(w: World | null, dt: number, dur: boolean, sabit: boolean)
     // the meter has started before one looks at it, and stops where the fare is
     sayac = (h.tl = canli?.sayac ?? h.tl) === undefined ? undefined : r2(h.tl * (0.42 + 0.58 * Math.min(1, t / VARIS))).toFixed(2).replace(".", ",");
   if (dur) h.bekle += sn * hizi(t); // somebody asks something: the clock stands, the road does not
-  ciz(h.cv.getContext("2d")!, { nereden: "", nereye: "", ben: w.player.look, halk: [], il: "istanbul", tohum: 1, ...h.q, agiz: canli?.agiz, yer: canli?.yer, sayac, tur: h.tur, t, s: sabit ? 1 : h.s, hiz: hizi(t), yol: h.son * gidilen(t) + h.bekle * 260, son: h.son + h.bekle * 260, W, H, tod: todOf(m), yagmur, bulut: w.weather.kind === "cloudy", kar: yagmur && kis, kis, pay: h.ust });
+  ciz(h.cv.getContext("2d")!, { nereden: "", nereye: "", ben: w.player.look, halk: [], il: "istanbul", tohum: 1, ...h.q, agiz: canli?.agiz, yer: canli?.yer, uc: canli?.uc, sayac, tur: h.tur, t, s: sabit ? 1 : h.s, hiz: hizi(t), yol: h.son * gidilen(t) + h.bekle * 260, son: h.son + h.bekle * 260, W, H, tod: todOf(m), yagmur, bulut: w.weather.kind === "cloudy", kar: yagmur && kis, kis, pay: h.ust });
   // what stands below: where to; and whatever has just been said to one (an inspector does not wait until one has arrived)
   const not = h.bitti < 0 && w.toast && w.tick - w.toast.tick < 60 * TPM && w.toast.text !== ilkSoz(h, w) ? w.toast.text : "", kendi = !!(w.yolda?.bus || w.yolda?.misafir),
     metin = kendi ? "" : not || `${h.q.hat ? `${h.q.hat.ad === "TRAMVAY" ? "Tramvay" : h.q.hat.ad} · ` : ""}${h.q.nereye ? buyuk(h.q.nereye) : ""}`;

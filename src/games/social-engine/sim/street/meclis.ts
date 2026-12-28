@@ -270,11 +270,11 @@ export function meclisMinute(w: World, q: Quarter | undefined, m: number): void 
       const k = KARARLAR.find((x) => x.id === id),
         line = k ? k.oldu[y[0]] : y[0] ? "İskele Meydanı'nda yeni kaldırım döşendi. Yüzü granit; altını yağmur söyleyecek." : "Kaldırım yeniden döşendi. Usta gitmeden önce üstünde zıpladı; ses çıkmadı.";
       say(w, m, line);
-      if (!w.paper && !p.sleepUntil && !away(w)) w.toast = { text: line, tick: w.tick };
+      if (!w.paper && !p.sleepUntil && !away(w) && !p.home.semt) w.toast = { text: line, tick: w.tick };
     }
   }
   const first = meclisDay(d) === d;
-  if (first && tod === hm(10) && !w.paper) {
+  if (first && tod === hm(10) && !w.paper && !p.home.semt) {
     const g = gundem(w);
     say(w, m, one2(w, d, DAVET).replace("{g}", g?.baslik ?? "gündem yok"));
     if (q?.f.meclis && !away(w)) text(w, "muhtar", one2(w, d, DAVET).replace("{g}", g?.baslik ?? "gündem yok, kek var"), { kind: "bilgi" });

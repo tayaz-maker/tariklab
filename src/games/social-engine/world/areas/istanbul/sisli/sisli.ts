@@ -232,7 +232,7 @@ export const semt: Semt = {
         ["ETFAL", "SOKAĞI"], ["ŞİŞLİ", "CAMİİ"], ["ŞİŞLİ", "MEYDANI"], ["MECİDİYEKÖY", "YOLU"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
-        { k: "sundurma", x: 59, y: 25 }, { k: "merdiven", x: 14, y: 18 }, { k: "top", x: 19, y: 16 },
+        { k: "camDurak", x: 56.55, y: 25 }, { k: "osmanbey", x: 13.9, y: 17.8 }, { k: "top", x: 19, y: 16 },
         { k: "vitrin", x: 23, y: 19 }, { k: "tas", x: 57, y: 18 }, { k: "sira", x: 99, y: 18 },
         { k: "tezgah", x: 67.5, y: 25 }, { k: "bayrak", x: 5.5, y: 9.6 }, { k: "dolmus", x: 89, y: 25 },
         { k: "levha", x: 4, y: 25, a: 0 }, { k: "levha", x: 13, y: 25, a: 1 }, { k: "levha", x: 22, y: 25, a: 2 },

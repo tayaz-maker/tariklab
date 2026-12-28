@@ -3,7 +3,6 @@
 import type { World, YerKose } from "../../core/types.ts";
 import { DAY, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { r2, tl } from "../../core/money.ts";
-import { level } from "../../core/prices.ts";
 import { hash, hashStr, rnd2 } from "../../core/rng.ts";
 import { HERE } from "../../world/district.ts";
 import { semtAdi, semtOf, semtte, kayitOf } from "../../world/areas/index.ts";
@@ -31,8 +30,7 @@ export const koseBurada = (w: World): Kose | undefined => (HERE.id === burasi(w)
 const hal = (w: World): YerKose => ((w.player.kose ??= {})[burasi(w)] ??= { rel: 0, selam: -9, cay: -9, nobet: -9, kavga: -99, zarf: -99 });
 const oku = (w: World, id = burasi(w)): YerKose | undefined => w.player.kose?.[id];
 /** What a week of it brings: as much as the district has. */
-export const haftalik = (w: World, id = burasi(w)): number => Math.round((340 * (ilceOf(kayitOf(id)?.ilce ?? "")?.gecim ?? 1) * level()) / 10) * 10;
-const para = (v: number): number => Math.round(v * level());
+export const haftalik = (w: World, id = burasi(w)): number => Math.round((340 * (ilceOf(kayitOf(id)?.ilce ?? "")?.gecim ?? 1)) / 10) * 10;
 const racon = (w: World, v: number): void => void (w.player.law.racon = clamp(w.player.law.racon + v * (v > 0 ? raconRate(w.player) : 1)));
 /** Whose it is, for the ground, for whoever stands there and for the page. */
 export const kimin = (w: World): "sen" | "onlar" => (oku(w)?.sen ? "sen" : "onlar");
@@ -55,8 +53,8 @@ export function yerkoseView(w: World): View {
       title: k.tayfa, note: !out ? "Akşam altıdan sonra gelirler." : rel >= 30 ? k.soz.dost[n % k.soz.dost.length] : k.soz.tanimaz,
       actions: [
         { id: "selam", label: "Selam ver", off: !out ? "köşe boş" : q?.selam === n ? "verdin" : undefined },
-        { id: "cay", label: `Bir tur çay ısmarla · ${tl(para(CAY))}`, off: !out ? "köşe boş" : (q?.cay ?? -9) > n - 3 ? "yeni içtiler" : undefined },
-        { id: "nobet", label: `İki saat kapıda dur · ${tl(para(NOBET))}`, off: !out ? "köşe boş" : rel < 20 ? "önce tanısınlar" : (q?.nobet ?? -9) > n - 2 ? "dün durdun" : p.energy < 25 ? "ayakta duramıyorsun" : undefined },
+        { id: "cay", label: `Bir tur çay ısmarla · ${tl(CAY)}`, off: !out ? "köşe boş" : (q?.cay ?? -9) > n - 3 ? "yeni içtiler" : undefined },
+        { id: "nobet", label: `İki saat kapıda dur · ${tl(NOBET)}`, off: !out ? "köşe boş" : rel < 20 ? "önce tanısınlar" : (q?.nobet ?? -9) > n - 2 ? "dün durdun" : p.energy < 25 ? "ayakta duramıyorsun" : undefined },
       ],
     });
     groups.push({
@@ -69,7 +67,7 @@ export function yerkoseView(w: World): View {
       actions: [
         ...(q.gelen !== undefined ? [{ id: "karsila", label: `${k.reis} ile yüzleş (kavga)`, off: out && gece(q.gelen) === n ? undefined : "akşamı bekle" }] : []),
         { id: "zarf", label: `Haftalığı topla · ${tl(haftalik(w))}`, off: dowOf(m) !== 4 && dowOf(m) !== 5 ? "cuma ve cumartesi" : q.zarf > n - 5 ? "topladın" : undefined },
-        { id: "adam", label: q.adam ? "Bekleyenleri gönder" : `İki kişi beklet · haftada ${tl(para(ADAM))}` },
+        { id: "adam", label: q.adam ? "Bekleyenleri gönder" : `İki kişi beklet · haftada ${tl(ADAM)}` },
         { id: "birak", label: `Köşeyi ${k.reis}'e geri ver` },
       ],
     });
@@ -96,7 +94,7 @@ export function yerkoseAct(w: World, id: string): string {
   }
   if (id === "cay" && !q.sen) {
     if (q.cay > n - 3) return "Yeni içtiler.";
-    if (!fromPurse(w, para(CAY), "ikram")) return `Bir tur ${tl(para(CAY))}.`;
+    if (!fromPurse(w, CAY, "ikram")) return `Bir tur ${tl(CAY)}.`;
     q.cay = n;
     q.rel = clamp(q.rel + 9, -100);
     return k.soz.cay;
@@ -106,7 +104,7 @@ export function yerkoseAct(w: World, id: string): string {
     q.nobet = n;
     q.rel = clamp(q.rel + 5, -100);
     p.energy = Math.max(4, p.energy - 16);
-    p.money = r2(p.money + para(NOBET));
+    p.money = r2(p.money + NOBET);
     p.law.heat = clamp(p.law.heat + 1.5);
     racon(w, 1);
     train(w, "sokak", 5);
@@ -127,7 +125,7 @@ export function yerkoseAct(w: World, id: string): string {
   if (id === "zarf" && q.sen) {
     if ((dowOf(m) !== 4 && dowOf(m) !== 5) || q.zarf > n - 5) return "Daha günü değil.";
     q.zarf = n;
-    const v = haftalik(w) - (q.adam ? para(ADAM) : 0);
+    const v = haftalik(w) - (q.adam ? ADAM : 0);
     p.crew.kasa = r2(p.crew.kasa + v);
     p.law.heat = clamp(p.law.heat + 3);
     return `Zarflar toplandı${q.adam ? ", bekleyenlerin payı ayrıldı" : ""}: ${tl(v)}. Tayfanın kasasına girdi.`;

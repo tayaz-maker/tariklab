@@ -49,6 +49,7 @@ export function earned(w: World, id: string): boolean {
     case "temiz30": return (p.huy?.en ?? 0) >= 30;
     case "temiz365": return (p.huy?.en ?? 0) >= 365;
     case "kar": return !!q.f.kar;
+    case "acik": return Object.values(p.acik?.d ?? {}).filter((x) => x.bit).length >= 3;
     case "gece": return !!q.f.safak;
     case "sir": return (p.un?.sir.length ?? 0) >= 5;
     case "bakan": return (p.un?.top ?? 0) >= 250;

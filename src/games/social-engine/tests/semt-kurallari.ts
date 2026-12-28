@@ -12,7 +12,7 @@ import { HARFLER, ICKILI, TURLER, uygunMu, uygunluk } from "../world/areas/mekan
 import { ilceOf } from "../world/turkiye.ts";
 import { istasyonVar } from "../world/ulasim.ts";
 import { MB } from "../world/metrobus.ts";
-import { T, mapOf } from "../world/plan.ts";
+import { T, type Taslak, mapOf } from "../world/plan.ts";
 import { createWorld } from "../sim/create.ts";
 import { gec } from "../sim/gecis.ts";
 import { findPath } from "../sim/path.ts";
@@ -35,7 +35,7 @@ export const GERCEK = { bina: 22, mekan: 6, komsu: 28, bosluk: 0.08, yapi: 5, re
 export const ISTANBUL = { bina: 28, mekan: 7, komsu: 42, bosluk: 0.06, yapi: 8, resim: 14, taninan: 9, kaynak: 8, is: 4, hikaye: 6, soylenti: 14, sohbet: 8 } as const;
 const cita = (ilce: string, id: string): Record<keyof typeof ISTANBUL, number> => (ilceOf(ilce)?.il === "istanbul" && id !== "karagumruk" ? ISTANBUL : GERCEK);
 /** What a quarter's file may take from elsewhere, and what never stands in one. */
-const ICERI = /^(\.\.\/)+(core\/time|world\/(kisi|oda|areas\/semt|areas\/ortak\.yapilar|areas\/istanbul\/metrobus\.yapilar|areas\/mekan|areas\/mulk|plan)|kisi|oda|plan|semt|mekan|mulk|ortak\.yapilar|metrobus\.yapilar)\.ts$|^\.\/[a-z-]+(\.yapilar|\.mekanlar|\.mulk)?\.ts$/,
+const ICERI = /^(\.\.\/)+(core\/time|world\/(kisi|oda|areas\/semt|areas\/halk|areas\/hikaye|areas\/ortak\.yapilar|areas\/istanbul\/metrobus\.yapilar|areas\/mekan|areas\/mulk|plan)|kisi|oda|plan|semt|halk|hikaye|mekan|mulk|ortak\.yapilar|metrobus\.yapilar)\.ts$|^\.\/[a-z-]+(\.yapilar|\.mekanlar|\.mulk|\.halk|\.hikayeler)?\.ts$/,
   DISARI = /\b(document|window|fetch|localStorage|Math\.random|Date\.now|new Date|Image|Audio|eval)\b|url\(|data:|\.(png|jpe?g|webp|gif|svg|mp3|ogg|wav|ttf|woff2?)\b/;
 function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: string) => void, GERCEK: Record<keyof typeof ISTANBUL, number>, ada = false): void {
   const q = s.plan,
@@ -86,6 +86,9 @@ function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: st
     no(!ip, `${ad} asılı ${ip?.[3] === "fener" ? "fenerlerin" : "bayrakların"} arkasında (${ip?.slice(0, 3)}); birini kaydır`);
     const yari = (Math.max(...(q.look.levhalar?.[d.a ?? 0] ?? [""]).map((t) => wordWidth(t))) / 2 + 3) / 20; // (half a plate, in cells)
     no(!q.lamps.some(([x, y]) => onunde(y, 2.2) && Math.abs(x - d.x) < yari), `${ad} bir lambanın arkasında; birini kaydır`);
+    // whoever gets off is not behind a street's name
+    const inen = s.kapilar.find((k) => d.y > k.y && d.y < k.y + 2.6 && Math.abs(k.x - d.x) < yari + 0.4);
+    no(!inen, `${ad} inilen yerin önünde (${inen?.ad} ${inen?.x},${inen?.y}); yana kaydır`);
   }
   // what is written on a drawing is not painted over by what comes after it
   for (const [k, g] of Object.entries(r)) {
@@ -133,7 +136,7 @@ function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: st
   no((head("Sıra")[0] ?? "").split(">").length >= 5, 'dosyanın başında "// Sıra: a > b > c > d > e" yok (gelen, hangi sırayla yürür)');
   no((head("Tanınan")[0] ?? "").split(",").length >= GERCEK.taninan, `dosyanın başında "// Tanınan: …" en az ${GERCEK.taninan} yer saymalı`);
   no(new Set(head("Kaynak").filter((t) => /^(?!https?:)[\w-]+(\.[\w-]+)+\/\S+$/.test(t))).size >= GERCEK.kaynak, `dosyanın başında en az ${GERCEK.kaynak} ayrı "// Kaynak: tr.wikipedia.org/wiki/…" satırı olmalı (başına protokol yazılmaz; oyun ağdan bir şey almaz, testi de böyle bakar)`);
-  for (const f of [file, file.replace(/\.ts$/, ".yapilar.ts"), file.replace(/\.ts$/, ".mekanlar.ts"), file.replace(/\.ts$/, ".mulk.ts")]) {
+  for (const f of [file, file.replace(/\.ts$/, ".yapilar.ts"), file.replace(/\.ts$/, ".mekanlar.ts"), file.replace(/\.ts$/, ".mulk.ts"), file.replace(/\.ts$/, ".halk.ts"), file.replace(/\.ts$/, ".hikayeler.ts")]) {
     if (!existsSync(f)) continue;
     const code = readFileSync(f, "utf8"),
       bare = code.replace(/^\s*\/\/.*$/gm, "");
@@ -141,6 +144,15 @@ function gercekYer(s: Semt, file: string | undefined, no: (ok: unknown, text: st
     no(!DISARI.test(bare), `${basename(f)}: biçimin dışında bir şey var: ${DISARI.exec(bare)?.[0]}`);
     no(readFileSync(f).length <= EN_COK, `${basename(f)} ${EN_COK / 1000} KB'yi geçiyor`);
   }
+}
+/** Whether one stands before the drawing a venue is known by: three cells at most from the edge of it, as it is seen, or from the ground under it if it hangs. (It used to be four from the corner it hangs
+ *  by, which let a small stall be further off than it should and forbade a landing of nine cells to begin where its pier does.) What is not drawn here is measured from where it stands. */
+function yakin(plan: Pick<Taslak, "look">, q: { x: number; y: number; yer: string }): boolean {
+  return !!plan.look?.decor.some((d) => {
+    if (d.k !== q.yer) return false;
+    const r = plan.look!.resimler?.[d.k], x0 = d.x + (r?.ox ?? 0) / CW, y0 = d.y + (r?.oy ?? 0) / CH;
+    return r ? Math.hypot(Math.max(x0 - q.x, 0, q.x - x0 - r.w / CW), Math.max(y0 - q.y, 0, q.y - Math.max(d.y, y0 + r.h / CH))) <= 3 : Math.hypot(d.x - q.x, d.y - q.y) <= 4;
+  });
 }
 /** The largest a quarter's file may be, as it is written; what is fetched is a third of it. */
 export const EN_COK = 240_000;
@@ -174,8 +186,8 @@ function mekanlar(s: Semt, id: string, ilce: string, no: (ok: unknown, text: str
     no(saatli(q.saat) && (q.gunler ?? 127) > 0 && (q.gunler ?? 127) < 128, `${ad}: saati ya da günleri bozuk`);
     no(yazi(q.karsila, 2), `${ad}: karsila en az iki söz, her biri 20 ile 150 harf arasında`);
     no(!q.dedikodu || (yazi(q.dedikodu, 2) && q.dedikodu.every((t) => t.includes("{ad}"))), `${ad}: dedikodu en az iki söz, hepsinde {ad}`);
-    const bina = s.plan.buildings.find((b) => b.id === q.yer), cizim = s.plan.look.decor.some((d) => d.k === q.yer && Math.hypot(d.x - q.x, d.y - q.y) <= 4);
-    no(bina ? q.x > bina.x0 && q.x < bina.x1 && Math.abs(q.y - bina.y1 - 0.5) < 0.2 : cizim && !!s.plan.look.resimler?.[q.yer], `${ad}: yer ("${q.yer}") ya kapısı güneyinde duran bir bina ya da dört karo içinde duran kendi çizimin olmalı`);
+    const bina = s.plan.buildings.find((b) => b.id === q.yer), cizim = yakin(s.plan, q);
+    no(bina ? q.x > bina.x0 && q.x < bina.x1 && Math.abs(q.y - bina.y1 - 0.5) < 0.2 : cizim && !!s.plan.look.resimler?.[q.yer], `${ad}: yer ("${q.yer}") ya kapısı güneyinde duran bir bina ya da kenarı üç karodan yakın kendi çizimin olmalı`);
     no(!s.plan.services.some((v) => Math.hypot(v.x - q.x, v.y - q.y) < 1.4) && !l.some((o) => o !== q && Math.hypot(o.x - q.x, o.y - q.y) < 1.4), `${ad}: kapısı bir tezgâha ya da başka bir mekâna 1,4 karodan yakın`);
     no(q.isler.length >= 2 && q.isler.length <= 6 && new Set(q.isler.map((e) => e.id)).size === q.isler.length, `${ad}: iki ile altı arasında iş, kimlikleri ayrı`);
     no((q.tur === "pavyon") === !!q.kadro, `${ad}: kadro yalnız ve her zaman pavyonda yazılır`);
@@ -203,8 +215,8 @@ export function mulkHatalari(q: OzelMulk, on: string, kim: Set<string>, plan: Pi
     etki = (fx: string | undefined): boolean => !!fx && fx.split(" ").every((t) => { const m = /^([a-z]+)(-?\d+(?:\.\d+)?)$/.exec(t); return !!m && m[1] !== "p" && m[1] !== "a" && (HARFLER as readonly string[]).includes(m[1]); });
   no(q.id === `${on}mulk` || q.id === `${on}kosk`, `kimliği "${on}mulk" olmalı`);
   no(q.ad.length >= 6 && q.ad.length <= 40 && q.kisa.length >= 4 && q.kisa.length <= 22, "adı 6–40, kısası 4–22 harf");
-  const bina = plan.buildings.find((b) => b.id === q.yer), cizim = plan.look?.decor.some((d) => d.k === q.yer && Math.hypot(d.x - q.x, d.y - q.y) <= 4);
-  no(bina ? q.x > bina.x0 && q.x < bina.x1 && Math.abs(q.y - bina.y1 - 0.5) < 0.2 : cizim, `yer ("${q.yer}") ya kapısı güneyinde duran bir bina ya da dört karo içinde duran bir çizim olmalı`);
+  const bina = plan.buildings.find((b) => b.id === q.yer), cizim = yakin(plan, q);
+  no(bina ? q.x > bina.x0 && q.x < bina.x1 && Math.abs(q.y - bina.y1 - 0.5) < 0.2 : cizim, `yer ("${q.yer}") ya kapısı güneyinde duran bir bina ya da kenarı üç karodan yakın bir çizim olmalı`);
   for (const v of [...plan.services, ...kapilar]) no(Math.hypot(v.x - q.x, v.y - q.y) >= 1.4, `kapısı başka bir kapıya 1,4 karodan yakın (${v.x}, ${v.y})`);
   const onu = plan.props?.find((p) => Math.floor(q.x) === p[1] && Math.floor(q.y) === p[2]);
   no(!onu, `kapısının önünde ${onu?.[0]} duruyor (${onu?.[1]}, ${onu?.[2]}); birini kaydır`);

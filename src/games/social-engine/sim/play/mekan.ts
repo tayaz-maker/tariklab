@@ -6,6 +6,7 @@ import type { Npc, World } from "../../core/types.ts";
 import { DAY, DAY_NAMES, clockText, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { hash, hashStr, pick2, rnd2 } from "../../core/rng.ts";
 import { r2, tl } from "../../core/money.ts";
+import { SPOTS, buildingById } from "../../world/district.ts";
 import { semtOf } from "../../world/areas/index.ts";
 import { WOMEN } from "../../world/people.ts";
 import { KISA } from "../../world/areas/kapida.ts";
@@ -17,7 +18,9 @@ import { consume, has, hold } from "../body/vice.ts";
 import type { Action, Group, View } from "../money/finance.ts";
 import { fromPurse } from "../money/estate.ts";
 import { raconAct, raconGrup } from "../crime/racon.ts";
+import type { OyunId } from "./el.ts";
 import { oyunAct, oyunGrup } from "./semtoyun.ts";
+import { acikAct, acikBench, acikGrup, acikMinute, kendiSporu } from "./acikhava.ts";
 import { isRaining, say } from "../people/npc.ts";
 import { chanceOf } from "../people/story.ts";
 import { clamp } from "../people/told.ts";
@@ -49,7 +52,7 @@ export function kapali(w: World, q: Mekan, m = minuteOf(w)): string {
   const tod = todOf(m),
     dun = q.saat[1] <= q.saat[0] && tod < q.saat[1], // the end of last night
     gun = dowOf(m - (dun ? DAY : 0));
-  if (!(((q.gunler ?? 127) >> gun) & 1)) return `Bugün kapalı · ${gunText(q.gunler ?? 127)}`;
+  if (!(((q.gunler ?? 127) >> gun) & 1)) return `Bugün kapalı · ${gunText(q.gunler ?? 127).replace(/^(?!.*kapalı)/, "açık günler: ")}`;
   if (!icinde(q.saat, tod)) return `Kapalı · ${saatText(q.saat)}`;
   if (q.tur === "teleferik" && lodos(w, dayOf(m))) return "Rüzgâr var, kabinler durdu";
   if (q.tur === "sandal" && kisin(m)) return "Kışın kayıklar ters çevrili duruyor";
@@ -77,12 +80,19 @@ const fiyat = (w: World, q: Mekan, v: number): number => (mudavim(w, q) ? Math.r
 
 // ---- who ------------------------------------------------------------------------------------------------------------------------------------------------
 const uyanik = (n: Npc): boolean => n.hidden !== "away" && n.act.type !== "sleep";
+/** Markets where nobody sells anything to eat: cloth, toys, rings, pictures, what is left of a house; and a pot of rice, which is not taken home. */
+const ERZAKSIZ = new Set(["gop.tezgah", "umr.tezgah", "bkr.pazar", "eyp.kutu", "ort.pazar", "stm.resim", "mcd.sokak", "blt.carsi", "sis.pazar"]);
+/** At work in that very house: behind its door, or at the counter that stands inside it. */
+const evinde = (q: Mekan, n: Npc): boolean => {
+  const b = q.yer ? buildingById(q.yer) : undefined, t = n.job?.spot ? SPOTS[n.job.spot] : undefined;
+  return n.job?.place === q.yer || (!!b && !!t && t.x >= b.x0 && t.x < b.x1 && t.y >= b.y0 && t.y < b.y1);
+};
 /** Whoever something is done with is there: out and about, or at work in that very house. */
 function burada(w: World, q: Mekan, n: Npc): string {
   if (!w.player.met[n.id]) return `önce ${n.title} ile tanış`;
   if (!uyanik(n)) return n.hidden === "away" ? `${n.title} dışarıda` : `${n.title} uyuyor`;
   const iste = n.act.type === "work" || n.act.type === "workHidden";
-  if (iste && n.job?.place !== q.yer) return `${n.title} işte`;
+  if (iste && !evinde(q, n)) return `${n.title} işte`;
   return (n.rel.player ?? 0) < -10 ? `${n.title} sana kırgın` : "";
 }
 /** From what age to what age one is likely to be met there; in a pavyon it is mostly men who sit alone. */
@@ -101,6 +111,7 @@ function gorul(w: World, q: Mekan): string {
     if (p.met[n.id]) n.rel.player = clamp((n.rel.player ?? 0) + 0.6, -100, 100);
     else if (!soz && rnd2(w) < 0.45) {
       p.met[n.id] = { n: 1, day: dayOf(m), facts: 0, small: -1, news: -1 };
+      p.done.met = (p.done.met ?? 0) + 1;
       n.rel.player = clamp((n.rel.player ?? 0) + 3, -100, 100);
       soz = pick2(w, TANIS).replaceAll("{a}", n.title);
     }
@@ -192,14 +203,14 @@ function turGrup(w: World, q: Mekan): Group[] {
   if (t === "sandal") out.push({ title: "Kayık", actions: [{ id: "kurek", label: `Kürek çek · ${lira(TL.kurek)}`, not: "45 dk", ...bir("kurek", TL.kurek, 9) }, { id: "kurekzar", label: "Bırak akıntı götürsün", ...bir("kurek", TL.kurek, 9) }] });
   if (t === "bisiklet") out.push({ title: "Yol", actions: [{ id: "pedal", label: `Bir tur at · ${lira(TL.pedal)}`, not: "50 dk", ...bir("pedal", TL.pedal, 12) }] });
   if (t === "lunapark") out.push({ title: "Tezgâh", actions: [{ id: "balon", label: `Balon vur · ${lira(TL.balon)}`, ...bir("balon", TL.balon, 2, 3) }] });
-  if (t === "spor") out.push({ title: "Pota", actions: [{ id: "pota", label: "Birkaç atış", not: "25 dk", ...bir("pota", 0, 10) }] });
-  if (t === "pazar" || t === "hal") {
+  if (t === "spor" && !kendiSporu(q.id)) out.push({ title: "Pota", actions: [{ id: "pota", label: "Birkaç atış", not: "25 dk", ...bir("pota", 0, 10) }] });
+  if ((t === "pazar" && !ERZAKSIZ.has(q.id)) || t === "hal") {
     const v = fileTl(w, q), dolu = (p.inv.erzak ?? 0) + GROCERY_MEALS > GROCERY_MAX;
     out.push({ title: "File", note: t === "pazar" ? (aksamPazari(m) ? "Akşam pazarı. Tezgâhlar toplanırken fiyat da toplanır." : "Beş buçuktan sonra yarı fiyatına iner.") : "Kasayla alana ucuz.", actions: [{ id: "file", label: `Haftalık erzak · ${lira(v)}`, ...kapiOff(dolu ? "dolabın dolu" : yok(w, v)) }] });
   }
   if (t === "hal") out.push({ title: "Kamyon", actions: [{ id: "kasa", label: `Kasa taşı · ${lira(TL.kasa)} alırsın`, not: "2 saat", ...kapiOff(kac(w, q, "kasa") ? "bugünlük yeter" : p.energy < 26 ? "belin taşımaz" : !icinde([hm(2), hm(9)], todOf(m)) ? "kamyonlar gece ikide gelir" : "") }] });
   if (t === "racon") out.push(...raconGrup(w));
-  out.push(...oyunGrup(w, q));
+  out.push(...oyunGrup(w, q), ...acikGrup(w, q));
   if (t === "sanayi") {
     const c = aracim(w), v = c ? r2(repairPrice(c) * 0.75) : 0;
     out.push({ title: "Usta", note: "Üç dükkân yan yana, fiyat kırışırlar.", actions: [{ id: "tamir", label: c ? `Aracını baktır · ${lira(v)}` : "Aracını baktır", ...kapiOff(!c ? "aracın bu semtte değil" : !needsRepair(c) ? "bir şeyi yok" : yok(w, v)) }] });
@@ -415,6 +426,7 @@ function turAct(w: World, q: Mekan, id: string, el: number | null): string {
     if (!fromPurse(w, fileTl(w, q), "market")) return "Yetmiyor.";
     p.inv.erzak = (p.inv.erzak ?? 0) + GROCERY_MEALS;
     p.done.pazar = (p.done.pazar ?? 0) + 1;
+    p.hunger = Math.max(0, p.hunger - 12); // (one tastes one's way along the stalls)
     return pick2(w, aksamPazari(m) && q.tur === "pazar" ? PAZAR.aksam : PAZAR.gunduz);
   }
   if (id === "kasa") {
@@ -431,7 +443,7 @@ function turAct(w: World, q: Mekan, id: string, el: number | null): string {
     hold(w, "semt", 40);
     return pick2(w, SANAYI_);
   }
-  return oyunAct(w, q, id, el);
+  return id.startsWith("ah_") ? acikAct(w, q, id, el) : oyunAct(w, q, id, el);
 }
 export function mekanAct(w: World, id: string, action: string): string {
   const q = mekanOf(w, id), p = w.player, [verb, arg] = action.split(":");
@@ -483,10 +495,11 @@ export function gidilir(w: World, n: number): [Mekan, string] | null {
 }
 
 // ---- with one's own hands (ui/play/el.ts) ------------------------------------------------------------------------------------------------------------------
-export type MekanBench = { oyun: "dans" | "kurek" | "nisan" | "basket"; ad: string; zor: number; el: number };
+export type MekanBench = { oyun: OyunId; ad: string; zor: number; el: number };
 export function mekanBench(w: World, page: string, id: string): MekanBench | null {
   const q = mekanMi(page) ? mekanOf(w, page) : undefined, p = w.player, zor = (v: number): number => Math.max(0, Math.min(5, Math.round(v)));
   if (!q) return null;
+  if (id.startsWith("ah_")) return acikBench(w, q, id);
   if (id === "dans") return { oyun: "dans", ad: q.tur === "pavyon" ? "Oyun havası" : "Pist", zor: zor((p.done.dans ?? 0) / 4), el: 0 };
   if (id === "kurek") return { oyun: "kurek", ad: "Kürek", zor: zor((p.done.kurek ?? 0) / 2), el: zor((p.rpg.attr.beden - 3) / 1.5) };
   if (id === "mac") return { oyun: "dans", ad: "Tezahürat", zor: zor(1 + (p.tribun?.[burasi(w)]?.son.length ?? 0) / 4), el: zor((p.rpg.attr.karizma - 3) / 2) };
@@ -518,6 +531,7 @@ export function mekanMinute(w: World, m: number): void {
     }
   }
   if (tod !== hm(10, 30)) return;
+  acikMinute(w, m);
   for (const q of semtOf(burasi(w))?.mekanlar ?? []) {
     if (p.done[`mkd:${q.id}`] === dayOf(m) - 1 && hash(w.seed, dayOf(m), hashStr(q.id)) < 0.4) {
       const l = q.dedikodu?.length ? q.dedikodu : DEDIKODU;

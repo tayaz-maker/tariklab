@@ -84,9 +84,24 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **M2** | **Her semtin kendi oyunu [Karar]:** her yerde yalnız orada olan bir mekanik; racon mahalleleri ve çeteleri, Adalar'da fayton ve köşk, çarşıda pazarlık, Boğaz turu, maç günü, hipodrom, her semtin özel mülkü; Daramcık'ta hepsi ([M2](PAKETLER.md#m2-semtin-kendi-oyunu)) | **Bitti, canlıda** | |
 | **V3** | **Metrobüs [Karar]** (27 Aralık 20:53): gerçek hat, 44 durak, 24 saat; yalnız hattın yanındaki semtlerde (Kadıköy, Karagümrük, Balat; Mecidiyeköy ve Eyüpsultan A5 ile) ([V3](PAKETLER.md#v3-metrobüs)) | **Bitti, canlıda** | 1 var |
 | **U1** | **Boğaziçi [Karar]** (27 Aralık 21:20): başlangıçta Galatasaray Lisesi mezunu olana Boğaziçi'nde lisans, sekiz bölüm; kulüpler, çim, bahar şenliği; üniversiteden arkadaş ve sevgili (hepsi yetişkin) ([U1](PAKETLER.md#u1-boğaziçi)) | **Bitti, canlıda** | 1 var |
-| W4–W8 | İlçelerin kendi düzeni ve ekonomisi, yolda yaşananlar, spor ve su, yeni şehirler | Sonra (Claude) | 2 yok |
+| **G0** | **Küreselleşme [Karar]** (28 Aralık 00:16): Varşova’nın altyapısı; ülke, zloty, vize ve oturum kuralları, uçak, şehre göre hava ([KURESEL.md](KURESEL.md)) | **Bitti** (oyunda görünmez) | 1 var |
+| **A6** | İstanbul, üçüncü dalga (5): Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir, Emirgan; her birinin özel mülkü ([ASTRA.md](ASTRA.md)) | **Bitti, canlıda** (28 Aralık) | |
+| **V4** | **Uçak [Karar]** (28 Aralık 01:09): Sabiha Gökçen, İstanbul, Esenboğa, Adnan Menderes; Varşova gelince Chopin. Bilet, salon, güvenlik, pasaport memuru ve damgası, uçuş, bavul bandı ([V4](PAKETLER.md#v4-uçak)) | **Bitti, canlıda** | 1 var |
+| **G2a** | **Kâğıtlar:** tek pasaport, tek vize, doksan gün kuralı, fazla kalana giriş yasağı, e-Vatandaş satırları ([G2a](PAKETLER.md#g2a-kâğıtlar)) | **Bitti, canlıda** | |
+| **G2b** | **Oturum ve Lehçe:** Yabancılar Dairesi, numara, dosya, karar; uzun kalış vizesi; telefonda Lehçe dersi ve B1 sınavı; vatandaşlığa kadar giden yol ([G2b](PAKETLER.md#g2b-oturum-ve-lehçe)) | **Bitti, canlıda** | |
+| **G3** | **SGH Management:** lise mezununa kabul, kayıt, altı dönem, dönem harcı, kulüpler, Juwenalia, rektör bursu, Türkiye'de denklik ([G3](PAKETLER.md#g3-sgh-management)) | **Bitti, canlıda** | 1 var |
+| **G1** | **Varşova'nın ilk iki semti:** Śródmieście ve Mokotów; 64 bina, 72 komşu, 17 mekân, altı hikâye, iki özel mülk (Avlu Fotoğrafçısı, Bisiklet Atölyesi). Astra çizdi (#584), halkı Claude yazdı | **Bitti, canlıda** | |
+| **G4** | **Varşova'da ev ve iş:** orada imzalanan kontrat, zloty kira ve maaş, yurt, çalışma mektubu, kâğıtsız çalışmanın bedeli, vergi iadesi, ev almak ([G4](PAKETLER.md#g4-varşovada-ev-ve-iş)) | **Bitti, canlıda** | 1 var |
+| **V5** | **Duraklar bulunsun [Karar]** (28 Aralık 01:28): her durağa tabela, iki haritaya işaret, ekran kenarına ok, binaların rengi, **Rota**; Daramcık–Kadıköy tramvayı ([V5](PAKETLER.md#v5-duraklar)) | **Bitti, canlıda** | 1 var |
+| **G5** | **Polonyalı doğmak:** Varşova'da uyanmak, Polonyalı aile, e-vize, ikamet, Türk vatandaşlığı, Varşova'da nikâh ([G5](PAKETLER.md#g5-polonyalı-doğmak)) | **Bitti, canlıda** | 1 var |
+| **G6** | **Varşova'nın tamamı:** Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów; beş özel mülk; neon avı, Wisła gemisi, Praga'da pazarlık; şehrin kendi otobüsü, tramvayı, metrosu, taksisi ([G6](PAKETLER.md#g6-varşovanın-tamamı)) | **Bitti, canlıda** | — |
+| **G7** | **Varşova'nın düğünü ve raconu:** iki günlük wesele, Praga'da Pani Bożena'nın masası ([G7](PAKETLER.md#g7-varşovanın-düğünü-ve-raconu)) | **Bitti, canlıda** | 1 var |
+| **G8** | **Varşova denetiminin düzeltmeleri:** dolmuş kalktı, boş tezgâhlar doldu, para birimi, taksi, levhalar ([G8](PAKETLER.md#g8-varşova-denetiminin-düzeltmeleri)) | **Bitti, canlıda** | 1 var |
+| **G9** | **Türkiye denetiminin düzeltmeleri:** ilk günün kilidi, iniş yeri, peşin toplam, boş tezgâh, kapatma düğmesi ([G9](PAKETLER.md#g9-türkiye-denetiminin-düzeltmeleri)) | **Bitti, canlıda** | |
+| **W4** | **Açık hava:** on bir uğraş, altı tepe, çadır, üç yeni el oyunu; yedi oyunun listesinde "Yok" kalan son iki satır ([W4](PAKETLER.md#w4-açık-hava)) | **Bitti, canlıda** | 1 var |
+| W5–W8 | Yeni şehirler | Sonra (Claude) | |
 
-**Sayıyla:** 12. bölümdeki 162 satırın 158’i çalışıyor, dördü yok. Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
+**Sayıyla:** 12. bölümdeki 166 satırın 164’ü çalışıyor, ikisi yok (doğa sporları, golf). Aşama 0’daki 51 hazır mekanik bu tablonun dışında. 24 Aralık'ta yedi oyunun taramasıyla 46, akşam sahibinin ekledikleriyle 26 satır, 25 Aralık'ta "eksik olmasın" sözüyle 8, edebiyat komşularıyla 5 satır daha listeye girdi; oyundan bir şey eksilmedi, plan genişledi. (Satırların ağırlığı eşit değildir; bu bir yüzde değil, sayımdır.)
 
 ### Yeni sohbet nasıl başlar
 
@@ -169,8 +184,8 @@ D10 envanteri C1 ile karşılaştırıldı. "Eksik" sütununda yalnız başka se
 | Gece, kumar, alışkanlık | `night.ts`, `vice.ts`, `gamble.ts`, `habit.ts`, `sabah.ts`, `yuzles.ts`, `gorus.ts`: Sokhane, Yıldız Pavyon, Amhane, on madde, iç ses, sabah niyeti, polikliniğe başvuru, perşembe halkası | |
 | Telefon ve ün | `phone.ts`, `fame.ts`, `share.ts`, `trade.ts`: arama, mesaj, akış, takipçi, reklam, Elden, ödünç, dolandırıcı | |
 | Mahalle | `meclis.ts`, `club.ts`, `kart.ts`, `kopek.ts`, `days.ts`: muhtarlık seçimi, meclis, dernek, gönüllülük, altı kulüp, kart, köpek ve kedi, bayram, düğün, cenaze | |
-| Uğraş ve eğlence | `hobi.ts`, `zanaat.ts`, `gezi.ts`, `ring.ts`, `oyun.ts`, `su.ts`, `yol.ts`: yedi uğraş, beş kurs, sinema ve sahne, kütüphane, bilek ve ring, bilardo, pota, masa tenisi, kupalar, deniz, lunapark, on dört yere yolculuk; on sekiz el oyunu | Mini golf, yamaç paraşütü (W4) |
-| Takvim ve dünya | `season.ts`, `donem.ts`, `olay.ts`: mevsim, dolu, sarsıntı, iki kapalı yıl, elektrik kesintisi, sokakta kendiliğinden olan on sekiz olay | Yerel hava (W4) |
+| Uğraş ve eğlence | `hobi.ts`, `zanaat.ts`, `gezi.ts`, `ring.ts`, `oyun.ts`, `su.ts`, `yol.ts`: yedi uğraş, beş kurs, sinema ve sahne, kütüphane, bilek ve ring, bilardo, pota, masa tenisi, kupalar, deniz, lunapark, on dört yere yolculuk; yirmi bir el oyunu | |
+| Takvim ve dünya | `season.ts`, `donem.ts`, `olay.ts`: mevsim, dolu, sarsıntı, iki kapalı yıl, elektrik kesintisi, sokakta kendiliğinden olan on sekiz olay | |
 | Zamanı ilerletme, ajanda | `routine.ts`, `pass.ts`, `years.ts`, `agenda.ts`, `diary.ts`: günlük düzen, geçirme ve durma, "Seneye geç", söz, erteleme, çakışma | |
 | Harita | `world/district.ts` üzerinden okunur; `world/areas/` altında semtler, `world/turkiye.ts` içinde 31 ilçe. Daramcık: üç mahalle, yirmi sekiz bina, elli dört kapı, on dokuz yer adı, tramvay ve vapur | Başka ilçe ve şehir (W1–W8) |
 | Kayıt ve ölçüm | `save.ts`, `keep.ts` sürüm 9, 10 ve 11’i açar. İkinci sekme yeni kaydı korur. `stress.mjs` takılmayı, `replay.mjs` günlük kayıtları denetler | |
@@ -578,22 +593,41 @@ avukat, aranma, kavga, tayfa, bölge, haraç, baskın, kumar, ganyan, tavla, oke
 | Her semtin özel mülkü: al, onar, işlet (ada köşkü, eski han, yarış atı, eski sinema…) | Sahibinin sözü, GTA 6, TC SIM | **Var** (`ozel.ts`) | M2 |
 | Geceyi başka semtte geçirmek: oda, kendi yerin, bank | Türkiye, GTA 6 | **Var** (`ada.ts`) | M2 |
 | Boğaziçi Üniversitesi: Galatasaray Lisesi mezunu olarak başlayana lisans, kampüs hayatı, üniversiteli arkadaş ve sevgili | Sahibinin sözü, Sims | **Var** (`bogazici.ts`) | U1 |
-| Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | Yok | W2, W4 |
-| Avcılık, kamp, dağ, tekne ve su sporları (Daramcık'a uymaz, gerçek yeri gelince) | GTA 6 | Yok | W4 ve sonrası |
-| Mini golf ve golf, yamaç paraşütü, ganimetli dalış, drone yarışı, gösteri atlayışı | GTA 6 | Yok | W4 |
+| Yerel hava, yerel geçim, ilçeye göre iş ve kira | GTA 6, Boardworld | **Var** (`ulke.ts`, `turkiye.ts`) | W2, G0 |
+| Avcılık (kaçak avcı nöbeti, mantar), kamp, dağ, tekne ve su sporları | GTA 6 | **Var** (`acikhava.ts`) | W4 |
+| Mini golf ve golf, yamaç paraşütü, ganimetli dalış, drone yarışı, gösteri atlayışı | GTA 6 | **Var** (`acikhava.ts`) | W4 |
 | Telefonda kamu uygulaması: kayıtlar, borç ve sicil, başvuru | TC SIM, Boardworld | **Var** | EV |
 | Başka ilçeye ve şehre taşınma | TC SIM, Boardworld | **Var** (W3a: `tasinma.ts`) | |
 | Gizli kulüp, gece yayını, arayanlar, kayıp rafı (yalnız Kadıköy) | Sahibinin sözü | **Var** (K1: `kayip.ts`) | |
 | Uzaktan mülk, müdür | TC SIM, Boardworld | **Var** (W3b: `uzak.ts`, `mudur.ts`) | |
 | Semt dışında şube, müdür, kasa ve yerinde denetim | TC SIM, Boardworld, Sims, Sanalika | **Var** (`sube.ts`) | W3e |
 | Semtin kendi karakolu, gözaltı ve yediemin | Türkiye, ADDICTED, Racon | **Var** (`karakol.ts`) | W3e |
-| Başka yıldan başlama (1980'ler, 1999) | TC SIM | Yok | Dünya tamamlanınca |
+| Uçak, havalimanı, pasaport kontrolü | Sahibinin sözü | **Var** (`ucus.ts`) | V4 |
+| Durak tabelaları, haritada ulaşım ve binaların ne olduğu, Rota | Sahibinin sözü | **Var** (`isaret.ts`, `semtler.ts`) | V5 |
+| Başka ülkeye taşınmak: vize, oturum, okul, iş, evlilik ya da şirketle; oranın parası ve dili | Sahibinin sözü | **Var** (`daire.ts`, `money/varsova.ts`) | G1–G4 |
+| Başka ülkede doğmak, Türkiye’ye taşınmak ve vatandaş olmak | Sahibinin sözü | **Var** (`sim/time/dogum.ts`, `sim/street/gurbet.ts`) | G5 |
+| SGH Management: lise diplomasıyla kabul, kampüs, arkadaş ve sevgili | Sahibinin sözü | **Var** (`sgh.ts`) | G3 |
 
 Eski ilhamlar da geçerlidir: Sleeping Dogs'un sokak havası ve Bully'nin sosyal grupları. Karşılığı bugün tayfa, dedikodu ve hafıza
 sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e girer.
 
 ## 13. Günlük
 
+- **28 Aralık 2026, G7 ve G8.** Varşova'da düğün iki gün sürüyor, Praga'nın avlusunda bir masa var. Başka semte taşınanın senedi, pasaportu ve büyük günleri artık onu buluyor. Astra Varşova'da bir ay yaşadı (#589): beş semtin tezgâhları boş çıktı, dolduruldu; dolmuş kalktı; ATM zloty sayıyor; taksi bir adım ötede duruyor; altı levha kaydı. Astra'nın sırası: aynı denetim Beşiktaş, Çankaya ve Karşıyaka'da.
+- **28 Aralık 2026, G5.** "Nerede başlıyorsun?" sorusu geldi: Varşova'da doğan orada uyanıyor, ailesi, parası, bayramı ve pasaportu Polonya'nın. Türkiye'ye e-vizeyle geliyor, isterse kalıyor. Başka semtte oturan artık hastaneden ve memleketten kendi kapısına dönüyor. Astra kalan beş semti ve yolun resimlerini bitirdi (#585, #586); denetim sırada.
+- **28 Aralık 2026, W4.** Yelken, sörf, kürek, yamaç paraşütü, mini golf, golf, batığa dalış, drone, motor gösterisi, kaçak avcı nöbeti, mantar, çadır ve altı tepe. Hiçbiri yeni harita istemedi: hepsi var olan mekânlara kondu. Yedi oyunun listesinde "Yok" yazan satır kalmadı.
+- **28 Aralık 2026, 15:59 [Karar].** Sahibi: "Hazır olanları yayınla. Diğer işleri bitirene kadar da devam et eksiksiz." G0–G8, V4, V5, W4 ve A6 tek yayında çıktı.
+- **28 Aralık 2026, G6.** Varşova tamam: yedi semt, 212 bina, 252 komşu. Beş yeni semtin her birinde satılık bir zanaatkâr dükkânı var. Karanlıkta yürüyerek neon aranıyor, yazın Wisła'da gemi kalkıyor, Praga'nın avlusunda pazarlık var. Yolculuk resimlerine kar yağınca kaldırım da beyazlıyor; durak tabelasındaki uzun ad artık bekleyenin arkasında kalmıyor. Astra'nın kartları (#587) sayfalara asıldı; hedef kartı artık bulunduğun semti gösteriyor.
+- **28 Aralık 2026, G1 ve G4.** Varşova'nın ilk iki semti haritada (#584): oyunda kırk iki yer var. Tezgâhlarında duranlar yerine oturdu, her hikâye kendi saatinde yakalanabiliyor. Orada ev tutmak, çalışmak, vergi ve zloty yazıldı. Astra kalan beş semte ve Varşova'nın araçlarına başladı. Sırada G5: Polonyalı doğmak. Yayın sahibinin sözünü bekliyor.
+- **28 Aralık 2026, G3.** SGH yazıldı: başvurudan denkliğe kadar. Metrobüsün on dört manzarası da (#582) denetlendi. Sırada G4: Varşova'da ev, iş, banka ve kira.
+- **28 Aralık 2026, A6.** Astra İstanbul'un kalan beş semtini bir saatte yazdı (#581). Denetlendi, özel mülkleri eklendi. İstanbul Daramcık'la yirmi dört semt oldu; oyunda kırk semt var.
+- **28 Aralık 2026, G2b.** Yabancılar Dairesi, uzun kalış vizesi ve Lehçe yazıldı; Varşova'nın haritası gelince görünecek. Sırada G3 (SGH) ve yeni beş İstanbul semtinin özel mülkleri.
+- **28 Aralık 2026, 11:54.** Sahibi: Varşova'nın halkını Claude yazsın, kendi listesi sonra eklensin. Yazıldı: 72 komşu, 6 hikâye; haritadan önce, ayrı dosyada. Astra durakların binasını bitirdi (#580); denetlendi, on bir iskelede oyuncu binanın arkasında kalıyordu, düzeldi.
+- **28 Aralık 2026, G2a.** Uçak, karakolun verdiği pasaportu tanımıyordu; ikisi birleşti. Yurt dışında doksan gün sayılıyor, fazla kalan çıkarken öğreniyor.
+- **28 Aralık 2026, 11:30.** Astra'nın limiti yenilendi (sahibi). Ertelenen İstanbul semtleri açıldı: durakların binasından sonra Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir, Emirgan; Varşova onların arkasında **[Öneri]**.
+- **28 Aralık 2026, V4 ve V5.** Uçak yazıldı: dört havalimanı, uydurma dört şirket, pasaport memuru. Sahibi Daramcık'tan nasıl çıkılacağını bulamadı; haritadaki listede otobüs durağı hiç yokmuş. Her durağa tabela, iki haritaya işaret, kenara ok ve **Rota** geldi. Kadıköy'e artık tramvayla gidilir: Daramcık onun mahallesidir **[Karar]** (02:02). Astra'nın sırası ve kuralları [ASTRA.md](ASTRA.md)'de. **Yayınlanmadı [Karar]** (01:09, 01:28, 01:31).
+- **28 Aralık 2026 [Karar]** (01:12): başka yıldan başlama yapılmayacak: "başka yıldan başlama özelliğine gerek yok." Oyun 2017'de başlar.
+- **28 Aralık 2026, G0.** Sahibi oyunu dünyaya açmaya karar verdi: önce Varşova. Şimdilik yalnız altyapı ve plan. Yedi oyunun taraması yenilendi: on üç bağımlılığın hepsi (eroin, amfetamin, kristal dahil) var; şehre göre hava geldi.
 - **27 Aralık 2026, A5 ve U1.** Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye ve Sarıyer oyunda, her birinin kendi özel mülkü var. Boğaziçi Üniversitesi açıldı: Galatasaray Lisesi mezunu olarak başlayan bölümünü seçer. Kalan semtler Astra’nın limiti yenilenince.
 - **27 Aralık 2026, V3.** Metrobüs geldi: gerçek hat, yalnız hattın yanındaki semtler. İkinci dalgadan Gaziosmanpaşa, Bakırköy, Ataşehir, Beykoz ve Sarıyer’in kalanı ertelendi **[Karar]**; Boğaziçi plana girdi (U1).
 - **27 Aralık 2026, A4 ve M2.** Sahibinin sözü: "istanbul en detaylısı olanı", "her semtin kendi özel mekanikleri, özellikleri ve seçenekleri olacak", "her semte özel böyle bir özel mal mülk ekle", "daramcık'ta her şey olacak". Astra on iki semt yazdı; hepsi denetlendi, oyunları Claude yazdı. Düzeltilenler: bir okul flamasındaki kulüp arması söküldü (okulun adı, yılı ve renkleri durur), meydandaki küçük Galata Kulesi damların arkasına alındı, Balat'ta kırıcı bir eski çarşı adı değişti, ampul ipleri sokak levhalarının arkasından geçiyor, uzun levhaların önündeki direkler kaydırıldı, iki satılık yerin kapısını kapatan kasa ve saksı kalktı. Kadıköy İstanbul çıtasına çıktı. Maltepe, Kartal, Pendik ve Beylikdüzü listeden çıktı **[Karar]**.

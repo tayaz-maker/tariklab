@@ -464,7 +464,10 @@ export function yolOver(w: World): string {
   v.at = null;
   v.gitti[y.id] = m;
   p.closet.kir = 0;
-  if (y.belge === "vize") v.f.schengen = (v.f.schengen ?? 0) + 1;
+  if (y.belge === "vize") {
+    v.f.schengen = (v.f.schengen ?? 0) + 1;
+    ((p.ucus ??= {}).kal ??= []).push([dayOf(a.m), dayOf(m)]); // the days of it count towards the ninety (sim/street/sinir.ts)
+  }
   bump(p, "moral", 4 + Math.min(8, a.hal / 6));
   bump(p, "saglik", 0.5 + days * 0.3);
   inch(p, "taninirlik", 0.6, 60);

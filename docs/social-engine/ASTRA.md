@@ -1,0 +1,227 @@
+# Astra'nın iş listesi
+
+Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et" dese de ne yapılacağı burada yazar. **[Karar]** (sahibi, 28 Aralık 2026, 01:09): "Astra pixel art yaratır. Astra için de gerekli talimatları github’da yerleştir. Eğer sen prompt’a yazmasan bile Astra ne yapması gerektiğini bilsin."
+
+**İş bölümü:** Claude altyapıyı, kuralı, sayfayı, denetimi ve yayını yapar. Astra resmi, haritayı ve semtin hayatını yapar.
+
+## Başlarken
+
+1. `git fetch origin main` ve `git fetch origin social-engine-k0:refs/remotes/origin/social-engine-k0` (kopyan yalnız main'i izliyorsa düz `git fetch` bu dalı getirmez). Dal duruyor ve main'e girmemişse **oradan** başla; girmişse `origin/main`'den. Dalının adı `social-engine-astra-<iş>`.
+2. Oku: bu belge, [SEMT_REHBERI.md](SEMT_REHBERI.md) (biçim), [YERLER.md](YERLER.md) (yerler), Varşova için [KURESEL.md](KURESEL.md).
+3. Aşağıdaki listeden **durumu "Bekliyor" olan ilk işi** al. Sahibi başka bir iş söylediyse o geçerlidir.
+4. Bitince dalı gönder (`git push`), taslak PR aç: ne yaptın, hangi kaynağa baktın, neyi eksik gördün. Sonra dur ve sahibine kısa bir özet yaz.
+
+**Her işte geçerli kurallar**
+
+- **Yayınlama, birleştirme, PR kapatma yok.** Main'e yazma, force-push yok. Yayını yalnız sahibi ister, Claude yapar.
+- Yalnız işin satırında yazan dosyalara dokun. `sim/`, `ui/`, `tests/`, `scripts/` ve `public/` senin değil. Derlenmiş dosyaları gönderme; bakmak için `SE_OUT_DIR=/tmp/onizleme node scripts/social-engine/build.mjs`.
+- Kural değişmesi gerekiyorsa kod yazma, PR'a "eksik altyapı" diye yaz.
+- Piksel sanatı, düz üstten, neon. Resim, ses, font dosyası yok; her şey çizim komutu ya da `Pix`. Gerçek marka, gerçek kişi, kulüp arması, kopya logo yok. Yer, durak, havalimanı ve yapı adları gerçektir.
+- Her resmi gerçek fotoğraflarla karşılaştır, sonra oyundaki hâline bak: 390 × 632, 320 × 568 ve yatık telefon; gündüz ve gece. **Bakılmayan resim bitmiş sayılmaz.**
+- Firefox çalıştırma; Chromium yeter. Aynı testi gereksiz yere tekrarlama.
+- Herkes yetişkindir. Açık sahne, madde dozu ve yöntemi, intihar iması, çocuğa zarar yazılmaz.
+- Bitmeden limitin dolacaksa yarım yeri gönderme: biten yerleri kaydet, PR'a nerede kaldığını yaz.
+
+## Sıra
+
+| No | İş | Durum |
+|---|---|---|
+| 1 | [Durakların binası](#1-durakların-binası) | **Bitti** (PR #580, denetlendi, `social-engine-k0` içinde) |
+| 2 | [İstanbul'un kalan beş semti](#2-istanbulun-kalan-beş-semti) | **Bitti** (PR #581, denetlendi, `social-engine-k0` içinde) |
+| 3 | [Metrobüs durakları](#3-metrobüs-durakları) | **Bitti** (PR #582, denetlendi, `social-engine-k0` içinde) |
+| 4 | [Havalimanı sahneleri](#4-havalimanı-sahneleri) | **Bitti** (PR #583, denetlendi, `social-engine-k0` içinde) |
+| 5 | [Varşova'nın ilk iki semti](#5-varşovanın-ilk-iki-semti) | **Bitti** (PR #584, denetlendi, `social-engine-k0` içinde) |
+| 6 | [Varşova'nın kalan beş semti](#6-varşovanın-kalanı) | **Bitti** (PR #585, `social-engine-k0` içinde; özel mülkleri ve şehrin kendi oyunları da yazıldı) |
+| 7 | [Varşova'nın araçları ve ufku](#7-varşovanın-araçları-ve-ufku) | **Bitti** (PR #586, `social-engine-k0` içinde; tramvay hatası ve taksi plakası düzeldi) |
+| 8 | [Varşova'nın kartları](#8-varşovanın-kartları) | **Bitti** (PR #587, `social-engine-k0` içinde, sayfalara bağlandı) |
+| 9 | [Varşova'da bir ay: bağımsız denetim](#9-varşovada-bir-ay-bağımsız-denetim) | **Bitti** (konu #589; on yedi bulgu düzeltildi, `social-engine-k0` içinde) |
+| 10 | [Türkiye'de üç hafta: ikinci denetim](#10-türkiyede-üç-hafta-ikinci-denetim) | **Bitti** (konu #590; yirmi dokuz bulgu, `social-engine-k0` içinde düzeltildi) |
+
+## 1. Durakların binası
+
+Sahibi (28 Aralık 2026, 01:28): "oyunda ulaşım noktaları tam belli olmuyor duraklar istasyonlar falan. Haritada bulmakta zorlandır yürürken."
+
+**Claude'un yaptığı, senin çizmeyeceğin:** her durağın direği, renkli tabelası ve yerdeki halkası (`render/durak.ts`), haritadaki işareti, ekran kenarındaki ok. Oyun bunları her semtte kendisi koyar. **Kendi resmine ayrıca "OTOBÜS", "METRO", "VAPUR" tabelası yazma;** durağın adı (`KIZILAY`, `BEBEK İSKELESİ`) yazılabilir.
+
+**Senin işin:** tabelanın yanında ne olduğu ilk bakışta anlaşılan bir yapı.
+
+- **Otobüs durağı:** camlı sundurma, bank, saat panosu; şehrin rengiyle (İstanbul turkuaz, Ankara kırmızı, İzmir mavi). Önünden geçilir, içine girilmez.
+- **Metro girişi:** aşağı inen merdiven ya da yürüyen merdiven, korkuluk, ışıklı saçak; gerçek girişi nasılsa öyle (cam kutu, taş kemer, asansör kulesi).
+- **İskele:** kendi binası, bekleme kapısı, bağlama babaları. **Bina halkanın güneyinde durur**, çatısı halkanın altında başlar; oyuncu arkasında kaybolmaz.
+- **Otogar servisi:** beyaz servis otobüsü ve bavullar.
+
+**Bugün yapısı olmayanlar, önce bunlar:** Kadıköy İskelesi, Konak durakları (sundurma yok), Bornova aktarma durağı (sundurma yok). **Sonra gözden geçir:** `merdiven` ve `sundurma` resmi semtten semte aynı kalanlar; en az metro girişleri kendi semtine benzesin (Taksim, Üsküdar, Karaköy, Kızılay, Konak, Üçyol). Daramcık'ın Kanal durağı ve Rüzgâr Turizm servisi için yalnız resmi yaz (`Resim`, yeni dosya `world/areas/daramcik.duraklar.ts`); yerine Claude koyar.
+
+**Dosyalar:** `world/areas/**/<semt>.yapilar.ts`, aynı semtin `plan.decor` satırları, `world/areas/daramcik.duraklar.ts`.
+**Kural:** kapının durduğu hücre ve iki yanındaki birer hücre boş kalır (direk oraya dikilir). Durağın önünden caddeye çıkan yol kapanmaz.
+**Bakmak:** `node --experimental-strip-types --no-warnings scripts/social-engine/semt-bak.mjs <semt>`.
+
+## 2. İstanbul'un kalan beş semti
+
+**[Karar]** (27 Aralık 2026, 21:21): bu semtler limit yenilenene kadar ertelenmişti; yenilendi. "belki zaten daha çok semti daha ekleyebiliriz istanbula veya daha çok detay ile." Biçim [SEMT_REHBERI.md](SEMT_REHBERI.md), yerler ve mekânlar [YERLER.md](YERLER.md), çıta İstanbul'unkidir (28 bina, 42 komşu, 8 büyük yapı, 8 mekân, 4 iş, 6 hikâye).
+
+**Sırayla, birer birer yaz; her biten semti ayrı gönder.** Limit yetmezse kalan semtler bozulmadan bekler.
+
+| Sıra | Semt | Başlatma | Durağı (haritaya yakın olanı doğrula) | Dikkat |
+|---|---|---|---|---|
+| 1 | Gaziosmanpaşa | `istanbul gaziosmanpasa gaziosmanpasa gop "Gaziosmanpaşa"` | T4 `Karadeniz` ya da `Taşköprü` | Racon burada da olur: tayfanın adı Son Durak, reisi Akordeon Bahri, yeri üstteki kahve (`world/crime/racon.ts`, değiştirme). Suç bedelini öder, yöntem öğretilmez, fakirlik alay konusu olmaz |
+| 2 | Beykoz | `istanbul beykoz beykoz byk "Beykoz"` | yok | `iskele` kapısı Kanlıca İskelesi'dir. Pavyon, kulüp, hal, sanayi, racon olmaz |
+| 3 | Bakırköy | `istanbul bakirkoy bakirkoy bkr "Bakırköy"` | Marmaray `Bakırköy` ya da M3 `Özgürlük Meydanı` | **`iskele` kapısı koyma:** bugün çalıştığı doğrulanan bir hat yok. İskelenin binası resim olarak durabilir |
+| 4 | Ataşehir | `istanbul atasehir atasehir ats "Ataşehir"` | M12 `Ataşehir` ya da `Finans Merkezi`, M8 `İçerenköy` | 2017'de finans merkezi şantiyedir: vinç, tel örgü, boş kat |
+| 5 | Emirgan | `istanbul sariyer emirgan emg "Emirgan"` | yok | Sarıyer'in kalanı **[Öneri]**. Koru ve köşkleri, çınaraltı çay bahçesi, Emirgan İskelesi (`iskele`), Baltalimanı, İstinye koyu. Kampüs bugünkü Sarıyer haritasındadır, tekrar çizme |
+
+Her satırın başına `node scripts/social-engine/semt-yeni.mjs` yaz.
+
+- **Hazır olan:** ilçe satırları, yollar, vapur hatları, hangi mekân olur ve olmaz. Tabela, haritadaki işaret, bina rengi ve **Rota** kendiliğinden gelir.
+- **Her semtin yalnız kendine ait bir havası olsun:** saatine göre değişen kalabalık, kendi sesi ve kokusu, başka yerde duyulmayan altı hikâye. Kurulu semtlerin kopyası kabul edilmez.
+- **Özel mülkünü Claude ekler.** Sen her semtte bir kişinin satın almak isteyeceği, o semte benzeyen bir yapı bırak ve PR'da adını yaz.
+- **Dosyalar:** `world/areas/istanbul/<ilçe>/**`, `world/areas/index.ts` içinde kendi satırların.
+- **Yapılmaz [Karar]:** Maltepe, Kartal, Pendik, Beylikdüzü, Zeytinburnu, Esenyurt.
+- **Sahibi isterse sonra [Öneri]:** Sarıyer Merkez (çarşı, balıkçı barınağı, börek).
+
+## 3. Metrobüs durakları
+
+Metrobüsün penceresinden bakınca hangi durakta olduğun arkadaki yapıdan anlaşılmalı. Örnek çizilmiş durak: Edirnekapı.
+
+- **Dosya:** `render/yol/duraklar.ts`, yalnız `ARKA` satırları. Ölçü 176 yüksek; alttaki 66 pikseli otobüs ve durak çatısı örter, tanınacak şey üstteki 110'da, ortanın sağında ya da solunda durur. `gece`: karanlıkta yanan, `isik`: vuran ışık.
+- **Sıra:** Söğütlüçeşme, Mecidiyeköy, Ayvansaray–Eyüpsultan; sonra Zincirlikuyu, Altunizade, Çağlayan, Okmeydanı, Halıcıoğlu, Uzunçayır, Acıbadem, Fikirtepe; sonra İncirli, Topkapı, Cevizlibağ. Kalan duraklarda ofis sırası kalır.
+- **Sokaktaki merdivenler** (`world/areas/istanbul/metrobus.yapilar.ts`) birbirine benziyor: Söğütlüçeşme, Edirnekapı, Ayvansaray ve Mecidiyeköy kendi hâlini alsın. Ölçü ve kapının yeri aynı kalır.
+- **Bakmak:** `node scripts/social-engine/yol-bak.mjs Söğütlüçeşme` → `/tmp/yol/metrobus.png`.
+
+## 4. Havalimanı sahneleri
+
+Uçuş çalışıyor: bilet, yol, salon, güvenlik, pasaport, kapı, uçuş, bavul bandı. Sahneleri Claude örnek olarak çizdi (`render/yol/ucak.ts`); sen zenginleştireceksin.
+
+- **Her alan kendine benzesin** (`q.uc.a` ve `q.uc.b` alanın kodudur): **IST** yüksek kemerli beyaz tavan, tavandan süzülen gün ışığı, lale biçimli kule; **SAW** geniş cam cephe, çelik kirişler; **ESB** alçak ve sakin salon, bozkır ufku; **ADB** cam ve çelik, palmiye, körfez ışığı; **WAW** gri kalkan cephe, ahşap sıcaklığı, dışarıda huş ağaçları ve kışın kar.
+- **Pasaport kulübesi:** memurun yüzü saate ve ülkeye göre değişsin (en az üç Türk, üç Polonyalı memur; hepsi uydurma), masada damga, mühür yastığı, bardak, evrak. Damganın inişi ağır ve tok olsun.
+- **Güvenlik:** tarayıcının ekranında bavulun içi (çorap, kitap, simit, şampuan). **Kapı:** pist, yer hizmeti araçları, körük. **Uçuş:** bulut üstü, gün batımı, gece şehir ışıkları, inişte o şehrin kuşbakışı.
+- **Uçakların boyası:** Daramcık Airlines, Dalıyarak Jet, Sikkale Air, Domalan Air; adlar ve renkler `world/havalimani.ts` içindedir, değiştirme. Kuyruk amblemi uydurma olsun, var olan bir şirketi andırmasın.
+- **Dosyalar:** `render/yol/ucak.ts`; büyürse yanına `render/yol/alanlar.ts`. Dışarı verilen `ucakta(c, q)` imzası ve `UcSahne` alanları değişmez.
+- **Bakmak:** `node scripts/social-engine/ucak-bak.mjs salon pasaport` → `/tmp/yol/ucak.png` (adsız: hepsi).
+
+## 5. Varşova'nın ilk iki semti
+
+Śródmieście ve Mokotów. Biçim [SEMT_REHBERI.md](SEMT_REHBERI.md) ile aynıdır, çıta İstanbul'unkidir (28 bina, 8 büyük yapı, 8 mekân, 4 iş); komşusu ve hikâyesi hazırdır.
+
+```
+node scripts/social-engine/semt-yeni.mjs varsova srodmiescie srodmiescie srd "Śródmieście"
+node scripts/social-engine/semt-yeni.mjs varsova mokotow mokotow mok "Mokotów"
+```
+
+**Hazır olan:** ilçe satırları ve aradaki yol (`world/turkiye.ts`), M1 ve M2 hatları (`world/ulasim.ts`), hangi mekân olur ve olmaz (`world/areas/mekan.ts: UYGUN`), Varşova havası, zloty, Lehçe harfler (Ą Ć Ę Ł Ń Ó Ś Ź Ż). Semt haritaya girince Chopin Havalimanı kendiliğinden açılır.
+
+| Semt | Durağı (`istasyon`) | Tanınacak yerler (fotoğraftan doğrula) | Hayat |
+|---|---|---|---|
+| Śródmieście | `Centrum` | Kültür ve Bilim Sarayı ve meydanı, Merkez Garı, Marszałkowska ve Aleje Jerozolimskie, Nowy Świat, Chmielna, Plac Zbawiciela, Politechnika | Süt barı, avlu barları, gece kulübü, sahne, ofis, oturum dairesi, yabancıların ilk günü |
+| Mokotów | `Pole Mokotowskie` | SGH'nin ana binası ve piramit camlı aulası, kütüphanesi, Pole Mokotowskie parkı, Puławska caddesi, Morskie Oko parkı, Królikarnia, Mordor denen ofis bölgesi | Öğrenci evi, kampüs çimi, bisiklet, süt barı, ofis servisi, kiralık oda |
+
+- **Kapılar:** `durak` (otobüs ve tramvay) ve `metro`. `iskele`, `otogar`, `metrobus` konmaz. Tramvay hattı (`hat`) Śródmieście'de Marszałkowska'dan geçer.
+- **Halk hazır, sen komşu yazma [Karar]** (28 Aralık 2026, 11:54): "Varşova’ya sen normal sayıda karakter npc yerleştir. Ben listeyi sonra atacağım eklersin ona göre." Her iki semtin otuz altı komşusu, sözleri, dedikodusu, yol sözleri, kedileri ve üçer hikâyesi yanındaki `<kimlik>.halk.ts` ve `<kimlik>.hikayeler.ts` dosyalarında. `semt-yeni.mjs` onları semtin dosyasına kendisi bağlar; bu iki dosyaya dokunma.
+- **Haritada şu binalar olacak:** `<kimlik>.halk.ts` başındaki `binalar`. Kimlik ön ekle yazılır (`srd.sutbari`), adı aynen kullanılır, kapısı (`res` ya da girilen yerde `door`) olur. Eksik kalan olursa oyun adıyla söyler. Üstüne istediğin binayı ekle.
+- **Tezgâh yerleri** (`spots`): Śródmieście'de `w.corba`, `w.cicek`, `w.halka`, `w.busk`; Mokotów'da `w.sebze`, `w.bufe`.
+- **Sahibinin kendi karakterleri sonra gelecek:** üç dairenin kapısını boş bırak, Claude yerleştirir.
+- Polonyalılar Türkçe konuşur, araya kısa Lehçe söz girer, anlamı cümleden belli olur. Şaka herkese eşittir; millet aşağılanmaz. Bu, mekân ve iş sözlerinde de böyledir.
+- **Yıl 2017:** fiyat, dükkân, iş 2017'dir; ulaşım 2027'dir. Pazar günleri dükkân kapanması Mart 2018'de başlar, sözlerde "geçen yıl" gibi zaman verme.
+- **Olmaz:** pavyon, meyhane, hamam, amhane, dolmuş, simitçi, vapur, nargile, düğün salonu. Süt barı `lezzet`, votka barı `bar` türüdür.
+- **SGH ve oturum dairesi:** Mokotów'da `mok.sgh`, Śródmieście'de `srd.daire`. Binasını çiz, kapısını (`res`) ver, önünde üç hücre boş kalsın; tezgâhı kendiliğinden açılır, kuralı yazıldı.
+- **Kiralık evler** (`homes`): Mokotów'da ilki `mok.yurt` (öğrencinin ilk odası), kalan dördü `mok.tugla`; Śródmieście'de kendi seçtiğin iki ev. Hepsinin içine `daire(…)` konur.
+- **Dosyalar:** `world/areas/varsova/**`, `world/areas/index.ts` içinde kendi satırların.
+
+## 6. Varşova'nın kalanı
+
+İlk iki semt denetlendi ve kabul edildi; çıta onlardır. Dalın adı `social-engine-astra-varsova2`, tabanı güncel `social-engine-k0`. Sırayla yaz, her semti ayrı commit yap; hepsi tek taslak PR'da olabilir.
+
+| Sıra | Semt | `semt-yeni.mjs` | Durağı | Tanınacak yerler (fotoğraftan doğrula) | Hayat |
+|---|---|---|---|---|---|
+| 1 | Stare Miasto | `varsova srodmiescie staremiasto stm "Stare Miasto"` | `Ratusz Arsenał` | Zamek Królewski ve Kolumna Zygmunta, Rynek ve Syrenka, Barbakan, katedral, Kamienne Schodki, Vistül bulvarı, W-Z tüneli | Turist fiyatı, meydanda ressam ve akordeon, fayton, akşam bulvarda oturmak, aralıkta Noel pazarı |
+| 2 | Praga-Północ | `varsova pragapolnoc praga prg "Praga-Północ"` | `Dworzec Wileński` | Ząbkowska, Bazar Różyckiego, Cerkiew św. Marii Magdaleny, Katedra św. Floriana, Koneser'in tuğla duvarı (2017'de şantiye), Targowa, avlulardaki küçük şapeller | Varşova'nın raconu: avlu, bodrum atölyesi, pazar, mahalle barı, duvar resimleri |
+| 3 | Wola | `varsova wola wola wol "Wola"` | `Rondo Daszyńskiego` | Cam kuleler, Muzeum Powstania Warszawskiego'nun kulesi, eski fabrika salonları, Hala Mirowska, Towarowa'nın tramvayı | Ofis öğleni, vinçler, akşam boşalan sokaklar, eski işçi blokları |
+| 4 | Żoliborz | `varsova zoliborz zoliborz zol "Żoliborz"` | `Plac Wilsona` | Plac Wilsona ve metro girişi, Cytadela'nın kapısı, Żoliborz Oficerski villaları, Park Żeromskiego, Kępa Potocka | Mahalle sineması, bahçe, köpek gezdiren yazarlar, pazar kahvaltısı |
+| 5 | Wilanów | `varsova wilanow wilanow wil "Wilanów"` | yok, yalnız `durak` | Pałac w Wilanowie ve bahçesi, Potocki türbesi, Świątynia Opatrzności Bożej, Miasteczko Wilanów'un blokları, göl | Saray bahçesi, çocuk arabası trafiği, bisiklet, kışın bahçede ışıklar |
+
+- **Biçim ve ölçü** ilk iki semtin aynısı: en az 28 bina, 8 büyük yapı, 8 mekân, 4 iş, 3 kiralık olmayan boş ev (sahibinin kendi karakterleri için; PR'da adlarını yaz), `durak` ve varsa `metro` kapısı, 2 sokak tezgâhı.
+- **Halkı bu beşinde sen yaz:** semt başına otuz altı ile kırk iki arası yetişkin, sözleri, dedikodusu, sohbeti, altı hikâyesi ([SEMT_REHBERI.md](SEMT_REHBERI.md)). İlk iki semt için yazıp geri çektiğin geçici kadro (`f35d950e` commit'indeki seksen dört kişi ve on iki hikâye) duruyor; adı, işi ve evi yeni semte uyanları buraya taşı, yazık olmasın. Śródmieście ve Mokotów'daki yetmiş iki komşunun adını ve hitabını yineleme.
+- **Karışım gerçekçi olsun:** çoğu Polonyalı; Ukraynalı, Vietnamlı, Belaruslu komşular; semtte iki üç Türk.
+- **Özel mülk:** her semte bir bina ayır, adı `<ön ek>mulk` olsun, resmini ve "satılık" levhasını çiz, önünü boş bırak, bakacak komşuyu PR'da öner. Verisini Claude yazar. Şimdiye kadarkilerden farklı olsun (fotoğrafçı, bisiklet atölyesi, kayıkhane, fidanlık, maket, konfeksiyon var).
+- **Mekân türleri** `world/areas/mekan.ts: UYGUN` içindedir; Stare Miasto'nun kendi satırı eklendi (fayton orada olur).
+- **Saygı:** Ayaklanma, savaş ve katedral sahnesinde şaka yapılmaz; şaka insanların bugününde olur. Müzeye girilir, içeride sessizlik anlatılır.
+- **Yıl 2017:** Koneser ve Norblin henüz açılmadı, şantiyedir. Ulaşım 2026–2027'dir; Wilanów tramvayı bu yüzden vardır (güzergâhını doğrula, semt içi `hat` olarak çizilebilir).
+- **Kapanmayan yer:** bir odanın saati tek aralıktır. Gece yarısını geçen barda oda gece yarısı kapanır, menüsü sokakta sürer; Son Tramvay'da yaptığın gibi bırak.
+- **Dosyalar:** `world/areas/varsova/**`, `world/areas/index.ts` içinde kendi satırların.
+
+## 7. Varşova'nın araçları ve ufku
+
+Varşova'da araca binince pencereden İzmir'in saat kulesi, sokakta mavi beyaz tramvay görünüyor. Şehrin kendi yüzü yok.
+
+- **Ufuk** (`render/yol/kit.ts: uzak`): Kültür ve Bilim Sarayı, cam kuleler, Świętokrzyski köprüsünün tek ayağı, kilise kuleleri. İstanbul, Ankara ve İzmir'in dalları değişmez; Varşova'nınki eklenir.
+- **Renk:** otobüs ve tramvay sarı ile kırmızı (`render/otobus.ts: RENK`, `render/yol/disari.ts`), sokakta geçen tramvay da aynı. M1 ile M2'nin vagonu ve duvar rengi, istasyon tabelası gerçektekine yakın; işaret ve logo kopyalanmaz.
+- **Taksi ve plaka** (`render/yol/iceri.ts`): beyaz araba, plakası `WA` ile başlar.
+- **Mevsim:** Varşova'da kar daha sık; karlı tramvay, buğulu cam, ağaçların kışı.
+- **Kural:** yalnız resim. Hız, süre, sahne alanları ve imzalar değişmez; öteki üç şehrin resmi birebir aynı kalır.
+- **Bakmak:** Varşova'da otobüse, tramvaya, metroya bin; gündüz, gece, karda; dik ve yatık telefon.
+- **Dosyalar:** `render/yol/**`, `render/otobus.ts`; sokaktaki tramvay `render/things.ts: tram` (yeni bir isteğe bağlı değişkenle) ve onu çağıran satır (`render/outdoors.ts`).
+
+## 8. Varşova'nın kartları
+
+Dal: `social-engine-astra-varsova-kart` (kökü `origin/social-engine-k0`). Varşova'da oturanın telefonunda hâlâ İstanbul'un kubbesi ve vapuru, Polonya'daki ailesinin evinin arkasında Anadolu duruyor; Yabancılar Dairesi, nikâh ve dil dersi sayfalarında hiç resim yok. Bu kartları çiz.
+
+**Yalnız yeni dosyalar:** `src/games/social-engine/render/varsova/` klasörü. Var olan hiçbir dosyaya dokunma; kartları sayfalara Claude bağlar. Her dosya yalnız `render/pix.ts` ve `render/font.ts`'yi okur, `sim/` ve `ui/` okumaz; bir `Pix` alır, üstüne çizer, geri bir şey vermez, zar atmaz (aynı girdi aynı resim).
+
+| Dosya | Fonksiyon | Boy | Ne |
+|---|---|---|---|
+| `duvar.ts` | `varsovaDuvar(g, vakit, kar)` | 60 × 104 | Telefonun arka planı: üstte gökyüzü, ortada Stare Miasto'nun damları, kale kulesi ve köprünün tek ayağı, altta Wisła ve üstünden geçen bir tramvay. Eşi `ui/phone.ts: wall`. Üstüne simgeler gelir: orta ve alt sakin kalsın |
+| `memleket.ts` | `memleket(g, yer, vakit)` | 176 × 70 | Ailenin evinin arkası, y = 60'taki toprağa kadar (`ui/scene.ts: land` gibi; evi ve insanları oyun koyar). `yer`: `lodz` (dokuma fabrikasının bacası), `krakow` (Wawel, Mariacki'nin iki kulesi), `gdansk` (Żuraw vinci, tersane), `lublin` (kale), `bialystok` (orman, bir bizon), `zakopane` (Giewont, ahşap ev), `poznan` (belediye kulesi), `londra` (teras evler, yağmur) |
+| `daire.ts` | `dairePic(g, hal, kare)` | 176 × 70 | Yabancılar Dairesi. `hal`: `liste` (sabah beş, kapı kapalı, araba kaputunda bir kâğıt), `salon` (numara ekranı, fotoğraf kabini, plastik sandalyeler), `gise` (cam, kaşe, bir saksı), `pasaport` (yan kapı) |
+| `nikah.ts` | `nikahPic(g, hal, kare)` | 176 × 70 | Üst kattaki nikâh dairesi. `hal`: `beyan` (masa, iki imza), `salon` (sıra sandalyeler, çiçek, duvarda kurgu bir arma), `kapi` (tepside ekmek ve tuz, konfeti) |
+| `ders.ts` | `dersPic(g, dil)` | 176 × 70 | Dil dersi: masa, defter, kelime kartları. `dil`: `pl` (pierogi, tramvay, şemsiye) ya da `tr` (çay, simit, vapur); harf yazma, resimle anlat |
+
+`vakit`: `gun`, `aksam`, `gece`. `kare`: 0–3, dört kareli yavaş film (en çok birkaç piksel oynar). İnsan çizme: masanın, gişenin, kapının önünde x = 40–140 arası, y = 66 ayak çizgisi boş kalsın, kişileri oyun koyar.
+
+- **Bakmak:** kendi geçici sayfanda (göndermeden) hepsini yan yana, iki kat büyüterek; gündüz, akşam, gece, kar. Yer resimlerini gerçek fotoğrafla karşılaştır, kaynakları PR'a yaz.
+- **Bitti demek için:** `tsc` ve `eslint` temiz, dosyalar 40 KB'yi geçmiyor, klasörün dışında değişiklik yok, PR'da bütün kartların tek resmi.
+
+## 9. Varşova'da bir ay: bağımsız denetim
+
+Kod yazmadığın, oyunu oynadığın bir iş. Amaç, yazanın görmediğini bulmak. Dal gerekmez; yalnız rapor. **Önce `git fetch`:** `social-engine-k0` içinde #585'in semtleri, "G5" ([PAKETLER.md](PAKETLER.md#g5-polonyalı-doğmak)) ve "G6" ([PAKETLER.md](PAKETLER.md#g6-varşovanın-tamamı)) olmalı.
+
+1. Önizlemeyi kur (`SE_OUT_DIR=/tmp/onizleme`), Chromium'da 390 × 632'de aç. Yeni hayat, "Nerede başlıyorsun?": **Varşova**. İlk sabahı baştan sona oyna: kapı, kavanoz, tabak.
+2. Bir ay yaşa: iş bul, kira öde, aile arayınca cevap ver, pasaport iste, taksiye, tramvaya, M1 ve M2'ye bin, dil dersi al. "Zaman" sayfasıyla gün atlayabilirsin.
+3. Yedi semtin hepsine git. Her birinde: bir komşuyla konuş, bir mekâna gir, özel mülkün kapısını oku, haritayı ve Rota'yı aç; gece ve karda bir kez bak.
+4. E-vizeyle İstanbul'a uç, Daramcık'a git, bir hafta kal, dön.
+5. 320 × 568'de ve yatık telefonda ana sayfaları bir kez daha aç: taşan, kesilen, üst üste binen yazı var mı.
+
+**Ara:** Varşova'da görünen Daramcık sözü ya da ₺ işareti, yarım cümle, yanlış ek, kapıya ulaşamamak, duvarda ya da ağaçta kalmak, kaybolan komşu, boş sayfa, yanlış yön tarifi, gerçeğe uymayan yer adı.
+
+**Rapor:** GitHub'da tek bir konu (issue) aç, başlığı "SOCIAL ENGINE: Varşova denetimi". Her bulgu tek satır: nerede, ne yaptın, ne oldu, ne olmalıydı; ekran görüntüsü yolu. Önem sırasıyla: oynanmıyor, yanlış, çirkin. Bulamadığın başlığa "baktım, temiz" yaz. Düzeltme yapma; harita çizimindeki hataları da yaz, Claude hepsini birlikte düzeltir. Aynı şeyi iki kere deneme, bir buçuk saati geçme.
+
+## 10. Türkiye'de üç hafta: ikinci denetim
+
+Dokuzuncu işin aynısı, bu kez Türkiye'nin semtlerinde. Kod yok, dal yok, yalnız rapor. O denetim on yedi gerçek hata buldu; bu semtlerde henüz kimse yaşamadı.
+
+**Önce:** `git fetch origin social-engine-k0:refs/remotes/origin/social-engine-k0`, önizleme `SE_OUT_DIR=/tmp/onizleme`, Chromium, 390 × 632.
+
+1. **Üç ayrı hayat, her biri bir hafta.** Daramcık'ta başla, Rota'dan git, o semtte ev tut ve orada yaşa: **Beşiktaş** (İstanbul), **Çankaya** (Ankara), **Karşıyaka** (İzmir). Her birinde: günlük düzeni aç ve bir pazar gününü geçir, bir işe gir, kirayı öde, bakkaldan alışveriş yap, bir mekâna gir, özel mülkün kapısını oku, taksi çağır.
+2. **Yalnız uğra:** İstanbul'dan Balat, Emirgan, Adalar, Gaziosmanpaşa, Mecidiyeköy; Ankara'dan Ulus, Gölbaşı; İzmir'den Konak, Balçova. Her birinde: inince nerede doğduğuna bak, bir komşuyla konuş, bir mekâna gir, haritayı ve Rota'yı aç.
+3. **Yolda:** bir kez metrobüs, bir kez vapur, bir kez dolmuş, bir kez otogardan şehir değiştirmek.
+4. 320 × 568'de ve yatık telefonda: harita, telefon, mekân sayfası.
+5. Hazırsa **açık hava** (Defter › Yardım › Açık hava): bir spor, bir zirve, bir gece kamp.
+
+**Ara:** boş tezgâh, kapalı sanılan açık yer, üst üste binen levha, araç ve insan, başka semti anlatan söz, yanlış yön, yanlış ek, yarım cümle, kesilen yazı, kapıya ulaşamamak, gerçeğe uymayan yer adı.
+
+**Rapor:** tek bir GitHub konusu, başlığı "SOCIAL ENGINE: Türkiye denetimi". Biçimi #589 ile aynı: her bulgu tek satır, önem sırasıyla oynanmıyor, yanlış, çirkin; temiz çıkanı da yaz. Görüntü yükleyemiyorsan yazı yeter. Düzeltme yapma. İki saati geçme; vakit yetmezse sırayla Beşiktaş, Çankaya, Karşıyaka, sonra ötekiler.
+
+## Biten işler
+
+| Ne | Ne zaman |
+|---|---|
+| Çankaya; Ankara'nın yedisi; İzmir'in sekizi | 26–27 Aralık 2026, canlıda |
+| Araçların resmi (#572 içeriği) | 27 Aralık 2026, canlıda |
+| İstanbul'un on yedisi | 27–28 Aralık 2026, canlıda |
+| Durakların binası, bütün şehirler (#580) | 28 Aralık 2026, `social-engine-k0` içinde. Claude iskele binalarını halkanın güneyine aldı, Daramcık'ın iki çizimini yerleştirdi, Keçiören'in bankını ve Kuğulu Park levhasını kaydırdı |
+| Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir, Emirgan (#581) | 28 Aralık 2026, `social-engine-k0` içinde. Claude özel mülklerini yazdı, iki kapının önündeki saksıyı ve Emirgan iskelesini kaydırdı |
+| Metrobüsün on dört durağı ve dört giriş (#582) | 28 Aralık 2026, `social-engine-k0` içinde. Astra'nın iki uyarısı üzerine Claude yan tutulan telefonda manzarayı açtı, Mecidiyeköy'ün çift levhasını kaldırdı |
+| Beş havalimanı, pasaport kulübeleri, uçaktan görünen şehirler (#583) | 28 Aralık 2026, `social-engine-k0` içinde, olduğu gibi alındı |
+| Śródmieście ve Mokotów (#584) | 28 Aralık 2026, `social-engine-k0` içinde. Claude özel mülklerini ve Pani Wiesia’nın yerini yazar |
+| Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów (#585) | 28 Aralık 2026, `social-engine-k0` içinde. Özel mülkleri yazıldı. Haritada düzelen: üç lokantanın masası yan duvara giriyordu (praga, wola, zoliborz; bina genişledi), park eden yedi araç lambaya ya da kapıya değiyordu, Plac Wilsona'nın tabelası durak direğinin arkasındaydı. Özel mülk eksikken denetim bunları göstermiyordu |
+| Varşova'nın kartları (#587) | 28 Aralık 2026, `social-engine-k0` içinde, olduğu gibi alındı. Claude telefona, Aile'ye, Yabancılar Dairesi'ne, nikâha ve dil dersine bağladı, içine insanları koydu |
+| Varşova'nın ufku, sarı kırmızı otobüs ve tramvay, M1 ve M2, beyaz taksi, kar (#586) | 28 Aralık 2026, `social-engine-k0` içinde, olduğu gibi alındı. Bulduğu tramvay hatası düzeldi (Türkiye'deki semtlerde de vardı); taksinin plakası ve sürücüleri artık şehrin kendisinin |

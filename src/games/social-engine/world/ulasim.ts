@@ -123,6 +123,13 @@ export const HATLAR: Hat[] = [
     { duraklar: "Aliağa|Biçerova|Hatundere|Menemen|Egekent 2|Ulukent|Egekent|Ata Sanayi|Çiğli|Mavişehir|Şemikler|Demirköprü|Nergiz|Karşıyaka|Alaybey@tren|Naldöken|Turan|Bayraklı|Salhane|Halkapınar|Alsancak|Hilal|Kemer|Şirinyer|Koşu|İnkılap|Semt Garajı|ESBAŞ|Gaziemir|Sarnıç|Adnan Menderes Havalimanı|Cumaovası|Develi|Tekeli|Pancar|Kuşçuburun|Torbalı|Tepeköy" },
     { duraklar: "Tepeköy|Sağlık|Belevi|Selçuk" },
   ] },
+  // Warsaw as it runs in 2027, the three stations towards Karolin included (en.wikipedia.org/wiki/M1_(Warsaw), …/M2_(Warsaw); the builders handed them over in
+  // November 2026 and they are expected to open early in 2027: se.pl/warszawa/koniec-budowy-metra-kiedy-otwarcie-stacji-na-bemowie-aa-c5pE-q1mT-u8KR.html).
+  { ad: "M1", tur: "metro", il: "varsova", renk: "#2f6fd0", kisim: [{ duraklar: "Kabaty|Natolin|Imielin|Stokłosy|Ursynów|Służew|Wilanowska|Wierzbno|Racławicka|Pole Mokotowskie|Politechnika|Centrum|Świętokrzyska|Ratusz Arsenał|Dworzec Gdański|Plac Wilsona|Marymont|Słodowiec|Stare Bielany|Wawrzyszew|Młociny" }] },
+  { ad: "M2", tur: "metro", il: "varsova", renk: "#d8283a", kisim: [
+    { duraklar: "Bemowo|Ulrychów|Księcia Janusza|Młynów|Płocka|Rondo Daszyńskiego|Rondo ONZ|Świętokrzyska|Nowy Świat–Uniwersytet|Centrum Nauki Kopernik|Stadion Narodowy|Dworzec Wileński|Szwedzka|Targówek Mieszkaniowy|Trocka|Zacisze|Kondratowicza|Bródno" },
+    { duraklar: "Karolin|Chrzanów|Lazurowa|Bemowo" },
+  ] },
 ];
 /** The name on the wall. */
 export const durakAdi = (s: string): string => s.replace(/@.*/, "");

@@ -10,7 +10,7 @@ import { type Ink, OUT, Pix, blend, css, dk, hex, lt, rgb } from "../pix.ts";
 import { pic, pool } from "../sprites.ts";
 
 export type Ctx = CanvasRenderingContext2D;
-export type Tur = "metro" | "metrobus" | "tramvay" | "otobus" | "dolmus" | "taksi" | "araba" | "motor" | "misafir" | "vapur" | "otogar" | "yaya" | "tasima";
+export type Tur = "metro" | "metrobus" | "tramvay" | "otobus" | "dolmus" | "taksi" | "araba" | "motor" | "misafir" | "vapur" | "otogar" | "yaya" | "tasima" | "ucak";
 /** One moment of a journey, and all a picture of it needs to know. */
 export type Sahne = {
   tur: Tur;
@@ -33,6 +33,8 @@ export type Sahne = {
   banliyo?: boolean;
   /** The metrobus: what is written on the front of it, how full it is, where on the way the bridge is (0 to 1), and where in it one stands or sits. */
   yon?: string; dolu?: number; kopru?: number; yer?: string;
+  /** By air: which part of it one is at, how far through that (0 to 1), and what there is to see of what one has done (render/yol/ucak.ts). */
+  uc?: import("./ucak.ts").UcSahne;
   /** How much of the top is under a telephone's notch. */
   pay?: number;
 };
@@ -117,9 +119,78 @@ const kubbe = (g: Pix, x: number, y: number, r: number, ink: Ink): void => {
   g.e(x, y, r, r * 0.86, ink).r(x - r, y, r * 2, 60, ink).r(x - r * 1.5, y + r * 0.9, r * 3, 60, ink).e(x - r * 1.1, y + r * 0.8, r * 0.5, r * 0.45, ink).e(x + r * 1.1, y + r * 0.8, r * 0.5, r * 0.45, ink).r(x, y - r - 4, 1, 6, ink);
 };
 const minare = (g: Pix, x: number, y: number, ink: Ink): void => void g.r(x, y, 3, 90, ink).r(x - 1, y + 12, 5, 2, ink).r(x + 1, y - 9, 1, 9, ink).r(x, y - 5, 3, 5, ink);
-/** Hills and roofs, and whatever tells one from afar which of the three cities this is. */
+/** Warsaw from the river. Keep the opening between the two districts low enough to see the stays. */
+function varsova(g: Pix, ink: Ink, seed: number, near: boolean, night: boolean): void {
+  ink = blend(ink, night ? 0x321943 : 0x304c83, near ? 0.42 : 0.24);
+  const H = g.h, shade = dk(ink, 0.65), glass = lt(ink, 0.52), lamp = night ? 0xffcd8e : glass;
+  for (let i = 0; i < 48; i++) {
+    const x = 10 * i, w = 9 + Math.floor(hash(seed, i, 11) * 6),
+      h = x > 165 && x < 315 ? 15 : 23 + Math.floor(hash(seed, i, 12) * 13);
+    g.r(x, H - h, w, h, ink).r(x + 2, H - h - 2, 2, 2, ink);
+    if (i % 3 === 0) g.l(x, H - h, x + 4, H - h - 4, ink).l(x + 4, H - h - 4, x + 9, H - h, ink);
+  }
+  if (near) return;
+
+  // Palace of Culture and Science. Stepped wings, corner pinnacles, an open gallery, a clock and a needle.
+  const cx = 114;
+  for (const [w, h] of [[70, 37], [48, 50], [28, 71], [19, 78], [13, 88]]) {
+    const x = cx - (w >> 1), y = H - h;
+    g.r(x, y, w, h, ink).r(x + w - 4, y, 4, h, shade).r(x - 1, y, w + 2, 2, glass);
+    for (let i = x + 2; i < x + w - 3; i += 4) g.r(i, y + 4, 1, Math.min(15, h - 5), shade);
+    for (const i of [x, x + w - 1]) g.r(i, y - 4, 1, 5, ink);
+  }
+  for (let i = -9; i <= 9; i += 3) g.r(cx + i, H - 68, 1, 5, lamp);
+  for (let j = 0; j < 6; j++) g.r(cx - j, H - 94 + j, 2 * j + 1, 1, shade);
+  g.r(cx, H - 108, 1, 19, shade).r(cx - 1, H - 98, 3, 6, shade).r(cx - 2, H - 100, 5, 1, ink)
+    .e(cx, H - 83, 4, 4, shade).e(cx, H - 83, 3, 3, night ? 0xffdf9c : lt(ink, 1.4))
+    .l(cx, H - 85, cx, H - 83, shade).l(cx, H - 83, cx + 2, H - 82, shade);
+  if (night) {
+    g.p(cx, H - 108, 0xff735b);
+    for (const x of [-21, -15, -10, 10, 15, 21]) {
+      const y = Math.abs(x) > 10 ? H - 47 : H - 59;
+      g.r(cx + x, y, 1, 10, 0xb9628c).p(cx + x, y + 2, lamp);
+    }
+  }
+
+  // Wola's glass towers. The curved one narrows midway and has a sloping crown.
+  for (const [x, w, h] of [[11, 21, 69], [40, 30, 88], [72, 13, 54], [147, 18, 62], [430, 19, 58], [454, 15, 70]]) {
+    const top = H - h, curve = x === 40;
+    for (let y = 0; y < h; y++) {
+      const cut = curve ? Math.round(Math.sin(y * Math.PI / h) * 3) : 0;
+      g.r(x + cut, top + y, w - 2 * cut, 1, y % 4 ? ink : glass).r(x + w - cut - 6, top + y, 6, 1, shade);
+      if (night && !(y % 4)) g.r(x + cut + 3 + (y % 3) * 2, top + y, y % 8 ? 3 : 1, 1, lamp);
+    }
+    if (curve) {
+      for (let j = 0; j < w; j++) g.r(x + j, top - 6 + Math.floor(j / 5), 1, 6, ink);
+      g.r(x + 8, top - 11, 1, 9, shade).r(x + 11, top - 11, 1, 10, ink);
+    }
+  }
+
+  // Most Świętokrzyski has one pylon. Two feet meet over the roadway.
+  const p = 245, deck = H - 43, cable = night ? 0x805788 : shade;
+  for (let i = 0; i < 7; i++) {
+    g.l(p, H - 86 + i * 3, p - 78 + i * 10, deck, cable).l(p, H - 86 + i * 3, p + 63 - i * 8, deck, cable);
+  }
+  for (let i = -1; i <= 1; i++) g.l(p + i, H - 65, p - 8 + i, deck, shade).l(p + i, H - 65, p + 8 + i, deck, shade);
+  g.r(p - 2, H - 88, 5, 24, shade).r(p - 1, H - 88, 1, 24, glass).r(158, deck, 167, 3, shade);
+  for (const x of [181, 237, 253, 300]) g.r(x, deck + 3, 4, 40, ink);
+  if (night) for (let x = 161; x < 321; x += 8) g.p(x, deck - 1, lamp);
+
+  // Praga's pair of pointed brick spires.
+  for (const x of [351, 377]) {
+    g.r(x - 5, H - 61, 11, 61, ink).r(x - 6, H - 60, 13, 2, shade).r(x - 5, H - 63, 1, 5, ink).r(x + 5, H - 63, 1, 5, ink);
+    for (let i = 0; i < 25; i++) { const r = Math.floor(i / 5); g.r(x - r, H - 86 + i, r * 2 + 1, 1, shade); }
+    for (const i of [-2, 1]) g.r(x + i, H - 55, 2, 7, lamp);
+    g.r(x, H - 88, 1, 5, ink).r(x - 1, H - 87, 3, 1, ink);
+  }
+  for (let i = -9; i <= 9; i++) g.r(364 + i, H - 56 + Math.abs(i), 1, 46, ink);
+  g.e(364, H - 46, 3, 3, shade).e(364, H - 46, 2, 2, glass);
+}
+
+/** Hills and roofs, and the landmarks of each city. */
 function uzak(il: string, yer: string): (g: Pix, ink: Ink, tohum: number) => void {
   return (g, ink, tohum) => {
+    if (il === "varsova") return varsova(g, ink, tohum, yer === "dam", yer === "gece");
     const H = g.h;
     for (let x = 0; x < SERIT; x++) {
       const y = H - 20 - Math.round(9 * Math.sin((x / SERIT) * Math.PI * 4 + 1) + 6 * Math.sin((x / SERIT) * Math.PI * 10) + (il === "izmir" ? 10 * Math.sin((x / SERIT) * Math.PI * 2) : 0));
@@ -161,8 +232,15 @@ export function silueti(c: Ctx, q: Sahne, ufuk: number, hizli = 1): void {
   const [, o, a] = gokRengi(q), l = isik(q);
   for (const k of [0, 1]) {
     const ink = blend(blend(a, o, 0.3), l.dark > 0.5 ? 0x1c1140 : l.dark > 0.2 ? 0x5a2f70 : 0x6a86b4, k ? 0.62 : 0.34),
-      cv = pic(`yol:uzak:${q.il}:${k}:${kip(q)}`, () => { const g = new Pix(SERIT, 110); uzak(q.il, k ? "dam" : "")(g, ink, 3 + k); return g; });
-    serit(c, cv, q, q.yol * (k ? 0.13 : 0.06) * hizli + k * 170, Math.round(ufuk) - (k ? 92 : 104));
+      cv = pic(`yol:uzak:${q.il}:${k}:${kip(q)}`, () => {
+        const g = new Pix(SERIT, 110);
+        uzak(q.il, k ? "dam" : q.il === "varsova" && l.dark > 0.35 ? "gece" : "")(g, ink, 3 + k);
+        return g;
+      });
+    const base = Math.round(ufuk) - (k ? 92 : 104);
+    // Keep the spire clear of the top edge on a phone turned on its side.
+    const y = q.il === "varsova" && !k ? Math.max(base, 0) : base;
+    serit(c, cv, q, q.yol * (k ? 0.13 : 0.06) * hizli + k * 170, y);
     if (k && l.dark > 0.35) for (let i = 0; i < 60; i++) {
       const x = mod(rnd(q, i, 21) * SERIT - q.yol * 0.13 * hizli - 170, SERIT);
       if (x < q.W && Math.sin(i * 7 + q.s * 0.7) > -0.8) { c.fillStyle = i % 4 ? "#ffd890" : "#ff9ac8"; c.fillRect(Math.floor(x), Math.round(ufuk) - 4 - Math.floor(rnd(q, i, 22) * 26), 1, 1); }
@@ -207,16 +285,61 @@ function sokak(tohum: number, ne: "gun" | "gece"): Pix {
   return g;
 }
 /** The strip of houses of this journey, by day or as it is lit. */
-export const sokakSeridi = (q: Sahne, ne: "gun" | "gece"): HTMLCanvasElement => { const t = 1 + (q.tohum % 3); return pic(`yol:sokak:${t}:${ne}`, () => sokak(t, ne)); };
-export const agacResmi = (q: Sahne, i: number): HTMLCanvasElement => { const palmiye = q.il === "izmir", cicek = i % 4 === 1 && !q.kis; return pic(`yol:agac:${palmiye ? "p" : cicek ? "c" : q.kis ? "k" : i % 2}`, () => agac(palmiye, cicek, q.kis, i % 2)); };
+export const sokakSeridi = (q: Sahne, ne: "gun" | "gece"): HTMLCanvasElement => {
+  const t = 1 + (q.tohum % 3);
+  if (q.il !== "varsova") return pic(`yol:sokak:${t}:${ne}`, () => sokak(t, ne));
+  // Leave views across the river between the low frontages. Keep the day and light masks aligned.
+  return pic(`yol:waw:${t}:${ne}:${+q.kar}`, () => {
+    const g = new Pix(760, 150);
+    for (let i = 0; i < 10; i++) {
+      const x = i * 76, w = 55 + Math.floor(hash(t, i, 31) * 17), h = 43 + Math.floor(hash(t, i, 32) * 3) * 12,
+        y = g.h - h, wall = [0xe4d0a1, 0xb27559, 0xdba680, 0x95aa9d, 0xd8b6a9][(t + i) % 5],
+        sign = ["KAWA", "KINO", "APTEKA", "KWIATY", "CHLEB", "LODY", "SOK", "KIOSK", "ZEGAR", "PRASA"][i];
+      if (i === 2 || i === 7) continue;
+      if (ne === "gun") {
+        g.r(x, y, w, h, wall).r(x + w - 3, y, 3, h, dk(wall)).r(x, y, w, 2, lt(wall));
+        for (let j = 0; j < 7; j++) g.r(x + j, y - j - 1, w - 2 * j, 1, q.kar && j > 1 ? 0xe7f5ff : j % 2 ? 0x693745 : 0x9e4936);
+        g.r(x + 12, y - 11, 5, 9, 0x815051).r(x + 11, y - 11, 7, 2, q.kar ? 0xffffff : 0x643d41);
+      }
+      for (let yy = y + 6; yy < 120; yy += 12) for (let k = 5; k < w - 10; k += 12) {
+        if (ne === "gece" && hash(i, k, yy) < 0.5) continue;
+        const a = x + k;
+        g.r(a, yy, 7, 9, ne === "gece" ? 0xffd987 : 0x42617c).r(a + 3, yy, 1, 9, 0x695054).r(a, yy + 3, 7, 1, 0x695054);
+        if (ne === "gun") g.r(a - 1, yy + 9, 9, 1, q.kar ? 0xe6f4ff : dk(wall));
+      }
+      g.r(x + 4, 137, w - 8, 13, ne === "gece" ? 0xffdd9c : 0x3d526d).r(x + 14, 137, 2, 13, OUT);
+      const label = word(sign, 0xffe8bc);
+      g.r(x + 3, 124, w - 6, 13, i % 2 ? 0x782639 : 0x235453).put(label, x + Math.floor((w - label.w) / 2), 126);
+    }
+    return g;
+  });
+};
+/** Bare lime trees, with little shelves of snow at the forks. */
+function kisAgaci(i: number, kar: boolean): Pix {
+  const g = new Pix(38, 60), dark = 0x483746, bark = 0x84635b;
+  g.r(17, 25, 4, 35, dark).r(17, 25, 1, 34, bark).l(18, 27, 15 + i * 6, 4, dark);
+  for (let j = 0; j < 7; j++) {
+    const y = 44 - j * 4, dx = (j % 2 ? 1 : -1) * (15 - j - i), x = 19 + dx;
+    g.l(19, y, x, y - 11, dark).l(19, y - 1, x, y - 12, bark).l(x, y - 12, x + i * 2 - 1, y - 18, dark);
+    g.l(19 + dx * 0.6, y - 7, 19 + dx * 0.45, y - 17, dark);
+    if (kar) g.l(19 + dx * 0.2, y - 4, 19 + dx * 0.7, y - 10, 0xe3f4ff);
+  }
+  if (kar) g.e(19, 58, 9, 2, 0xbfdbec).e(17, 57, 6, 1, 0xffffff);
+  return g.line();
+}
+
+export const agacResmi = (q: Sahne, i: number): HTMLCanvasElement => {
+  if (q.il === "varsova" && q.kis) return pic(`yol:waw:agac:${i & 1}:${+q.kar}`, () => kisAgaci(i & 1, q.kar));
+  const palmiye = q.il === "izmir", cicek = i % 4 === 1 && !q.kis; return pic(`yol:agac:${palmiye ? "p" : cicek ? "c" : q.kis ? "k" : i % 2}`, () => agac(palmiye, cicek, q.kis, i % 2));
+};
 export const direkResmi = (): HTMLCanvasElement => pic("yol:direk", () => direk());
 export const LAMBA = 132;
 /** The street behind whoever passes: houses, trees, lamps, the pavement on the far side. `yer`: the kerb's height. */
 export function sokakGec(c: Ctx, q: Sahne, yer: number, k = 0.62): void {
   serit(c, saatinde(sokakSeridi(q, "gun"), q), q, q.yol * k, yer - 150 - 7);
-  c.fillStyle = "#e8c090";
+  c.fillStyle = q.il === "varsova" && q.kar ? "#e0eef8" : "#e8c090";
   c.fillRect(0, yer - 7, q.W, 5);
-  c.fillStyle = "#c89a70";
+  c.fillStyle = q.il === "varsova" && q.kar ? "#b3c7de" : "#c89a70";
   for (let x = -Math.round(mod(q.yol * k, 14)); x < q.W; x += 14) c.fillRect(x, yer - 7, 1, 5);
   c.fillStyle = "#7a5a5a";
   c.fillRect(0, yer - 2, q.W, 2);
@@ -305,11 +428,12 @@ export function yol(c: Ctx, q: Sahne, ust: number, alt: number, ray = false): vo
   for (let i = 0; i < 70; i++) { const x = mod(rnd(q, i, 51) * (q.W + 20) - q.yol, q.W + 20) - 10; c.fillRect(Math.round(x), ust + 2 + Math.floor(rnd(q, i, 52) * (alt - ust - 4)), 3 + (i % 5), 1); }
   if (ray) for (const y of [ust + 5, alt - 6]) { c.fillStyle = "#2a2440"; c.fillRect(0, y, q.W, 3); c.fillStyle = "#c8d0e8"; c.fillRect(0, y, q.W, 1); }
   else { c.fillStyle = "#e8dcc0"; for (let x = -Math.round(mod(q.yol, 46)); x < q.W; x += 46) c.fillRect(x, ust + Math.round((alt - ust) * 0.3), 22, 2); }
-  c.fillStyle = "#f0dcb8";
+  // snow lies on the pavement, not on the road
+  c.fillStyle = q.kar ? "#ffffff" : "#f0dcb8";
   c.fillRect(0, alt, q.W, 3);
-  c.fillStyle = "#c08a68";
+  c.fillStyle = q.kar ? "#d9e2f2" : "#c08a68";
   c.fillRect(0, alt + 3, q.W, q.H - alt);
-  c.fillStyle = "#a87458";
+  c.fillStyle = q.kar ? "#c3cfe6" : "#a87458";
   for (let r = 0; alt + 3 + r * 9 < q.H; r++) { c.fillRect(0, alt + 3 + r * 9, q.W, 1); for (let x = -Math.round(mod(q.yol + (r % 2) * 11, 22)); x < q.W; x += 22) c.fillRect(x, alt + 3 + r * 9, 1, 9); }
 }
 /** Rain that leans back the faster one goes, or snow; and drops that burst on the ground. */
@@ -361,9 +485,9 @@ export function hatSeridi(c: Ctx, q: Sahne): void {
   if (!h) return;
   // one row where the screen is low, two where there is room
   const dar = q.H < 230, w = Math.min(q.W - 12, dar ? 320 : 250), x = Math.round((q.W - w) / 2), y = (dar ? 4 : 6) + (q.pay ?? 0), n = h.duraklar.length, r = hex(h.renk), hatAd = wordWidth(h.ad) + 8,
-    ilk = h.duraklar[0].toLocaleUpperCase("tr"), son = h.duraklar[n - 1].toLocaleUpperCase("tr"), sw = wordWidth(son), iw = wordWidth(ilk), ikisi = dar ? hatAd + iw + sw + 100 < w : iw + sw + 22 < w,
+    dil = q.il === "varsova" ? "pl" : "tr", ilk = h.duraklar[0].toLocaleUpperCase(dil), son = h.duraklar[n - 1].toLocaleUpperCase(dil), sw = wordWidth(son), iw = wordWidth(ilk), ikisi = dar ? hatAd + iw + sw + 100 < w : iw + sw + 22 < w,
     a0 = x + (dar ? hatAd + 16 + (ikisi ? iw + 8 : 0) : 10), b0 = x + w - (dar ? sw + 18 : 11), dy = dar ? 7 : 23, at = (i: number): number => Math.round(a0 + ((b0 - a0) * i) / Math.max(1, n - 1));
-  c.drawImage(pic(`yol:serit:${h.ad}:${h.renk}:${w}:${dar ? 1 : 0}:${h.duraklar.join()}`, () => {
+  c.drawImage(pic(`yol:serit:${dil}:${h.ad}:${h.renk}:${w}:${dar ? 1 : 0}:${h.duraklar.join()}`, () => {
     const H = dar ? 18 : 45, g = new Pix(w, H);
     g.r(1, 0, w - 2, H, OUT).r(0, 1, w, H - 2, OUT).r(1, 1, w - 2, H - 2, 0x1c1236).r(1, 1, w - 2, 1, 0x4a3a7a);
     g.r(5, dar ? 3 : 4, hatAd, dar ? 12 : 11, r).put(word(h.ad, 0xffffff), 9, dar ? 4 : 5);

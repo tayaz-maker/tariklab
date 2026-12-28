@@ -237,9 +237,9 @@ export const semt: Semt = {
         ["HAMLIN", "HALL"], ["MİRAS", "MÜZESİ"], ["KENNEDY", "LODGE"], ["AŞİYAN", "KIYISI"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
-        { k: "sundurma", x: 59, y: 25 }, { k: "merdiven", x: 39, y: 18 }, { k: "cim", x: 75, y: 17 },
+        { k: "camDurak", x: 56.3, y: 25 }, { k: "hisarInis", x: 38.95, y: 17.85 }, { k: "cim", x: 75, y: 17 },
         { k: "seyir", x: 68, y: 26 }, { k: "pano", x: 39, y: 15 }, { k: "kedi", x: 81, y: 19 },
-        { k: "yokus", x: 110.5, y: 17 }, { k: "iskele", x: 106, y: 30 }, { k: "dolmus", x: 34.5, y: 25 },
+        { k: "yokus", x: 110.5, y: 17 }, { k: "iskele", x: 106, y: 33.4 }, { k: "dolmus", x: 34.5, y: 25 },
         { k: "bayrak", x: 5, y: 9.6 }, { k: "levha", x: 4, y: 25, a: 0 }, { k: "levha", x: 13, y: 25, a: 1 },
         { k: "levha", x: 23, y: 25, a: 2 }, { k: "levha", x: 32, y: 25, a: 3 }, { k: "levha", x: 41, y: 25, a: 4 },
         { k: "levha", x: 50, y: 25, a: 5 }, { k: "levha", x: 66, y: 25, a: 6 }, { k: "levha", x: 78, y: 25, a: 7 },
@@ -284,6 +284,7 @@ export const semt: Semt = {
     { tur: "iskele", ad: "Aşiyan kıyısı · Sarıyer vapurlarına aktarma", x: 109.5, y: 28.5 },
     { tur: "durak", ad: "Hisarüstü durağı", x: 60.5, y: 23.55 },
     { tur: "metro", ad: "Boğaziçi Üniversitesi · M6 ve F4", x: 42.5, y: 18.5 },
+    { tur: "yaya", ad: "Baltalimanı üzerinden Emirgan’a", x: 116.5, y: 22.5 },
   ],
   imza: {
     yer: "Kuzeyden çıktın. Güney’e geçene kadar eline iki ilan, bir de sıcak tost verdiler.",

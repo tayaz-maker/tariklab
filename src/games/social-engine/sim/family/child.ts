@@ -28,6 +28,8 @@ import { rumour } from "../people/gossip.ts";
 import { isRaining } from "../people/npc.ts";
 import { open } from "./family.ts";
 import { inLaw } from "./wedding.ts";
+import { yurdu } from "../street/sinir.ts";
+import { ADLAR } from "../../world/family/pl.ts";
 import type { View, WayOut } from "../work/career.ts";
 import type { View as Sheet } from "../money/finance.ts";
 import { able } from "../money/purse.ts";
@@ -534,7 +536,7 @@ export function birth(w: World, m: number): Kid {
 // ---- laid out and answered -----------------------------------------------------------------------------------------------------------------------------------
 const three = (w: World, k: Kid): string[] => {
   const taken = new Set([...kidsOf(w).map((q) => q.name), w.player.name, ...w.npcs.map((n) => n.title.split(" ")[0])]),
-    pool = NAMES[k.sex].filter((q) => !taken.has(q)),
+    pool = (yurdu(w) === "pl" ? [...ADLAR[k.sex]] : NAMES[k.sex]).filter((q) => !taken.has(q)),
     from = Math.floor(hash(w.seed, dayOf(k.born), 31) * pool.length),
     old = w.player.family?.kin.find((q) => q.id === (k.sex === "k" ? "anne" : "baba"))?.name;
   return [pool[from], pool[(from + 5) % pool.length], old && !taken.has(old) ? old : pool[(from + 9) % pool.length]];

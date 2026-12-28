@@ -7,7 +7,8 @@ import { hash, hashStr, pick2, rnd2 } from "../../core/rng.ts";
 import { tl } from "../../core/money.ts";
 import type { Mekan } from "../../world/areas/mekan.ts";
 import { GOODS } from "../../world/money/goods.ts";
-import { BOGAZ, CARSI, HATLAR, ESYA, MAC, MAHALLELER, PADOK, RAKIPLER, TAKIM, TUR } from "../../world/play/semtoyun.ts";
+import { BOGAZ, CARSI, HATLAR, ESYA, MAC, MAHALLELER, PADOK, RAKIPLER, TAKIM, TUR, type Hat } from "../../world/play/semtoyun.ts";
+import { AV, CARSI_PL, ESYA_PL, KARANLIK, NEON, WISLA } from "../../world/play/varsovaoyun.ts";
 import { FIRST } from "../../world/district.ts";
 import { faytonAct, faytonGrup } from "./ada.ts";
 import { kampusAct, kampusGrup, kampusYeri } from "../work/bogazici.ts";
@@ -21,7 +22,7 @@ import { benimki } from "../money/ozel.ts";
 import { chanceOf } from "../people/story.ts";
 import { train } from "../rpg.ts";
 import { bump, unwind } from "../stats.ts";
-import { burasi } from "../yer.ts";
+import { burasi, ulkesi } from "../yer.ts";
 import { racesOf, RACE_TIMES } from "./gamble.ts";
 
 const clamp = (v: number, lo = 0, hi = 100): number => Math.max(lo, Math.min(hi, v));
@@ -34,12 +35,14 @@ const parasi = (w: World, v: number): string => (w.player.money + w.player.fin.b
 const buyuk = (t: string): string => t.replace(/^./, (c) => c.toLocaleUpperCase("tr"));
 
 // ---- the covered bazaar ----------------------------------------------------------------------------------------------------------------------------------
+/** What is said over the counter, and what lies on it: in the yard in Praga they are others. */
+const sozu = (w: World): typeof CARSI => (ulkesi(burasi(w)) === "pl" ? { ...CARSI, ...CARSI_PL } : CARSI), esyasi = (w: World): Record<string, string> => (ulkesi(burasi(w)) === "pl" ? ESYA_PL : ESYA);
 type Tezgah = { k: string; cond: number; flaw: boolean; ilk: number; dip: number };
 /** The three things on the counter today. */
 export function tezgah(w: World, q: Pick<Mekan, "id">): Tezgah[] {
-  const g = gunu(w), key = hashStr(q.id), mal = Object.keys(ESYA);
+  const g = gunu(w), key = hashStr(q.id), mal = Object.keys(esyasi(w));
   return [0, 1, 2].map((i) => {
-    const k = mal[(Math.floor(hash(w.seed ^ key, g, 3) * mal.length) + i * 5) % mal.length], h = (n: number): number => hash(w.seed ^ key, g * 7 + i, n), cond = 42 + Math.floor(h(5) * 54), flaw = h(6) < 0.4;
+    const k = mal[(Math.floor(hash(w.seed ^ key, g, 3) * mal.length) + i * (mal.length % 5 ? 5 : 3)) % mal.length], h = (n: number): number => hash(w.seed ^ key, g * 7 + i, n), cond = 42 + Math.floor(h(5) * 54), flaw = h(6) < 0.4;
     return { k, cond, flaw, ilk: r5(worth(k, cond, false) * (1.55 + h(7) * 0.7)), dip: r5(worth(k, cond, flaw) * (0.8 + h(8) * 0.2)) };
   });
 }
@@ -47,11 +50,11 @@ const pazar = (w: World, q: Pick<Mekan, "id">) => (w.player.pazarlik?.y === q.id
 const elSans = (w: World): number => chanceOf(w.player, { attr: "zihin", diff: 4 }), dilSans = (w: World, sabir: number): number => clamp(chanceOf(w.player, { attr: "karizma", diff: 5 }) - (3 - sabir) * 0.06, 0.05, 0.95);
 export function carsiGrup(w: World, q: Pick<Mekan, "id">): Group[] {
   const t = pazar(w, q);
-  if (bugun(w, `cr:${q.id}`)) return [{ title: "Tezgâh", note: "Bugün bir tezgâhta yeterince konuştun. Çarşı yarın da kapalı çarşı.", actions: [] }];
-  if (!t) return [{ title: "Tezgâhta üç şey", note: CARSI.not, actions: tezgah(w, q).map((m, i) => ({ id: `sec${"abc"[i]}`, label: `${GOODS[m.k].name} · ${tl(m.ilk)}` })) }];
+  if (bugun(w, `cr:${q.id}`)) return [{ title: "Tezgâh", note: ulkesi(burasi(w)) === "pl" ? "Bugün bir tezgâhta yeterince konuştun. Avlu yarın da burada." : "Bugün bir tezgâhta yeterince konuştun. Çarşı yarın da kapalı çarşı.", actions: [] }];
+  if (!t) return [{ title: "Tezgâhta üç şey", note: sozu(w).not, actions: tezgah(w, q).map((m, i) => ({ id: `sec${"abc"[i]}`, label: `${GOODS[m.k].name} · ${tl(m.ilk)}` })) }];
   const m = tezgah(w, q)[t.i];
   return [{
-    title: GOODS[m.k].name, note: ESYA[m.k], lines: [["İstiyor", tl(t.iste)], ["Sabrı", ["bitti", "az kaldı", "var", "bol"][t.sabir]]], actions: [
+    title: GOODS[m.k].name, note: esyasi(w)[m.k], lines: [["İstiyor", tl(t.iste)], ["Sabrı", ["bitti", "az kaldı", "var", "bol"][t.sabir]]], actions: [
       { id: "elle", label: `Eline al, bak${ZAR(elSans(w))}`, ...kapi(t.elle ? "baktın" : "") },
       { id: "yari", label: `“Yarısı” de${ZAR(dilSans(w, t.sabir))}`, ...kapi(t.iste <= m.dip ? "daha inmez" : "") },
       ...(t.elle === 2 && m.flaw && !t.kusur ? [{ id: "kusur", label: "Kusurunu göster" }] : []),
@@ -68,7 +71,7 @@ export function carsiAct(w: World, q: Pick<Mekan, "id">, id: string): string {
   if (id.startsWith("sec")) {
     const i = "abc".indexOf(id[3]), m = tezgah(w, q)[i];
     p.pazarlik = { y: q.id, g: gunu(w), i, iste: m.ilk, sabir: 3 };
-    return ESYA[m.k];
+    return esyasi(w)[m.k];
   }
   if (!t) return "";
   const m = tezgah(w, q)[t.i];
@@ -77,8 +80,8 @@ export function carsiAct(w: World, q: Pick<Mekan, "id">, id: string): string {
     t.elle = ok ? 2 : 1;
     train(w, "zihin", ok ? 5 : 3);
     hold(w, "semt", 5);
-    if (!ok) return `🎲 Tutmadı. ${pick2(w, CARSI.gormedin)}`;
-    return `🎲 Tuttu. ${m.flaw ? pick2(w, CARSI.kotu).replace("{kusur}", GOODS[m.k].flaw).replace(/^./, (c) => c.toLocaleUpperCase("tr")) : pick2(w, CARSI.iyi)}`;
+    if (!ok) return `🎲 Tutmadı. ${pick2(w, sozu(w).gormedin)}`;
+    return `🎲 Tuttu. ${m.flaw ? pick2(w, sozu(w).kotu).replace("{kusur}", GOODS[m.k].flaw).replace(/^./, (c) => c.toLocaleUpperCase("tr")) : pick2(w, sozu(w).iyi)}`;
   }
   if (id === "yari") {
     const ok = rnd2(w) < dilSans(w, t.sabir);
@@ -86,38 +89,38 @@ export function carsiAct(w: World, q: Pick<Mekan, "id">, id: string): string {
     hold(w, "semt", 6);
     if (ok) {
       t.iste = Math.max(m.dip, r5(t.iste - (t.iste - m.dip) * 0.5));
-      return `🎲 Tuttu. ${pick2(w, CARSI.indi)} Şimdi ${tl(t.iste)}.`;
+      return `🎲 Tuttu. ${pick2(w, sozu(w).indi)} Şimdi ${tl(t.iste)}.`;
     }
     t.sabir--;
-    if (t.sabir > 0) return `🎲 Tutmadı. ${pick2(w, CARSI.inmedi)}`;
+    if (t.sabir > 0) return `🎲 Tutmadı. ${pick2(w, sozu(w).inmedi)}`;
     son();
-    return `🎲 Tutmadı. ${CARSI.kustu}`;
+    return `🎲 Tutmadı. ${sozu(w).kustu}`;
   }
   if (id === "kusur") {
     t.kusur = 1;
     t.iste = Math.max(m.dip, r5(t.iste * 0.78));
-    return `${pick2(w, CARSI.kusur)} Şimdi ${tl(t.iste)}.`;
+    return `${pick2(w, sozu(w).kusur)} Şimdi ${tl(t.iste)}.`;
   }
   if (id === "yuru") {
     if (!t.yuru && t.iste > m.dip * 1.08 && rnd2(w) < 0.64) {
       t.yuru = 1;
       t.iste = Math.max(m.dip, r5(t.iste * 0.74));
       train(w, "sokak", 4);
-      return `${pick2(w, CARSI.cagirdi)} ${tl(t.iste)}.`;
+      return `${pick2(w, sozu(w).cagirdi)} ${tl(t.iste)}.`;
     }
     son();
-    return pick2(w, CARSI.gitti);
+    return pick2(w, sozu(w).gitti);
   }
   if (id === "al") {
     const e = p.elden;
-    if (kept(e) + (GOODS[m.k].big ? 2 : 1) > roomFor(w)) return CARSI.yer;
+    if (kept(e) + (GOODS[m.k].big ? 2 : 1) > roomFor(w)) return sozu(w).yer;
     if (!fromPurse(w, t.iste, "elden")) return "Para yetmiyor.";
     e.items.push({ id: e.next++, k: m.k, paid: t.iste, cond: m.cond, flaw: m.flaw, known: t.elle === 2, fixed: false, ask: 0, since: minuteOf(w) });
     const ucuz = t.iste <= m.dip * 1.05;
     bump(p, "moral", ucuz ? 6 : 3);
     p.done.carsi = (p.done.carsi ?? 0) + 1;
     son();
-    return `${pick2(w, CARSI.aldin)} Telefonunda, Elden sayfasında duruyor.`;
+    return `${pick2(w, sozu(w).aldin)} Telefonunda, Elden sayfasında duruyor.`;
   }
   return "";
 }
@@ -126,14 +129,16 @@ export function carsiAct(w: World, q: Pick<Mekan, "id">, id: string): string {
 const TUR_TL = 15;
 const gordu = (w: World, y: "avrupa" | "anadolu"): number[] => BOGAZ[y].map((_, i) => i).filter((i) => w.player.done[`bt:${y}:${i}`]);
 /** The boat that leaves from here, where it is not the one up the Bosporus. */
-const hatti = (w: World): keyof typeof HATLAR | undefined => ({ balat: "halic", eyupsultan: "halic", adalar: "ada" } as const)[burasi(w) as "balat"];
-const hatta = (w: World, k: keyof typeof HATLAR): number[] => HATLAR[k].yer.map((_, i) => i).filter((i) => w.player.done[`bt:${k}:${i}`]);
-function hatGrup(w: World, k: keyof typeof HATLAR): Group[] {
-  const h = HATLAR[k], l = lodos(w, gunu(w)), off = l ? "lodos var" : bugun(w, "bt") ? "bugün gittin" : parasi(w, h.tl) || (w.player.energy < 6 ? "gözün kapanıyor" : "");
+type HatId = keyof typeof HATLAR | "wisla";
+const hatOf = (k: HatId): Hat => (k === "wisla" ? WISLA : HATLAR[k]);
+const hatti = (w: World): HatId | undefined => ({ balat: "halic", eyupsultan: "halic", adalar: "ada", staremiasto: "wisla" } as const)[burasi(w) as "balat"];
+const hatta = (w: World, k: HatId): number[] => hatOf(k).yer.map((_, i) => i).filter((i) => w.player.done[`bt:${k}:${i}`]);
+function hatGrup(w: World, k: HatId): Group[] {
+  const h = hatOf(k), l = k !== "wisla" && lodos(w, gunu(w)), ay = dateOf(minuteOf(w)).mo, off = h.aylar && !h.aylar.includes(ay) ? `${ay > h.aylar[0] ? "seneye " : ""}mayısta` : l ? "lodos var" : bugun(w, "bt") ? "bugün gittin" : parasi(w, h.tl) || (w.player.energy < 6 ? "gözün kapanıyor" : "");
   return [{ title: h.ad, note: l ? TUR.lodos : h.not, lines: [["Defterin", `${hatta(w, k).length}/${h.yer.length} yer`]], actions: [{ id: "hat", label: `${h.dugme} · ${tl(h.tl)}`, not: `${h.dk} dk`, ...kapi(off) }] }];
 }
-function hatAct(w: World, k: keyof typeof HATLAR): string {
-  const p = w.player, h = HATLAR[k], once = hatta(w, k);
+function hatAct(w: World, k: HatId): string {
+  const p = w.player, h = hatOf(k), once = hatta(w, k);
   if (!fromPurse(w, h.tl, "eğlence")) return "Para yetmiyor.";
   p.done.bt = gunu(w);
   bump(p, "moral", 5);
@@ -327,15 +332,43 @@ function padokAct(w: World): string {
 export const iskeleGrup = (w: World): Group[] => turGrup(w).map((g) => ({ ...g, actions: g.actions.map((a) => ({ ...a, id: `tur:${a.id}` })) }));
 export const iskeleAct = (w: World, id: string): string => (id === "avrupa" || id === "anadolu") && !turGrup(w)[0].actions.find((a) => a.id === id)?.off ? turAct(w, id) : "";
 
+// ---- the neons of Warsaw ------------------------------------------------------------------------------------------------------------------------------------
+const yanan = (w: World, semt: string): number[] => (NEON[semt]?.isik ?? []).map((_, i) => i).filter((i) => w.player.done[`neon:${semt}:${i}`]);
+const karanlik = (m: number): boolean => todOf(m) >= KARANLIK[dateOf(m).mo - 1] * 60 || todOf(m) < hm(4);
+/** On foot and looking up, once it is dark: one a night, two in every quarter. */
+export function neonGrup(w: World): Group[] {
+  const m = minuteOf(w), hepsi = Object.keys(NEON), kac = hepsi.reduce((n, s) => n + yanan(w, s).length, 0), off = !karanlik(m) ? "daha aydınlık" : bugun(w, "neon") ? "bu akşam çıktın" : w.player.energy < 8 ? "gözün kapanıyor" : "";
+  return [{ title: AV.ad, note: karanlik(m) ? AV.not : AV.gunduz, lines: [["Defterin", `${kac}/${hepsi.reduce((n, s) => n + NEON[s].isik.length, 0)} neon`]], actions: [{ id: "neon", label: AV.dugme, not: `${AV.dk} dk`, ...kapi(off) }] }];
+}
+function neonAct(w: World): string {
+  const p = w.player, semt = burasi(w), kalan = NEON[semt].isik.map((_, i) => i).filter((i) => !yanan(w, semt).includes(i));
+  p.done.neon = gunu(w);
+  p.energy = clamp(p.energy - 5);
+  bump(p, "moral", kalan.length ? 5 : 2);
+  hold(w, "semt", AV.dk);
+  if (!kalan.length) return AV.burada;
+  const i = kalan[Math.floor(rnd2(w) * kalan.length)], [ad, soz] = NEON[semt].isik[i];
+  p.done[`neon:${semt}:${i}`] = 1;
+  const son = Object.keys(NEON).every((s) => yanan(w, s).length === NEON[s].isik.length);
+  if (son) {
+    bump(p, "moral", 10);
+    bump(p, "itibar", 2);
+  }
+  return `${ad}. ${soz}${son ? ` ${AV.defter}` : ""}`;
+}
+
 // ---- where they hang --------------------------------------------------------------------------------------------------------------------------------------
-export const oyunGrup = (w: World, q: Mekan): Group[] => kampusYeri(q.id) ? kampusGrup(w, q) :
-  q.tur === "carsi" ? carsiGrup(w, q) : q.tur === "vapurturu" ? turGrup(w) : q.tur === "tribun" ? tribunGrup(w) : q.tur === "hipodrom" ? padokGrup(w) : q.tur === "fayton" ? faytonGrup(w) : [];
+/** The yard in Praga haggles like a covered bazaar, and the carriages of the islands are those of the islands. */
+const pazarlik = (q: Mekan): boolean => q.tur === "carsi" || q.id === "prg.tezgah", adada = (q: Mekan): boolean => q.tur === "fayton" && q.id.startsWith("adl.");
+export const oyunGrup = (w: World, q: Mekan): Group[] => kampusYeri(q.id) ? kampusGrup(w, q) : NEON[burasi(w)]?.yer === q.id ? neonGrup(w) :
+  pazarlik(q) ? carsiGrup(w, q) : q.tur === "vapurturu" ? turGrup(w) : q.tur === "tribun" ? tribunGrup(w) : q.tur === "hipodrom" ? padokGrup(w) : adada(q) ? faytonGrup(w) : [];
 export function oyunAct(w: World, q: Mekan, id: string, el: number | null): string {
   if (kampusYeri(q.id)) return kampusAct(w, id);
-  if (q.tur === "carsi") return carsiAct(w, q, id);
+  if (id === "neon") return NEON[burasi(w)]?.yer === q.id ? neonAct(w) : "";
+  if (pazarlik(q)) return carsiAct(w, q, id);
   if (q.tur === "vapurturu" && id === "hat" && hatti(w)) return hatAct(w, hatti(w)!);
   if (q.tur === "vapurturu" && !hatti(w) && (id === "avrupa" || id === "anadolu")) return turAct(w, id);
   if (q.tur === "tribun") return tribunAct(w, id, el);
-  if (q.tur === "fayton") return faytonAct(w, id);
+  if (adada(q)) return faytonAct(w, id);
   return q.tur === "hipodrom" && id === "padok" ? padokAct(w) : "";
 }

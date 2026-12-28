@@ -94,7 +94,7 @@ test("the words: every way has an ending, every letter is known, one can always 
     if (!t.ways.some((y) => !/(?:^| )[ps]-/.test(`${y[3] ?? ""} ${y[5] ?? ""}`))) dear.push(name);
   }
   assert.deepEqual(dear, [], "everywhere there is a way that costs neither money nor health, whichever way the die falls");
-  assert.equal(new Set(ROZETLER.map(([id]) => id)).size, 28);
+  assert.equal(new Set(ROZETLER.map(([id]) => id)).size, 29);
   assert.ok(TAKIMLAR.length === 4 && TAKIMLAR.every((t) => t.parca.length === 8));
   assert.ok(HAREKETLER.every((h) => h.donus.length >= 2) && KAPI.az.length && OYUN.length && NAZLI.asi.length && SOFRA.length === 4 && MUZIK.length === 4 && JURI.length === 3 && SOKAKTA.ozan.soz.length);
   assert.ok(ADAY.length === 3 && SOZLER.length === 8);
@@ -419,6 +419,7 @@ test("nothing stands on the shelf that has not happened, and everything on it ca
   p.huy = { en: 400 } as typeof p.huy;
   Object.assign(q.f, { kar: 1, safak: 1, vapur: 20, leke: -800 });
   p.un = { sir: [1, 2, 3, 4, 5], top: 300 } as unknown as typeof p.un;
+  p.acik = { d: { yelken: { n: 5, bit: 9 }, kurek: { n: 4, bit: 12 }, golf: { n: 3, bit: 15 } }, zirve: [], kamp: 0 };
   q.kedi = { id: "x" } as typeof q.kedi;
   q.parca.cam = 255;
   p.career.job = { post: "lokanta", rung: 2, since: -400, day: 0 } as typeof p.career.job;

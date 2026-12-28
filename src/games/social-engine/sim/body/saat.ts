@@ -172,7 +172,7 @@ export function saatPaper(w: World, m: number): void {
   uyar(w, s, olc(w), m);
 }
 /** What a glass, a cup or a plate puts back. */
-const SU: Record<string, number> = { su: 45, cay: 16, salep: 12, ayran: 26, corba: 22, meyve: 10, pmeyve: 12, yemek: 14, gozleme: 4, bira: 6 };
+const SU: Record<string, number> = { su: 45, cay: 16, salep: 12, ayran: 26, corba: 22, meyve: 10, pmeyve: 12, yemek: 14, gozleme: 4, bira: 6, pho: 24, salata: 8 };
 export const icti = (w: World, id: string, more = SU[id] ?? 0): void => {
   if (more) saatOf(w).su = clamp(saatOf(w).su + more);
 };

@@ -31,6 +31,7 @@ import { type Cues, type Frame, type Scene, type View, goalSpot } from "./frame.
 import { gull, pic, pool } from "./sprites.ts";
 import { queueTraffic, streetTraffic } from "./traffic.ts";
 import { drawBus } from "./otobus.ts";
+import { drawStops } from "./durak.ts";
 import { doorsOf } from "./buildings.ts";
 import { backdropOf, createFacades } from "./facades.ts";
 import { queueInteriors, shopBoards } from "./interiors.ts";
@@ -455,7 +456,10 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       }
     });
     queueTraffic(scene, traffic);
-    if (allHere() && !f.posed && (f.showPlayer || f.marks !== undefined)) drawBus(scene, w, f.alpha);
+    if (allHere() && !f.posed && (f.showPlayer || f.marks !== undefined)) {
+      drawBus(scene, w, f.alpha);
+      if (!f.plain) drawStops(scene, w, inside > 0.01);
+    }
     facades.queue(scene);
     const tables = new Set<string>();
     for (const ch of w.chats) {

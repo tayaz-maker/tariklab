@@ -3655,4 +3655,48 @@ and saves are untouched. What was found and repaired:
 - **Why:** the owner asked for the closing pass and its release.
 - **What:** the morning card announces a quarter on the day its bus stop opens; the first skill step says once where the skills page is; five replies in the three newer quarters whose outcome was hard to read were rewritten after a full read of every line.
 - **Unchanged:** every rule and number. The 60 weeks of the first edition and the 29 recorded months are identical; saves are untouched.
+
+## 2026-12-28 — SOCIAL ENGINE: the ground for a second country
+
+- Nothing to be seen yet but the weather: Ankara and İzmir have skies of their own; Istanbul's is dealt as it always was.
+- Under it: countries, sums said in złoty where one pays in them, permits and citizenship of Poland and Turkey as in 2017, a gate that leads by air. Warsaw comes with its own streets; the plan is `docs/social-engine/KURESEL.md`.
+- Saves keep version 11 and the existing keys; no new fields.
+- Native follow-up: no.
+
+## 2026-12-28 — SOCIAL ENGINE: by air, and stops one can find
+
+- Four airports under their own names, four airlines that exist nowhere else: a ticket at any stop, the hall, the gate that whistles, the seats, the belt. An officer with a stamp stands at every border; none is crossed without papers.
+- Every stop has a sign in the colour of its kind, on the street and on both maps; the nearest two are pointed to while they are out of sight. "Rota" on the map asks where one wants to be, walks one to the right stop and opens its page. Every house on the big map has the colour and the picture of what it is.
+- Daramcık is a part of Kadıköy: the tram runs through both, from any stop of the one to the middle of the other. The boat from its pier goes across the water.
+- One passport and one visa for the whole game: the flight reads what the police and the travel agency gave. A guest abroad has ninety days in a hundred and eighty; e-Vatandaş shows the passport and the days that are left.
+- Istanbul has its last five quarters: Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir and Emirgan, each with a property of its own. Every stop has a building; fourteen stations of the metrobus have their own skyline.
+- Warsaw, by air: Śródmieście and Mokotów with seventy-two neighbours, its metro as of 2027, the office for foreigners from the queue to the passport, Polish, six words a day, and SGH, from the application to the diploma and what Ankara says to it. `player.dil` and `school.at.harc` are optional.
+- To live there: a contract signed there, rent and wages in złoty that keep their worth, a letter for whoever has no card yet, and what working without one costs. `ucus.soz`, `ucus.pit` and `house.palet` are optional. Under it: Astra's standing list of jobs (`docs/social-engine/ASTRA.md`).
+- Born in Warsaw: the creator asks where a life begins; eight pasts, a first morning, a family and feasts of that country, an e-visa and a residence permit for Turkey, its citizenship, and a registry office in Warsaw. `bio.kok`, `ucus.yurt`, `ucus.evize` and `ucus.nikah` are optional.
+- Five more districts of Warsaw with a property each, fourteen neons to be found on foot after dark, a boat on the Vistula from May to September, haggling in the yard of Praga, and the city's own buses, trams, metro and taxis; a taxi has the number of the city it is in.
+- Pictures of its own for a telephone in Warsaw, for the eight towns a Polish family can live in, for the office for foreigners, the registry and the language notebook. The goal card points at what is in the quarter one stands in, and at one's own home for what is done there.
+- Whoever lives in another quarter comes home there from a ward or a journey, not to Daramcık; a ride on the tram of another quarter ends in it.
+- After 2017 the removal van and the week's money of a corner no longer grow twice with prices.
+- Saves keep version 11 and the existing keys. `player.ucus` and the ticket of a flight are optional. No new permissions, media files or dependencies.
+- Native follow-up: no.
+
+## 2026-12-28 — SOCIAL ENGINE: under the open sky
+
+- Eleven things to learn, a step a day, each where there is room for it: a sail in the gulf of İzmir, a rowing crew on the Bosporus, a wing over the lakes south of Ankara, a carpet with a mill, a wreck off the Islands, and the rest. Six hills, a tent, a jar that belongs to a museum.
+- Three more games of the hand (golf, a wing, a sail); all of them can be left to the dice. One more badge.
+- A wedding feast of two days in Warsaw, and a table in Praga where the yard settles its own affairs.
+- What has a date of its own (a note of hand, a passport, a parent who has fallen, the great days) reaches whoever has moved to another quarter; it used to wait in Daramcık.
+- From an audit of Warsaw: no shared minibus there, somebody at every open counter, złoty at the cash machine, a called taxi a step away from whoever waits, and no street sign in front of whoever gets off, in every city.
+- Whoever lives in another quarter meets neighbours at that quarter's own café, hears of work there, and is no longer told the news of Daramcık's streets.
+- `player.acik` and `player.wesele` are optional; saves keep version 11 and the existing keys. No new maps, permissions, media files or dependencies.
+- Native follow-up: no.
+
+## 2026-12-28 — SOCIAL ENGINE: what three lives in Turkey brought to light
+
+- The first day ends for whoever moves away on it; before that no time could be let go by in another city.
+- A tram puts one down at the stop on its board; İstanbul's T4 and T5 are trams on every sign; from an island one is at work with the first boat.
+- What is paid at the signing of a lease stands on its button; the page of the bank says at what hour the rent is due.
+- In a lit shop with an empty counter one can call out. Markets of cloth, toys and rings sell no groceries.
+- A scrolled page keeps its closing button in a strip of its own; on a phone on its side a venue's picture stands beside the words.
+- Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
