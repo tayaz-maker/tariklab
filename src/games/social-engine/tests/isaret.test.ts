@@ -11,6 +11,8 @@ import { YER_TURU, neresi } from "../world/street/neresi.ts";
 import { serviceView } from "../sim/services.ts";
 import { ISARET, SEKIL } from "../world/street/isaret.ts";
 import { ILLER, ilceOf } from "../world/turkiye.ts";
+import { yurtdisi } from "../world/ulke.ts";
+import { varsovasiz } from "./fixtures/varsova.ts";
 
 await Promise.all(SEMTLER.filter((s) => s.getir).map((s) => semtiGetir(s.id)));
 const w = createWorld(5, "Ada", DEFAULT_LOOK, true, { origin: "esnaf", age: 30 });
@@ -46,7 +48,7 @@ test("from every quarter there is a way to every other one, at most by way of a 
     assert.equal(l[0].il, il, "one's own city first");
     const hepsi = l.flatMap((q) => q.semtler), baska = SEMTLER.filter((q) => q.id !== s.id);
     // an island is left by boat, and the coaches are another ride away
-    const eksik = baska.filter((q) => !hepsi.some((t) => t.to === q.id)).map((q) => q.id);
+    const eksik = baska.filter((q) => !hepsi.some((t) => t.to === q.id) && !(yurtdisi(q.ilce, s.ilce) && l.some((c) => (c.ucak || l.some((d) => d.ucak && d.il === c.aktarma)) && c.il === ilceOf(q.ilce)!.il))).map((q) => q.id); // (over a border there is only the aeroplane, from here or from Istanbul, and the page says which)
     if (s.id === "adalar") assert.ok(eksik.every((id) => ilceOf(kayitOf(id)!.ilce)!.il !== "istanbul"), eksik.join());
     else assert.deepEqual(eksik, [], s.id);
     for (const t of hepsi) {
@@ -64,7 +66,10 @@ test("from every quarter there is a way to every other one, at most by way of a 
 
 test("the ways told of from Daramcik are the ones there are", () => {
   const l = tarifler(w), bul = (id: string) => l.flatMap((q) => q.semtler).find((t) => t.to === id)!;
-  assert.deepEqual(l.map((q) => q.il), ILLER.filter((q) => !q.ulke).map((q) => q.id));
+  assert.deepEqual(l.map((q) => q.il), ILLER.map((q) => q.id));
+  const uzak = l.find((q) => q.il === "varsova")!;
+  assert.ok(uzak.ucak && !uzak.semtler.length, "one flies there and does not walk");
+  assert.deepEqual(varsovasiz(() => tarifler(w).map((q) => q.il)), ILLER.filter((q) => !q.ulke).map((q) => q.id));
   assert.deepEqual([...new Set(bul("kadikoy").yol.map((y) => y.tur))].sort(), ["durak", "tramvay", "yaya"]);
   assert.equal(bul("kadikoy").yol[0].tur, "tramvay", "Daramcık is a part of Kadıköy, and the tram is the way");
   assert.equal(l[0].semtler[0].to, "kadikoy");

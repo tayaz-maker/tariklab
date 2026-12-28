@@ -1,4 +1,4 @@
-// SGH in Warsaw from the first letter to the paper on the wall, and what Ankara says to it (sim/work/sgh.ts). The maps are stand-ins (fixtures/varsova.ts).
+// SGH in Warsaw from the first letter to the paper on the wall, and what Ankara says to it (sim/work/sgh.ts). The street is Mokotów's own.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DAY, START_MIN, TPM, dateOf, dateOfDay, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
@@ -20,12 +20,10 @@ import { POSTS } from "../world/work/jobs.ts";
 import { SCHOOLS, SGH, schoolOf } from "../world/work/schools.ts";
 import { DENKLIK, KARDES, SGH_DERS, SGH_KAMPUS, SGH_SOZ, SGH_TANISMA, donemBasi, plTatil } from "../world/work/sgh.ts";
 import { schoolPage } from "../ui/work/school.ts";
-import { varsovaAc } from "./fixtures/varsova.ts";
+import { varsovasiz } from "./fixtures/varsova.ts";
 
 type W = ReturnType<typeof createWorld>;
-const kapat = varsovaAc();
 await semtiGetir("mokotow");
-test.after(kapat);
 const saatte = (w: W, m: number): void => void ((w.tick = (m - START_MIN) * TPM), Object.assign(w.player, { held: null, sleepUntil: 0, energy: 90, hunger: 10 }));
 const yeni = (start: Start = {}, seed = 9): W => {
   const w = createWorld(seed, "Ada", DEFAULT_LOOK, true, { origin: "gurbetci", age: 21, ...start });
@@ -250,9 +248,7 @@ test("on the telephone: a card while there is somewhere to go, the way there, an
   assert.match(sayfa(), /SGH Varşova Ekonomi Okulu.*\[sgh:basvur\|Başvur\|\]/s);
   sghPress(w, "basvur");
   assert.match(sayfa(), /Kabul yazısı: yolda/);
-  kapat();
-  assert.ok(!sghVar(w) && !/SGH/.test(sayfa()));
-  varsovaAc();
+  varsovasiz(() => assert.ok(!sghVar(w) && !/SGH/.test(sayfa())));
   gunler(w, 23);
   assert.match(sayfa(), /Uzun kalış vizesi: sıra bunda/);
   assert.equal(enrol(w, SGH.id).startsWith("Kayıt olmadı"), false);

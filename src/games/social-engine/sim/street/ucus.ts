@@ -102,6 +102,11 @@ export function ucakIlleri(w: World): string[] {
   const l = buradan(burasi(w)).flatMap((a) => HATLAR.flatMap((h) => (h.a === a.id ? [h.b] : h.b === a.id ? [h.a] : [])));
   return [...new Set(l.filter((id) => acik(alanOf(id))).map((id) => alanOf(id).il))];
 }
+/** Where one changes aeroplanes for a city that nothing flies to from here: Ankara and İzmir have no line abroad, nor Warsaw one to them. */
+export function aktarmaIli(w: World, il: string): string | undefined {
+  const hat = (a: string, b: string): boolean => HATLAR.some((h) => [h.a, h.b].every((x) => acik(alanOf(x))) && ((alanOf(h.a).il === a && alanOf(h.b).il === b) || (alanOf(h.a).il === b && alanOf(h.b).il === a)));
+  return ucakIlleri(w).find((q) => q !== il && hat(q, il));
+}
 const ilAdi = (il: string): string => ilOf(SEMTLER.find((s) => ilOf(s.ilce)?.id === il)?.ilce ?? "")?.ad ?? il;
 
 // ---- the page at the stop --------------------------------------------------------------------------------------------------------------------------------

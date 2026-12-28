@@ -10,7 +10,7 @@ import { yurtdisi } from "../../world/ulke.ts";
 import { istanbulVapuru, seferler, tramKapilari } from "../gecis.ts";
 import { burasi } from "../yer.ts";
 import { duraklar } from "./tram.ts";
-import { ucakIlleri } from "./ucus.ts";
+import { aktarmaIli, ucakIlleri } from "./ucus.ts";
 
 export type Nokta = { id: string; tur: Isaret; ad: string; x: number; y: number };
 let son: { k: string; l: Nokta[] } = { k: "", l: [] };
@@ -37,7 +37,7 @@ export const cikis = (q: Nokta): boolean => q.tur !== "tramvay" && q.tur !== "sc
 /** How to get to a quarter: the stops of this street from which one goes there, the quickest first; and, where nothing goes there from here, the quarter one
  *  has to go to first. `sayfa`: what is opened on getting to the stop. */
 export type Tarif = { to: string; ad: string; yol: { tur: Isaret; ad: string; x: number; y: number; dk: number }[]; once?: string; sayfa: string };
-export function tarifler(w: World): { il: string; ad: string; semtler: Tarif[]; ucak: boolean }[] {
+export function tarifler(w: World): { il: string; ad: string; semtler: Tarif[]; ucak: boolean; /** The city one changes aeroplanes in, where nothing at all goes there from here. */ aktarma?: string }[] {
   const yer = burasi(w), ben = kayitOf(yer), ilim = ilceOf(ben?.ilce ?? "")?.il,
     kapilar = [...kapilarOf(yer), ...tramKapilari(w)].map((k) => ({ k, sefer: seferler(w, k) })),
     /** The gates that lead to a quarter without a change, the quickest first, the steps to it counted in. */
@@ -56,18 +56,18 @@ export function tarifler(w: World): { il: string; ad: string; semtler: Tarif[]; 
       const l = ilk.filter((s) => ilceOf(s.ilce)!.il === il && (ada ? istanbulVapuru(s.id, to) : !ilceOf(s.ilce)?.ada));
       return (l.find((s) => s.ilce === hedef.ilce) ?? l.find((s) => s.ilce === ben?.ilce) ?? l.find((s) => s.id === "eminonu") ?? l[0])?.id;
     },
-    ucak = ucakIlleri(w);
+    ucak = ucakIlleri(w), alanli = kapilar.some(({ k }) => ucakta(k));
   return ILLER.map((d) => ({
     il: d.id,
     ad: d.ad,
     // one asks for an aeroplane at a bus stop, under the ground or at the coaches (sim/street/ucus.ts)
-    ucak: ucak.includes(d.id) && kapilar.some(({ k }) => ucakta(k)),
+    ucak: alanli && ucak.includes(d.id),
     semtler: SEMTLER.filter((s) => s.id !== yer && ilceOf(s.ilce)?.il === d.id).flatMap((s): Tarif[] => {
       const yol = dogru(s.id), once = yol.length ? undefined : aktarma(s.id);
       if (!yol.length && !once) return [];
       return [{ to: s.id, ad: s.ad, yol: yol.length ? yol : dogru(once!), once, sayfa: `kapi:${once ?? s.id}` }];
     }).sort((a, b) => Number(kayitOf(b.to)!.ilce === ben?.ilce) - Number(kayitOf(a.to)!.ilce === ben?.ilce)),
-  })).filter((q) => q.semtler.length || q.ucak).sort((a, b) => Number(b.il === ilim) - Number(a.il === ilim));
+  })).map((q) => (q.semtler.length || q.ucak || !alanli || q.il === ilim ? q : { ...q, aktarma: aktarmaIli(w, q.il) })).filter((q) => q.semtler.length || q.ucak || ("aktarma" in q && q.aktarma && SEMTLER.some((s) => ilceOf(s.ilce)?.il === q.il))).sort((a, b) => Number(b.il === ilim) - Number(a.il === ilim));
 }
 const ucakta = (k: Kapi): boolean => ["durak", "metro", "otogar"].includes(k.tur);
 /** The nearest place where one can ask for an aeroplane. */

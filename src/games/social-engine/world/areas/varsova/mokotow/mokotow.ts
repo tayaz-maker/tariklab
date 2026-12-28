@@ -166,7 +166,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       [50, 20, 65, 26, "Aleja Niepodległości"], [65, 20, 97, 26, "Puławska"], [97, 13, 114, 26, "Park Morskie Oko"],
       [0, 0, 120, 36, "Mokotów"],
     ],
-    park: { arabalar: [[23, 23.35, 0], [35, 23.1, 0], [78, 23.15, 0], [110, 23.45, 0]], motorlar: [[27, 12.5, 0], [91, 12.5, 0], [88, 23.4, 0]] },
+    park: { arabalar: [[23, 23.35, 0], [35, 23.1, 0], [78, 23.15, 0], [112.6, 23.1, 0]], motorlar: [[27, 12.5, 0], [99.5, 12.5, 0], [88, 23.4, 0]] },
     trafik: [[8, 15, 11, 1], [79, 14, 11, 1]],
     look: {
       houses: {

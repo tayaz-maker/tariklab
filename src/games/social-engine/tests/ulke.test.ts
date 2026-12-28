@@ -6,6 +6,7 @@ import { KUR, plDuzey, zl, zloty, zlotyde, zlotyKuru } from "../core/para.ts";
 import { createWorld } from "../sim/create.ts";
 import { rollWeather } from "../sim/engine.ts";
 import { alinabilir, eksikler, izinGerek, suresi, izinOf } from "../sim/oturum.ts";
+import { varsovasiz } from "./fixtures/varsova.ts";
 import { SEMTLER, gider, kapilarOf, kayitOf } from "../world/areas/index.ts";
 import { IZINLER } from "../world/oturum.ts";
 import { ILCELER, yolu } from "../world/turkiye.ts";
@@ -13,11 +14,19 @@ import { IKLIM, ULKELER, iklim, ulkeOf, yurtdisi } from "../world/ulke.ts";
 
 const gun = (y: number, mo = 7): number => Math.round((Date.UTC(y, mo - 1, 1) - Date.UTC(2017, 3, 18)) / 864e5) * DAY + START_MIN;
 
-test("every district is in a country; until Warsaw has a street nothing flies, and nothing on the map has changed", () => {
+test("every district is in a country; without a street in Warsaw nothing flies, and with one only the aeroplane goes there", () => {
   for (const d of ILCELER) assert.equal(ulkeOf(d.id), d.il === "varsova" ? "pl" : "tr");
-  assert.ok(SEMTLER.every((s) => ulkeOf(s.ilce) === "tr"), "Warsaw has districts, and not a street yet");
-  assert.ok(SEMTLER.every((s) => !s.havalimani));
-  for (const s of SEMTLER) for (const k of kapilarOf(s.id)) assert.notEqual(k.tur, "havalimani");
+  const disari = SEMTLER.filter((s) => ulkeOf(s.ilce) === "pl").map((s) => s.id);
+  assert.ok(disari.includes("srodmiescie") && disari.includes("mokotow"));
+  varsovasiz(() => {
+    assert.ok(SEMTLER.every((s) => ulkeOf(s.ilce) === "tr"));
+    for (const s of SEMTLER) for (const q of SEMTLER) assert.ok(!yurtdisi(q.ilce, s.ilce));
+  });
+  // no gate of any quarter goes over the border but by air (sim/street/ucus.ts), whatever the map calls it
+  for (const s of SEMTLER) for (const k of kapilarOf(s.id)) {
+    assert.notEqual(k.tur, "havalimani");
+    for (const q of SEMTLER) if (yurtdisi(q.ilce, s.ilce)) assert.ok(!gider(s.id, k, q), `${s.id} ${k.tur} ${q.id}`);
+  }
   assert.equal(yolu("kadikoy", "cankaya").dk, 360);
   // with a city of another country on the list, the coach does not go there and the aeroplane does
   {

@@ -9,7 +9,8 @@ import { cikisHarci, emptyYol } from "../sim/play/yol.ts";
 import { type Adim, type Uc, type UcVerb, fiyat, ucDakika, ucHiz, ucSec, ucSecenek, ucakVar, ucakView, ucusMinute, ucuslar, yolaCik } from "../sim/street/ucus.ts";
 import { agenda } from "../sim/time/agenda.ts";
 import { burasi } from "../sim/yer.ts";
-import { SEMTLER, kapilarOf, kayitOf, semtiGetir } from "../world/areas/index.ts";
+import { kapilarOf, kayitOf, semtiGetir } from "../world/areas/index.ts";
+import { varsovasiz } from "./fixtures/varsova.ts";
 import { ALANLAR, HATLAR, HAVALAR, alanOf } from "../world/havalimani.ts";
 import { UCMESAJ, UCSOZ } from "../world/street/ucus.ts";
 
@@ -54,7 +55,8 @@ test("the same timetable for whoever looks; both ways, from every airport; a sea
   }
   const q = ucuslar(w, 20, "saw", "ankara")[3], f = (gun: number): number => (saatte(w, gun * DAY + hm(8)), fiyat(w, q));
   assert.ok(f(5) < f(12) && f(12) < f(16) && f(16) < f(19) && f(19) < f(20));
-  assert.equal(ucuslar(w, 9, "saw", "varsova").length, 0, "nothing flies to a city that has no street yet");
+  assert.equal(varsovasiz(() => ucuslar(w, 9, "saw", "varsova").length), 0, "nothing flies to a city that has no street");
+  for (const [a, il] of [["saw", "varsova"], ["ist", "varsova"], ["waw", "istanbul"]] as const) assert.ok(ucuslar(w, 9, a, il).length >= 2, `${a}-${il}`);
   for (const h of Object.values(HAVALAR)) assert.ok(!/türk hava|turkish|pegasus|sunexpress|lufthansa|lot\b/i.test(h.ad));
   assert.deepEqual(ALANLAR.map((a) => a.kod), ["IST", "SAW", "ESB", "ADB", "WAW"]);
 });
@@ -62,9 +64,10 @@ test("the same timetable for whoever looks; both ways, from every airport; a sea
 test("asked for at the stop: a page of its own, today's flights and the cheaper ones to come", () => {
   const w = durakta();
   assert.ok(ucakVar(w));
-  assert.ok(kapiView(w).groups.some((g) => g.actions.some((a) => a.id === "go:kapi:ucak" && /Ankara, İzmir/.test(a.label))));
+  assert.ok(kapiView(w).groups.some((g) => g.actions.some((a) => a.id === "go:kapi:ucak" && /Ankara, İzmir, Varşova/.test(a.label))));
   const v = ucakView(w);
-  assert.deepEqual(v.groups.map((g) => g.title), ["Ankara", "İzmir"]);
+  assert.deepEqual(v.groups.map((g) => g.title), ["Ankara", "İzmir", "Varşova"]);
+  assert.deepEqual(varsovasiz(() => ucakView(w).groups.map((g) => g.title)), ["Ankara", "İzmir"]);
   assert.ok(v.groups.every((g) => g.actions.filter((a) => a.id.startsWith("ub:")).length === 4));
   assert.ok(v.lines.some(([a, b]) => a === "Sabiha Gökçen Havalimanı" && /^M4 · \d+ dk$/.test(b)));
   w.player.money = 1;
@@ -130,8 +133,7 @@ test("a ticket for a day to come waits, is spoken of the evening before, and bur
 });
 
 test("over a border: one paper at a time, the stamp, the question, and who is sent home", () => {
-  SEMTLER.push({ id: "mokotow", ad: "Mokotów", ilce: "mokotow", havalimani: true });
-  try {
+  {
     const w = durakta(21), p = w.player, gun = 6;
     const biri = (): ReturnType<typeof ucuslar>[number] => ucuslar(w, gun, "saw", "varsova")[0];
     assert.ok(biri() && biri().dk > 150);
@@ -150,7 +152,7 @@ test("over a border: one paper at a time, the stamp, the question, and who is se
         if (gor.at(-1) !== u.adim) gor.push(u.adim);
         if (v) ucSec(w, v);
         w.tick += TPM;
-        ucDakika(w, minuteOf(w)); // (the quarter itself is not there yet)
+        ucDakika(w, minuteOf(w)); // (as far as the way into town)
       }
       return gor;
     };
@@ -211,10 +213,8 @@ test("over a border: one paper at a time, the stamp, the question, and who is se
       assert.equal(q.ucus.kal!.length, 1);
       assert.ok(!ucu(v).geri);
     }
-  } finally {
-    SEMTLER.pop();
   }
-  assert.equal(kayitOf("mokotow"), undefined);
+  assert.ok(kayitOf("mokotow"));
 });
 
 test("a hundred journeys: none is without an end, some are late, some sleep through it, some lose a suitcase", () => {

@@ -8,7 +8,7 @@ import { emptyYol, pasaportPress, yolMinute, yolOver } from "../sim/play/yol.ts"
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { KISA_GUN, asim, disariVar, gectin, hakki, kalisSatiri, kullanilan, sinirMinute, sinirWhy, sonGun, yasakGunu } from "../sim/street/sinir.ts";
 import { ucusDates, ucusMinute } from "../sim/street/ucus.ts";
-import { SEMTLER } from "../world/areas/index.ts";
+import { varsovasiz } from "./fixtures/varsova.ts";
 import { SINIR } from "../world/street/ucus.ts";
 
 const gunde = (w: World, g: number, tod = hm(10)): number => ((w.tick = (g * DAY + tod - START_MIN) * TPM), minuteOf(w));
@@ -127,11 +127,9 @@ test("the agency's trips count as well, and it all keeps", () => {
   assert.ok(basvurular(w));
 });
 
-test("nowhere to fly to yet, and nobody is asked for anything; the words are whole", () => {
-  assert.equal(disariVar(), false);
-  SEMTLER.push({ id: "mokotow", ad: "Mokotów", ilce: "mokotow", havalimani: true });
+test("there is somewhere to fly to; without it nobody would be asked for anything; the words are whole", () => {
   assert.equal(disariVar(), true);
-  SEMTLER.pop();
+  assert.equal(varsovasiz(disariVar), false);
   const l = Object.values(SINIR).flat();
   for (const t of l) assert.ok(t.length < 130 && !/ {2}|[—]/.test(t) && /[.”]$/.test(t), t);
 });
