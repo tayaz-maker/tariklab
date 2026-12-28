@@ -3700,3 +3700,10 @@ and saves are untouched. What was found and repaired:
 - A scrolled page keeps its closing button in a strip of its own; on a phone on its side a venue's picture stands beside the words.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
+
+## 2026-12-29 — Son 100 Gün age confirmation with full storage
+
+- A player who confirms their age can open a readable save even if the browser cannot store the answer.
+- An unwritten confirmation lasts only on the current page. Declining still returns to the menu.
+- Both save formats and all keys and fields stay the same. No new permissions or dependencies.
+- Native follow-up: no.

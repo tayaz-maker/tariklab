@@ -62,6 +62,8 @@ Effects in a card: `b` body, `p` money (one unit is 5,000 lira), `h` calm, `kin`
   stays inside as `eski.kayit`. A finished version 1 game shows its own ending and record.
 - Beside the slots: `tariklab.son100.sonlar` (endings seen), `.olaylar` (events met, so that the next game brings others), `.yas`,
   `.hareket`. The much older `tariklab.nextwave.son-100-gun.*` saves are counted on the first screen and never touched.
+- If the browser cannot store age confirmation, the answer lasts only on the current page. A readable save still opens after
+  confirmation. Reloading asks again. `node --test scripts/son100-age.test.mjs` covers this with both save versions.
 
 ## Measured
 
