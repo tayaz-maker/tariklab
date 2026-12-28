@@ -104,6 +104,8 @@ export const SEMTLER: Kayit[] = [
     haber: "M2’den çıkınca başını kaldır. Kuleler öğle güneşini karşı kaldırıma taşıyor. Akşam açık bir lokanta için eski bloklara sap." },
   { id: "zoliborz", on: "zol.", ad: "Żoliborz", ilce: "zoliborz", sube: "Çınarlı Han", istasyon: "Plac Wilsona", yuru: 1, getir: () => import("./varsova/zoliborz/zoliborz.ts"),
     haber: "Plac Wilsona’da in. Bir tarafta matineye son bilet, öbür tarafta köpeğiyle üçüncü turuna çıkan bir yazar var." },
+  { id: "wilanow", on: "wil.", ad: "Wilanów", ilce: "wilanow", sube: "Söğüt İş Hanı", getir: () => import("./varsova/wilanow/wilanow.ts"),
+    haber: "Tramvay yeni evlerin önünden geçer. Oś Królewska’da inip saraya doğru yürü. Gölün üstünde yaprak mı var, nilüfer mi, yakından bak." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
   { id: "srodmiescie", on: "srd.", ad: "Śródmieście", ilce: "srodmiescie", sube: "Bez Çanta İş Hanı", istasyon: "Centrum", yuru: 2, getir: () => import("./varsova/srodmiescie/srodmiescie.ts"),
     haber: "Centrum’dan çıkınca sarayın saatine bak. Chmielna’da akşam, dükkânlar kapanıp avlular açılınca başlıyor." },
