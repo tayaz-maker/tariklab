@@ -5,6 +5,8 @@ import type { World } from "../core/types.ts";
 import { hash } from "../core/rng.ts";
 import { START_MIN, TPM } from "../core/time.ts";
 import { BINS, GANGWAY, HERE, TRAM_XS, W, isOpen, tileAt, T, isOpenAt } from "../world/district.ts";
+import { kayitOf } from "../world/areas/index.ts";
+import { ilceOf } from "../world/turkiye.ts";
 import { ferryAt } from "../sim/street/ferry.ts";
 import { tramCar } from "../sim/street/tram.ts";
 import { durakVar } from "../sim/street/otobus.ts";
@@ -221,7 +223,7 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
   if (TRAM_XS.length && !f.posed) {
     const tx = tramCar(START_MIN + (w.tick + f.alpha) / TPM).x,
       yeni = !!HERE.hat?.yeni,
-      th = tram(dark > 0.3, yeni),
+      th = tram(dark > 0.3, yeni, ilceOf(kayitOf(HERE.id)?.ilce ?? "")?.il, season[3] > 0.5),
       sx = Math.round(tx * CW) + th.ox - ix,
       sy = Y(11.5) + th.oy;
     if (seen(sx, sy, th.cv.width, th.cv.height)) {

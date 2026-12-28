@@ -16,40 +16,52 @@ import { OUT, Pix, dk, hex, lt } from "./pix.ts";
 import { pic } from "./sprites.ts";
 
 const CX = 63, CY = 46, DOORS = [CX, CX + 42];
-const navy = hex("#242044"), pink = hex("#f83e8f"), ice = hex("#e6f5ff"), amber = hex("#ffbf52");
+const navy = hex("#242044"), pink = hex("#f83e8f"), ice = hex("#e6f5ff"), amber = hex("#ffbf52"), red = hex("#d32439");
 
 /** Each city's buses have a colour of their own; the journey (ui/street/gecit.ts) is made in the same one. */
-export const RENK: Record<string, string> = { istanbul: "#139ca3", ankara: "#c42f48", izmir: "#2f7ad0" };
+export const RENK: Record<string, string> = { istanbul: "#139ca3", ankara: "#c42f48", izmir: "#2f7ad0", varsova: "#ffcd26" };
 /** What stands on the board: the stop where the ride ends, or the quarter; where a stop has several lines they take turns. */
 const TABELA: Record<string, string> = { daramcik: "KANAL", kadikoy: "RIHTIM" };
-function hat(w: World, at: number): [route: string, colour: string] {
+function hat(w: World, at: number): [route: string, city: string] {
   const here = burasi(w), stop = kapilarOf(here).find((k) => k.tur === "durak"), to = stop ? SEMTLER.filter((s) => gider(here, stop, s)) : [],
     next = to[Math.floor(at / EVERY) % Math.max(1, to.length)];
-  return [next ? (TABELA[next.id] ?? buyukHarf(next.ad, next.ilce)) : "", RENK[ilOf(kayitOf(here)?.ilce ?? "")?.id ?? "istanbul"] ?? RENK.istanbul];
+  return [next ? (TABELA[next.id] ?? buyukHarf(next.ad, next.ilce)) : "", ilOf(kayitOf(here)?.ilce ?? "")?.id ?? "istanbul"];
 }
 
 // The route board, roof vents and people behind the glass travel as a single cached picture.
-function coach(route: string, colour: string, lit: boolean, snow: boolean, crowded: boolean): HTMLCanvasElement {
-  return pic(`bus${route}${colour}${+lit}${+snow}${+crowded}`, () => {
+function coach(route: string, city: string, lit: boolean, snow: boolean, crowded: boolean): HTMLCanvasElement {
+  const colour = RENK[city] ?? RENK.istanbul;
+  return pic(`bus:${city}:${route}:${colour}:${+lit}${+snow}${+crowded}`, () => {
     const g = new Pix(128, 57), sea = hex(colour), board = Math.max(41, wordWidth(route) + 6),
-      glass = lit ? hex("#ffd791") : hex("#5299c6"),
+      warsaw = city === "varsova", glass = lit ? hex("#ffd791") : warsaw ? hex("#37637c") : hex("#5299c6"),
       roof = snow ? ice : hex("#ffedcb");
     // A pale roof, a band of dark glass, the two colours of the quay running up the flanks.
     g.r(3, 7, 120, 40, sea).r(5, 4, 116, 45, dk(sea)).r(4, 4, 115, 16, roof).r(7, 2, 108, 2, ink.white);
     g.r(5, 16, 114, 3, dk(roof)).r(3, 19, 119, 17, navy).r(4, 36, 117, 10, sea);
-    g.r(5, 36, 116, 2, ink.cream).r(4, 38, 116, 2, pink).r(4, 46, 117, 2, navy);
-    for (const x of [29, 35, 41]) g.l(x, 44, x + 4, 40, ice).l(x + 1, 44, x + 5, 40, ice);
+    if (warsaw) {
+      // Black window surround, yellow waist and the broad red skirt below it.
+      g.r(4, 16, 116, 2, sea).r(4, 18, 116, 1, OUT).r(4, 36, 117, 1, lt(sea, 2));
+      g.r(4, 42, 117, 6, red).r(5, 47, 116, 2, dk(red)).r(4, 42, 117, 1, lt(red));
+      for (const x of [38, 50, 95]) g.r(x, 37, 1, 10, dk(sea, 1.3)).r(x + 3, 44, 3, 1, amber);
+    } else {
+      g.r(5, 36, 116, 2, ink.cream).r(4, 38, 116, 2, pink).r(4, 46, 117, 2, navy);
+      for (const x of [29, 35, 41]) g.l(x, 44, x + 4, 40, ice).l(x + 1, 44, x + 5, 40, ice);
+    }
     for (const y of [41, 43, 45]) g.r(6, y, 8, 1, dk(sea, 2));
-    // The letters are painted once even at a crowded stop.
+    // Leave the full length of ŚRÓDMIEŚCIE and PRAGA-PÓŁNOC clear, even in snow.
     g.r(7, 4, board, 12, dk(sea)).r(8, 4, board - 2, 11, OUT);
     write(g, 7 + (board >> 1) - (wordWidth(route) >> 1), 5, route, amber);
-    g.r(75, 6, 18, 10, dk(roof, 2)).r(74, 4, 18, 10, ink.white).r(76, 6, 14, 6, ink.steel);
-    for (let x = 77; x < 90; x += 2) g.r(x, 6, 1, 5, ink.iron);
-    for (const x of board > 44 ? [97] : [52, 97]) {
+    const vent = warsaw && board > 65 ? 92 : 74;
+    g.r(vent + 1, 6, 18, 10, dk(roof, 2)).r(vent, 4, 18, 10, ink.white).r(vent + 2, 6, 14, 6, ink.steel);
+    for (let x = vent + 3; x < vent + 16; x += 2) g.r(x, 6, 1, 5, ink.iron);
+    for (const x of vent > 74 ? [] : board > 44 ? [97] : [52, 97]) {
       g.r(x, 7, 16, 6, dk(roof)).r(x + 1, 6, 14, 5, ink.white).r(x + 2, 7, 12, 3, ink.steel);
       g.r(x + 3, 8, 10, 1, ink.iron);
     }
-    if (snow) g.r(10, 2, 95, 2, ice).r(74, 4, 13, 3, ice).r(85, 6, 4, 2, ice).r(50, 6, 9, 3, ice).r(106, 9, 7, 3, ice);
+    if (snow) {
+      g.r(10, 2, 95, 2, ice).r(vent, 4, 13, 3, ice).r(vent + 11, 6, 4, 2, ice).r(106, 9, 7, 3, ice);
+      if (!warsaw || board <= 43) g.r(50, 6, 9, 3, ice);
+    }
     for (const [x, wide] of [[6, 13], [21, 13], [36, 15], [53, 19], [74, 9], [85, 9], [96, 18]]) {
       g.r(x, 21, wide, 13, glass).r(x, 21, 2, 12, lt(glass, 2)).r(x, 23, wide, 1, dk(glass));
       g.l(x + 2, 27, x + 6, 23, lt(glass, 1.4));
@@ -58,6 +70,11 @@ function coach(route: string, colour: string, lit: boolean, snow: boolean, crowd
         const u = x + (wide >> 1), v = crowded && x % 2 ? 26 : 29;
         g.e(u, v, 2.5, 3, navy).r(u - 2, v + 1, 4, 2, dk(ink.orange)).r(u - 3, v + 3, 6, 31 - v, dk(x % 2 ? sea : pink, 2));
         if (crowded && wide > 12) g.e(u - 5, 30, 2.5, 3, ink.dark).r(u - 7, 32, 5, 2, ink.iron);
+      }
+      if (warsaw && snow) {
+        // Condensation gathers around the frame, leaving the passengers visible.
+        g.r(x, 21, wide, 2, ice).r(x, 23, 2, 6, ink.glass).r(x + wide - 1, 23, 1, 10, ink.steel);
+        g.r(x + 2, 23, 3, 2, ink.glass).p(x + 3, 26, ice).r(x + wide - 3, 30, 2, 3, ink.glass);
       }
     }
     // Swept windscreen, mirror arm and the narrow driver's window.
@@ -74,15 +91,18 @@ function coach(route: string, colour: string, lit: boolean, snow: boolean, crowd
 }
 
 /** Only the upper edge of the far door is visible. Both leaves fold up against the grab rails. */
-function entrance(upper: boolean, opening: number, lit: boolean): HTMLCanvasElement {
-  return pic(`busDoor${+upper}${+lit}${opening}`, () => {
-    const h = upper ? 7 : 30, g = new Pix(20, h, navy), glass = lit ? amber : ink.glass;
+function entrance(upper: boolean, opening: number, lit: boolean, warsaw: boolean, snow: boolean): HTMLCanvasElement {
+  return pic(`busDoor${+upper}${+lit}${opening}${warsaw ? (snow ? "ws" : "w") : ""}`, () => {
+    const h = upper ? 7 : 30, g = new Pix(20, h, navy), glass = lit ? amber : warsaw ? hex("#37637c") : ink.glass;
     g.r(2, 1, 16, h - 2, ink.iron);
     for (const y of [1, 4, 7]) g.r(2, upper ? y : h - y - 1, 16, 1, y === 1 ? ink.gold : ink.steel);
     for (const x of [1, 10 + opening]) {
       const w = 9 - opening;
       g.r(x, 1, w, h - 2, navy).r(x + 1, 2, w - 2, upper ? 3 : 12, glass);
-      if (!upper) g.r(x + 1, 15, w - 2, 9, dk(glass, 1.5)).r(x + 1, 26, w - 2, 2, pink);
+      if (!upper) {
+        g.r(x + 1, 15, w - 2, 9, dk(glass, 1.5)).r(x + 1, 26, w - 2, 2, warsaw ? red : pink);
+        if (warsaw && snow && w > 3) g.r(x + 1, 2, w - 2, 2, ice).r(x + 1, 4, 1, 4, ink.steel);
+      }
       g.r(x < 10 ? x + w - 1 : x, 2, 1, h - 5, ink.gold);
     }
     return g;
@@ -114,9 +134,9 @@ export function drawBus(scene: Scene, w: World, alpha: number): void {
   if (!seen(x, y - 52, lit ? 278 : 128, 126)) return;
   const { upper, door, progress, yolcular } = bus,
     opening = door ? Math.round(7 * Math.min(1, progress * 8, (1 - progress) * 8)) : 0,
-    [route, colour] = hat(w, bus.at),
-    body = coach(route, colour, lit, season[3] > 0.5, bus.kalabalik),
-    panels = entrance(upper, opening, lit),
+    [route, city] = hat(w, bus.at), snow = season[3] > 0.5,
+    body = coach(route, city, lit, snow, bus.kalabalik),
+    panels = entrance(upper, opening, lit, city === "varsova", snow),
     // At the far kerb a person waiting for the doors can be hidden from head to toe.
     dy = bus.y - w.player.y,
     cover = scene.f.showPlayer && !w.player.sleepUntil && dy > -0.1 ? Math.max(0, Math.min(1, 2.9 - dy, 3.4 - Math.abs(w.player.x - bus.x))) : 0;
@@ -149,5 +169,5 @@ export function drawBus(scene: Scene, w: World, alpha: number): void {
   glows.push([x + 123, y + 38, 28, "#fff0bd", power], [x + 3, y + 40, 16, "#ff4054", power], [x + 29, y + 10, 23, "#ffc04c", power * 0.7]);
   for (const u of [19, 43, 82]) glows.push([x + u, y + 27, 23, "#ffda96", power * 0.7]);
   if (opening) for (const u of DOORS) glows.push([x + u, y + (upper ? 3 : 52), 22, "#ffeab6", power * opening / 7]);
-  if (wet) mirrors.push([x + 121, y + 53, 9, 42, "#fff0bd", wet * power], [x + 6, y + 53, 7, 28, "#ff4054", wet * power], [x + 55, y + 55, 88, 19, "#3ecdc6", wet * power * 0.55]);
+  if (wet) mirrors.push([x + 121, y + 53, 9, 42, "#fff0bd", wet * power], [x + 6, y + 53, 7, 28, "#ff4054", wet * power], [x + 55, y + 55, 88, 19, city === "varsova" ? RENK.varsova : "#3ecdc6", wet * power * 0.55]);
 }

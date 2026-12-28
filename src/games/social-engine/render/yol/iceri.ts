@@ -8,6 +8,7 @@ import { type Ctx, type Ink, type Sahne, OUT, Pix, ara, balon, blend, camdan, cs
 type Bakis = { x: number; w: number; ufuk: number; alt: number; kx: number; geri?: boolean };
 /** Looking down the street: where it ends (`kx`, `ufuk`), and down to which line one sees it. Backwards, everything shrinks away instead of growing. */
 function cadde(c: Ctx, q: Sahne, b: Bakis): void {
+  const wa = q.il === "varsova", kar = wa && q.kar;
   const { ufuk, alt, kx } = b, D = alt - ufuk, l = isik(q), yon = b.geri ? -1 : 1, H0 = D, YOL = q.W > 260 ? 1.25 : 1.05, DUVAR = YOL * 1.72, yol = q.yol * 0.9 * yon, [, , sis] = gokRengi(q);
   gokyuzu(c, q, ufuk + 2);
   silueti(c, { ...q, yol: q.yol * 0.02 }, ufuk + 6);
@@ -29,9 +30,9 @@ function cadde(c: Ctx, q: Sahne, b: Bakis): void {
   // the ground, one line at a time
   for (let y = ufuk; y < alt; y++) {
     const d = y + 0.5 - ufuk, z = H0 / d, p = z * 92 * yon + yol, h = YOL * d, bant = Math.floor(mod(p, 60) / 30), uzak = kelepce(1 - z / 26), ton = (a: string, e: string): string => css(blend(sis, hex(bant ? a : e), 0.25 + 0.75 * uzak));
-    const w = Math.round(DUVAR * d); c.fillStyle = ton("#e8c090", "#deb484"); c.fillRect(Math.round(kx) - w, y, w * 2, 1);
+    const w = Math.round(DUVAR * d); c.fillStyle = kar ? ton("#f1f6ff", "#dce6f4") : ton("#e8c090", "#deb484"); c.fillRect(Math.round(kx) - w, y, w * 2, 1);
     c.fillStyle = ton("#4c4768", "#464162"); c.fillRect(Math.round(kx - h), y, Math.round(h * 2), 1);
-    c.fillStyle = ton("#f0dcb8", "#b89a80"); const k = Math.max(1, Math.round(d * 0.05)); c.fillRect(Math.round(kx - h - k), y, k, 1); c.fillRect(Math.round(kx + h), y, k, 1);
+    c.fillStyle = kar ? ton("#ffffff", "#adb5d0") : ton("#f0dcb8", "#b89a80"); const k = Math.max(1, Math.round(d * 0.05)); c.fillRect(Math.round(kx - h - k), y, k, 1); c.fillRect(Math.round(kx + h), y, k, 1);
     if (mod(p, 90) < 44) { c.fillStyle = "#f4e8cc"; const s = Math.max(1, Math.round(d * 0.028)); c.fillRect(Math.round(kx - s / 2), y, s, 1); }
   }
   if (l.css !== "rgb(255,255,255)") camdan(c, b.x, ufuk, b.w, alt - ufuk, () => {
@@ -62,18 +63,24 @@ function cadde(c: Ctx, q: Sahne, b: Bakis): void {
   };
   const onde = 3.1 + Math.sin(q.s * 0.7) * 0.5, karsi = 13 - mod(q.s * 5.2 * (0.35 + q.hiz) + rnd(q, 7) * 13, 19);
   if (karsi > onde) git("araba", karsi, -YOL * 0.5, !b.geri, q.tohum % 6);
-  git(q.tohum % 2 ? "taksi" : "araba", onde + (1 - q.hiz) * 0.8, YOL * 0.5, !!b.geri, (q.tohum + 3) % 6);
+  const ondeki = wa && (q.tur === "taksi" || q.tohum % 2) ? "taksi-wa" : q.tohum % 2 ? "taksi" : "araba";
+  git(ondeki, onde + (1 - q.hiz) * 0.8, YOL * 0.5, !!b.geri, (q.tohum + 3) % 6);
   if (karsi <= onde) git("araba", karsi, -YOL * 0.5, !b.geri, q.tohum % 6);
 }
 const RENK = [0xe0443a, 0x1fa39a, 0xffc93f, 0x3b7be0, 0xf0ece4, 0x8d63ea];
 /** A car straight from before or behind. */
 function araba(ne: string, onden: boolean, renk: number): HTMLCanvasElement {
   return pic(`yol:karsi:${ne}:${onden ? 1 : 0}:${renk}`, () => {
-    const g = new Pix(54, 42), a = ne === "taksi" ? 0xffc21f : RENK[renk];
+    const g = new Pix(54, 42), a = ne === "taksi-wa" ? 0xf7faff : ne === "taksi" ? 0xffc21f : RENK[renk];
     g.r(11, 6, 32, 14, a).r(9, 10, 36, 10, a).r(12, 3, 30, 4, lt(a, 1.2)).r(13, 8, 28, 11, 0x2a4a74).r(15, 9, 5, 8, 0x8ad0f0).r(4, 19, 46, 15, a).r(4, 19, 46, 2, lt(a, 1.6)).r(4, 29, 46, 5, dk(a, 1.2)).r(6, 34, 9, 7, 0x1a1424).r(39, 34, 9, 7, 0x1a1424).r(1, 14, 5, 4, a).r(48, 14, 5, 4, a);
     if (onden) g.r(6, 22, 9, 6, 0xfff6c0).r(39, 22, 9, 6, 0xfff6c0).r(19, 23, 16, 5, 0x2a2440); else g.r(5, 22, 9, 6, 0xe0203a).r(40, 22, 9, 6, 0xe0203a);
     g.r(19, 29, 16, 5, 0xf4f0fa).r(21, 31, 12, 1, 0x2a2440);
     if (ne === "taksi") { g.r(20, 0, 14, 4, 0x1a1424).r(22, 1, 10, 2, 0xffe04a); for (let i = 0; i < 11; i++) g.r(5 + i * 4, 28, 2, 2, 0x1a1424); }
+    if (ne === "taksi-wa") {
+      g.r(19, 0, 16, 5, OUT).r(20, 0, 14, 4, 0xfff4ba).r(19, 29, 2, 5, 0x354bc9);
+      for (const x of [22, 25, 29, 31]) g.r(x, 1, 1, 2, OUT);
+      for (const x of [4, 46]) g.r(x, 19, 4, 2, 0xffd028).r(x, 21, 4, 2, 0xdb2139);
+    }
     return g.line();
   });
 }
@@ -94,6 +101,21 @@ const lineWidth2 = (t: string): number => { const g = new Pix(1, 1); return prin
 
 /** Drops that run down a pane, and the wiper that takes them away. */
 function silecek(c: Ctx, q: Sahne, x: number, y: number, w: number, h: number, n: number): void {
+  // Condensation collects along the seals. Leave the middle of the glass clear.
+  if (q.il === "varsova" && q.kar) camdan(c, x, y, w, h, () => {
+    for (let i = 0; i < w; i += 3) {
+      const d = Math.min(i, w - i), rim = Math.round(h * 0.24 / (1 + d / 14) + rnd(q, i, 417) * 2);
+      c.fillStyle = "#c0e6ff45";
+      c.fillRect(x + i, y, 3, rim + 2); c.fillRect(x + i, y + h - rim, 3, rim);
+      c.fillStyle = "#ecfaff80";
+      c.fillRect(x + i, y, 3, rim >> 1); c.fillRect(x + i, y + h - (rim >> 1), 3, rim >> 1);
+      if (i % 9 === 0) c.fillRect(x + i + 1, y + rim - 1, 1, 2);
+    }
+    for (let j = 0; j < h; j += 4) {
+      const rim = Math.round(w * 0.045 + 7 * (2 * j / h - 1) ** 2 + rnd(q, j, 418) * 3);
+      c.fillStyle = "#bce4ff55"; c.fillRect(x, y + j, rim, 4); c.fillRect(x + w - rim, y + j, rim, 4);
+    }
+  });
   if (!q.yagmur) return;
   camdan(c, x, y, w, h, () => {
     c.fillStyle = q.kar ? "#ffffff" : "#c8e4ff";
@@ -155,6 +177,22 @@ const el = (L: Look, kis: boolean, sag: boolean): HTMLCanvasElement => pic(`yol:
 });
 
 // ---- a taxi -------------------------------------------------------------------------------------------------------------
+const warsawPlate = (q: Sahne): string => `WA ${100 + Math.floor(mod(q.tohum, 900))}SE`;
+/** A reminder of the cab's registration above the seat pocket. */
+function taxiCard(q: Sahne): HTMLCanvasElement {
+  const plate = warsawPlate(q);
+  return pic(`yol:wa:kart:${plate}`, () => {
+    const g = new Pix(54, 26);
+    g.r(0, 0, 54, 26, OUT).r(1, 1, 52, 24, 0xf6f8ff).r(1, 1, 52, 2, 0xffce25).r(1, 3, 52, 2, 0xdf2135);
+    // The white cab in profile, with the two colours along the doors.
+    g.r(36, 6, 6, 2, 0xffbc28).r(32, 8, 14, 5, 0x323652).r(28, 11, 22, 6, 0x323652).r(29, 11, 20, 5, 0xffffff);
+    g.r(33, 9, 5, 3, 0x70bddb).r(39, 9, 6, 3, 0x70bddb).r(31, 13, 16, 1, 0xffc323).r(31, 14, 16, 1, 0xe92739);
+    for (const wheel of [33, 45]) g.e(wheel, 16, 2, 2, OUT);
+    print(g, 3, 6, "TAXI", OUT);
+    print(g, 5, 16, plate, OUT);
+    return g;
+  });
+}
 export function takside(c: Ctx, q: Sahne): void {
   const Y = Math.min(q.H, 236), oy = Math.round((q.H - Y) * 0.46), ust = oy + 22, dash = oy + Math.round(Y * 0.6), ufuk = ust + Math.round((dash - ust) * 0.46), l = isik(q), hop = q.hiz > 0.15 ? Math.round(Math.sin(q.s * 10) * 0.6 + Math.sin(q.s * 3.7) * 0.6) : 0,
     sx = Math.round(q.W * (q.W > 260 ? 0.3 : 0.27)), yx = Math.round(q.W * (q.W > 260 ? 0.72 : 0.79)), kx = q.W * 0.52 + Math.sin(q.yol / 260) * 9, gece = l.dark > 0.35, L = q.o ?? q.ben;
@@ -166,9 +204,17 @@ export function takside(c: Ctx, q: Sahne): void {
   c.fillStyle = "#130b1b"; c.fillRect(0, dash + 2, q.W, q.H);
   c.fillStyle = css(d); c.fillRect(0, dash + 4, q.W, q.H - dash);
   c.fillStyle = css(lt(d, 0.7)); c.fillRect(0, dash + 4, q.W, 3);
-  const mx = Math.round((sx + yx) / 2), yz = q.sayac ?? "4,00", mw = Math.max(48, wordWidth(yz) + 22);
-  c.drawImage(pic(`yol:sayac:${yz}:${Math.floor(q.s * 2) % 2}`, () => { const g = new Pix(mw, 30); g.r(0, 0, mw, 30, OUT).r(1, 1, mw - 2, 28, 0x2a2440).r(4, 4, mw - 8, 15, 0x1a0408).put(word(yz, 0xff4a3a), mw - 8 - wordWidth(yz), 8).put(word("₺", 0xff4a3a), 7, 8).r(5, 22, 5, 4, Math.floor(q.s * 2) % 2 ? 0x4aff8a : 0x1f6a3a).r(13, 22, 14, 4, 0xe0a030); return g; }), mx - Math.round(mw / 2), dash + 9);
-  isilti(c, mx, dash + 20, 26, "#ff4030", gece ? 0.8 : 0.35);
+  const wa = q.il === "varsova", mx = Math.round((sx + yx) / 2), yz = q.sayac ?? "4,00", mw = Math.max(48, wordWidth(yz) + (wa ? 27 : 22));
+  // On a narrow screen the driver's shoulder hides a recessed meter. Mount this one on top of the dash.
+  const meterX = wa ? Math.min(q.W - mw - 5, Math.max(sx + 37, mx - Math.round(mw / 2))) : mx - Math.round(mw / 2), meterY = wa ? dash - 31 : dash + 9;
+  if (wa) { c.fillStyle = "#1c1430"; c.fillRect(meterX + (mw >> 1) - 5, dash - 2, 10, 6); }
+  c.drawImage(pic(`yol:sayac:${wa ? "wa:" : ""}${yz}:${Math.floor(q.s * 2) % 2}`, () => {
+    const g = new Pix(mw, 30);
+    g.r(0, 0, mw, 30, OUT).r(1, 1, mw - 2, 28, 0x2a2440).r(4, 4, mw - 8, 15, 0x1a0408).put(word(yz, 0xff4a3a), mw - 8 - wordWidth(yz), 8);
+    if (wa) print(g, 7, 9, "zł", 0xff7950); else g.put(word("₺", 0xff4a3a), 7, 8);
+    return g.r(5, 22, 5, 4, Math.floor(q.s * 2) % 2 ? 0x4aff8a : 0x1f6a3a).r(13, 22, 14, 4, 0xe0a030);
+  }), meterX, meterY);
+  isilti(c, wa ? meterX + (mw >> 1) : mx, meterY + 11, 26, "#ff4030", gece ? 0.8 : 0.35);
   c.fillStyle = "#130b1b"; c.fillRect(mx - 22, dash + 44, 44, 13); c.fillStyle = "#6ff0e8"; for (let i = 0; i < 9; i++) { const h = 2 + Math.round(Math.abs(Math.sin(q.s * 6 + i * 1.3)) * 7); c.fillRect(mx - 18 + i * 4, dash + 55 - h, 3, h); }
   // the wheel beyond him, and him
   c.drawImage(pic("yol:simit", () => { const g = new Pix(70, 40); for (let a = Math.PI; a < Math.PI * 2; a += 0.012) for (let r = 28; r < 33; r++) g.p(Math.round(35 + Math.cos(a) * r), Math.round(36 + Math.sin(a) * r * 0.9), r < 30 ? 0x6a5a88 : 0x2a2140); return g.line(); }), sx - 35, dash - 12);
@@ -176,6 +222,7 @@ export function takside(c: Ctx, q: Sahne): void {
   // two seats before one: the backs of them, with their headrests
   const koltuk = gece ? 0x2a1f48 : 0x5a4a7a, K = pic(`yol:koltuk:${koltuk}`, () => { const g = new Pix(92, 200); g.r(8, 34, 76, 166, koltuk).e(46, 40, 38, 14, koltuk).r(10, 44, 3, 150, lt(koltuk, 1)).r(78, 44, 5, 150, dk(koltuk)).r(30, 0, 32, 24, lt(koltuk, 0.5)).e(46, 3, 16, 5, lt(koltuk, 0.9)).r(37, 22, 3, 12, 0xb8b0d0).r(52, 22, 3, 12, 0xb8b0d0); for (let y = 60; y < 200; y += 22) g.r(14, y, 62, 1, dk(koltuk, 0.6)); g.r(20, 92, 52, 30, dk(koltuk, 0.7)).r(20, 92, 52, 2, lt(koltuk, 0.6)).r(30, 82, 20, 16, 0xfff2dc).r(33, 85, 12, 2, 0xb8a8c8).r(33, 89, 9, 2, 0xb8a8c8); return g.line(); });
   c.drawImage(K, sx - 46, dash + 12 + hop); c.drawImage(K, yx - 46, dash - 2 + hop);
+  if (wa) c.drawImage(taxiCard(q), sx - 28, Math.min(q.H - 29, dash + 53) + hop);
   // one's own hands: a telephone, with the way on it
   const ex = q.W > 260 ? Math.round(q.W * 0.52) : Math.round(q.W * 0.53), ey = Math.min(q.H - 50, dash + 66);
   c.drawImage(pic("yol:telefon", () => new Pix(34, 54).r(0, 0, 34, 54, 0x1a1424).r(2, 3, 30, 46, 0x24345e).r(2, 14, 30, 5, 0x4a6a9a).r(12, 3, 5, 46, 0x4a6a9a).r(24, 19, 4, 30, 0x4a6a9a).r(14, 6, 1, 40, 0xff6fb0).line()), ex - 17, ey);
@@ -251,7 +298,7 @@ export function misafir(c: Ctx, q: Sahne): void {
     k = ara(q.t, 0.26, 0.86), sira_ = Math.floor(k * n), konusan = q.agiz && k > 0.05 && k < 0.95 ? (mod(q.s, 1.9) < 1.3 ? q.agiz : "") : n && k > 0 && k < 1 && mod(k * n, 1) > 0.06 && mod(k * n, 1) < 0.7 ? (sira_ % 2 ? "ben" : "o") : "";
   cadde(c, q, { x: 0, w: q.W, ufuk, alt: q.H + 20, kx: q.W / 2, geri: true });
   // the car itself, coming along with us: 176 wide, glass above, lamps below
-  const W = 184, x = mx - W / 2, y = oy - 62 + hop, plaka = `${{ ankara: "06", izmir: "35" }[q.il] ?? "34"} SE ${10 + (q.tohum % 89)}`, C = pic(`yol:onden:${q.renk}:${plaka}`, () => {
+  const W = 184, x = mx - W / 2, y = oy - 62 + hop, plaka = q.il === "varsova" ? warsawPlate(q) : `${{ ankara: "06", izmir: "35" }[q.il] ?? "34"} SE ${10 + (q.tohum % 89)}`, C = pic(`yol:onden:${q.renk}:${plaka}`, () => {
     const g = new Pix(W, 124);
     for (let i = 0; i < 52; i++) g.r(24 - Math.round(i * 0.24), 4 + i, 136 + Math.round(i * 0.48), 1, boya);
     g.r(30, 0, 124, 5, lt(boya, 1.2)).r(6, 54, 172, 46, boya).e(16, 62, 12, 10, boya).e(168, 62, 12, 10, boya).r(8, 54, 168, 3, lt(boya, 1.8)).r(22, 57, 140, 9, lt(boya, 0.7)).r(60, 57, 2, 18, dk(boya, 0.6)).r(122, 57, 2, 18, dk(boya, 0.6)).r(4, 92, 176, 12, dk(boya, 1.3)).r(8, 104, 168, 5, OUT);

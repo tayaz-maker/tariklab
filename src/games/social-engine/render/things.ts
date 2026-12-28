@@ -671,12 +671,54 @@ function yeniTram(lit: boolean): Pix {
   g.r(1, 30, 2, 3, hex("#fff6c0")).r(121, 30, 2, 3, hex("#fff6c0")).r(16, 43, 14, 2, c.dark).r(94, 43, 14, 2, c.dark);
   return g;
 }
-export function tram(lit: boolean, yeni = false): Thing {
-  const key = `tram${lit}${yeni}`;
+/** Warsaw's low-floor tram. Both cabs have a curved yellow rim around a dark windscreen. */
+function warsawTram(lit: boolean, snow: boolean): Pix {
+  const g = new Pix(124, 50), yellow = hex("#ffcd26"), red = hex("#d32439"), frame = hex("#18192a"),
+    glass = lit ? hex("#ffdb8c") : hex("#365775"), gleam = lit ? c.cream : c.glass, ice = hex("#e6f5ff");
+  // The pantograph, roof boxes and the red strip above the windows.
+  g.r(51, 0, 21, 1, c.iron).l(61, 1, 67, 4, c.iron).l(67, 4, 54, 7, c.iron);
+  for (const x of [19, 82]) {
+    g.r(x, 3, 23, 5, c.iron).r(x + 1, 3, 21, 1, c.steel);
+    for (let i = 2; i < 20; i += 3) g.r(x + i, 4, 1, 3, frame);
+  }
+  g.r(10, 6, 104, 35, yellow).r(5, 9, 114, 32, yellow).r(2, 13, 120, 26, yellow).r(1, 20, 122, 16, yellow);
+  g.r(6, 9, 112, 3, red).r(10, 6, 104, 4, red).r(12, 6, 100, 1, lt(red, 2)).r(13, 12, 98, 1, lt(yellow, 2));
+  g.r(3, 14, 118, 15, frame).r(2, 18, 120, 11, frame).r(14, 29, 96, 1, lt(yellow));
+  g.r(4, 39, 116, 3, dk(yellow)).r(7, 42, 110, 2, frame);
+  for (const x of [14, 25, 51, 63, 89, 100]) {
+    g.r(x, 15, 10, 12, glass).r(x, 15, 2, 12, gleam).l(x + 2, 21, x + 7, 16, lt(glass, 1.5));
+    g.e(x + 6, 23, 2, 2, c.iron).r(x + 3, 25, 6, 2, c.iron);
+    if (snow) g.r(x, 15, 10, 2, ice).r(x + 8, 17, 2, 4, c.steel).p(x + 8, 22, ice).r(x, 24, 3, 3, ice);
+  }
+  for (const x of [36, 77]) {
+    g.r(x, 13, 11, 28, frame);
+    for (const u of [x + 1, x + 6]) {
+      g.r(u, 15, 4, 12, glass).r(u, 28, 4, 9, dk(glass, 2)).p(u + 1, 29, yellow);
+      if (snow) g.r(u, 15, 4, 2, ice).p(u, 17, ice);
+    }
+    g.r(x, 40, 11, 1, yellow);
+  }
+  for (const x of [47, 74]) g.r(x, 7, 3, 35, c.iron).r(x + 1, 8, 1, 33, frame);
+  for (const x of [14, 92]) {
+    g.r(x, 34, 18, 1, dk(yellow)).r(x + 2, 36, 14, 1, dk(yellow)).r(x + 2, 43, 14, 2, c.dark);
+  }
+  for (const x of [3, 112]) {
+    g.r(x, 15, 9, 12, hex("#57839e")).r(x, 15, 9, 2, c.glass).l(x + 1, 26, x + 6, 20, frame);
+    g.r(x, 31, 9, 3, frame).r(x + 2, 32, 5, 1, lit ? c.white : c.steel);
+  }
+  if (snow) {
+    g.r(9, 6, 106, 2, ice).r(11, 5, 23, 2, c.white).r(63, 5, 38, 2, c.white);
+    for (const x of [19, 82]) g.r(x, 2, 23, 2, ice).r(x + 3, 1, 13, 1, c.white);
+    for (const x of [4, 113]) g.r(x, 14, 7, 2, ice).r(x, 16, 2, 3, ice);
+  }
+  return g;
+}
+export function tram(lit: boolean, yeni = false, il?: string, kar = false): Thing {
+  const warsaw = yeni && il === "varsova", key = warsaw ? `tramWarsaw${lit}${kar}` : `tram${lit}${yeni}`;
   let t = kept.get(key);
   if (t) return t;
   if (yeni) {
-    const g = yeniTram(lit).line(OUT);
+    const g = (warsaw ? warsawTram(lit, kar) : yeniTram(lit)).line(OUT);
     kept.set(key, (t = { g, cv: g.canvas(), ox: -62, oy: -45, sh: [2, 1, 60, 4] }));
     return t;
   }
