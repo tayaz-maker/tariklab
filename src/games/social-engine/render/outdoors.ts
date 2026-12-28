@@ -28,6 +28,8 @@ const DECOR: Decor[] = [
   { k: "car", x: -3.2, y: 25.4, a: 2 }, { k: "car", x: -8.4, y: 25.4, a: 6 }, { k: "car", x: 123.4, y: 25.4, a: 1 }, { k: "car", x: 128.6, y: 25.4, a: 3 },
   { k: "flowers", x: 34.4, y: 23.25, a: 0 }, { k: "flowers", x: 35.25, y: 23.6, a: 1 }, { k: "flowers", x: 34.95, y: 22.7, a: 2 }, { k: "flowers", x: 35.8, y: 22.95, a: 0 },
   ...TRAM_XS.map((x) => ({ k: "stop", x: x + 1.7, y: 9.84 })),
+  // where one waits for the bus by the canal, and the white shuttle to the coaches (world/areas/daramcik.duraklar.ts)
+  { k: "kanal", x: 42.05, y: 8.75 }, { k: "ruzgar", x: 111.9, y: 13.2 },
   // the park: two swings and a sandpit
   { k: "kumluk", x: 64.9, y: 15.7 }, { k: "salincak", x: 67, y: 18.6 },
   ...DIKILI,

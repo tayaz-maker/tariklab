@@ -18,6 +18,22 @@ const agac = (x: number, y: number): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  camDurak: {
+    w: 62, h: 44, ox: 0, oy: -44, sh: [31, 41, 29, 2],
+    ciz: [
+      ["blok", 5, 10, 52, 29, "#263850"],
+      ...her([25, 41], x => [["r", x, 13, 14, 24, "#79b5ba"], ["l", x + 1, 22, x + 9, 14, "#bbeced"], ["r", x, 25, 14, 2, "#97fff6"]]),
+      ["blok", 7, 14, 16, 21, "#fff5d1"], ["r", 9, 16, 12, 3, "#137586"],
+      ...her([21, 24, 27, 30], y => [["r", 9, y, 4, 1, "#a83642"], ["r", 15, y, 6, 1, "#344561"]]),
+      ...her([5, 54], x => [["blok", x, 11, 3, 31, "#263850"], ["r", x, 12, 1, 29, "#98cbcd"]]),
+      ...her([29, 49], x => [["r", x, 36, 3, 7, "#253452"]]),
+      ["blok", 27, 31, 25, 3, "#9b5845"], ["blok", 26, 36, 27, 3, "#e2a467"],
+      ["r", 2, 4, 58, 3, "#2ecbbb"], ["r", 5, 3, 52, 1, "#86fff2"],
+      ["blok", 2, 5, 58, 9, "#05848d"], ["r", 3, 5, 56, 1, "#62fae4"], ["harf", 11, 6, "GÜLHANE", "#ffffdf"],
+    ],
+    gece: [["r", 6, 14, 49, 1, "#c8fffb"], ["r", 9, 16, 12, 1, "#afe5ef"]],
+    parlak: [[3, 6, 56, 7], [8, 15, 14, 19]], projektor: [[30, 21, 24, "#66ece1"]],
+  },
   // The open street of the Arasta, kilims hung out over the low shop fronts.
   arasta: {
     w: 136, h: 96, ox: 0, oy: 0,

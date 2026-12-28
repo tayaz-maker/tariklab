@@ -224,8 +224,8 @@ export const semt: Semt = {
         ["ESMA", "SULTAN"], ["MUALLİM", "NACİ CD."], ["KURUÇEŞME", "YOLU"], ["KURUÇEŞME", "PARKI"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
-        { k: "sundurma", x: 21, y: 25 }, { k: "taki", x: 44, y: 16 }, { k: "cesme", x: 50, y: 18 },
-        { k: "kopru", x: 69.85, y: 20 }, { k: "iskele", x: 45, y: 30 }, { k: "karsi", x: 68, y: 34 },
+        { k: "camDurak", x: 21.55, y: 25 }, { k: "taki", x: 44, y: 16 }, { k: "cesme", x: 50, y: 18 },
+        { k: "kopru", x: 69.85, y: 20 }, { k: "iskele", x: 45, y: 34.3 }, { k: "karsi", x: 68, y: 34 },
         { k: "cinar", x: 108, y: 18 }, { k: "olta", x: 78, y: 27.5 }, { k: "bayrak", x: 83, y: 9.7 }, { k: "dolmus", x: 28, y: 25.3 },
         { k: "levha", x: 5, y: 25, a: 0 }, { k: "levha", x: 16, y: 25, a: 1 }, { k: "levha", x: 26, y: 25, a: 2 },
         { k: "levha", x: 34, y: 25, a: 3 }, { k: "levha", x: 41, y: 25, a: 4 }, { k: "levha", x: 49, y: 25, a: 5 },

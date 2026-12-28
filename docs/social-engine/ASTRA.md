@@ -26,7 +26,7 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 
 | No | İş | Durum |
 |---|---|---|
-| 1 | [Durakların binası](#1-durakların-binası) | **Bekliyor** |
+| 1 | [Durakların binası](#1-durakların-binası) | **Bitti** (PR #580, denetlendi, `social-engine-k0` içinde) |
 | 2 | [İstanbul'un kalan beş semti](#2-istanbulun-kalan-beş-semti) | **Bekliyor** (limit 28 Aralık 2026'da yenilendi) |
 | 3 | [Metrobüs durakları](#3-metrobüs-durakları) | **Bekliyor** |
 | 4 | [Havalimanı sahneleri](#4-havalimanı-sahneleri) | **Bekliyor** |
@@ -43,7 +43,7 @@ Sahibi (28 Aralık 2026, 01:28): "oyunda ulaşım noktaları tam belli olmuyor d
 
 - **Otobüs durağı:** camlı sundurma, bank, saat panosu; şehrin rengiyle (İstanbul turkuaz, Ankara kırmızı, İzmir mavi). Önünden geçilir, içine girilmez.
 - **Metro girişi:** aşağı inen merdiven ya da yürüyen merdiven, korkuluk, ışıklı saçak; gerçek girişi nasılsa öyle (cam kutu, taş kemer, asansör kulesi).
-- **İskele:** kendi binası, bekleme kapısı, bağlama babaları.
+- **İskele:** kendi binası, bekleme kapısı, bağlama babaları. **Bina halkanın güneyinde durur**, çatısı halkanın altında başlar; oyuncu arkasında kaybolmaz.
 - **Otogar servisi:** beyaz servis otobüsü ve bavullar.
 
 **Bugün yapısı olmayanlar, önce bunlar:** Kadıköy İskelesi, Konak durakları (sundurma yok), Bornova aktarma durağı (sundurma yok). **Sonra gözden geçir:** `merdiven` ve `sundurma` resmi semtten semte aynı kalanlar; en az metro girişleri kendi semtine benzesin (Taksim, Üsküdar, Karaköy, Kızılay, Konak, Üçyol). Daramcık'ın Kanal durağı ve Rüzgâr Turizm servisi için yalnız resmi yaz (`Resim`, yeni dosya `world/areas/daramcik.duraklar.ts`); yerine Claude koyar.
@@ -133,3 +133,4 @@ Stare Miasto (`staremiasto` · `stm`, ilçesi `srodmiescie`, durağı `Ratusz Ar
 | Çankaya; Ankara'nın yedisi; İzmir'in sekizi | 26–27 Aralık 2026, canlıda |
 | Araçların resmi (#572 içeriği) | 27 Aralık 2026, canlıda |
 | İstanbul'un on yedisi | 27–28 Aralık 2026, canlıda |
+| Durakların binası, bütün şehirler (#580) | 28 Aralık 2026, `social-engine-k0` içinde. Claude iskele binalarını halkanın güneyine aldı, Daramcık'ın iki çizimini yerleştirdi, Keçiören'in bankını ve Kuğulu Park levhasını kaydırdı |

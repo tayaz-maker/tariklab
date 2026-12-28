@@ -1,1 +1,0 @@
-export{j as gec}from"./world-C8BPSaDn.js";

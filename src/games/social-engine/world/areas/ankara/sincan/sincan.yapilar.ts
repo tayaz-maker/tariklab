@@ -25,6 +25,25 @@ const tulip = (x: number, y: number, color: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // The glass at Lale Meydanı has a red tulip on either side of the bench.
+  laleBekleme: {
+    w: 78, h: 46, ox: 0, oy: -46, sh: [39, 42, 36, 3],
+    ciz: [
+      ["r", 5, 12, 68, 28, "#366086"], ["r", 7, 14, 64, 18, "#669cab"],
+      ...her([10, 31, 52], (x) => [["l", x, 25, x + 9, 16, "#8ccad2"], ["l", x, 22, x + 6, 16, "#c5e3e7"]]),
+      ["r", 6, 25, 66, 2, milk], ["r", 7, 17, 15, 20, ink], ["r", 9, 19, 11, 16, milk], ["r", 9, 19, 11, 3, red],
+      ...her([23, 26, 29, 32], (y) => [["r", 10, y, 5, 1, steel], ["r", 17, y, 2, 1, "#b32038"]]),
+      ...her([4, 23, 50, 71], (x) => [["blok", x, 13, 3, 30, steel], ["r", x, 38, 3, 5, ink]]),
+      ...her([30, 62], (x) => [
+        ["r", x, 23, 1, 6, milk], ["l", x, 28, x + 3, 26, milk], ["r", x - 2, 20, 5, 3, red],
+        ["r", x - 2, 18, 1, 2, red], ["r", x + 2, 18, 1, 2, red], ["p", x, 19, red],
+      ]),
+      ...her([32, 60], (x) => [["r", x, 34, 3, 10, ink]]),
+      ["blok", 29, 31, 38, 4, "#e28d46"], ["blok", 28, 36, 40, 4, "#d07430"],
+      ["blok", 1, 2, 76, 13, "#cb1d32"], ["r", 5, 14, 67, 1, "#851736"], ["harf", 6, 4, "LALE MEYDANI", milk],
+    ],
+    parlak: [[4, 3, 70, 11], [8, 18, 13, 18]], gece: [["r", 7, 15, 63, 1, cyan]], projektor: [[37, 25, 34, "#9befff"]],
+  },
   // The little train of the park: an engine with a face of brass and two carriages (sincan.mulk.ts).
   tren: {
     w: 79, h: 33, ox: 0, oy: -31, sh: [39, 30, 36, 2],

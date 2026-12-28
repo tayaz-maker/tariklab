@@ -604,6 +604,7 @@ sistemleridir; sınıf arkadaşı D3'te geldi, kulüpler D8'e, semt havası W4'e
 
 ## 13. Günlük
 
+- **28 Aralık 2026, 11:54.** Sahibi: Varşova'nın halkını Claude yazsın, kendi listesi sonra eklensin. Yazıldı: 72 komşu, 6 hikâye; haritadan önce, ayrı dosyada. Astra durakların binasını bitirdi (#580); denetlendi, on bir iskelede oyuncu binanın arkasında kalıyordu, düzeldi.
 - **28 Aralık 2026, G2a.** Uçak, karakolun verdiği pasaportu tanımıyordu; ikisi birleşti. Yurt dışında doksan gün sayılıyor, fazla kalan çıkarken öğreniyor.
 - **28 Aralık 2026, 11:30.** Astra'nın limiti yenilendi (sahibi). Ertelenen İstanbul semtleri açıldı: durakların binasından sonra Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir, Emirgan; Varşova onların arkasında **[Öneri]**.
 - **28 Aralık 2026, V4 ve V5.** Uçak yazıldı: dört havalimanı, uydurma dört şirket, pasaport memuru. Sahibi Daramcık'tan nasıl çıkılacağını bulamadı; haritadaki listede otobüs durağı hiç yokmuş. Her durağa tabela, iki haritaya işaret, kenara ok ve **Rota** geldi. Kadıköy'e artık tramvayla gidilir: Daramcık onun mahallesidir **[Karar]** (02:02). Astra'nın sırası ve kuralları [ASTRA.md](ASTRA.md)'de. **Yayınlanmadı [Karar]** (01:09, 01:28, 01:31).

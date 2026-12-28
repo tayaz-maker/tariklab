@@ -238,7 +238,7 @@ export const semt: Semt = {
       yazilar: { bufe: "GEVREK" },
       decor: [
         { k: "ahir", x: 14.4, y: 20.1 },
-        { k: "pazar", x: 31.4, y: 14.8 }, { k: "at", x: 15, y: 24.6 }, { k: "sundurma", x: 43.1, y: 25 },
+        { k: "pazar", x: 31.4, y: 14.8 }, { k: "at", x: 15, y: 24.6 }, { k: "sirinyerPeron", x: 43.45, y: 25 },
         { k: "dolmus", x: 34.8, y: 25.5 }, { k: "hasanaga", x: 72.9, y: 20.3 }, { k: "golet", x: 102.4, y: 14.35 }, { k: "pedalbot", x: 105.6, y: 17.1 },
         { k: "palmiye", x: 30, y: 25.5 }, { k: "palmiye", x: 62.5, y: 25.4 }, { k: "palmiye", x: 93, y: 25.3 },
         { k: "palmiye", x: 108.6, y: 25.4 }, { k: "levha", x: 6.2, y: 13, a: 0 }, { k: "levha", x: 16.1, y: 13, a: 1 },

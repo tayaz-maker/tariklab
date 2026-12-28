@@ -237,7 +237,8 @@ export const semt: Semt = {
         ["EGE", "KAMPÜS"]],
       yazilar: { bufe: "GEVREK" },
       decor: [
-        { k: "merdiven", x: 66.8, y: 18 }, { k: "sundurma", x: 29, y: 25 }, { k: "barKapi", x: 32, y: 9.3 },
+        { k: "bornovaInis", x: 66.7, y: 17.95 }, { k: "ilanPanolari", x: 29, y: 25 },
+        { k: "kampusAktarma", x: 59.65, y: 25 }, { k: "barKapi", x: 32, y: 9.3 },
         { k: "harfler", x: 53.3, y: 20.2 }, { k: "minik", x: 62, y: 16 }, { k: "bayrak", x: 85, y: 9.3 },
         { k: "bayrak", x: 94.7, y: 9.3 }, { k: "dolmus", x: 68.6, y: 25.6 }, { k: "palmiye", x: 22, y: 25.6 },
         { k: "palmiye", x: 80.3, y: 25.4 }, { k: "palmiye", x: 87, y: 25.3 }, { k: "palmiye", x: 104, y: 25.3 },

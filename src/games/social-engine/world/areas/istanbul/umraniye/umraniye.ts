@@ -229,7 +229,7 @@ export const semt: Semt = {
         ["ÇİLEK", "SOKAK"], ["KIRIM", "SOKAK"], ["DEMET", "SOKAK"], ["MARTI", "SOKAK"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
-        { k: "sundurma", x: 58, y: 25 }, { k: "merdiven", x: 42, y: 18 }, { k: "park", x: 34, y: 17 },
+        { k: "camDurak", x: 55.55, y: 25 }, { k: "carsiInis", x: 41.88, y: 17.8 }, { k: "park", x: 34, y: 17 },
         { k: "pazar", x: 32.5, y: 25.5 }, { k: "servis", x: 104, y: 25 }, { k: "salincak", x: 69.5, y: 18 },
         { k: "sandik", x: 96, y: 12 }, { k: "bayrak", x: 5, y: 9.6 }, { k: "dolmus", x: 85, y: 25 },
         { k: "levha", x: 4, y: 25, a: 0 }, { k: "levha", x: 13, y: 25, a: 1 }, { k: "levha", x: 21, y: 25, a: 2 },

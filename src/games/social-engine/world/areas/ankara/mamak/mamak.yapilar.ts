@@ -35,6 +35,27 @@ const ridge = (points: [number, number][], color: string): Komut[] =>
   });
 
 export const YAPILAR: Record<string, Resim> = {
+  // A stepped canopy and a round station clock next to the timetable.
+  mamakBekleme: {
+    w: 74, h: 46, ox: 0, oy: -46, sh: [37, 42, 35, 3],
+    ciz: [
+      ["r", 5, 12, 64, 27, "#30546f"], ["r", 8, 16, 58, 15, "#679eb7"],
+      ...her([10, 29], (x) => [
+        ["l", x, 26, x + 9, 17, "#89c9d6"], ["l", x + 4, 25, x + 12, 17, "#abdcdf"],
+        ["r", x, 27, 16, 2, milk], ["r", x + 16, 16, 2, 21, iron],
+      ]),
+      ["r", 48, 18, 16, 20, ink], ["r", 50, 20, 12, 16, "#f4e5b0"], ["r", 50, 20, 12, 3, "#cb2435"],
+      ...her([24, 27, 30, 33], (y) => [["r", 51, y, 5, 1, ink], ["r", 58, y, 3, 1, iron]]),
+      ...her([5, 66], (x) => [["blok", x, 14, 3, 30, "#9b233b"], ["r", x, 34, 3, 8, iron]]),
+      ...her([15, 38], (x) => [["r", x, 32, 3, 11, ink]]),
+      ...her([30, 33, 36], (y) => [["blok", 12, y, 31, 3, "#c77946"]]),
+      ["r", 9, 2, 56, 12, "#c52231"], ["r", 5, 5, 64, 8, "#c52231"], ["r", 2, 9, 70, 6, "#c52231"],
+      ["r", 2, 14, 70, 2, "#8d2639"], ["harf", 14, 4, "MAMAK", milk],
+      ["e", 56, 9, 7, 7, ink], ["e", 56, 9, 5, 5, milk], ["l", 56, 9, 53, 7, ink], ["l", 56, 9, 58, 6, ink],
+    ],
+    parlak: [[11, 3, 52, 12]], gece: [["r", 8, 16, 58, 1, "#ffedc5"], ["r", 50, 20, 12, 1, red]],
+    projektor: [[36, 23, 32, "#ffdd8b"]],
+  },
   // The timber cornice runs around both wings. A shallow gable over the balcony and double doors.
   kosk: {
     w: 198, h: 106, ox: 0, oy: 0,

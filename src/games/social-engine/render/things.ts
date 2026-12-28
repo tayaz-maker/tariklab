@@ -1,6 +1,7 @@
 // Everything that stands in the street or in a room and is not a person: benches, lamps, trees, carts, shelves, beds,
 // boats, the tram and the ferry. Each is drawn once, pixel by pixel, lit from the top left, with a dark line round it.
 import { hash } from "../core/rng.ts";
+import * as duraklar from "../world/areas/daramcik.duraklar.ts";
 import { CLEAR, OUT, Pix, blend, dk, hex, lt, type Ink } from "./pix.ts";
 import { word, wordWidth, write } from "./font.ts";
 import { still } from "./wheels.ts";
@@ -625,12 +626,14 @@ function statue(): ReturnType<Make> {
 }
 
 const kept = new Map<string, Thing>();
+const DURAKLAR: Record<string, Resim | undefined> = { kanal: duraklar.kanal, ruzgar: duraklar.ruzgar };
 export function thing(k: string, a = 0, snow = 0): Thing {
   // another quarter may have a thing of its own by this name, or another word on its plate; a landmark of its own keeps the snow
   const key = HERE.look ? `${HERE.id}|${k}${a}${snow ? `*${snow}` : ""}` : `${k}${a}`;
   let t = kept.get(key);
   if (!t) {
-    const own = HERE.look?.resimler?.[k],
+    // (Daramcık has no `look`: its two shelters are drawn as data as well)
+    const own = HERE.look ? HERE.look.resimler?.[k] : DURAKLAR[k],
       m = own ? resim(own, snow) : k === "statue" ? statue() : (MAKE[k] ?? MAKE.bin)(a);
     t = { ...m, cv: m.g.canvas(), lit: m.lit?.canvas() } as Thing;
     kept.set(key, t);

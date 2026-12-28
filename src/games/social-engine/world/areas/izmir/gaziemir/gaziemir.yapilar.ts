@@ -25,6 +25,29 @@ const lamp = (x: number, y: number): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // A long wing above the roadside bench and a narrow flight path across the glass at Seydiköy.
+  seydikoyDurak: {
+    w: 75, h: 45, ox: 0, oy: -45, sh: [37, 41, 35, 3],
+    ciz: [
+      ["r", 6, 11, 61, 27, blue], ["r", 8, 12, 57, 22, "#6496be"],
+      ...her([24, 38, 52], (x) => [
+        ["r", x, 12, 2, 23, "#315f89"], ["l", x + 2, 25, x + 12, 15, sky],
+        ["l", x + 6, 25, x + 12, 19, "#9cdce4"],
+      ]),
+      ["l", 27, 27, 47, 22, milk], ["l", 48, 22, 60, 19, milk],
+      ["l", 53, 17, 57, 20, milk], ["l", 57, 20, 54, 24, milk],
+      ...her([5, 64], (x) => [["blok", x, 11, 4, 31, slate], ["r", x - 1, 39, 6, 3, ink]]),
+      ["blok", 11, 15, 12, 19, milk], ["r", 13, 17, 8, 3, red],
+      ...her([22, 25, 28, 31], (y) => [["r", 13, y, 8 - y % 4, 1, blue]]),
+      ...her([29, 56], (x) => [["r", x, 33, 3, 9, ink], ["r", x - 1, 40, 5, 2, slate]]),
+      ["blok", 26, 30, 35, 7, wood], ["r", 27, 31, 33, 2, "#e5984f"], ["r", 27, 34, 33, 1, cream],
+      ["blok", 2, 6, 70, 7, blue], ["r", 5, 4, 56, 3, "#4087bd"], ["r", 7, 2, 33, 2, sky],
+      ["r", 5, 12, 62, 1, mint], ["r", 37, 5, 31, 10, ink], ["harf", 39, 5, "07:20", gold],
+      ...her([10, 16, 22, 28], (x) => [["l", x, 10, x + 3, 7, milk]]),
+    ],
+    gece: [["r", 6, 12, 30, 1, mint], ["r", 40, 15, 24, 1, mint]],
+    parlak: [[37, 5, 31, 10], [11, 15, 12, 19], [6, 12, 30, 1]], projektor: [[41, 24, 29, "#79cfff"]],
+  },
   // Ribbed A hall and the tall, open portico. The pennants turn with the approach road.
   fuar: {
     w: 240, h: 124, ox: 0, oy: 0,

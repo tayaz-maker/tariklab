@@ -233,9 +233,9 @@ export const semt: Semt = {
         ["KÜÇÜK", "BEBEK"], ["YOKUŞ", "BAŞI"], ["AŞİYAN", "YOKUŞU"], ["AŞİYAN", "FÜNİKÜLER"]],
       yazilar: { bufe: "SİMİT" },
       decor: [
-        { k: "sundurma", x: 64, y: 25 }, { k: "merdiven", x: 106, y: 19 }, { k: "basamak", x: 101, y: 16 },
+        { k: "camDurak", x: 64.55, y: 25 }, { k: "asiyanF4", x: 105.7, y: 18.9 }, { k: "basamak", x: 101, y: 16 },
         { k: "vale", x: 60.5, y: 25 }, { k: "park", x: 38, y: 16 }, { k: "burun", x: 17, y: 28.5 },
-        { k: "iskele", x: 54, y: 30 }, { k: "koy", x: 70, y: 33.5 }, { k: "karsi", x: 94, y: 34 },
+        { k: "iskele", x: 54, y: 33.6 }, { k: "koy", x: 70, y: 33.5 }, { k: "karsi", x: 94, y: 34 },
         { k: "bayrak", x: 70, y: 9.7 }, { k: "dolmus", x: 80, y: 25.5 }, { k: "levha", x: 5, y: 25, a: 0 },
         { k: "levha", x: 14, y: 25, a: 1 }, { k: "levha", x: 24, y: 25, a: 2 }, { k: "levha", x: 32, y: 25, a: 3 },
         { k: "levha", x: 41, y: 25, a: 4 }, { k: "levha", x: 51, y: 25, a: 5 }, { k: "levha", x: 58, y: 25, a: 6 },

@@ -45,7 +45,7 @@ iki cadde haritanın bir ucundan öbürüne, boş toprak en çok yüzde sekiz. K
 | `kisiler` | En az 28 komşu. `P(kimlik, ad, hitap, yaş, ev, görünüş, kalkış, yatış, sosyallik, uğraşlar, iş)` (`world/kisi.ts`) |
 | `kadinlar` | Kadın olanların kimlikleri (portre ve ses için) |
 | `kediler` | En az 2: `[kimlik, ad, renk 0–5]` |
-| `kapilar` | Nereden gelinip gidilir: `iskele` (yalnız denizi olan yerde), `durak`, `metro`, `metrobus` (yalnız `world/metrobus.ts: MB` içindeki semtlerde; oradaysa zorunlu), `otogar` (şehirler arası; her şehirde **bir** yerde, listede `otogar: true` yazanda), `yaya` (aynı ilçenin öbür semtine yürüyen yol). İlki boş ve açık bir yerde dursun. **Tabelayı oyun koyar** (direk, renk, halka, haritadaki işaret): her kapının hücresi ve iki yanındaki birer hücre boş kalsın, yapının üstüne ayrıca "METRO" ya da "OTOBÜS" yazma. `tramvay` kapısı yazılmaz, Daramcık ile Kadıköy'ün tramvayı içindir |
+| `kapilar` | Nereden gelinip gidilir: `iskele` (yalnız denizi olan yerde), `durak`, `metro`, `metrobus` (yalnız `world/metrobus.ts: MB` içindeki semtlerde; oradaysa zorunlu), `otogar` (şehirler arası; her şehirde **bir** yerde, listede `otogar: true` yazanda), `yaya` (aynı ilçenin öbür semtine yürüyen yol). İlki boş ve açık bir yerde dursun. **Tabelayı oyun koyar** (direk, renk, halka, haritadaki işaret): her kapının hücresi ve iki yanındaki birer hücre boş kalsın, yapının üstüne ayrıca "METRO" ya da "OTOBÜS" yazma. İskele binası kapının güneyinde durur: çatısı halkanın altında başlar. `tramvay` kapısı yazılmaz, Daramcık ile Kadıköy'ün tramvayı içindir |
 | `imza` | Semti kendisi yapan beş cümle: yer, ses, hava, yılda bir gün, başka yerde olmayan geçim. `yer` ilk gelişte ekranda okunur |
 | `own` | Her komşunun kendi gününe dair üçer cümlesi |
 | `bio` | Tanıştıkça anlattıkları: tam üç cümle, birbirinin devamı |
@@ -91,7 +91,7 @@ Bir yeri o yapan, içinde ne **olduğu** kadar ne **olmadığıdır**. Hangi il�
 Örnek dosya: `cankaya.mekanlar.ts` (altı mekân). Biçim: `world/areas/mekan.ts` içindeki `Mekan` ve `Eylem`; kuralları oyun yürütür (`sim/play/mekan.ts`), sen yalnız yazarsın.
 
 - **En az beş mekân**, her biri başka türden; dördü ilçenin kendi listesinden. En az biri akşam dokuzdan sonra açık. En az iki iş bir komşuyla (`biri`), en az iki iş zarla (`zar`).
-- **Görünür olsun.** `yer`: ya kapısı güneyinde duran bir bina, ya da dört karo içinde duran kendi çizimin (merdivenli neon kapı, sandal, kabin, tezgâh). Gece yerleri için hazır çizim var: `neonKapi("TEL KOPTU", "#2fd6a0", "#ffe9a8", "saz")`; `decor`daki y, ayağının bastığı çizgidir (binanın güney duvarı).
+- **Görünür olsun.** `yer`: ya kapısı güneyinde duran bir bina, ya da kenarı üç karodan yakın kendi çizimin (merdivenli neon kapı, sandal, kabin, tezgâh). Gece yerleri için hazır çizim var: `neonKapi("TEL KOPTU", "#2fd6a0", "#ffe9a8", "saz")`; `decor`daki y, ayağının bastığı çizgidir (binanın güney duvarı).
   Yalnız resim olan şeye hayat ver: teleferik binilsin, sandal açılsın, müze gezilsin, park oturulsun.
 - `x`, `y`: önünde durulan boş hücre. Bir tezgâha ya da başka mekâna 1,4 karodan yakın olmasın.
 - **`isler`**: iki-altı iş. `ad` düğmede yazar (en çok 34 harf, fiil), `dk` süresi, `tl` 2017 lirasıyla fiyatı (yazıda fiyat geçmez), `enerji`, `kere` günde kaç kez, `saat`, `mevsim`, `acik: true` (yağmurda, fırtınada olmaz).
