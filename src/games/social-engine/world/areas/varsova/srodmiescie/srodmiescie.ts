@@ -288,6 +288,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
   kapilar: [
     { tur: "durak", ad: "Centrum · tramvay ve otobüs", x: 60.5, y: 23.55 },
     { tur: "metro", ad: "Centrum · M1", x: 68.5, y: 24.5 },
+    { tur: "yaya", ad: "Nowy Świat · Stare Miasto", x: 116.5, y: 11.5 },
   ],
   imza: {
     yer: "Garın altından geçip sarayın saatine çıkarsın. Kaldırımla aranda üç kat var.",

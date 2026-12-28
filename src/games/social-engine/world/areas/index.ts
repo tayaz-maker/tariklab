@@ -96,6 +96,8 @@ export const SEMTLER: Kayit[] = [
     haber: "İçerenköy’den yukarı bakınca önce vinçleri görürsün. Akşam servisleri dönünce çarşıdaki son masa boşalır." },
   { id: "emirgan", on: "emg.", ad: "Emirgan", ilce: "sariyer", sube: "Revak Han", getir: () => import("./istanbul/sariyer/emirgan.ts"),
     haber: "Vapurdan inince çay bahçesi, yukarıda üç köşk. Lale zamanı tepeden deniz görünür de korunun toprağı görünmez." },
+  { id: "staremiasto", on: "stm.", ad: "Stare Miasto", ilce: "srodmiescie", sube: "Kiremit Han", istasyon: "Ratusz Arsenał", yuru: 12, getir: () => import("./varsova/srodmiescie/staremiasto.ts"),
+    haber: "Ratusz Arsenał’dan sütuna yürü. Ressama oturmadan önce kâğıdın iki yüzünün de fiyatını sor." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
   { id: "srodmiescie", on: "srd.", ad: "Śródmieście", ilce: "srodmiescie", sube: "Bez Çanta İş Hanı", istasyon: "Centrum", yuru: 2, getir: () => import("./varsova/srodmiescie/srodmiescie.ts"),
     haber: "Centrum’dan çıkınca sarayın saatine bak. Chmielna’da akşam, dükkânlar kapanıp avlular açılınca başlıyor." },
