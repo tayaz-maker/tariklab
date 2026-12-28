@@ -97,6 +97,10 @@ export const SEMTLER: Kayit[] = [
   { id: "emirgan", on: "emg.", ad: "Emirgan", ilce: "sariyer", sube: "Revak Han", getir: () => import("./istanbul/sariyer/emirgan.ts"),
     haber: "Vapurdan inince çay bahçesi, yukarıda üç köşk. Lale zamanı tepeden deniz görünür de korunun toprağı görünmez." },
   // { id: "…", on: "….", ad: "…", ilce: "cankaya", getir: () => import("./ankara/cankaya/….ts") },
+  { id: "srodmiescie", on: "srd.", ad: "Śródmieście", ilce: "srodmiescie", sube: "Bez Çanta İş Hanı", istasyon: "Centrum", yuru: 2, getir: () => import("./varsova/srodmiescie/srodmiescie.ts"),
+    haber: "Centrum’dan çıkınca sarayın saatine bak. Chmielna’da akşam, dükkânlar kapanıp avlular açılınca başlıyor." },
+  { id: "mokotow", on: "mok.", ad: "Mokotów", ilce: "mokotow", sube: "Yeşil Merdiven İş Hanı", istasyon: "Pole Mokotowskie", yuru: 1, getir: () => import("./varsova/mokotow/mokotow.ts"),
+    haber: "Pole Mokotowskie’de çimden kalkıp SGH’ye yetişirsin. Domaniewska’da sekiz buçukta ofisin camını görür, dokuzda kapısına varırsın." },
 ];
 export const semtAdi = (id: string): string => SEMTLER.find((s) => s.id === id)?.ad ?? id;
 /** To a quarter, and in one: "Daramcık'a", "Feneryolu'nda". */

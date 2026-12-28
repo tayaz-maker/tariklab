@@ -128,6 +128,7 @@ export const UYGUN: Record<string, Uygun> = {
 /** Quarters that are not like the rest of their district. The owner's word (27 December 2026) on Karagümrük: "sadece mafyatik işler olsun burada". */
 export const SEMTIN: Record<string, (typeof UYGUN)[string]> = {
   karagumruk: { olur: ["racon", "tribun", "dernek", "halisaha", "lezzet"], olmaz: ["pavyon", "kulup", "meyhane", "bar", "carsi", "vapurturu", "nargile", "hamam", "sahne", "sinema", "muze", "lunapark"], icki: false },
+  staremiasto: { olur: ["muze", "ziyaret", "pazar", "manzara", "fayton", "bar", "sahne", "lezzet", "gazoz"], olmaz: TURKIYENIN.filter((t) => t !== "fayton"), icki: true },
   bebek: { olur: ["meyhane", "bar", "kulup", "koru", "balik", "manzara", "gazoz", "vapurturu", "lezzet"], olmaz: ["pavyon", "tribun", "hal", "sanayi", "pazar", "racon"], icki: true },
 };
 export const uygunluk = (ilce: string, semt = ""): (typeof UYGUN)[string] | undefined => SEMTIN[semt] ?? UYGUN[ilce];

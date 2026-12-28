@@ -30,8 +30,9 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | 2 | [İstanbul'un kalan beş semti](#2-istanbulun-kalan-beş-semti) | **Bitti** (PR #581, denetlendi, `social-engine-k0` içinde) |
 | 3 | [Metrobüs durakları](#3-metrobüs-durakları) | **Bitti** (PR #582, denetlendi, `social-engine-k0` içinde) |
 | 4 | [Havalimanı sahneleri](#4-havalimanı-sahneleri) | **Bitti** (PR #583, denetlendi, `social-engine-k0` içinde) |
-| 5 | [Varşova: Śródmieście ve Mokotów](#5-varşovanın-ilk-iki-semti) | **Bekliyor** |
-| 6 | [Varşova'nın kalanı](#6-varşovanın-kalanı) | 5 denetlenince |
+| 5 | [Varşova'nın ilk iki semti](#5-varşovanın-ilk-iki-semti) | **Bitti** (PR #584, denetlendi, `social-engine-k0` içinde) |
+| 6 | [Varşova'nın kalan beş semti](#6-varşovanın-kalanı) | **Bekliyor** |
+| 7 | [Varşova'nın araçları ve ufku](#7-varşovanın-araçları-ve-ufku) | **Bekliyor** (6 bitince) |
 
 ## 1. Durakların binası
 
@@ -125,7 +126,37 @@ node scripts/social-engine/semt-yeni.mjs varsova mokotow mokotow mok "Mokotów"
 
 ## 6. Varşova'nın kalanı
 
-Stare Miasto (`staremiasto` · `stm`, ilçesi `srodmiescie`, durağı `Ratusz Arsenał`), Praga-Północ (`praga` · `prg`, ilçesi `pragapolnoc`, `Dworzec Wileński`), Wola (`wola` · `wol`, `Rondo Daszyńskiego`), Żoliborz (`zoliborz` · `zol`, `Plac Wilsona`), Wilanów (`wilanow` · `wil`, durağı yok). Nesi özgün: [KURESEL.md](KURESEL.md#varşovanın-semtleri-öneri). Sıra ve kurallar 5. işle aynıdır.
+İlk iki semt denetlendi ve kabul edildi; çıta onlardır. Dalın adı `social-engine-astra-varsova2`, tabanı güncel `social-engine-k0`. Sırayla yaz, her semti ayrı commit yap; hepsi tek taslak PR'da olabilir.
+
+| Sıra | Semt | `semt-yeni.mjs` | Durağı | Tanınacak yerler (fotoğraftan doğrula) | Hayat |
+|---|---|---|---|---|---|
+| 1 | Stare Miasto | `varsova srodmiescie staremiasto stm "Stare Miasto"` | `Ratusz Arsenał` | Zamek Królewski ve Kolumna Zygmunta, Rynek ve Syrenka, Barbakan, katedral, Kamienne Schodki, Vistül bulvarı, W-Z tüneli | Turist fiyatı, meydanda ressam ve akordeon, fayton, akşam bulvarda oturmak, aralıkta Noel pazarı |
+| 2 | Praga-Północ | `varsova pragapolnoc praga prg "Praga-Północ"` | `Dworzec Wileński` | Ząbkowska, Bazar Różyckiego, Cerkiew św. Marii Magdaleny, Katedra św. Floriana, Koneser'in tuğla duvarı (2017'de şantiye), Targowa, avlulardaki küçük şapeller | Varşova'nın raconu: avlu, bodrum atölyesi, pazar, mahalle barı, duvar resimleri |
+| 3 | Wola | `varsova wola wola wol "Wola"` | `Rondo Daszyńskiego` | Cam kuleler, Muzeum Powstania Warszawskiego'nun kulesi, eski fabrika salonları, Hala Mirowska, Towarowa'nın tramvayı | Ofis öğleni, vinçler, akşam boşalan sokaklar, eski işçi blokları |
+| 4 | Żoliborz | `varsova zoliborz zoliborz zol "Żoliborz"` | `Plac Wilsona` | Plac Wilsona ve metro girişi, Cytadela'nın kapısı, Żoliborz Oficerski villaları, Park Żeromskiego, Kępa Potocka | Mahalle sineması, bahçe, köpek gezdiren yazarlar, pazar kahvaltısı |
+| 5 | Wilanów | `varsova wilanow wilanow wil "Wilanów"` | yok, yalnız `durak` | Pałac w Wilanowie ve bahçesi, Potocki türbesi, Świątynia Opatrzności Bożej, Miasteczko Wilanów'un blokları, göl | Saray bahçesi, çocuk arabası trafiği, bisiklet, kışın bahçede ışıklar |
+
+- **Biçim ve ölçü** ilk iki semtin aynısı: en az 28 bina, 8 büyük yapı, 8 mekân, 4 iş, 3 kiralık olmayan boş ev (sahibinin kendi karakterleri için; PR'da adlarını yaz), `durak` ve varsa `metro` kapısı, 2 sokak tezgâhı.
+- **Halkı bu beşinde sen yaz:** semt başına otuz altı ile kırk iki arası yetişkin, sözleri, dedikodusu, sohbeti, altı hikâyesi ([SEMT_REHBERI.md](SEMT_REHBERI.md)). İlk iki semt için yazıp geri çektiğin geçici kadro (`f35d950e` commit'indeki seksen dört kişi ve on iki hikâye) duruyor; adı, işi ve evi yeni semte uyanları buraya taşı, yazık olmasın. Śródmieście ve Mokotów'daki yetmiş iki komşunun adını ve hitabını yineleme.
+- **Karışım gerçekçi olsun:** çoğu Polonyalı; Ukraynalı, Vietnamlı, Belaruslu komşular; semtte iki üç Türk.
+- **Özel mülk:** her semte bir bina ayır, adı `<ön ek>mulk` olsun, resmini ve "satılık" levhasını çiz, önünü boş bırak, bakacak komşuyu PR'da öner. Verisini Claude yazar. Şimdiye kadarkilerden farklı olsun (fotoğrafçı, bisiklet atölyesi, kayıkhane, fidanlık, maket, konfeksiyon var).
+- **Mekân türleri** `world/areas/mekan.ts: UYGUN` içindedir; Stare Miasto'nun kendi satırı eklendi (fayton orada olur).
+- **Saygı:** Ayaklanma, savaş ve katedral sahnesinde şaka yapılmaz; şaka insanların bugününde olur. Müzeye girilir, içeride sessizlik anlatılır.
+- **Yıl 2017:** Koneser ve Norblin henüz açılmadı, şantiyedir. Ulaşım 2026–2027'dir; Wilanów tramvayı bu yüzden vardır (güzergâhını doğrula, semt içi `hat` olarak çizilebilir).
+- **Kapanmayan yer:** bir odanın saati tek aralıktır. Gece yarısını geçen barda oda gece yarısı kapanır, menüsü sokakta sürer; Son Tramvay'da yaptığın gibi bırak.
+- **Dosyalar:** `world/areas/varsova/**`, `world/areas/index.ts` içinde kendi satırların.
+
+## 7. Varşova'nın araçları ve ufku
+
+Varşova'da araca binince pencereden İzmir'in saat kulesi, sokakta mavi beyaz tramvay görünüyor. Şehrin kendi yüzü yok.
+
+- **Ufuk** (`render/yol/kit.ts: uzak`): Kültür ve Bilim Sarayı, cam kuleler, Świętokrzyski köprüsünün tek ayağı, kilise kuleleri. İstanbul, Ankara ve İzmir'in dalları değişmez; Varşova'nınki eklenir.
+- **Renk:** otobüs ve tramvay sarı ile kırmızı (`render/otobus.ts: RENK`, `render/yol/disari.ts`), sokakta geçen tramvay da aynı. M1 ile M2'nin vagonu ve duvar rengi, istasyon tabelası gerçektekine yakın; işaret ve logo kopyalanmaz.
+- **Taksi ve plaka** (`render/yol/iceri.ts`): beyaz araba, plakası `WA` ile başlar.
+- **Mevsim:** Varşova'da kar daha sık; karlı tramvay, buğulu cam, ağaçların kışı.
+- **Kural:** yalnız resim. Hız, süre, sahne alanları ve imzalar değişmez; öteki üç şehrin resmi birebir aynı kalır.
+- **Bakmak:** Varşova'da otobüse, tramvaya, metroya bin; gündüz, gece, karda; dik ve yatık telefon.
+- **Dosyalar:** `render/yol/**`, `render/otobus.ts`; sokaktaki tramvay `render/things.ts: tram` (yeni bir isteğe bağlı değişkenle) ve onu çağıran satır (`render/outdoors.ts`).
 
 ## Biten işler
 
@@ -138,3 +169,4 @@ Stare Miasto (`staremiasto` · `stm`, ilçesi `srodmiescie`, durağı `Ratusz Ar
 | Gaziosmanpaşa, Beykoz, Bakırköy, Ataşehir, Emirgan (#581) | 28 Aralık 2026, `social-engine-k0` içinde. Claude özel mülklerini yazdı, iki kapının önündeki saksıyı ve Emirgan iskelesini kaydırdı |
 | Metrobüsün on dört durağı ve dört giriş (#582) | 28 Aralık 2026, `social-engine-k0` içinde. Astra'nın iki uyarısı üzerine Claude yan tutulan telefonda manzarayı açtı, Mecidiyeköy'ün çift levhasını kaldırdı |
 | Beş havalimanı, pasaport kulübeleri, uçaktan görünen şehirler (#583) | 28 Aralık 2026, `social-engine-k0` içinde, olduğu gibi alındı |
+| Śródmieście ve Mokotów (#584) | 28 Aralık 2026, `social-engine-k0` içinde. Claude özel mülklerini ve Pani Wiesia’nın yerini yazar |
