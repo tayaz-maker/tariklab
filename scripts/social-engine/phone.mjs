@@ -41,6 +41,27 @@ export const parmak = () => new Promise((done, lost) => {
   tick();
 });
 
+/** The same with the keys of a keyboard, as they reach the page, and for the same reason. */
+export const tuslar = () => new Promise((done, lost) => {
+  const held = [],
+    end = performance.now() + 240000,
+    key = (code, down) => (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", { code, key: code, bubbles: true, cancelable: true })),
+    tick = () => {
+      const q = window.__se.el();
+      if (!q) return done();
+      if (performance.now() > end) return lost(new Error("it goes on for ever"));
+      const { tut, vur } = q.ister;
+      for (let i = 0; i < q.keys.length; i++) {
+        if (!!tut[i] !== !!held[i]) key(q.keys[i], (held[i] = !!tut[i]));
+        if (!vur[i]) continue;
+        key(q.keys[i], true);
+        key(q.keys[i], false);
+      }
+      requestAnimationFrame(tick);
+    };
+  tick();
+});
+
 /** Everything wrong with the page as it stands, once whatever is sliding in has arrived. */
 export const audit = async () => {
   for (let i = 0; i < 5; i++) {
