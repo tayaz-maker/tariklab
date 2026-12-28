@@ -31,8 +31,10 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | 3 | [Metrobüs durakları](#3-metrobüs-durakları) | **Bitti** (PR #582, denetlendi, `social-engine-k0` içinde) |
 | 4 | [Havalimanı sahneleri](#4-havalimanı-sahneleri) | **Bitti** (PR #583, denetlendi, `social-engine-k0` içinde) |
 | 5 | [Varşova'nın ilk iki semti](#5-varşovanın-ilk-iki-semti) | **Bitti** (PR #584, denetlendi, `social-engine-k0` içinde) |
-| 6 | [Varşova'nın kalan beş semti](#6-varşovanın-kalanı) | **Bekliyor** |
-| 7 | [Varşova'nın araçları ve ufku](#7-varşovanın-araçları-ve-ufku) | **Bekliyor** (6 bitince) |
+| 6 | [Varşova'nın kalan beş semti](#6-varşovanın-kalanı) | **Bitti** (PR #585, `social-engine-k0` içinde; özel mülklerini Claude yazıyor) |
+| 7 | [Varşova'nın araçları ve ufku](#7-varşovanın-araçları-ve-ufku) | **Bitti** (PR #586, `social-engine-k0` içinde; tramvay hatası ve taksi plakası düzeldi) |
+| 8 | [Varşova'nın kartları](#8-varşovanın-kartları) | **Bekliyor** |
+| 9 | [Varşova'da bir ay: bağımsız denetim](#9-varşovada-bir-ay-bağımsız-denetim) | **Bekliyor** (8 bitince) |
 
 ## 1. Durakların binası
 
@@ -158,6 +160,39 @@ Varşova'da araca binince pencereden İzmir'in saat kulesi, sokakta mavi beyaz t
 - **Bakmak:** Varşova'da otobüse, tramvaya, metroya bin; gündüz, gece, karda; dik ve yatık telefon.
 - **Dosyalar:** `render/yol/**`, `render/otobus.ts`; sokaktaki tramvay `render/things.ts: tram` (yeni bir isteğe bağlı değişkenle) ve onu çağıran satır (`render/outdoors.ts`).
 
+## 8. Varşova'nın kartları
+
+Dal: `social-engine-astra-varsova-kart` (kökü `origin/social-engine-k0`). Varşova'da oturanın telefonunda hâlâ İstanbul'un kubbesi ve vapuru, Polonya'daki ailesinin evinin arkasında Anadolu duruyor; Yabancılar Dairesi, nikâh ve dil dersi sayfalarında hiç resim yok. Bu kartları çiz.
+
+**Yalnız yeni dosyalar:** `src/games/social-engine/render/varsova/` klasörü. Var olan hiçbir dosyaya dokunma; kartları sayfalara Claude bağlar. Her dosya yalnız `render/pix.ts` ve `render/font.ts`'yi okur, `sim/` ve `ui/` okumaz; bir `Pix` alır, üstüne çizer, geri bir şey vermez, zar atmaz (aynı girdi aynı resim).
+
+| Dosya | Fonksiyon | Boy | Ne |
+|---|---|---|---|
+| `duvar.ts` | `varsovaDuvar(g, vakit, kar)` | 60 × 104 | Telefonun arka planı: üstte gökyüzü, ortada Stare Miasto'nun damları, kale kulesi ve köprünün tek ayağı, altta Wisła ve üstünden geçen bir tramvay. Eşi `ui/phone.ts: wall`. Üstüne simgeler gelir: orta ve alt sakin kalsın |
+| `memleket.ts` | `memleket(g, yer, vakit)` | 176 × 70 | Ailenin evinin arkası, y = 60'taki toprağa kadar (`ui/scene.ts: land` gibi; evi ve insanları oyun koyar). `yer`: `lodz` (dokuma fabrikasının bacası), `krakow` (Wawel, Mariacki'nin iki kulesi), `gdansk` (Żuraw vinci, tersane), `lublin` (kale), `bialystok` (orman, bir bizon), `zakopane` (Giewont, ahşap ev), `poznan` (belediye kulesi), `londra` (teras evler, yağmur) |
+| `daire.ts` | `dairePic(g, hal, kare)` | 176 × 70 | Yabancılar Dairesi. `hal`: `liste` (sabah beş, kapı kapalı, araba kaputunda bir kâğıt), `salon` (numara ekranı, fotoğraf kabini, plastik sandalyeler), `gise` (cam, kaşe, bir saksı), `pasaport` (yan kapı) |
+| `nikah.ts` | `nikahPic(g, hal, kare)` | 176 × 70 | Üst kattaki nikâh dairesi. `hal`: `beyan` (masa, iki imza), `salon` (sıra sandalyeler, çiçek, duvarda kurgu bir arma), `kapi` (tepside ekmek ve tuz, konfeti) |
+| `ders.ts` | `dersPic(g, dil)` | 176 × 70 | Dil dersi: masa, defter, kelime kartları. `dil`: `pl` (pierogi, tramvay, şemsiye) ya da `tr` (çay, simit, vapur); harf yazma, resimle anlat |
+
+`vakit`: `gun`, `aksam`, `gece`. `kare`: 0–3, dört kareli yavaş film (en çok birkaç piksel oynar). İnsan çizme: masanın, gişenin, kapının önünde x = 40–140 arası, y = 66 ayak çizgisi boş kalsın, kişileri oyun koyar.
+
+- **Bakmak:** kendi geçici sayfanda (göndermeden) hepsini yan yana, iki kat büyüterek; gündüz, akşam, gece, kar. Yer resimlerini gerçek fotoğrafla karşılaştır, kaynakları PR'a yaz.
+- **Bitti demek için:** `tsc` ve `eslint` temiz, dosyalar 40 KB'yi geçmiyor, klasörün dışında değişiklik yok, PR'da bütün kartların tek resmi.
+
+## 9. Varşova'da bir ay: bağımsız denetim
+
+Kod yazmadığın, oyunu oynadığın bir iş. Amaç, yazanın görmediğini bulmak. Dal gerekmez; yalnız rapor. **Önce `git fetch`:** `social-engine-k0` içinde #585'in semtleri ve "G5" ([PAKETLER.md](PAKETLER.md#g5-polonyalı-doğmak)) olmalı.
+
+1. Önizlemeyi kur (`SE_OUT_DIR=/tmp/onizleme`), Chromium'da 390 × 632'de aç. Yeni hayat, "Nerede başlıyorsun?": **Varşova**. İlk sabahı baştan sona oyna: kapı, kavanoz, tabak.
+2. Bir ay yaşa: iş bul, kira öde, aile arayınca cevap ver, pasaport iste, taksiye, tramvaya, M1 ve M2'ye bin, dil dersi al. "Zaman" sayfasıyla gün atlayabilirsin.
+3. Yedi semtin hepsine git. Her birinde: bir komşuyla konuş, bir mekâna gir, özel mülkün kapısını oku, haritayı ve Rota'yı aç; gece ve karda bir kez bak.
+4. E-vizeyle İstanbul'a uç, Daramcık'a git, bir hafta kal, dön.
+5. 320 × 568'de ve yatık telefonda ana sayfaları bir kez daha aç: taşan, kesilen, üst üste binen yazı var mı.
+
+**Ara:** Varşova'da görünen Daramcık sözü ya da ₺ işareti, yarım cümle, yanlış ek, kapıya ulaşamamak, duvarda ya da ağaçta kalmak, kaybolan komşu, boş sayfa, yanlış yön tarifi, gerçeğe uymayan yer adı.
+
+**Rapor:** GitHub'da tek bir konu (issue) aç, başlığı "SOCIAL ENGINE: Varşova denetimi". Her bulgu tek satır: nerede, ne yaptın, ne oldu, ne olmalıydı; ekran görüntüsü yolu. Önem sırasıyla: oynanmıyor, yanlış, çirkin. Bulamadığın başlığa "baktım, temiz" yaz. Düzeltme yapma; harita çizimindeki hataları da yaz, Claude hepsini birlikte düzeltir. Aynı şeyi iki kere deneme, bir buçuk saati geçme.
+
 ## Biten işler
 
 | Ne | Ne zaman |
@@ -170,3 +205,5 @@ Varşova'da araca binince pencereden İzmir'in saat kulesi, sokakta mavi beyaz t
 | Metrobüsün on dört durağı ve dört giriş (#582) | 28 Aralık 2026, `social-engine-k0` içinde. Astra'nın iki uyarısı üzerine Claude yan tutulan telefonda manzarayı açtı, Mecidiyeköy'ün çift levhasını kaldırdı |
 | Beş havalimanı, pasaport kulübeleri, uçaktan görünen şehirler (#583) | 28 Aralık 2026, `social-engine-k0` içinde, olduğu gibi alındı |
 | Śródmieście ve Mokotów (#584) | 28 Aralık 2026, `social-engine-k0` içinde. Claude özel mülklerini ve Pani Wiesia’nın yerini yazar |
+| Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów (#585) | 28 Aralık 2026, `social-engine-k0` içinde. Claude özel mülklerini yazıyor |
+| Varşova'nın ufku, sarı kırmızı otobüs ve tramvay, M1 ve M2, beyaz taksi, kar (#586) | 28 Aralık 2026, `social-engine-k0` içinde, olduğu gibi alındı. Bulduğu tramvay hatası düzeldi (Türkiye'deki semtlerde de vardı); taksinin plakası ve sürücüleri artık şehrin kendisinin |
