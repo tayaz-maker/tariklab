@@ -4,9 +4,9 @@ import type { Taslak } from "../plan.ts";
 import { ALL, P, WEEK, hiddenJob, vendor } from "../kisi.ts";
 import type { Kapi, Semt } from "./semt.ts";
 
-/** What for, and where: the name of a building without its prefix; "@cicek": at a stand of their own, the spot `w.cicek`; "-": elsewhere in the city, by the stop;
+/** What for, and where: the name of a building without its prefix; "@cicek": at a stand or a counter of their own, the spot `w.cicek`; "-": elsewhere in the city, by the stop;
  *  "~": music in the street, the spot `w.busk`. Then from when to when, in hours of the clock (6.5 is half past six), and on which days. */
-export type Is = [unvan: string, yer: string, bas: number, son: number, gunler?: number];
+export type Is = [unvan: string, yer: string, bas: number, son: number, gunler?: number, /** What a stand or a counter sells (as elsewhere: world/areas/semt.ts). */ satar?: string[]];
 export type Satir = {
   /** Without the prefix. */
   id: string; ad: string; hitap: string; yas: number; cins: "k" | "e"; ev: string;
@@ -37,9 +37,9 @@ export function halk(h: Halk, plan: Pick<Taslak, "buildings">, kapilar: Pick<Kap
     },
     is = (q: Satir) => {
       if (!q.is) return null;
-      const [unvan, yer, a, b, gunler = WEEK] = q.is, bas = dk(a), son = dk(b);
+      const [unvan, yer, a, b, gunler = WEEK, satar] = q.is, bas = dk(a), son = dk(b);
       if (yer === "~") return { kind: "busk" as const, label: unvan, start: bas, end: son, days: gunler, spot: "w.busk" };
-      if (yer.startsWith("@")) return vendor(unvan, `w.${yer.slice(1)}`, bas, son, gunler);
+      if (yer.startsWith("@")) return vendor(unvan, `w.${yer.slice(1)}`, bas, son, gunler, satar);
       return yer === "-" ? hiddenJob(unvan, [Math.floor(durak.x), Math.floor(durak.y)], `${h.on}disarida`, bas, son, gunler) : hiddenJob(unvan, kapi(yer), h.on + yer, bas, son, gunler);
     },
     al = <T>(f: (q: Satir) => T): Record<string, T> => Object.fromEntries(h.satirlar.map((q) => [h.on + q.id, f(q)]));

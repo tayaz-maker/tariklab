@@ -10,8 +10,10 @@ import * as mokH from "../world/areas/varsova/mokotow/mokotow.hikayeler.ts";
 import * as srd from "../world/areas/varsova/srodmiescie/srodmiescie.halk.ts";
 import * as srdH from "../world/areas/varsova/srodmiescie/srodmiescie.hikayeler.ts";
 import { PEOPLE } from "../world/people.ts";
+import { SEMTLER as LISTE, semtOf, semtiGetir } from "../world/areas/index.ts";
 import { ablative, dative, genitive } from "../core/suffix.ts";
 
+for (const s of LISTE) if (s.getir) await semtiGetir(s.id);
 const SEMTLER = [["srodmiescie", srd, srdH], ["mokotow", mok, mokH]] as const;
 /** A map with nothing on it but the doors: every house that is spoken of, side by side. */
 const harita = (h: Halk) => ({ buildings: Object.keys(h.binalar).map((id, i) => ({ id: h.on + id, name: h.binalar[id][0], x0: i * 4, y0: 3, x1: i * 4 + 4, y1: 9, floors: 3, res: [i * 4 + 1, 9] })) as unknown as Building[] });
@@ -53,9 +55,10 @@ test("Warsaw's people stand ready for a map: a house, a day and a voice for each
     assert.ok(s.YOLDA.length >= 4 && s.YOLDA.every((q) => q.every((t) => t.length > 2 && t.length <= 44)), ad);
     assert.ok(s.SOYLENTI.length >= 10 && s.SOYLENTI.every((t) => t.length > 20 && t.length < 130), s.SOYLENTI.filter((t) => t.length >= 130).join());
     assert.ok(s.SOHBET.length >= 6 && s.SOHBET.every((l) => l.length >= 4 && l.every((t) => t.length > 2 && t.length <= 44)), s.SOHBET.flat().filter((t) => t.length > 44).join());
-    // every house is lived in or worked at, and what is not on the map is said by name
-    const gecen = new Set(h.satirlar.flatMap((q) => [q.ev, q.is?.[1] ?? ""]));
-    assert.deepEqual(Object.keys(h.binalar).filter((id) => !gecen.has(id)), [], ad);
+    // every house they speak of stands on the real map under that name, with a door; and what is not on a map is said by name
+    const yer = semtOf(ad)!.plan;
+    for (const [id, [isim]] of Object.entries(h.binalar)) assert.ok(yer.buildings.some((b) => b.id === h.on + id && b.name === isim && (b.res || b.door)), `${ad}: ${isim}`);
+    for (const id of yerleri(h)) assert.ok([...yer.spots, ...(yer.odalar ?? []).flatMap((o) => o.spots ?? [])].some((q) => q[0] === id), `${ad}: ${id}`);
     assert.ok(yerleri(h).length >= 2);
     assert.throws(() => halk(h, { buildings: harita(h).buildings.slice(2) }, DURAK), new RegExp(h.binalar[Object.keys(h.binalar)[0]][0]));
   }
@@ -91,5 +94,17 @@ test("no brand, nobody who lives, nobody made small", () => {
     const t = readFileSync(new URL(`../world/areas/varsova/${f}.${e}.ts`, import.meta.url), "utf8");
     assert.doesNotMatch(t, /(?<!\p{L})(żabka|biedronka|mcdonald|starbucks|costa|rossmann|excel|google|facebook|instagram|uber|legia|polonia|mordor|pkp|zus)/iu, f);
     assert.doesNotMatch(t, /polak(lar)? (aptal|sarhoş)|intihar|eroin|esrar|kokain/i, f);
+  }
+});
+
+test("whoever has a story can be met in the hours it asks for, in every quarter there is", () => {
+  for (const s of LISTE) for (const h of semtOf(s.id)?.hikayeler ?? []) {
+    const n = semtOf(s.id)!.kisiler.find((q) => q.id === h.kim)!, j = n.job;
+    for (const q of h.sahneler) {
+      const [a, b] = q.saat ?? [9 * 60, 20 * 60], icinde = (t: number, x: number, y: number): boolean => (t - x + 1440) % 1440 < (y - x + 1440) % 1440;
+      let dk = 0;
+      for (let t = a; t < b; t += 10) if (icinde(t, n.wake, n.bed) && !(j && "start" in j && (j.kind === "hidden" || j.kind === "commute") && icinde(t, j.start, j.end))) dk += 10;
+      assert.ok(dk >= 60, `${h.kim} ${q.id}: ${dk} dakika`);
+    }
   }
 });

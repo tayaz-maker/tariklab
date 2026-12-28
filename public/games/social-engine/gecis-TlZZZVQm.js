@@ -1,1 +1,0 @@
-export{W as gec}from"./world-DeKKlM-m.js";
