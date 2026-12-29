@@ -3,7 +3,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "adl.kosk", ad: "Kapanık Köşk", kisa: "ada köşkü", x: 96, y: 9.5, yer: "adl.kosk", fiyat: 760000, gelir: 3650,
+  id: "adl.kosk", ad: "Kapanık Köşk", kisa: "ada köşkü", x: 98, y: 7.5, yer: "adl.kosk", fiyat: 760000, gelir: 3650,
   aylar: [0.25, 0.25, 0.4, 0.8, 1.3, 1.8, 2, 2, 1.5, 0.8, 0.5, 0.4], bakan: "adl.bahcivan",
   yatak: true,
   satilik: [
