@@ -50,6 +50,9 @@
 
 ## Checks
 
+`python3 scripts/clocked/test/sprites.py` checks the RGBA pixels of 2,088 animation frames against the artwork in `d3dcebdd`.
+Each character sheet uses a single palette. Outlines use the original alpha values inside each frame.
+
 `node --test scripts/clocked-oyun.test.mjs` for files, gate, licences and weight. Browser checks and the bots that play whole months:
 [scripts/clocked](../../scripts/clocked/README.md). Design, balance and its measurements, in Turkish: [TASARIM.md](TASARIM.md).
 What comes next, quarter by quarter, and who does it: [GENISLEME.md](GENISLEME.md).

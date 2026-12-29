@@ -311,6 +311,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
   });
 
   let oyun = null; // oyun ekranının parçaları
+  let secimiBirak = null;
   let sonAyar = null;
   let kare = 0;
   let sonZaman = 0;
@@ -358,6 +359,7 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
         return r;
       },
     });
+    secimiBirak = s.birak;
     document.documentElement.dataset.ekran = "secim";
     doldur(kok, s.kok);
     window.scrollTo(0, 0);
@@ -366,6 +368,9 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
   }
 
   function oyunuKaldir() {
+    // The cover pauses during prince selection, so its next frame cannot detect removal.
+    secimiBirak?.();
+    secimiBirak = null;
     cancelAnimationFrame(kare);
     kare = 0;
     oyun?.abonelik?.();

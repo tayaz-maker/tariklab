@@ -61,18 +61,26 @@ export function kurulumHtml({ slots, active, seed }) {
 }
 
 const okunan = (form) => { const d = new FormData(form), era = d.get("eraId") || "present_day"; return { name: String(d.get("name") || "").trim() || "Derya", gender: d.get("gender") || "unspecified", profile: d.get("profile"), familyBackground: d.get("familyBackground"), economicBackground: d.get("economicBackground"), educationBackground: d.get("educationBackground"), socialBackground: d.get("socialBackground"), familyType: d.get("familyType") === "random" ? "nuclear" : d.get("familyType"), militaryApplicable: false, eraId: era, seed: era === "1980s" ? Number(d.get("scenarioSeed")) || 1 : 7 }; };
-let donen = 0;
+let donen = 0, timer = 0, onResize = null;
+
+export function acilisDurdur() {
+  clearInterval(donen);
+  clearTimeout(timer);
+  if (onResize) window.removeEventListener("resize", onResize);
+  onResize = null;
+}
 
 /** Brings the first screen to life: the room, the calendar and the answers that follow the form. */
 export function acilisBagla(root, { life = null } = {}) {
-  clearInterval(donen);
+  acilisDurdur();
   const frame = root?.querySelector?.('[data-oda="acilis"]'), wrap = root?.querySelector?.(".acilis");
   if (!frame || !wrap?.style) return;
   const leaf = root.querySelector("[data-yaprak]"), form = root.querySelector("#new-game-form");
   const goster = (state) => { const d = evinTarifi(state); d.gun = form ? 0.62 : 0.9; wrap.style.setProperty("--duvar", duvarRengi(d.donem)); leaf.innerHTML = yaprakIc(state.time.date || `${state.time.year}-01-01`); sahneBagla(frame, d, { pay: olc() }); };
   // Words on the left (or below, on a phone); the room is framed in the rest.
   const olc = () => { const r = frame.getBoundingClientRect(), k = root.querySelector(".start-card").getBoundingClientRect(), h = root.querySelector(".acilis-ad").getBoundingClientRect(); if (matchMedia("(min-width: 560px) and (max-width: 860px) and (max-height: 480px)").matches) return [0, 20, Math.max(0, r.right - k.left), 0]; return matchMedia("(min-width: 861px)").matches ? [Math.max(0, k.right - r.left - 30), 40, 0, 0] : [0, form ? 20 : Math.max(0, h.bottom - r.top - 26), 0, Math.max(0, r.bottom - k.top)]; };
-  window.addEventListener("resize", () => { if (frame.isConnected) sahne.pay(...olc()); });
+  onResize = () => { if (frame.isConnected) sahne.pay(...olc()); };
+  window.addEventListener("resize", onResize);
   if (!form) {
     if (life) { goster(life); return; }
     // Nobody lives here yet: the same room passes through the years.
@@ -83,7 +91,7 @@ export function acilisBagla(root, { life = null } = {}) {
     return;
   }
   const alan = (name) => form.elements[name], face = root.querySelector("[data-kendin]"), adas = root.querySelector("[data-adas]"), note = root.querySelector("#scenario-preview"), seedBox = root.querySelector("#scenario-seed-wrap");
-  let own = false, timer = 0;
+  let own = false;
   const guncelle = () => {
     const o = okunan(form), state = createNewGame({ ...o, now: "2027-01-01T00:00:00Z" }), known = ADASLAR[o.name.split(" ")[0]];
     face.innerHTML = portre(gorunumOf(state, "sen")); adas.hidden = !known; adas.textContent = known ? sec(known) : "";
@@ -104,4 +112,3 @@ export function acilisBagla(root, { life = null } = {}) {
   });
   guncelle();
 }
-export const acilisDurdur = () => clearInterval(donen);

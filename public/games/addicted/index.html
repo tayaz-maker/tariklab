@@ -9566,14 +9566,25 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
 
   /* ---------- modal ---------- */
   const SH = window.ADX_SAHNE, PXR = window.ADX_PIX;
-  // sah verilirse pencere altta durur, arkada piksel sahne açılır
+  // The overlay survives every dialog. Stop listening when the dialog is replaced or closed.
+  function revealScene(e) {
+    if (e.target.closest && e.target.closest('.modal')) return;
+    e.currentTarget.classList.remove('gecik');
+    e.currentTarget.removeEventListener('pointerdown', revealScene);
+  }
+  // A scene puts the dialog below the pixel art.
   function modal(html, wide, sah) {
     const ov = $('#ov');
     ov.innerHTML = `<div class="modal ${wide ? 'wide' : 'vn'}" role="dialog" aria-modal="true">${html}</div>`;
     const sahAcik = !!(sah && SH && SH.ac(sah.ad, sah)); if (!sahAcik && SH) SH.kapat();
     if (sahAcik || $('.kartw')) { const tt = $('#toast'); if (tt.classList.contains('on')) { tt.classList.remove('on'); if (toastSon) toastKuyruk.push(toastSon); } }
     ov.classList.remove('duel'); ov.classList.add('on'); ov.classList.toggle('sah', sahAcik); ov.classList.toggle('mid', !!wide);
-    const gec = sahAcik && sah.gecik && !SH.azHareket(); ov.classList.toggle('gecik', !!gec); if (gec) { ov.style.setProperty('--gc', sah.gecik + 's'); const hz = (e) => { if (e.target.closest && e.target.closest('.modal')) return; ov.classList.remove('gecik'); ov.removeEventListener('pointerdown', hz); }; ov.addEventListener('pointerdown', hz); }
+    const gec = sahAcik && sah.gecik && !SH.azHareket();
+    ov.classList.toggle('gecik', !!gec);
+    if (gec) {
+      ov.style.setProperty('--gc', sah.gecik + 's');
+      ov.addEventListener('pointerdown', revealScene);
+    } else ov.removeEventListener('pointerdown', revealScene);
     telKapat(); saatKapat();
     setTimeout(kilitle, 0);
     devamVar(ov.firstElementChild);
@@ -9596,7 +9607,17 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
     m.scrollTop = 0; const k = m.getBoundingClientRect(), f = dugme.getBoundingClientRect().bottom + 14 - (k.bottom - 8);
     if (f > 0) m.scrollTop = Math.min(f, (soz || dugme).getBoundingClientRect().top - k.top - 16);
   }
-  function kapat() { $('#ov').classList.remove('on', 'sah', 'duel', 'gecik', 'film'); $('#ov').innerHTML = ''; if (SH) SH.kapat(); kilitle(); if (toastKuyruk.length) setTimeout(() => { if (!SH.acikMi()) toastKuyruk.splice(0).forEach((t, i) => setTimeout(() => toast(t), i * 2600)); }, 500); }
+  function kapat() {
+    const ov = $('#ov');
+    ov.removeEventListener('pointerdown', revealScene);
+    ov.classList.remove('on', 'sah', 'duel', 'gecik', 'film');
+    ov.innerHTML = '';
+    if (SH) SH.kapat();
+    kilitle();
+    if (toastKuyruk.length) setTimeout(() => {
+      if (!SH.acikMi()) toastKuyruk.splice(0).forEach((t, i) => setTimeout(() => toast(t), i * 2600));
+    }, 500);
+  }
   // sahnelerin ortak durumu: hava, saat, istek, maddenin rengi, evin hâli
   function sahDurum(ek) {
     return Object.assign({ saat: S.saat || 8, hava: S.hava, istek: S.istek, mood: S.mood, renk: SH ? SH.sesRenk(S.madde) : null, madde: S.madde, geceler: S.geceler || [], partnerGitti: S.partnerGitti, gitar: S.esyalar.includes('gitar'), dagik: S.hangover || S.dunKullandi, telNot: S.gelen.some((m) => m.cevap == null), gun: S.gun }, ek || {});
@@ -10255,6 +10276,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
       <button class="primary">Tamam</button>`, true);
     m.querySelector('.primary').onclick = () => (geri ? geri() : devamEt());
   }
+  let yasOnayi = false;
   function yasKapisi() {
     document.body.classList.add('giris'); WD.sinema(true);
     const m = modal(`<div class="end title kapi"><div class="sub">İçerik uyarısı</div><h1 class="logo" style="font-size:44px">18+</h1>
@@ -10263,12 +10285,16 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
       <label class="ksw"><input type="checkbox" id="sertsec" ${SERT ? 'checked' : ''}> Sert dil (küfür ve argo açık). Sonradan oyundaki telefonda Ayarlar'dan değiştirebilirsin.</label>
       <button class="primary" data-x="evet">18 yaşından büyüğüm, devam</button><button class="ghost" data-x="hayir">Çık</button>
       <p style="font-size:12px;margin-top:12px">Ücretsiz danışmanlık: <b>ALO 191</b> (Sağlık Bakanlığı, 7/24) · <b>115 YEDAM</b> (Yeşilay) · Acil durumda: <b>112</b></p></div>`, false, { ad: 'giris', anahtar: 'giris', renk: SH.sesRenk(null), hex: '#a678ff' });
-    m.querySelector('[data-x=evet]').onclick = () => { SERT = m.querySelector('#sertsec').checked; try { localStorage.setItem('addicted_18', '1'); localStorage.setItem('addicted_sert', SERT ? '1' : '0'); } catch (e) { /* yok */ } giris(); };
+    m.querySelector('[data-x=evet]').onclick = () => {
+      SERT = m.querySelector('#sertsec').checked;
+      yasOnayi = true;
+      try { localStorage.setItem('addicted_18', '1'); localStorage.setItem('addicted_sert', SERT ? '1' : '0'); } catch (e) { /* Keep this visit's answer in memory. */ }
+      giris();
+    };
     m.querySelector('[data-x=hayir]').onclick = () => { m.innerHTML = '<h2>Görüşmek üzere</h2><p>Bu oyun 18 yaş altı için uygun değil.</p><a class="primary" href="/" target="_top" style="display:block;text-align:center;padding:12px;text-decoration:none">Oyunlara dön</a>'; };
   }
   function giris() {
-    let ok18 = false; try { ok18 = localStorage.getItem('addicted_18') === '1'; } catch (e) { ok18 = true; }
-    if (!ok18) return yasKapisi();
+    if (!yasOnayi && depo('addicted_18') !== '1') return yasKapisi();
     document.body.classList.add('giris'); WD.sinema(true);
     WD.guncelle({ faz: 'gece', saat: 22, hava: 'acik', istek: 20 });
     const var_ = yukle(), surer = var_ && !var_.bitti, gmd = surer ? var_.madde || 'alkol' : null;

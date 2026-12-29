@@ -503,12 +503,22 @@
         if (!I) return;
         var main = document.querySelector("main");
         var BOOKS = { "son-koy-manager": "son-kasaba" };
-        /** Every game in the catalogue gets its book. */
+        // Keep the layout from the start, even when the browser loads lazy images several screens ahead.
+        function loadFace(face) {
+          var slug = face.nextElementSibling.getAttribute("href").split("/").pop();
+          face.src = "/brand/kitap/" + (BOOKS[slug] || slug) + "-480.webp";
+        }
+        var observer = "IntersectionObserver" in window && new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting || !entry.target.isConnected) return;
+            observer.unobserve(entry.target);
+            loadFace(entry.target);
+          });
+        }, { rootMargin: "480px 0px" });
         function faces() {
+          if (observer) observer.disconnect();
           main.querySelectorAll('li > a:first-child[href^="/oyna/"], li > a:first-child[href="/cete-savaslari"]').forEach(function (link) {
-            var slug = link.getAttribute("href").split("/").pop();
             var face = document.createElement("img");
-            face.src = "/brand/kitap/" + (BOOKS[slug] || slug) + "-480.webp";
             face.alt = "";
             face.width = 480;
             face.height = 706;
@@ -517,9 +527,10 @@
             face.loading = "lazy";
             link.parentNode.insertBefore(face, link);
             link.parentNode.className = "has-face";
+            if (observer) observer.observe(face);
+            else loadFace(face);
           });
         }
-        faces();
         var original = main.innerHTML;
         var title = document.title;
         function name(key, text) {
@@ -531,6 +542,7 @@
           if (locale === "tr") {
             if (main.getAttribute("data-en") === "1") main.innerHTML = original;
             main.removeAttribute("data-en");
+            faces();
             document.title = title;
             name("back", "Oyunlar");
             return;

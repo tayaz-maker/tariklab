@@ -41,6 +41,8 @@
 - **Language:** inside the site it follows the site's own button (`tariklab.language`), also while the game runs, and is Turkish like
   the button when nothing was chosen; opened alone it follows the browser. The journey goes on where it was.
 - **Weight:** 530 KB for the first screen, packed; pictures and a dictionary come when they are needed.
+- **Roadside animals.** Each animal owns its geometry and shares a material with other models. Release its geometry on
+  replacement, once it falls more than 60 metres behind the camper, or when rebuilding the world.
 - **Weak devices:** the game measures its own frame rate and turns to a lighter picture; `Ayarlar` can fix either. A lost WebGL
   context saves the journey and offers to reopen it.
 
@@ -50,7 +52,7 @@
 | --- | --- |
 | `node --test scripts/irrevocable-oyun.test.mjs` | build is the source, contents and sizes, both dictionaries, hundreds of simulated journeys, endings |
 | `node scripts/irrevocable/dil.mjs ekran en` (`pl`, `xx`) | opens the screens in a browser: untranslated or cut text |
-| `node scripts/irrevocable-browser.mjs 120` | two minutes of random play on a desktop and a phone |
+| `node scripts/irrevocable-browser.mjs 120` | roadside animal cleanup and two minutes of random play on a desktop and a phone |
 
 The browser checks take `CHROMIUM=/path/to/chrome` and write their pictures to `/tmp/irrevocable` (`OUT`).
 

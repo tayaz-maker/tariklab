@@ -240,9 +240,20 @@ export function* tufts(b, { weeds = 0 }) {
   }
 }
 const inSquare = (x, y, room = 0) => Math.hypot((x - SQUARE.x) / (SQUARE.rx + room), (y - SQUARE.y) / (SQUARE.ry + room)) < 1;
+// The road samples are fixed. Reject distant roads and points before measuring the exact distance.
+const ROAD_BOUNDS = ROADS.map(({ points, width }) => {
+  const xs = points.map(([x]) => x), ys = points.map(([, y]) => y);
+  return { points, half: width / 2, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+});
 export function nearWay(x, y, room = 0) {
-  for (const { points, width } of ROADS)
-    for (const [px, py] of points) if (Math.hypot(px - x, py - y) < width / 2 + room) return true;
+  for (const { points, half, x0, x1, y0, y1 } of ROAD_BOUNDS) {
+    const reach = half + room;
+    if (x0 - x > reach || x - x1 > reach || y0 - y > reach || y - y1 > reach) continue;
+    for (const [px, py] of points) {
+      const dx = px - x, dy = py - y;
+      if (Math.abs(dx) <= reach && Math.abs(dy) <= reach && Math.hypot(dx, dy) < reach) return true;
+    }
+  }
   return false;
 }
 
