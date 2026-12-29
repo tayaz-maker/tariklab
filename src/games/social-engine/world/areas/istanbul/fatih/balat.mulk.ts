@@ -3,7 +3,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "blt.mulk", ad: "Telve Antika ve mezat odası", kisa: "antikacı", x: 46.8, y: 9.5, yer: "blt.mulk", fiyat: 420000, gelir: 1750,
+  id: "blt.mulk", ad: "Telve Antika ve mezat odası", kisa: "antikacı", x: 47.8, y: 9.5, yer: "blt.mulk", fiyat: 420000, gelir: 1750,
   aylar: [0.8, 0.85, 1, 1.1, 1.15, 1, 0.9, 0.9, 1.1, 1.15, 1.05, 1], bakan: "blt.cemil",
   satilik: [
     "Vitrinde bir saat, bir çeyiz sandığı, bir “Devren” kâğıdı. Üçünün de fiyatı aynı deftere yazılmış.",
