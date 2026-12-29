@@ -1,6 +1,6 @@
 // Walking, collisions and slipping through doors. Only a player's own flat is open to them.
 import type { Player, World } from "../core/types.ts";
-import { TPM } from "../core/time.ts";
+import { KOSU, TPM, YURU } from "../core/time.ts";
 import { bump } from "./stats.ts";
 import { tireRate, train } from "./rpg.ts";
 import { isOpen, canCross, roomAt, isGround, venueAt, isHome, homeOfTier } from "../world/district.ts";
@@ -92,7 +92,7 @@ export function playerTick(w: World): void {
   const weak = p.hunger >= 95 || p.energy <= 4;
   // drink slows the legs
   const legs = p.body.alkol >= 75 ? 0.7 : p.body.alkol >= 50 ? 0.85 : 1;
-  const speed = ((p.run && !weak ? 4.2 : 2.6) * (weak ? 0.7 : 1) * legs * legsOf(p) * (p.sok?.cek ? cekHiz(w) : 1)) / TPM;
+  const speed = ((p.run && !weak ? KOSU : YURU) * (weak ? 0.7 : 1) * legs * legsOf(p) * (p.sok?.cek ? cekHiz(w) : 1)) / TPM;
   const cx = Math.floor(p.x),
     cy = Math.floor(p.y);
   let moved = false;

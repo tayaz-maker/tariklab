@@ -36,6 +36,7 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | 8 | [Varşova'nın kartları](#8-varşovanın-kartları) | **Bitti** (PR #587, `social-engine-k0` içinde, sayfalara bağlandı) |
 | 9 | [Varşova'da bir ay: bağımsız denetim](#9-varşovada-bir-ay-bağımsız-denetim) | **Bitti** (konu #589; on yedi bulgu düzeltildi, `social-engine-k0` içinde) |
 | 10 | [Türkiye'de üç hafta: ikinci denetim](#10-türkiyede-üç-hafta-ikinci-denetim) | **Bitti** (konu #590; yirmi dokuz bulgu, `social-engine-k0` içinde düzeltildi) |
+| 11 | [Her semtin kendi planı](#11-her-semtin-kendi-planı) | **Bekliyor** |
 
 ## 1. Durakların binası
 
@@ -225,3 +226,29 @@ Dokuzuncu işin aynısı, bu kez Türkiye'nin semtlerinde. Kod yok, dal yok, yal
 | Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów (#585) | 28 Aralık 2026, `social-engine-k0` içinde. Özel mülkleri yazıldı. Haritada düzelen: üç lokantanın masası yan duvara giriyordu (praga, wola, zoliborz; bina genişledi), park eden yedi araç lambaya ya da kapıya değiyordu, Plac Wilsona'nın tabelası durak direğinin arkasındaydı. Özel mülk eksikken denetim bunları göstermiyordu |
 | Varşova'nın kartları (#587) | 28 Aralık 2026, `social-engine-k0` içinde, olduğu gibi alındı. Claude telefona, Aile'ye, Yabancılar Dairesi'ne, nikâha ve dil dersine bağladı, içine insanları koydu |
 | Varşova'nın ufku, sarı kırmızı otobüs ve tramvay, M1 ve M2, beyaz taksi, kar (#586) | 28 Aralık 2026, `social-engine-k0` içinde, olduğu gibi alındı. Bulduğu tramvay hatası düzeldi (Türkiye'deki semtlerde de vardı); taksinin plakası ve sürücüleri artık şehrin kendisinin |
+
+## 11. Her semtin kendi planı
+
+Sahibi (29 Aralık 2026): "haritalar daha tutarlı olmalı. astra olabildiğince daha tutarlı görüntüler oluşturmalı. haritalandırma her şehre uygun olmalı. … sadece bu harita değil komple tüm haritalar için geçerli."
+
+**Claude'un yaptığı:** harita artık sokağın kendisidir; ayrıca harita resmi çizme. İki caddenin arkasındaki şehir her ilde kendi evleriyle durur (`render/doku.ts`).
+
+**Sorun:** bütün semtler aynı kalıpta: iki yatay cadde, arasında eşit enli evler. Haritadan hangi şehir olduğu yalnız anıtlardan anlaşılıyor.
+
+**Senin işin:** semtin **plan biçimini** gerçeğine benzetmek. Önce gerçek haritasına bak, sonra şunları değiştir:
+
+| Şehir | Planı |
+|---|---|
+| Varşova | Geniş, düz bulvarlar; uzun bitişik bloklar, içlerinde avlu; büyük boş meydan. Stare Miasto bunun tersi: ortada kare pazar meydanı, çevresinde dar evler, sur ve eğri ara sokak. Wilanów: sarayın ekseni ve bahçe |
+| İstanbul | Eğri ve dar ara sokaklar, farklı enlerde sıkışık evler, küçük meydancıklar, kıyıya inen aralıklar. Boğaz semtinde yalı sırası, adada bahçe içinde köşk |
+| Ankara | Kuzeyden güneye geniş bulvar ve onu kesen caddeler, kavşakta meydan; bahçeli apartman sırası. Ulus'ta kaleye çıkan eski dokular |
+| İzmir | Kıyı boyu ferah kordon, ona dik inen kısa sokaklar, palmiyeli ada bloklar; Kemeraltı'nda kıvrılan çarşı |
+
+**Nasıl:** `plan.ground`, `plan.buildings`, `plan.names`, `look.houses`, `look.decor`. Araç şu: bina **enleri ve derinlikleri** eşit olmasın; en az iki dikey sokak ya da aralık iki caddeyi bağlasın; ortadaki sıra tek dizi ev olmasın (avlu, pasaj, bahçe, meydan). Ev renkleri `render/doku.ts` içindeki şehrin renklerine yakın dursun, dükkân cepheleri canlı kalabilir. Aynı ilin semtleri akraba görünür, aynı görünmez.
+
+**Değişmeyen:** 120 × 36 ızgara; iki ana caddenin satırları (9–13 ve 20–24), çünkü tramvay, trafik ve kapılar onlara göre yürür; **bina, komşu, kapı, tezgâh ve mekân kimlikleri** (eski kayıtlar onlarla açılır); gerçek yapının aslı. Bina taşınınca kapısı, tezgâhı, evdeki yerleri ve mekânı da onunla taşınır.
+
+**Sıra:** önce her şehirden **bir** semt: Śródmieście, Beyoğlu, Çankaya, Konak. Taslak PR aç ve dur; sahibi beğenince kalanlar aynı ölçüyle yapılır. Daramcık'a dokunma.
+
+**Bakmak:** `semt-bak.mjs <semt>`; `7-harita-telefon` resmini gerçek haritayla yan yana koy. `semt-bak` üç satırda "tamam" demeli.
+**Dosyalar:** yalnız o semtlerin klasörü. **Eksik altyapı** (örneğin dikey araç yolu) PR'a yazılır, Claude yapar.

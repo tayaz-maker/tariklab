@@ -1642,6 +1642,17 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Teknik:** `sim/street/tezgah.ts`, `sim/time/opening.ts` (`openingUzakta`), `sim/street/isaret.ts` (`gorunen`), `sim/play/mekan.ts` (`ERZAKSIZ`), `ui/app.ts` (`serit`).
 - **Sınav:** `tests/turkiye.test.ts`.
 
+## H1 Harita sokağın kendisi
+
+> "haritalar daha tutarlı olmalı. … haritalandırma her şehre uygun olmalı. … sadece bu harita değil komple tüm haritalar için geçerli" ve "yürüme hızını arttırsın. player çok yavaş yürüyor" (sahibi, 29 Aralık 2026)
+
+**Yazıldı, yayınlanmadı.**
+
+- **Harita artık ayrı bir kroki değildir:** büyük harita da köşedeki küçük harita da sokağın kendisini, aynı çizimle ve aynı en-boy oranıyla küçültüp gösterir (`ui/citymap.ts: haritaCiz`). Bütün semtlerde ev, anıt, ağaç, su ve zemin kendiliğinden tutarlıdır; semte ne çizilirse haritaya da o gelir.
+- **Şehrin dokusu** (`render/doku.ts`): iki caddenin arkasında ve önünde kalan şehir her ilde kendi evleriyle durur. Varşova uzun, bitişik, ağırbaşlı bloklar; İstanbul dar, omuz omuza, kiremitli; Ankara bahçeli bej apartmanlar; İzmir beyaz ve alçak. Aralarından sokak geçer. Daramcık kendi renklerini korur.
+- **Yürüyüş:** 2,6'dan 3,8'e, koşu 4,2'den 6,1'e çıktı (saniyede karo; `core/time.ts`). Peşine düşen polis, yanındaki köpek, çocuk ve arkadaş aynı oranda hızlandı; kaçmanın zorluğu değişmedi.
+- **Sırada:** semtlerin plan biçimi (Astra, [iş 11](ASTRA.md#11-her-semtin-kendi-planı)).
+
 ## W4 Açık hava
 
 **Bitti, canlıda.** Yedi oyunun listesinde "Yok" yazan son iki satır. Yeni harita yok; her iş, yeri zaten olan bir mekâna kondu.

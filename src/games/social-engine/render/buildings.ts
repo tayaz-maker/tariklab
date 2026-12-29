@@ -4,6 +4,7 @@ import { hash, hashStr } from "../core/rng.ts";
 import { FLOOR_INK, WALL_INK } from "../world/money/lease.ts";
 import { HERE, BUILDINGS, REAR, SERVICES, isShopRoom, type Building } from "../world/district.ts";
 import { SHOPS } from "../world/work/shops.ts";
+import { dokuOf } from "./doku.ts";
 import { LINE, wordWidth, write } from "./font.ts";
 import { CLEAR, OUT, Pix, blend, css, dk, hex, lt, rgb, type Ink } from "./pix.ts";
 import type { Resim } from "../world/plan.ts";
@@ -489,6 +490,11 @@ const NAMED: Record<string, Style["sign"]> = Object.fromEntries(Object.entries(R
 /** A house of the city beyond: nobody's in particular, unless it is one of those with a name. */
 export const beyond = (b: Building, seed: number): Style => ({ ...strangerStyle(seed), sign: HERE.look ? undefined : NAMED[b.id] });
 function strangerStyle(seed: number): Style {
+  const d = dokuOf();
+  if (d) {
+    const top = d.tops[(seed >>> 3) % d.tops.length], duz = seed % 10 < d.duz;
+    return { wall: d.walls[seed % d.walls.length], trim: d.trim, roof: duz ? "flat" : "tile", top: duz ? "#8d8a92" : top, shutter: (seed >>> 6) % 3 ? undefined : top };
+  }
   const walls = ["#e8b48a", "#9fc4e8", "#f0d48a", "#c8a8e0", "#a8d8b0", "#f0a8a8"],
     tops = ["#c4523f", "#7a5ab0", "#3f7fb8", "#a8688e", "#4f9a7a", "#b86a34"];
   return { wall: walls[seed % walls.length], trim: "#fff2d0", roof: seed % 3 ? "tile" : "flat", top: tops[(seed >>> 3) % tops.length], shutter: seed & 1 ? tops[(seed >>> 5) % tops.length] : undefined };

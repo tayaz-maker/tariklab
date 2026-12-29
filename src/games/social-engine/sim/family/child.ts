@@ -810,7 +810,7 @@ export function kidTick(w: World): void {
     ly = n ? q.path[n - 1] : q.y;
   if (Math.hypot(p.x - lx, p.y - ly) > 0.45) q.path.push(p.x, p.y);
   const d = Math.hypot(p.x - q.x, p.y - q.y);
-  if (d > 0.85) walk(q, STRIDE * (d > 2.6 ? 2.1 : d > 1.3 ? 1.5 : 1));
+  if (d > 0.85) walk(q, STRIDE * (d > 2.6 ? 3.05 : d > 1.3 ? 2.2 : 1.45));
   if (q.pi > 60) {
     q.path.splice(0, q.pi);
     q.pi = 0;

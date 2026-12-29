@@ -1,7 +1,7 @@
 // Everything that opens over the street once a life has begun, as one parcel that comes after the first screen (core/late.ts).
 export { mountCreator } from "./creator.ts";
 export { closet, closetPage, closetPress } from "./body/closet.ts";
-export { cityAt, cityX, drawCity, drawMini, durakAt, durakDugme, haritaAnahtar, places, yerDugme } from "./citymap.ts";
+export { cityAt, cityX, cityY, drawCity, haritaCiz, drawMini, durakAt, durakDugme, haritaAnahtar, places, yerDugme } from "./citymap.ts";
 export { type Kutu, durakOklari, semtYolu, semtlerIl, semtlerPage } from "./street/semtler.ts";
 export { rollDie } from "./die.ts";
 export { goodPic } from "./money/elden.ts";

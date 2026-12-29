@@ -33,7 +33,7 @@ import { disBench } from "../sim/play/dis.ts";
 import { mekanBench } from "../sim/play/mekan.ts";
 import { mikCal, resimYap } from "../sim/play/hobi.ts";
 import { KADRAJ, albume } from "../sim/play/zanaat.ts";
-import { cityAt, cityX, closet, closetPage, closetPress, desk, drawCity, drawMini, durakAt, durakDugme, durakOklari, haritaAnahtar, type Kutu, yerDugme, elDurum, elKendi, elKey, elOyna, elOynuyor, gorulen, helpPage, kol, kolBakildi, kolDugme, kolPage, kolPress, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, places, ringPic, runPress, semtYolu, semtlerIl, semtlerPage, sendLife, sendPage, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, yuzDurum, yuzles, yuzlesKey, yuzlesiyor, zaman } from "./pages.ts";
+import { cityAt, cityX, cityY, haritaCiz, closet, closetPage, closetPress, desk, drawCity, drawMini, durakAt, durakDugme, durakOklari, haritaAnahtar, type Kutu, yerDugme, elDurum, elKendi, elKey, elOyna, elOynuyor, gorulen, helpPage, kol, kolBakildi, kolDugme, kolPage, kolPress, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, places, ringPic, runPress, semtYolu, semtlerIl, semtlerPage, sendLife, sendPage, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, yuzDurum, yuzles, yuzlesKey, yuzlesiyor, zaman } from "./pages.ts";
 import { VEHICLES, horn, rideOf, roadNear } from "../sim/street/wheels.ts";
 import { decor, decorBar, decorFrame, decorPress, decorTap } from "./family/decor.ts";
 import { dukkan } from "./work/shop.ts";
@@ -709,6 +709,7 @@ function hud(w: World, now: number): void {
   $("ferry").textContent = dock === undefined ? "Bugünün son vapuru kalktı" : dock <= tod ? "Vapur iskelede, kalkmak üzere" : `Sıradaki vapur ${clockText(dock)}`;
   $("ferry").hidden = !/İskele|Rıhtım/.test(area) || p.x > 45;
   $("weather").classList.toggle("plain", !raining && !winter && w.weather.kind !== "rain");
+  haritaCiz(w);
   drawMini($<HTMLCanvasElement>("mini"), w, mapMarks(w, lead), now);
   cardsEnd(now);
   $("mini-label").textContent = area;
@@ -1531,6 +1532,14 @@ function openPanel(name: string, tab = "goals"): void {
     mapK = Math.max(12, Math.min(16, Math.floor(box.clientWidth / (W + 12))));
     drawCity(cv, w, mapMarks(w, lead), mapK, performance.now());
     box.scrollLeft = cityX(w.player.x, mapK) - box.clientWidth / 2;
+    // the rest of the picture comes in while one looks, a strip at each frame
+    const ciz = (): void => {
+      if (!cv.isConnected || !world) return;
+      const more = haritaCiz(world);
+      drawCity(cv, world, mapMarks(world, lead), mapK, performance.now());
+      if (more) requestAnimationFrame(ciz);
+    };
+    requestAnimationFrame(ciz);
   } else if (name === "semtler") {
     el.innerHTML = semtlerPage(w);
   } else if (name === "help") {
@@ -2366,7 +2375,7 @@ if (qa) {
         box.scrollIntoView({ block: "center" });
         box.scrollLeft = cityX(x, mapK) - box.clientWidth / 2;
         const r = cv.getBoundingClientRect();
-        return [r.left + cityX(x, mapK), r.top + (y + 1) * mapK];
+        return [r.left + cityX(x, mapK), r.top + cityY(y, mapK)];
       },
       git: async (id: string) => {
         await semtiGetir(id);
