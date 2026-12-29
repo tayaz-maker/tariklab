@@ -14,7 +14,7 @@ const DOKU: Record<string, Doku> = {
   // blocks of flats, each in its garden
   ankara: { walls: ["#d9c8a8", "#cdbb9c", "#dcd2bf", "#c8b5a2", "#d3bba4", "#bfb9ae"], tops: ["#9a5c48", "#8c6a5c", "#a8684c", "#7c7480"], trim: "#f2ead8", en: [7, 8, 7], ara: 1, sokak: 3, duz: 4 },
   // low and white, for the sun
-  izmir: { walls: ["#f3ecdc", "#f0e2c6", "#e6ecee", "#f2dcc8", "#ece4d4"], tops: ["#c06a46", "#c87850", "#b85f42", "#c9b79c"], trim: "#7fb4c8", en: [6, 5, 7, 5], ara: 0, sokak: 3, duz: 5 },
+  izmir: { walls: ["#fff1d8", "#e7dfcd", "#dae6e3", "#f1d2b8", "#f6eddb", "#e5c6b2", "#c3d8d5"], tops: ["#c96744", "#d88459", "#b95a42", "#aaa59a", "#daaa7e"], trim: "#78b9b5", en: [5, 6, 4, 5, 8, 7, 6, 4, 7], ara: 0, sokak: 4, duz: 6 },
   // long rows of grey and ochre that close round a yard
   varsova: { walls: ["#c9b487", "#b7a98f", "#a8a59e", "#c2a27c", "#d0c4a8", "#9f9a94"], tops: ["#6a4a44", "#7c5548", "#5c5a62", "#74504a"], trim: "#e8dfc8", en: [10, 12, 9, 11], ara: 0, sokak: 2, duz: 3 },
 };
