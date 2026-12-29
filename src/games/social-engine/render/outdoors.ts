@@ -109,7 +109,8 @@ export function signDepth(kind: string, depth: number, x: number, width: number,
 }
 
 export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof createDecorations>, laid: Piece[]): void {
-  const { w, f, t, dt, tod, now, day, season, dark, kesik, raining, pv, ix, iy, X, Y, c, seen, nodes, bright, glows } = scene;
+  const t = scene.still ? 0 : scene.t;
+  const { w, f, dt, tod, now, day, season, dark, kesik, raining, pv, ix, iy, X, Y, c, seen, nodes, bright, glows } = scene;
   const { posts, boats, buoys, flags } = about(),
     own = !HERE.look;
   for (const [bx, by] of posts) {
@@ -138,6 +139,10 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
       on = dark > 0.2 && !!th.lit && !(kesik && th.parlak);
     if (!seen(dx, dy, th.cv.width, th.cv.height)) continue;
     nodes.push({ d: signDepth(d.k, d.y * CH, dx, th.cv.width, walker), draw: () => c.drawImage(on ? th.lit! : th.cv, dx, dy) });
+    // The letters of an enamel plate still catch ambient light at night.
+    if ((d.k === "levha" || /^msi\d+$/.test(d.k)) && dark > 0.18) {
+      glows.push([dx + th.cv.width / 2, dy + 9, Math.max(36, th.cv.width * 0.85), "#b2d3ff", dark * 0.75]);
+    }
     if (on && th.neon) {
       const [u, v, ww, hh, ink] = th.neon;
       bright.push([dx + u, dy + v, ww, hh]);
@@ -145,7 +150,10 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
     }
     if (on && !kesik) {
       for (const [u, v, ww, hh] of th.parlak ?? []) bright.push([dx + u, dy + v, ww, hh]);
-      for (const [u, v, r, ink] of th.projektor ?? []) glows.push([dx + u, dy + v, r, ink, dark * 0.85]);
+      for (const [u, v, r, ink] of th.projektor ?? []) {
+        glows.push([dx + u, dy + v, r, ink, dark * 0.85]);
+        if (HERE.sea && d.y >= 27 && r >= 12) scene.mirrors.push([dx + u, Y(d.y) + 1, Math.min(27, r), 46, ink, dark * 0.87]);
+      }
     }
   }
   for (const q of laid) {

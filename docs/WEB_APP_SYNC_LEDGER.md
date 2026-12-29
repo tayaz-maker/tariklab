@@ -3809,3 +3809,9 @@ and saves are untouched. What was found and repaired:
 - Follow the route card for school and cross-district goals. The clock summary includes payments made during interruptions and separates cash from bank deposits.
 - Fixed a trapped seat exit, repeated insolvency alerts, invitation and partner labels, and joystick interception on short touch screens.
 - Refresh the bundled game. Save keys and version 11, permissions, economy constants and native interfaces are unchanged.
+
+## 2026-12-30 — SOCIAL ENGINE visual polish
+
+- The opening screen and phone keep the main actions within reach. An appointment leaves all 22 apps accessible in portrait and landscape.
+- Neighbours have distinct faces. The four waterfronts, Warsaw rooms and airport arrivals reflect the city. Reduced motion keeps feedback visible without flashing the screen.
+- Refresh the generated web bundle. This visual pass keeps save version 11, keys, rules, permissions and native interfaces unchanged.

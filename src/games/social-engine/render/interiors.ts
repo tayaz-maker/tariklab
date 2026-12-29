@@ -2,7 +2,7 @@ import { allHere } from "../core/late.ts";
 import type { World } from "../core/types.ts";
 import { minuteOf } from "../core/time.ts";
 import { PROPS, type Building, venueAt, homeOfTier, isShopRoom, SHOP_ROOMS } from "../world/district.ts";
-import { type Board, CH, CW } from "./buildings.ts";
+import { type Board, CH, CW, roomCity } from "./buildings.ts";
 import { thing } from "./things.ts";
 import { FURN, catOn, cellsOf } from "../sim/family/house.ts";
 import { BOYALAR, boy } from "../sim/play/hobi.ts";
@@ -21,7 +21,7 @@ export const shopBoards = (w: World, b: Building): Board[] => {
   if (!isShopRoom(b.id)) {
     if (!allHere() || !w.place || subeYeri(w.place)?.han.id !== b.id) return [];
     const branch = subeOf(w, w.place);
-    if (!s || !branch) return [{ x: mid, y: -2.45, d: 1e4, text: () => "KİRALIK", bg: "#572345", fg: "#ffcf62" }];
+    if (!s || !branch) return [{ x: mid, y: -2.45, d: 1e4, text: () => roomCity() === "varsova" ? "DO WYNAJĘCIA" : "KİRALIK", bg: "#572345", fg: "#ffcf62" }];
     const t = kindOf(s.kind);
     return [{ x: mid, y: -2.45, d: 1e4, text: () => s.name || t.board, bg: t.ink[0], fg: t.ink[1] }];
   }

@@ -14,6 +14,7 @@ export type Tur = "metro" | "metrobus" | "tramvay" | "otobus" | "dolmus" | "taks
 /** One moment of a journey, and all a picture of it needs to know. */
 export type Sahne = {
   tur: Tur;
+  still?: boolean;
   /** How far along it is, 0 to 1; seconds since it began, for whatever moves by itself; how fast it goes just now, 0 to 1; the way behind, in pixels, and all of the way. */
   t: number; s: number; hiz: number; yol: number; son: number;
   W: number; H: number;
@@ -214,6 +215,8 @@ function uzak(il: string, yer: string): (g: Pix, ink: Ink, tohum: number) => voi
     } else if (il === "ankara") {
       // a ball on a stalk, a colonnade on its hill, a mosque with four pencils
       g.r(96, H - 78, 8, 78, ink).e(100, H - 84, 13, 10, ink).r(86, H - 80, 28, 4, ink).r(99, H - 102, 2, 10, ink);
+      g.r(89, H - 89, 22, 3, dk(ink)).r(85, H - 79, 30, 1, lt(ink)).r(99, H - 102, 2, 2, 0xff9e79);
+      for (let x = 91; x < 110; x += 4) g.r(x, H - 88, 2, 2, 0xffddac);
       g.e(238, H - 20, 60, 22, ink).r(208, H - 62, 60, 4, ink).r(204, H - 45, 68, 6, ink);
       for (let k = 0; k < 11; k++) g.r(209 + k * 5.5, H - 60, 3, 18, ink);
       kubbe(g, 380, H - 58, 16, ink);
@@ -221,6 +224,8 @@ function uzak(il: string, yer: string): (g: Pix, ink: Ink, tohum: number) => voi
     } else {
       // a clock tower by the water, and a hill with a wall on top
       g.r(118, H - 52, 12, 52, ink).r(115, H - 34, 18, 3, ink).r(113, H - 18, 22, 18, ink).e(124, H - 56, 6, 6, ink).r(123, H - 70, 2, 10, ink);
+      g.r(116, H - 50, 16, 2, dk(ink)).r(120, H - 47, 2, 11, lt(ink)).r(126, H - 47, 2, 11, lt(ink))
+        .e(124, H - 56, 4, 4, 0xffe2a7).l(124, H - 58, 124, H - 56, OUT).l(124, H - 56, 126, H - 55, OUT);
       g.e(330, H - 18, 70, 40, ink);
       for (let k = 0; k < 9; k++) g.r(296 + k * 8, H - 64 + Math.abs(k - 4), 5, 10, ink);
       g.r(294, H - 58, 72, 8, ink);
@@ -505,7 +510,9 @@ export function hatSeridi(c: Ctx, q: Sahne): void {
     if (!k) { c.fillStyle = "#1c1236"; c.fillRect(at(i) - 1, y + dy, 3, 3); }
   }
   const px = Math.round(a0 + (b0 - a0) * (v / Math.max(1, n - 1)));
-  if (Math.sin(q.s * 8) > -0.4) { c.fillStyle = "#ffffff"; c.fillRect(px - 1, y + dy - 4, 3, 11); isilti(c, px, y + dy + 1, 12, "#ffe04a", 0.9); }
+  c.fillStyle = "#ffffff";
+  c.fillRect(px - 1, y + dy - 4, 3, 11);
+  isilti(c, px, y + dy + 1, 12, "#ffe04a", 0.75);
 }
 export const yazi = (metin: string, ink: string, zemin: string, kenar = "#130b1b"): HTMLCanvasElement => pic(`yol:yazi:${metin}:${ink}:${zemin}:${kenar}`, () => {
   const w = wordWidth(metin) + 8;

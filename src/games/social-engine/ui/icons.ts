@@ -413,14 +413,27 @@ export function logo(cv: HTMLCanvasElement): void {
         for (let x = 0; x < l.w * 2; x++) if (l.at(x >> 1, y >> 1) !== CLEAR) g.p(x - 1, y0 + y + dy, deep ? hex(dy > 2 ? "#5a1f6a" : "#a3225f") : ramp[Math.max(0, Math.min(ramp.length - 1, (y - 3) >> 1))]);
   });
   g.line(OUT, true);
-  cv.width = g.w;
-  cv.height = g.h;
-  cv.getContext("2d")!.drawImage(g.canvas(), 0, 0);
-  const fit = (): void => {
-    const k = Math.max(3, Math.min(8, Math.floor(Math.min(window.innerWidth * (window.innerWidth < 860 ? 0.8 : 0.42), window.innerHeight * 0.72) / g.w)));
-    cv.style.width = `${g.w * k}px`;
-    cv.style.height = `${g.h * k}px`;
-  };
-  fit();
-  window.addEventListener("resize", fit);
+  // A ticket-sized evening view across the water. Draw it once at native pixel size.
+  const bay = new Pix(108, 56, 0x191343), pier = 0x22173e;
+  for (const [y, c] of [[8, 0x38216d], [16, 0x6b2b81], [22, 0xa72e7f], [27, 0xe55275], [31, 0xff845b], [35, 0xffb35a], [39, 0x603192], [42, 0x392886], [49, 0x221b55]]) bay.r(0, y, 108, 56 - y, c);
+  for (let i = 0; i < 24; i++) bay.p(i * 23 % 108, i * 7 % 18, i % 4 ? 0x8276c4 : C.cream);
+  bay.e(89, 26, 10, 10, C.gold).e(89, 26, 8, 8, C.cream).r(80, 29, 19, 1, C.gold).r(76, 32, 26, 1, 0xff845b);
+  for (let i = 0; i < 108; i += 5) {
+    const h = 2 + (i * 7) % 6;
+    bay.r(i, 40 - h, 5, h, 0x3b2267).p(i + 1, 41 - h, C.gold);
+  }
+  bay.e(74, 34, 6, 6, pier).r(68, 34, 12, 6, pier);
+  for (const x of [66, 81]) bay.r(x, 23, 1, 17, pier).r(x - 1, 26, 3, 1, pier).p(x, 22, pier);
+  for (let i = 0; i < 44; i++) bay.r(i * 29 % 108, 41 + i * 3 % 14, 2 + i % 5, 1, i % 3 ? 0x7350bd : 0x4897bd);
+  for (let i = 0; i < 7; i++) bay.r(83 + i % 4, 40 + 2 * i, 12 - i, 1, i % 3 ? C.pink : C.gold);
+  for (const x of [77, 87, 97]) bay.p(x - 1, x % 6 + 8, C.cream).p(x, x % 6 + 9, C.cream).p(x + 1, x % 6 + 8, C.cream);
+  // Lit cabins, two decks, stack and wake.
+  bay.r(74, 45, 25, 4, pier).r(76, 49, 20, 1, pier).r(75, 44, 23, 2, C.red).r(78, 39, 19, 5, C.cream)
+    .r(79, 38, 17, 1, pier).r(80, 35, 1, 4, pier).r(86, 33, 3, 5, C.red).r(86, 33, 3, 2, pier).r(77, 41, 21, 1, pier)
+    .r(78, 38, 17, 1, 0xffce80).p(80, 35, C.cream).p(96, 39, C.gold);
+  for (let i = 79; i < 97; i += 3) bay.r(i, 39, 2, 2, pier).r(i, 42, 2, 2, 0xc56e36).p(i, 42, C.gold);
+  bay.r(68, 49, 8, 1, C.cream).r(63, 50, 10, 1, C.cyan).r(80, 50, 20, 1, C.cyan).put(g, 3, 5);
+  cv.width = bay.w;
+  cv.height = bay.h;
+  cv.getContext("2d")!.drawImage(bay.canvas(), 0, 0);
 }

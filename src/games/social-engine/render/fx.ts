@@ -18,17 +18,18 @@ type Bit = {
   hops?: number;
   coin?: boolean;
   /** A small picture instead of a block: a heart, or a dark cloud. */
-  art?: "heart" | "cloud";
+  art?: keyof typeof ART;
 };
 export type Ground = "stone" | "grass" | "snow" | "wet" | "wood";
 const LIMIT = 520;
 
-const ART: Record<string, [string[], Record<string, string>]> = {
+const ART: Record<"heart" | "cloud" | "check", [string[], Record<string, string>]> = {
+  check: [["0000000011", "0000000111", "0000001110", "1100011100", "1110111000", "0111110000", "0011100000", "0002000000"], { 1: "#7dffb0", 2: "#2bb5a2" }],
   heart: [["01101100", "12211110", "12111110", "11111130", "01111300", "00113000", "00030000"].map((r) => r.slice(0, 7)), { 1: "#ff5f8f", 2: "#ffd0e0", 3: "#c8285f" }],
   cloud: [["00111000", "01222110", "12222221", "13222231", "01111110"].map((r) => r.slice(0, 8)), { 1: "#4a3a6a", 2: "#8a7ab0", 3: "#5a4a80" }],
 };
 const drawn = new Map<string, HTMLCanvasElement>();
-function art(name: "heart" | "cloud"): HTMLCanvasElement {
+function art(name: keyof typeof ART): HTMLCanvasElement {
   let cv = drawn.get(name);
   if (!cv) {
     const [rows, cols] = ART[name],
@@ -46,7 +47,12 @@ export function createFx() {
     kicks: { born: number; life: number; px: number; dx: number; dy: number }[] = [],
     calm = false,
     now = 0;
-  const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
+  // Cosmetic scatter has its own repeatable sequence and never touches a save.
+  let scatter = 83;
+  const rnd = (a: number, b: number): number => {
+    scatter = (Math.imul(scatter, 1664525) + 1013904223) >>> 0;
+    return a + scatter / 4294967296 * (b - a);
+  };
   const add = (b: Partial<Bit> & Pick<Bit, "x" | "y" | "col">): void => {
     if (bits.length >= LIMIT) bits.shift();
     bits.push({ z: 0, vx: 0, vy: 0, vz: 0, g: 0, born: now, life: 500, w: 1, h: 1, ...b });
@@ -131,13 +137,16 @@ export function createFx() {
     },
     /** A level gained: a column of light, and sparks going up in it. */
     level(x: number, y: number): void {
-      columns.push({ x, y, born: now, life: calm ? MOTION.pause : MOTION.level, col: "#ffc93f" });
       if (calm) return;
+      columns.push({ x, y, born: now, life: MOTION.level, col: "#ffc93f" });
       for (let i = 0; i < 44; i++) {
         const a = rnd(0, Math.PI * 2),
           r = rnd(0.2, 0.9);
         add({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.7, vz: rnd(26, 74), life: rnd(700, 1300), born: now + rnd(0, 500), col: ["#ffc93f", "#fff6d8", "#ff8fc2", "#4fe3e0"][i % 4], w: i % 3 ? 1 : 2, h: i % 3 ? 2 : 2 });
       }
+    },
+    complete(x: number, y: number): void {
+      add({ x: x + 0.85, y, z: 35, vz: calm ? 0 : 9, art: "check", col: "", life: 940 });
     },
     /** Hearts, or a small dark cloud: what somebody now thinks of the player. */
     feeling(x: number, y: number, good: boolean): void {
@@ -166,7 +175,7 @@ export function createFx() {
       if (!flat)
         for (const k of columns) {
           const u = (t - k.born) / k.life,
-            wide = calm ? 10 : Math.round(15 * Math.min(1, u * 6) * (1 - Math.max(0, u - 0.6) / 0.4));
+            wide = Math.round(15 * Math.min(1, u * 6) * (1 - Math.max(0, u - 0.6) / 0.4));
           if (wide <= 0) continue;
           const x = X(k.x),
             y = Y(k.y);

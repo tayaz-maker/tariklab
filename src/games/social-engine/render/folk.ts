@@ -1,5 +1,6 @@
 // The people and the cats of Daramcık, pixel by pixel. A person is thirty-odd pixels tall and is drawn for the way they
 // face (towards you, away, or to the side) and for what they are doing; each picture is made once and kept.
+import { hashStr } from "../core/rng.ts";
 import type { Look } from "../core/types.ts";
 import { CLEAR, OUT, Pix, blend, css, dk, hex, lt, type Ink } from "./pix.ts";
 import { BOTTOMS, COATS, HAIR, SKIN, TOPS } from "./palette.ts";
@@ -227,7 +228,7 @@ function garments(g: Pix, L: Look, dir: Dir, x: number, y: number, w: number, h:
   }
 }
 
-export type Figure = { dir: Dir; pose: Pose; step: number; winter?: boolean; blink?: boolean };
+export type Figure = { elder?: boolean; dir: Dir; pose: Pose; step: number; winter?: boolean; blink?: boolean };
 
 /** A knitted hat of their own: it goes with the hair and does not change with the shirt. */
 const beanie = (L: Look): Ink => TP[(L.hair * 3 + L.skin * 2 + 4) % TP.length];
@@ -250,7 +251,9 @@ function shorter(g: Pix, [a, b]: [number, number], low: number): Pix {
 /** One picture of a person. `step` is the frame of whatever they are doing. */
 export function figure(L: Look, o: Figure): Pix {
   const g = new Pix(FW, FH),
-    { dir, pose, step } = o,
+    { dir, pose } = o,
+    step = Math.floor(o.step),
+    phase = Math.round(o.step * 2) & 7,
     side = dir === 2,
     back = dir === 1,
     walk = pose === "walk",
@@ -267,10 +270,10 @@ export function figure(L: Look, o: Figure): Pix {
     aw = ek & EK.kasli ? 4 : 3, // an arm that has lifted something
     bare = !!(ek & EK.kol) && !o.winter && !(L.extra & (64 | 32 | BIT.deri | BIT.mont | BIT.kapuson)), // whoever has it there rolls the sleeves up
     ink = hex("#2a3f7a"),
-    bob = walk ? (step % 2 ? -1 : 0) : pose === "idle" && step === 1 ? 1 : 0,
+    bob = walk ? (phase % 4 === 2 ? -1 : 0) : (pose === "idle" || pose === "sit") && step === 1 ? 1 : 0,
     low = sit ? 4 : 0,
     x0 = M - Math.floor(core / 2),
-    ty = FEET - 18 + bob + low, // the shoulders
+    ty = FEET - 18 + bob + low + (o.elder ? 1 : 0), // the shoulders
     hip = FEET - 9 + low;
   const lean = pose === "hurt" ? -2 : pose === "punch" ? 1 : 0;
 
@@ -301,18 +304,18 @@ export function figure(L: Look, o: Figure): Pix {
       g.r(x0 + 1, hip - 2, 9, 4, legs).r(x0 + 1, hip + 1, 9, 1, dk(legs)).r(x0 + 6, hip + 2, 4, FEET - hip - 4, dk(legs, 0.7)).r(x0 + 6, FEET - 2, 6, 2, SHOE);
     }
   } else if (side) {
-    const sw = walk ? [4, 0, -4, 0][step] : pose === "guard" || pose === "punch" ? 3 : 0,
-      lift = walk && step % 2 ? 2 : 0;
+    const sw = walk ? [4, 2, 0, -2, -4, -2, 0, 2][phase] : pose === "guard" || pose === "punch" ? 3 : 0,
+      lift = walk ? [0, 1, 2, 1][phase % 4] : 0;
     const hx = M - 2;
     // far leg, then near leg
-    limb(g, hx, hip, hx - sw, FEET - 3 - (step === 1 ? lift : 0), lw, dk(legs, 1.4));
-    g.r(hx - sw - (sw > 0 ? 0 : 0), FEET - 2 - (step === 1 ? lift : 0), lw + 1, 2, dk(SHOE));
-    limb(g, hx, hip, hx + sw, FEET - 3 - (step === 3 ? lift : 0), lw, legs);
-    g.r(hx + sw, FEET - 2 - (step === 3 ? lift : 0), lw + 2, 2, SHOE);
+    limb(g, hx, hip, hx - sw, FEET - 3 - (phase < 4 ? lift : 0), lw, dk(legs, 1.4));
+    g.r(hx - sw, FEET - 2 - (phase < 4 ? lift : 0), lw + 1, 2, dk(SHOE));
+    limb(g, hx, hip, hx + sw, FEET - 3 - (phase >= 4 ? lift : 0), lw, legs);
+    g.r(hx + sw, FEET - 2 - (phase >= 4 ? lift : 0), lw + 2, 2, SHOE);
     if (skirt) for (let j = 0; j < 6; j++) g.r(x0 - (j >> 2), hip - 2 + j, core + (j >> 1), 1, j === 5 ? dk(legs) : legs);
   } else {
     for (const s of [0, 1]) {
-      const up = walk && ((step === 0 && s === 1) || (step === 2 && s === 0)) ? 2 : 0,
+      const up = walk ? [2, 1, 0, 0, 0, 0, 0, 1][(phase + s * 4) % 8] : 0,
         lx = M - lw + s * lw,
         c = skirt ? skin : s ? dk(legs, 0.8) : legs;
       g.r(lx, hip, lw, FEET - 2 - up - hip, c).r(lx, hip, 1, FEET - 2 - up - hip, s ? c : lt(c, 0.8)).r(lx + lw - 1, hip, 1, FEET - 2 - up - hip, dk(c));
@@ -332,7 +335,7 @@ export function figure(L: Look, o: Figure): Pix {
 
   // ---- the far arm of someone seen from the side ----
   const sh = ty + 1,
-    swing = walk ? [3, 0, -3, 0][step] : 0;
+    swing = walk ? [-3, -2, 0, 2, 3, 2, 0, -2][phase] : 0;
   const nail = (ek >> 7) & 7 ? hex(NAILS[((ek >> 7) & 7) - 1] ?? NAILS[0]) : 0;
   const hand = (x: number, y: number): void => {
     g.r(x, y, 3, 2, skin).p(x + 2, y + 1, dk(skin));
@@ -394,6 +397,13 @@ export function figure(L: Look, o: Figure): Pix {
   // ---- the head ----
   head(g, L, dir, ty - 12 + (pose === "hurt" ? 1 : 0), { blink: o.blink, winter: o.winter, hurt: pose === "hurt" });
 
+  if (o.elder && !back && !o.winter && !(L.extra & BIT.kapuson)) {
+    // A highlight at the temple, leaving hats and coloured hair intact.
+    const temple = blend(HR[L.hair], 0xede3d5, 0.65);
+    g.r(M - 5, ty - 8, 2, 2, temple);
+    if (!side) g.r(M + 3, ty - 8, 2, 2, dk(temple));
+  }
+
   // ---- arms and what the hands are doing ----
   const slv = L.extra & 32 ? shirt : top;
   if (side) {
@@ -408,7 +418,7 @@ export function figure(L: Look, o: Figure): Pix {
     } else if (pose === "tea" || pose === "phone" || pose === "talk" || pose === "feed" || pose === "work") {
       const lifted = step === 1,
         hx = pose === "phone" ? M + 1 : M + 5,
-        hy = pose === "phone" ? ty - 4 : lifted ? ty - 1 : ty + 4;
+        hy = pose === "phone" ? ty - 4 : lifted ? ty - 1 : step === 2 ? ty + 2 : ty + 4;
       limb(g, M - 2, sh, hx - (pose === "phone" ? 0 : 1), hy + 1, 3, slv);
       hand(hx, hy);
       if (pose === "tea") g.r(hx + 2, hy - 3, 2, 3, hex("#c8371f")).r(hx + 2, hy - 4, 2, 1, hex("#ffe9d0"));
@@ -451,7 +461,7 @@ export function figure(L: Look, o: Figure): Pix {
       g.r(bx - 2, ty + 9, 5, 4, skin).r(bx - 2, ty + 12, 5, 1, dk(skin));
     } else if (pose === "tea" || pose === "talk" || pose === "feed" || pose === "work") {
       arm(ax, L0[0], L0[1], slv);
-      const hy = step === 1 ? ty - 1 : ty + 3,
+      const hy = step === 1 ? ty - 1 : step === 2 ? ty + 1 : ty + 3,
         hx = step === 1 ? bx - 2 : bx;
       limb(g, bx, sh, bx, ty + 5, 3, right);
       if (step === 1) limb(g, bx, ty + 4, hx, hy + 2, 3, right);
@@ -516,7 +526,7 @@ function tool(g: Pix, pose: Pose, m: number, ty: number, step: number, slv: Ink,
 const kept = new Map<string, HTMLCanvasElement>();
 /** A person's picture, ready to stamp. */
 export function person(L: Look, o: Figure, flip = false): HTMLCanvasElement {
-  const key = `${L.skin},${L.hair},${L.style},${L.top},${L.bottom},${L.build},${L.extra},${L.ek ?? 0}|${o.dir}${o.pose}${o.step}${o.winter ? "w" : ""}${o.blink ? "b" : ""}${flip ? "f" : ""}`;
+  const key = `${L.skin},${L.hair},${L.style},${L.top},${L.bottom},${L.build},${L.extra},${L.ek ?? 0}|${o.dir}${o.pose}${o.step}${o.elder ? "e" : ""}${o.winter ? "w" : ""}${o.blink ? "b" : ""}${flip ? "f" : ""}`;
   let cv = kept.get(key);
   if (!cv) {
     const g = figure(L, o);
@@ -527,7 +537,7 @@ export function person(L: Look, o: Figure, flip = false): HTMLCanvasElement {
 }
 /** The same shape in one flat colour, a pixel bigger all round: for the line that tells the player from everyone else. */
 export function halo(L: Look, o: Figure, flip: boolean, c: Ink): HTMLCanvasElement {
-  const key = `h${c}|${L.skin},${L.hair},${L.style},${L.top},${L.bottom},${L.build},${L.extra},${L.ek ?? 0}|${o.dir}${o.pose}${o.step}${o.winter ? "w" : ""}${flip ? "f" : ""}`;
+  const key = `h${c}|${L.skin},${L.hair},${L.style},${L.top},${L.bottom},${L.build},${L.extra},${L.ek ?? 0}|${o.dir}${o.pose}${o.step}${o.elder ? "e" : ""}${o.winter ? "w" : ""}${flip ? "f" : ""}`;
   let cv = kept.get(key);
   if (!cv) {
     const f = figure(L, o),
@@ -707,12 +717,15 @@ export const FACE = 36;
 export type Mood = "calm" | "glad" | "cross" | "sad" | "startled";
 /** A bit of `Look.extra` that only a portrait knows: lashes, lips, a softer jaw. */
 export const LADY = 1 << 20;
-/** The look a neighbour's portrait is drawn from. */
-export const faceLook = (id: string, L: Look): Look => (WOMEN.has(id) ? { ...L, extra: L.extra | LADY } : L);
+/** Only the drawing knows this profile. A change of coat or mood never changes the face. */
+type Face = Look & { profile?: number };
+export const faceLook = (id: string, L: Look): Face => ({ ...L, extra: WOMEN.has(id) ? L.extra | LADY : L.extra, profile: hashStr(id) });
 /** A neighbour's face for the conversation box: head and shoulders on a coloured ground. `mouth` opens as they speak. */
-export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false): Pix {
+export function portrait(L: Face, mood: Mood = "calm", mouth = 0, shut = false): Pix {
   const g = new Pix(FACE, FACE),
-    s = SK[L.skin],
+    profile = L.profile ?? 0,
+    // Keep the palette, varying the warmth of the light across the cheek.
+    s = blend(SK[L.skin], (profile & 16) ? 0xffdfad : 0xad4963, (profile & 15) / 110),
     sd = dk(s),
     sl = lt(s, 1.2),
     h = HR[L.hair],
@@ -721,7 +734,7 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
     t = L.extra & BIT.deri ? LEATHER : L.extra & 64 ? CT[L.top % CT.length] : TP[L.top % TP.length],
     lady = (L.extra & LADY) !== 0,
     gold = hex("#ffc93f");
-  const sky = [hex("#3b2a78"), hex("#4a2f86"), hex("#2f3b86"), hex("#5a2a6e")][(L.top + L.hair) % 4];
+  const sky = [0x3b2a78, 0x4a2f86, 0x2f3b86, 0x5a2a6e, 0x215470, 0x514093][(L.top + L.hair + (profile >>> 24)) % 6];
   g.r(0, 0, FACE, FACE, sky);
   for (let y = 0; y < FACE; y += 2) for (let x = (y / 2) % 2; x < FACE; x += 2) if (y > 20 || (x + y) % 6 === 0) g.p(x, y, dk(sky, 0.7));
   g.r(0, 0, FACE, 1, lt(sky, 0.8));
@@ -752,7 +765,11 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
   else f.r(11, 7, 14, 18, s).r(10, 10, 16, 12, s).r(12, 25, 12, 1, s).r(13, 26, 10, 1, sd).r(24, 9, 2, 13, sd).r(22, 22, 3, 3, sd).r(11, 9, 2, 3, sl);
   f.r(9, 14, 1, 4, s).r(26, 14, 1, 4, sd); // ears
   // eyes, brows, nose, mouth
-  const iris = hex(["#3a2414", "#2f5a86", "#3f6b3a"][(L.skin + L.hair) % 3]);
+  const iris = [0x3a2414, 0x2f5a86, 0x3f6b3a, 0x623726, 0x1c515a, 0x735032][(L.skin + L.hair + (profile >>> 18)) % 6];
+  const deep = (profile >> 6) & 3;
+  if (deep === 1) f.r(10, 18, 1, 5, s).r(25, 18, 1, 5, sd).p(11, 23, s).p(24, 23, sd);
+  if (deep === 2) f.r(12, 25, 2, 1, sd).r(22, 25, 2, 1, sd).r(13, 26, 10, 1, sd);
+  f.r(11, 11, 1, 6, lt(s, 0.45)).r(23, 13, 2, 7, dk(s, 0.45));
   for (const x of [13, 20]) {
     if (shut) f.r(x, 15, 3, 1, EYE).r(x, 14, 3, 1, sd);
     else if (mood === "glad") f.r(x, 14, 3, 2, hex("#fff8ee")).r(x + 1, 14, 2, 2, iris).p(x + 1, 14, hex("#ffffff")).r(x, 13, 3, 1, EYE).r(x, 16, 3, 1, blend(s, hex("#e2566a"), 0.25));
@@ -760,6 +777,7 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
     else if (mood === "startled") f.r(x, 13, 3, 4, hex("#fff8ee")).r(x + 1, 14, 1, 2, iris).r(x, 12, 3, 1, EYE);
     else f.r(x, 14, 3, 3, hex("#fff8ee")).r(x + 1, 14, 2, 3, iris).p(x + 1, 14, hex("#ffffff")).r(x, 13, 3, 1, EYE);
   }
+  if (!shut && (profile & 32) && mood === "calm") f.r(13, 16, 3, 1, sd).r(20, 16, 3, 1, sd);
   if (lady) {
     // lashes at the outer corners, and a breath of colour on the lid
     const lid = blend(s, hex("#a8527a"), 0.45);
@@ -775,7 +793,10 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
   else f.r(12, 11, 4, 1, hd).r(20, 11, 4, 1, hd);
   if (lady) f.r(18, 16, 1, 3, sd).r(17, 19, 2, 1, sd);
   else f.r(17, 16, 2, 4, sd).p(16, 19, sd).p(17, 16, s);
-  const lip = lady ? hex("#c22f52") : hex("#9c3b3f"),
+  if (profile & 0x800 && mood === "calm") f.r(12, 10, 3, 1, hd).r(21, 10, 3, 1, hd);
+  if (profile & 0x100) f.r(17, 15, 1, 3, sl).p(19, 19, sd);
+  if (profile & 0x200) f.p(17, 19, dk(s, 1.6)).p(19, 18, sd);
+  const lip = lady ? [0xc22f52, 0xb4394e, 0x9f374e, 0xbf5350][(profile >> 12) & 3] : (profile & 0x1000) ? 0x883338 : 0x9c3b3f,
     gums = hex("#5a1f2c");
   const say = (): void => {
     if (mouth === 2) f.r(15, 21, 6, 4, lip).r(16, 22, 4, 2, gums).r(16, 21, 4, 1, hex("#fff8ee"));
@@ -791,6 +812,24 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
   const rouge = blend(s, hex("#e2566a"), lady ? 0.42 : 0.3),
     cheek = lady ? 18 : 19;
   f.r(11, cheek, 2, 2, rouge).r(23, cheek, 2, 2, rouge);
+  // Freckles, a beauty spot or fine smile lines. Hair and glasses still go on top.
+  switch ((profile >> 14) & 7) {
+    case 1:
+    case 2:
+      f.p(12, 18, sd).p(13, 19, sd).p(14, 18, sd).p(23, 18, sd).p(22, 19, sd);
+      break;
+    case 3:
+      f.p(21, 19, dk(s, 2.2));
+      break;
+    case 4:
+      f.p(13, 20, dk(s, 2.2));
+      break;
+    case 5:
+      f.r(12, 21, 1, 2, sd).r(23, 21, 1, 2, sd);
+      break;
+  }
+  if (mood === "glad") f.p(13, 21, lip).p(22, 21, lip);
+  if (mood === "sad") f.r(12, 17, 4, 1, sd).r(20, 17, 4, 1, sd);
   if (lady && ![2, 6].includes(L.style)) f.r(9, 18, 1, 2, gold).r(26, 18, 1, 2, dk(gold)); // earrings, where the ears are to be seen
   if (ek & EK.yorgun) f.r(12, 18, 5, 1, blend(s, hex("#4a2a6a"), 0.4)).r(19, 18, 5, 1, blend(s, hex("#4a2a6a"), 0.4)).r(13, 19, 3, 1, blend(s, hex("#4a2a6a"), 0.22)).r(20, 19, 3, 1, blend(s, hex("#4a2a6a"), 0.22));
   if (ek & EK.kirli) {
@@ -804,7 +843,11 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
   }
   if (L.extra & 2) f.r(10, 18, 2, 6, h).r(24, 18, 2, 6, hd).r(11, 21, 14, 5, h).r(13, 26, 10, 2, hd).r(13, 20, 10, 1, h);
   if (L.extra & 2) say();
-  if (L.extra & 1) f.r(13, 20, 10, 2, h).p(12, 21, h).p(23, 21, h).r(17, 20, 2, 1, hd);
+  if (L.extra & 1) {
+    const cut = (profile >>> 22) % 3;
+    f.r(13 + cut, 20, 10 - 2 * cut, 2, h).p(12 + cut, 21, h).p(23 - cut, 21, h).r(17, 20, 2, 1, hd);
+    if (cut === 0) f.r(12, 21, 1, 2, hd).r(23, 21, 1, 2, hd);
+  }
   const crown = (c: Ink, low: number): void => {
     f.r(13, 3, 10, 1, c).r(11, 4, 14, 1, c).r(10, 5, 16, 4, c).r(9, 7, 2, low, c).r(25, 7, 2, low, dk(c)).r(23, 5, 3, 3, dk(c)).r(12, 5, 5, 1, lt(c, 1.4)).r(11, 6, 2, 1, lt(c, 1.4));
   };
@@ -875,21 +918,34 @@ export function portrait(L: Look, mood: Mood = "calm", mouth = 0, shut = false):
   f.line(OUT);
   return g.put(f, 0, 0);
 }
-const faces = new Map<string, HTMLCanvasElement>();
-export function drawFace(cv: HTMLCanvasElement, L: Look, mood: Mood = "calm", mouth = 0, shut = false): void {
-  const key = `${L.skin},${L.hair},${L.style},${L.top},${L.bottom},${L.build},${L.extra},${L.ek ?? 0}|${mood}${mouth}${shut}`;
+type CachedFace = { key: string; canvas: HTMLCanvasElement };
+const faces = new Map<string, CachedFace>();
+/** A mirror, a conversation and a car window can all reuse the same expression. */
+function cachedFace(L: Face, mood: Mood, mouth: number, shut: boolean): CachedFace {
+  const key = `${L.profile ?? 0}|${L.skin},${L.hair},${L.style},${L.top},${L.bottom},${L.build},${L.extra},${L.ek ?? 0}|${mood}${mouth}${shut}`;
+  let p = faces.get(key);
+  if (!p) {
+    p = { key, canvas: portrait(L, mood, mouth, shut).canvas() };
+    if (faces.size >= 256) faces.clear();
+    faces.set(key, p);
+  }
+  return p;
+}
+export function faceCanvas(L: Face, mood: Mood = "calm", mouth = 0, shut = false): HTMLCanvasElement {
+  return cachedFace(L, mood, mouth, shut).canvas;
+}
+export function drawFace(cv: HTMLCanvasElement, L: Face, mood: Mood = "calm", mouth = 0, shut = false): void {
+  const { key, canvas } = cachedFace(L, mood, mouth, shut);
   if (cv.dataset.face === key) return;
   cv.dataset.face = key;
-  let p = faces.get(key);
-  if (!p) faces.set(key, (p = portrait(L, mood, mouth, shut).canvas()));
   if (cv.width !== FACE) cv.width = cv.height = FACE;
   const c = cv.getContext("2d")!;
   c.clearRect(0, 0, FACE, FACE);
-  c.drawImage(p, 0, 0);
+  c.drawImage(canvas, 0, 0);
 }
 /** The whole figure in one colour: the instant a blow lands, the one who takes it flares white. */
 export function flare(L: Look, o: Figure, flip: boolean): HTMLCanvasElement {
-  const key = `w|${L.skin},${L.hair},${L.style},${L.top},${L.bottom},${L.build},${L.extra},${L.ek ?? 0}|${o.dir}${o.pose}${o.step}${o.winter ? "w" : ""}${flip ? "f" : ""}`;
+  const key = `w|${L.skin},${L.hair},${L.style},${L.top},${L.bottom},${L.build},${L.extra},${L.ek ?? 0}|${o.dir}${o.pose}${o.step}${o.elder ? "e" : ""}${o.winter ? "w" : ""}${flip ? "f" : ""}`;
   let cv = kept.get(key);
   if (!cv) {
     const f = figure(L, o),

@@ -497,6 +497,7 @@ function frame(now: number): void {
     requestAnimationFrame(frame);
     return;
   }
+  if (mode !== "play") renderer.setStill(feel.still());
   // A viewport can have its new size one frame before its resize event.
   if (hudWidth !== innerWidth || hudHeight !== innerHeight) resizeHud();
   const dt = Math.max(0, Math.min(250, now - last));
@@ -628,8 +629,9 @@ function frame(now: number): void {
     view.zoom = base * cam[2];
     target = null;
   } else {
-    view.x = 23 + Math.sin(now / 21000) * 11;
-    view.y = 17.5 + Math.sin(now / 15000 + 1) * 5;
+    const drift = feel.still() ? 0 : now;
+    view.x = 23 + Math.sin(drift / 21000) * 11;
+    view.y = 17.5 + Math.sin(drift / 15000 + 1) * 5;
     target = null;
   }
   const t0 = performance.now();

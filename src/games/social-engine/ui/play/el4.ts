@@ -229,22 +229,26 @@ const cam_ = (c: Ctx, h: number): void => {
 export const vapurRessam: Ressam = {
   arka: (g) => {
     // the strait at night: two shores with their windows lit, and black water between them
-    g.r(0, 0, 168, 108, hex("#0c1a4a"));
-    for (let i = 0; i < 40; i++) g.r(Math.floor(hash(i, 3) * 160), Math.floor(hash(i, 5) * 106), 4 + Math.floor(hash(i, 7) * 8), 1, hex("#122560"));
-    for (const [x, d] of [[0, 1], [158, -1]] as const) {
-      g.r(x, 0, 10, 108, hex("#2a1f63"));
-      g.r(d > 0 ? 10 : 157, 0, 1, 108, hex("#6a5ac0"));
-      // A few short reflections under the lit windows.
-      for (let y = 6; y < 106; y += 19) {
-        const edge = d > 0 ? 12 : 148;
-        g.r(edge, y, 8, 1, hex("#594073")).r(edge + 2, y + 2, 4, 1, hex("#905678"));
+    for (let x = 0; x < 168; x++) g.r(x, 0, 1, 108, blend(hex("#0b1645"), hex("#1679a1"), (Math.abs(84 - x) / 84) ** 3));
+    for (let i = 0; i < 90; i++) g.r(Math.floor(hash(i, 3) * 160), Math.floor(hash(i, 5) * 106), 2 + Math.floor(hash(i, 7) * 8), 1, hex("#1b356a"));
+    for (const d of [1, -1]) {
+      const edge = (u: number, width: number) => d > 0 ? u : 168 - u - width;
+      g.r(edge(0, 11), 0, 11, 108, hex("#241849")).r(edge(9, 1), 0, 1, 108, hex("#837ec3"));
+      for (let y = 0; y < 108; y += 18) {
+        const ink = hex((d === 1 ? y : y + 18) % 36 ? "#ff9977" : "#61f3ff");
+        g.r(edge(0, 8), y + 1, 8, 14, hex("#463679")).r(edge(1, 2), y + 1, 2, 14, hex("#7053a3"));
+        for (let j = 3; j < 14; j += 4) g.r(edge(5, 2), y + j, 2, 2, hash(y, j, d) < 0.35 ? hex("#211536") : hex("#ffd98a"));
+        g.r(edge(9, 7), y + 10, 7, 4, hex("#211536")).r(edge(10, 5), y + 10, 5, 2, hex("#98658d")).r(edge(13, 2), y + 10, 2, 1, ink);
+        for (let i = 0; i < 9; i++) {
+          const w = 1 + Math.floor(hash(i, y) * 6), x = 12 + Math.floor(hash(y, i) * 8) + i;
+          g.r(edge(x, w), y + 1 + i * 2, w, 1, blend(hex("#192862"), ink, 0.12 + hash(i, y, d) * 0.44));
+        }
       }
-      for (let y = 2; y < 106; y += 5) for (let k = 0; k < 2; k++) if (hash(x + k, y) < 0.55) g.r(x + 2 + k * 4, y, 2, 2, hex(hash(y, x + k) < 0.5 ? "#ffd98a" : "#ff9a7a"));
     }
   },
   ciz: (c, s: Vapur, still) => {
     const t = still ? 0 : s.t,
-      flow = (s.t * akis(s)) % 24;
+      flow = (t * akis(s)) % 24;
     for (let i = 0; i < 12; i++) r(c, 18 + ((i * 53) % 128), ((i * 31 + flow * 1) % 108), 9, 1, "#1c3a8a");
     for (const [at, x, k, how] of s.gelen) {
       if (how === 1 || how === 2 || s.t < at) continue;
@@ -263,7 +267,7 @@ export const vapurRessam: Ressam = {
         r(c, x0 + 4, y0 + 1, w - 8, 10, "#050818");
         r(c, x0 + 5, y0 + 2, w - 10, 8, "#fff2d0");
         for (let i = 0; i < 4; i++) r(c, x0 + 6 + i * 3, y0 + 7, 2, 2, "#4a3a92");
-        r(c, x - 1, y0 + h - 4, 2, 2, Math.floor(t * 4) % 2 ? "#ff5c7a" : "#ffd23f");
+        r(c, x - 1, y0 + h - 4, 2, 2, "#ff5c7a");
       } else if (k === 1) {
         r(c, x0, y0, w, h, "#050818");
         r(c, x0 + 1, y0 + 1, w - 2, h - 2, "#5a5e80");
@@ -294,18 +298,27 @@ export const vapurRessam: Ressam = {
     // the ferry itself, from above: white, two rows of benches, a yellow funnel
     const hit = s.t - s.vurdu < 1.4,
       { y } = VAPUR,
-      x = s.x + (hit && !still ? Math.round(Math.sin(s.t * 40) * 1.5) : 0),
+      x = s.x,
       tilt = Math.max(-2, Math.min(2, Math.round(s.v / 40)));
-    if (!hit || Math.floor(s.t * 9) % 2 || still) {
-      r(c, x - 5 + tilt, y - 13, 11, 5, "#050818");
+    // The bow stays visible on impact. The rubbing strip turns coral until steering recovers.
+    {
+      for (const side of [-1, 1]) for (let j = 0; j < 8; j++) {
+        const dx = 9 + Math.floor(j / 2) + Math.round(Math.sin(t * 4 + j));
+        r(c, x + side * dx - 1, y + j * 2 - 3, 3, 2, j < 3 ? "#addcef" : "#3d8dc8");
+      }
+      r(c, x - 5 + tilt, y - 11, 11, 5, "#050818");
+      r(c, x - 3 + tilt, y - 13, 7, 4, "#050818");
       r(c, x - 8, y - 9, 17, 21, "#050818");
-      r(c, x - 4 + tilt, y - 12, 9, 5, "#ffffff");
-      r(c, x - 7, y - 8, 15, 19, "#ffffff");
-      r(c, x - 7, y - 8, 1, 19, "#ff5a3a");
-      r(c, x + 7, y - 8, 1, 19, "#ff5a3a");
+      r(c, x - 2 + tilt, y - 12, 5, 5, "#ffffff");
+      r(c, x - 4 + tilt, y - 10, 9, 4, "#ffffff");
+      r(c, x - 7, y - 8, 15, 19, hit ? "#ff7357" : "#eef7ff");
+      r(c, x - 5 + tilt, y - 8, 11, 3, "#254373");
+      for (const u of [-4, -1, 2]) r(c, x + u + tilt, y - 8, 2, 1, "#68e3f3");
+      r(c, x - 7, y - 6, 1, 3, "#fa315a");
+      r(c, x + 7, y - 6, 1, 3, "#17c785");
       for (let i = 0; i < 4; i++) {
-        r(c, x - 5, y - 5 + i * 4, 4, 2, "#7a4a30");
-        r(c, x + 2, y - 5 + i * 4, 4, 2, "#7a4a30");
+        r(c, x - 5, y - 4 + i * 4, 3, 2, "#884530");
+        r(c, x + 3, y - 4 + i * 4, 3, 2, "#884530");
       }
       r(c, x - 2, y - 1, 5, 6, "#050818");
       r(c, x - 1, y, 3, 4, "#ffc93f");

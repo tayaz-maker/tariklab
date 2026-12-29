@@ -117,13 +117,13 @@ export function createLettering(mc: CanvasRenderingContext2D, cut: Record<string
       for (const n of w.npcs) {
         if (n.hidden || w.convo?.npc === n.id || !shown(n.x, n.y) || !allHere() || !(dueScene(w, n) || edebVar(w, n))) continue;
         const [ax, ay] = f.at(n.id, n.x, n.y);
-        if (n.id !== f.goal?.id) mc.drawImage(due, Math.round(sx(ax) - (due.width / 2) * K), sy(ay, 56 - (Math.floor(t / 280) % 2)), due.width * K, due.height * K);
+        if (n.id !== f.goal?.id) mc.drawImage(due, Math.round(sx(ax) - (due.width / 2) * K), sy(ay, 56 - (still ? 0 : Math.floor(t / 280) % 2)), due.width * K, due.height * K);
       }
       // the next thing to do has an arrow over it that nothing hides, day or night
       const goalAt = f.goal ? goalSpot(f) : null;
       if (goalAt && (!f.goal!.id || w.convo?.npc !== f.goal!.id) && shown(goalAt[0], goalAt[1])) {
         const a = arrow("#ffc93f"),
-          up = (f.goal!.id ? 62 : 34) + [0, 1, 2, 2, 1, 0][Math.floor(t / 110) % 6];
+          up = (f.goal!.id ? 62 : 34) + [0, 1, 2, 2, 1, 0][still ? 0 : Math.floor(t / 110) % 6];
         mc.imageSmoothingEnabled = false;
         mc.drawImage(a, Math.round(sx(goalAt[0]) - 13 * 0.75 * K), sy(goalAt[1], up), 13 * 1.5 * K, 11 * 1.5 * K);
       }

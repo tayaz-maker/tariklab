@@ -102,7 +102,7 @@ const ocak: Ressam = {
     if (s.isi > 0.36) for (let i = 0; i < 6; i++) if ((f + i * 3) % 7 < 2 + s.isi * 4) r(c, 63 + i * 7 + ((f + i) % 3), 26, 2, 2, done < 0.5 ? "#f4d08a" : "#f0a060");
     // what goes up from it: steam, or something one would rather not smell
     for (let i = 0; i < 7; i++) {
-      const u = ((s.t * (0.5 + s.isi) * 0.7 + i / 7) % 1),
+      const u = (((still ? 0 : s.t) * (0.5 + s.isi) * 0.7 + i / 7) % 1),
         x = 66 + ((i * 17) % 36) + (still ? 0 : Math.sin(s.t * 3 + i) * 3);
       if (i / 7 > s.isi + 0.15) continue;
       c.globalAlpha = (1 - u) * (hot ? 0.75 : 0.5);
@@ -113,8 +113,8 @@ const ocak: Ressam = {
     const k = kasikta(s),
       was = s.kasik.map((q) => q[1]).lastIndexOf(1),
       stir = was >= 0 && s.t - s.kasik[was][0] < ATES.karis + 0.4,
-      lit = k >= 0 && (still || Math.floor(s.t * 7) % 2 === 0),
-      sx = stir ? 74 + Math.sin(s.t * 14) * 12 : 22,
+      lit = k >= 0 && (still || Math.floor(s.t * 2) % 2 === 0),
+      sx = stir ? 74 + (still ? 0 : Math.sin(s.t * 14) * 12) : 22,
       sy = stir ? 8 : 24;
     if (k >= 0) {
       r(c, 12, 20, 24, 36, lit ? "#ff4fa3" : "#7a2a6a");
@@ -175,7 +175,7 @@ const teller: Ressam = {
         since = s.t - at,
         amp = how && !still ? Math.max(0, 3.2 * (1 - since / 0.42)) : 0;
       for (let x = 0; x < 168; x += 2) r(c, x, y + Math.sin(x * 0.34 + s.t * 62) * amp * Math.sin((x / 168) * Math.PI), 2, 1, how && since < 0.42 ? TELLER[l] : "#f4ead0");
-      if (since < 0.24) {
+      if (!still && since < 0.24) {
         c.globalAlpha = 1 - since / 0.24;
         const wide = 8 + since * 26;
         c.strokeStyle = how ? TELLER[l] : "#6a5a7a";
@@ -232,7 +232,7 @@ const kutu: Ressam = {
       for (const y of [8, 102]) g.r(x + 3, y, 7, 1, hex("#1c1a38"));
     }
   },
-  ciz: (c, s: Kablo) => {
+  ciz: (c, s: Kablo, still) => {
     const right = s.oldu > 0;
     // every one of them has a dark edge, so that it can be seen which goes over which
     for (let i = 0; i < s.n; i++) {
@@ -243,7 +243,7 @@ const kutu: Ressam = {
       telCiz(c, s, i, 1, own ? "#ffffff" : "rgba(255,255,255,.28)");
     }
     const y = kabloY(s.n, s.bas),
-      lit = Math.floor(s.t * 5) % 2 === 0;
+      lit = still || Math.floor(s.t * 2) % 2 === 0;
     // the one that is live
     r(c, 8, y - 6, 12, 13, "#120a24");
     r(c, 9, y - 5, 10, 11, lit || right ? TEN.yesil : "#3fae7a");
@@ -269,7 +269,7 @@ const kutu: Ressam = {
   },
   say: (s: Kablo) => (s.oldu ? (s.yanlis.length ? "Bu sefer o." : "Ta kendisi.") : `Kutu ${Math.min(KABLO.tur, s.tur + 1)}/${KABLO.tur}${s.yanlis.length ? " · o değil, bir daha bak" : ""}`),
 };
-const RESSAM: Record<OyunId, Ressam> = {
+export const RESSAM: Record<OyunId, Ressam> = {
   ates: ocak, tel: teller, kablo: kutu, demir: agirlik, dans: pistRessam, bilek: bilekRessam, nisan: poligonRessam,
   get bilardo() { return bilardoRessam; }, get basket() { return potaRessam; }, get yaris() { return yarisRessam; }, get kulac() { return kulacRessam; }, get kurek() { return kurekRessam; }, get vapur() { return vapurRessam; }, get tirtil() { return tirtilRessam; }, get masaj() { return masajRessam; },
   get ilmek() { return ilmekRessam; }, get kare() { return kareRessam; }, get raket() { return raketRessam; }, get golf() { return golfRessam; }, get kanat() { return kanatRessam; }, get yelken() { return yelkenRessam; },
@@ -282,7 +282,7 @@ export function elOyna(w: World, o: Is, done: (score: number | null) => void): v
   const t = TEZGAH[o.oyun] as unknown as Tezgah<object>,
     hand = RESSAM[o.oyun],
     el = document.getElementById("panel")!,
-    still = matchMedia("(prefers-reduced-motion: reduce)").matches,
+    motion = matchMedia("(prefers-reduced-motion: reduce)"),
     s = t.kur((w.seed ^ (Math.floor(w.tick / 20) * 2654435761)) >>> 0, o.zor, o.el),
     g = elsiz(),
     buttons = (): string => t.tus(s).map((q, i) => `<button type="button" class="btn" data-el="${i}">${esc(q.ad)}${TUS[q.keys[0]] ? ` <kbd>${TUS[q.keys[0]]}</kbd>` : ""}</button>`).join("");
@@ -337,7 +337,7 @@ export function elOyna(w: World, o: Is, done: (score: number | null) => void): v
       }
       lc.imageSmoothingEnabled = false;
       lc.drawImage(wall, 0, 0);
-      hand.ciz(lc, s as never, still);
+      hand.ciz(lc, s as never, motion.matches);
       c.imageSmoothingEnabled = false;
       c.drawImage(low, 0, 0, cv.width, cv.height);
       hand.yaz(c, s as never, k, Math.max(11 * Math.min(3, window.devicePixelRatio || 1), 7.4 * k));

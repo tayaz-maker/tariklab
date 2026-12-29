@@ -28,6 +28,8 @@ kaynağı en alttadır.
 
 ## 0. Her pakette aynı olan
 
+**30 Aralık 2026 · Görsel cila.** Adımlar yürünmüş mesafeye uyar. Komşuların yüzleri, Varşova odaları ve dört şehrin kıyıları birbirinden ayrılır. Randevu varken de telefonun son sırasına dokunulur. Hareketi azaltınca fotoğraf flaşı ve ekran sarsıntısı durur.
+
 **29 Aralık 2026 · Oynanış denetimi.** Hedef kartı uzak bir iş için haritadaki ilk seferi açar. Okul, dersin yerini ve ilk çıkış noktasını ayırır. Kira mesajı eksik tutarı söyler. Günler geçerken verilen kararların bedeli özete girer. Cep, banka ve toplam ayrı görünür. Çankaya’da banktan kalkış ve yatay telefonda yön çubuğunun üstündeki düğmeler düzeltildi.
 
 **29 Aralık 2026 · Harita denetimi.** 47 semtte bina adlarına dokununca kapıya, durak adlarına dokununca ilgili durağa yürünür. Birbirine yakın adlar ve simgeler ayrıldı. Küçük harita seçilen hedefi izler. Varşova paspasları WEJŚCIE ve DOM yazar.

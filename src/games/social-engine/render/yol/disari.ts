@@ -2,7 +2,7 @@
 // the new one, the bus, the minibus that leaves when it is full, the coach between two cities, the lorry of somebody who moves house; the boat, and
 // one's own two feet. Every vehicle is a body with holes in it for windows; the inside and whoever is in it are drawn behind them (kit.ts).
 import type { Look } from "../../core/types.ts";
-import { type Ctx, type Ink, type Sahne, OUT, Pix, ara, balon, camdan, dk, geceCok, gokRengi, hatSeridi, gokyuzu, hex, isik, isilti, kelepce, kisi, lt, mod, onden, parlama, pic, rnd, saatinde, sallan, serit, silueti, sira, sokakGec, sokakIsik, teker, word, wordWidth, yagis, yazi, yol, yumusak, blend } from "./kit.ts";
+import { type Ctx, type Ink, type Sahne, OUT, Pix, ara, balon, camdan, css, dk, geceCok, gokRengi, hatSeridi, gokyuzu, hex, isik, isilti, kelepce, kisi, lt, mod, onden, parlama, pic, rnd, saatinde, sallan, serit, silueti, sira, sokakGec, sokakIsik, sokakSeridi, teker, word, wordWidth, yagis, yazi, yol, yumusak, blend } from "./kit.ts";
 import { gull } from "../sprites.ts";
 
 type Yolcu = { cam: number; dx?: number; poz: "ayakta" | "oturan"; ters?: boolean; kim: "ben" | number };
@@ -180,6 +180,13 @@ const BANLIYO: Arac = {
     for (const k of BANLIYO.cam) g.r(k[0], k[1], k[2], k[3], 0x24304e);
     kanat(g, 100, 18, 36, 64, 0xe0e6f4); kanat(g, 252, 18, 36, 64, 0xe0e6f4);
     g.r(194, 10, 5, 76, 0x5a6080).r(196, 10, 1, 76, 0x8a90ac);
+    for (const x of [101, 253]) {
+      g.r(x, 17, 34, 3, a).r(x, 74, 34, 4, 0xffc351);
+      for (const k of [5, 22]) g.l(x + k, 38, x + k + 7, 26, 0x98cef4).l(x + k, 40, x + k + 7, 28, 0x98cef4);
+    }
+    for (let x = 124; x < 186; x += 5) g.r(x, 3, 2, 4, 0x636784);
+    g.r(144, 13, 33, 5, 0x30324a).r(147, 14, 25, 2, 0xffad48);
+    for (const x of [22, 58, 150, 214, 300, 336]) g.r(x - 13, 80, 26, 8, OUT).r(x - 11, 83, 22, 2, 0x57576c);
     g.r(344, 26, 34, 28, 0x3f7aa8).r(346, 28, 12, 24, 0xbfeaff).r(362, 28, 4, 24, 0x8ad0f0).r(384, 63, 7, 6, 0xfff6c0).r(3, 64, 4, 6, 0xe0303a);
     for (const x of [22, 58, 150, 214, 300, 336]) g.e(x, 88, 7, 6, 0x1a1430).e(x, 88, 3, 2.6, 0x6a6f8c);
     return g.line();
@@ -329,16 +336,60 @@ function buguluCam(c: Ctx, a: Arac, x: number, y: number): void {
   c.globalAlpha = 1;
 }
 
+/** In the gaps between platforms the suburbs are further from the line than a tram's shopfronts. */
+function embankment(c: Ctx, q: Sahne, yer: number): void {
+  const rise = Math.max(0, Math.min(q.H < 300 ? 23 : 37, yer - 92));
+  const strip = sokakSeridi(q, "gun"), dark = isik(q).dark;
+  const width = Math.round(strip.width * 0.7);
+  const offset = -Math.round(mod(q.yol * 0.32, width));
+  for (let x = offset; x < q.W; x += width) {
+    c.drawImage(saatinde(strip, q), x, yer - 76 - rise, width, 75);
+    if (dark > 0.1) {
+      c.globalAlpha = Math.min(1, dark * 1.6);
+      c.drawImage(sokakSeridi(q, "gece"), x, yer - 76 - rise, width, 75);
+      c.globalAlpha = 1;
+    }
+  }
+  c.fillStyle = "#443b58";
+  c.fillRect(0, yer - rise - 1, q.W, rise + 1);
+}
+
+/** The sleepers and a second track on this side. Platforms at either end slide over them. */
+function tracks(c: Ctx, q: Sahne, yer: number, door: number): void {
+  const ballast = pic(`yol:tracks:${+q.kar}`, () => {
+    const g = new Pix(168, 120, q.kar ? 0xb0b9d2 : 0x443f56);
+    for (let i = 0; i < 850; i++) {
+      const x = (i * 37 + i % 7 * 3) % g.w, y = (i * 53 + Math.floor(i / 9) * 7) % g.h;
+      g.r(x, y, i % 4 + 1, 1 + i % 2, q.kar ? i % 3 ? 0xdfe6fa : 0x8a8ab0 : i % 3 ? 0x554f66 : 0x353244);
+    }
+    for (let x = 0; x < g.w; x += 21) {
+      g.r(x, 17, 12, 43, 0x232034).r(x + 1, 17, 10, 41, 0x897479).r(x + 1, 17, 2, 41, 0xb39892);
+      for (const y of [23, 47]) g.r(x, y, 12, 9, 0x494057).r(x + 4, y + 1, 3, 7, 0xb9b7bf);
+    }
+    for (const y of [6, 25, 49]) g.r(0, y, g.w, 6, OUT).r(0, y + 1, g.w, 2, 0xc9d5ee).r(0, y + 3, g.w, 1, 0x65637e);
+    return g;
+  });
+  const left = Math.round(door + 138 - q.yol), right = Math.round(door - 138 + q.son - q.yol);
+  if (left >= q.W || right <= 0) return;
+  camdan(c, Math.max(0, left), yer - 6, Math.min(q.W, right) - Math.max(0, left), q.H, () => {
+    const strip = saatinde(ballast, q);
+    for (let y = yer - 6; y < q.H; y += strip.height) serit(c, strip, q, q.yol, y);
+  });
+}
+
 /** One of the vehicles on the city's streets. */
 export function sokakta(c: Ctx, q: Sahne): void {
   const tram = q.tur === "tramvay", varsova = q.il === "varsova", eski = q.eski && !varsova,
     a = tram ? (q.banliyo ? BANLIYO : eski ? TRAMVAY : varsova ? VARSOVA_TRAM : HIZLI)
       : varsova && q.tur === "otobus" ? VARSOVA_OTOBUS : ARACLAR[q.tur as keyof typeof ARACLAR],
-    yer = Math.round(q.H * (q.H > q.W ? 0.72 : 0.8)),
+    yer = Math.round(q.H * (q.H > q.W ? q.banliyo && q.uc ? 0.81 : 0.72 : 0.8)),
     ust = yer - (tram ? 24 : 34), ufuk = ust - 26, x = gelis(q, a), y = yer - 6 - a.h + sallan(q) + (a.r ? 0 : 2), l = isik(q), xr = gelis({ ...q, t: 1 }, a);
   gokyuzu(c, q, ufuk);
-  silueti(c, q, ufuk);
-  sokakGec(c, q, ust);
+  // Keep the skyline below the line panel and the additional airport caption.
+  const minHorizon = q.H < 230 ? 94 : q.uc ? 190 : 158;
+  silueti(c, q, q.banliyo ? Math.max(minHorizon, ufuk - 26) : ufuk);
+  if (q.banliyo) embankment(c, q, ust);
+  else sokakGec(c, q, ust);
   yol(c, q, ust, yer, tram);
   if (tram) {
     // the wire, and what holds it up
@@ -348,7 +399,8 @@ export function sokakta(c: Ctx, q: Sahne): void {
     for (const [, tx] of sira(q, 210, 0.95, 90)) { c.fillRect(tx, ty - 6, 3, yer - 26 - ty); c.fillRect(tx - 14, ty - 3, 30, 1); }
   }
   geceCok(c, q, 0, ust - 7, q.W, q.H);
-  sokakIsik(c, q, ust);
+  if (q.banliyo) tracks(c, q, yer, xr + a.kapi);
+  else sokakIsik(c, q, ust);
   const gx = xr + a.kapi + 44, ad = q.banliyo ? "B" : tram ? "T" : a === VARSOVA_OTOBUS ? "A" : "D", renk = q.banliyo ? (q.renk ?? "#1f6fb0") : tram ? "#c8283a" : "#1f4ab0", ayak = yer + 26;
   if (tram) {
     // the pole that leans on the wire, and the spark where they touch
@@ -357,7 +409,7 @@ export function sokakta(c: Ctx, q: Sahne): void {
     if (eski) for (let k = 0; k < y + 4 - ty; k++) c.fillRect(px - Math.round(k * 0.5) + 14, y + 4 - k, 2, 1);
     else for (let k = 0; k < (y + 6 - ty) / 2; k++) { c.fillRect(px + k, y + 6 - k, 2, 1); c.fillRect(px + Math.round((y + 6 - ty) / 2) - k, y + 6 - Math.round((y + 6 - ty) / 2) - k, 2, 1); }
     const kx = eski ? px + 14 - Math.round((y + 4 - ty) * 0.5) : px;
-    if (q.hiz > 0.4 && Math.sin(q.s * 23) + Math.sin(q.s * 7.7) > 1.25) { isilti(c, kx, ty, 22, "#a8e8ff", 0.9); c.fillStyle = "#ffffff"; c.fillRect(kx - 2, ty - 1, 5, 3); c.fillRect(kx, ty - 4, 1, 9); }
+    if (q.hiz > 0.4) { isilti(c, kx, ty, 12, "#a8e8ff", 0.6); c.fillStyle = "#ffffff"; c.fillRect(kx - 2, ty - 1, 5, 3); c.fillRect(kx, ty - 4, 1, 9); }
   }
   c.fillStyle = "#1c103466";
   c.fillRect(x + 6, yer - 7, a.w - 12, 5);
@@ -485,18 +537,49 @@ const vapurGovde = (): HTMLCanvasElement => pic("yol:vapur", () => {
   for (const x of [52, 176, 250]) g.e(x, 98, 4, 4, 0xff7a3a).e(x, 98, 2, 2, beyaz);
   return g.line();
 });
+/** The hull breaks the light from each window into a short trail. All motion uses the picture clock. */
+function wake(c: Ctx, q: Sahne, x: number, y: number, dark: number): void {
+  const blue = q.il === "izmir", amber = dark > 0.22, start = y + 122;
+  c.fillStyle = "#100b3266";
+  c.fillRect(x + 28, start, 277, 4);
+  const light = amber ? ["#ffae6c", "#fff1a7", "#f5835a"] : ["#d3f7ff", "#ecfaff", "#a2dcea"];
+  for (let i = 0; i < 15; i++) {
+    const cx = x + 33 + i * 17;
+    if (i === 7 || cx < -12 || cx > q.W + 12) continue;
+    for (let k = 0; k < 10; k++) {
+      const drift = Math.round(Math.sin(q.s * 1.7 + k * 2 + i) * (1 + k * 0.4));
+      const yy = start + 4 + k * 4 + (i * k) % 3;
+      c.globalAlpha = (amber ? 0.8 : 0.48) * (10 - k) / 10;
+      c.fillStyle = light[(i + k) % 3];
+      c.fillRect(cx + drift - 4, yy, 4 + (i * 3 + k * 5) % 9, k > 4 ? 1 : 2);
+    }
+  }
+  c.globalAlpha = 1;
+  const foam = blue ? "#85ebe8" : "#a3d7ff";
+  for (let dx = 28; dx < 298; dx += 4) {
+    const n = Math.round(Math.sin(dx * 0.31 + q.s * 3) * q.hiz);
+    c.fillStyle = dx % 12 ? foam : "#ffffff";
+    c.fillRect(x + dx, start + n, 5, 1 + (dx % 3));
+    if (q.hiz && dx % 12) c.fillRect(x + dx + n * 3, start + 5 + n, 4, 1);
+  }
+}
+
 export function denizde(c: Ctx, q: Sahne): void {
-  const ufuk = Math.round(q.H * (q.H > q.W ? 0.56 : 0.5)), l = isik(q), [, orta, alt] = gokRengi(q), aksam = l.r - l.b > 24 || l.dark > 0.2, su = blend(aksam ? 0x34489a : q.yagmur ? 0x4a6a8a : 0x2f86c8, aksam ? orta : alt, aksam ? 0.42 : 0.2),
+  const ufuk = Math.round(q.H * (q.H > q.W ? 0.46 : 0.5)), l = isik(q), [, orta, alt] = gokRengi(q), aksam = l.r - l.b > 24 || l.dark > 0.2,
+    gulf = q.il === "izmir", su = blend(gulf ? 0x168b9e : 0x2f66b0, aksam ? orta : alt, aksam ? 0.42 : 0.2),
     x0 = q.W >= VW + 16 ? (q.W - VW) / 2 : q.W / 2 - 176, dip = Math.round(q.H * (q.H > q.W ? 0.76 : 0.84)), k = 1 - ara(q.t, 0, DEVRE), x = Math.round(x0 - (VW + x0 + 20) * k * k), y = dip - 112 + Math.round(Math.sin(q.s * 1.5) * 1.6);
   gokyuzu(c, q, ufuk);
   silueti(c, { ...q, yol: q.yol * 0.7 }, ufuk + 3);
   c.fillStyle = `#${su.toString(16).padStart(6, "0")}`;
   c.fillRect(0, ufuk, q.W, q.H - ufuk);
-  // light lies on the water in broken strokes, the nearer the longer
+  // Short, cool ripples on the Bosphorus, longer turquoise runs in the gulf.
+  const bright = css(blend(su, gulf ? 0x83ffff : 0xabbfff, 0.46)), deep = css(dk(su, 1.1));
   for (let i = 0; i < 150; i++) {
-    const v = rnd(q, i, 81) ** 1.6, yy = ufuk + 1 + v * (q.H - ufuk), en = 3 + v * 22, xx = mod(rnd(q, i, 82) * (q.W + 60) - q.yol * (0.12 + v * 1.1) - q.s * 4 * v, q.W + 60) - 30, p = Math.sin(q.s * 2 + i);
-    c.fillStyle = p > 0.2 ? `#${blend(su, l.dark > 0.4 ? orta : 0xffffff, 0.34).toString(16).padStart(6, "0")}` : `#${dk(su, 0.8).toString(16).padStart(6, "0")}`;
-    c.fillRect(Math.round(xx), Math.round(yy), Math.round(en * (0.7 + p * 0.3)), 1 + (v > 0.6 ? 1 : 0));
+    const v = rnd(q, i, 81) ** 1.6, yy = ufuk + 1 + v * (q.H - ufuk), en = 3 + v * (gulf ? 25 : 15);
+    const xx = mod(rnd(q, i + 115, 43) * (q.W + 60) - q.yol * (0.12 + v * 1.1) - q.s * 4 * v, q.W + 60) - 30;
+    const p = Math.sin(q.s * 1.6 + i);
+    c.fillStyle = i % 2 ? bright : deep;
+    c.fillRect(Math.round(xx), Math.round(yy), Math.round(en * (0.7 + p * 0.3)), v > 0.6 ? 2 : 1);
   }
   if (l.dark > 0.45) geceCok(c, q, 0, ufuk, q.W, q.H - ufuk);
   // the piers one leaves and comes to
@@ -509,6 +592,7 @@ export function denizde(c: Ctx, q: Sahne): void {
       c.drawImage(t, px + 34 - Math.round(t.width / 2), dip - 76);
     }
   }
+  wake(c, q, x, y, l.dark);
   c.drawImage(saatinde(vapurGovde(), q, 0.3), x, y);
   if (l.dark > 0.2) {
     c.globalAlpha = kelepce(l.dark * 1.5);
@@ -516,7 +600,17 @@ export function denizde(c: Ctx, q: Sahne): void {
     for (let i = 0; i < 15; i++) if (i !== 7) c.fillRect(x + 28 + i * 17, y + 67, 11, 14);
     for (let i = 0; i < 5; i++) c.fillRect(x + 35 + i * 15, y + 32, 10, 14);
     c.globalAlpha = 1;
-    for (let i = 0; i < 8; i++) isilti(c, x + 40 + i * 32, y + 74, 22, "#ffd890", l.dark * 0.7);
+    for (let i = 0; i < 8; i++) isilti(c, x + 40 + i * 32, y + 74, 21, "#ffd890", l.dark * 0.52);
+    for (let i = 0; i < 15; i++) if (i !== 7) {
+      c.fillStyle = "#7b544c";
+      c.fillRect(x + 33 + i * 17, y + 67, 1, 14);
+      c.fillRect(x + 28 + i * 17, y + 70, 11, 1);
+    }
+    for (let dx = 131; dx < 236; dx += 24) {
+      c.fillStyle = "#ffedab";
+      c.fillRect(x + dx - 3, y + 26, 6, 2);
+      isilti(c, x + dx, y + 33, 22, "#ffb357", l.dark * 0.7);
+    }
   }
   // on the open deck: whoever came along, and one with a simit for the gulls
   if (q.t > 0.15) {
@@ -532,7 +626,6 @@ export function denizde(c: Ctx, q: Sahne): void {
   }
   c.fillStyle = "#eaf6ff";
   for (let i = 0; i < 46; i++) { const f = rnd(q, i, 91), on = i < 16, vx = on ? x + 312 - f * 26 + mod(q.s * 30 * q.hiz + i * 5, 14) : x + 30 - f * 120 * q.hiz, vy = dip + 6 - (on ? (1 - f) * 9 * q.hiz : -Math.sin(i) * 3); if (q.hiz > 0.1 && Math.sin(q.s * 9 + i * 3) > -0.3) c.fillRect(Math.round(vx), Math.round(vy), on ? 4 : 7, 2); }
-  for (let vx = x + 24; vx < x + 306; vx += 9) if (Math.sin(vx * 0.7 + q.s * 4) > -0.2) c.fillRect(vx, dip + 8, 6, 1);
   yagis(c, q, ufuk + 10);
 }
 

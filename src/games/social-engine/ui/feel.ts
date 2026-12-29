@@ -12,7 +12,10 @@ import { Pix, OUT, hex, lt } from "../render/pix.ts";
 import type { Fx, Ground } from "../render/fx.ts";
 import type { createAudio } from "./audio.ts";
 
-type Seen = { w: World; money: number; level: number; venue: string | null; over: boolean; toast: number; on: number | null; crash: number; a: number };
+type Seen = { jobs: number; goals: number; love: number; minute: number; w: World; money: number; level: number; venue: string | null; over: boolean; toast: number; on: number | null; crash: number; a: number };
+
+const completed = (p: World["player"]): number => (p.done.errand ?? 0) + (p.done.mesai ?? 0) + (p.done.shovel ?? 0);
+const chapters = (p: World["player"]): number => Object.keys(p.done).filter((k) => k.startsWith("g:") && p.done[k]).length;
 
 export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; banner: HTMLElement; still: (v: boolean) => void }) {
   let was: Seen | null = null,
@@ -94,7 +97,7 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
     o.still(still());
     if (was?.w !== w) {
       // a life just begun or just loaded: nothing has happened yet
-      was = { w, money: p.money, level: p.rpg.level, venue, over: !!w.over, toast: w.toast?.tick ?? -1, on: p.on, crash: p.phone.f.crash ?? 0, a: 0 };
+      was = { jobs: completed(p), goals: chapters(p), love: p.love.stage, minute: minuteOf(w), w, money: p.money, level: p.rpg.level, venue, over: !!w.over, toast: w.toast?.tick ?? -1, on: p.on, crash: p.phone.f.crash ?? 0, a: 0 };
       overAt = w.over ? now - 1e6 : 0;
       openAt = now;
       asleep = p.sleepUntil > 0 && !p.held;
@@ -157,6 +160,16 @@ export function createFeel(o: { fx: Fx; audio: ReturnType<typeof createAudio>; b
       else o.audio.ui.spend();
       was.money = p.money;
     }
+
+    // Only acknowledge completed work, never a parcel that timed out.
+    const jobs = completed(p), minute = minuteOf(w),
+      goals = minute !== was.minute ? chapters(p) : was.goals;
+    if (jobs > was.jobs || goals > was.goals) o.fx.complete(p.x, p.y);
+    if (p.love.stage > was.love) o.fx.feeling(p.x, p.y, true);
+    was.jobs = jobs;
+    was.goals = goals;
+    was.love = p.love.stage;
+    was.minute = minute;
 
     // ---- a level ----
     const gained = p.rpg.level > was.level;

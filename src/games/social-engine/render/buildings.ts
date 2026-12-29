@@ -2,7 +2,9 @@
 // its windows, one big sign and one plain door. Every house has a colour of its own, so a street is known at a glance.
 import { hash, hashStr } from "../core/rng.ts";
 import { FLOOR_INK, WALL_INK } from "../world/money/lease.ts";
-import { HERE, BUILDINGS, REAR, SERVICES, isShopRoom, type Building } from "../world/district.ts";
+import { HERE, BUILDINGS, REAR, SERVICES, isHome, isShopRoom, type Building } from "../world/district.ts";
+import { kayitOf } from "../world/areas/index.ts";
+import { ilceOf } from "../world/turkiye.ts";
 import { SHOPS } from "../world/work/shops.ts";
 import { dokuOf } from "./doku.ts";
 import { LINE, wordWidth, write } from "./font.ts";
@@ -501,6 +503,8 @@ function strangerStyle(seed: number): Style {
 }
 
 // ---- rooms --------------------------------------------------------------------------------------
+/** Read when a room or prop is baked. Its district is part of the sprite key. */
+export const roomCity = (): string => ilceOf(kayitOf(HERE.id)?.ilce ?? "")?.il ?? "istanbul";
 export const FLOORS: Record<string, [string, string]> = {
   selvi: ["#b9b1aa", "#aaa19a"], cinar: ["#b9b1aa", "#aaa19a"], kosk: ["#b9b1aa", "#aaa19a"], // standing empty
   cay: ["#e8c48a", "#8a4a34"],
@@ -567,21 +571,37 @@ export function paintRoom(b: Building, kind = "", look: { wall?: string; floor?:
     [f0, f1] = (own?.f ?? (laid ? [laid[1], laid[2]] : floorOf(b.id))).map(hex),
     [w0, w1] = (own?.w ?? (papered ? [papered[1], papered[2]] : wallsOf(b.id))).map(hex),
     x0 = WALL + 1,
-    y0 = WALL + 1;
+    y0 = WALL + 1,
+    city = roomCity(), warsaw = city === "varsova",
+    flat = isHome(b.id), cafe = warsaw && b.id.endsWith(".kahve"),
+    bar = warsaw && /\.(bar|votka)$/.test(b.id),
+    parquet = flat && warsaw && !laid && !b.id.endsWith(".mdm"), boards = own ? own.boards : laid ? laid[3] : PLANKED.has(b.id) || !!HERE.look?.houses[b.id]?.balcony,
+    seed = hashStr(b.id);
   for (let j = 0; j < D; j++)
     for (let x = 0; x < W; x++) {
       const y = j - REACH + 60; // so that the boards and tiles keep to the cells
       let k: Ink;
-      if (own ? own.boards : laid ? laid[3] : PLANKED.has(b.id) || !!HERE.look?.houses[b.id]?.balcony) {
+      if (parquet) {
+        // Oak herringbone with bookmatched grain in the old Warsaw flats.
+        const u = Math.floor((x + y) / 5), v = Math.floor((y - x) / 5);
+        const cross = (u - v) & 4, j = (cross ? x + y : y - x) + 400;
+        k = blend(f1, f0, 0.2 + hash(cross ? u : v, x >> 4, seed) * 0.6);
+        if (j % 5 === 0) k = dk(k, 0.9);
+        else if (j % 5 === 1) k = lt(k, 0.6);
+      } else if (boards) {
         const r = Math.floor(y / 5),
           e = y % 5;
-        k = hash(Math.floor((x + r * 13) / 26), r, 3) > 0.5 ? f0 : f1;
+        k = hash(Math.floor((x + r * 13) / 26), r, warsaw ? seed : 3) > 0.5 ? f0 : f1;
         if (e === 4 || (x + r * 13) % 26 === 25) k = dk(f1, 1.1);
         else if (e === 0) k = lt(k, 0.6);
       } else {
         const u = Math.floor(x / 10),
           v = Math.floor(y / 10);
         k = (u + v) % 2 ? f0 : f1;
+        if (!laid && (cafe || bar)) {
+          k = blend(f0, f1, (u + v) % 2 ? 0.4 : 0.7);
+          if ((u + v) % 2 && Math.abs(x % 10 - 4) + Math.abs(y % 10 - 4) < 2) k = blend(k, hex(cafe ? "#d2c4a0" : "#dc5a81"), 0.36);
+        }
         if (x % 10 === 9 || y % 10 === 9) k = dk(k, 0.6);
         else if (x % 10 === 0 || y % 10 === 0) k = lt(k, 0.5);
       }
@@ -607,6 +627,21 @@ export function paintRoom(b: Building, kind = "", look: { wall?: string; floor?:
   for (const u of roomWindows(b)) {
     const X = x0 + u;
     g.r(X - 1, 1, 20, WALL, hex("#ffffff")).r(X, 2, 18, WALL - 2, hex("#8fdcf8")).r(X, 2, 7, 2, hex("#e4fbff")).r(X + 8, 2, 2, WALL - 2, hex("#ffffff")).r(X - 1, WALL, 20, 1, dk(hex("#ffffff"), 1.4));
+  }
+  if (warsaw && (flat || cafe || bar)) {
+    const mid = x0 + (W >> 1);
+    if (flat) {
+      // A cast iron radiator and a fern in the gap between bed and stove.
+      g.r(mid - 16, 8, 27, 10, hex("#644554")).r(mid - 15, 8, 25, 8, hex("#b0a09a"));
+      for (let x = mid - 15; x <= mid + 9; x += 3) g.r(x, 8, 2, 7, hex("#eeeada")).p(x, 8, hex("#ffffff"));
+      g.r(mid + 13, 10, 6, 5, hex("#b05c3c")).r(mid + 12, 10, 8, 2, hex("#ef9a61"));
+      for (let i = -2; i <= 2; i++) g.l(mid + 16, 10, mid + 16 + i * 2, 4 + Math.abs(i) * 2, i > 0 ? hex("#2c7752") : hex("#70ae69"));
+    } else {
+      // Light from a brass shade on the floor. Both the shade and its pool stay under the furniture.
+      const x = x0 + W - 22, y = cafe ? 35 : 31, glow = hex(cafe ? "#ffc56a" : "#fc5988");
+      g.over(x - 32, y - 28, 64, 56, (ink, u, v) => blend(ink, glow, Math.max(0, 0.45 - Math.hypot(u - x, v - y) / 60)));
+      g.r(x, 8, 1, 11, OUT).r(x - 3, 17, 7, 3, dk(glow)).r(x - 5, 20, 11, 3, glow).r(x - 4, 23, 9, 1, hex("#fff2bc"));
+    }
   }
   // the doorway, with a worn sill
   const d = b.door!,

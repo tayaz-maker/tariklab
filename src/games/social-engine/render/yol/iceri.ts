@@ -2,8 +2,9 @@
 // hands on the wheel, or beside a friend, both of them looked at through the windscreen. The road is drawn line by line towards the point where it
 // ends; the houses along it are the same ones that pass the bus (kit.ts), leaned against it as two long walls.
 import type { Look } from "../../core/types.ts";
+import { faceCanvas } from "../folk.ts";
 import { HAIR, SKIN, TOPS, COATS } from "../palette.ts";
-import { type Ctx, type Ink, type Sahne, OUT, Pix, ara, balon, blend, camdan, css, dk, geceCok, gokRengi, gokyuzu, hex, isik, isilti, kelepce, lt, mod, pic, portrait, print, rnd, saatinde, silueti, sokakSeridi, word, wordWidth, yagis, agacResmi, direkResmi } from "./kit.ts";
+import { type Ctx, type Ink, type Sahne, OUT, Pix, ara, balon, blend, camdan, css, dk, geceCok, gokRengi, gokyuzu, hex, isik, isilti, kelepce, lt, mod, pic, print, rnd, saatinde, silueti, sokakSeridi, word, wordWidth, yagis, agacResmi, direkResmi } from "./kit.ts";
 
 type Bakis = { x: number; w: number; ufuk: number; alt: number; kx: number; geri?: boolean };
 /** Looking down the street: where it ends (`kx`, `ufuk`), and down to which line one sees it. Backwards, everything shrinks away instead of growing. */
@@ -230,8 +231,8 @@ export function takside(c: Ctx, q: Sahne): void {
   isilti(c, ex, ey + 26, 30, "#6aa8ff", gece ? 0.7 : 0.25);
   c.drawImage(el(q.ben, q.kis, false), ex + 6, ey + 24);
   // the mirror: he looks at one in it, and now and then at the road
-  const ay = ust + 8, yuz = portrait(L, "calm", 0, Math.sin(q.s * 1.1) > 0.965);
-  ayna(c, Math.round(q.W * 0.54), ay, 52, () => { c.fillStyle = gece ? "#3a2f5a" : "#b8c8e0"; c.fillRect(0, ay, q.W, 20); c.drawImage(yuz.canvas(), 4, 9, 28, 16, Math.round(q.W * 0.54) - 14 + Math.round(Math.sin(q.s * 0.8) * 2), ay + 1, 28, 16); });
+  const ay = ust + 8, yuz = faceCanvas(L, "calm", 0, Math.sin(q.s * 1.1) > 0.965);
+  ayna(c, Math.round(q.W * 0.54), ay, 52, () => { c.fillStyle = gece ? "#3a2f5a" : "#b8c8e0"; c.fillRect(0, ay, q.W, 20); c.drawImage(yuz, 4, 9, 28, 16, Math.round(q.W * 0.54) - 14 + Math.round(Math.sin(q.s * 0.8) * 2), ay + 1, 28, 16); });
   asili(c, q, Math.round(q.W * 0.54), ay + 19, "tespih");
   konus(c, q, sx + 26, dash - 40, Math.round(q.W * 0.6), ey + 6);
 }
@@ -320,7 +321,7 @@ export function misafir(c: Ctx, q: Sahne): void {
     const kt = gece ? 0x3a2f5e : 0x8a7ab0;
     for (const sx of [56, 128]) { c.fillStyle = "#130b1b"; c.fillRect(x + sx - 13, y + 11, 26, 24); c.fillStyle = css(kt); c.fillRect(x + sx - 12, y + 12, 24, 22); c.fillStyle = css(lt(kt, 0.8)); c.fillRect(x + sx - 12, y + 12, 24, 2); c.fillStyle = css(kt); c.fillRect(x + sx - 24, y + 34, 48, 30); }
     // one drives on the left, which is on the right for whoever looks at them
-    const yuz = (K: Look, sx: number, ben: boolean): void => { const agiz = konusan === (ben ? "ben" : "o") ? 1 + (Math.floor(q.s * 9) % 2) : 0, cv = portrait(K, konusan || q.hiz > 0.5 ? "glad" : "calm", agiz, Math.sin(q.s * 1.2 + sx) > 0.965).canvas(); c.drawImage(cv, x + sx - 18, y + 18 + (konusan === (ben ? "ben" : "o") ? Math.round(Math.sin(q.s * 9) * 0.6) : 0)); };
+    const yuz = (K: Look, sx: number, ben: boolean): void => { const agiz = konusan === (ben ? "ben" : "o") ? 1 + (Math.floor(q.s * 9) % 2) : 0, cv = faceCanvas(K, konusan || q.hiz > 0.5 ? "glad" : "calm", agiz, Math.sin(q.s * 1.2 + sx) > 0.965); c.drawImage(cv, x + sx - 18, y + 18 + (konusan === (ben ? "ben" : "o") ? Math.round(Math.sin(q.s * 9) * 0.6) : 0)); };
     yuz(q.ben, 56, true); yuz(L, 128, false);
     // the wheel, from its far side
     c.drawImage(pic("yol:simit2", () => { const g = new Pix(50, 26); for (let a = Math.PI; a < Math.PI * 2; a += 0.012) for (let r = 19; r < 23; r++) g.p(Math.round(25 + Math.cos(a) * r), Math.round(24 + Math.sin(a) * r * 0.8), r < 21 ? 0x5a4c7c : 0x2a2140); return g.line(); }), x + 103, y + 38 + Math.round(Math.sin(q.yol / 120)));

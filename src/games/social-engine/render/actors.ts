@@ -90,14 +90,15 @@ export function queueActors(scene: Scene, fx: Fx, on: Cues, sealed: boolean): [n
     }
   }
   const half = maskeli(m);
-  const stand = (id: string, look: Look, x: number, y: number, fx: number, fy: number, o: { pose: Pose; step: number; me?: boolean; mark?: string; umb?: boolean; blink?: boolean; low?: number; flare?: boolean }): void => {
+  const stand = (id: string, look: Look, x: number, y: number, fx: number, fy: number, o: { pose: Pose; step: number; elder?: boolean; me?: boolean; mark?: string; umb?: boolean; blink?: boolean; low?: number; flare?: boolean }): void => {
+    if (!seen(X(x) - FW, Y(y) - FEET - 12, FW * 2, FH + 24)) return;
     if (half && !mine(x, y) && !(look.extra & BIT.maske)) look = { ...look, extra: look.extra | BIT.agiz };
     const [dir, flip] = facing(fx, fy),
-      fig: Figure = { dir, pose: o.pose, step: o.step, winter: season[3] > 0.5 && !venueAt(x, y) && !(o.me && w.player.closet.on.dis), blink: o.blink },
+      fig: Figure = { dir, pose: o.pose, elder: o.elder || (o.me && w.player.bio.age >= 62), step: o.pose === "walk" ? scene.stride(id, x, y, t) : scene.still ? 0 : o.step, winter: season[3] > 0.5 && !venueAt(x, y) && !(o.me && w.player.closet.on.dis), blink: o.blink },
       sx = X(x) - (FW >> 1),
       sy = Y(y) - FEET + (o.low ?? 0);
     if (!seen(sx - 6, sy - 10, FW + 12, FH + 12)) return;
-    const cv = o.flare ? flare(look, fig, flip) : person(look, fig, flip);
+    const cv = o.flare && !scene.still ? flare(look, fig, flip) : person(look, fig, flip);
     (mine(x, y) ? within : nodes).push({ d: y * CH + (o.low ? 3 : 0.4), draw: () => {
       c.drawImage(cv, sx, sy);
       if (o.umb) c.drawImage(umbrella(TOPS[(look.top + 2) % TOPS.length]), sx - 1, sy - 10);
@@ -112,28 +113,28 @@ export function queueActors(scene: Scene, fx: Fx, on: Cues, sealed: boolean): [n
       if (f.plain) return;
       c.drawImage(halo(look, { ...fig, blink: false }, flip, hex("#ffffff")), sx - 1, sy - 1);
       const a = arrow("#ff4fa3");
-      c.drawImage(a, X(x) - 6, sy - (o.umb ? 20 : 11) + (Math.floor(t / 320) % 2));
+      c.drawImage(a, X(x) - 6, sy - (o.umb ? 20 : 11) + (scene.still ? 0 : Math.floor(t / 320) % 2));
     });
     else if (f.posed?.who === id) late.push(() => c.drawImage(halo(look, { ...fig, blink: false }, flip, hex("#ffffff")), sx - 1, sy - 1));
-    else if (o.mark) late.push(() => c.drawImage(pennant(o.mark!), X(x) - 6, sy - 13 + (Math.floor(t / 260) % 2)));
+    else if (o.mark) late.push(() => c.drawImage(pennant(o.mark!), X(x) - 6, sy - 13 + (scene.still ? 0 : Math.floor(t / 260) % 2)));
   };
   const hush = stillAt(m);
   const poseOf = (n: Npc | null, moving: boolean, sit: boolean, talk: boolean, ph: number): [Pose, number] => {
     const act = n ? n.act.type : w.player.seat && SPOTS[w.player.seat].t === "fish" ? "fish" : w.player.errand ? "carry" : "idle",
       slow = Math.floor(t / 520 + ph * 9) % 2;
     if (hush) return [sit ? "sit" : "idle", 0]; // nobody takes a step just now
-    if (moving) return ["walk", Math.floor(t / (n ? 135 : w.player.run ? 64 : 92) + ph * 4) % 4];
+    if (moving) return ["walk", 0];
     if (act === "fish") return ["fish", slow];
-    if (sit) return ["sit", 0];
+    if (sit) return ["sit", Math.floor(t / 1060 + ph * 9) % 2];
     if (talk) return ["talk", slow];
     if (act === "sweep" || act === "busk" || act === "feed" || act === "tea") return [act, act === "busk" ? Math.floor(t / 160) % 2 : slow];
     if (act === "carry") return ["carry", 0];
-    if (act === "work") return ["work", hash(Math.floor(t / 1400 + ph * 5), 3) > 0.55 ? 1 : 0];
+    if (act === "work") return ["work", [0, 2, 1, 2, 0, 0][Math.floor(t / 245 + ph * 6) % 6]];
     return ["idle", Math.floor(t / 900 + ph * 7) % 2];
   };
   /** A paper lantern on a stick, held up beside whoever carries it. */
   const carried = (x: number, y: number, i: number): void => {
-    const up = Math.round(Math.sin(t / 420 + i) * 0.8);
+    const up = scene.still ? 0 : Math.round(Math.sin(t / 420 + i) * 0.8);
     nodes.push({ d: y * CH + 1, draw: () => c.drawImage(lantern(i), X(x) + 5, Y(y) - 27 + up) });
     bright.push([X(x) + 6, Y(y) - 24 + up, 7, 7]);
     if (dark > 0.05) glows.push([X(x) + 9, Y(y) - 20 + up, 30, lanternInk(i), dark]);
@@ -150,6 +151,7 @@ export function queueActors(scene: Scene, fx: Fx, on: Cues, sealed: boolean): [n
   for (const n of w.npcs) {
     // whoever has opened their door to the player stands in it, though they are still at home
     if ((n.hidden && !(w.convo?.door && w.convo.npc === n.id)) || n.rides || (bp && n.id === fight!.foe)) continue;
+    if (!seen(X(n.x) - 55, Y(n.y) - 70, 110, 110)) continue;
     const room = venueAt(n.x, n.y);
     if (room && room !== openRoom) continue;
     const [ax, ay] = f.at(n.id, n.x, n.y),
@@ -162,7 +164,7 @@ export function queueActors(scene: Scene, fx: Fx, on: Cues, sealed: boolean): [n
     // whoever stands at a corner for the player wears a red scarf, so that they are known from across the square
     const look = n.act.type === "nobet" && handOf(w.player, n.id) ? { ...n.look, extra: n.look.extra | BIT.atki } : n.look;
     if (day?.walk && spot?.t === "alay" && !moving) carried(ax, ay, Math.round(ph * 40));
-    stand(n.id, look, ax, ay, n.fx, n.fy, { pose, step, mark: f.marks?.[n.id], umb: raining && !isSheltered(ax, ay) && !sit && pose !== "fish", blink: (t / 3300 + ph * 9) % 1 < 0.045, low: sit ? 8 : 0 });
+    stand(n.id, look, ax, ay, n.fx, n.fy, { pose, step, elder: n.age >= 62, mark: f.marks?.[n.id], umb: raining && !isSheltered(ax, ay) && !sit && pose !== "fish", blink: (t / 3300 + ph * 9) % 1 < 0.045, low: sit ? 8 : 0 });
   }
   // whoever shares the flat, or has come to stay in it
   if (openRoom?.id === homeOfTier(w.player.home.tier)) for (const q of w.player.house.folk ?? []) {
@@ -176,7 +178,7 @@ export function queueActors(scene: Scene, fx: Fx, on: Cues, sealed: boolean): [n
       // the small ones have a cot, and it rocks a little
       const small = sizeOf(who.look) >= 5,
         cv = (small ? cot : bedroll)(who.look, ["#c04a6a", "#3a7ac0", "#3f9a6a"][["anne", "baba", "ortak"].indexOf(q.id)] ?? ["#8d63ea", "#ff9a5a", "#3fd6d6"][Number(q.id.slice(-1)) % 3] ?? "#8d63ea"),
-        rock = small && !f.plain ? Math.round(Math.sin(t / 620 + ph * 6) * 0.8) : 0;
+        rock = small && !f.plain && !scene.still ? Math.round(Math.sin(t / 620 + ph * 6) * 0.8) : 0;
       within.push({ d: ay * CH - (small ? 0 : 6), draw: () => c.drawImage(cv, X(ax) - 13 + rock, Y(ay) - (small ? 24 : 22)) });
     } else stand(`ev:${q.id}`, who.look, ax, ay, q.fx, q.fy, { pose: moving ? "walk" : q.pose === "sit" ? "sit" : q.pose === "work" ? "work" : q.pose === "tea" ? "tea" : "idle", step: moving ? Math.floor(t / 135 + ph * 4) % 4 : q.pose === "sit" ? 0 : slow, blink: (t / 3300 + ph * 9) % 1 < 0.045, low: q.pose === "sit" && !moving ? 8 : 0 });
   }
@@ -256,7 +258,7 @@ export function queueActors(scene: Scene, fx: Fx, on: Cues, sealed: boolean): [n
       if (fg.by) for (let i = 1; i < Math.min(3, fg.men ?? 1); i++) stand(`foe${i}`, rivalLook(fg.by, i), ex + bp.fx * (0.7 + i * 0.35), ey + (i % 2 ? -0.7 : 0.7), -bp.fx, 0, { pose: "guard", step: Math.floor(t / 260 + i * 7) % 2 });
       if (/iki adamı/.test(fg.name))
         for (const [u, q] of [[-0.7, 7], [0.7, 13]]) stand(`foe${q}`, { ...PEOPLE[(h + q) % PEOPLE.length].look, build: 2 }, ex + bp.fx * 0.8, ey + u, -bp.fx, 0, { pose: "guard", step: Math.floor(t / 260 + q) % 2 });
-      if (bp.spark > 0.55) late.push(() => {
+      if (!scene.still && bp.spark > 0.55) late.push(() => {
         // the star of a blow: the heavier, the bigger
         const big = (bp.me ? bp.mine : bp.theirs) > 0.6 ? 2 : 1,
           cv = spark();

@@ -49,6 +49,8 @@ export type Scene = {
   m: number; // world minute
   now: number; // minute of the day
   tod: number; // minute of the day including the fraction of the current tick
+  stride: (id: string, x: number, y: number, t: number) => number;
+  still: boolean; // hold decorative movement without stopping the world clock
   t: number; // animation clock in milliseconds
   dt: number;
   dark: number;
