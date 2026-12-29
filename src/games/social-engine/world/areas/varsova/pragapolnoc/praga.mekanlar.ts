@@ -3,7 +3,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "prg.tezgah", tur: "pazar", ad: "Bazar Różyckiego", x: 51.5, y: 16.5, yer: "stragan", saat: [hm(7), hm(15)],
+    id: "prg.tezgah", tur: "pazar", ad: "Bazar Różyckiego", x: 61.5, y: 15.5, yer: "stragan", saat: [hm(7), hm(15)],
     karsila: ["Elwira elinin üstüne bir çorap geçirdi. “Bak, kışlık olunca parmaklar görünmüyor.”", "Kazimierz sabahın ilk parasını önlükte ayrı bir göze koydu. “Uğur.”"],
     isler: [
       { id: "tek", ad: "Teklerin eşini ara", dk: 20, biri: "prg.elwira", zar: ["zihin",3], etki: "m3 b4", olmazEtki: "m-1",
@@ -14,7 +14,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "prg.bobin", tur: "atolye", ad: "Çın Çın radyo tamiri", x: 78.5, y: 9.5, yer: "prg.tamir", saat: [hm(9), hm(17)],
+    id: "prg.bobin", tur: "atolye", ad: "Çın Çın radyo tamiri", x: 86.5, y: 9.5, yer: "prg.tamir", saat: [hm(9), hm(17)],
     karsila: ["Bodruma iki basamak indin. Bir raftan cızırtı, bir raftan haberler geliyor.", "Borys kulağını kasaya dayadı. “Adamın sesi var ama kendisi yok.”"],
     isler: [
       { id: "ses", ad: "İstasyonları Iza’yla ayır", dk: 25, biri: "prg.iza", zar: ["zihin",4], etki: "m4 b4", olmazEtki: "m-1",
@@ -25,7 +25,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "prg.bardak", tur: "bar", ad: "Arka Oda", x: 91.5, y: 9.5, yer: "prg.bar", saat: [hm(17), hm(2)],
+    id: "prg.bardak", tur: "bar", ad: "Arka Oda", x: 61.5, y: 9.5, yer: "prg.bar", saat: [hm(17), hm(2)],
     karsila: ["Iga boş çerçevenin tozunu alıyor. “Aynaydı. Herkes arkasını görecek diye yamuk oturuyordu.”", "Kapının önünde iki bisiklet. İçeride tek müşteri. “Biri yarından kalma.”"],
     isler: [
       { id: "masa", ad: "Iga’yla masa ayağını düzelt", dk: 20, biri: "prg.iga", etki: "m3 b3",
@@ -35,7 +35,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "prg.bodrum", tur: "kulup", ad: "Teneke Sahne alt katı", x: 95.5, y: 9.5, yer: "prg.sahne", saat: [hm(20), hm(2)],
+    id: "prg.bodrum", tur: "kulup", ad: "Teneke Sahne alt katı", x: 65.5, y: 9.5, yer: "prg.sahne", saat: [hm(20), hm(2)],
     karsila: ["Kapıda montuna ip bağladılar. Numarası metal bir şişe kapağına kazınmış.", "Bas vurdukça tavandan eski bir boyanın tozu dökülüyor. Dans edenlerin haberi yok."],
     isler: [
       { id: "adim", ad: "Bülent’le ilk sıraya geç", dk: 30, biri: "prg.bulent", etki: "m5 b3",
@@ -45,7 +45,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "prg.avlu", tur: "sahne", ad: "Boyalı Ev’in duvar önü", x: 85.5, y: 9.5, yer: "prg.mural", saat: [hm(13), hm(22)],
+    id: "prg.avlu", tur: "sahne", ad: "Boyalı Ev’in duvar önü", x: 93.5, y: 9.5, yer: "prg.mural", saat: [hm(13), hm(22)],
     karsila: ["Anh bir kasa çevirdi. “Bilet yok, arka sıraya uzunsan geç.”", "Jeremi bir pencerenin altını boş bırakmış. “Oraya akşamları ev sahibi çıkıyor.”"],
     isler: [
       { id: "otur", ad: "Anh’ın provasını dinle", dk: 25, biri: "prg.anh", etki: "m3 b3",
@@ -55,7 +55,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "prg.tanik", tur: "muze", ad: "Muzeum Warszawskiej Pragi", x: 30.5, y: 20.5, yer: "prg.muze", saat: [hm(10), hm(17)],
+    id: "prg.tanik", tur: "muze", ad: "Muzeum Warszawskiej Pragi", x: 44.5, y: 20.5, yer: "prg.muze", saat: [hm(10), hm(17)],
     karsila: ["Kulaklığı takınca içeride birinin kendi sokağını tarif ettiğini duydun.", "Milena bir çekmece açtı. Sokak sokak ayrılmış fotoğraflar var."],
     isler: [
       { id: "kayit", ad: "Gracja’yla ses arşivine otur", dk: 25, biri: "prg.gracja", etki: "m4 b3",
@@ -65,7 +65,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "prg.kubbe", tur: "ziyaret", ad: "Katedra św. Floriana", x: 6.5, y: 9.5, yer: "prg.florian", saat: [hm(9), hm(17)],
+    id: "prg.kubbe", tur: "ziyaret", ad: "Katedra św. Floriana", x: 9.5, y: 20.5, yer: "prg.florian", saat: [hm(9), hm(17)],
     karsila: ["İki kulenin arasındaki kapı açıktı. İçeri girenlerin ardından bir süre bekledin.", "İçeride taş sütunlar boyunca gün ışığı ilerliyor."],
     isler: [
       { id: "dur", ad: "Arka sırada sessizce otur", dk: 20, etki: "m3",
@@ -75,7 +75,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "prg.kase", tur: "lezzet", ad: "Üç Çatal", x: 80.5, y: 20.5, yer: "prg.lokanta", saat: [hm(10), hm(20)],
+    id: "prg.kase", tur: "lezzet", ad: "Üç Çatal", x: 100.5, y: 20.5, yer: "prg.lokanta", saat: [hm(10), hm(20)],
     karsila: ["Pani Sabina camın arkasından seslendi. “Komposto bugün erik. Kimin itirazı varsa yarın gelsin.”", "Tepsiler bitmiş. Önündeki adam kendininkini ortadan ikiye pay etti."],
     isler: [
       { id: "yemek", ad: "Kıymalı krep al", dk: 20, tl: 7, etki: "m5",
@@ -85,7 +85,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "prg.masa", tur: "racon", ad: "Pani Bożena’nın arka masası", x: 75.5, y: 20.5, yer: "prg.konak", saat: [hm(10), hm(24)],
+    id: "prg.masa", tur: "racon", ad: "Pani Bożena’nın arka masası", x: 95.5, y: 20.5, yer: "prg.konak", saat: [hm(10), hm(24)],
     karsila: ["Avlunun dibinde bir masa, dört tabure, bir limon. Limon kesilmişse mesele var demek.", "Pani Bożena bezi omzuna attı, seni baştan aşağı okudu, çayı yine de koydu."],
     isler: [
       { id: "dama", ad: "Pan Zenek’le dama oyna", dk: 40, zar: ["zihin", 5], etki: "m4 zi2", olmazEtki: "m1 zi1",
