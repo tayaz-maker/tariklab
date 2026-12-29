@@ -60,3 +60,25 @@ test("decision costs and the ending balance are readable as soon as Continue can
   await page.setContent(`<style>${css}</style><div class="gecis bitti"><p>Net azalış ₺32,75.</p><p style="--i:5">Kira borcun ₺1.100.</p><button>Devam</button></div>`);
   assert.deepEqual(await page.locator("p").evaluateAll((rows) => rows.map((row) => getComputedStyle(row).opacity)), ["1", "1"]);
 });
+
+test("rotation discards the previous frame's stop labels before the next layout", async (t) => {
+  const { serve } = await import(new URL("../../../../scripts/social-engine/serve.mjs", import.meta.url).href);
+  const server = await serve();
+  t.after(() => { server.close(); });
+  const browser = await chromium.launch({ args: ["--mute-audio"] });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true });
+  await page.goto(`http://127.0.0.1:${server.address().port}/games/social-engine/index.html?qa=1&seed=42`);
+  await page.tap("#new");
+  await page.tap("#quick");
+  await page.waitForSelector("#hud");
+  const state = await page.evaluate(() => {
+    const stops = document.getElementById("stops"), way = document.getElementById("way");
+    if (!stops || !way) throw new Error("Missing direction layer");
+    // Inspect the gap between the resize event and the next animation frame.
+    stops.hidden = way.hidden = false;
+    window.dispatchEvent(new Event("resize"));
+    return [way.hidden, stops.hidden];
+  });
+  assert.deepEqual(state, [true, true]);
+});

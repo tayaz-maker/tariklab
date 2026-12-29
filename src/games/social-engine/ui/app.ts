@@ -497,6 +497,8 @@ function frame(now: number): void {
     requestAnimationFrame(frame);
     return;
   }
+  // A viewport can have its new size one frame before its resize event.
+  if (hudWidth !== innerWidth || hudHeight !== innerHeight) resizeHud();
   const dt = Math.max(0, Math.min(250, now - last));
   last = now;
   const w = current();
@@ -1058,11 +1060,19 @@ function cardsEnd(now: number): typeof cards {
   }
   return cards;
 }
-window.addEventListener("resize", () => {
+let hudWidth = innerWidth, hudHeight = innerHeight;
+function resizeHud(): void {
+  hudWidth = innerWidth;
+  hudHeight = innerHeight;
   cards.at = -1e9;
-  $("way").hidden = true; // the arrow's place belongs to the screen that was; the next picture gives it a new one
-  lastHud = 0; // the cards are drawn anew with the next picture, not in a tenth of a second
-});
+  // Both direction layers still have the previous viewport's coordinates until the next frame.
+  $("way").hidden = true;
+  $("stops").hidden = true;
+  stopsAt = -1e9;
+  $("area").classList.remove("show");
+  lastHud = -1e9;
+}
+window.addEventListener("resize", resizeHud);
 /** What is announced stands between the cards and the message under them; on a small screen where nothing is left between, below the message, and
  *  beside the button when that is in its way. */
 function placeBanner(now: number): void {
