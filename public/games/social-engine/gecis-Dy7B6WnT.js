@@ -1,0 +1,1 @@
+export{K as gec}from"./world-CgBL7BHU.js";

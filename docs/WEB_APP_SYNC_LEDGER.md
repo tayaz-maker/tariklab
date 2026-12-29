@@ -3793,6 +3793,7 @@ and saves are untouched. What was found and repaired:
 ## 2026-12-29 — SOCIAL ENGINE: the map is the street itself
 
 - The big map and the corner map show the street as it is painted, further away, in every quarter; the city beyond has each city's own houses and streets.
+- Forty-six quarters of four cities follow their real street plans, with thirty-two local house types; identifiers are unchanged.
 - The player walks at 3.8 and runs at 6.1 cells a second (2.6 and 4.2 before); pursuers and companions keep pace.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.

@@ -38,8 +38,8 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | 10 | [Türkiye'de üç hafta: ikinci denetim](#10-türkiyede-üç-hafta-ikinci-denetim) | **Bitti** (konu #590; yirmi dokuz bulgu, `social-engine-k0` içinde düzeltildi) |
 | 11 | [Her semtin kendi planı](#11-her-semtin-kendi-planı) | **İlk dört semt bitti** (PR #606, `social-engine-k0` içinde); kalanı iş 14 |
 | 12 | [Varşova, en yüksek doğrulukla](#12-varşova-en-yüksek-doğrulukla) | **Bitti** (PR #608, denetlendi, `social-engine-k0` içinde) |
-| 13 | [Her şehrin gerçek evleri](#13-her-şehrin-gerçek-evleri) | **Varşova ve İstanbul bitti** (PR #608, #609); Ankara ve İzmir sürüyor |
-| 14 | [Türkiye'nin kalan semtleri](#14-türkiyenin-kalan-semtleri) | **İstanbul bitti** (PR #609); Ankara ve İzmir sürüyor |
+| 13 | [Her şehrin gerçek evleri](#13-her-şehrin-gerçek-evleri) | **Bitti** (PR #608–#611, otuz iki ev tipi) |
+| 14 | [Türkiye'nin kalan semtleri](#14-türkiyenin-kalan-semtleri) | **Bitti** (PR #609–#611, `social-engine-k0` içinde) |
 
 ## 1. Durakların binası
 

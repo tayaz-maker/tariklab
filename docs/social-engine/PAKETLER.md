@@ -1651,7 +1651,8 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Harita artık ayrı bir kroki değildir:** büyük harita da köşedeki küçük harita da sokağın kendisini, aynı çizimle ve aynı en-boy oranıyla küçültüp gösterir (`ui/citymap.ts: haritaCiz`). Bütün semtlerde ev, anıt, ağaç, su ve zemin kendiliğinden tutarlıdır; semte ne çizilirse haritaya da o gelir.
 - **Şehrin dokusu** (`render/doku.ts`): iki caddenin arkasında ve önünde kalan şehir her ilde kendi evleriyle durur. Varşova uzun, bitişik, ağırbaşlı bloklar; İstanbul dar, omuz omuza, kiremitli; Ankara bahçeli bej apartmanlar; İzmir beyaz ve alçak. Aralarından sokak geçer. Daramcık kendi renklerini korur.
 - **Yürüyüş:** 2,6'dan 3,8'e, koşu 4,2'den 6,1'e çıktı (saniyede karo; `core/time.ts`). Peşine düşen polis, yanındaki köpek, çocuk ve arkadaş aynı oranda hızlandı; kaçmanın zorluğu değişmedi.
-- **Sırada:** semtlerin plan biçimi (Astra, [iş 11](ASTRA.md#11-her-semtin-kendi-planı)).
+- **Semtlerin kendi planı** (Astra, iş 11–14): dört şehrin kırk altı semti gerçek sokak düzenine göre yeniden kuruldu, otuz iki yerel ev tipi çizildi, Varşova'nın levhaları Lehçe oldu. Kaynak tabloları PR #608–#611'de.
+- **Harita adları:** kilise, saray, kale ve oturulan evler dükkân sayılmaz (`world/street/neresi.ts`).
 
 ## W4 Açık hava
 
