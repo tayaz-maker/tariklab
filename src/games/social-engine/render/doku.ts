@@ -16,7 +16,7 @@ const DOKU: Record<string, Doku> = {
   // low and white, for the sun
   izmir: { walls: ["#f3ecdc", "#f0e2c6", "#e6ecee", "#f2dcc8", "#ece4d4"], tops: ["#c06a46", "#c87850", "#b85f42", "#c9b79c"], trim: "#7fb4c8", en: [6, 5, 7, 5], ara: 0, sokak: 3, duz: 5 },
   // long rows of grey and ochre that close round a yard
-  varsova: { walls: ["#c9b487", "#b7a98f", "#a8a59e", "#c2a27c", "#d0c4a8", "#9f9a94"], tops: ["#6a4a44", "#7c5548", "#5c5a62", "#74504a"], trim: "#e8dfc8", en: [10, 12, 9, 11], ara: 0, sokak: 2, duz: 3 },
+  varsova: { walls: ["#ebdbbf", "#c7b295", "#c9c6be", "#a8644d", "#e6e4d9", "#d7d5c0", "#cba68a"], tops: ["#a84b36", "#615669", "#875044", "#6a686c"], trim: "#f3e7cf", en: [5, 9, 7, 10, 4, 6], ara: 0, sokak: 3, duz: 6 },
 };
 export const dokuOf = (): Doku | null => (HERE.look ? (DOKU[ilceOf(kayitOf(HERE.id)?.ilce ?? "")?.il ?? ""] ?? DOKU.istanbul) : null);
 
