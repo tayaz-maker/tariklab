@@ -3,7 +3,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "kzg.mulk", ad: "Bostanlı Ahşap Ev", kisa: "ahşap ev", x: 60.4, y: 9.5, yer: "kzg.mulk", fiyat: 540000, gelir: 2250,
+  id: "kzg.mulk", ad: "Bostanlı Ahşap Ev", kisa: "ahşap ev", x: 62.4, y: 9.5, yer: "kzg.mulk", fiyat: 540000, gelir: 2250,
   aylar: [0.6, 0.7, 0.95, 1.25, 1.3, 1.15, 1, 1, 1.2, 1.2, 0.95, 0.7], bakan: "kzg.baha", yatak: true,
   satilik: [
     "İki katlı, ahşap, vişneçürüğü. Baha Bey “Tarçın,” diye düzeltti. Komşusu “Kiremit,” dedi. Üç kuşaktır sürüyormuş.",
