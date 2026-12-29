@@ -34,7 +34,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "gaz.salon", tur: "dugun", ad: "Akasya · düğün ve uğurlama", x: 112.5, y: 20.5, yer: "gaz.dugun", saat: [hm(18), hm(1)],
+    id: "gaz.salon", tur: "dugun", ad: "Akasya · düğün ve uğurlama", x: 100.5, y: 20.5, yer: "gaz.dugun", saat: [hm(18), hm(1)],
     karsila: ["Salon kapısında pasta bekliyor. Aşağıda, servis yolunda bir davul daha var.", "İçeride düğün, avluda asker uğurlaması. Nasuh atkıyı bir daha düğümledi."],
     isler: [
       { id: "adim", ad: "Dilara’yla oyuna kalk", dk: 25, biri: "gaz.dilara", enerji: 4, zar: ["beden",4], etki: "m6 b3 be1", olmazEtki: "b2",
@@ -59,7 +59,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "gaz.ani", tur: "muze", ad: "Seydiköy Anı Evi", x: 75.5, y: 9.5, yer: "gaz.eski", saat: [hm(9), hm(17)],
+    id: "gaz.ani", tur: "muze", ad: "Seydiköy Anı Evi", x: 54.5, y: 9.5, yer: "gaz.eski", saat: [hm(9), hm(17)],
     karsila: ["Artık tren beklenmeyen bir gar. Gişenin arkasından saat tıkırtısı geliyor.", "Fotoğrafta bir istasyon, camda aynı pencerenin bugünkü yansıması."],
     isler: [
       { id: "ara", ad: "Eski çarşıyı fotoğrafta bul", dk: 20, etki: "m4 zi1",
@@ -69,7 +69,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "gaz.gevrek", tur: "lezzet", ad: "Çatlak Fırın", x: 70.5, y: 20.5, yer: "gaz.firin", saat: [hm(6), hm(20)],
+    id: "gaz.gevrek", tur: "lezzet", ad: "Çatlak Fırın", x: 73.5, y: 20.5, yer: "gaz.firin", saat: [hm(6), hm(20)],
     karsila: ["Camın önünde kalan tek gevreğin sahibini arıyorlar. Herkes el kaldırdı.", "Ziya raftaki tepsiyi çevirdi. Kızaran tarafı kokusundan belli."],
     isler: [
       { id: "sicak", ad: "Bir sıcak gevrek al", dk: 10, tl: 1, etki: "m3 t8",

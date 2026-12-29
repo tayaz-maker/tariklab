@@ -31,6 +31,43 @@ const wake = (x: number, y: number, c: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // The former railway station above the buried platforms. Brick quoins, broad platform roof
+  // and pierced timber fringe are taken from the surviving platform side, before its recent reuse.
+  istasyon: {
+    w: 160, h: 93, ox: 0, oy: 0,
+    ciz: [
+      ["tas", 4, 40, 152, 49, "#e8d7be"], ["r", 4, 85, 152, 4, "#9d8577"],
+      ["blok", 36, 5, 88, 40, "#f6e8d3"], ["blok", 36, 3, 88, 5, "#a15538"],
+      ["r", 32, 6, 96, 3, "#493543"], ["r", 36, 9, 88, 2, honey],
+      ...her([36, 120], (x) => [["r", x, 10, 4, 30, "#c78459"]]),
+      ...her([47, 66, 85, 104], (x) => [
+        ["blok", x, 15, 11, 21, wood], ["cam", x + 2, 17, 7, 17, "#365274"],
+        ["r", x + 5, 17, 1, 17, honey], ["r", x + 2, 22, 7, 1, honey],
+        ["r", x - 2, 35, 15, 2, "#f5d6ac"], ["r", x + 4, 13, 3, 4, "#b76647"],
+      ]),
+      ...her([10, 32, 54, 102, 124, 144], (x) => [
+        ["blok", x - 1, 56, 12, 24, "#b16b48"], ["cam", x + 1, 58, 8, 19, wood],
+        ["r", x + 4, 58, 2, 19, "#bb7546"], ["r", x, 63, 10, 1, "#bb7546"],
+        ...her([57, 64, 71], (y) => [["r", x - 3, y, 15, 3, "#a35838"], ["r", x, y, 9, 3, "#675044"]]),
+        ["r", x - 2, 79, 14, 2, "#f4c994"],
+      ]),
+      ["blok", 79, 55, 22, 34, wood], ["cam", 82, 58, 16, 15, "#365274"], ["r", 89, 58, 2, 29, honey],
+      ["r", 82, 62, 16, 1, honey], ["r", 92, 76, 2, 1, gold],
+      ["r", 76, 88, 28, 2, "#cfad88"], ["r", 72, 90, 36, 2, "#a08d81"],
+      ["blok", 1, 39, 158, 9, "#533b34"], ["r", 1, 39, 158, 2, "#b87846"],
+      ...her(Array.from({ length: 39 }, (_, n) => n * 4 + 3), (x) => [
+        ["r", x, 45, 2, 6, "#8f523a"], ["r", x, 46, 1, 4, "#e0b275"],
+      ]),
+      ...her([4, 26, 48, 70, 118, 140, 155], (x) => [
+        ["r", x, 48, 3, 42, "#593f3a"], ["r", x, 54, 1, 34, "#bd965b"],
+        ["l", Math.max(1, x - 7), 48, x, 59, wood], ["l", x + 2, 59, Math.min(159, x + 9), 48, wood],
+        ["r", x - 1, 87, 5, 3, slate],
+      ]),
+      ["levha", 90, 38, "KARŞIYAKA", "#3d413d", "#f2d5a3"],
+    ],
+    gece: [["r", 69, 18, 6, 15, gold], ["r", 107, 24, 6, 9, "#f5ab60"], ["r", 83, 64, 5, 8, "#fff4ab"]],
+    parlak: [[59, 37, 62, 11]], projektor: [[90, 69, 26, gold]],
+  },
   // Blue ripples on the windscreen at Yunuslar, with a timber bench overlooking the gulf.
   yunuslarDurak: {
     w: 67, h: 43, ox: 0, oy: -43, sh: [33, 39, 31, 3],

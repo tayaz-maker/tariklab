@@ -3,7 +3,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "bay.mulk", ad: "Kulenin neon tabelası", kisa: "neon tabela", x: 96.5, y: 9.5, yer: "neon", fiyat: 270000, gelir: 1240, bakan: "bay.ogun",
+  id: "bay.mulk", ad: "Kulenin neon tabelası", kisa: "neon tabela", x: 67.5, y: 9.5, yer: "neon", fiyat: 270000, gelir: 1240, bakan: "bay.ogun",
   satilik: [
     "Kulenin tepesinde kırk metrelik bir tabela. Bir tek harfi yanıyor. “A”.",
     "Güvenlik “Tabela satılık,” dedi. Başını kaldırdın, kaldırdın. Kâğıt aşağıdaymış.",

@@ -237,8 +237,6 @@ export const YAPILAR: Record<string, Resim> = {
         ["r", x + 4, 90, 26, 7, ink], ["r", x + 8, 93, 18, 1, cream],
       ]),
       ...her([37, 149], (x) => [["blok", x, 52, 14, 60, "#e5e4e3"], ["r", x + 8, 58, 2, 52, "#baada1"]]),
-      ["blok", 32, 45, 136, 17, "#eee9e5"], ["r", 36, 61, 128, 3, "#89909b"],
-      ["harf", 52, 49, "EGE ÜNİVERSİTESİ", "#204286"],
       ...her([55, 122], (x) => [
         ["blok", x, 77, 20, 30, teal], ["cam", x + 2, 80, 15, 12, cream], ["blok", x - 2, 75, 24, 4, snow],
         ["r", x, 97, 20, 2, snow], ["blok", x + 19, 92, 4, 17, poppy],
@@ -250,6 +248,8 @@ export const YAPILAR: Record<string, Resim> = {
       ]),
       ["r", 99, 21, 2, 24, "#b7c9d2"], ["e", 100, 22, 9, 3, "#a9a8a2"], ["e", 100, 20, 7, 2, brown],
       ["e", 100, 15, 5, 6, "#fb8030"], ["l", 98, 15, 102, 5, poppy], ["e", 101, 15, 2, 4, gold],
+      ["blok", 32, 45, 136, 17, "#eee9e5"], ["r", 36, 61, 128, 3, "#89909b"],
+      ["harf", 52, 49, "EGE ÜNİVERSİTESİ", "#204286"],
     ],
     gece: [["harf", 52, 49, "EGE ÜNİVERSİTESİ", snow], ["r", 36, 61, 128, 1, "#88b6ff"], ["e", 100, 15, 3, 5, gold]],
     parlak: [[94, 5, 12, 16]], isiyan: true,

@@ -3,7 +3,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "buc.tribun", tur: "hipodrom", ad: "Şirinyer Hipodromu", x: 13.5, y: 20.5, yer: "buc.hipodrom", saat: [hm(13), hm(22)],
+    id: "buc.tribun", tur: "hipodrom", ad: "Şirinyer Hipodromu", x: 25.5, y: 20.5, yer: "buc.hipodrom", saat: [hm(13), hm(22)],
     karsila: ["Son virajı en iyi gören basamakta iki kişi bir dürbünü paylaşıyor.", "Anons kesildi. Çim kokusu geldi, herkes birden ayağa kalktı."],
     isler: [
       { id: "izle", ad: "Ferdi’yle tribüne çık", dk: 35, biri: "buc.ferdi", etki: "m5 b3",
@@ -24,7 +24,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "buc.bahce", tur: "okulbahcesi", ad: "Buca Eğitim Fakültesi", x: 98.5, y: 9.5, yer: "buc.egitim", saat: [hm(8), hm(20)],
+    id: "buc.bahce", tur: "okulbahcesi", ad: "Buca Eğitim Fakültesi", x: 48.5, y: 9.5, yer: "buc.egitim", saat: [hm(8), hm(20)],
     karsila: ["Köşkün önünde biri tahtaya bakmadan tebeşirle daire çizmeye çalışıyor.", "Taş merdivenlere üç çanta serilmiş. Arada bir dilim börek duruyor."],
     isler: [
       { id: "ders", ad: "Tuba’nın ders provasını dinle", dk: 25, biri: "buc.tuba", etki: "m3 b3 zi1",
@@ -34,7 +34,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "buc.kosk", tur: "muze", ad: "Forbes Köşkü’nde mimari gezi", x: 48.5, y: 9.5, yer: "buc.forbes", saat: [hm(10), hm(17)],
+    id: "buc.kosk", tur: "muze", ad: "Forbes Köşkü’nde mimari gezi", x: 47.5, y: 20.5, yer: "buc.forbes", saat: [hm(10), hm(17)],
     karsila: ["Bahçe yolu kıvrılınca kulenin köşeleri tek tek göründü.", "Kapıda eski bir fotoğraf uzattılar. Altına tek kelime yazmışlar. “Bul.”"],
     isler: [
       { id: "cephe", ad: "Fotoğrafın çekildiği yeri bul", dk: 20, zar: ["zihin",4], etki: "m4 zi1", olmazEtki: "m1",
@@ -65,7 +65,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "buc.sogus", tur: "lezzet", ad: "Keskin Söğüş", x: 27.5, y: 20.5, yer: "buc.sogus", saat: [hm(11), hm(1)],
+    id: "buc.sogus", tur: "lezzet", ad: "Keskin Söğüş", x: 4.5, y: 20.5, yer: "buc.sogus", saat: [hm(11), hm(1)],
     karsila: ["Nihat bıçağı tezgâha bıraktı. “Kimyon bol mu?”", "Soğanı ayrı isteyenler sıranın sağında birikmiş."],
     isler: [
       { id: "ekmek", ad: "Yarım ekmek söyle", dk: 15, tl: 6, etki: "m4 t18",

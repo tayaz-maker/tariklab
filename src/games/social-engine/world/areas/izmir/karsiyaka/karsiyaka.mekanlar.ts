@@ -3,7 +3,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "ksk.pena", tur: "bar", ad: "Kırık Pena", x: 5.5, y: 20.5, yer: "barKapi", saat: [hm(18), hm(2)],
+    id: "ksk.pena", tur: "bar", ad: "Kırık Pena", x: 5.5, y: 19.5, yer: "barKapi", saat: [hm(18), hm(2)],
     karsila: ["Barda bir kavanoz dolusu pena var. Üstünde “Cebinden bizimki çıkarsa buraya” yazıyor.", "İçeride gitarın tekinden cızırtı geliyor. Kapıyı açtın, kesildi. Kapadın, gene başladı."],
     isler: [
       { id: "soda", ad: "Mandalinalı soda iç", dk: 15, tl: 4, etki: "m4 e2",
@@ -51,7 +51,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "ksk.alkis", tur: "sahne", ad: "Bostanlı kıyı konseri", x: 37.5, y: 20.5, yer: "ksk.amfi", saat: [hm(18), hm(23)], gunler: 8 + 16 + 32 + 64,
+    id: "ksk.alkis", tur: "sahne", ad: "Bostanlı kıyı konseri", x: 37.5, y: 19.5, yer: "ksk.amfi", saat: [hm(18), hm(23)], gunler: 8 + 16 + 32 + 64,
     karsila: ["Beton basamaklarda minderler yan yana. Birinin üstünde kocaman bir nota defteri açık.", "Sahnenin önünde bir düğüm kablo var. Bir ucundan tutan, öbür ucunda kendini buluyor."],
     isler: [
       { id: "prova", ad: "Pırıl’ın ses provasına katıl", dk: 20, biri: "ksk.piril", saat: [hm(18), hm(20)], zar: ["karizma", 4], etki: "m5 b4 ka2", olmazEtki: "b2 ka1",
@@ -74,7 +74,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "ksk.ani", tur: "muze", ad: "Latife Hanım Köşkü Anı Evi", x: 56.5, y: 9.5, yer: "ksk.latife", saat: [hm(9), hm(17)],
+    id: "ksk.ani", tur: "muze", ad: "Latife Hanım Köşkü Anı Evi", x: 56.5, y: 8.5, yer: "ksk.latife", saat: [hm(9), hm(17)],
     karsila: ["Çarşı’dan buraya kadar arkandan gelen tekerlek sesi bahçenin girişinde kesildi.", "Ahşap kepenklerin arasından ince bir ışık düşmüş. Merdivenin halısı orada daha açık kırmızı."],
     isler: [
       { id: "ev", ad: "Odalardaki eşyaları incele", dk: 30, etki: "m4 zi2",
