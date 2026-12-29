@@ -36,8 +36,10 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | 8 | [Varşova'nın kartları](#8-varşovanın-kartları) | **Bitti** (PR #587, `social-engine-k0` içinde, sayfalara bağlandı) |
 | 9 | [Varşova'da bir ay: bağımsız denetim](#9-varşovada-bir-ay-bağımsız-denetim) | **Bitti** (konu #589; on yedi bulgu düzeltildi, `social-engine-k0` içinde) |
 | 10 | [Türkiye'de üç hafta: ikinci denetim](#10-türkiyede-üç-hafta-ikinci-denetim) | **Bitti** (konu #590; yirmi dokuz bulgu, `social-engine-k0` içinde düzeltildi) |
-| 11 | [Her semtin kendi planı](#11-her-semtin-kendi-planı) | **Bekliyor** (önce iş 12) |
+| 11 | [Her semtin kendi planı](#11-her-semtin-kendi-planı) | **İlk dört semt bitti** (PR #606, `social-engine-k0` içinde); kalanı iş 14 |
 | 12 | [Varşova, en yüksek doğrulukla](#12-varşova-en-yüksek-doğrulukla) | **Bekliyor, ilk bu** |
+| 13 | [Her şehrin gerçek evleri](#13-her-şehrin-gerçek-evleri) | **Bekliyor**, iş 12 ile birlikte |
+| 14 | [Türkiye'nin kalan semtleri](#14-türkiyenin-kalan-semtleri) | **Bekliyor**, Varşova'dan sonra |
 
 ## 1. Durakların binası
 
@@ -287,3 +289,33 @@ Sahibi Varşova'yı yakından tanır. Uydurma, yaklaşık ya da "Avrupa şehri" 
 
 **Teslim:** semt başına ayrı kayıt. Sıra: Śródmieście, Stare Miasto, Mokotów, Praga, Wola, Żoliborz, Wilanów. PR'da her semt için bir tablo: yapı, gerçekte nerede, oyunda nerede, kaynak bağlantısı; yanında gerçek harita bağlantısı ve oyunun haritası. Limit biterse biten semtleri gönder, kalanı yaz.
 **Dosyalar:** yalnız `world/areas/varsova/**`. Kimlikler değişmez.
+
+## 13. Her şehrin gerçek evleri
+
+Sahibi (29 Aralık 2026): "astra hızlı çalıştığı için kapsamını genişletebilirsin. daha gerçekçi çalışabilir."
+
+**Sorun:** anıtlar gerçek, sıradan evler her şehirde aynı kutu: aynı pencere, aynı çatı, yalnız renk değişiyor. Şehri asıl sıradan evler anlatır.
+
+**Senin işin:** her şehre **kendi ev tiplerini** çizmek, sonra anıt olmayan ve içine girilmeyen evlerde kullanmak (`look.houses[id].anit`). Şehir başına en az sekiz tip, her tipin iki-üç renk ve en değişkeni; aynı tip yan yana iki kez durmaz.
+
+| Şehir | Tipler |
+|---|---|
+| Varşova | Savaş öncesi bezemeli kamienica, sıvası dökülmüş tuğla kamienica (Praga), MDM'nin kemerli taş bloğu, iki savaş arası beyaz modern ev, altmışların uzun bloğu, büyük pano blok (`blok z wielkiej płyty`), Stare Miasto'nun dar renkli evi, yeni cam-tuğla konut |
+| İstanbul | Cumbalı ahşap ev, Levanten apartmanı, Rum taş evi, yalı, altmışların bitişik apartmanı, seksenlerin beş katlısı, gecekondudan dönme ev, yeni site bloğu |
+| Ankara | Erken cumhuriyet taş apartmanı, bahçeli üç katlı, yetmişlerin geniş balkonlu apartmanı, memur kooperatif bloğu, kale içi hımış ev, çok katlı yeni blok |
+| İzmir | Sakız evi, Levanten köşkü, kordonun balkonlu apartmanı, Kemeraltı hanı, yamaç evi, güneş kırıcılı modern blok |
+
+- **Yeri:** `world/areas/<il>/evler.yapilar.ts` (her ilde bir dosya, semtler oradan alır). Biçim ve ölçü `Resim`; kapı aynı hücrede kalır, geceleri yanacak pencereler doldurulur, dükkânı olan evin vitrini ve tabelası okunur.
+- **Arkadaki şehir:** `render/doku.ts` bu iş için sana açıktır: duvar, çatı, en, ara ve sokak sayılarını gerçeğe göre ayarla. Alan ekleme, işlev değiştirme yok. Ev tiplerini oraya Claude bağlar.
+- **Yük:** bir semtin paketi 130 KB'ı geçmesin. Ortak çizimi kopyalama, al.
+
+## 14. Türkiye'nin kalan semtleri
+
+Varşova bitince, iş 11'in plan kuralları ve iş 13'ün evleriyle, şehir şehir: önce İstanbul'un, sonra Ankara'nın, sonra İzmir'in kalan semtleri. Ölçü iş 12'nin ölçüsüdür: gerçek sıra, doğru yaka, kaynaklı tablo, önce ve sonra resmi. Daramcık hariç. Şehir başına ayrı PR.
+
+## Bundan sonra her teslimde
+
+- Kendin denetle, sonra bir kez de **sahibinin gözüyle** bak: "Bu semti bilen biri tanır mı, neye güler?" Bulduğunu teslimden önce düzelt.
+- Bir PR'ı bitirince durma; sıradaki işe geç, yeni dal aç. Yalnız geri alınamaz bir karar varsa dur.
+- `mekan.test.ts`in beş günlük sınaması düzeldi (`social-engine-k0`); derleme çıktısını Claude üretir. Bu ikisi için bekleme.
+- Dikey araç yolu yapılmayacak: dikey sokak yaya sokağı, yaya geçidi, park etmiş araç ve ağaçla anlatılır.

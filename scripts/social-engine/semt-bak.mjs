@@ -44,7 +44,7 @@ const own = relative(root, resolve(file, "..")).replaceAll("\\", "/"),
   touched = [...new Set([...git("diff", "--name-only", since), ...git("ls-files", "--others", "--exclude-standard")])].filter((f) => f !== "node_modules"),
   // several new places may be written in one go: a folder that main does not have yet is somebody's own as well
   fresh = (f) => f.startsWith("src/games/social-engine/world/areas/") && !git("ls-tree", "--name-only", since, `${f.slice(0, f.lastIndexOf("/"))}/`).length,
-  alien = touched.filter((f) => !f.startsWith(`${own}/`) && !fresh(f) && f !== list && !f.startsWith("public/games/social-engine/")),
+  alien = touched.filter((f) => !f.startsWith(`${own}/`) && !fresh(f) && f !== list && !/world\/areas\/[a-z]+\/evler\.yapilar\.ts$|render\/doku\.ts$/.test(f) && !f.startsWith("public/games/social-engine/")),
   lost = git("diff", "--unified=0", since, "--", list).filter((l) => /^-(?!--)/.test(l));
 if (alien.length || lost.length) {
   bad++;
