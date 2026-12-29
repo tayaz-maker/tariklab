@@ -2,7 +2,7 @@
 import type { OzelMulk } from "../../mulk.ts";
 
 export const MULK: OzelMulk = {
-  id: "gol.mulk", ad: "Yanardöner serası", kisa: "çiçek serası", x: 21.5, y: 9.5, yer: "sera", fiyat: 210000, gelir: 900,
+  id: "gol.mulk", ad: "Yanardöner serası", kisa: "çiçek serası", x: 23.4, y: 9.5, yer: "sera", fiyat: 210000, gelir: 900,
   aylar: [0.5, 0.6, 1.2, 1.7, 1.8, 1.4, 0.8, 0.7, 0.8, 0.9, 0.6, 0.6], bakan: "gol.korhan",
   satilik: [
     "Camın yarısı kırık, içeride ayakta bir tek saksı var. İçindeki çiçek alıcıya doğru eğilmiş.",

@@ -5,7 +5,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "kec.kabin", tur: "teleferik", ad: "Atatürk Bahçesi Teleferiği", x: 6.5, y: 9.5, yer: "kec.tele", saat: [hm(12), hm(20)],
+    id: "kec.kabin", tur: "teleferik", ad: "Atatürk Bahçesi Teleferiği", x: 6.5, y: 8.5, yer: "kec.tele", saat: [hm(12), hm(20)],
     karsila: [
       "Bir kabin yanaştı. İçinden sekiz kişi indi, sekizi de dönüp aynı balkona baktı.",
       "Gişenin önünde bir çift, Tepebaşı’na kadar kim cam kenarında oturacak, onu tartışıyor. Kabinin dört tarafı cam.",
@@ -22,7 +22,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["{ad} teleferikteymiş dün. Apartmanın dışına taktığımız anten hâlâ yamuk mu, soralım.", "Sedef’te bir pencere açılmış. “{ad} geçiyor, el salla!”"],
   },
   {
-    id: "kec.etnografya", tur: "muze", ad: "Estergon Etnografya Müzesi", x: 36.5, y: 9.5, yer: "kec.kale", saat: [hm(9), hm(23)],
+    id: "kec.etnografya", tur: "muze", ad: "Estergon Etnografya Müzesi", x: 70.5, y: 20.5, yer: "kec.kale", saat: [hm(9), hm(23)],
     karsila: [
       "Taç kapının mermerinden geçtin. Yukarıda kına gecesi var. Birinci kata çıkınca anladın, hepsi camekânda.",
       "Arastanın ortasında şadırvan, üstünde kafes kafes pencere. Bir el uzandı, çinili merdiveni gösterdi.",
@@ -38,7 +38,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kec.serinlik", tur: "caybahcesi", ad: "Şelale Çay Bahçesi", x: 49.5, y: 9.5, yer: "kec.selale", saat: [hm(8), hm(23, 30)],
+    id: "kec.serinlik", tur: "caybahcesi", ad: "Şelale Çay Bahçesi", x: 69.5, y: 8.5, yer: "kec.selale", saat: [hm(8), hm(23, 30)],
     karsila: [
       "Şelaleye en yakın masadakiler çayı parmakla söylüyor. Garson kaşını kaldırdı, kaç tane?",
       "Meydanın uğultusu burada kesildi. Bir tek suyun sesi, bir de sallanan masanın ayağı.",
@@ -55,7 +55,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["{ad} dün şelale dibinde çay içmiş. Şekeri nasıl istediğini meydandan duyduk.", "Çay bahçesinde {ad} için bir tabure ayırmışlar. Minderi hâlâ kurusun diye güneşte."],
   },
   {
-    id: "kec.cuma", tur: "pazar", ad: "Kalaba Cuma Pazarı", x: 79.5, y: 9.5, yer: "kec.pazar", saat: [hm(7), hm(19)], gunler: 16,
+    id: "kec.cuma", tur: "pazar", ad: "Kalaba Cuma Pazarı", x: 80.5, y: 9.5, yer: "kec.pazar", saat: [hm(7), hm(19)], gunler: 16,
     karsila: [
       "Tansel Sokak’ta giriş dar. İki pazar arabası burun buruna gelmiş, sürücüler birbirine tarif veriyor.",
       "Kasanın başında “Seç beğen!” diye bağıran adam, elini uzatınca kısık sesle ekledi. “Şu yandan seç.”",
@@ -89,7 +89,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["{ad} dün bizim halı sahadaymış. Gelecek haftanın kadrosunu şimdiden on beş kişi yazmışlar.", "Yokuş Dibi’nin dönüşünde {ad} topu koltuğuna almış. Bir kaçırsa ta meydana kadar yolu var."],
   },
   {
-    id: "kec.lokal", tur: "dernek", ad: "Bağ Yolu Hemşeri Lokali", x: 21.5, y: 20.5, yer: "kec.turnike", saat: [hm(13), hm(22, 30)],
+    id: "kec.lokal", tur: "dernek", ad: "Bağ Yolu Hemşeri Lokali", x: 21.5, y: 19.5, yer: "kec.turnike", saat: [hm(13), hm(22, 30)],
     karsila: [
       "Turnike’nin giriş katından sandalye sesi geliyor. Birini dışarı çekip “Nerelisin bakalım?” dediler.",
       "Duvardaki köy resminde bir evin damı aşınmış. Her gelen parmağını aynı yere koyuyormuş.",

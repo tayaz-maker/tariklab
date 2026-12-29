@@ -62,7 +62,7 @@ export const MEKANLAR: Mekan[] = [
       { id: "mehtap", ad: "Mogan’da mehtap turuna çık", dk: 30, tl: 12, saat: [hm(20), hm(22)], acik: true, etki: "m7",
         olur: ["Kayık ayın suya düşen yolunu ikiye ayırdı. Dönüp arkana baktığında yol kendini çoktan onarmıştı.", "Kıyıdaki düğünün ışıkları küçüldü. Dönüşte ayın yanında bir de fenerin aksi var, kayık ikisinin arasından geçti."] },
       { id: "kopru", ad: "Kayıktan köprünün resmini çek", dk: 20, tl: 8, acik: true, zar: ["irade", 5], etki: "m5 ir2", olmazEtki: "m2 ir1",
-        olur: ["Kayıktaki son kıpırtı da dindi. Sevgi Adası’na uzanan köprüyle sudaki eşi resmin ortasında uç uca değdi.", "Köprünün üstünde duran çift sana el salladı. Kayık hafifçe dönünce ikisinin tam arasına feneri denk getirdin."],
+        olur: ["Kayıktaki son kıpırtı da dindi. Marina Adası’na uzanan köprüyle sudaki eşi resmin ortasında uç uca değdi.", "Köprünün üstünde duran çift sana el salladı. Kayık hafifçe dönünce ikisinin tam arasına feneri denk getirdin."],
         olmaz: ["Fotoğrafa köprünün bir ucu, gömleğinin bir kolu ve bolca göl girdi. Kayıkçı bakıp “Göl güzel çıkmış,” dedi."] },
       { id: "dur", ad: "Sema Teyze’yle kıyıda dinlen", dk: 20, biri: "gol.sema", saat: [hm(10), hm(20)], etki: "b3 m4",
         olur: ["Sema Teyze iki tabureden birini ayaklarına çekti. Seni görünce ayağını indirdi. “Azıcık ısıttım, buyur.”", "Açılan kayıklara tek tek isim taktınız. En ağır gidene Sema Teyze kendi adını verdi. “Eve erken dönmesin.”"] },

@@ -23,7 +23,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["{ad} dün gece Mor Cep’ten çıkmış. Bahri elinde ceketle ta meydana kadar arkasından koşmuş.", "Çankırı Caddesi’nde {ad} için “Bizim terziye de bir uğrasın,” diyorlarmış."],
   },
   {
-    id: "uls.hamam", tur: "hamam", ad: "Çifte Tas Hamamı", x: 108.5, y: 9.5, yer: "uls.hamamonu", saat: [hm(7), hm(22)], giris: 25,
+    id: "uls.hamam", tur: "hamam", ad: "Çifte Tas Hamamı", x: 96.5, y: 20.5, yer: "uls.hamamonu", saat: [hm(7), hm(22)], giris: 25,
     karsila: [
       "Hamamönü’nde cumbanın altından eğilerek girdin. İçerisi kubbe kubbe. Bir tas yere düştü, sesini hâlâ duyuyorsun.",
       "Nalınlar çift çift dizili. Tepede ufacık camlardan düşen ışık mermerde bozuk para gibi.",
@@ -121,7 +121,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["{ad} İki Kulp’un işliğine girmiş. Hidayet Usta önlüğü geri istememiş.", "Samanpazarı’nda {ad} için “Eli yatkın da çayı soğutuyor,” demişler."],
   },
   {
-    id: "uls.avlu", tur: "ziyaret", ad: "Hacı Bayram’da ziyaret", x: 65.5, y: 9.5, yer: "uls.cami", saat: [hm(7), hm(20)],
+    id: "uls.avlu", tur: "ziyaret", ad: "Hacı Bayram’da ziyaret", x: 65.5, y: 8.5, yer: "uls.cami", saat: [hm(7), hm(20)],
     karsila: [
       "Avluda sıra türbeye doğru kıvrılıyor. Önündeki kadın yanındakinin omzundan kayan şalı düzeltti.",
       "Bir yanında caminin tuğlası, öbür yanında tapınağın taşı. Meydandan beri peşinde gelen sesler burada dindi.",

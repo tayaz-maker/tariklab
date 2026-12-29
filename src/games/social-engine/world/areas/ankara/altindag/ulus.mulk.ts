@@ -2,7 +2,7 @@
 import type { OzelMulk } from "../../mulk.ts";
 
 export const MULK: OzelMulk = {
-  id: "uls.mulk", ad: "Yazma Han", kisa: "eski han", x: 98.5, y: 20.5, yer: "uls.han", fiyat: 390000, gelir: 1600, bakan: "uls.esat",
+  id: "uls.mulk", ad: "Yazma Han", kisa: "eski han", x: 91.5, y: 18.5, yer: "uls.han", fiyat: 390000, gelir: 1600, bakan: "uls.esat",
   satilik: [
     "Hanın kapısı dört metre, üstündeki “Satılık” kâğıdı bir karış. Kapıyı deve sığsın diye yapmışlar.",
     "Avluda bir çeşme var, suyu yok. Yanında bir kedi var, suyu bekliyor.",

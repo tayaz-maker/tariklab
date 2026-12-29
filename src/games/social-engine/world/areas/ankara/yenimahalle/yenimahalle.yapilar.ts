@@ -30,7 +30,8 @@ const aerial = (x: number, top: number): Komut[] => [
 // Bridge piers stand in the current, with the far bank visible in the throat of each arch.
 const span = (x: number, y: number, r: number): Komut[] => [
   ["e", x, y + r, r + 2, r, "#dbb797"], ["r", x - r - 2, y + r, r * 2 + 4, 80 - y - r, "#c89c81"],
-  ["alinlik", x - 6, y - 1, 12, 5, "#e9c4a7"], ["e", x, y + r + 2, r, r, "#5d4750"],
+  ["alinlik", x - r, y - 3, 2 * r, r, "#e9c4a7"], ["alinlik", x - r + 1, y, 2 * r - 2, r, "#5d4750"],
+  ["alinlik", x - r + 2, y + 2, 2 * r - 4, r, "#2e3944"], ["e", x, y + r + 2, r, r, "#5d4750"],
   ["e", x, y + r + 4, r - 1, r, "#2e3944"], ["r", x - r, y + r, r * 2, 82 - y - r, "#303747"],
   ["r", x - r + 3, y + r + 2, r * 2 - 5, 78 - y - r, "#536357"], ["r", x - r, 77, r * 2, 8, "#245669"],
   ["r", x - r + 4, 81, r, 1, "#578895"], ["r", x + r - 3, 74, 3, 8, "#423b45"],
@@ -263,15 +264,17 @@ export const YAPILAR: Record<string, Resim> = {
         ["tas", x, 45 - i * 2, 11, 6 + i * 2, "#ad8d7d"], ["r", x, 43 - i * 2, 11, 4, "#d2b8a3"],
       ])),
       ["tas", 79, 32, 16, 19, "#ad8d7d"], ["r", 79, 30, 16, 4, "#d2b8a3"],
-      ...span(17, 56, 8), ...span(45, 48, 11), ...span(82, 39, 17), ...span(123, 43, 14), ...span(155, 56, 8),
-      ...her([30, 61, 103, 141], (x) => [
+      // Four wider ogives, then the small flood openings at the banks. The middle pair share a pier.
+      ...span(11, 62, 5), ...span(29, 57, 7), ...span(51, 50, 9), ...span(78, 43, 12),
+      ...span(108, 44, 12), ...span(135, 52, 9), ...span(158, 60, 6),
+      ...her([19, 39, 63, 93, 123, 148], (x) => [
         ["blok", x - 4, 74, 9, 11, "#926c5c"], ["alinlik", x - 5, 69, 11, 6, "#dfc1a4"],
         ["e", x, 88, 7, 1, "#a1c8ca"], ["r", x - 13, 94, 18, 1, "#68aab4"], ["r", x + 5, 90, 9, 1, "#7cc0bf"],
       ]),
-      ["blok", 102, 47, 7, 4, milk], ["blok", 55, 43, 6, 4, "#eed6b8"],
+      ["blok", 120, 44, 7, 4, milk], ["blok", 60, 43, 6, 4, "#eed6b8"],
       ["e", 17, 98, 15, 5, "#548053"], ["e", 161, 97, 11, 6, "#3b694f"], ["e", 147, 99, 9, 4, "#62674c"],
     ],
-    gece: her([30, 61, 103, 141], (x) => [
+    gece: her([19, 39, 63, 93, 123, 148], (x) => [
       ["r", x - 2, 74, 5, 1, amber], ["r", x - 4, 86, 8, 1, "#ffbd57"], ["r", x - 5, 89, 6, 1, "#e89b62"],
     ]),
     parlak: [[23, 86, 126, 1], [23, 89, 126, 1]], projektor: [[45, 67, 33, amber], [83, 56, 38, "#ffc888"], [126, 67, 34, amber]],
