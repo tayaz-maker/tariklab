@@ -2,7 +2,7 @@
 import type { OzelMulk } from "../../mulk.ts";
 
 export const MULK: OzelMulk = {
-  id: "eti.mulk", ad: "Şeker Fabrikası’nın vagonu", kisa: "şeker vagonu", x: 78.5, y: 20.5, yer: "vagon", fiyat: 150000, gelir: 720, bakan: "eti.selman",
+  id: "eti.mulk", ad: "Şeker Fabrikası’nın vagonu", kisa: "şeker vagonu", x: 58.5, y: 20.5, yer: "vagon", fiyat: 150000, gelir: 720, bakan: "eti.selman",
   satilik: [
     "Fabrikanın eski hattında bir vagon duruyor. Yıllardır kalkmamış. Yanındaki levhada hâlâ “Rötar” yazıyor.",
     "Vagonun yan tahtasına tebeşirle “Pancar” yazmışlar. Altına kurşun kalemle “Satılık”.",
