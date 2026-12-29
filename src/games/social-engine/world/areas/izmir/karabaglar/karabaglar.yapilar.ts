@@ -1,6 +1,7 @@
 // Karabağlar. The same upholstery is on the workshop bench and in the windows along Yeşillik Caddesi.
 import type { Komut, Resim } from "../../../plan.ts";
 import { dolmus, her, minare, pencereler } from "../../ortak.yapilar.ts";
+import { ev } from "../evler.yapilar.ts";
 
 const ink = "#251e33", teal = "#147779", blue = "#2c5599", sky = "#83d1dc", frost = "#73faff";
 const white = "#fffaed", gold = "#ffcb6c", cream = "#e9c8a2", oak = "#b47446", wood = "#724231";
@@ -29,6 +30,19 @@ const couch = (x: number, y: number, c: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  evEczane: ev("modern", 4, 2, 0, "EKRU", "drug"),
+  evTerzi: ev("yamac", 4, 2, 1, "ÇARK", "cloth"),
+  evMuhtar: ev("yamac", 5, 2, 2, "MUHTAR", "plain"),
+  evSogus: ev("sakiz", 5, 2, 1, "ÇATAL", "food"),
+  evSanayi: ev("han", 4, 2, 1, "MİL", "tools"),
+  evNakliye: ev("elli", 9, 4, 1, "ÇİFT HALAT", "plain"),
+  evKarakol: ev("elli", 6, 3, 0, "POLİS", "plain"),
+  evBerber: ev("yamac", 4, 2, 2, "MAKAS", "hair"),
+  evBoya: ev("han", 8, 4, 1, "ALACA", "tools"),
+  evFirin: ev("elli", 5, 2, 2, "TEKNE", "bread"),
+  evIp: ev("han", 4, 2, 0, "ÇÖZGÜ", "cloth"),
+  evCam: ev("elli", 5, 2, 0, "SIRÇA", "plain"),
+  evDepo: ev("modern", 8, 4, 1, "YAN KAPI", "plain"),
   // The route card and the departure times share the deep blue backing at Bozyaka.
   bozyakaSaat: {
     w: 66, h: 44, ox: 0, oy: -44, sh: [33, 40, 31, 3],
