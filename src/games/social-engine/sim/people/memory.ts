@@ -89,3 +89,10 @@ const KAT = ["yabancı", "tanıdık", "dost", "sırdaş", "yoldaş"];
 /** Where the player stands with somebody, in a word; `n`: with whom, where that makes a difference. */
 export const bondWord = (v: number, n?: Npc): string => (n && EDEBIYAT.includes(n.id) && !n.gen && v > -8 ? KAT[Math.min(4, Math.max(0, Math.floor(v / 20)))] : plainWord(v));
 const plainWord = (v: number): string => (v >= 40 ? "dost" : v >= 20 ? "ahbap" : v >= 8 ? "tanıdık" : v > -8 ? "yeni tanıştınız" : v > -30 ? "aranız soğuk" : "küs");
+
+/** The relationship on a contact card. The diary still compares friendship scores over time. */
+export function relationship(w: World, n?: Npc): string {
+  const { who, stage } = w.player.love;
+  if (n && who === n.id && stage >= 2) return stage === 4 ? "eşin" : stage === 3 ? "nişanlın" : "sevgilin";
+  return bondWord(n?.rel.player ?? 0, n);
+}

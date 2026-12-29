@@ -36,7 +36,7 @@ export const DILTR = {
 export const NIKAH = {
   baslik: "Üst kat: nikâh dairesi", harc: 84, gun: 31,
   yuzuk: "Girişte yüzük satan bir tezgâh var. Yerini iyi düşünmüş.", yuzukDugme: "Tektaş yüzük", yuzukAldin: "Kutuya koydu, kutuyu keseye, keseyi eline. “Üst kat asansörlü,” dedi.", yuzukSoz: "Yüzüksüz teklif olmaz. Yabancılar Dairesi’nin girişinde satan bir tezgâh var.",
-  beyan: "Beyan ver", not: "Yasa bir ay düşünme süresi veriyor. Çiftlerin çoğu bu ayı sandalye seçerek geçiriyor.", verdin: "İki imza, iki kimlik. “Engel var mı?” dedi memur. Birbirinize baktınız. Engel yokmuş. {t} gününden sonra gelin.",
+  beyan: "Beyan ver", not: "Yasa bir ay düşünme süresi veriyor. Çiftlerin çoğu bu ayı sandalye seçerek geçiriyor.", verdin: "İki imza, iki kimlik. “Engel var mı?” dedi memur. Birbirinize baktınız. Engel yokmuş. {t} itibarıyla gelebilirsiniz.",
   evet: "“Evet” de", hazir: "Kâğıtlar tamam. Memurun boynunda zincirli kartal var, ciddi bir gün.",
   oldu: "Memur okudu, siz “tak” dediniz, zincirdeki kartal da duydu. Artık {n} ile evlisiniz. Kapıda tuzla ekmek tuttular; tuz sahiden tuzluymuş.",
   soz: "“Evet!” dedi. Söz sizin. Gerisi Yabancılar Dairesi’nin üst katında: beyan, bir ay, bir “evet” daha.",

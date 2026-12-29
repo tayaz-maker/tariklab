@@ -114,7 +114,6 @@ body[data-chase] .side > :not(#chase), body[data-chase] .feed { display: none; }
 .goal small { display: block; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; font-size: 11px; font-weight: 800; }
 button.goal { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0; background: none; color: var(--paper); text-align: left; line-height: 1.3; transition: transform 90ms ease-out; }
 button.goal em { display: flex; align-items: center; gap: 2px; font: 800 13px var(--num); font-style: normal; color: var(--gold); white-space: nowrap; }
-button.goal.still { cursor: default; }
 button.self { border-image-source: var(--f-cyan); }
 .self small { color: #c8fff8; }
 /* the clock can be opened: said once, on the second morning, by a slow glow */
@@ -764,6 +763,13 @@ body:has(#talk:not([hidden])) .keys button, body:has(#talk:not([hidden])) .zoom 
 body[data-touch] .fight .moves button { grid-template-columns: minmax(0, 1fr) auto; padding: 0 4px; }
 body[data-touch] .fight .moves button small { grid-column: 1 / 3; }
 body[data-touch] .goal kbd, body[data-touch] .coach .caps, body[data-touch] .keys kbd, body[data-touch] .prompt kbd, body[data-touch] .zoom, body[data-touch] .opts i.n, body[data-touch] .moves i { display: none; }
+/* The joystick's invisible drag margin used to swallow taps on the bottom card.
+   Reserve its visible ring, and let extra cards scroll inside their own column. */
+body[data-touch] #hud { isolation: isolate; }
+body[data-touch] .leftcol { max-height: calc(100dvh - var(--sat) - var(--sab) - 232px); }
+body[data-touch] .leftcol > .clock { flex-shrink: 0; }
+body[data-touch] .side { z-index: 1; overflow-y: auto; max-width: 100%; touch-action: pan-y; overscroll-behavior: contain; }
+body[data-touch] .side > * { flex-shrink: 0; max-width: 100%; }
 body[data-touch] .stick { display: block; position: absolute; left: 0; bottom: calc(64px + var(--sab)); width: calc(188px + var(--sal)); height: 188px; pointer-events: auto; touch-action: none; }
 .stick .ring { position: absolute; left: calc(20px + var(--sal)); bottom: 16px; width: 132px; height: 132px; border: calc(3 * var(--u)) solid transparent; border-image: var(--f-soft) 3 fill / calc(3 * var(--u)) stretch; opacity: 0.62; }
 .stick b { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border: calc(3 * var(--u)) solid transparent; border-image: var(--f-hot) 3 fill / calc(3 * var(--u)) stretch; }
@@ -928,9 +934,7 @@ body:has(#panel > .gecis) #hud { display: none; }
 .gecis .menu button { flex: 1 1 140px; }
 .gecis .menu.cevap button { border-image-source: var(--f-cyan); }
 .gecis .menu button.ince { flex: 1 0 100%; font-size: 13.5px; font-weight: 600; color: var(--muted); }
-.gecis.bitti p:not(.eyebrow) { color: var(--paper); font-size: 16px; line-height: 1.5; margin: 8px 0; animation: say 0.32s ease-out both; animation-delay: calc(var(--i, 0) * 110ms); }
-@keyframes say { from { opacity: 0; transform: translateY(6px); } }
-@media (prefers-reduced-motion: reduce) { .gecis.bitti p:not(.eyebrow) { animation: none; } }
+.gecis.bitti p:not(.eyebrow) { color: var(--paper); font-size: 16px; line-height: 1.5; margin: 8px 0; }
 
 /* a narrow screen: the clock and the purse share the top, the goal sits under them */
 @media (max-width: 860px) {
@@ -1062,6 +1066,8 @@ body:has(#panel > .gecis) #hud { display: none; }
 @media (max-height: 480px) {
   .card.me { max-height: calc(100dvh - 12px); overflow: hidden; } /* in the moment after a turn it still has the lines of a tall screen */
   .leftcol { flex-direction: column; max-width: 260px; }
+  body[data-touch] .leftcol { max-height: calc(100dvh - var(--sat) - var(--sab) - 140px); }
+  body[data-touch] .side { gap: 4px; }
   .clock .sub#date, .mini { display: none; }
   body[data-touch] .stick { bottom: 0; height: 170px; }
   .stick .ring { width: 116px; height: 116px; bottom: calc(10px + var(--sab)); }

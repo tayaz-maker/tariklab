@@ -76,6 +76,7 @@ export const SANAYI_ = ["Usta kaputu açtı, başını salladı, kapattı. Bir d
 export const BALON = { iyi: ["Üç balon, üç patlama. Tezgâhtar pelüşü verirken içi yandı.", "Tüfeğin namlusu eğriymiş. Sen de öyle nişan aldın, tuttu."], kotu: ["Balonlar yerinde. Bir tanesi rüzgârdan patladı, onu sana saydı, acıdı.", "Tezgâhtar “az kaldı” dedi. Yirmi yıldır herkese az kalıyor."] };
 export const POTA_ = { iyi: ["Top fileyi öptü, sesi bütün sahaya yetti. Kenardaki çocuklar saymaya başladı."], orta: ["Biri girdi, biri çemberi dolaştı, girmedi. O dolaşan akşama kadar aklında kalır."], kotu: ["Pota yüksek, sen değil. Bir çocuk topu getirdi, “dizlerinden at abi,” dedi."] };
 /** Somebody one had only seen before. */
-export const TANIS = ["{a} da oradaymış. Bir laf attı, sen tuttun. Artık adını biliyorsun.", "{a} sandalyesini çevirdi. Tanıştınız, sonra ikiniz de tanışmamış gibi yaptınız, sonra güldünüz."];
+export const TANIS = ["{a} da oradaymış. Bir laf attı, sen tuttun. Artık adını biliyorsun.", "{a} el salladı. Arkana baktın. Sana el sallıyormuş. Tanıştınız."];
+export const SESSIZ_TANIS = ["{a} da oradaymış. Çıkışta tanıştınız.", "Çıkışta {a} ile selamlaştınız. Birbirinize adınızı söylediniz."];
 export const MUDAVIM = "Artık seni soruyorlar. Müdavime hesap biraz eksik yazılır.";
 export const DEDIKODU = ["{ad} dün akşam {yer} tarafında görülmüş. Keyfi yerindeymiş.", "{ad} için “oranın müdavimi olacak” demişler. {yer} için iyi mi kötü mü, bilinmez."];

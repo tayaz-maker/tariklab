@@ -9,6 +9,8 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 
 ## 0. Bir bakışta
 
+**29 Aralık 2026 · Oynanış.** Sekiz hayat en az dört hafta oynandı. Birinde yıl atlayarak 2030’a varıldı. Hedefler, davetler, okul yolu, kira ve para özeti düzeltildi. Yıl geçerken para uyarısı her beş dakikada bir tekrarlanmaz. Aynı 200 tohumla beş geçim yolu karşılaştırılır.
+
 **29 Aralık 2026 · Haritalar.** 47 semtte kapılar, yürüyüş, taksi duruşları, gidiş ve dönüşler denetlendi. Eski plandaki ev, eşya, aile ve araçlar güncel sokakta kontrol edilir. Kayıt sürümü 11 ve anahtarlar korunur.
 
 **Oyun:** Gerçekçi bir Türkiye hayat simülasyonu RPG'si. GTA 6, Racon Manager, TC SIM, TC SIM: Boardworld, The Sims, Sanalika ve

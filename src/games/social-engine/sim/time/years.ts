@@ -8,7 +8,7 @@ import { burasi, semtiOf } from "../yer.ts";
 import type { Attr, Shop, World } from "../../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { hash } from "../../core/rng.ts";
-import { r2, tl } from "../../core/money.ts";
+import { r2 } from "../../core/money.ts";
 import type { Pass, Stop } from "./pass.ts";
 import { moneyStop } from "./pass.ts";
 import { affairs, watch } from "./routine.ts";
@@ -173,8 +173,7 @@ export function sift(w: World, y: Paper, stops: Stop[]): Stop[] {
     m = minuteOf(w),
     // a letter that only names the day of an examination can stay in the telephone: the examination itself is asked about
     out = stops.filter((s) => !s.ask && HEAVY.has(s.k) && !(s.k === "okul" && /Sınavın /.test(s.text)));
-  // the last lira has been spent: the days are lived again from here
-  if (p.money + p.fin.bank < 5 && !out.length) out.push({ k: "hal", m, text: `Paran bitti: ${tl(p.money + p.fin.bank)}. Yılın gerisi böyle geçmez.` });
+  // The pass watcher reports the crossing into poverty and rearms once funds recover.
   if (!at) return out;
   const own = at.k === "sinav" || at.k === "terfi" || at.k === "zam" || (ownToAnswer(at) && !(at.k === "takvim" && asBefore(w, at.id))),
     // a seat at the gold day is offered once in more than a year, so it goes before the rest of the small things

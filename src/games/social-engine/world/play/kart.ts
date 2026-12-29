@@ -24,6 +24,10 @@ export const MUHUR_SES = ["Mühür", "Tık, mühür", "Bir mühür daha"];
 export const PAKET: [string, string, number, string][] = [
   ["cicek", "Bir demet çiçek", 18, "Amgülü"], ["lokum", "Bir kutu lokum", 14, "Yokuş'taki şekerci"], ["kitap", "Yarım okunmuş bir roman", 22, "Sahaf"], ["fincan", "Kulpu yamuk bir fincan", 26, "Rıhtımdaki çömlekçi"], ["vapur", "Kurmalı teneke vapur", 20, "Pasaj"], ["corap", "Martılı çorap", 9, "Salı pazarı"],
 ];
+/** The courier buys near the recipient. Gift ids, preferences and prices are shared. */
+export const PAKET_PL: Record<string, string> = {
+  cicek: "Mor Zambak", lokum: "Tarçın Kutusu", kitap: "Sahaf Sayfa Kırk", fincan: "Sarı Fincan", vapur: "Bazar Różyckiego", corap: "İlik",
+};
 /** What they write back, by how well it was chosen; and what the courier says. */
 export const CEVAP = {
   bayildi: ["Bunu nereden bildin? Kimseye söylememiştim. Teşekkür ederim, gerçekten.", "Kapı çaldı, bir şey bekliyordum ama bunu değil. Bundan iyisini de değil.", "Masaya koydum, karşısına oturdum. Bir saattir bakıyoruz."],

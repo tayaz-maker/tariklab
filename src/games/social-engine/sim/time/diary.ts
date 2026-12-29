@@ -1,11 +1,10 @@
-// What is told of the days that went by: a few sentences, as somebody would tell them over tea. Not an account: the two or
-// three things the money came from and went to, whom it went better or worse with, what the body made of it, and what
-// the street was talking about meanwhile. Everything in it happened; which words are used is decided by the date.
+// How the money changed, whom it went better or worse with, what the body made of it, and what the street was
+// talking about meanwhile. Everything in it happened; which words are used is decided by the date.
 import { LEVELS } from "../../world/work/schools.ts";
 import { how } from "../work/school.ts";
 import type { World } from "../../core/types.ts";
 import { DAY, DAY_NAMES, dayOf, dowOf, minuteOf } from "../../core/time.ts";
-import { tl } from "../../core/money.ts";
+import { r2, tl } from "../../core/money.ts";
 import { level } from "../../core/prices.ts";
 import { genitive } from "../../core/suffix.ts";
 import { hash } from "../../core/rng.ts";
@@ -13,7 +12,7 @@ import { ATTR_LABELS } from "../rpg.ts";
 import { shopName } from "../work/shop.ts";
 import { bondWord } from "../people/memory.ts";
 import { oranin } from "../people/yerel.ts";
-import { yearSaid, type Pass } from "./pass.ts";
+import { atStop, yearSaid, type Pass } from "./pass.ts";
 import type { Attr } from "../../core/types.ts";
 
 const NUM = ["sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz", "on"];
@@ -21,9 +20,9 @@ const count = (n: number): string => NUM[n] ?? String(n);
 const join = (l: string[]): string => (l.length < 3 ? l.join(" ve ") : `${l.slice(0, -1).join(", ")} ve ${l[l.length - 1]}`);
 const cap = (s: string): string => s.charAt(0).toLocaleUpperCase("tr") + s.slice(1);
 /** Where the money came from, as part of a sentence: "çoğu emanetten". */
-const FROM: Record<string, string> = { emanet: "emanetten", paket: "paketten", vardiya: "vardiyadan", maaş: "maaştan", dükkân: "dükkândan", balık: "balıktan", pazar: "pazar tezgâhından", "kar küreme": "kar küremekten", tavla: "tavladan", gelen: "kendiliğinden gelenden", misafir: "misafirden", "kira geliri": "kiracıdan", "evden iş": "evde yaptığın işten", aile: "memleketten", "ev arkadaşı": "ev arkadaşından", eş: "eşinden", takı: "takıdan", çocuk: "çocuğun için gelenden", nafaka: "nafakadan", devlet: "devletten", birikim: "birikiminden", mangır: "Mangır'dan", kart: "karttan" };
+const FROM: Record<string, string> = { emanet: "emanetten", paket: "paketten", vardiya: "vardiyadan", maaş: "maaştan", dükkân: "dükkândan", balık: "balıktan", pazar: "pazar tezgâhından", "kar küreme": "kar küremekten", tavla: "tavladan", misafir: "misafirden", "kira geliri": "kiracıdan", "evden iş": "evde yaptığın işten", aile: "memleketten", "ev arkadaşı": "ev arkadaşından", eş: "eşinden", takı: "takıdan", çocuk: "çocuğun için gelenden", nafaka: "nafakadan", devlet: "devletten", birikim: "birikiminden", mangır: "Mangır'dan", kart: "karttan" };
 /** And where it went: "₺96'sı yemeğe". */
-const TO: Record<string, string> = { yemek: "yemeğe", dükkân: "dükkâna", kira: "kiraya", kahve: "kıraathaneye", tavla: "tavlaya", spor: "halı sahaya", telefon: "telefona", kömür: "kömüre", gaz: "gaza", sağlık: "ilaca", ikram: "çay ısmarlamaya", sıcak: "sıcak bir şeylere", ev: "mülke", tadilat: "tadilata", tamir: "tamire", temizlik: "temizliğe", noter: "notere", mahkeme: "mahkemeye", depozito: "depozito iadesine", aile: "memlekete", eş: "ikinize", düğün: "düğüne", çocuk: "çocuğa", fatura: "faturalara", ceza: "cezaya", araç: "araca", plaka: "bir plakaya", kart: "karta", üyelik: "üyeliklere", birikim: "kenara", mangır: "Mangır'a", bayram: "bayrama, özel güne", giden: "faturalara ve borçlara" };
+const TO: Record<string, string> = { yemek: "yemeğe", dükkân: "dükkâna", kira: "kiraya", kahve: "kıraathaneye", tavla: "tavlaya", spor: "halı sahaya", telefon: "telefona", kömür: "kömüre", gaz: "gaza", sağlık: "ilaca", ikram: "çay ısmarlamaya", sıcak: "sıcak bir şeylere", ev: "mülke", tadilat: "tadilata", tamir: "tamire", temizlik: "temizliğe", noter: "notere", mahkeme: "mahkemeye", depozito: "depozito iadesine", aile: "memlekete", eş: "ikinize", düğün: "düğüne", çocuk: "çocuğa", fatura: "faturalara", ceza: "cezaya", araç: "araca", plaka: "bir plakaya", kart: "karta", üyelik: "üyeliklere", birikim: "kenara", mangır: "Mangır'a", bayram: "bayrama, özel güne" };
 
 /** "Bir gün", "üç gün", "bir hafta", "bir ay". */
 export function span(from: number, to: number): string {
@@ -32,33 +31,46 @@ export function span(from: number, to: number): string {
   return h < 20 ? "birkaç saat" : d <= 1 ? "bir gün" : d === 7 ? "bir hafta" : d === 14 ? "iki hafta" : d >= 28 && d <= 31 ? "bir ay" : d >= 355 && d <= 370 ? "bir yıl" : d >= 176 && d <= 186 ? "altı ay" : `${count(d)} gün`;
 }
 
+/** Compare cash and the current account together. The result can be opened again or continued, so a last decision
+ * is counted here without filing it a second time. Figures spanning a change of prices use today's money. */
+function moneyStory(w: World, pass: Pass, m: number): string[] {
+  const p = w.player,
+    s = pass.start,
+    { change, rent } = atStop(w, pass),
+    { erime = 0, ...purse } = pass.purse,
+    melted = r2(erime),
+    came = r2(pass.received + Math.max(change, 0)),
+    went = r2(pass.spent - Math.min(change, 0)),
+    now = r2(p.money + p.fin.bank),
+    net = r2(now - r2(s.money)),
+    first = level() === (s.lev ?? 1) ? "Başta" : "Başta bugünkü değerle",
+    result = net ? `Net ${net > 0 ? "artış" : "azalış"} ${tl(Math.abs(net))}` : "Toplam değişmedi",
+    flow = `${cap(span(s.m, m))} geçti. ${first} ${tl(s.money)} vardı. ${tl(came)} geldi, ${tl(went)} çıktı. ${result}.`,
+    balance = `Cep ${tl(p.money)}, banka ${tl(p.fin.bank)}, toplam ${tl(now)}.`,
+    lines = flow.length + balance.length < 259 ? [`${flow} ${balance}`] : [flow, balance],
+    paid = r2(rent - (purse.kira ?? 0)),
+    details: string[] = [];
+  if (melted < 0) details.push(`Enflasyonla ${tl(-melted)} eridi.`);
+  if (melted > 0) details.push(`Alım gücün ${tl(melted)} arttı.`);
+  if (paid > 0) details.push(`${tl(paid)} kiraya gitti.`);
+  if (p.rent.owed) details.push(`Kira borcun ${tl(p.rent.owed)}.`);
+  const heads = Object.entries(purse).sort((a, b) => b[1] - a[1]),
+    [income, amount] = heads[0] ?? ["", 0],
+    [cost, expense] = heads.at(-1) ?? ["", 0];
+  if (FROM[income] && amount > came / 2) details.push(`Paranın çoğu ${FROM[income]} geldi.`);
+  if (TO[cost] && cost !== "kira" && expense < -went / 2) details.push(`En çok ${TO[cost]} harcadın.`);
+  if (details.length) lines.push(details.join(" "));
+  return lines;
+}
+
 /** The story of a pass so far, sentence by sentence: the first is always the money, the last what is waiting. */
 export function tell(w: World, pass: Pass): string[] {
   const p = w.player,
     s = pass.start,
     m = minuteOf(w),
-    out: string[] = [],
+    out = moneyStory(w, pass, m),
     long = m - s.m,
-    pick = (k: number, list: string[]): string => list[Math.floor(hash(dayOf(m), k, w.seed & 0xffff) * list.length)],
-    // what melted in the drawer was not spent on anything (sim/money/prices.ts)
-    { erime: melted = 0, ...purse } = pass.purse,
-    ins = Object.entries(purse).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]),
-    outs = Object.entries(purse).filter(([, v]) => v <= -1).sort((a, b) => a[1] - b[1]),
-    came = ins.reduce((q, [, v]) => q + v, 0),
-    went = -outs.reduce((q, [, v]) => q + v, 0),
-    now = p.money + p.fin.bank,
-    // more lira than there were, and less to be had for them
-    swollen = now < s.money - 20 && now * level() > s.money * (s.lev ?? 1);
-  // ---- the purse
-  const when = cap(span(s.m, m));
-  if (came >= 5) {
-    const [k, v] = ins[0],
-      src = FROM[k] ? (v > came * 0.6 ? `, çoğu ${FROM[k]}` : ins[1] && FROM[ins[1][0]] ? `, ${FROM[k]} ve ${FROM[ins[1][0]]}` : `, en çok ${FROM[k]}`) : "";
-    const spent = outs.slice(0, 2).filter(([q]) => TO[q]).map(([q, u]) => `${tl(Math.round(-u))} ${TO[q]}`);
-    out.push(`${when} geçti. Cebine ${tl(Math.round(came))} girdi${src}.${spent.length ? ` ${cap(spent.join(", "))} gitti.` : ""} ${now >= s.money + 20 ? pick(1, [`Elinde ${tl(Math.round(now))} var; başladığından iyisin.`, `${tl(Math.round(now))} ile kalktın masadan.`, `Şimdi ${tl(Math.round(now))} duruyor kenarda; biraz nefes demek.`]) : swollen ? `Elinde ${tl(Math.round(now))} var; rakam büyüdü, para küçüldü.` : now < s.money - 20 ? pick(2, [`Elinde ${tl(Math.round(now))} kaldı; başladığından az.`, `Cüzdan inceldi: ${tl(Math.round(now))}.`]) : `Elindeki aşağı yukarı aynı: ${tl(Math.round(now))}.`}`);
-  } else if (went >= 5) out.push(`${when} geçti, cebine bir şey girmedi. ${tl(Math.round(went))} harcadın${TO[outs[0][0]] ? `, en çok ${TO[outs[0][0]]}` : ""}; ${tl(Math.round(now))} kaldı.`);
-  else out.push(`${when} geçti. Ne para girdi ne çıktı; ${tl(Math.round(now))} yerinde duruyor.`);
-  if (melted <= -Math.max(150, now * 0.08)) out.push(pick(8, [`Hesapta duran paranın ${tl(Math.round(-melted))} kadarı eridi. Kimse çalmadı; yıl çaldı.`, `Paran durduğu yerde ${tl(Math.round(-melted))} hafifledi. Vadeli hesap, altın, dolar bunun için var.`]));
+    pick = (k: number, list: string[]): string => list[Math.floor(hash(dayOf(m), k, w.seed & 0xffff) * list.length)];
   // ---- the days
   const work = pass.days.is?.length ?? 0,
     sport = pass.days.spor?.length ?? 0,

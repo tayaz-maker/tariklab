@@ -277,6 +277,6 @@ export function openingLead(w: World): { id: string; text: string } | null {
   if (plAcilis(w)) return plKim(w);
   if (o.at === "kapi") return { id: LADY, text: "Kapıda biri var" };
   if (o.at === "cay") return { id: TEA, text: w.player.errand?.to === TEA ? "Tencereyi Rıza Usta'ya götür" : "Çay ocağına uğra" };
-  if (o.at === "zarf") return { id: RASCAL, text: "Biri seni bekliyor" };
+  if (o.at === "zarf") return { id: RASCAL, text: "Cemo'yla konuş" };
   return { id: GROCER, text: "Nuri Amca'nın hâlini sor" };
 }

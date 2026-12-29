@@ -38,10 +38,11 @@ import { sayStreet, streetWave } from "./people/wave.ts";
 import { inSeason } from "./play/sea.ts";
 import { load, loadNow } from "./crime/shade.ts";
 import { homeId } from "./movement.ts";
+import { wayTo } from "./path.ts";
 import { BUCKET } from "./upkeep.ts";
 import { talkStart } from "./people/talk.ts";
 import { burasi, disarida } from "./yer.ts";
-import { seferVar } from "../world/areas/index.ts";
+import { kapilarOf, seferVar } from "../world/areas/index.ts";
 import { gunDo, gunNear } from "./semtgunu.ts";
 import { bosTezgah, seslen } from "./street/tezgah.ts";
 
@@ -288,11 +289,13 @@ export function interact(w: World): boolean {
     delete w.spots[p.seat!];
     p.seat = null;
     if (!s.sit) return true; // an angler is already standing on the quay
-    // step off the seat onto the nearest free neighbouring cell
+    // A bench can close the only way out of a courtyard. Stand on the side that leads back to the street.
+    const gate = s.t === "bench" ? kapilarOf(burasi(w))[0] : undefined;
     for (const [dx, dy] of [[s.fx, s.fy], [0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
       const x = s.cx + dx,
         y = s.cy + dy;
       if (isOpen(x, y) && canCross(s.cx, s.cy, x, y)) {
+        if (gate && (x !== Math.floor(gate.x) || y !== Math.floor(gate.y)) && !wayTo(x, y, gate.x, gate.y).length) continue;
         p.x = x + 0.5;
         p.y = y + 0.5;
         break;

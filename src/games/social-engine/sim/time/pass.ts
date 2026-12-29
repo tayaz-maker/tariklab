@@ -6,7 +6,7 @@ import { evdenUzak } from "../yer.ts";
 import type { Msg, World } from "../../core/types.ts";
 import { DAY, TPM, dayOf, minuteOf, todOf } from "../../core/time.ts";
 import { level } from "../../core/prices.ts";
-import { tl } from "../../core/money.ts";
+import { r2, tl } from "../../core/money.ts";
 import { dative } from "../../core/suffix.ts";
 import { netWorth } from "../money/finance.ts";
 import { OFFICES, sender } from "../phone.ts";
@@ -256,8 +256,10 @@ export type Pass = {
   /** The other pair of glasses: the two are worn in turn. */
   spare: Eye;
   start: Start;
-  /** Lira in and out by what they were for. */
+  /** Net by heading for the year, and gross flows for the player. Revaluation is neither income nor spending. */
   purse: Record<string, number>;
+  received: number;
+  spent: number;
   seen: number;
   /** What was said in the street meanwhile, worth telling. */
   news: { m: number; text: string }[];
@@ -295,12 +297,22 @@ const starting = (w: World): Start => {
   return { m: minuteOf(w), money: p.money + p.fin.bank, worth: netWorth(w), rel: Object.fromEntries(w.npcs.map((n) => [n.id, n.rel.player ?? 0])), attr: { ...p.rpg.attr }, level: p.rpg.level, stats: { ...p.stats }, done: { ...p.done }, met: Object.keys(p.met).length, rent: p.rent.owed, learnt: Object.fromEntries(ATTRS.map((a) => [a, learnt(p, a)])), ...(level() === 1 ? {} : { lev: level() }) };
 };
 export function beginPass(w: World, to: number, year = false): Pass {
-  const pass: Pass = { from: minuteOf(w), to, eye: look(w, minuteOf(w), blank(), blank()), spare: blank(), start: starting(w), purse: {}, seen: w.player.money + w.player.fin.bank, news: [], feedAt: minuteOf(w), stops: [], days: {}, ...(year ? { paper: paperFor(Math.max(to - TOLD * DAY, minuteOf(w) + 14 * DAY)) } : {}) };
+  const pass: Pass = { from: minuteOf(w), to, eye: look(w, minuteOf(w), blank(), blank()), spare: blank(), start: starting(w), purse: {}, received: 0, spent: 0, seen: w.player.money + w.player.fin.bank, news: [], feedAt: minuteOf(w), stops: [], days: {}, ...(year ? { paper: paperFor(Math.max(to - TOLD * DAY, minuteOf(w) + 14 * DAY)) } : {}) };
   handOver(w, true);
   return pass;
 }
-/** Go on after a stop: whatever was done about it by the player's own hand is not a surprise any more. */
+/** The clock is stopped while a choice is made. No minute sees that payment, and time may end here. */
+export function atStop(w: World, pass: Pass): { change: number; rent: number } {
+  const p = w.player,
+    change = r2(p.money + p.fin.bank - pass.seen),
+    rent = Math.max(0, Math.min(-change, r2(pass.eye.owed - p.rent.owed)));
+  return { change, rent };
+}
+/** Go on after a stop. Keep the decision out of the recurring income and expenses used to project a year. */
 export function resumePass(w: World, pass: Pass): void {
+  const { change, rent } = atStop(w, pass);
+  if (rent) file(pass, "kira", -rent);
+  if (change + rent) file(pass, "seçim", change + rent);
   turn(w, pass, minuteOf(w));
   pass.seen = w.player.money + w.player.fin.bank;
   pass.feedAt = Math.max(pass.feedAt, minuteOf(w));
@@ -313,7 +325,12 @@ function turn(w: World, pass: Pass, m: number): Eye {
   pass.spare = was;
   return was;
 }
-const file = (pass: Pass, k: string, by: number): void => void (pass.purse[k] = (pass.purse[k] ?? 0) + by);
+function file(pass: Pass, k: string, by: number): void {
+  pass.purse[k] = (pass.purse[k] ?? 0) + by;
+  if (k === "erime") return;
+  if (by > 0) pass.received += by;
+  else pass.spent -= by;
+}
 /** Whether a day has seen something. */
 const mark = (pass: Pass, k: string, day: number): void => {
   const l = (pass.days[k] ??= []);

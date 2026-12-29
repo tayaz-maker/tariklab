@@ -295,10 +295,10 @@ function goThere(w: World, to: Lead | Need | null): void {
     tel.arg = "tab" in to ? (to.tab ?? "") : "";
     return openPanel("phone");
   }
-  if (!to?.at) return;
+  if (!to?.at) return openPanel("journal", to && !("chapter" in to) ? "life" : "goals");
   // to a corner that is about to be raided one goes and stands: there is no counter to open
   if ("id" in to && to.id === "baskin") return walk(w, to.at[0], to.at[1]);
-  walk(w, to.at[0], to.at[1], to.npc ? { kind: "npc", id: to.npc } : { kind: "at", x: to.at[0], y: to.at[1] });
+  walk(w, to.at[0], to.at[1], to.npc ? { kind: "npc", id: to.npc } : { kind: "at", x: to.at[0], y: to.at[1], sayfa: "sayfa" in to ? to.sayfa : undefined });
 }
 
 /** Having walked up to someone or something on request, do it. */
@@ -778,7 +778,7 @@ function hud(w: World, now: number): void {
     goal.dataset.h = card;
     goal.dataset.t = lead?.text ?? "";
     goal.innerHTML = card;
-    goal.classList.toggle("still", !lead?.at && !lead?.app);
+    goal.title = lead?.at ? "Oraya yürü (G)" : lead?.app ? "Telefonda aç (G)" : "Hedefleri aç (G)";
     document.querySelector('.keys [data-key="KeyT"]')!.classList.toggle("lead", !!lead?.app);
     if (fresh) {
       goal.classList.remove("fresh");

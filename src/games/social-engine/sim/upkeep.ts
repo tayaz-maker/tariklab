@@ -192,6 +192,10 @@ export function playerMinute(w: World, m: number): "karakol" | "burada" | typeof
       if (p.held === "cezaevi" || p.held === "nezaret") p.done.freedAt = m;
       const met = p.held === "cezaevi" && allHere() ? gate(w) : "";
       w.toast = { text: p.held === "cezaevi" ? met || "Tahliye oldun. Kapı arkandan kapandı; dışarıda hayat sensiz devam etmiş." : p.held === "tutuklu" ? "Duruşma günü geldi; seni adliyeye götürüyorlar." : p.held === "nezaret" ? "Serbest bırakıldın. Mahalle seni bıraktığın gibi değil." : p.held === "hastane" ? "Taburcu oldun; hastane karşıda, vapurla döndün. Bu sefer ucuz atlattın." : p.held === "kurek" ? "Kaldırım tertemiz. Sırtın tutuldu ama terledin; ayaz bir süre işlemez." : p.held === "yemek" ? "Karnın doydu, bulaşık sonraya." : p.held === "hamam" ? "Hamamdan çıktın; tertemiz, yumuşacık, uykulu." : p.held === "halisaha" ? "Maç bitti. Bacakların titriyor ama yüzün gülüyor." : p.held === "idman" ? "İdman bitti. Ter içindesin; kolların ağır, kafan hafif." : p.held === "okey" ? sozAt(w, m, undefined, ["Masadan kalktın. Kulağında hâlâ taş sesi."], "OKEY") : p.held === "pazar" ? "Öğle oldu; tezgâhı sahibine bıraktın. Sesin kısılmış ama cebin dolu." : p.held === "kacis" ? "Döndün. Motor soğudu, sokak da: kimse sana bakmıyor." : p.held === "sinav" ? "Sınavdan çıktın. Kapıda herkes aynı soruyu birbirine soruyor." : "Sokağa geri döndün.", tick: w.tick };
+      if (p.held === "dugun" && p.love.stage === 4 && p.sleepUntil === p.love.since + 60) {
+        const spouse = w.npcs.find((n) => n.id === p.love.who);
+        if (spouse) w.toast.text = `İmzalar atıldı. ${spouse.title} ile artık evlisiniz.`;
+      }
       if (p.held === "kaldirim") woken(w);
       const custody = p.held === "nezaret" || p.held === "tutuklu" || p.held === "cezaevi",
         station = custody ? karakol(w.place) : undefined,

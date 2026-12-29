@@ -5,17 +5,19 @@ import { clockText } from "../../core/time.ts";
 import { tl } from "../../core/money.ts";
 import { BOGAZICI, DOCS, LEVELS, SCHOOLS, SGH, schoolOf, type School } from "../../world/work/schools.ts";
 import { KAMPUS } from "../../world/work/bogazici.ts";
-import { semtiGetir } from "../../world/areas/index.ts";
+import { semtAdi, semtiGetir, tamAdi } from "../../world/areas/index.ts";
+import { FIRST } from "../../world/district.ts";
+import { tarifler } from "../../sim/street/isaret.ts";
 import { SEMT } from "../../sim/work/bogazici.ts";
 import { postOf } from "../../world/work/jobs.ts";
 import { basvurOff, denklik, harcBorcu, sghPress, sghVar, sghde, yolda } from "../../sim/work/sgh.ts";
 import { DENKLIK, SGH_SOZ } from "../../world/work/sgh.ts";
-import { BURS, cannot, donemTl, ekranda, enrol, how, leaveSchool, nextClass, okulDk, okulNerede, okulYolu, readAtHome, schoolDoor } from "../../sim/work/school.ts";
+import { BURS, cannot, donemTl, ekranda, enrol, how, leaveSchool, nextClass, okulNerede, okulYolu, readAtHome, schoolDoor } from "../../sim/work/school.ts";
 import { choices, office, serviceWord } from "../../sim/work/service.ts";
 import { whenWord } from "../../sim/time/agenda.ts";
 import { sender } from "../../sim/phone.ts";
 import { esc } from "../esc.ts";
-import { burasi, ulkesi } from "../../sim/yer.ts";
+import { burasi, evSemti, ulkesi } from "../../sim/yer.ts";
 
 type Act = (id: string, label: string, off?: string, cls?: string) => string;
 const DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
@@ -46,11 +48,30 @@ function varsova(w: World, act: Act, rows: (r: [string, string][]) => string): s
 /** What is asked about once more before it is done. */
 let asking = "";
 
+/** The first leg of a longer journey is a map direction, never a spot where one can sit the exam. */
+function directions(w: World, s: School, when: number, act: Act): { place: string; stop?: string; button: string } {
+  const remote = ekranda(when), door = schoolDoor(w, s, when), to = remote ? evSemti(w) : (s.semt ?? FIRST),
+    where = remote ? "evde ekranda" : s.ferry ? "iskeleden vapurla" : okulNerede(s);
+  if (door) {
+    const trip = !remote && okulYolu(s);
+    return {
+      place: trip && trip.tur ? `${semtAdi(to)} · ${where} · yol ${trip.dk} dk` : where,
+      button: act(`yol:${door.x}:${door.y}`, remote ? "Eve git" : trip && trip.tur ? "Durağa git" : s.ferry ? "İskeleye git" : "Okula git"),
+    };
+  }
+  const route = tarifler(w).flatMap((city) => city.semtler).find((q) => q.to === to), stop = route?.yol[0];
+  return {
+    place: `${tamAdi(to)} · ${where}`,
+    stop: stop ? `${stop.ad}${route?.once ? ` · önce ${semtAdi(route.once)}` : ""}` : "Harita › Rota",
+    button: stop ? act(`yol:${stop.x}:${stop.y}`, stop.tur === "otogar" ? "Otogara git" : stop.tur === "iskele" ? "İskeleye git" : "Durağa git") : act("app:harita", "Haritayı aç"),
+  };
+}
+
 export function schoolPage(w: World, head: (title: string, sub: string) => string, act: Act, rows: (r: [string, string][]) => string): string {
   const p = w.player,
     q = p.school,
     a = q.at,
-    word = serviceWord(w),
+    word = serviceWord(w) + (p.service.st === "sevk" && burasi(w) !== FIRST ? ` · ${tamAdi(FIRST)}` : ""),
     ask = choices(w),
     dk = denklik(w),
     card = (s: School): string => `<div class="ph-job"><b>${esc(s.name)}</b><small>${esc(`${length(s)} · ${when(s)}${s.ferry ? " · karşı yakada" : ""}`)}</small><small>${tl(s.fee)} kayıt${s.month ? `, ayda ${tl(s.month)}` : ""}${meets(w, s) ? " · mesainle çakışıyor" : ""}</small><q>${esc(s.card)}</q>${act(`okul:${s.id}`, "Kaydol", cannot(w, s), "go")}</div>`;
@@ -59,19 +80,19 @@ export function schoolPage(w: World, head: (title: string, sub: string) => strin
   if (a) {
     const s = schoolOf(a.id),
       next = nextClass(w),
-      remote = ekranda(next || a.exam),
-      door = schoolDoor(w, s, next || a.exam),
+      route = directions(w, s, next || a.exam, act),
       share = Math.min(100, Math.round((a.steps / s.per) * 100));
     mine = `<div class="ph-job on"><b>${esc(s.name)}${s.terms > 1 ? ` · ${a.term + 1}. dönem / ${s.terms}` : ""}</b><small>${esc(how(w))}</small>
       <span class="note-bar" role="img" aria-label="Sınava hazırlık yüzde ${share}"><i style="width:${share}%"></i></span><small>Sınava hazırlık %${share}${a.marks.length ? ` · notların ${a.marks.slice(-4).join(", ")}` : ""}</small></div>
       ${rows([
         ...(a.frozen ? [["Kayıt", `donuk · ${tl(s.donem ? harcBorcu(w) : s.month)} harç bekliyor`] as [string, string]] : [["Sıradaki ders", next ? whenWord(w, next) : s.trade ? "her mesai" : s.days ? "dersler bitti" : "kitap evde"] as [string, string]]),
         [a.again ? "Bütünleme" : "Sınav", cap(whenWord(w, a.exam))],
-        ["Yer", remote ? "evde ekranda" : s.semt ? `${okulNerede(s)}${!okulYolu(s) ? " · bu şehirden gidilmez" : okulDk(s) ? ` · yol ${okulDk(s)} dk` : ""}` : s.ferry ? "iskeleden vapurla" : "Sahaf Pasajı, üst kat"],
+        ["Yer", route.place],
+        ...(route.stop ? [["Çıkış", route.stop] as [string, string]] : []),
         ["Harç", s.donem ? `${harcBorcu(w) ? `${tl(harcBorcu(w))} bekliyor` : "bu dönem yattı"}${a.burs ? ` · bursun ayda ${tl(BURS)}` : ""}` : a.burs ? `burslusun · ayda ${tl(BURS)}` : s.month ? `ayın onunda ${tl(s.month)}` : "yok"],
         ...(a.pals.length ? [["Yan sıradakiler", a.pals.map((id) => sender(w, id)).join(", ")] as [string, string]] : []),
       ])}
-      ${s.donem && harcBorcu(w) ? act("sgh:harc", "Dönem harcını yatır", "", "go") : ""}${s.trade ? "" : act("oku", "Evde ders çalış · bir buçuk saat")}<div class="ph-two">${act(`yol:${door.x}:${door.y}`, remote ? "Eve git" : s.semt && okulDk(s) ? "Durağa git" : "Okula git", door.x < 0 ? "buradan gidilmez" : "")}${act(asking === "sil" ? "okulsil:evet" : "okulsil:sor", asking === "sil" ? "Eminim, sil" : "Kaydımı sil", "", asking === "sil" ? "hang" : "")}</div>`;
+      ${s.donem && harcBorcu(w) ? act("sgh:harc", "Dönem harcını yatır", "", "go") : ""}${s.trade ? "" : act("oku", "Evde ders çalış · bir buçuk saat")}<div class="ph-two">${route.button}${act(asking === "sil" ? "okulsil:evet" : "okulsil:sor", asking === "sil" ? "Eminim, sil" : "Kaydımı sil", "", asking === "sil" ? "hang" : "")}</div>`;
   }
   return `${head("Okul", LEVELS[q.level])}<div class="ph-body">
     ${word && word !== "yapıldı" ? `<div class="ph-job ${ask.length ? "on" : ""}"><b>Askerlik</b><small>${esc(cap(word))}</small>${ask.map(([id, label, off]) => act(`sube:${id}`, label, off, id === "sevk" ? "" : "go")).join("")}</div>` : ""}

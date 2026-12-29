@@ -3,7 +3,7 @@
 // remembered by the person at the other end. What is said about the player's word comes from here.
 import { craftOf } from "../../world/work/orders.ts";
 import { FAULTS, WORKS } from "../../world/money/lease.ts";
-import type { ConvoOpt, Meet, Npc, Player, World } from "../../core/types.ts";
+import type { ConvoOpt, Meet, Msg, Npc, Player, World } from "../../core/types.ts";
 import { DAY, DAY_NAMES, clockText, dateOf, dateText, dayOf, dowOf, hm, inWindow, minuteOf, nextMonthStart, todOf } from "../../core/time.ts";
 import { r2, tl } from "../../core/money.ts";
 import { atTime } from "../../core/suffix.ts";
@@ -66,6 +66,14 @@ export function whenWord(w: World, at: number): string {
     day = d <= 0 ? "bugün" : d === 1 ? "yarın" : d < 7 ? DAY_NAMES[dowOf(at)].toLocaleLowerCase("tr") : dateText(at, false);
   return `${day} ${clockText(at)}`;
 }
+/** Show the commitment before a reply, even when an older message just says “Olur”. */
+export function replyLabel(w: World, q: Msg, opt: ConvoOpt): string {
+  const label = opt.label.replace(/\s{2}🎲.*/u, "");
+  if (q.kind !== "davet" || opt.id !== "gel" || !q.n) return label;
+  const place = q.ref?.includes("ev") ? "Evin" : cayYeri(w).place;
+  return `${label} · ${place} · ${whenWord(w, q.n)}`;
+}
+
 /** Why somebody could not be there at a time: at work, asleep, unwell; or null if they could. */
 export function cannot(n: Npc, at: number): "is" | "gec" | "hasta" | null {
   const t = todOf(at),

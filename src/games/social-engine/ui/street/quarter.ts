@@ -15,7 +15,8 @@ import { kopekOf } from "../../sim/people/kopek.ts";
 import { emekOf } from "../../sim/street/meclis.ts";
 import { petOf } from "../../sim/people/pet.ts";
 import { bilinir, isOf, nerede, yollaWhy } from "../../sim/play/kart.ts";
-import { DOLU, KART_AD, PAKET } from "../../world/play/kart.ts";
+import { semtiOf, ulkesi } from "../../sim/yer.ts";
+import { DOLU, KART_AD, PAKET, PAKET_PL } from "../../world/play/kart.ts";
 import { here } from "../../sim/family/party.ts";
 import { emptyQuarter } from "../../sim/street/quarter.ts";
 import { saidToday } from "../../sim/people/wave.ts";
@@ -730,10 +731,11 @@ type Act = (id: string, label: string, off?: string, cls?: string) => string;
 /** What can be sent to somebody, what it costs, and what one knows by now of how they take it. */
 export function paketPage(w: World, id: string, head: Head, act: Act): string {
   const n = w.npcs.find((q) => q.id === id),
+    polonya = n && ulkesi(semtiOf(n)) === "pl",
     why = yollaWhy(w, id),
     says = ["", "ne yapacağını bilememişti", "sevmişti", "bayılmıştı"];
   return `${head("Hediye yolla", n?.title ?? "", "rehber")}<div class="ph-body"><p class="ph-none">Gündüz bir saate kapısında olur, gece sabahı bekler. Herkesin bir sevdiği var; kimse söylemez.${why ? ` <b>${esc(why.replace(/^./, (c) => c.toLocaleUpperCase("tr")))}.</b>` : ""}</p>
-    ${PAKET.map(([g, ad, fiyat, yer]) => `<div class="ph-job"><b>${esc(ad)}</b><small>${esc(yer)} · ${tl(fiyat)}${bilinir(w, id, g) ? ` · ${says[bilinir(w, id, g)]}` : ""}</small>${act(`paketle:${id}:${g}`, "Yolla", why, "go")}</div>`).join("")}</div>`;
+    ${PAKET.map(([g, ad, fiyat, yer]) => `<div class="ph-job"><b>${esc(ad)}</b><small>${esc(polonya ? PAKET_PL[g] ?? yer : yer)} · ${tl(fiyat)}${bilinir(w, id, g) ? ` · ${says[bilinir(w, id, g)]}` : ""}</small>${act(`paketle:${id}:${g}`, "Yolla", why, "go")}</div>`).join("")}</div>`;
 }
 /** The four things that can be said without a word, under what somebody has just said. */
 export function waveRow(w: World, n: Npc): string {

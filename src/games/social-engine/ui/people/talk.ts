@@ -5,7 +5,7 @@ import { WOMEN, isi } from "../../world/people.ts";
 import { icon } from "../icons.ts";
 import { allHere } from "../../core/late.ts";
 import { goodPic, rollDie } from "../pages.ts";
-import { bondWord } from "../../sim/people/memory.ts";
+import { relationship } from "../../sim/people/memory.ts";
 import { type Mood, drawFace, faceLook } from "../../render/folk.ts";
 import { esc } from "../esc.ts";
 import { waveRow } from "../street/quarter.ts";
@@ -65,7 +65,7 @@ export function createTalk(ui: TalkHooks) {
       if (about) $("talk-thing").innerHTML = goodPic(about.k, 2);
       $("talk-name").textContent = n.title;
       $("talk-role").textContent = isi(n);
-      $("talk-rel").textContent = bondWord(n.rel.player ?? 0, n);
+      $("talk-rel").textContent = relationship(w, n);
       const point = ui.points(w),
         // a roll's odds stand at the end of the line, in a box of their own
         lines = c.opts.map((o) => /^(?:📖\s*)?(.*?)(?:\s{2}🎲 (.*))?$/su.exec(o.label)!),

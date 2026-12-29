@@ -2,7 +2,7 @@
 // work and to become a citizen there (sim/street/gurbet.ts).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DAY, START_MIN, TPM, dateOfDay, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
+import { DAY, START_MIN, TPM, dateText, dateOfDay, dayOf, dowOf, hm, minuteOf } from "../core/time.ts";
 import { tl } from "../core/money.ts";
 import { zlotyde } from "../core/para.ts";
 import { createWorld, DEFAULT_LOOK, type Start } from "../sim/create.ts";
@@ -339,16 +339,22 @@ test("married on the top floor: a ring, a paper, a month, a yes", () => {
   assert.match(daireAct(w, "nk:yuzuk"), /Kutuya/);
   assert.equal(loveAct(w, n, "love:propose"), NIKAH.soz);
   assert.equal(planOf(w), null, "nobody is asked for over coffee");
-  assert.match(daireAct(w, "nk:beyan"), /İki imza/);
+  const notice = daireAct(w, "nk:beyan");
+  assert.match(notice, /İki imza/);
   const gun = p.ucus!.nikah!;
   assert.equal(dayOf(gun) - dayOf(minuteOf(w)), 31);
-  assert.match(daireAct(w, "nk:evet"), /gününden sonra/);
+  assert.ok(notice.includes(dateText(gun, false) + " itibarıyla"), notice);
+  const wait = daireAct(w, "nk:evet");
+  assert.match(wait, /gününden sonra/);
+  assert.ok(wait.includes(dateText(gun - DAY, false) + " gününden sonra"), wait);
   saatte(w, mesai(dayOf(gun)) * DAY + hm(11));
   const once = p.family!.kin[0].rel;
   assert.match(daireAct(w, "nk:evet"), /evlisiniz/);
   assert.equal(p.love.stage, 4);
   assert.ok(p.family!.kin[0].rel > once && n.home === homeOfTier(0));
   assert.deepEqual(daireView(w).groups.filter((g) => g.title === NIKAH.baslik), []);
+  stepMany(w, 60 * TPM);
+  assert.ok(w.toast?.text.includes(n.title) && w.toast.text.includes("evlisiniz"), w.toast?.text);
 });
 
 test("whoever takes over takes the country with it, and wakes at home", () => {
