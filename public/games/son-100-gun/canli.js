@@ -70,18 +70,27 @@ function dongu(ms) {
   if (!etkin.size) return;
   for (const o of etkin) {
     if (!o.tuval.isConnected) { etkin.delete(o); continue; }
-    if (ms - o.son < 32) continue;
-    o.son = ms;
-    ciz(o, ms / 1000);
+    const ilerle = ms - o.son >= 32;
+    if (!ilerle && !o.bekliyor) continue;
+    if (ilerle) o.son = ms;
+    ciz(o, o.son / 1000, ilerle);
   }
   if (etkin.size && !document.hidden) kare = requestAnimationFrame(dongu);
 }
 const uyan = () => { if (!kare && etkin.size && !document.hidden && hareketli) kare = requestAnimationFrame(dongu); };
 document.addEventListener("visibilitychange", uyan);
 
-function ciz(o, t) {
+function ciz(o, t, ilerle) {
   const { tuval, c } = o, w = tuval.clientWidth, h = tuval.clientHeight, d = Math.min(2, devicePixelRatio || 1);
   if (!w || !h) return;
+  // Keep the same particle steps and random draws while reading below the picture.
+  if (ilerle) {
+    for (const [tur, q, l] of o.katman) for (const p of l) TUR[tur].git(p, t, q);
+  }
+  // On return, paint the latest step even if the next one is not due yet.
+  const { top, bottom } = tuval.getBoundingClientRect();
+  o.bekliyor = bottom <= 0 || top >= innerHeight;
+  if (o.bekliyor) return;
   if (tuval.width !== Math.round(w * d) || tuval.height !== Math.round(h * d)) { tuval.width = Math.round(w * d); tuval.height = Math.round(h * d); }
   c.setTransform(d, 0, 0, d, 0, 0);
   c.clearRect(0, 0, w, h);
@@ -91,7 +100,7 @@ function ciz(o, t) {
   for (const [tur, q, l] of o.katman) {
     if (tur === "lamba") { lamba(c, W, H, t, q); continue; }
     const T = TUR[tur];
-    for (const p of l) { T.git(p, t, q); T.ciz(c, p, W, H, t, q); }
+    for (const p of l) T.ciz(c, p, W, H, t, q);
   }
   c.globalAlpha = 1;
 }

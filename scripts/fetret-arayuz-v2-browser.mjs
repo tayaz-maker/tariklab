@@ -512,6 +512,26 @@ try {
     await baglam.close();
   }
 
+  // Back reuses the paused cover. Starting the game must release it without another animation frame.
+  {
+    const page = await tarayici.newPage({ viewport: { width: 390, height: 632 }, hasTouch: true });
+    await page.goto(`${adres}?canli=1`);
+    const cover = page.locator(".v2-kapak-canli:not([hidden])");
+    await cover.waitFor();
+    const context = await cover.evaluateHandle((canvas) => canvas.getContext("webgl"));
+    const scenario = page.locator('[data-is="senaryo-tarihi"]');
+    await scenario.click();
+    await page.locator('[data-is="secim-geri"]').click();
+    await cover.waitFor();
+    assert.equal(await context.evaluate((gl) => gl.isContextLost()), false, "Back keeps the live cover");
+    await scenario.click();
+    await page.locator('[data-is="basla"]').click();
+    await page.locator('[data-is="oyun"]').waitFor();
+    assert.equal(await context.evaluate((gl) => gl.canvas.isConnected), false, "The cover leaves the document");
+    assert.equal(await context.evaluate((gl) => gl.isContextLost()), true, "Starting the game releases the paused cover");
+    await page.close();
+  }
+
   // 5) Kayıtlı oyun açılış ekranından açılır: otomatik kayıt ("kaldığın yerden sürdür") ve oyuncunun doldurduğu yuva.
   const kapakOlcumleri = [];
   for (const gorunum of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {

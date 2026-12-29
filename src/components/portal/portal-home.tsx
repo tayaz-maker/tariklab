@@ -59,6 +59,7 @@ function GameLink({ game, label, open, pick, children }: LinkProps) {
   const enter = useEnter();
   const ready = useRef(true);
   const soon = useRef(0);
+  useEffect(() => () => window.clearTimeout(soon.current), []);
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -158,26 +159,18 @@ function Shelf({ id, title, games, last }: { id: string; title: string; games: C
   const { t } = useLang();
   const [open, setOpen] = useState(games[0].slug);
   const [near, setNear] = useState(false);
-  // The covers that wait inside are fetched when the page has settled.
+  // Fill just the shelf being browsed. Keep the outgoing cover mounted for its closing transition.
   const [all, setAll] = useState(false);
   const wanted = useRef(open);
   const take = (slug: string) => {
     if (slug === wanted.current) return;
     wanted.current = slug;
     void cover(slug).then(() => {
-      if (wanted.current === slug) setOpen(slug);
+      if (wanted.current !== slug) return;
+      setOpen(slug);
+      setAll(true);
     });
   };
-  useEffect(() => {
-    let timer = 0;
-    const settle = () => (timer = window.setTimeout(() => setAll(true), 400));
-    if (document.readyState === "complete") settle();
-    else window.addEventListener("load", settle, { once: true });
-    return () => {
-      window.removeEventListener("load", settle);
-      window.clearTimeout(timer);
-    };
-  }, []);
   const ref = useRef<HTMLUListElement>(null);
   // The book one played last lies ready.
   useLayoutEffect(() => {
@@ -193,7 +186,7 @@ function Shelf({ id, title, games, last }: { id: string; title: string; games: C
     watcher.observe(ref.current);
     return () => watcher.disconnect();
   }, []);
-  // A finger that slides along the shelf takes out one book after the other.
+  // WebKit can send a tap without focus or movement. Pick under the finger on release too.
   const slide = (event: PointerEvent) => {
     if (event.pointerType === "mouse" || !event.isPrimary) return;
     const slug = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>(".book")?.dataset.slug;
@@ -205,7 +198,7 @@ function Shelf({ id, title, games, last }: { id: string; title: string; games: C
       <h2 className="plate" id={`shelf-${id}`}>
         <span>{title}</span> <small>{t("home.count", `${games.length} oyun`, { n: String(games.length) })}</small>
       </h2>
-      <ul ref={ref} className="shelf" style={{ "--books": games.length } as CSSProperties} onPointerMove={slide}>
+      <ul ref={ref} className="shelf" style={{ "--books": games.length } as CSSProperties} onPointerMove={slide} onPointerUp={slide}>
         {games.map((game, index) => (
           <BookOnShelf key={game.slug} game={game} index={index} open={index === place} after={index > place} near={near && index === place} drawn={all || index === place} last={game.slug === last} pick={take} />
         ))}

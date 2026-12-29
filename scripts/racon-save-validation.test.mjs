@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { loadGame } from "./racon-harness.mjs";
 const w = {};
 new Function("window", readFileSync("public/games/racon/network.js", "utf8"))(w);
@@ -34,4 +35,53 @@ test("slot save migration discards inherited kinds and preserves a real active o
   );
   assert.deepEqual(g.ev("S.ag.orders.map(x=>x.kind)"), ["iliski"]);
   assert.doesNotThrow(() => g.ev('S.screen="harita";screenHtml()'));
+});
+
+test("slot previews match the save that opens without changing the active game or storage", () => {
+  const old = gunzipSync(readFileSync("scripts/fixtures/racon-v1-save.json.gz")).toString("utf8");
+  const legacy = JSON.stringify({ lakap: "Ada", week: 3, kasa: 9000, men: [] });
+  const invalid = JSON.stringify({ ...JSON.parse(old), lakap: "Invalid", men: 1 });
+  const recovered = "Ana kayıt açılamadı; sağlam yedek geri yüklendi.";
+  const broken = "Kayıt okunamadı, yedek de bozuk.";
+  for (const [primary, backup, name, error] of [
+    [null, old, "Eski Kayıt", recovered],
+    ["{", old, "Eski Kayıt", recovered],
+    [invalid, old, "Eski Kayıt", recovered],
+    [legacy, old, "Ada", ""],
+    [old, legacy, "Eski Kayıt", ""],
+    ["{", "!", null, broken],
+    [null, "!", null, broken],
+    [null, null, null, ""],
+  ]) {
+    const g = loadGame();
+    const key = "tariklab::racon:2";
+    if (primary) g.localStorage.setItem(key, primary);
+    if (backup) g.localStorage.setItem(key + ":bak", backup);
+    g.ev('blank("Active"); UI.loadErr="active warning"; raconOutcomeContext="active outcome"');
+    const snapshot = () => g.ev("JSON.stringify([S, UI, SLOT, KEY, BAK, raconOutcomeContext])");
+    const before = snapshot();
+    const writes = [];
+    for (const method of ["setItem", "removeItem", "clear"]) {
+      const original = g.localStorage[method];
+      g.localStorage[method] = (...args) => {
+        writes.push(method);
+        return original(...args);
+      };
+    }
+    const preview = g.ev("yerOzeti(2)");
+    assert.deepEqual(writes, []);
+    assert.equal(snapshot(), before);
+    const opened = g.ev("bindRaconSlot(2); loadSave()");
+    assert.equal(g.ev("UI.loadErr"), error);
+    assert.equal(opened && opened.lakap, name);
+    assert.deepEqual(preview, opened ? {
+      lakap: name,
+      hafta: opened.week,
+      kademe: opened.stage,
+      kasa: opened.kasa,
+      koken: opened.origin,
+      sokak: opened.streets.filter((street) => street.sahip === "sen").length,
+      bitti: !!opened.flags.oyunSonu,
+    } : error ? { bozuk: true } : null);
+  }
 });

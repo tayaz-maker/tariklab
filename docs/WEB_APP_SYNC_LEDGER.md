@@ -3700,6 +3700,95 @@ and saves are untouched. What was found and repaired:
 - A scrolled page keeps its closing button in a strip of its own; on a phone on its side a venue's picture stands beside the words.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
+## 2026-12-29 — Portal and Sources cover loading
+
+- Request the two displayed covers first and fill a shelf on selection. A tap without focus or movement now selects a book in WebKit.
+- Reserve the same space on Sources and request covers as the reader approaches them, including after language switches.
+- No asset, storage, game or offline release format changes. No native follow-up.
+
+## 2026-12-29 — TC SIM releases the previous opening screen
+
+- Returning from character creation or switching slots left a window resize listener holding each old screen. The game now removes it and cancels the preview timers when the opening screen changes or play begins.
+- In headless Chromium at all four viewport sizes, ten visits to the form and back left one opening listener instead of 21. Starting a new life then left zero instead of 22.
+- The regression test is `scripts/tc-sim-intro.test.mjs`. Save keys, fields, rules and artwork are unchanged.
+- Native clients that embed this opening screen should take the same cleanup.
+
+## 2026-12-29 — CLOCKED character drawing
+
+- The game computes shades once per character and reads adjacent alpha values directly when drawing outlines.
+- A browser check compares every pixel of 87 character sheets with the original artwork in `d3dcebdd`.
+- Save keys and fields, game timing, random draws and the offline file list stay the same. No new dependencies or permissions.
+- Native follow-up: no.
+
+## 2026-12-29 — Son 100 Gün scene painting
+
+- Scrolling a scene completely out of view stops canvas painting. Particle movement and random draws continue on the same schedule.
+- The first frame back shows the current scene, even when only one pixel is visible.
+- Save keys and fields and the offline file list stay the same. No new permissions or dependencies.
+- Native follow-up: no.
+
+## 2026-12-29 — Son Köy road clearances
+
+- Both village renderers skip distant roads and samples before measuring the distance to a path.
+- The road samples, clearance rules, scene detail and animation timing stay the same.
+- No changes to save keys or fields, the offline file list, permissions or dependencies.
+- Native follow-up: no.
+
+## 2026-12-29 — Son 100 Gün age confirmation with full storage
+
+- A player who confirms their age can open a readable save even if the browser cannot store the answer.
+- An unwritten confirmation lasts only on the current page. Declining still returns to the menu.
+- Both save formats and all keys and fields stay the same. No new permissions or dependencies.
+- Native follow-up: no.
+
+## 2026-12-29 — SOCIAL ENGINE room images after travel
+
+- On arriving in another quarter, the renderer releases the previous quarter's room canvases along with its ground and façade images.
+- A return visit draws the room again from the building and its furnishings. The simulation, save keys and version 11 fields are unchanged.
+- The generated script names changed with their content hashes. No new permissions, assets or dependencies.
+- Native follow-up: no.
+
+## 2026-12-29 — FETRET production JSON
+
+- Compact nine production JSON files before the release hashes are computed. Source data, strings, numbers and URLs remain intact.
+- No changes to the worker, save format, game rules, art or permissions. No native follow-up.
+
+### 2026-12-29 — FETRET live cover
+- Web change: Closing the selection screen now releases the paused cover's WebGL context and both listeners. Back still resumes the same cover.
+- Content, artwork, gameplay, rules, UI design, save keys and shared content are unchanged.
+- Native follow-up: no.
+- Commits: pending
+
+## 2026-12-29 — ADDICTED backdrop listener lifetime
+
+- Closing a chapter morning or replacing an ending with the result card now releases the tap listener on the shared overlay.
+- The scene delay, early reveal on a backdrop tap and reduced motion behavior are unchanged.
+- Save key `addicted_kayit_v3` and all save fields are unchanged. No new permissions, assets or dependencies.
+- Native follow-up: no.
+
+### 2026-12-29 — Irrevocable roadside animals
+- Web change: Replacing or passing an animal now frees its geometry. Rebuilding the road clears any remaining animal and keeps the shared material.
+- Content, artwork, gameplay, rules, UI design, save keys and shared content are unchanged.
+- Native follow-up: no.
+- Commits: pending
+
+## 2026-12-29 — ADDICTED age prompt when browser storage fails
+
+- A failed read now shows the 18+ prompt. An explicit yes lasts on the current page even if the browser cannot store it.
+- The existing age and language preferences, game saves, visible text and rules are unchanged. No new keys, permissions, assets or dependencies.
+- Native follow-up: no.
+
+### 2026-12-29 — Racon Manager save previews
+
+- Web change: Menu cards show the same save the game opens, including a valid backup when the primary is missing or invalid.
+- Content: no.
+- Artwork: no.
+- Gameplay/rules: no. Save keys, fields and writes are unchanged.
+- UI/presentation: yes. Only the data shown on the existing cards changes.
+- Shared-content source: no.
+- Native follow-up: yes. Use the same recovery order for the preview and the load action.
+- Verification: both the live pinned file and the Racon archive continuity record track the new index. The historical snapshot is unchanged.
+- Commits: pending.
 
 ## 2026-12-29 — SOCIAL ENGINE: the map is the street itself
 

@@ -1646,7 +1646,7 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 
 > "haritalar daha tutarlı olmalı. … haritalandırma her şehre uygun olmalı. … sadece bu harita değil komple tüm haritalar için geçerli" ve "yürüme hızını arttırsın. player çok yavaş yürüyor" (sahibi, 29 Aralık 2026)
 
-**Yazıldı, yayınlanmadı.**
+**Bitti, canlıda.**
 
 - **Harita artık ayrı bir kroki değildir:** büyük harita da köşedeki küçük harita da sokağın kendisini, aynı çizimle ve aynı en-boy oranıyla küçültüp gösterir (`ui/citymap.ts: haritaCiz`). Bütün semtlerde ev, anıt, ağaç, su ve zemin kendiliğinden tutarlıdır; semte ne çizilirse haritaya da o gelir.
 - **Şehrin dokusu** (`render/doku.ts`): iki caddenin arkasında ve önünde kalan şehir her ilde kendi evleriyle durur. Varşova uzun, bitişik, ağırbaşlı bloklar; İstanbul dar, omuz omuza, kiremitli; Ankara bahçeli bej apartmanlar; İzmir beyaz ve alçak. Aralarından sokak geçer. Daramcık kendi renklerini korur.
