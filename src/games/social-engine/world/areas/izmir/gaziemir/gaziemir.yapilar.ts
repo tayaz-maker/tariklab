@@ -1,6 +1,7 @@
 // Gaziemir. Two quite different railway buildings stand between the high roofs of the fair and the airport.
 import type { Komut, Resim } from "../../../plan.ts";
 import { bayrak, dolmus, her, minare, pencereler } from "../../ortak.yapilar.ts";
+import { ev } from "../evler.yapilar.ts";
 
 const ink = "#1c2435", slate = "#546575", steel = "#b7bbbf", blue = "#23599b", teal = "#187774";
 const sky = "#8ac8e3", mint = "#67f2fc", milk = "#fff8e7", cream = "#edcfac", gold = "#ffd074";
@@ -25,6 +26,17 @@ const lamp = (x: number, y: number): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  evServis: ev("modern", 8, 4, 2, "VARDİYA", "tools"),
+  evValiz: ev("han", 4, 2, 1, "TOKA", "cloth"),
+  evDepo: ev("han", 3, 1, 2, "SERGİ", "plain"),
+  evKarakol: ev("elli", 6, 3, 2, "POLİS", "plain"),
+  evMuhtar: ev("yamac", 4, 2, 1, "MUHTAR", "plain"),
+  evFirin: ev("sakiz", 5, 2, 2, "ÇATLAK", "bread"),
+  evBerber: ev("elli", 4, 2, 0, "PUSULA", "hair"),
+  evEczane: ev("elli", 4, 2, 1, "ROTA", "drug"),
+  evSaglik: ev("modern", 7, 3, 0, "BAYIR", "plain"),
+  evDugun: ev("levanten", 6, 3, 2, "AKASYA", "plain"),
+  evTaksi: ev("elli", 5, 2, 0, "DÖRT", "plain"),
   // A long wing above the roadside bench and a narrow flight path across the glass at Seydiköy.
   seydikoyDurak: {
     w: 75, h: 45, ox: 0, oy: -45, sh: [37, 41, 35, 3],
