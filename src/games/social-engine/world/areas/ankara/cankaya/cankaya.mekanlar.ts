@@ -8,7 +8,7 @@ const PERDE = 8 + 16 + 32;
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "cnk.sarizarf", tur: "pavyon", ad: "Sarı Zarf", x: 28.5, y: 20.5, yer: "sarizarf", saat: [hm(21, 30), hm(4)],
+    id: "cnk.sarizarf", tur: "pavyon", ad: "Sarı Zarf", x: 8, y: 20.5, yer: "sarizarf", saat: [hm(21, 30), hm(4)],
     karsila: [
       "Merdiven kırmızı. Kazım Abi seni süzdü, ceketinin düğmesini gösterdi. İlikledin, geçtin.",
       "“Kaç kişisiniz?” “Tekim.” Kazım Abi başını salladı. “Burada herkes tek gelir, kalabalık çıkar.”",
@@ -25,7 +25,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["{ad} dün gece Maltepe tarafında bir merdivenden çıkmış. Saat dört, elinde bir karanfil.", "Turgay {ad} için “abimiz” demiş. Kızılay’da bunu duymayan kalmadı."],
   },
   {
-    id: "cnk.telkoptu", tur: "bar", ad: "Tel Koptu", x: 57.6, y: 9.5, yer: "telkoptu", saat: [hm(18), hm(2)],
+    id: "cnk.telkoptu", tur: "bar", ad: "Tel Koptu", x: 69, y: 20.5, yer: "telkoptu", saat: [hm(18), hm(2)],
     karsila: [
       "Dershanenin altı. Yukarıda soru çözülüyor, aşağıda kimse cevap aramıyor.",
       "Duvarda kopmuş teller asılı, her birinin altında bir tarih. En yenisi dünden.",
@@ -43,7 +43,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["{ad} dün gece dershanenin altındaymış. Üst kattakiler son soruyu ritimle çözmüş.", "Konur’da {ad} için masa ayırmışlar. Üstünde bir kopuk tel, bir çay."],
   },
   {
-    id: "cnk.ikram", tur: "lezzet", ad: "İkramcı Yaşar", x: 48.5, y: 13.5, yer: "ikram", saat: [hm(11), hm(2, 30)],
+    id: "cnk.ikram", tur: "lezzet", ad: "İkramcı Yaşar", x: 65.5, y: 15.5, yer: "ikram", saat: [hm(11), hm(2, 30)],
     karsila: ["Bir dürüm istedin. Önüne beş tabak kondu. “Bunlar daha gelmeden,” dedi Yaşar.", "Ankara’da aç kalmak yetenek ister. Yaşar’ın arabasının yanında imkânsız."],
     isler: [
       { id: "durum", ad: "Soslu dürüm ye", dk: 20, tl: 12, kere: 2, etki: "t45 m3",
@@ -57,7 +57,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["{ad} Yaşar’ın arabasında ikinci tabağa geçmeden pes etmiş.", "{ad} gece yarısı Karanfil’de dürüm yerken görülmüş. Yanında dört boş tabak, bir dolu."],
   },
   {
-    id: "cnk.oda", tur: "sahne", ad: "Mesai Sonrası Tiyatrosu", x: 63.5, y: 20.5, yer: "cnk.daire", saat: [hm(19, 30), hm(23)], gunler: PERDE, giris: 15,
+    id: "cnk.oda", tur: "sahne", ad: "Mesai Sonrası Tiyatrosu", x: 35.5, y: 20.5, yer: "cnk.daire", saat: [hm(19, 30), hm(23)], gunler: PERDE, giris: 15,
     karsila: [
       "Evrak dairesinin toplantı salonu. Masalar kenara çekilmiş, bayrak perde olmuş, Sema Hanım bilet kesiyor.",
       "Dekor bir masa, bir mühür, bir de sandalye. Hepsinin altında demirbaş numarası yazılı.",
@@ -84,7 +84,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "cnk.matine", tur: "sinema", ad: "Lacivert Sineması", x: 97, y: 9.5, yer: "cnk.sinema", saat: [hm(14), hm(23, 30)], giris: 12,
+    id: "cnk.matine", tur: "sinema", ad: "Lacivert Sineması", x: 94.5, y: 9.5, yer: "cnk.sinema", saat: [hm(14), hm(23, 30)], giris: 12,
     karsila: ["Koltuklar kadife, yaylar meraklı. İlhan Bey makine dairesinden el salladı.", "Salonda yedi kişisiniz. İlhan Bey yine de ışığı bütün salon için kıstı."],
     isler: [
       { id: "matine", ad: "Matineye gir", dk: 110, saat: [hm(14), hm(18)], etki: "m5 e6",
