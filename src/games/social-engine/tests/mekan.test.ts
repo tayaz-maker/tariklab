@@ -231,7 +231,7 @@ test("the hand games open where they belong, and the letters do what they say", 
 });
 test("somebody whose days are planned goes there by themselves, pays, and never opens a table in a pavyon", () => {
   for (const yer of ["kadikoy", "cankaya"]) {
-    const w = there(yer, 12), p = w.player;
+    const w = there(yer, 14), p = w.player;
     Object.assign(p.home, { semt: yer });
     p.money = 1500;
     p.routine.on = true;

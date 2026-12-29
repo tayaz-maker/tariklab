@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { World } from "../core/types.ts";
-import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../core/time.ts";
+import { DAY, TPM, dateOf, dayOf, dowOf, hm, minuteOf, todOf, KOSU, YURU } from "../core/time.ts";
 import { momentAct, momentView, ownToAnswer, quietWay } from "../sim/work/career.ts";
 import { createWorld } from "../sim/create.ts";
 import { disBench, disMinute, disOwn, disTale } from "../sim/play/dis.ts";
@@ -237,7 +237,7 @@ test("whoever walks past something grave has been seen, and takes it home; nobod
 });
 
 test("somebody runs with a bag: whoever runs after them has them as a rule, whoever strolls does not", () => {
-  assert.ok(hizi(0) > 4.2 && hizi(20) < 4.2 && hizi(20) >= 2.7, "faster than one runs to begin with, slower in the end");
+  assert.ok(hizi(0) > KOSU && hizi(20) < KOSU && hizi(20) >= YURU, "faster than one runs to begin with, slower in the end");
   const chase = (run: boolean, seed: number): { caught: boolean; secs: number } => {
     const w = life(seed),
       p = w.player,
@@ -253,7 +253,7 @@ test("somebody runs with a bag: whoever runs after them has them as a rule, whoe
         dx = q.kx! - p.x,
         dy = q.ky! - p.y,
         d = Math.hypot(dx, dy) || 1,
-        v = (run ? 4.2 : 2.6) / TPM;
+        v = (run ? KOSU : YURU) / TPM;
       p.x += (dx / d) * Math.min(v, d);
       p.y += (dy / d) * Math.min(v, d);
       olayTick(w, ask);

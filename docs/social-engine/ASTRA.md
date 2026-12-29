@@ -36,7 +36,8 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | 8 | [Varşova'nın kartları](#8-varşovanın-kartları) | **Bitti** (PR #587, `social-engine-k0` içinde, sayfalara bağlandı) |
 | 9 | [Varşova'da bir ay: bağımsız denetim](#9-varşovada-bir-ay-bağımsız-denetim) | **Bitti** (konu #589; on yedi bulgu düzeltildi, `social-engine-k0` içinde) |
 | 10 | [Türkiye'de üç hafta: ikinci denetim](#10-türkiyede-üç-hafta-ikinci-denetim) | **Bitti** (konu #590; yirmi dokuz bulgu, `social-engine-k0` içinde düzeltildi) |
-| 11 | [Her semtin kendi planı](#11-her-semtin-kendi-planı) | **Bekliyor** |
+| 11 | [Her semtin kendi planı](#11-her-semtin-kendi-planı) | **Bekliyor** (önce iş 12) |
+| 12 | [Varşova, en yüksek doğrulukla](#12-varşova-en-yüksek-doğrulukla) | **Bekliyor, ilk bu** |
 
 ## 1. Durakların binası
 
@@ -248,7 +249,41 @@ Sahibi (29 Aralık 2026): "haritalar daha tutarlı olmalı. astra olabildiğince
 
 **Değişmeyen:** 120 × 36 ızgara; iki ana caddenin satırları (9–13 ve 20–24), çünkü tramvay, trafik ve kapılar onlara göre yürür; **bina, komşu, kapı, tezgâh ve mekân kimlikleri** (eski kayıtlar onlarla açılır); gerçek yapının aslı. Bina taşınınca kapısı, tezgâhı, evdeki yerleri ve mekânı da onunla taşınır.
 
-**Sıra:** önce her şehirden **bir** semt: Śródmieście, Beyoğlu, Çankaya, Konak. Taslak PR aç ve dur; sahibi beğenince kalanlar aynı ölçüyle yapılır. Daramcık'a dokunma.
+**Sıra:** önce Varşova ([iş 12](#12-varşova-en-yüksek-doğrulukla)), sonra Beyoğlu, Çankaya, Konak. Taslak PR aç ve dur; sahibi beğenince kalanlar aynı ölçüyle yapılır. Daramcık'a dokunma.
 
 **Bakmak:** `semt-bak.mjs <semt>`; `7-harita-telefon` resmini gerçek haritayla yan yana koy. `semt-bak` üç satırda "tamam" demeli.
 **Dosyalar:** yalnız o semtlerin klasörü. **Eksik altyapı** (örneğin dikey araç yolu) PR'a yazılır, Claude yapar.
+
+## 12. Varşova, en yüksek doğrulukla
+
+Sahibi (29 Aralık 2026): "varşova en değerlimiz o yüzden ona çok özensin. maximum doğrulukta."
+
+Sahibi Varşova'yı yakından tanır. Uydurma, yaklaşık ya da "Avrupa şehri" gibi duran hiçbir şey kalmaz. İş 11'in plan kuralları burada da geçer; bunlar üstüne eklenir.
+
+**Çalışma biçimi:** her semt için önce gerçek haritaya bak (OpenStreetMap, mapa.um.warszawa.pl), sonra yapı yapı fotoğrafa. **Bir şeyden emin değilsen iki ayrı kaynakla doğrula; doğrulayamıyorsan çizme, PR'a yaz.** Aşağıdaki bilgiler de denetlenir: yanlış bulursan kaynağıyla düzelt.
+
+**Şimdiden bilinen hatalar, önce bunlar:**
+
+- Sokak levhalarında Türkçe ek var ("MARSZAŁKOWSKA CADDESİ", "CHMIELNA SOKAĞI", "DOMANIEWSKA CADDESİ", "SŁUŻEWIEC OFİSLERİ", "GÜNEY GİRİŞİ"). Varşova'da levha Lehçedir: `ULICA`, `ALEJA`, `PLAC`, `RONDO` ya da yalnız ad. Dükkân ve yapı tabelaları da Lehçedir (APTEKA, PIEKARNIA, KSIĘGARNIA, BAR MLECZNY). Oyuncuya söylenen söz ve düğme Türkçe kalır.
+- Levha rengi: şehrin bilgi sisteminde (MSI) zemin **mavi**, yazı beyazdır; semt adı **kırmızı** şerittedir; tarihî ve turistik bölgede zemin **kahverengidir** (se.pl, MSI'nin 30. yılı). Yeşil sokak levhası kalkar; Stare Miasto kahverengi olur.
+- Hala Mirowska, Wola'nın içinde duruyor; adresi plac Mirowski 1 ve kaynaklar Śródmieście'yi gösteriyor. İlçe sınırını denetle; Wola'da kalacaksa doğu kenarında ve sınırda olduğu belli olsun.
+
+**Yön ve sıra doğruluğu:** haritanın dosyadaki `Yön` satırı bir vaattir: soldan sağa ve yukarıdan aşağı her yapı gerçek sırasında, doğru yakada, komşusunun yanında durur. Sığmayan atlanır, yeri değiştirilmez.
+
+| Semt | Doğru olacak olan |
+|---|---|
+| Śródmieście | Marszałkowska kuzey-güney, Aleje Jerozolimskie doğu-batı; kesiştikleri yer rondo Dmowskiego ve metro Centrum. Pałac Kultury i Nauki ile plac Defilad kavşağın kuzeybatısında, Centralna sarayın güneybatısında. Plac Konstytucji ve plac Zbawiciela güneyde, Marszałkowska üstünde. Chmielna yaya sokağı; Nowy Świat doğuda, rondo de Gaulle'a palmiyeyle; Muzeum Narodowe onun doğusunda. MDM'nin kalın kemerli taş blokları, savaş öncesi kamienica'lar ve düz bloklar birbirinden ayrılır |
+| Stare Miasto | Güneyde plac Zamkowy: Zygmunt sütunu, doğuda kraliyet sarayı. Świętojańska ve katedralden kare Rynek'e (ortada Syrenka), Nowomiejska'dan Barbakan'a, çevrede tuğla sur. Evler dar, dört-beş katlı, renkli ve bitişik; meydanın dört yüzü de kapalı |
+| Praga-Północ | Vistül'ün doğu yakası. Yıkılmamış tuğla kamienica'lar, derin avlular ve avlu şapelleri; Ząbkowska'nın eğrisi, Koneser, Bazar Różyckiego, iki kuleli św. Florian, soğan kubbeli Ortodoks kilisesi, Dworzec Wileński |
+| Wola | Rondo Daszyńskiego çevresinde cam kuleler, dibinde kalan tuğla fabrikalar ve işçi evleri: eskiyle yeninin yan yana oluşu semtin kendisidir. Isı ve gaz binaları, Norblin, Muzeum Powstania'nın kulesi |
+| Żoliborz | Plac Wilsona'dan ışınsal çıkan yollar, Żoliborz Oficerski'nin bahçeli küçük evleri, iki savaş arası modern bloklar, Cytadela, park Żeromskiego |
+| Mokotów | Rakowiecka ve SGH (sahibinin okulu: binalarına ayrıca özen göster), aleja Niepodległości'nin geniş ekseni, Puławska, iki savaş arası villalar ve büyük bloklar, Królikarnia, Morskie Oko |
+| Wilanów | Sarayın doğu-batı ekseni, giriş avlusu ve arkadaki bahçe, göl; św. Anna; Potocki anıt mezarı; karşısında alçak yeni Miasteczko Wilanów ve Świątynia Opatrzności Bożej |
+
+**Sokağın kendisi:** kaldırım, lamba, ağaç (ıhlamur, çınar; palmiye yalnız rondo de Gaulle'a), sarı-kırmızı tramvay ve otobüs, durak direği, Veturilo tarzı ama markasız bisiklet, kamienica kapısı (`brama`) ve avlusu, süt barı, kiosk. Duvar renkleri `render/doku.ts` içindeki `varsova` satırına yakın.
+**Yıl:** oyun 2017'de başlar; toplu taşıma 2026–2027 hâlidir [Karar]. Yapı 2017'den sonra açıldıysa bunu PR'a yaz.
+**Hassasiyet:** ayaklanma, getto ve anıt yerleri ağırbaşlı çizilir; şaka, dükkân ve gece mekânı yanına konmaz.
+**Lehçe:** her ad işaretleriyle yazılır (ł, ó, ś, ż, ź, ć, ń, ą, ę). Harf çizilmiyorsa "eksik altyapı" diye yaz.
+
+**Teslim:** semt başına ayrı kayıt. Sıra: Śródmieście, Stare Miasto, Mokotów, Praga, Wola, Żoliborz, Wilanów. PR'da her semt için bir tablo: yapı, gerçekte nerede, oyunda nerede, kaynak bağlantısı; yanında gerçek harita bağlantısı ve oyunun haritası. Limit biterse biten semtleri gönder, kalanı yaz.
+**Dosyalar:** yalnız `world/areas/varsova/**`. Kimlikler değişmez.

@@ -105,7 +105,7 @@ test("no season is given before seventy-four; after it a year is what the countr
 
 test("a season's notice: a paper, the children, somebody there has been no greeting with, a place to sit; then one quiet line", () => {
   for (const [kids, foe] of [[true, true], [false, false]]) {
-    const w = life(7, 86),
+    const w = life(9, 86),
       p = w.player,
       was = p.name;
     if (kids) withKids(w, [44, 40]);
