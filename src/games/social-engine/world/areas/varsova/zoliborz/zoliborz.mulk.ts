@@ -4,7 +4,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "zol.mulk", ad: "Sırt Yazısı", kisa: "ciltçi", x: 29.5, y: 20.5, yer: "zol.mulk", fiyat: 330000, gelir: 1500,
+  id: "zol.mulk", ad: "Sırt Yazısı", kisa: "ciltçi", x: 35.5, y: 8.5, yer: "zol.mulk", fiyat: 330000, gelir: 1500,
   aylar: [1, 0.9, 1, 1, 1.2, 1.5, 0.7, 0.6, 1.1, 1.1, 1, 0.9], bakan: "zol.juliusz",
   satilik: [
     "Rafta kırk cilt, kırkının sırtı yaldızlı, kırkının içi boş. Pan Juliusz “Bekliyorlar,” dedi, sana bir kalem uzattı.",

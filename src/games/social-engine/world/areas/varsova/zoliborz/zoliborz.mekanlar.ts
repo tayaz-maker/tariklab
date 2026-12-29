@@ -4,7 +4,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "zol.perde", tur: "sinema", ad: "Mahalle Sineması", x: 52.5, y: 9.5, yer: "zol.kino", saat: [hm(14), hm(22)],
+    id: "zol.perde", tur: "sinema", ad: "Mahalle Sineması", x: 71.5, y: 20.5, yer: "zol.kino", saat: [hm(14), hm(22)],
     karsila: ["Perdenin önünde iki sıra koltuğu değiştirmişler. Yerine geçenler başını yukarı kaldırıp eski balkona baktı.", "Gişede bir seyirci biletini yırtmadan alabilir miyim diye soruyor. Olek iki parmağıyla köşesine bir kıvrım yaptı."],
     isler: [
       { id: "kisa", ad: "İki kısa film izle", dk: 35, tl: 9, etki: "m6",
@@ -15,7 +15,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "zol.sofra", tur: "lezzet", ad: "Uzun Pazar", x: 63.5, y: 20.5, yer: "zol.lokanta", saat: [hm(7), hm(15)],
+    id: "zol.sofra", tur: "lezzet", ad: "Uzun Pazar", x: 79.5, y: 20.5, yer: "zol.lokanta", saat: [hm(7), hm(15)],
     karsila: ["Masalarda küçük kâseler, taze peynirin üstünde doğranmış turp. Renia pazar kahvaltısını her gün kuruyor.", "Camın önündeki iki kişi gazeteyi ortadan paylaşmış. Buhardaki yazıya bakılırsa dün de buradalarmış."],
     isler: [
       { id: "kahvalti", ad: "Turplu taze peynir söyle", dk: 25, tl: 7, etki: "m4 t16",
@@ -25,7 +25,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "zol.patika", tur: "bisiklet", ad: "Tek Vites", x: 87.5, y: 20.5, yer: "zol.bisiklet", saat: [hm(8), hm(16)], gunler: SIX,
+    id: "zol.patika", tur: "bisiklet", ad: "Tek Vites", x: 86.5, y: 20.5, yer: "zol.bisiklet", saat: [hm(8), hm(16)], gunler: SIX,
     karsila: ["Bir sıra sepetli bisiklet dükkâna sırtını vermiş bekliyor. Direksiyonlarda kiralayanın adını yazdığı birer kâğıt var.", "Kapının üstündeki çıngırak bile bir bisiklet zili. Pan Walenty onu adımından önce duydu."],
     isler: [
       { id: "sepet", ad: "Sylwan’la sepet seç", dk: 15, biri: "zol.sylwan", etki: "m3 b3",
@@ -35,7 +35,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "zol.servis", tur: "spor", ad: "Çim Kort", x: 91.5, y: 9.5, yer: "zol.spor", saat: [hm(7), hm(21)],
+    id: "zol.servis", tur: "spor", ad: "Çim Kort", x: 89.5, y: 9.5, yer: "zol.spor", saat: [hm(7), hm(21)],
     karsila: ["Tenis filesinin ötesinde bir pota, çizgi kenarındaysa bir sıra raket kılıfı. İki grubun da saati dolmak üzere.", "Köşedeki sepette bir top eksik. Çitin öbür yanından dönmesini bekliyorlar."],
     isler: [
       { id: "vole", ad: "Antek’le vole çalış", dk: 25, enerji: 6, saat: [hm(12), hm(21)], biri: "zol.antoni", zar: ["beden", 4], etki: "m4 b4", olmazEtki: "b1",
@@ -46,7 +46,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "zol.pencere", tur: "gazoz", ad: "Arka Bahçe", x: 75.5, y: 9.5, yer: "zol.kahve", saat: [hm(7), hm(23)],
+    id: "zol.pencere", tur: "gazoz", ad: "Arka Bahçe", x: 69.5, y: 9.5, yer: "zol.kahve", saat: [hm(7), hm(23)],
     karsila: ["Bahçe masalarından biri boş duruyor. Sandalyede geniş kenarlı bir şapka, sahibi içeride ayakta kahvesini içiyor.", "Pencereyi iki yana açtılar. Bir bahçe dalı sessizce içeri girdi, tül perde dışarı çıktı."],
     isler: [
       { id: "buz", ad: "Nhung’dan buzlu kahve al", dk: 15, tl: 5, saat: [hm(15), hm(23)], biri: "zol.nhung", etki: "m3 b3",
@@ -56,7 +56,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "zol.cam", tur: "sahne", ad: "Fort Sokolnickiego", x: 54.5, y: 20.5, yer: "zol.fort", saat: [hm(13), hm(22)], gunler: SIX,
+    id: "zol.cam", tur: "sahne", ad: "Fort Sokolnickiego", x: 39.5, y: 20.5, yer: "zol.fort", saat: [hm(13), hm(22)], gunler: SIX,
     karsila: ["Tuğla duvarların içindeki avluya girdin. Cam çatının altında sahne ışıkları öğleden sonra bile seçiliyor.", "Salondan avluya bir sandalye daha çıktı. Şimdi bütün sıralar küçük sahneye bakıyor."],
     isler: [
       { id: "prova", ad: "Jagoda’nın provasını dinle", dk: 25, biri: "zol.jagoda", etki: "m4 b3",
@@ -66,7 +66,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "zol.sur", tur: "ziyaret", ad: "Cytadela · Brama Żoliborska", x: 6.5, y: 9.5, yer: "zol.brama", saat: [hm(8), hm(18)],
+    id: "zol.sur", tur: "ziyaret", ad: "Cytadela · Brama Żoliborska", x: 6.5, y: 20.5, yer: "zol.brama", saat: [hm(8), hm(18)],
     karsila: ["Parktan çıkıp surun önüne geldin. Kapı kemerinin iki yanında uzun tuğla duvarlar var.", "Ağaçların ardından Cytadela’nın girişi göründü. Kapıya yaklaşınca yolun sesi hafifledi."],
     isler: [
       { id: "dur", ad: "Kapı önünde sessizce dur", dk: 15, etki: "v2",
