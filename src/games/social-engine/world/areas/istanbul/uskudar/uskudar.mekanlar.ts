@@ -24,7 +24,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "usk.rota", tur: "vapurturu", ad: "İskeleden Boğaz turu", x: 71.5, y: 27.5, yer: "iskele", saat: [hm(7), hm(21)],
+    id: "usk.rota", tur: "vapurturu", ad: "İskeleden Boğaz turu", x: 76.5, y: 27.5, yer: "iskele", saat: [hm(7), hm(21)],
     karsila: ["Alttan gelen trenin uğultusu kesildi. Şimdi üstteki tahta iskele titriyor.", "“İki dakika var.” Selim bunu söylerken üç kişi daha koştu."],
     isler: [
       { id: "donus", ad: "Kuleyi denizden dolaş", dk: 45, tl: 8, acik: true, etki: "m5",
@@ -56,7 +56,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "usk.sicak", tur: "hamam", ad: "Çinili Hamam", x: 36.5, y: 9.5, yer: "usk.hamam", saat: [hm(8), hm(21)],
+    id: "usk.sicak", tur: "hamam", ad: "Çinili Hamam", x: 38.5, y: 9.5, yer: "usk.hamam", saat: [hm(8), hm(21)],
     karsila: ["Kubbede yıldız gibi delikler. İçeri düşen ışık buharla yer değiştiriyor.", "Bir çift takunya eşikten döndü. Mesut “o senin numaran değil” dedi."],
     isler: [
       { id: "tas", ad: "Sıcak taşta dinlen", dk: 40, tl: 16, etki: "m5",
@@ -66,7 +66,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "usk.tava", tur: "balik", ad: "Çinekop Tava", x: 94.5, y: 20.5, yer: "usk.balik", saat: [hm(10), hm(22)],
+    id: "usk.tava", tur: "balik", ad: "Çinekop Tava", x: 92.5, y: 20.5, yer: "usk.balik", saat: [hm(10), hm(22)],
     karsila: ["Ömer Usta ekmeğin bir yüzünü tavaya dokundurdu. Sıranın başı bir adım yaklaştı.", "Kapının yanında bir tas su. Kediler sırayı insanlardan önce kurmuş."],
     isler: [
       { id: "yarim", ad: "Soğanlı yarım ekmek al", dk: 20, tl: 9, etki: "t28 m4",

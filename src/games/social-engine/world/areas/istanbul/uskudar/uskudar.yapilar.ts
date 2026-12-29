@@ -1,6 +1,7 @@
 // From the broad shelter of the ferry mosque down to the sea at Salacak.
 import type { Komut, Resim } from "../../../plan.ts";
 import { bayrak, bayrakDiregi, dolmus, her, minare, pencereler, ton } from "../../ortak.yapilar.ts";
+import { ev } from "../evler.yapilar.ts";
 
 const AK = "#fff1d8", TAS = "#d4bfa7", GOLGE = "#272738", ALTIN = "#ecb450", ISIK = "#ffd889", KURSUN = "#8e9cae";
 const dizi = (x: number, n: number, a: number): number[] => Array.from({ length: n }, (_, i) => x + i * a);
@@ -19,6 +20,19 @@ const minder = (x: number, y: number, renk: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  evEczane: ev("altmis", 4, 2, 1, "TOMURCUK", "drug"),
+  evSaglik: ev("seksen", 5, 2, 2, "BAHÇE", "plain"),
+  evTerzi: ev("levanten", 4, 2, 2, "KALIP", "cloth"),
+  evKarakol: ev("altmis", 6, 3, 2, "POLİS", "plain"),
+  evCicek: ev("cumba", 4, 2, 1, "DEFNE", "plain"),
+  evKutup: ev("tas", 5, 2, 1, "KIYI", "books"),
+  evPide: ev("kat", 4, 2, 0, "TIRNAK", "food"),
+  evSekerci: ev("cumba", 4, 2, 2, "GÜL", "food"),
+  evBalik: ev("yali", 5, 2, 0, "TAVA", "food"),
+  evBerber: ev("tas", 3, 1, 1, "USTURA", "hair"),
+  evKitap: ev("cumba", 4, 2, 0, "YEŞİL", "books"),
+  evGazoz: ev("kat", 3, 1, 1, "BİLYE", "tea"),
+  evKurs: ev("seksen", 6, 3, 1, "KIRK TEL", "plain"),
   // The copper lip curls round both ends of the glass hall over the stairs.
   marmaray: {
     w: 67, h: 51, ox: 0, oy: -51, sh: [33, 47, 30, 3],
