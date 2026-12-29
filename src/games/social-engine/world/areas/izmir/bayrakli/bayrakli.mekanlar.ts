@@ -3,7 +3,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "bay.kazi", tur: "muze", ad: "Tepekule · Eski Smyrna", x: 49.5, y: 9.5, yer: "bay.tepe", saat: [hm(9), hm(17)],
+    id: "bay.kazi", tur: "muze", ad: "Tepekule · Eski Smyrna", x: 49.5, y: 7.5, yer: "bay.tepe", saat: [hm(9), hm(17)],
     karsila: ["Ayaklarının dibinde avlu, ocak, duvar. Biraz yükselince sokak çıkıyor ortaya.", "İlk bakışta taş. Ne tarafa uzandığına bakınca komşunun kapısı belli oluyor."],
     isler: [
       { id: "plan", ad: "Selen’le bir evin planını çıkar", dk: 35, biri: "bay.selen", zar: ["zihin",4], etki: "m4 b3 zi1", olmazEtki: "b1",
@@ -55,7 +55,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "bay.limon", tur: "lezzet", ad: "Limon Dilimi Midye", x: 11.5, y: 20.5, yer: "bay.midye", saat: [hm(14), hm(1)],
+    id: "bay.limon", tur: "lezzet", ad: "Limon Dilimi Midye", x: 10.5, y: 20.5, yer: "bay.midye", saat: [hm(14), hm(1)],
     karsila: ["Asu boş kabukları tezgâhın soluna dizmiş. Sağ tarafta küçük bir limon dağı.", "“Kaç tane?” Daha cevap vermeden peçeteyi uzattı."],
     isler: [
       { id: "midye", ad: "Üç midye söyle", dk: 10, tl: 3, etki: "t10 m4",
