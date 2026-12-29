@@ -3,7 +3,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "mok.trawa", tur: "okulbahcesi", ad: "SGH kampüs çimi", x: 55.5, y: 20.5, yer: "koc", saat: [hm(7), hm(22)],
+    id: "mok.trawa", tur: "okulbahcesi", ad: "SGH kampüs çimi", x: 59.5, y: 9.5, yer: "koc", saat: [hm(7), hm(22)],
     karsila: ["Zuza montunu yere serdi. “Dik oturursan arkadakilere de birer yer çıkar.”", "Cam piramidin gölgesi çimin ucuna geldi. Birinin notları güneşte sararıyor."],
     isler: [
       { id: "ders", ad: "Zuza’yla sunumu prova et", dk: 35, biri: "mok.zuza", saat: [hm(15), hm(22)], zar: ["zihin",4], acik: true, etki: "m4 b4", olmazEtki: "m-1",
@@ -14,7 +14,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "mok.staw", tur: "koru", ad: "Pole Mokotowskie göleti", x: 53.5, y: 17.8, yer: "staw", saat: [hm(6), hm(23)],
+    id: "mok.staw", tur: "koru", ad: "Pole Mokotowskie göleti", x: 8.5, y: 7.5, yer: "staw", saat: [hm(6), hm(23)],
     karsila: ["Suya düşen bir yaprağın peşinde üç ördek. Çimenlerin üstündeki çantanın peşinde bir dördüncüsü.", "Bisiklet yolunda konuşan herkes cümlenin sonuna bir zil sesi ekliyor."],
     isler: [
       { id: "tur", ad: "Göletin kıyısını dolaş", dk: 40, enerji: 4, acik: true, etki: "m6",
@@ -24,7 +24,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "mok.kolo", tur: "bisiklet", ad: "Kampüs bisiklet yolu", x: 40.5, y: 24.5, yer: "serwis", saat: [hm(9), hm(18)],
+    id: "mok.kolo", tur: "bisiklet", ad: "Kampüs bisiklet yolu", x: 28.5, y: 24.5, yer: "serwis", saat: [hm(9), hm(18)],
     karsila: ["Michał ön tekeri çevirdi. “Sesini dinle. Çamurluk hep aynı yerde öksürüyor.”", "Pompanın hortumu bütün sabah sırayla üç çantadan çıktı. Sapı kimde, bilen yok."],
     isler: [
       { id: "zil", ad: "Michał’la zili toparla", dk: 20, biri: "mok.michal", saat: [hm(10), hm(18)], zar: ["zihin",3], etki: "m4 b3", olmazEtki: "m-1",
@@ -35,7 +35,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "mok.obiad", tur: "lezzet", ad: "Süt Barı Kepçe", x: 25.5, y: 20.5, yer: "mok.sutbari", saat: [hm(7), hm(16)], gunler: 63,
+    id: "mok.obiad", tur: "lezzet", ad: "Süt Barı Kepçe", x: 50.5, y: 20.5, yer: "mok.sutbari", saat: [hm(7), hm(16)], gunler: 63,
     karsila: ["Dariusz kepçeyi kaldırdı. “Hangisi?” Birinden dereotu, ötekinden kavrulmuş soğan kokuyor.", "Sıranın başında tepsiyi alıyorsun. Sonunda tanımadığın biri tuzu sana uzatıyor."],
     isler: [
       { id: "zupa", ad: "Ekşi çavdar çorbası al", dk: 20, tl: 5, etki: "m5",
@@ -45,7 +45,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "mok.raket", tur: "spor", ad: "Morskie Oko masası", x: 100.5, y: 16.6, yer: "stol", saat: [hm(7), hm(21)],
+    id: "mok.raket", tur: "spor", ad: "Morskie Oko masası", x: 101.5, y: 6.6, yer: "stol", saat: [hm(7), hm(21)],
     karsila: ["Topu kaçıran yokuş aşağı koşuyor. Bu yüzden servisler çok yavaş.", "File bir uçtan sarkmış. Kenardaki oyuncu kartvizitini ikiye katlayıp altına sıkıştırıyor."],
     isler: [
       { id: "set", ad: "Tek set oyna", dk: 25, enerji: 5, zar: ["beden",4], acik: true, etki: "m5", olmazEtki: "m-1",
@@ -56,7 +56,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "mok.kantin", tur: "gazoz", ad: "Yurt kantini", x: 28.5, y: 9.5, yer: "mok.yurt", saat: [hm(10), hm(23)],
+    id: "mok.kantin", tur: "gazoz", ad: "Yurt kantini", x: 40.5, y: 20.5, yer: "mok.yurt", saat: [hm(10), hm(23)],
     karsila: ["Bir fincanın üstünde “Ortak”, altındaysa dört ayrı isim var.", "Prizin birine beş sandalye dönük. Birinin bilgisayarı dolunca bütün masa yer değiştiriyor."],
     isler: [
       { id: "komsu", ad: "Zuza’yla ev ilanını çevir", dk: 20, biri: "mok.zuza", saat: [hm(15), hm(22)], etki: "m4 b3",
@@ -66,7 +66,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "mok.heykel", tur: "muze", ad: "Królikarnia Heykel Müzesi", x: 71.5, y: 20.5, yer: "mok.muze", saat: [hm(10), hm(18)],
+    id: "mok.heykel", tur: "muze", ad: "Królikarnia Heykel Müzesi", x: 97.5, y: 20.5, yer: "mok.muze", saat: [hm(10), hm(18)],
     karsila: ["Çimenin içinden bir taş omuz yükseliyor. Arkasında biri aynı duruşu deniyor.", "Kapının önünde iki kişi aynı heykelin yüzünü arıyor. Birinin yüz dediği yere öteki sırt diyor."],
     isler: [
       { id: "golge", ad: "Heykelin gölgesini çiz", dk: 30, acik: true, etki: "m6",
@@ -76,7 +76,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "mok.paydos", tur: "bar", ad: "Bar Çim Saat", x: 99.5, y: 9.5, yer: "mok.bar", saat: [hm(15), hm(1)],
+    id: "mok.paydos", tur: "bar", ad: "Bar Çim Saat", x: 2.5, y: 8.5, yer: "mok.bar", saat: [hm(15), hm(1)],
     karsila: ["Kapıya kocaman bir saat asmışlar. Pili biteli çok olmuş. İlk fark eden hep servisi kaçıran oluyor.", "Paltosunu çıkarmayan adam yarım saattir “Bir dakika,” diyor."],
     isler: [
       { id: "yer", ad: "Kuba’ya masa açarken yardım et", dk: 25, biri: "mok.kuba", saat: [hm(17), hm(1)], etki: "m4 b3",
@@ -86,7 +86,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "mok.konser", tur: "sahne", ad: "Pałac Szustra salonu", x: 109.5, y: 20.5, yer: "mok.szuster", saat: [hm(12), hm(22)],
+    id: "mok.konser", tur: "sahne", ad: "Pałac Szustra salonu", x: 109.5, y: 7.5, yer: "mok.szuster", saat: [hm(12), hm(22)],
     karsila: ["Kapı kapandığında dışarıdaki trafik bir cümle ortasında kesildi.", "Piyanonun kapağı açık. Kendi yüzünü karanlık bir suya bakar gibi görüyorsun."],
     isler: [
       { id: "duet", ad: "Oda konserine kal", dk: 50, tl: 14, saat: [hm(17), hm(21)], etki: "m8",
