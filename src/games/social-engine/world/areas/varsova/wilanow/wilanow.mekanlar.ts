@@ -4,7 +4,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "wil.portre", tur: "muze", ad: "Pałac w Wilanowie", x: 61.5, y: 20.5, yer: "wil.saray", saat: [hm(10), hm(17)], gunler: 125,
+    id: "wil.portre", tur: "muze", ad: "Pałac w Wilanowie", x: 87.5, y: 20.5, yer: "wil.saray", saat: [hm(10), hm(17)], gunler: 125,
     karsila: ["Avludan sarayın içine geçtin. Birbiri ardına açılan kapılardan son salonun penceresi seçiliyor.", "Galeride insanlar ağır ağır ilerliyor. Bir tablonun önünde durup duvardaki küçük yazıyı okudun."],
     isler: [
       { id: "galeri", ad: "Ilona’yla portrelere bak", dk: 25, biri: "wil.ilona", etki: "m4 b3",
@@ -14,7 +14,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "wil.kase", tur: "lezzet", ad: "Kır Sofrası", x: 20.5, y: 9.5, yer: "wil.lokanta", saat: [hm(9), hm(17)], gunler: SIX,
+    id: "wil.kase", tur: "lezzet", ad: "Kır Sofrası", x: 46.5, y: 9.5, yer: "wil.lokanta", saat: [hm(9), hm(17)], gunler: SIX,
     karsila: ["İki masanın arasına bir bebek arabası sığsın diye sandalyeleri yan yana çevirmişler. Pani Wioletta ocağın başında.", "Kasanın önünde bir adam pancar çorbasını bekliyor. Fincan mı kâse mi derken arkasındaki sıra ikiye ayrıldı."],
     isler: [
       { id: "corba", ad: "Fincanda pancar çorbası al", dk: 15, tl: 5, etki: "m3 t9",
@@ -25,7 +25,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "wil.sele", tur: "bisiklet", ad: "İki Pedal", x: 32.5, y: 9.5, yer: "wil.bisiklet", saat: [hm(9), hm(17)], gunler: SIX,
+    id: "wil.sele", tur: "bisiklet", ad: "İki Pedal", x: 16.5, y: 9.5, yer: "wil.bisiklet", saat: [hm(9), hm(17)], gunler: SIX,
     karsila: ["Tezgâh boyunca her boyda zil. Dışarıda kaskını takmış biri hangisini seçeceğini dinliyor.", "Ters çevrilmiş bisikletin tekerleği bir süre daha döndü. Minh çalışırken ellerini sarı bezine sildi."],
     isler: [
       { id: "zil", ad: "Minh’le zil dene", dk: 15, biri: "wil.minh", etki: "b3 m2",
@@ -35,7 +35,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "wil.cizgi", tur: "spor", ad: "Düz Çizgi", x: 73.5, y: 9.5, yer: "wil.spor", saat: [hm(7), hm(22)],
+    id: "wil.cizgi", tur: "spor", ad: "Düz Çizgi", x: 33.5, y: 9.5, yer: "wil.spor", saat: [hm(7), hm(22)],
     karsila: ["Yedekler potanın altına dizilmiş. Ayakkabıların gıcırtısından topun kimin elinde olduğunu anlayabiliyorsun.", "Soyunma odasından çıkanlar masadaki çizelgeye isimlerini bırakıyor. Son satır iki kişilik."],
     isler: [
       { id: "pas", ad: "Luiza’yla hızlı pas çalış", dk: 25, enerji: 6, saat: [hm(12), hm(21)], biri: "wil.luiza", zar: ["beden", 4], etki: "m4 b4", olmazEtki: "b1",
@@ -46,7 +46,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "wil.mola", tur: "gazoz", ad: "Göl Molası", x: 109.5, y: 20.5, yer: "wil.kahve", saat: [hm(7), hm(23)],
+    id: "wil.mola", tur: "gazoz", ad: "Göl Molası", x: 89.5, y: 9.5, yer: "wil.kahve", saat: [hm(7), hm(23)],
     karsila: ["Masanın bir yanında dört açık defter, öbür yanında tek dilim elmalı kek. Kimin alacağını bekliyorlar.", "Kafenin camına birisi ördek resmi yapıştırmış. Rüzgârla oynadıkça arkasındaki su kuşu da başını çeviriyor."],
     isler: [
       { id: "kek", ad: "Sıcak szarlotka söyle", dk: 20, tl: 6, etki: "m4 t8",
@@ -56,7 +56,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "wil.kubbe", tur: "ziyaret", ad: "Świątynia Opatrzności Bożej", x: 57.5, y: 9.5, yer: "wil.swiatynia", saat: [hm(9), hm(17)],
+    id: "wil.kubbe", tur: "ziyaret", ad: "Świątynia Opatrzności Bożej", x: 36.5, y: 20.5, yer: "wil.swiatynia", saat: [hm(9), hm(17)],
     karsila: ["Geniş girişte bir adım yavaşladın. İçeride kubbenin altına doğru birkaç kişi sessizce ilerliyor.", "Kapıdan geçerken telefonunu sessize aldın. Boş sıraların gerisinde durdun."],
     isler: [
       { id: "sira", ad: "Arka sırada biraz otur", dk: 20, etki: "v3",
@@ -66,7 +66,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "wil.sazlik", tur: "manzara", ad: "Jezioro Wilanowskie", x: 91.5, y: 19.5, yer: "gol", saat: [hm(8), hm(20)],
+    id: "wil.sazlik", tur: "manzara", ad: "Jezioro Wilanowskie", x: 112.5, y: 19.5, yer: "gol", saat: [hm(8), hm(20)],
     karsila: ["Ağaçların arası açılınca göl birden uzadı. Karşı kıyıdaki dallar suya kadar iniyor.", "Göl tarafına yürüdükçe sarayın önünden gelen sesler azaldı. Sazların arasından bir su kuşu çıktı."],
     isler: [
       { id: "kare", ad: "Julianna’yla kadraj seç", dk: 20, biri: "wil.julianna", etki: "b3 m3",
@@ -76,7 +76,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "wil.bahceler", tur: "koru", ad: "Wilanów saray bahçesi", x: 42.5, y: 18.5, yer: "parter", saat: [hm(9), hm(21)],
+    id: "wil.bahceler", tur: "koru", ad: "Wilanów saray bahçesi", x: 100.5, y: 18.5, yer: "parter", saat: [hm(9), hm(21)],
     karsila: ["Terasın kenarına geldin. İki yana ayrılan yollar alçak çitlerin çevresinde kıvrılıyor.", "Kapıdan sonra adımlar yavaşlıyor. Bahçe düzenini bir bütün olarak görebilmek için herkes birkaç adım geri çekiliyor."],
     isler: [
       { id: "sekil", ad: "Bahçenin desenini izle", dk: 20, etki: "m3",
