@@ -76,7 +76,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["{ad} dün operadaymış. Çıkışta Bahariye’yi mırıldanarak yürümüş.", "{ad} Süreyya’da yanlış yerde alkışlamış. Arkasından herkes alkışlamış."],
   },
   {
-    id: "kad.bahce", tur: "caybahcesi", ad: "Fikret’in Çay Bahçesi", x: 98.7, y: 19.5, yer: "kad.cay", saat: [hm(8), hm(23)],
+    id: "kad.bahce", tur: "caybahcesi", ad: "Fikret’in Çay Bahçesi", x: 98.7, y: 20.5, yer: "kad.cay", saat: [hm(8), hm(23)],
     karsila: ["Masalar denize bakıyor, sandalyeler birbirine. Fikret Usta hiçbirini düzeltmiyor.", "Burada üç kuşak ayrılmış, ikisi barışmış. Ağaca sormuşsun, ikinci masa diyor."],
     isler: [
       { id: "semaver", ad: "Semaver söyle", dk: 45, tl: 14, etki: "m6 e5 t5",
@@ -89,7 +89,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kad.mezat", tur: "balik", ad: "Balık Pazarı mezadı", x: 34.2, y: 20.5, yer: "kad.balik", saat: [hm(5), hm(20)],
+    id: "kad.mezat", tur: "balik", ad: "Balık Pazarı mezadı", x: 31.7, y: 20.5, yer: "kad.balik", saat: [hm(5), hm(20)],
     karsila: ["Buzun üstünde kırk gümüş göz. Hepsi senden önce uyanmış.", "“Derya kuzusu bunlar!” Kuzular hiç oralı değil."],
     isler: [
       { id: "mezat", ad: "Mezatta bir kasaya el kaldır", dk: 20, tl: 18, saat: [hm(5), hm(9)], zar: ["karizma", 5], etki: "p34 m4 so2", olmazEtki: "m-2 so2",
@@ -121,7 +121,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["{ad} Doksan Artı’da ofsayt çizmiş, masaya, tebeşirle. Çizgi hâlâ duruyor.", "{ad} golü önceden bildi diyorlar. Televizyon üç saniye geriden geliyormuş."],
   },
   {
-    id: "kad.fici", tur: "lezzet", ad: "Nimet Turşuları", x: 41.4, y: 20.5, yer: "kad.tursu", saat: [hm(9, 30), hm(20, 30)],
+    id: "kad.fici", tur: "lezzet", ad: "Nimet Turşuları", x: 42.2, y: 20.5, yer: "kad.tursu", saat: [hm(9, 30), hm(20, 30)],
     karsila: [
       "Kavanozlar rafa renk sırasıyla dizilmiş. En üstteki kırmızıya kimse bakmıyor, o da kimseye.",
       "Fıçının kapağı kalktı. Kaldırımdaki üç kişi aynı anda yutkundu.",
