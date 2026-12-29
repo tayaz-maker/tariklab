@@ -117,6 +117,13 @@ node scripts/racon-dil/kontrol.mjs        # plays six lives and lists what is st
 `node scripts/racon-vendor-build.mjs` rebuilds the three.js and anime.js subsets; add a class to
 `THREE_EXPORTS` when the block starts using it.
 
+## Save previews
+
+The three menu cards use the same reader as Continue. A valid primary save takes priority.
+If it is missing or invalid, the card shows the playable backup. An empty slot and an unreadable
+one still have separate labels. Previewing a card never selects a slot, writes a save or changes
+the recovery message. `scripts/racon-save-validation.test.mjs` covers these cases with a v1 save.
+
 ## Checks
 
 `node --test scripts/racon-*.test.mjs`, `node scripts/racon-longrun.mjs`, the `racon-*-browser.mjs`

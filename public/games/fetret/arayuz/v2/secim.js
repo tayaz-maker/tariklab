@@ -370,5 +370,5 @@ export function secimEkraniKur(A, { basla, yukle = null, getir = null, onceki = 
   senaryoyuYansit();
   sec(secili.sehzade, false);
   adimaGec("senaryo", { odak: null });
-  return { kok, secili };
+  return { kok, secili, birak: canli.birak };
 }

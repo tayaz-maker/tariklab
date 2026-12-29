@@ -136,6 +136,7 @@ export function canliKapakKur(resim, { zorla = false } = {}) {
     acik = false;
     yer = null;
     cancelAnimationFrame(kare);
+    kok.removeEventListener("webglcontextlost", birak);
     document.removeEventListener("visibilitychange", surdur);
     azHareket.removeEventListener("change", surdur);
     kok.hidden = true;
@@ -189,6 +190,7 @@ export function canliKapakKur(resim, { zorla = false } = {}) {
 
   return {
     kok,
+    birak,
     calis(evet) {
       acik = evet;
       surdur();

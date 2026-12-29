@@ -306,16 +306,19 @@ function sonaYaz() {
   const o = [...new Set([...g.gunluk.map((x) => x.k), ...liste(K.EK_ANAHTAR.olaylar)])].slice(0, 90);
   depo.koy(K.EK_ANAHTAR.olaylar, JSON.stringify(o));
 }
+// A full store can still hold readable saves. Keep an unwritten answer only on this page.
+let geciciYasOnayi = false;
+const yasOnayli = () => geciciYasOnayi || depo.al(K.EK_ANAHTAR.yas) === "1";
 function yeniOyun() {
   const bos = [1, 2, 3].find((n) => depo.al(K.anahtar(n)) == null);
   kurulum = { hayat: null, yuva: bos || yuva };
-  ekran = depo.al(K.EK_ANAHTAR.yas) === "1" || kurulum.yasTamam ? "kim" : "yas";
+  ekran = yasOnayli() ? "kim" : "yas";
 }
 function ac(n) {
   const r = yuvaOku(n);
   if (!r || r.bozuk) return;
   yuva = n;
-  if (depo.al(K.EK_ANAHTAR.yas) !== "1") { bekleyen = n; ekran = "yas"; return; }
+  if (!yasOnayli()) { bekleyen = n; ekran = "yas"; return; }
   if (r.eskiSon) { eskiOyun = r.eskiSon; ekran = "eski"; return; }
   g = r.s;
   tasindi = Boolean(r.tasindi);
@@ -333,7 +336,11 @@ const ISLEM = {
   hareket() { hareketAyar(!hareketli); document.querySelector("dialog")?.close(); },
   menu() { document.querySelector("dialog")?.close(); ekran = "menu"; g = null; silinen = null; bekleyen = null; },
   yeni() { bekleyen = null; yeniOyun(); },
-  yasTamam() { depo.koy(K.EK_ANAHTAR.yas, "1"); if (bekleyen) { const n = bekleyen; bekleyen = null; ac(n); } else ekran = "kim"; },
+  yasTamam() {
+    geciciYasOnayi = !depo.koy(K.EK_ANAHTAR.yas, "1");
+    if (bekleyen) { const n = bekleyen; bekleyen = null; ac(n); }
+    else ekran = "kim";
+  },
   silHayir() { silinen = null; silHatasi = null; },
   basla() {
     if (!kurulum.hayat) return false;

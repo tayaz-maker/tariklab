@@ -21,7 +21,9 @@ public/games/social-engine/    yayınlanan derleme (commit edilir)
 - **Çizim simülasyona dokunmaz.** Çizim yalnız okur; güvercinler, martılar, duman gibi süsler
   çizim tarafındadır ve kayda girmez.
 - **Görseller kodla çizilir.** Canvas 2D; resim, ses ya da yazı tipi dosyası yoktur.
-  Binalar ve zemin bir kez çizilip önbelleğe alınır; insanlar her karede çizilir.
+  Zemin, cepheler ve odalar semt içinde yeniden kullanılır. Semt değişince `render/renderer.ts` içindeki
+  `arrive()` bunların önbelleğini boşaltır. Dönüşte oda, aynı bina ve döşeme bilgileriyle yeniden çizilir.
+  İnsanlar her karede çizilir.
 - **Kayıt.** `localStorage`, anahtar öneki `tariklab.social-engine.`; sağlama toplamı
   bozuk kaydı reddeder. Otomatik kayıt saat başıdır, üç elle kayıt yeri vardır.
 - **Derleme.** esbuild tek dosya üretir; dosya adında içerik özeti vardır

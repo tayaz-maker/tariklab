@@ -121,6 +121,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     backdropOf();
     blocks.clear();
     facades.clear();
+    rooms.clear();
     for (const k in cut) delete cut[k];
     for (const k in treeFade) delete treeFade[k];
     piers = piersOf();

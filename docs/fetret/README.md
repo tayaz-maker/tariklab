@@ -23,10 +23,20 @@ historical and an alternative mode. The game is in Turkish; English and Polish e
 `motor/` rules (the same files run in the browser and in Node), `arayuz/` screens, `arayuz/kabartma/` the map in relief,
 `veri/` cards and history, `dil/` and `veri/ceviri/` texts, `varlik/` pictures, `tasarim/` colours and ornaments.
 
+The animated cover pauses during prince selection so that Back can resume it. When the selection screen closes,
+the shell releases its WebGL context and removes its visibility and reduced-motion listeners.
+
 ## Checks
 
 ```bash
 node --test 'scripts/fetret-*.test.mjs'
+node scripts/fetret-arayuz-v2-browser.mjs          # the opening cover, game screens and saves, Chromium
 node scripts/fetret-harita-kabartma-browser.mjs      # the map, Chromium
 node scripts/fetret-denge.mjs --oyun 200             # balance
 ```
+
+### Production JSON
+
+`npm run build` runs `scripts/fetret-build-assets.mjs` on the production copies of the data, image index and dictionaries
+before the release manifests are written. Only whitespace outside strings is removed. Edit the readable files under
+`public/games/fetret/` as before.

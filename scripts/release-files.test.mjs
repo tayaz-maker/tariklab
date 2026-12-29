@@ -217,5 +217,9 @@ test("the built site: the last step saw the files that are shipped, Boardworld's
   assert.deepEqual(groups, versionsOf(shipped));
   for (const [name, group] of Object.entries(shipped)) assert.deepEqual(JSON.parse(readFileSync(`.output/public/surum/${name}.json`, "utf8")), group, name);
   assert.ok(readFileSync(".output/public/sw.js", "utf8").includes(`const RELEASE = ${JSON.stringify(groups)};`));
-  assert.match(JSON.parse(readFileSync("package.json", "utf8")).scripts.build, /boardworld-build-assets\.mjs[^&]*&& node scripts\/release-files\.mjs --root \.output\/public$/);
+});
+
+test("the list of files is the very last step of a build, after everything that packs them", () => {
+  const steps = JSON.parse(readFileSync("package.json", "utf8")).scripts.build.split(" && ");
+  assert.deepEqual(steps, ["vite build", "node scripts/boardworld-build-assets.mjs --root .output/public", "node scripts/fetret-build-assets.mjs", "node scripts/release-files.mjs --root .output/public"]);
 });
