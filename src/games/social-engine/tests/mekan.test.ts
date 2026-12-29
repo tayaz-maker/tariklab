@@ -231,7 +231,7 @@ test("the hand games open where they belong, and the letters do what they say", 
 });
 test("somebody whose days are planned goes there by themselves, pays, and never opens a table in a pavyon", () => {
   for (const yer of ["kadikoy", "cankaya"]) {
-    const w = there(yer, 14), p = w.player;
+    const w = there(yer, 12), p = w.player;
     Object.assign(p.home, { semt: yer });
     p.money = 1500;
     p.routine.on = true;
@@ -239,7 +239,6 @@ test("somebody whose days are planned goes there by themselves, pays, and never 
     const m = minuteOf(w);
     while (minuteOf(w) < m + 5 * DAY && !w.over) {
       if (p.career.at) momentAct(w, momentView(w)!.ways[0].id);
-      if (w.convo) w.convo = null;
       stepMany(w, TPM);
     }
     assert.ok((p.done.mekan ?? 0) >= 2, `${yer}: beş günde ${p.done.mekan ?? 0} kez`);

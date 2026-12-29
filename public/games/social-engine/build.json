@@ -1,16 +1,16 @@
 {
   "game": "social-engine",
-  "sourceDigest": "a5c39f2af4cc30ccbf1f8c135103d6a50b6d76598006d24aa283345df1661949",
+  "sourceDigest": "26964f32880b2eeba1185c0dad13356a55df4abcd39c7b25dd05f280b89ab86d",
   "files": [
     {
       "file": "index.html",
       "bytes": 14077,
-      "sha256": "8833b0f083b0248f5c99b2cdb6bcaefe5013872049051d7fc32374dd514fa5a9"
+      "sha256": "87e49dd12acd3d64b23adcd2c656711bfa09fc6cc675f5e36523b8e401107ca3"
     },
     {
-      "file": "app-63676636ba23.js",
-      "bytes": 121715,
-      "sha256": "63676636ba237ef88f692b2cad66d11f6d46428b6bb468d9c7a631f5f9ac21ca"
+      "file": "app-b20480018d11.js",
+      "bytes": 121652,
+      "sha256": "b20480018d11bb58db48c0a35772d0547b740cc7983305601e1e6538006c3af2"
     },
     {
       "file": "styles-b20a060bc84c.css",
@@ -18,294 +18,294 @@
       "sha256": "b20a060bc84cda78e7ef6ed87b83ff01c2136b33c3a5af68e58614e98eddb0f7"
     },
     {
-      "file": "adalar-BwfZaO_c.js",
+      "file": "adalar-D7CTkgrw.js",
       "bytes": 100738,
-      "sha256": "0344f014c6d20a727dd2c6d78a543d0e5a1512eb61ecdc0d2a341b57eb3a916b"
+      "sha256": "5f3b2aa0eb4d8882e30a38e04fe8c7045d848f6768fa7b2e4929997dc2d77103"
     },
     {
-      "file": "atasehir-DeB6LDvf.js",
+      "file": "atasehir-CIpQMqgh.js",
       "bytes": 98258,
-      "sha256": "19492857b07adf8427e8e8fb39a899121426d0dd2dc5c642f9ba74079c5603c0"
+      "sha256": "cd7c10eac4927b99571202e44c7b7e026c35bdcc16ac88a83e5ab404f58716e7"
     },
     {
-      "file": "bakirkoy-CT7YwHJ9.js",
+      "file": "bakirkoy-gBvqvG5q.js",
       "bytes": 99971,
-      "sha256": "0afe8fed81cd1616c2fe30e57a1eafd1df9671fdefa895175cd816520289362e"
+      "sha256": "43714780cc41aa3b611e8798b24a70dc0226078a523c48beabfdd6dbaf03438a"
     },
     {
-      "file": "balat-DLWoxFEf.js",
+      "file": "balat-DPELNcsK.js",
       "bytes": 102000,
-      "sha256": "58f7eb76a95cd0a0721bd14400f617fd539f10a6e6ddbc7abdc78cceb73f1281"
+      "sha256": "d8e7db9cf7982ea6624491ca7f48e4c2543c1a2d6b04f1b9710cc727907d2d23"
     },
     {
-      "file": "balcova-BuqkR01G.js",
+      "file": "balcova-CRAzxFf-.js",
       "bytes": 97173,
-      "sha256": "2e3c7ad41032910ac1b6182839321238c5e44a5a4dbedfd5155c9ea4fc84394b"
+      "sha256": "dc2683459bb365bff26e786d236cc136f43d5866f1d71fd93a0caa59756aa18b"
     },
     {
-      "file": "bayrakli-DnS1Id-d.js",
+      "file": "bayrakli-CkoCAnWE.js",
       "bytes": 95659,
-      "sha256": "8bd801ff1a036c5f240c512882804bbea349cab931aea219418a6c86baec1740"
+      "sha256": "ec03f4591b49ed147b025e80166ef579daab6fd9ccd191385fe1239e435211d7"
     },
     {
-      "file": "bebek-DBNa_b-z.js",
+      "file": "bebek-BVA4DXyr.js",
       "bytes": 106899,
-      "sha256": "9cf75fbf1a813d30d583f4b422cf466960f0732cc8efe48fbc3894e3ebfee846"
+      "sha256": "4fd6bd07dbaa65311514d6631eefce361999f6c11e1c6ab3734aeeeb6d6b35a1"
     },
     {
-      "file": "besiktas-B9X8UV_N.js",
+      "file": "besiktas-29RYQw6i.js",
       "bytes": 109381,
-      "sha256": "aef755bfaa791d254bb0e0b49f8e0685390f4a5cdcc6ac3cd6e0212cbaf8df9b"
+      "sha256": "707ab1cb25cbbfc34f388b86af4f679b6c5138ec093a898ae9f5f76ac7fdd0d5"
     },
     {
-      "file": "beykoz-DiZHBBXl.js",
+      "file": "beykoz-ClTQyjdE.js",
       "bytes": 99362,
-      "sha256": "1bab38bc78a0a1d9a1b455119417aaab5c3b78e53560c906d4b305525db9fa27"
+      "sha256": "d375ded3c0f792745ed03eb13e2b8438cd7b93ed34392ba22a85a0e20f638e82"
     },
     {
-      "file": "beyoglu-C7sthrqu.js",
+      "file": "beyoglu-PHDVAyNH.js",
       "bytes": 113794,
-      "sha256": "88be23008b7692a6fbf413cc6787784efd16a830ddd9815d3190c3a6b94f03ff"
+      "sha256": "89ffefcd0bfc19d21ad9921a02e1504a74b6d909dad6e522132eab2d30dfc900"
     },
     {
-      "file": "bornova-DOX3Vphr.js",
+      "file": "bornova-Dg2yv_Mf.js",
       "bytes": 99751,
-      "sha256": "3ef2cdc282f769c452d112a9c22e83b96208641f16af106690cd0e09ddf28199"
+      "sha256": "73cfcfed219dfa1a1da3b2b057dd250f1a7a76820a6fd5c652eefc1990721d61"
     },
     {
-      "file": "buca-D9sWtz8j.js",
+      "file": "buca-gOGOz3zu.js",
       "bytes": 99550,
-      "sha256": "68a419efbfa73dcb1f37473d782f8ae0c47ee871617fc04f2c7b51757fb7b7e2"
+      "sha256": "d65fdc56a91d1bfcbbf049d53f810b4c808162307b8b8a17ead5327281b0cc6e"
     },
     {
-      "file": "cankaya-D9KAZ3sT.js",
+      "file": "cankaya-BH-IqKer.js",
       "bytes": 116286,
-      "sha256": "7153f80b051e4aa85bcba73b0776128fb840e621d50322c2af8eaea30619cf6e"
+      "sha256": "bfc06a88b07e88fdf3616c69201f699e9c0db437d1e73334fb32e19a783ca5c8"
     },
     {
-      "file": "eminonu-aAZv-VmN.js",
+      "file": "eminonu-BgN4m0D4.js",
       "bytes": 121040,
-      "sha256": "b59828419f2e5d054db8f06c384a4bb0a7734ccbc4f62bdc525cf71ee068bc79"
+      "sha256": "ae2ebf1e02392dffd4c9ea8fd139a55c30146450371f04de9bab45151f19f276"
     },
     {
-      "file": "emirgan-DQArn7NX.js",
+      "file": "emirgan-COT5X2Mq.js",
       "bytes": 97386,
-      "sha256": "bcb52ad2cd97e6ab2fbca759675ea82d93b2af62db1ee83151850616c3c4a64e"
+      "sha256": "506b99d003ed81ab3e5f37830dd9c3b55d0c70f8f2b67cf4e205fdd2afd0c375"
     },
     {
-      "file": "etimesgut-qXaxGkgI.js",
+      "file": "etimesgut-_TptXJuc.js",
       "bytes": 96996,
-      "sha256": "45fbeafe99ec1dcc8dc6d7d8b156b93c37a36dba81e821071a29d8083a1c55d8"
+      "sha256": "4d462b6c4d67eedef19bc9afbadcdf5f5d8523f6ba928143c7b26825281bf605"
     },
     {
-      "file": "eyupsultan-CLw9xtKb.js",
+      "file": "eyupsultan-B_DUmddL.js",
       "bytes": 99761,
-      "sha256": "31bfd33e1fda7bf086f16c3d9b7c3509e016302e9812e10d075e97177ab47fde"
+      "sha256": "fea0b3d2329b26c143e929f549ed9edbe2255f4713a951f0c0e0ecc452309ebc"
     },
     {
-      "file": "galata-DtfboS52.js",
+      "file": "galata-K6LSKkQD.js",
       "bytes": 109228,
-      "sha256": "331197b2249a67dd498ee3f62c3048cea9047a872ed02e5308fe0a0b0842f1e7"
+      "sha256": "d1983293f72c74cd27206c855d36103def92932bc03b11a9c07097446e89d0fb"
     },
     {
-      "file": "gaziemir-CkhLfoCT.js",
+      "file": "gaziemir-KVOEycwk.js",
       "bytes": 95755,
-      "sha256": "1c9223b8169ffda99901705dace6e02f59ce970e5831a19992f21162be8d9446"
+      "sha256": "b1de2b72de69bc742248f8a3fd9b9f8c36f8af98f515b3036a8da42b1cf69db0"
     },
     {
-      "file": "gaziosmanpasa-DIHJAXsI.js",
+      "file": "gaziosmanpasa-CUFhvADt.js",
       "bytes": 97480,
-      "sha256": "d602c1bd5d069bd6bb799972ba77243ba504bfd364ee5cff1e0aaf746fc81511"
+      "sha256": "afed71310edd6768be39900d0a11ec01f5c9f8f17c750afc01277a83441a0114"
     },
     {
-      "file": "gecis-DiWelolB.js",
-      "bytes": 43,
-      "sha256": "a8067eed82896671ad867215b51c99faa0b2d620cd65b656081af557c0073513"
+      "file": "gecis-DllJmy5m.js",
+      "bytes": 42,
+      "sha256": "3f468c25ba290353f2cc76459d9b1ce1993a6cc86f0ad29a362e1913ebf730a4"
     },
     {
-      "file": "gif-DOvOgZ8j.js",
+      "file": "gif-B9UZQGCb.js",
       "bytes": 10136,
-      "sha256": "f77880f7e588188157efa21f92dc89ba004487676a5407579ce530d676d9adf0"
+      "sha256": "441cd176f19a79aed5abdf9b257f44f72ce0214c08179a5b1692f8934f6c70c5"
     },
     {
-      "file": "golbasi-CyHfbk1D.js",
+      "file": "golbasi-C8gRGLae.js",
       "bytes": 99549,
-      "sha256": "6f9ac60dcbca7add8ae2ec7041efaa509a62107e5c686847d5bb28278095c15a"
+      "sha256": "630b4ca2f9bc6d7b813d052acb1cf34a3b9e8b61e65d775445c3946cf5084bf7"
     },
     {
-      "file": "kadikoy-xXfNyGbi.js",
+      "file": "kadikoy-B9uaWQRw.js",
       "bytes": 145308,
-      "sha256": "dfb45b3c51e4cae0138ba9f2eec246cb686ebd9a8b566b930d4085654264af1c"
+      "sha256": "916cda235c2e7e8d6faa5a79b2b2dcb6e664a66b3d58f78c44b396a09f877459"
     },
     {
-      "file": "karabaglar-yQKFTImS.js",
+      "file": "karabaglar-C0va5jWP.js",
       "bytes": 94267,
-      "sha256": "756c9c09a39882aa0d432dd5138735758e06abbef80bea26b6a3c20aeef5d62e"
+      "sha256": "2aa4ec8b4228ecb2c1fa2b5ed3cbdc0d1799a8e2c4eb7390464e4b9d5e1fa60d"
     },
     {
-      "file": "karagumruk-0-dcUurz.js",
+      "file": "karagumruk-C0XVfgfP.js",
       "bytes": 91099,
-      "sha256": "d0f20618a5d598015bcad62d080231dc0a21475139d4cdcfe1b330921512856a"
+      "sha256": "69bd680dab514b0a066b544d19d82e8fcca088c37af2115f5ddd980029ff8078"
     },
     {
-      "file": "karsiyaka-Bw5pq--i.js",
+      "file": "karsiyaka-D4YBmQuE.js",
       "bytes": 102750,
-      "sha256": "df8d1a53114ce550013db8ba88f8d551959638f5fd962eb1e647a76e923a99e5"
+      "sha256": "f049f5a4ebf25500db7a9180d1aecc92e6b495ee2238f7b4c4b378d3e04c04d5"
     },
     {
-      "file": "kecioren-1mJyhtqL.js",
+      "file": "kecioren-Bvna7nKw.js",
       "bytes": 98238,
-      "sha256": "8449e8d8dbc4de0a7732361d8ae2ac45a2a521e70f67956271f85355f30b1f15"
+      "sha256": "24d2580b84bb9f3f4ff8d06bd7e62bde73f31382457a4c6d3214b8cacf1d0c17"
     },
     {
-      "file": "konak-CZbNszjG.js",
+      "file": "konak-B2yU0Vf5.js",
       "bytes": 109169,
-      "sha256": "7e0a44b6b3ecfff69dd1578784888653dd5abc0b3320d991fb44a55117d2519c"
+      "sha256": "3ca9e47d6b99594d6f05de9ef2776b1ea2feade55ee0f4df4e079d6a90172df5"
     },
     {
-      "file": "kuzguncuk-DMofQOtt.js",
+      "file": "kuzguncuk-BSmbsC8S.js",
       "bytes": 106930,
-      "sha256": "1ebe3913fc08be8ae45271045aed2614d45176033d34a6807f1dca57fbcb2f7a"
+      "sha256": "339f78a7286176b2c9cfdbe6ad54110598dc1fdd1839f1f9e6262137f50f3d78"
     },
     {
-      "file": "mamak-B4xNuR7U.js",
+      "file": "mamak-DOn1rxHg.js",
       "bytes": 97959,
-      "sha256": "ce30361a3c6da106e70aaaef5ce7208e8dc7f268cbad797cd98ee6f3e21489c9"
+      "sha256": "58a1ece2891af2658d9212841eb2c90510921d609a5ffde22047be78506b35ce"
     },
     {
-      "file": "mecidiyekoy-DUFC1neI.js",
+      "file": "mecidiyekoy-DudfMZ7H.js",
       "bytes": 98348,
-      "sha256": "e43c4139f1339ac11b3a3c422a7981db8828dc7d6db7e9eeae2d3bd53d7ef3ec"
+      "sha256": "5a00a95d16039b25f144463b6bf43096c3e8aeab4bb40401c596e3d268de06fd"
     },
     {
-      "file": "mokotow-GZWfm2SC.js",
+      "file": "mokotow-DI9SXed0.js",
       "bytes": 84883,
-      "sha256": "d8578b2a83aebe8e766ffdb7fe2c2cb5527bec59e6b40a6f5b6e534d72e54662"
+      "sha256": "2b2adc32233f81321f1543e075d20131fe771c118cffb86ebef4d34f44d07f8a"
     },
     {
-      "file": "ortakoy-D3AGE9wA.js",
+      "file": "ortakoy-BMtdCGfo.js",
       "bytes": 107427,
-      "sha256": "3779e600ce7374747256737c4ea0e81251690a134dcebeae1f2ed91785a8fe28"
+      "sha256": "24043292ab48034b86f6e69df951351846efc71e8dd4bac5e7b183fefb24f423"
     },
     {
-      "file": "parcel-0-5x9YoHSY.js",
-      "bytes": 585146,
-      "sha256": "e43537aaf5707ecbd53e51769a48d6f9a9df0680a50785a8bdeab1c71700417c"
+      "file": "parcel-0-D7DCQPiW.js",
+      "bytes": 560089,
+      "sha256": "1bbb78a8a3e0ed45c6d3d8aa4746d981a313a52b86bfa51712cd1f54dcbfc2ab"
     },
     {
-      "file": "parcel-1-Dit6y1iq.js",
-      "bytes": 541371,
-      "sha256": "51a620f289ca473fbddcdc1caa389287525f50450950d8e80dbdc9512711a889"
+      "file": "parcel-1-sNsufIQc.js",
+      "bytes": 545390,
+      "sha256": "64fdc6fedcdf344a23138a51b7e20a33b7f0603b875f24ca18a0ed61f8b4489b"
     },
     {
-      "file": "parcel-2-DsTB8JtD.js",
-      "bytes": 570605,
-      "sha256": "0951010628737a2a2ed5fcc9c77c11d82c1ada1d62bb9a3e2a4054cec9f397d0"
+      "file": "parcel-2-CPyFeTTe.js",
+      "bytes": 568890,
+      "sha256": "97cbd8262b524d2cc1b7007de54b1a8582eea125c1f204353a913edb3b16064c"
     },
     {
-      "file": "parcel-3-BlByNMGi.js",
-      "bytes": 541939,
-      "sha256": "8f552cd8684c61dc01b4ef0b243cc690e217f991ae437e9f6c69956e53d9663d"
+      "file": "parcel-3-DcBsnTcn.js",
+      "bytes": 541757,
+      "sha256": "4447e3e89dd476083edc4668b53d39c87a03a812f67e54791cbc87c51f55d7e4"
     },
     {
-      "file": "parcel-4-W-fkr8az.js",
-      "bytes": 626605,
-      "sha256": "c55f3305899678bd9141c9c8932ec9a46e251ba4be14d3f3dc710aef960910d6"
+      "file": "parcel-4-BU5du78g.js",
+      "bytes": 640763,
+      "sha256": "373f29226ec95cba235aa2c2d9ef7fe0afc6cccd82898d9b7e4d45657d2d2ccc"
     },
     {
-      "file": "parcel-5-CX8okCfJ.js",
-      "bytes": 878545,
-      "sha256": "eee1af963838f117c161075782c612d2d712ae46ae4e96d76b3119841e426ceb"
+      "file": "parcel-5-BaBvWt8d.js",
+      "bytes": 887715,
+      "sha256": "e8f19a506b8631d87d57fc50d3bf9d6b9d5f80bce2f542ef89bc775311dd8edc"
     },
     {
-      "file": "picture-C-fZSAO9.js",
-      "bytes": 232312,
-      "sha256": "d75e47be0a1683714206125680f39ce52ee13d9e031f0d5ea2bd5a65602bd096"
+      "file": "picture-B746myhn.js",
+      "bytes": 242763,
+      "sha256": "57a3f2139395720f814322c18f130ab66dd0d82203962df239b80bf670a0a558"
     },
     {
-      "file": "praga-D0Kyt3Fj.js",
+      "file": "praga-iuDtQBOo.js",
       "bytes": 92917,
-      "sha256": "c5415116bc2da75e7025388e9722fe6a53b892945fd3737da883da814335db3e"
+      "sha256": "ef34e33f483f01e49c4399d0e8aff77c50e85a9e40bbe0a3f782d7df31529722"
     },
     {
-      "file": "sariyer-DR83WlzI.js",
+      "file": "sariyer-Dtu0REjU.js",
       "bytes": 102785,
-      "sha256": "c3c1006b09a1565f4e98713fd2297f43338eb465dd38de14837a5c3f3941d6b1"
+      "sha256": "202ddedff7cb0c84bb27e6faeeefe3436666d0472ddebb8ea5932db73814e66d"
     },
     {
-      "file": "shared-B5A7EHRs.js",
-      "bytes": 108843,
-      "sha256": "854f9e9c5fbbf6ff80c2cb6bd746b1f554f0c01e48d2f9e214f0d87ba9e2ab16"
+      "file": "shared-DRAY20Y8.js",
+      "bytes": 108602,
+      "sha256": "3f6e9f44d9d8e3ae4a0ad3bfe8201f69b45d28310a7c47893a5ace748a52cb1c"
     },
     {
-      "file": "sincan-BKyPtjFQ.js",
+      "file": "sincan-G2N7sssu.js",
       "bytes": 93928,
-      "sha256": "682a674b747fea39bf863412d4e89647b309feadab122cfe7986cf563b037d11"
+      "sha256": "5412b18c27cfaff8d352cfb55a9f7951337ee1f20414ac818aa568aeb38835ec"
     },
     {
-      "file": "sisli-Daufmxn9.js",
+      "file": "sisli-BWfSb0Bz.js",
       "bytes": 96012,
-      "sha256": "6637eb9f6eb33276cc97c10bee2a914efb923471d01b69cc09b9ebadae79a9f8"
+      "sha256": "4e1d2c150d8507a83cc2ddb27b4a4d8d73018954e6673417bf03b0f0a84c07b4"
     },
     {
-      "file": "srodmiescie-s-FFV6CA.js",
+      "file": "srodmiescie-BPBR0pSx.js",
       "bytes": 85731,
-      "sha256": "dfa1815bde88adcad16cd01e50d8d07438a1b18e112dd0c2e7be2dd3e75b922c"
+      "sha256": "30d720f9d7dc3747ce55ca73a2616b725651534564a11fadda387f981d9c0c28"
     },
     {
-      "file": "staremiasto-BaiWXGAI.js",
+      "file": "staremiasto-brm2Aw__.js",
       "bytes": 93147,
-      "sha256": "32851cdd7ab39822da796b3a529a27c167bc3fca3200fbbad1773737de5a3888"
+      "sha256": "fdafa3489d19849186600416bf08fe36575aed30fe85bf694ca30f395f2068a6"
     },
     {
-      "file": "street-CDiAQ_dm.js",
-      "bytes": 441083,
-      "sha256": "f5a553f9155ea60cdf3979830d93678b61ed3aedd39bc7214729fbe44079bb52"
+      "file": "street-rBrB9JRX.js",
+      "bytes": 430142,
+      "sha256": "acb0f77e861664bbbfd033d4524c5cd5b8532f7a1472833b29a6e1958087768f"
     },
     {
-      "file": "sultanahmet-DIHVBTEH.js",
+      "file": "sultanahmet-BFXzdX3G.js",
       "bytes": 117677,
-      "sha256": "8ef13ea0137811d33bbb2ac15014e9537ee2bc94a4f1f55d548b777064502440"
+      "sha256": "a8e97aa4d519cca0a8fb6f27bc6b46edefd4e52331171cc0d5208802ea38b6bf"
     },
     {
-      "file": "ulus-Dl8CH6za.js",
+      "file": "ulus-C8xfWWUY.js",
       "bytes": 107320,
-      "sha256": "75bf90d46484375536bd46ec5817939e408e1ad37c6eef0c14be08096546bf36"
+      "sha256": "a4fa58950d43dd2e62687218d433a2296cf688cf270c74a2d770c0b5b097b8da"
     },
     {
-      "file": "umraniye-sCy3dh9r.js",
+      "file": "umraniye-DJ_xqFFr.js",
       "bytes": 99920,
-      "sha256": "6647416e2e43f2e190fb770b9fadaa5281ec78656bdd40705eabca63948a153b"
+      "sha256": "600e33395e04852222efd8dc96d37d6a553786908952877b421189f9f08baa7b"
     },
     {
-      "file": "uskudar-DdKGd75S.js",
+      "file": "uskudar-B_QCJBe9.js",
       "bytes": 108528,
-      "sha256": "da26eb0f925744c9b8a7c23c4c2629af272780b610526a42228cee86fa5194f6"
+      "sha256": "44ffbebd3837142f988387e9825e6aefea5f9463277a208525579908ac336a83"
     },
     {
-      "file": "wilanow-IPHfabAc.js",
+      "file": "wilanow-Dgg70GN3.js",
       "bytes": 93719,
-      "sha256": "c1ac9c6cdad4da56c0eccb4c204b6eaef7e43c5782a724875e580341a90a8b7c"
+      "sha256": "2f70cc6b5c315c7370ce0dc093649d9fce19641250193d0ab404291be879d4aa"
     },
     {
-      "file": "wola-Cug53VO9.js",
+      "file": "wola-CeWurA3Y.js",
       "bytes": 93956,
-      "sha256": "e7100fb6fe7bf4244b915be88322cc477c7f62af0c3c4d1f10701ae1b1f071e7"
+      "sha256": "ada17ab1d15f60e1f304765b6bdb9587669a7a15f7c49e0c3dd3b640f0ad6a0d"
     },
     {
-      "file": "world-ByL7pIv9.js",
-      "bytes": 8357,
-      "sha256": "ca7439b2ef355c592767b2b07598ee30d7cba0226662f88a00fa24d412b9c516"
+      "file": "world-Bj82qghU.js",
+      "bytes": 8757,
+      "sha256": "bf2279b29d12abd7c29ca1173dcb18e31526d9c56b68eebc071e53adcec9c075"
     },
     {
-      "file": "yenimahalle-CcXU9zBH.js",
+      "file": "yenimahalle-Bu30DiGk.js",
       "bytes": 97231,
-      "sha256": "f19176dbc3e80186aef76814c82b02253c72548f6f49e7d9d5ff142cc758ccdb"
+      "sha256": "2b7d8c69522b7e0737f58fe8dedf50a16b2934571bf9cd5cd741684ce7d82dad"
     },
     {
-      "file": "zoliborz-Bk7l2MkG.js",
+      "file": "zoliborz-DEMAW7YS.js",
       "bytes": 92228,
-      "sha256": "aeac0f71296f01b235eab00c770d02850d894bd5e55aff4dc4f72ae9fa81ed03"
+      "sha256": "b2360efd5d891444d70cdfa02fcd7c1b7185ce1442a68ff013287c8b1f20dc01"
     },
     {
       "file": "LICENSES.txt",

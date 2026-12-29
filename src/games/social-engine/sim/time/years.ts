@@ -4,6 +4,7 @@
 // and the meals are put down as they were in the month that was lived, the neighbours stay as they were left, and nobody sets off for
 // anywhere. Of all that comes up, the few things that are nobody else's to answer are asked; the rest is answered as a calm person would,
 // and some of it is told afterwards.
+import { burasi, semtiOf } from "../yer.ts";
 import type { Attr, Shop, World } from "../../core/types.ts";
 import { DAY, TPM, dateOf, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { hash } from "../../core/rng.ts";
@@ -97,6 +98,9 @@ function begin(w: World, y: Paper, pass: Pass): void {
   y.kids = Math.min(1, ((p.done.cocukla ?? 0) - (pass.start.done.cocukla ?? 0)) / days);
   y.taught = ATTRS.map((a): [Attr, number] => [a, ((learnt(p, a) - (pass.start.learnt[a] ?? 0)) / days / quick(p)) * (p.career.job ? 0.5 : 0.9)]).filter(([, v]) => v > 0.05);
   y.warm = w.npcs.map((n): [string, number] => [n.id, ((n.rel.player ?? 0) - (pass.start.rel[n.id] ?? 0)) / days]).filter(([, v]) => v > 0.01);
+  // whoever lives in the same streets and was not run into in those weeks is run into in the rest of the year, though not as often as the others
+  const orta = y.warm.reduce((t, [, v]) => t + v, 0) / Math.max(1, y.warm.length);
+  for (const n of w.npcs) if (n.hidden !== "away" && (n.rel.player ?? 0) >= 0 && semtiOf(n) === burasi(w) && !y.warm.some(([id]) => id === n.id)) y.warm.push([n.id, orta * 0.15]);
   y.shop = structuredClone((p.shop?.log ?? []).filter((q) => q.d >= dayOf(pass.from)));
   for (const q of [...p.phone.meets]) callOff(w, q.who);
   p.phone.gig = null;
