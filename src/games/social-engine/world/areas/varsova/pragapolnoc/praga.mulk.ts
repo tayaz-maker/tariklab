@@ -4,7 +4,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "prg.mulk", ad: "Koltuk Kabuğu", kisa: "döşemeci", x: 86.5, y: 20.5, yer: "prg.mulk", fiyat: 240000, gelir: 1150,
+  id: "prg.mulk", ad: "Koltuk Kabuğu", kisa: "döşemeci", x: 107.5, y: 20.5, yer: "prg.mulk", fiyat: 240000, gelir: 1150,
   aylar: [0.8, 0.8, 1, 1.1, 1.2, 1.3, 1, 0.9, 1.2, 1.1, 0.9, 0.7], bakan: "prg.arkadiusz",
   satilik: [
     "Vitrinde tek kollu bir berjer oturuyor. Arek “Öteki kolu yolda,” dedi. Altı yıldır yoldaymış.",

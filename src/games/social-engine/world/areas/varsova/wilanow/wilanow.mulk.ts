@@ -4,7 +4,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "wil.mulk", ad: "Yağmur Payı", kisa: "şemsiyeci", x: 33.5, y: 20.5, yer: "wil.mulk", fiyat: 350000, gelir: 1620,
+  id: "wil.mulk", ad: "Yağmur Payı", kisa: "şemsiyeci", x: 19.5, y: 19.5, yer: "wil.mulk", fiyat: 350000, gelir: 1620,
   aylar: [0.7, 0.7, 0.9, 1.2, 1.2, 1.2, 1.2, 1, 1.1, 1.2, 1, 0.7], bakan: "wil.gustaw",
   satilik: [
     "Kovada otuz sahipsiz şemsiye var. Pan Gustaw “Güneş açınca unutulurlar,” dedi, gökyüzüne kırgın baktı.",

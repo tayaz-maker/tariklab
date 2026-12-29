@@ -66,7 +66,97 @@ function kamienica(x: number, w: number, y: number, alt: number, renk: string, k
   ];
 }
 
+// Foreshorten the Barss side of the square so the cobbles at its four corners stay visible.
+function barss(x: number, w: number, y: number, kolor: string, dach: string): Komut[] {
+  const a = x + Math.floor(w / 2);
+  return [
+    ["blok", x, y, w, 73 - y, kolor], ["cati", x, y - 13, w, 14, dach, 3, "kiremit"],
+    ["blok", x + 4, y - 15, 4, 8, "#8a5645"], ["r", x + 3, y - 15, 6, 1, KOYU],
+    ["alinlik", a - 5, y - 11, 10, 5, TAS], ["r", a - 4, y - 6, 8, 6, TAS], ["cam", a - 2, y - 6, 4, 6, BORDO],
+    ["r", x, y + 1, w, 1, AK], ["r", x, y + 2, w, 1, ton(kolor, 0.73)],
+    ...her([y + 5, 38, 48], v => her([x + 6, a, x + w - 7], u => [
+      ["cam", u - 2, v, 5, 7, TAS], ["r", u - 3, v + 7, 7, 1, AK],
+    ])),
+    ["r", x, 56, w, 2, ton(kolor, 0.74)], ["r", x + 1, 57, w - 2, 1, TAS],
+    ["e", a, 64, 6, 5, TAS], ["r", a - 6, 64, 12, 9, TAS],
+    ["e", a, 64, 4, 4, KOYU], ["r", a - 4, 64, 8, 9, KOYU], ["r", a - 3, 65, 6, 8, "#693c34"],
+    ["r", a, 65, 1, 8, KOYU], ["p", a - 1, 68, BAL],
+    ...her([x + 3, x + w - 7], u => [["cam", u, 61, 5, 8, TAS]]),
+  ];
+}
+
+// Stagger the two walls of the former moat, with a round flanking tower on the bend.
+function mur(w: number, end: number, bend: number): Resim {
+  return {
+    w: w + 2, h: 89, ox: -1, oy: -89,
+    ciz: [
+      ...her(dizi(w / 10, 1, 10), x => {
+        const y = Math.round(28 + 11 * Math.abs((x - bend) / w));
+        return [
+          ["tugla", x, y, 10, 76 - y, "#954734"], ["tugla", x + 1, y - 6, 6, 8, "#b35537"],
+          ["r", x + 1, y - 7, 6, 1, "#642933"], ["r", x, y + 6, 10, 2, "#622b29"],
+          ["r", x + 3, y + 14, 2, 7, KOYU], ["r", x + 5, y + 14, 1, 7, "#e08b57"],
+          ["tugla", x, y + 28, 10, 56 - y, "#bf6347"], ["r", x, y + 28, 10, 2, "#f2b181"],
+          ["r", x, 82, 10, 3, "#603132"],
+        ];
+      }),
+      ["govde", end - 15, 17, 30, 65, "#b35c42"], ["e", end, 82, 15, 4, "#884136"],
+      ["tugla", end - 14, 12, 28, 9, "#bf6841"], ["r", end - 14, 20, 28, 2, "#632e31"],
+      ...her([-12, -5, 2, 9], dx => [["blok", end + dx, 6, 5, 9, "#bc5b39"]]),
+      ...her([-8, 6], dx => her([29, 57], y => [["r", end + dx, y, 3, 9, KOYU], ["r", end + dx + 3, y, 1, 10, "#e59b72"]])),
+      ["r", end - 15, 46, 30, 2, "#723331"], ["r", end - 15, 48, 30, 1, "#da8b66"],
+      ["tugla", end - 10, 70, 7, 17, "#ab533e"], ["r", end - 11, 68, 9, 3, "#dc9563"],
+    ],
+    gece: [["r", end - 10, 70, 7, 1, BAL]], isiyan: true, projektor: [[end - 6, 77, 38, "#ff945f"]],
+  };
+}
+
 export const YAPILAR: Record<string, Resim> = {
+  koruluk: mur(100, 19, 0),
+  kuleli: mur(100, 76, 100),
+  hendek: mur(40, 20, 0),
+  barss: {
+    w: 100, h: 75, ox: 0, oy: 0,
+    ciz: [
+      ...barss(1, 34, 22, "#b76450", "#884338"),
+      ...barss(35, 31, 18, "#e3c6a2", "#7c473c"),
+      ...barss(66, 33, 23, "#b9a798", "#a54f43"),
+      ...her([32, 68], x => fener(x, 61)),
+    ],
+    gece: her([32, 68], x => [["r", x - 2, 62, 4, 5, BAL]]), isiyan: true, projektor: [[32, 64, 18, BAL], [68, 64, 18, BAL]],
+  },
+  zakrzewski: {
+    w: 80, h: 130, ox: 0, oy: 0,
+    ciz: [
+      ...kamienica(1, 39, 25, 127, "#b69a69", 3, 1), ...kamienica(40, 39, 33, 127, "#a3a697", 3, 0),
+      ...her([50, 71, 92], y => her([8, 20, 31], x => [
+        ["e", x, y, 3, 3, "#714436"], ["p", x, y, AK], ["r", x, y - 2, 1, 2, BAL],
+      ])),
+      ...fener(40, 106),
+    ],
+    gece: [["r", 38, 107, 4, 5, BAL]], isiyan: true, projektor: [[40, 109, 21, BAL]],
+  },
+  brama: {
+    w: 80, h: 110, ox: 0, oy: 0,
+    ciz: [
+      ...kamienica(1, 78, 21, 107, "#baa18d", 3, 0),
+      ["kemer", 22, 72, 36, 35, "#e6c598"], ["e", 40, 88, 14, 13, KOYU],
+      ["r", 26, 88, 28, 20, KOYU], ["e", 40, 92, 8, 8, "#c08557"],
+      ["r", 32, 92, 16, 15, "#97664e"], ["r", 36, 90, 6, 8, "#6c4135"],
+      ["r", 32, 100, 16, 6, "#c4a38b"], ["l", 27, 107, 33, 101, "#74576c"], ["l", 52, 107, 47, 101, "#74576c"],
+      ...her([18, 62], x => fener(x, 81)),
+    ],
+    gece: her([18, 62], x => [["r", x - 2, 82, 4, 5, BAL]]), isiyan: true, projektor: [[40, 90, 32, BAL]],
+  },
+  semsiye: {
+    w: 39, h: 30, ox: -6, oy: -30, sh: [20, 25, 17, 4],
+    ciz: [
+      ["r", 19, 10, 2, 17, BORDO], ["e", 20, 24, 10, 3, "#906748"],
+      ["e", 20, 23, 9, 2, "#f9e8c1"], ["r", 14, 20, 4, 3, AK], ["r", 25, 20, 2, 4, BAL],
+      ["alinlik", 2, 3, 35, 11, "#e5d4bd"], ["alinlik", 10, 3, 19, 11, "#fff7e0"],
+      ...her([3, 10, 17, 24, 31], x => [["e", x + 2, 14, 4, 2, TAS]]), ["r", 19, 1, 2, 4, BORDO],
+    ],
+  },
   zamek: {
     w: 280, h: 196, ox: 0, oy: 0,
     ciz: [
@@ -148,6 +238,7 @@ export const YAPILAR: Record<string, Resim> = {
           ...her([33, 55, 72].filter(v => v > y + 7), v => [["r", x - 4, v, 8, 2, BORDO]]),
         ];
       }),
+      ["r", 79, 1, 3, 11, "#463336"], ["r", 76, 3, 9, 2, "#463336"], ["r", 80, 1, 1, 10, BAL],
       ["tugla", 10, 82, 140, 96, "#ae5942"], ...silme(8, 81, 144, "#713c38"),
       ...her([35, 80, 125], x => {
         const h = x === 80 ? 37 : 54, c = x === 80 ? BORDO : TAS;
@@ -171,7 +262,7 @@ export const YAPILAR: Record<string, Resim> = {
   anna: {
     w: 160, h: 142, ox: 0, oy: 0,
     ciz: [
-      ["tas", 11, 32, 138, 104, "#dabc8d"], ["blok", 39, 21, 82, 26, "#ebd8b9"],
+      ["tas", 11, 32, 138, 104, "#e8d0a7"], ["blok", 39, 21, 82, 26, "#ebd8b9"],
       ...her(dizi(4, 0, 1), i => [["blok", 70 - i * 9, 4 + 5 * i, 20 + i * 18, 5, TAS]]),
       ["e", 80, 80, 22, 23, "#b7966d"], ["r", 58, 80, 44, 56, "#b7966d"],
       ["e", 80, 80, 19, 21, "#ead6af"], ["r", 61, 80, 38, 56, "#ead6af"],
@@ -246,28 +337,31 @@ export const YAPILAR: Record<string, Resim> = {
     isiyan: true, projektor: [[66, 100, 16, BAL], [132, 100, 16, BAL]],
   },
   schodki: {
-    w: 140, h: 136, ox: 0, oy: 0,
+    w: 60, h: 75, ox: 0, oy: 0,
     ciz: [
-      ["blok", 36, 16, 69, 115, "#dbab7f"], ["cati", 35, 5, 72, 14, BORDO, 8, "kiremit"],
-      ...pencereler(59, 83, 2, [22], 8, 12, TAS), ["r", 21, 38, 98, 94, "#60545c"],
-      ...her(dizi(19, 0, 1), i => {
-        const x = 58 - i * 2, y = 39 + i * 5;
-        return [["r", x, y, 140 - 2 * x, 2, i % 4 ? "#cdc1b3" : AK], ["r", x, y + 2, 140 - 2 * x, 2, "#8f8182"]];
-      }),
-      ...her(dizi(128, 0, 1), y => {
-        const u = Math.round(y * 0.28);
-        return [["r", 4, y + 5, 51 - u, 1, "#c8866f"], ["r", 85 + u, y + 5, 51 - u, 1, "#e2c39d"]];
-      }),
-      ...her([11, 121], x => [["cam", x, 31, 9, 22, TAS], ["cam", x, 76, 9, 21, "#a2786b"]]),
-      ["l", 18, 117, 53, 49, "#3c3140"], ["l", 118, 114, 87, 48, "#3c3140"],
-      ...her([0, 1, 2], i => {
-        const x = 53 - 11 * i, y = 33 + 25 * i;
-        return [["l", x - 15, y - 10, x, y - 6, KOYU], ...fener(x, y)];
-      }),
-      ...her(dizi(9, 0, 1), i => [["e", 90 + 3 * i, 21 + i * 6, 4 + i % 3, 6, i % 2 ? "#3d6236" : "#517946"]]),
+      ...barss(1, 29, 20, "#d49473", "#803c37"), ...barss(30, 29, 24, "#daba90", "#a14a3b"),
+      ...her(dizi(10, 0, 1), i => [["e", 56 + i % 3 - 2, 25 + i * 4, 3, 4, i % 2 ? "#3d6236" : "#517946"]]),
+      ...fener(49, 59),
     ],
-    gece: her([0, 1, 2], i => [["r", 51 - 11 * i, 34 + 25 * i, 4, 5, BAL]]),
-    isiyan: true, projektor: [[53, 36, 15, BAL], [42, 61, 19, BAL], [31, 86, 23, BAL]],
+    gece: [["r", 47, 60, 4, 5, BAL]], isiyan: true, projektor: [[49, 63, 19, BAL]],
+  },
+  // Anchor at the head of the flight: walkers descend on top of the steps.
+  basamak: {
+    w: 40, h: 90, ox: 0, oy: 0,
+    ciz: [
+      ["r", 1, 1, 38, 88, "#7d7475"],
+      ...her(dizi(17, 0, 5), y => [
+        ["r", 3, y + 1, 34, 3, y % 15 === 0 ? "#e4d1b9" : "#cdbeb3"], ["r", 3, y + 4, 34, 1, "#9d8a7a"],
+        ["p", 7 + y % 26, y + 2, "#8c7876"],
+      ]),
+      ...her([2, 35], x => [
+        ["r", x, 1, 3, 86, "#53404a"], ["r", x, 1, 1, 86, "#cab191"],
+        ...her([6, 26, 46, 66, 84], y => [["r", x - 1, y, 5, 3, KOYU], ["p", x + 1, y, AK]]),
+      ]),
+      ...her([9, 44, 71], y => [["l", 1, y, 7, y - 2, KOYU], ...fener(7, y)]),
+    ],
+    gece: her([9, 44, 71], y => [["r", 5, y + 1, 4, 5, BAL]]),
+    isiyan: true, projektor: [[7, 12, 14, BAL], [7, 47, 14, BAL], [7, 74, 14, BAL]],
   },
   mulk: {
     w: 120, h: 125, ox: 0, oy: 0,
@@ -289,8 +383,10 @@ export const YAPILAR: Record<string, Resim> = {
       ...her(dizi(4, 0, 1), i => [["blok", 10 - 3 * i, 98 + i * 3, 24 + 6 * i, 3, "#988d8b"]]),
       ["tas", 13, 79, 18, 20, "#bcafa1"], ["blok", 16, 81, 12, 14, "#544841"],
       ...her([84, 87, 90], y => [["r", 18, y, 8, 1, "#8c7663"]]),
-      ["govde", 18, 32, 8, 44, "#d0b79e"], ...silme(13, 75, 18, "#655646"),
-      ["blok", 15, 26, 14, 8, "#444042"], ["blok", 12, 22, 20, 5, "#aaa090"],
+      ["e", 22, 87, 3, 4, "#8e7555"], ["r", 21, 84, 2, 5, BAL],
+      ["govde", 18, 32, 8, 44, "#b5ad9e"], ...silme(13, 75, 18, "#655646"),
+      ["blok", 15, 26, 14, 8, "#444042"], ["blok", 12, 22, 20, 5, "#877a6a"],
+      ...her([15, 19, 23, 27], x => [["e", x, 28, 2, 2, "#605849"], ["p", x, 27, "#ceaa66"]]),
       // A bronze finial on a narrow plinth, with a slanting cross.
       ["alinlik", 16, 8, 11, 12, "#394541"], ["e", 21, 8, 2, 3, "#313338"],
       ["r", 19, 18, 6, 4, "#38403e"], ["l", 22, 11, 27, 14, "#414441"], ["l", 26, 21, 31, 2, "#313338"],
