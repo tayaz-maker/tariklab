@@ -1,6 +1,9 @@
 // Standalone Chromium regression. Exercise the real controls, styles and hit testing without a timed story.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
@@ -62,13 +65,18 @@ test("decision costs and the ending balance are readable as soon as Continue can
 });
 
 test("rotation discards the previous frame's stop labels before the next layout", async (t) => {
-  const { serve } = await import(new URL("../../../../scripts/social-engine/serve.mjs", import.meta.url).href);
-  const server = await serve();
-  t.after(() => { server.close(); });
+  // Use the preview server's own entry point and ephemeral port. Only its loopback origin is allowed.
+  const script = fileURLToPath(new URL("../../../../scripts/social-engine/serve.mjs", import.meta.url));
+  const server = spawn(process.execPath, [script], { env: { ...process.env, SE_PORT: "0" } });
+  t.after(() => { server.kill(); });
+  const [line] = await once(server.stdout, "data", { signal: AbortSignal.timeout(10000) });
+  const base = new URL(line.toString().trim());
+  assert.equal(base.hostname, "127.0.0.1");
   const browser = await chromium.launch({ args: ["--mute-audio"] });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true });
-  await page.goto(`http://127.0.0.1:${server.address().port}/games/social-engine/index.html?qa=1&seed=42`);
+  await page.route("**/*", (route) => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
+  await page.goto(new URL("index.html?qa=1&seed=42", base).href);
   await page.tap("#new");
   await page.tap("#quick");
   await page.waitForSelector("#hud");
