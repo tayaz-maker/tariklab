@@ -4,7 +4,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "srd.talerz", tur: "lezzet", ad: "Süt Barı Papatya", x: 71.5, y: 20.5, yer: "srd.sutbari", saat: [hm(7), hm(15)], gunler: SIX,
+    id: "srd.talerz", tur: "lezzet", ad: "Süt Barı Papatya", x: 72.5, y: 20.5, yer: "srd.sutbari", saat: [hm(7), hm(15)], gunler: SIX,
     karsila: ["Halina, “Ruskie bitti,” dedi. Arkadaki adam tepsisini indirdi. “Peynirliyi ne zaman çıkarırsın?”", "Camın arkasındaki yazılar değişiyor. Tebeşir bitince fiyat listesi de bitti."],
     isler: [
       { id: "pierogi", ad: "Soğanlı pierogi söyle", dk: 20, tl: 7, etki: "m5",
@@ -46,7 +46,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "srd.bodrum", tur: "kulup", ad: "Kulüp Bodrum", x: 102.5, y: 9.5, yer: "srd.kulup", saat: [hm(21), hm(3)], gunler: 48,
+    id: "srd.bodrum", tur: "kulup", ad: "Kulüp Bodrum", x: 101.5, y: 7.5, yer: "srd.kulup", saat: [hm(21), hm(3)], gunler: 48,
     karsila: ["Vestiyerin sırası merdivene dayanmış. İçeriden her bas vuruşunda askılar birbirine çarpıyor.", "Kapıda bir adam ayakkabısını bağlıyor. Müziğin arasına tam iki düğüm sığdı."],
     isler: [
       { id: "ritim", ad: "Kırık ritmi yakala", dk: 40, enerji: 6, tl: 12, zar: ["beden",4], etki: "m8", olmazEtki: "m-1",
@@ -57,7 +57,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "srd.salon", tur: "muze", ad: "Ulusal Müze", x: 106.5, y: 20.5, yer: "srd.muze", saat: [hm(10), hm(18)],
+    id: "srd.salon", tur: "muze", ad: "Ulusal Müze", x: 107.5, y: 20.5, yer: "srd.muze", saat: [hm(10), hm(18)],
     karsila: ["İçeri girince tramvayın sesi kesildi. Dışarıdaki hızını alman iki salon sürdü.", "Gardıroba paltoyu verdin. Görevli gülümsedi. “Cepler de sergiye dahil mi?”"],
     isler: [
       { id: "fresk", ad: "Faras salonunu dolaş", dk: 45, tl: 15, etki: "m7",
