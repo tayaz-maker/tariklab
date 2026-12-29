@@ -357,11 +357,12 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
   for (const m of marks) reserve(m.x, m.y - (m.goal ? 0.7 : 0), m.pic ? 7 * Math.round(k * dpr / 5) / dpr + k * 0.4 : k * 1.25);
   function label(x: number, y: number, width: number, height: number): [number, number] {
     const [a, b] = at(x, y), rx = width / 2 + dpr, ry = height / 2 + dpr;
-    for (let i = 0; i <= 6; i++) for (const sign of [1, -1]) {
-      const v = Math.round(b + sign * i * 8 * dpr);
-      if (v < ry || v + ry > cv.height || occupied.some((q) => Math.abs(a - q.x) < rx + q.rx && Math.abs(v - q.y) < ry + q.ry)) continue;
-      occupied.push({ x: a, y: v, rx, ry });
-      return [a, v];
+    // (up and down first; where a corner is full, a little to either side as well)
+    for (const yan of [0, 14, -14, 28, -28, 44, -44]) for (let i = 0; i <= (yan ? 4 : 6); i++) for (const sign of [1, -1]) {
+      const u = Math.round(a + yan * dpr), v = Math.round(b + sign * i * 8 * dpr);
+      if (v < ry || v + ry > cv.height || occupied.some((q) => Math.abs(u - q.x) < rx + q.rx && Math.abs(v - q.y) < ry + q.ry)) continue;
+      occupied.push({ x: u, y: v, rx, ry });
+      return [u, v];
     }
     return [a, b];
   }
