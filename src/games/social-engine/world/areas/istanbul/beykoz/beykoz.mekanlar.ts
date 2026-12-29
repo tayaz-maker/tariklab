@@ -23,7 +23,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "byk.kule", tur: "manzara", ad: "Hisar dibinde seyir", x: 18.5, y: 9.5, yer: "byk.hisar", saat: [hm(8), hm(21)],
+    id: "byk.kule", tur: "manzara", ad: "Hisar dibinde seyir", x: 37.5, y: 20.5, yer: "byk.hisar", saat: [hm(8), hm(21)],
     karsila: ["Taşın serinliği sırtından gömleğine çıkıyor.", "Surun kıyısında dürbünlü bir adam, geçen gemilerin boyunu tahmin ediyor."],
     isler: [
       { id: "iz", ad: "Akıntıya bir yaprak bırak", dk: 20, etki: "m4 zi1",
@@ -45,7 +45,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "byk.tat", tur: "lezzet", ad: "Eylül’de Kanlıca yoğurdu", x: 71.5, y: 20.5, yer: "byk.yogurthane", saat: [hm(8), hm(22)],
+    id: "byk.tat", tur: "lezzet", ad: "Eylül’de Kanlıca yoğurdu", x: 63.5, y: 20.5, yer: "byk.yogurthane", saat: [hm(8), hm(22)],
     karsila: ["Cam kâse masaya geldi. Pudra şekeri bakır kapta.", "Ercan kâseyi tezgâha ters koydu. Tek damla düşmedi."],
     isler: [
       { id: "seker", ad: "Pudra şekeri ele", dk: 15, tl: 3, etki: "t8 m4",
@@ -76,7 +76,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "byk.kasir", tur: "muze", ad: "Küçüksu Kasrı", x: 6.5, y: 9.5, yer: "byk.kucuksu", saat: [hm(9), hm(17)],
+    id: "byk.kasir", tur: "muze", ad: "Küçüksu Kasrı", x: 6.5, y: 20.5, yer: "byk.kucuksu", saat: [hm(9), hm(17)],
     karsila: ["İçeri girenler tavana bakacağım diye eşiğe takılıyor.", "Görevli bir çift galoş uzattı. Parkeler ayağının altında ince ince konuşuyor."],
     isler: [
       { id: "oyma", ad: "Taş süsleri deftere al", dk: 35, tl: 5, etki: "zi1 m4",
