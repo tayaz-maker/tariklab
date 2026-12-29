@@ -3,7 +3,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "ort.koz", tur: "lezzet", ad: "Köz Patates", x: 54.5, y: 9.5, yer: "ort.mulk", saat: [hm(11), hm(1)],
+    id: "ort.koz", tur: "lezzet", ad: "Köz Patates", x: 47.5, y: 9.5, yer: "ort.mulk", saat: [hm(11), hm(1)],
     karsila: ["“Say, ben koyayım.” Yusuf kaşığı tezgâhta bekletiyor.", "Kapak elinde kaldı. Kumpirin iki yanı yan yana gelmiyor."],
     isler: [
       { id: "kasar", ad: "Kaşarı sıcakken karıştır", dk: 20, tl: 9, etki: "t28 m4",
@@ -24,7 +24,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "ort.davet", tur: "dugun", ad: "Yalıda düğün", x: 86.5, y: 20.5, yer: "ort.esma", saat: [hm(16), hm(1)],
+    id: "ort.davet", tur: "dugun", ad: "Yalıda düğün", x: 72.5, y: 20.5, yer: "ort.esma", saat: [hm(16), hm(1)],
     karsila: ["Tuğla duvarın içinden bir cam duvar daha çıktı. İkisinin arasında kadınlar fotoğraf çektiriyor.", "Masalarda küçük kâğıt kayıklar var. Her yelkende bir isim."],
     isler: [
       { id: "kurdele", ad: "Oya’yla kurdeleleri düzelt", dk: 20, biri: "ort.oya", etki: "b3 m3",
@@ -45,7 +45,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "ort.kopuk", tur: "bar", ad: "Köpük", x: 103.5, y: 20.5, yer: "ort.bar", saat: [hm(18), hm(3)],
+    id: "ort.kopuk", tur: "bar", ad: "Köpük", x: 102.5, y: 20.5, yer: "ort.bar", saat: [hm(18), hm(3)],
     karsila: ["Boş şişelerden avizenin gölgesi duvarda dönüyor.", "Nil tebeşiri uzattı. Sıradaki şarkının yerinde üç nokta var."],
     isler: [
       { id: "istek", ad: "Nil’e bir istek yaz", dk: 20, biri: "ort.nil", etki: "b3 m4",
