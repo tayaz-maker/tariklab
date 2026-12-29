@@ -48,7 +48,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "beb.ezme", tur: "lezzet", ad: "Çağla Ezmesi", x: 67.5, y: 20.5, yer: "beb.badem", saat: [hm(8), hm(20)],
+    id: "beb.ezme", tur: "lezzet", ad: "Çağla Ezmesi", x: 66.5, y: 20.5, yer: "beb.badem", saat: [hm(8), hm(20)],
     karsila: ["Tezgâhta gümüş bir bıçak, bıçağın ucunda küçücük bir tadımlık.", "Badem kokusu kapıdan çıkmış, sıradakilere yer göstermiş."],
     isler: [
       { id: "paket", ad: "Küçük kutudan al", dk: 15, tl: 8, etki: "t14 m4",
@@ -58,7 +58,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "beb.muze", tur: "muze", ad: "Aşiyan Müzesi", x: 112.5, y: 9.5, yer: "beb.asiyan", saat: [hm(9), hm(17)], gunler: 126,
+    id: "beb.muze", tur: "muze", ad: "Aşiyan Müzesi", x: 115.5, y: 9.5, yer: "beb.asiyan", saat: [hm(9), hm(17)], gunler: 126,
     karsila: ["Basamakların bittiği yerde küçük bir ev. Penceresinde kocaman bir Boğaz var.", "Döşemenin bir tahtası her ziyaretçinin gelişini haber veriyor."],
     isler: [
       { id: "oda", ad: "Ahmet’le çalışma odasına çık", dk: 35, biri: "beb.ahmet", etki: "b4 zi1",
@@ -88,7 +88,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "beb.pus", tur: "bar", ad: "Pus", x: 91.5, y: 20.5, yer: "beb.bar", saat: [hm(18), hm(3)],
+    id: "beb.pus", tur: "bar", ad: "Pus", x: 88.5, y: 20.5, yer: "beb.bar", saat: [hm(18), hm(3)],
     karsila: ["Barın camına bir sandal çizmişler. İçerisi ısındıkça siliniyor.", "Simge boş tabureyi ayağıyla yaklaştırdı."],
     isler: [
       { id: "buz", ad: "Buzlu limonata al", dk: 15, tl: 6, etki: "m3",
