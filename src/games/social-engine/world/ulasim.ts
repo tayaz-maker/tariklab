@@ -237,9 +237,10 @@ function girisler(il: string, s: Durak): [string, number][] {
 }
 /** Compare complete trips including the walks, keeping platform names and boarding count for the ticket. */
 const yollar = new Map<string, RayYolu | null>();
-export function semtRayi(il: string, a: Durak, b: Durak): RayYolu | null {
+export function semtRayi(il: string, a: Durak, b: Durak, kalkis?: string): RayYolu | null {
   let yol: RayYolu | null = null;
   for (const [x, u] of girisler(il, a)) for (const [y, v] of girisler(il, b)) {
+    if (kalkis && x !== kalkis) continue;
     const key = [il, x, y].join("|");
     if (!yollar.has(key)) yollar.set(key, rayla(il, x, y, 0));
     const t = yollar.get(key);

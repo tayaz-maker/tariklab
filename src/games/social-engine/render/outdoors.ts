@@ -100,6 +100,14 @@ export const createDecorations = () => {
   return about().decor.filter((d) => !active || (d.k !== "belediyeotobusu" && d.k !== "otobus")).map((d) => ({ ...d, th: thing(d.k, d.a ?? 0) }));
 };
 
+/** A Warsaw plate has two layers (the posts and the local enamel face).
+ * Move both behind the walker together while the board crosses their silhouette. */
+export function signDepth(kind: string, depth: number, x: number, width: number, player?: [number, number]): number {
+  if (!player || !(kind === "levha" || /^msi\d+$/.test(kind))) return depth;
+  const [px, py] = player;
+  return py <= depth && py >= depth - 42 && px > x - 8 && px < x + width + 8 ? py - 1 : depth;
+}
+
 export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof createDecorations>, laid: Piece[]): void {
   const { w, f, t, dt, tod, now, day, season, dark, kesik, raining, pv, ix, iy, X, Y, c, seen, nodes, bright, glows } = scene;
   const { posts, boats, buoys, flags } = about(),
@@ -121,13 +129,15 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
   const kar = season[3] > 0.35 ? Math.round(season[3] * 10) / 10 : 0;
   // (a board at the door of what is for sale, a lantern once it is somebody's)
   const isaret = allHere() && !f.posed ? ozelIsaret(w) : null;
+  const foot = f.showPlayer && !pv && !f.posed ? f.at("player", w.player.x, w.player.y) : null;
+  const walker: [number, number] | undefined = foot ? [X(foot[0]), foot[1] * CH] : undefined;
   for (const d of isaret ? [...decorations, isaret] : decorations) {
     const th = kar && (HERE.look?.resimler?.[d.k]?.w ?? 0) >= 100 ? thing(d.k, 0, kar) : d.th,
       dx = X(d.x) + th.ox,
       dy = Y(d.y) + th.oy,
       on = dark > 0.2 && !!th.lit && !(kesik && th.parlak);
     if (!seen(dx, dy, th.cv.width, th.cv.height)) continue;
-    nodes.push({ d: d.y * CH, draw: () => c.drawImage(on ? th.lit! : th.cv, dx, dy) });
+    nodes.push({ d: signDepth(d.k, d.y * CH, dx, th.cv.width, walker), draw: () => c.drawImage(on ? th.lit! : th.cv, dx, dy) });
     if (on && th.neon) {
       const [u, v, ww, hh, ink] = th.neon;
       bright.push([dx + u, dy + v, ww, hh]);

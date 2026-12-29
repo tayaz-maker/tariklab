@@ -28,6 +28,8 @@ kaynağı en alttadır.
 
 ## 0. Her pakette aynı olan
 
+**29 Aralık 2026 · Harita denetimi.** 47 semtte bina adlarına dokununca kapıya, durak adlarına dokununca ilgili durağa yürünür. Birbirine yakın adlar ve simgeler ayrıldı. Küçük harita seçilen hedefi izler. Varşova paspasları WEJŚCIE ve DOM yazar.
+
 **Bir mekanik ne zaman "Var" sayılır?** Altısı birden doğruysa:
 1. Haritada bir **yeri** var; yalnız menüden yapılmıyor.
 2. **Zaman** alıyor ve **bir bedeli** var (para, enerji, ad ya da ilişki).

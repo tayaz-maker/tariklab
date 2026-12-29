@@ -1,7 +1,9 @@
 // Daramcık from above: the little window in the corner and the big map that opens from it. The ground is painted once
 // for each size; people, marks and the player go on top.
 import type { World } from "../core/types.ts";
-import { CANAL, HERE, TRAM_XS, isHere, isHome, BUILDINGS, H, PROPS, SERVICES, T, W, homeOfTier, tileAt, venueAt, type Building, buildingById } from "../world/district.ts";
+import { CANAL, HERE, TRAM_XS, isOpen, roomAt, isHere, isHome, BUILDINGS, H, PROPS, SERVICES, T, W, homeOfTier, tileAt, venueAt, type Building, buildingById } from "../world/district.ts";
+import { beginMap, fit, mapHit, type Bounds, type Destination } from "./map-layout.ts";
+import { wayTo } from "../sim/path.ts";
 import { hash } from "../core/rng.ts";
 import { CH, CW, styleOf } from "../render/buildings.ts";
 import { type Frame, type Renderer, createRenderer } from "../render/renderer.ts";
@@ -27,9 +29,10 @@ import { START_MIN, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
 export type Mark = { x: number; y: number; col: string; goal?: boolean; /** A small picture in a frame instead of a ring: a friend's face, one's own scooter. */ pic?: HTMLCanvasElement };
 const COL = { sea: "#18539c", deep: "#122c6a", yard: "#21344b", cobble: "#bf8765", road: "#352950", alley: "#5a4b83", plaza: "#ebad6c", quay: "#7e91c1", pier: "#c4864a", grass: "#329968", bridge: "#d8c6a0", tea: "#c55445", rail: "#d8d5ef" };
 const MARGIN = 6;
-const TOP = 5; // the roofs of the next street, and room for a tower
+// The map frame includes the tallest spire and the far bank at Haydarpaşa.
+export const TOP = 6, BOTTOM = 4;
 const DIK = CH / CW; // a cell is as much lower than it is wide as in the street itself
-const TOPLAM = H + TOP;
+const TOPLAM = H + TOP + BOTTOM;
 
 function paint(k: number): HTMLCanvasElement {
   const cv = document.createElement("canvas");
@@ -166,10 +169,18 @@ export function haritaCiz(w: World): boolean {
   const q = resim;
   if (!q.r) return false;
   const oglen: World = { ...w, npcs: [], chats: [], cats: [], tick: (dayOf(m) * 1440 + hm(12, 30) - START_MIN) * TPM, weather: { ...w.weather, kind: "clear", from: 0, to: 0 } };
-  q.r.draw(oglen, { x: q.next * SERIT - MARGIN + SERIT / 2, y: (H - TOP) / 2 + 11 / CH, zoom: 1 }, 4000, bos);
+  q.r.draw(oglen, { x: q.next * SERIT - MARGIN + SERIT / 2, y: (H + BOTTOM - TOP) / 2 + 11 / CH, zoom: 1 }, 4000, bos);
   const c = q.cv.getContext("2d")!;
   c.drawImage(q.tuval!, q.next * SERIT * CW, 0);
-  bases.clear();
+  // Update only the new strip. Repainting the provisional map on every HUD tick
+  // used to draw every house and tree twenty-two times on entering a district.
+  for (const [scale, b] of bases) {
+    const x = Math.round(q.next * SERIT * scale), end = Math.round((q.next + 1) * SERIT * scale);
+    const ctx = b.getContext("2d")!;
+    ctx.imageSmoothingEnabled = scale < CW;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(q.tuval!, x, 0, end - x, b.height);
+  }
   if (++q.next * SERIT < EN) return true;
   // nothing of the workshop is kept
   q.tuval!.width = q.tuval!.height = 0;
@@ -195,20 +206,36 @@ const base = (k: number): HTMLCanvasElement => {
   return b;
 };
 
-/** The stops, in the colours their signs have in the street. */
-function stops(c: CanvasRenderingContext2D, l: Nokta[], z: number, at: (x: number, y: number) => [number, number]): void {
-  for (const q of l) {
-    const [X, Y] = at(q.x, q.y), cv = isaretPic(q.tur), x = Math.round(X - (cv.width * z) / 2), y = Math.round(Y - (cv.height * z) / 2);
+/** Keep the true location visible when two stops cannot share a badge. */
+type Pin = { q: Nokta; r: Bounds };
+function stops(c: CanvasRenderingContext2D, pins: Pin[], z: number, at: (x: number, y: number) => [number, number]): void {
+  for (const { q, r } of pins) {
+    const [x, y] = at(q.x, q.y);
+    if (x < 0 || y < 0 || x >= c.canvas.width || y >= c.canvas.height || (Math.abs(x - r.x) < r.rx && Math.abs(y - r.y) < r.ry)) continue;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(r.x, r.y);
+    c.lineWidth = 3 * z;
+    c.strokeStyle = "#130b1b";
+    c.stroke();
+    c.lineWidth = z;
+    c.strokeStyle = "#ffffff";
+    c.stroke();
+    square(c)(x, y, 2 * z, ISARET[q.tur].renk);
+  }
+  for (const { q, r } of pins) {
+    const cv = isaretPic(q.tur), x = Math.round(r.x - (cv.width * z) / 2), y = Math.round(r.y - (cv.height * z) / 2);
     c.fillStyle = "#130b1b";
     c.fillRect(x - z, y - z, (cv.width + 2) * z, (cv.height + 2) * z);
     c.drawImage(cv, x, y, cv.width * z, cv.height * z);
   }
 }
-function dots(c: CanvasRenderingContext2D, w: World, marks: Mark[], k: number, at: (x: number, y: number) => [number, number], now: number): void {
-  const sq = (x: number, y: number, r: number, col: string) => {
-    c.fillStyle = col;
-    c.fillRect(Math.round(x - r), Math.round(y - r), Math.round(r * 2), Math.round(r * 2));
-  };
+const square = (c: CanvasRenderingContext2D) => (x: number, y: number, r: number, col: string) => {
+  c.fillStyle = col;
+  c.fillRect(Math.round(x - r), Math.round(y - r), Math.round(r * 2), Math.round(r * 2));
+};
+function neighbours(c: CanvasRenderingContext2D, w: World, k: number, at: (x: number, y: number) => [number, number]): void {
+  const sq = square(c);
   const s = Math.max(1, k / 5);
   for (const n of w.npcs) {
     if (n.hidden || venueAt(n.x, n.y)) continue;
@@ -216,6 +243,10 @@ function dots(c: CanvasRenderingContext2D, w: World, marks: Mark[], k: number, a
     sq(X, Y, 1.9 * s, "#130b1b");
     sq(X, Y, 1.1 * s, w.player.met[n.id] ? "#7dffb0" : "#fff2d0");
   }
+}
+function dots(c: CanvasRenderingContext2D, w: World, marks: Mark[], k: number, at: (x: number, y: number) => [number, number], now: number): void {
+  const sq = square(c);
+  const s = Math.max(1, k / 5);
   const beat = Math.floor(now / 260) % 2;
   for (const m of marks) {
     const [X, Y] = at(m.x, m.y),
@@ -267,13 +298,33 @@ export function drawMini(cv: HTMLCanvasElement, w: World, marks: Mark[], now: nu
   c.imageSmoothingEnabled = false;
   c.drawImage(b, sx, sy, cw, ch, 0, 0, cw, ch);
   // a mark outside the window waits at its edge
-  const inside = marks.map((m) => ({ ...m, x: Math.max((sx + 7) / k - MARGIN, Math.min((sx + cw - 7) / k - MARGIN, m.x)), y: Math.max((sy + 7) / k / DIK - TOP, Math.min((sy + ch - 7) / k / DIK - TOP, m.y)) }));
-  wash(c, w, (x, y) => [(x + MARGIN) * k - sx, (y + TOP) * k * DIK - sy], Math.max(1, Math.round(k / 4)), 0.55);
-  // a stop outside the window waits at its edge like a mark does, so that one knows which way it is; the trams are shown where they are
-  const z = Math.max(1, Math.round(dpr)), kx = (17 * z) / 2 + z, ky = (15 * z) / 2 + z,
-    at = (x: number, y: number): [number, number] => [(x + MARGIN) * k - sx, (y + TOP) * k * DIK - sy];
-  if (allHere()) for (const [l, kenar] of [[noktalar(w).filter((q) => !cikis(q)), false], [noktalar(w).filter(cikis).sort((a, b) => uzaklik(w, b) - uzaklik(w, a)), true]] as [Nokta[], boolean][])
-    stops(c, l, z, (x, y) => (([X, Y]) => (kenar ? [Math.max(kx, Math.min(cw - kx, X)), Math.max(ky, Math.min(ch - ky, Y))] : [X, Y]) as [number, number])(at(x, y)));
+  const at = (x: number, y: number): [number, number] => [(x + MARGIN) * k - sx, (y + TOP) * k * DIK - sy];
+  wash(c, w, at, Math.max(1, Math.round(k / 4)), 0.55);
+  neighbours(c, w, k, at);
+  const inside = marks.map((m) => {
+    const pad = Math.ceil(m.pic ? 7 * Math.round(k / 5) + k * 0.4 : Math.max(1, k / 5) * (m.goal ? 9 : 7));
+    return { ...m, x: Math.max((sx + pad) / k - MARGIN, Math.min((sx + cw - pad) / k - MARGIN, m.x)), y: Math.max((sy + pad) / k / DIK - TOP, Math.min((sy + ch - pad) / k / DIK - TOP, m.y)) };
+  });
+  if (allHere()) {
+    const z = Math.max(1, Math.round(dpr)), [px, py] = at(w.player.x, w.player.y);
+    const pins: Pin[] = [], occupied: Bounds[] = [{ x: px, y: py, rx: k, ry: k }];
+    for (const m of inside) {
+      const [x, y] = at(m.x, m.y);
+      const pad = m.pic ? 7 * Math.round(k / 5) + k * 0.4 : k * 1.25;
+      occupied.push({ x, y: y - (m.goal ? k * 0.7 : 0), rx: pad, ry: pad });
+    }
+    // A closer stop keeps its spot. Distant exits line up along the edge instead
+    // of painting each other out at the same corner.
+    for (const q of [...noktalar(w)].sort((a, b) => uzaklik(w, a) - uzaklik(w, b))) {
+      const [x, y] = at(q.x, q.y);
+      if (!cikis(q) && (x < 0 || y < 0 || x >= cw || y >= ch)) continue;
+      const r = fit(occupied, cw, ch, { x, y, rx: 10 * z, ry: 9 * z });
+      if (!r) continue;
+      occupied.push(r);
+      pins.push({ q, r });
+    }
+    stops(c, pins, z, at);
+  }
   dots(c, w, inside, k, at, now);
 }
 
@@ -307,9 +358,9 @@ const SHORT: Record<string, string> = { marti: "Martı", sahaf: "Pasaj", bakkal:
 
 /** What every house of the street is, worked out once for a street: from what stands at its counters and doors, and from its name. */
 let evler: { n: number; l: Record<string, ReturnType<typeof neresi>> } = { n: -1, l: {} };
-function binaTuru(bl: Building): ReturnType<typeof neresi> {
+export function binaTuru(bl: Building): ReturnType<typeof neresi> {
   if (evler.n !== HERE.n) evler = { n: HERE.n, l: {} };
-  return (evler.l[bl.id] ??= ((s) => neresi(bl.name, s, s.flatMap((id) => mekanBul(id)?.tur ?? []), isHome(bl.id)))(
+  return (evler.l[bl.id] ??= ((s) => neresi(bl.name, s, s.flatMap((id) => mekanBul(id)?.tur ?? []), isHome(bl.id) || bl.residential))(
     SERVICES.filter((q) => isHere(q) && q.x > bl.x0 - 0.3 && q.x < bl.x1 + 0.3 && q.y > bl.y0 - 0.2 && q.y < bl.y1 + 1.2).map((q) => q.id)));
 }
 /** The key to the colours of the houses. */
@@ -317,9 +368,20 @@ export const haritaAnahtar = (): string => {
   const var_ = new Set(BUILDINGS.map((b) => binaTuru(b).tur));
   return `<div class="harita-anahtar" role="note" aria-label="Renklerin anlamı">${(Object.keys(YER_TURU) as YerTuru[]).filter((k) => var_.has(k)).map((k) => `<span><i style="background:${YER_TURU[k].renk}"><img class="ico" alt="" src="${iconUrl(YER_TURU[k].ikon)}" /></i>${YER_TURU[k].ad}</span>`).join("")}</div>`;
 };
+/** A stop name can contain "Camii" or "Saray". It is still a stop. */
+const serviceType: Record<string, YerTuru> = {
+  tramvay: "resmi", iskele: "resmi", motor: "resmi", kangele: "resmi", emlak: "ev",
+  sandal: "keyif", pota: "keyif", olta: "keyif", cesme: "keyif", yokus: "keyif",
+  sokkum: "keyif", amvere: "keyif", sikkale: "kultur", ozel: "alis",
+};
+export function groupOf(q: Place): YerTuru | "" {
+  if (q.id === "ev" || (q.name === "Evin" && isHome(q.id))) return "";
+  const key = q.id.replace(/^s\d+-/, "");
+  return q.tur ?? serviceType[key] ?? neresi(q.name, [key]).tur;
+}
 /** Everywhere one can ask to be walked to, by what it is. */
 export function yerDugme(w: World): string {
-  const l = places(w), kap = (q: Place): YerTuru | "" => (q.id === "ev" ? "" : q.tur ?? neresi(q.name, [q.id.replace(/^s\d+-/, "")]).tur),
+  const l = places(w), kap = groupOf,
     dugme = (q: Place): string => `<button data-place="${q.id}">${placeIcon(q)}${esc(q.name)}</button>`,
     ev = l.filter((q) => !kap(q));
   return `${ev.length ? `<div class="place-row">${ev.map(dugme).join("")}</div>` : ""}${(Object.keys(YER_TURU) as YerTuru[]).map((k) => {
@@ -344,33 +406,35 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
   c.textAlign = "center";
   c.textBaseline = "middle";
   const own = homeOfTier(w.player.home.tier);
-  // Leave room for the player, the goal and the vehicles before setting type. At a crowded counter
-  // move the label a few pixels, never the pin: that position is also the target of a tap.
-  const occupied: { x: number; y: number; rx: number; ry: number }[] = [];
+  // The player, the stops and the goal take priority over the names.
+  const occupied: Bounds[] = [], hits = beginMap(cv);
   function reserve(x: number, y: number, r: number): void {
     const [a, b] = at(x, y);
     occupied.push({ x: a, y: b, rx: r * dpr, ry: r * dpr });
   }
   const dur = allHere() ? noktalar(w) : [], z = Math.max(1, Math.round(1.5 * dpr));
+  neighbours(c, w, k * dpr, at);
   reserve(w.player.x, w.player.y, k);
-  for (const q of dur) reserve(q.x, q.y, (10 * z) / dpr);
   for (const m of marks) reserve(m.x, m.y - (m.goal ? 0.7 : 0), m.pic ? 7 * Math.round(k * dpr / 5) / dpr + k * 0.4 : k * 1.25);
-  function label(x: number, y: number, width: number, height: number): [number, number] {
-    const [a, b] = at(x, y), rx = width / 2 + dpr, ry = height / 2 + dpr;
-    // (up and down first; where a corner is full, a little to either side as well)
-    for (const yan of [0, 14, -14, 28, -28, 44, -44]) for (let i = 0; i <= (yan ? 4 : 6); i++) for (const sign of [1, -1]) {
-      const u = Math.round(a + yan * dpr), v = Math.round(b + sign * i * 8 * dpr);
-      if (v < ry || v + ry > cv.height || occupied.some((q) => Math.abs(u - q.x) < rx + q.rx && Math.abs(v - q.y) < ry + q.ry)) continue;
-      occupied.push({ x: u, y: v, rx, ry });
-      return [u, v];
-    }
-    return [a, b];
+  const pins = dur.map((q) => {
+    const [x, y] = at(q.x, q.y);
+    const r = fit(occupied, cv.width, cv.height, { x, y, rx: 10 * z, ry: 9 * z })!;
+    occupied.push(r);
+    hits.push({ ...r, to: { x: q.x, y: q.y, act: true } });
+    return { q, r };
+  });
+  function label(x: number, y: number, width: number, height: number, to?: Destination): [number, number] {
+    const [a, b] = at(x, y);
+    const r = fit(occupied, cv.width, cv.height, { x: a, y: b, rx: width / 2 + 2 * dpr, ry: height / 2 + 2 * dpr })!;
+    occupied.push(r);
+    if (to) hits.push({ ...r, to });
+    return [r.x, r.y];
   }
-  const tag = (x: number, y: number, text: string, bg: string, fg: string, size = 11, ikon = "") => {
+  const tag = (x: number, y: number, text: string, bg: string, fg: string, size = 11, ikon = "", to?: Destination) => {
     c.font = `800 ${size * dpr}px system-ui, sans-serif`;
     // (a picture before the word says what it is)
     const pay = ikon ? 16 * dpr : 0, tw = Math.ceil((c.measureText(text).width + pay) / 2 + 4 * dpr) * 2,
-      [X, Y] = label(x, y, tw, size * 1.44 * dpr);
+      [X, Y] = label(x, y, tw, size * 1.44 * dpr, to);
     c.fillStyle = "#130b1b";
     c.fillRect(X - tw / 2 - dpr, Y - (size * 0.72 + 1) * dpr, tw + 2 * dpr, (size * 1.44 + 2) * dpr);
     c.fillStyle = bg;
@@ -382,11 +446,11 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
     if (ikon) c.drawImage(iconCanvas(ikon), Math.round(X - tw / 2 + 2 * dpr), Math.round(Y - 8 * dpr), 16 * dpr, 16 * dpr);
   };
   // the way out has its name on the map before anything else has
-  for (const q of dur) if (cikis(q)) tag(q.x, q.y, q.ad, ISARET[q.tur].renk, "#ffffff", 11);
+  for (const q of dur) if (cikis(q)) tag(q.x, q.y, q.ad, ISARET[q.tur].renk, "#ffffff", 11, "", { x: q.x, y: q.y, act: true });
   const kisaAd = (bl: Building): string => HERE.look?.short?.[bl.id] ?? SHORT[bl.id] ?? bl.name;
   BUILDINGS.forEach((bl: Building, i) => {
     const q = binaTuru(bl), evin = bl.id === own;
-    tag((bl.x0 + bl.x1) / 2, styleOf(bl.id).anit ? bl.y1 + 0.35 : bl.y0 + (bl.y1 - bl.y0) * (i % 2 ? 0.62 : 0.3), evin ? "Evin" : q.ne ? `${kisaAd(bl)} · ${q.ne}` : kisaAd(bl), evin ? "#ffc93f" : YER_TURU[q.tur].renk, evin ? "#2a1604" : "#ffffff", 11, evin ? "hayat" : q.ikon);
+    tag((bl.x0 + bl.x1) / 2, styleOf(bl.id).anit ? bl.y1 + 0.35 : bl.y0 + (bl.y1 - bl.y0) * (i % 2 ? 0.62 : 0.3), evin ? "Evin" : q.ne ? `${kisaAd(bl)} · ${q.ne}` : kisaAd(bl), evin ? "#ffc93f" : YER_TURU[q.tur].renk, evin ? "#2a1604" : "#ffffff", 11, evin ? "hayat" : q.ikon, buildingTarget(bl, own));
   });
   for (const [x, y, t] of HERE.look?.labels ?? [[25, 21.5, "İskele Meydanı"], [12.3, 18.2, "Çay Bahçesi"], [65.5, 17, "Park"], [96, 21.2, "Pazaryeri"], [112, 18, "Halı Saha"], [25, 31.5, "İskele"], [30, 11.9, "Çarşı Sokağı"], [70, 11.9, "Değirmen Caddesi"], [100, 11.9, "Pazar Caddesi"], [60, 25.6, "Rıhtım"],
     [43.6, 6, "Sokkum|Sokak"], [49.6, 6, "Amvere|Çıkmazı"], [118.6, 17.6, "Amcıklı|Yokuşu"], [53.3, 21.6, "Amısulu|Parkı"], [111, 23.4, "Amağacı"], [99, 34, "Kangele"], [117.4, 31, "Sikkale"], [41, 15.4, "Amgülü"], [11, 24.6, "Ampınar"], [118.4, 22.4, "Amıvar"]] as [number, number, string][]) {
@@ -394,7 +458,7 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
     if (BUILDINGS.some((bl) => kisaAd(bl) === t && x > bl.x0 - 3 && x < bl.x1 + 3)) continue;
     const lines = t.split("|"), size = lines.length > 1 || /^(Am|Kan|Sik)/.test(t) ? 10 : 11;
     c.font = `800 ${size * dpr}px system-ui, sans-serif`;
-    const [X, Y] = label(x, y, Math.max(...lines.map((s) => c.measureText(s).width)), lines.length * 11 * dpr);
+    const [X, Y] = label(x, y, Math.max(...lines.map((s) => c.measureText(s).width)), lines.length * 11 * dpr, { x, y });
     c.lineWidth = 3.5 * dpr;
     c.strokeStyle = "#1e0d38";
     c.fillStyle = size === 10 ? "#ffe9a8" : "#ffffff";
@@ -406,9 +470,9 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
   }
   if (!disarida(w)) for (const t of TURFS) {
     const s = w.turf[t.id];
-    tag(t.corner[0], t.corner[1] + 1.5, `${t.name}: ${s.who === "sen" ? "senin" : s.who ? rivalDef(s.who).name : "sahipsiz"}${s.who ? ` %${Math.round(s.grip)}` : ""}`, s.who ? colourOf(s.who) : "#cfc4ec", s.who === "keten" ? "#ffffff" : "#1a0f2c", 11);
+    tag(t.corner[0], t.corner[1] + 1.5, `${t.name}: ${s.who === "sen" ? "senin" : s.who ? rivalDef(s.who).name : "sahipsiz"}${s.who ? ` %${Math.round(s.grip)}` : ""}`, s.who ? colourOf(s.who) : "#cfc4ec", s.who === "keten" ? "#ffffff" : "#1a0f2c", 11, "", { x: t.corner[0], y: t.corner[1], act: true });
   }
-  stops(c, dur, z, at);
+  stops(c, pins, z, at);
   dots(c, w, marks, k * dpr, at, now);
 }
 /** The stop whose sign is under a finger on the big map. */
@@ -422,10 +486,52 @@ export const durakDugme = (w: World): string => {
 /** Which cell of the big map a point on it is. */
 export function cityAt(cv: HTMLCanvasElement, clientX: number, clientY: number, k: number): [number, number] {
   const r = cv.getBoundingClientRect();
-  return [(clientX - r.left) / k - MARGIN, (clientY - r.top) / k / DIK - TOP];
+  const scale = Math.min(2, window.devicePixelRatio || 1) * k;
+  return [((clientX - r.left) * cv.width) / r.width / scale - MARGIN, ((clientY - r.top) * cv.height) / r.height / scale / DIK - TOP];
 }
 export const cityX = (x: number, k: number): number => (x + MARGIN) * k;
 export const cityY = (y: number, k: number): number => (y + TOP) * k * DIK;
+
+/** A name can be several cells from its door. A closed private entrance is
+ * reached from outside, without trying to walk through a locked wall. */
+export function buildingTarget(b: Building, own: string): Destination {
+  if (b.door) {
+    const [x, y] = b.gizli || (isHome(b.id) && b.id !== own) ? b.door.out : b.door.in;
+    return { x: x + 0.5, y: y + 0.5 };
+  }
+  const counter = SERVICES.find((q) => q.id !== "tramvay" && q.id !== "kapi" && q.id !== "atm" && q.id !== "kiralik"
+    && q.x >= b.x0 && q.x < b.x1 && q.y >= b.y0 && q.y <= b.y1 + 1);
+  if (counter) return { x: counter.x, y: counter.y, act: true };
+  if (b.res) return { x: b.res[0] + 0.5, y: b.res[1] + 0.5 };
+  return { x: Math.floor((b.x0 + b.x1) / 2) + 0.5, y: b.y1 + 0.5 };
+}
+
+/** A terrace or an isolated yard can have open paving and still have no way in. */
+export function reachable(w: World, to: Destination): Destination | undefined {
+  const p = w.player, gx = Math.floor(to.x), gy = Math.floor(to.y);
+  const reaches = (x: number, y: number) => isOpen(x, y) && ((Math.floor(p.x) === x && Math.floor(p.y) === y) || wayTo(p.x, p.y, x, y).length > 0);
+  if (reaches(gx, gy)) return to;
+  let best: Destination | undefined, dist = Infinity;
+  for (let r = 1; r <= 12 && r - 1 < dist; r++) {
+    for (let y = gy - r; y <= gy + r; y++) for (let x = gx - r; x <= gx + r; x++) {
+      if (Math.max(Math.abs(x - gx), Math.abs(y - gy)) !== r || roomAt(x, y)) continue;
+      const d = Math.hypot(x + 0.5 - to.x, y + 0.5 - to.y);
+      if (d >= dist || !reaches(x, y)) continue;
+      best = { x: x + 0.5, y: y + 0.5 };
+      dist = d;
+    }
+  }
+  return best;
+}
+
+export function mapTarget(cv: HTMLCanvasElement, w: World, clientX: number, clientY: number, k: number): Destination | undefined {
+  const [x, y] = cityAt(cv, clientX, clientY, k), hit = mapHit(cv, clientX, clientY);
+  if (hit) return reachable(w, hit);
+  const q = durakAt(w, x, y);
+  if (q) return { x: q.x, y: q.y, act: true };
+  const b = BUILDINGS.find((b) => x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1);
+  return reachable(w, b ? buildingTarget(b, homeOfTier(w.player.home.tier)) : { x, y });
+}
 
 export type Place = { id: string; name: string; icon: string; x: number; y: number; act?: boolean; /** What it is, where its name would not say it. */ tur?: YerTuru };
 /** Where the player can ask to be walked to. */
@@ -433,8 +539,8 @@ export function places(w: World): Place[] {
   const ev = evdenUzak(w) ? undefined : buildingById(homeOfTier(w.player.home.tier)).door!.in;
   if (disarida(w)) return [
     ...(ev ? [{ id: "ev", name: "Evin", icon: "hayat", x: ev[0] + 0.5, y: ev[1] + 0.5 }] : []),
-    ...BUILDINGS.filter((b) => b.door && !isHome(b.id)).map((b): Place => ({ id: b.id, name: b.name, icon: binaTuru(b).ikon, tur: binaTuru(b).tur, x: b.door!.in[0] + 0.5, y: b.door!.in[1] + 0.5 })),
-    ...SERVICES.filter((s) => isHere(s) && s.id !== "kapi").map((s, i): Place => { const q = mekanBul(s.id), z = ozelBul(s.id); return { id: `s${i}-${s.id}`, name: q ? `${q.ad} · ${KISA[q.tur]}` : z ? `Özel mülk · ${z.kisa}` : s.label, icon: q ? SIMGE[q.tur] : z ? "anahtar" : "git", tur: q ? neresi("", [], [q.tur]).tur : z ? "alis" : undefined, x: s.x, y: s.y, act: true }; }),
+    ...BUILDINGS.filter((b) => b.door && !isHome(b.id)).map((b): Place => ({ id: b.id, name: b.name, icon: binaTuru(b).ikon, tur: binaTuru(b).tur, ...buildingTarget(b, homeOfTier(w.player.home.tier)) })),
+    ...SERVICES.filter((s) => isHere(s) && s.id !== "kapi").map((s, i): Place => { const q = mekanBul(s.id), z = ozelBul(s.id); return { id: `s${i}-${s.id}`, name: q ? `${q.ad} · ${KISA[q.tur]}` : z ? `Özel mülk · ${z.kisa}` : s.label, icon: q ? SIMGE[q.tur] : z ? "anahtar" : s.id === "tramvay" ? "bin" : neresi(s.label, [s.id]).ikon, tur: q ? neresi("", [], [q.tur]).tur : z ? "alis" : undefined, x: s.x, y: s.y, act: true }; }),
   ];
   const door = (id: string): [number, number] => {
     const b = buildingById(id);

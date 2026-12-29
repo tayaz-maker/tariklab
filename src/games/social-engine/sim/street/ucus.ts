@@ -8,6 +8,7 @@ import { hash, hashStr, pick2, rnd2 } from "../../core/rng.ts";
 import { q25, r2, tl } from "../../core/money.ts";
 import { isKnown } from "../../world/district.ts";
 import { SEMTLER, kapilarOf, kayitOf, semtiGetir } from "../../world/areas/index.ts";
+import type { Kapi } from "../../world/areas/semt.ts";
 import { ilOf, yolu } from "../../world/turkiye.ts";
 import { ALANLAR, BAVULLAR, ERKEN, HATLAR, HAVALAR, SAATLER, type Alan, type AlanId, type Bavul, type Hava, type HavaId, alanOf } from "../../world/havalimani.ts";
 import { BELGE, UCMESAJ, UCSOZ } from "../../world/street/ucus.ts";
@@ -100,6 +101,7 @@ export function ucusDates(w: World): { m: number; title: string; note: string }[
   return [...(h && h.son < 1e6 ? [{ m: h.son * DAY + hm(20), title: "Kalabileceğin son gün", note: `${h.ad} · sonrasını sınırda memur sayar` }] : []), ...(b ? [{ m: b.kalkis, title: `Uçuş · ${b.no}`, note: `${alanOf(b.a).ad} – ${alanOf(b.b).ad} · en geç ${atText(minuteOf(w), Math.floor(yetisir(w, b) / 5) * 5)} yola çık` }] : [])];
 }
 export const ucakVar = (w: World): boolean => ucakIlleri(w).length > 0;
+export const ucakta = (k: Kapi): boolean => ["durak", "metro", "otogar"].includes(k.tur);
 /** The cities one can fly to from here. */
 export function ucakIlleri(w: World): string[] {
   const l = buradan(burasi(w)).flatMap((a) => HATLAR.flatMap((h) => (h.a === a.id ? [h.b] : h.b === a.id ? [h.a] : [])));
@@ -111,25 +113,32 @@ export function aktarmaIli(w: World, il: string): string | undefined {
   return ucakIlleri(w).find((q) => q !== il && hat(q, il));
 }
 const ilAdi = (il: string): string => ilOf(SEMTLER.find((s) => ilOf(s.ilce)?.id === il)?.ilce ?? "")?.ad ?? il;
+/** Recheck at departure. The player may have moved or lost the right to travel since buying a ticket. */
+function biletEngeli(w: World, b: Bilet): string {
+  const m = minuteOf(w), son = yetisir(w, b);
+  if (!buradan(burasi(w)).some((q) => q.id === b.a)) return `${ilAdi(alanOf(b.a).il)} kalkışlı`;
+  if (son - m > 5 * 60) return `${atText(m, son - 5 * 60)} sonra`;
+  return m > son ? "yetişmez" : olmaz(w, b);
+}
 
 // ---- the page at the stop --------------------------------------------------------------------------------------------------------------------------------
 export const ucakGrup = (w: World): Group[] => {
   const b = w.player.ucus?.bilet;
   return [{ title: "Havalimanı", note: b ? `Biletin var: ${b.no}, ${atText(minuteOf(w), b.kalkis)}, ${alanOf(b.a).ad}.` : undefined, actions: [{ id: "go:kapi:ucak", label: `Uçakla git · ${ucakIlleri(w).map(ilAdi).join(", ")}` }] }];
 };
-export function ucakView(w: World, why = ""): View {
+export function ucakView(w: World, why = "", hedef = ""): View {
   const p = w.player, m = minuteOf(w), b = p.ucus?.bilet, l = buradan(burasi(w)), para = p.money + p.fin.bank,
     satir = (q: Bilet): string => `${clockText(q.kalkis)} · ${HAVALAR[q.hava].ad} · ${alanOf(q.a).kod}–${alanOf(q.b).kod} · ${tl(fiyat(w, q))}`,
     groups: Group[] = [];
-  if (b) {
-    const son = yetisir(w, b), erken = son - m > 5 * 60;
+  if (b && (!hedef || alanOf(b.b).il === hedef)) {
     groups.push({ title: "Biletin", note: `${b.no} · ${HAVALAR[b.hava].ad} · ${alanOf(b.a).ad} – ${alanOf(b.b).ad} · ${dateText(b.kalkis, false)} ${clockText(b.kalkis)}`, actions: [
-      { id: "uc:bilet", label: `Yola çık · ${alanaYol(burasi(w), alanOf(b.a))} dk`, off: why || (!l.some((q) => q.id === b.a) ? `${ilAdi(alanOf(b.a).il)} kalkışlı` : erken ? `${atText(m, son - 5 * 60)} sonra` : m > son ? "yetişmez" : undefined) },
+      { id: "uc:bilet", label: `Yola çık · ${alanaYol(burasi(w), alanOf(b.a))} dk`, off: why || biletEngeli(w, b) || undefined },
       { id: "ui:bilet", label: `İptal et · ${tl(q25(b.tl * 0.4))} iade` },
     ] });
   }
   if (ucakIlleri(w).some((il) => ulkeOf(SEMTLER.find((s) => ilOf(s.ilce)?.id === il)?.ilce ?? "") === "tr") && ulkesi(burasi(w)) !== "tr") groups.push(...evizeGrup(w));
   for (const il of ucakIlleri(w)) {
+    if (hedef && il !== hedef) continue;
     const bugun = l.flatMap((a) => ucuslar(w, dayOf(m), a.id, il)).filter((q) => yetisir(w, q) >= m).sort((x, y) => x.kalkis - y.kalkis).slice(0, 4);
     const kagit = bugun[0] ? olmaz(w, bugun[0]) : "";
     groups.push({ title: ilAdi(il), note: nereden(kagit, pasaportYeri(m) === "karakol", yurdu(w)) || (bugun.length ? undefined : "Bugün yetişeceğin uçak kalmadı."), actions: [
@@ -164,10 +173,13 @@ export function ucakAct(w: World, action: string): string {
     return `${q.no}, ${dateText(q.kalkis, false)} ${clockText(q.kalkis)}, ${alanOf(q.a).ad}. Bilet telefonunda; ekranı çatlaksa barkod da çatlak.`;
   }
   if (il === "bilet") {
-    if (!b || m > yetisir(w, b)) return "Bu uçağa yetişemezsin.";
+    if (!b) return "Bu uçağa yetişemezsin.";
+    const why = biletEngeli(w, b);
+    if (why) return `Olmaz: ${why}.`;
     delete p.ucus!.bilet;
     return yolaCik(w, b);
   }
+  if (!buradan(burasi(w)).some((q) => q.id === a)) return "Buradan o uçak kalkmıyor.";
   const q = ucuslar(w, dayOf(m), a as AlanId, il).find((x) => x.no.replace(" ", "_") === no), f = q ? fiyat(w, q) : 0;
   if (!q || m > yetisir(w, q)) return "O uçak kalktı.";
   if (olmaz(w, q)) return `Olmaz: ${olmaz(w, q)}.`;
@@ -264,7 +276,7 @@ export function ucSec(w: World, verb: UcVerb): void {
     }
     g!.sira.shift();
     if (g!.sira.length) return de(w, u, m, "dogru", { b: BELGE[g!.sira[0]] });
-    if (u.adim === "giris" && yurdu(w) !== alanOf(u.b).ulke) {
+    if (u.adim === "giris" && hakki(w, alanOf(u.b).ulke, m)?.tur !== "yurttas") {
       g!.soru = true;
       return soyle(u, m, "“Geliş sebebi?” Memur kalemi kaldırdı, kelimeni bekliyor.");
     }
@@ -435,7 +447,8 @@ function ilerle(w: World, u: Uc, m: number): void {
     uyan(w, u, m);
     if (u.dis) {
       adima(w, u, m, "giris", GISE);
-      return giseye(w, u, m, yurdu(w) === alanOf(u.b).ulke || (yurdu(w) === "pl" && vizesiz(m) && hakki(w, "tr", m)?.tur === "kisa") ? ["pas"] : ["pas", "vize"]);
+      const hak = hakki(w, alanOf(u.b).ulke, m)?.tur;
+      return giseye(w, u, m, hak === "yurttas" || (yurdu(w) === "pl" && vizesiz(m) && hak === "kisa") ? ["pas"] : ["pas", "vize"]);
     }
     return banda(w, u, m);
   }

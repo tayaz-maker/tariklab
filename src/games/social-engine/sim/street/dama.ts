@@ -30,7 +30,8 @@ import { clamp, leave } from "../people/told.ts";
 import { duraklar } from "./tram.ts";
 import { waysOf } from "./fame.ts";
 import { fits, makeWheels, mount, park, rideOf, push, roadNear, wrap } from "./wheels.ts";
-import { canTurn } from "./body.ts";
+import { adaMi } from "./akis.ts";
+import { blocksTracks, canTurn } from "./body.ts";
 
 type At = NonNullable<Career["at"]>;
 type Cab = NonNullable<World["taksi"]>;
@@ -114,6 +115,7 @@ export function taksiSemtleri(w: World, m = minuteOf(w)) {
 // ---- called -----------------------------------------------------------------------------------------------------------------------------------------------
 /** Why nobody would come now, or "". */
 export function damaWhy(w: World, m = minuteOf(w)): string {
+  if (adaMi(w.place)) return "adada taksi yok";
   const p = w.player,
     d = book(p);
   if (!planOn(w)) return "hattın kapalı";
@@ -228,9 +230,10 @@ function git(w: World, t: Cab): boolean {
   if (!last && Math.hypot(x - t.c.x, y - t.c.y) < 2) t.yol.shift();
   return surer(w, t.c, t.yol[0][0], t.yol[0][1]) && t.yol.length === 1 && last && Math.hypot(x - t.c.x, y - t.c.y) < 1.5;
 }
-/** Even on a late arrival, stop alongside the requested kerb rather than on another car. */
-function arriveLate(w: World, c: Wheels, [x, y]: [number, number]): void {
-  const spot = park(w, c, x, y, [c.a, 0, Math.PI / 2], 4, true);
+/** Finish pulling in at the kerb when traffic delays the cab or it would stop across the tracks. */
+function pullIn(w: World, c: Wheels, [x, y]: [number, number], late: boolean): void {
+  if (!late && !blocksTracks(c.k, c.y, c.a)) return;
+  const spot = park(w, c, x, y, [c.a, Math.cos(c.a) < 0 ? Math.PI : 0, Math.PI / 2], 6);
   if (spot) [c.x, c.y, c.a] = spot;
 }
 /** One tick of it. */
@@ -244,7 +247,7 @@ export function damaTick(w: World): void {
     if (m < t.m) return;
     // whatever keeps it, it is there in the end
     if (git(w, t) || m > t.son + 14) {
-      if (m > t.son + 14) arriveLate(w, c, t.at);
+      pullIn(w, c, t.at, m > t.son + 14);
       c.v = 0;
       t.st = "bekler";
       t.son = m + 6;
@@ -267,7 +270,7 @@ export function damaTick(w: World): void {
     p.y = c.y;
     if (p.house.yan) [p.house.yan.x, p.house.yan.y] = [c.x, c.y];
     if (there || m > t.son + 12) {
-      if (!there) arriveLate(w, c, t.to);
+      pullIn(w, c, t.to, !there);
       in_(w);
     } else if (p.sleepUntil <= m + 1) p.sleepUntil = m + 2;
   } else if (git(w, t) || m > t.son) delete w.taksi;

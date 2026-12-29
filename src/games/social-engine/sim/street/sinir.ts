@@ -69,7 +69,7 @@ export function gectin(w: World, ulke: UlkeId, m: number): void {
   const u = (w.player.ucus ??= {}), h = hakki(w, ulke, m), g = u.girdi;
   if (g?.kisa) (u.kal ??= []).push([g.g, dayOf(m)]);
   delete u.girdi;
-  if (ulke !== yurdu(w)) u.girdi = { ulke, g: dayOf(m), ...(h?.tur === "kisa" ? { kisa: true as const } : {}) };
+  if (h?.tur !== "yurttas") u.girdi = { ulke, g: dayOf(m), ...(h?.tur === "kisa" ? { kisa: true as const } : {}) };
 }
 /** From here on it is not the stamp that lets one stay: a file has been handed in. The days on it up to now are kept. */
 export function damgalandin(w: World, m: number): void {

@@ -35,6 +35,11 @@ function canStand(x: number, y: number, cx: number, cy: number): boolean {
   return true;
 }
 
+/** The whole footprint of a stationary player, including the edges of a doorway. */
+export function canStandAt(x: number, y: number): boolean {
+  return canStand(x, y, Math.floor(x), Math.floor(y));
+}
+
 /** If a wall stops the player right beside a doorway, slide them towards its centre. */
 function doorAssist(w: World, axis: "x" | "y", sign: number): void {
   const p = w.player,

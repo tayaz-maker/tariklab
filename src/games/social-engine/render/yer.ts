@@ -244,6 +244,6 @@ YER.hurda = () => {
 };
 /** The six plates and the tower: which, where they stand. Nothing here is in anybody's way. */
 export const DIKILI: { k: string; x: number; y: number; a?: number }[] = [
-  { k: "levha", x: 44, y: 8.3, a: 0 }, { k: "levha", x: 50.2, y: 9.35, a: 1 }, { k: "levha", x: 119, y: 15.9, a: 2 }, { k: "levha", x: 50, y: 19.7, a: 3 }, { k: "levha", x: 97.2, y: 26.2, a: 4 }, { k: "levha", x: 112.9, y: 21.95, a: 5 },
+  { k: "levha", x: 43.55, y: 4.65, a: 0 }, { k: "levha", x: 50.2, y: 9.35, a: 1 }, { k: "levha", x: 119, y: 15.9, a: 2 }, { k: "levha", x: 50, y: 19.7, a: 3 }, { k: "levha", x: 97.2, y: 26.2, a: 4 }, { k: "levha", x: 113.85, y: 21.95, a: 5 },
   { k: "kule", x: 115.3, y: 33 }, { k: "salon", x: 70.4, y: 9.42 }, { k: "afis", x: 41, y: 24.1 }, { k: "kitaplik", x: 100.6, y: 9.42 }, { k: "jeton", x: 79.4, y: 9.42 }, { k: "sandal", x: 97.75, y: 31.6 }, { k: "acente", x: 119.2, y: 9.42 }, { k: "hurda", x: 67.2, y: 3.6 },
 ];

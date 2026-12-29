@@ -130,7 +130,7 @@ export const semt: Semt = {
       { id: "muhtar", label: "Rumelihisarı Muhtarlığı · Muhtara uğra", x: 102.5, y: 8.5 },
       { id: "kutup", label: "Aptullah Kuran Kütüphanesi · Kitap oku", x: 38.5, y: 7.5 },
       { id: "atm", label: "Bankamatik · Etiler yönü", x: 6.5, y: 9.5 },
-      { id: "atm", label: "Bankamatik · Hisarüstü", x: 74.5, y: 9.5 },
+      { id: "atm", label: "Bankamatik · Hisarüstü", x: 72.5, y: 9.5 },
     ],
     homes: ["sar.dil", "sar.dil", "sar.sokak", "sar.sokak", "sar.dil"],
     bins: [[14, 12], [32, 12], [62, 12], [93, 12], [16, 24], [59, 24], [110, 24]],

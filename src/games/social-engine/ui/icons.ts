@@ -147,6 +147,9 @@ const DRAW: Record<string, (g: Pix) => void> = {
   pisir: (g) => {
     g.r(3, 7, 10, 6, C.grey).r(3, 7, 10, 1, lt(C.grey)).r(1, 8, 2, 1, C.grey).r(13, 8, 2, 1, C.grey).r(4, 13, 8, 1, C.red).p(6, 4, C.cream).p(6, 3, C.cream).p(7, 5, C.cream).p(9, 4, C.cream).p(10, 3, C.cream).p(9, 5, C.cream);
   },
+  ucak: (g) => {
+    g.r(7, 1, 2, 13, C.cream).r(6, 3, 4, 7, C.cream).r(4, 6, 8, 3, C.cream).r(2, 7, 12, 2, C.cream).r(1, 8, 14, 2, C.cream).r(5, 12, 6, 2, C.gold).r(7, 3, 2, 2, C.blue);
+  },
   bin: (g) => {
     g.r(3, 3, 10, 9, C.red).r(3, 3, 10, 1, C.cream).r(4, 5, 3, 3, C.cyan).r(9, 5, 3, 3, C.cyan).r(3, 9, 10, 1, C.cream).r(4, 12, 2, 2, C.ink).r(10, 12, 2, 2, C.ink).r(7, 1, 2, 2, C.grey);
   },

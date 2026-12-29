@@ -46,8 +46,15 @@ function yerler(w: World): typeof yer.l {
 /** A street that is laid anew has its signs put up anew. */
 export const tabelaSil = (): void => void (yer = { n: -1, l: [] });
 
+/** Put just the obstructing board and pole behind a pedestrian crossing their footprint. */
+export function behindWalker(px: number, y: number, width: number, walker?: [number, number]): boolean {
+  return !!walker && Math.abs(walker[0] - px) < width / 2 + 8 && walker[1] >= y - DIREK - 33 && walker[1] <= y + 2;
+}
+
 export function drawStops(scene: Scene, w: World, indoors: boolean): void {
   const { X, Y, c, t, dark, seen, nodes, glows, mirrors, late, wet } = scene;
+  const p = scene.f.showPlayer && !indoors ? scene.f.at("player", w.player.x, w.player.y) : undefined;
+  const walker: [number, number] | undefined = p && [X(p[0]), Y(p[1])];
   for (const q of yerler(w)) {
     const x = X(q.x), y = Y(q.y), px = X(q.px), k = ISARET[q.tur].renk;
     if (!seen(px - 40, y - 80, 80 + Math.abs(px - x), 100)) continue;
@@ -60,12 +67,17 @@ export function drawStops(scene: Scene, w: World, indoors: boolean): void {
       }
       c.globalAlpha = 1;
     } });
-    const cv = tabela(q.tur);
-    nodes.push({ d: q.y * CH - 1, draw: () => c.drawImage(direk(), px - 4, y - DIREK - 1) });
+    const cv = tabela(q.tur), behind = behindWalker(px, y, cv.width, walker);
+    const depth = (behind && p ? Math.min(p[1], q.y) : q.y) * CH - 1;
+    nodes.push({ d: depth, draw: () => c.drawImage(direk(), px - 4, y - DIREK - 1) });
     if (dark > 0.08) {
       glows.push([px, y - DIREK - 14, 34, k, dark], [x, y, 26, k, dark * 0.8]);
       if (wet > 0) mirrors.push([px, y + 2, 12, 34, k, wet * dark * 0.8]);
     }
-    if (!indoors) late.push(() => c.drawImage(cv, px - (cv.width >> 1), y - DIREK - 32));
+    if (!indoors) {
+      const draw = () => c.drawImage(cv, px - (cv.width >> 1), y - DIREK - 32);
+      if (behind) nodes.push({ d: depth, draw });
+      else late.push(draw);
+    }
   }
 }

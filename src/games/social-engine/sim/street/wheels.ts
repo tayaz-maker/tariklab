@@ -36,7 +36,7 @@ import { tutanak } from "./kaza.ts";
 import { KUTU } from "../../world/street/trafik.ts";
 import { brakePower, launch, needsRepair, renewParts, tyreGrip, upkeep, wearParts } from "./bakim.ts";
 import { dropPassenger } from "./yolcu.ts";
-import { canTurn, probe, trafficNear, type Vehicle } from "./body.ts";
+import { blocksTracks, canTurn, probe, trafficNear, type Vehicle } from "./body.ts";
 
 export type Kind = {
   label: string;
@@ -953,15 +953,22 @@ function repair(p: Player, c: Wheels): string {
   return `Usta ellerini beze sildi: ${tl(v)}. "Bir de şu sesi dinle." Ses kesilmişti.`;
 }
 /** Handovers, garage doors and arrivals. Check the destination, excluding the vehicle being moved. */
-export function park(w: World, vehicle: Vehicle | string, x: number, y: number, angles = [0], radius = 6, rails = false): [number, number, number] | undefined {
+export function park(w: World, vehicle: Vehicle | string, x: number, y: number, angles = [0], radius = 6): [number, number, number] | undefined {
   const k = typeof vehicle === "string" ? vehicle : vehicle.k,
     parked = { k, x, y, a: angles[0] },
     others = trafficNear(w, parked, radius + 4).filter((q) => q !== vehicle),
-    blocked = probe(parked, others, false);
-  for (let r = 0; r <= radius; r += 0.5) for (const [dx, dy] of [[0, r], [0, -r], [r, 0], [-r, 0], [r, r], [-r, r], [r, -r], [-r, -r]]) {
-    const px = x + dx, py = y + dy;
-    if ((!rails && onRails(k, py)) || others.some((q) => Math.hypot(q.x - px, q.y - py) < 1.5)) continue;
-    for (const a of angles) if (!blocked(px, py, a)) return [px, py, a];
+    blocked = probe(parked, others, false),
+    // The outer strip also clears a car stopped down the middle of the lane.
+    kerbs = y < 10.85 ? [9.65, 12.05, 12.25] : [12.05, 12.25, 9.65];
+  for (let r = 0; r <= radius; r += 0.5) {
+    const offsets = [[0, r], [0, -r], [r, 0], [-r, 0], [r, r], [-r, r], [r, -r], [-r, -r]];
+    // Half-tile steps can miss the narrow strip between a wall and the tracks altogether.
+    for (const py of kerbs) if (Math.abs(py - y) <= r) offsets.push([r, py - y], [-r, py - y]);
+    for (const [dx, dy] of offsets) {
+      const px = x + dx, py = y + dy;
+      if (others.some((q) => Math.hypot(q.x - px, q.y - py) < 1.5)) continue;
+      for (const a of angles) if (!blocksTracks(k, py, a) && !blocked(px, py, a)) return [px, py, a];
+    }
   }
 }
 export function roadAct(w: World, svc: string, id: string): string {

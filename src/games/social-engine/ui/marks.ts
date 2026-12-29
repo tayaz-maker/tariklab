@@ -6,7 +6,7 @@ import type { Lead } from "../sim/time/guide.ts";
 import type { Mark } from "./citymap.ts";
 import { iconCanvas } from "./icons.ts";
 import { disarida } from "../sim/yer.ts";
-import { isHere } from "../world/district.ts";
+import { HERE, isHere } from "../world/district.ts";
 import { allHere } from "../core/late.ts";
 import { edebIz } from "../sim/people/edebiyat.ts";
 import { faceLook, portrait } from "../render/folk.ts";
@@ -21,11 +21,11 @@ export function marksOf(w: World): Record<string, string> {
 
 /** The neighbours being looked for, as marks for the maps. */
 const faces = new Map<string, HTMLCanvasElement>();
-export const mapMarks = (w: World, lead: Lead | null): Mark[] => {
+export const mapMarks = (w: World, lead: Lead | null, destination?: { x: number; y: number } | null): Mark[] => {
   const marks = marksOf(w),
     out = Object.keys(marks).flatMap((id): Mark[] => {
       const n = w.npcs.find((x) => x.id === id)!;
-      return n.hidden || id === lead?.npc ? [] : [{ x: n.x, y: n.y, col: marks[id] }];
+      return !n || n.hidden || id === lead?.npc ? [] : [{ x: n.x, y: n.y, col: marks[id] }];
     });
   // whoever has said where they are, and what the player has parked
   for (const [id, until] of Object.entries(w.player.phone.seen)) {
@@ -48,6 +48,14 @@ export const mapMarks = (w: World, lead: Lead | null): Mark[] => {
   }
   // red and blue, turn about, wherever one of them is
   w.chase?.units.forEach((u, i) => out.push({ x: u.x, y: u.y, col: (Math.floor(performance.now() / 180) + i) % 2 ? "#ff3a4a" : "#4a7aff" }));
-  if (lead?.at) out.push({ x: lead.at[0], y: lead.at[1], col: "#ffc93f", goal: true });
+  if (destination) out.push({ x: destination.x, y: destination.y, col: "#ffc93f", goal: true });
+  else if (lead?.at) out.push({ x: lead.at[0], y: lead.at[1], col: "#ffc93f", goal: true });
   return out;
 };
+
+/** Never leave the previous quarter in the corner for the remainder of a HUD tick. */
+export const refreshMap = (lastDistrict: number, elapsed: number): boolean => lastDistrict !== HERE.n || elapsed > 120;
+
+/** On small phones the last row of cards can end right above the player's face. */
+export const streetNameTop = (foot: number, height: number, label: number): number =>
+  foot && foot + 12 + label > height / 2 - 52 ? Math.max(foot + 12, Math.round(height / 2 + 48)) : foot ? foot + 12 : 0;

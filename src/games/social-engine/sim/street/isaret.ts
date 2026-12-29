@@ -2,15 +2,15 @@
 // Nothing here changes a life.
 import type { World } from "../../core/types.ts";
 import { HERE, SERVICES, isHere } from "../../world/district.ts";
-import { SEMTLER, kapilarOf, kayitOf, semtAdi, seferVar } from "../../world/areas/index.ts";
+import { SEMTLER, kapiTuru, kapilarOf, kayitOf, semtAdi, seferVar } from "../../world/areas/index.ts";
 import type { Kapi } from "../../world/areas/semt.ts";
 import type { Isaret } from "../../world/street/isaret.ts";
 import { ILLER, ilceOf } from "../../world/turkiye.ts";
 import { yurtdisi } from "../../world/ulke.ts";
-import { istanbulVapuru, seferler, tramKapilari } from "../gecis.ts";
+import { istanbulVapuru, seferAdi, seferler, tramKapilari } from "../gecis.ts";
 import { burasi } from "../yer.ts";
 import { duraklar } from "./tram.ts";
-import { aktarmaIli, ucakIlleri } from "./ucus.ts";
+import { aktarmaIli, ucakIlleri, ucakta } from "./ucus.ts";
 
 export type Nokta = { id: string; tur: Isaret; ad: string; x: number; y: number };
 let son: { k: string; l: Nokta[] } = { k: "", l: [] };
@@ -21,11 +21,9 @@ export function noktalar(w: World): Nokta[] {
   if (son.k !== k) son = { k, l: say(yer) };
   return son.l;
 }
-/** What it says over a gate: İstanbul's T4 and T5 go by the same door as its trains, and are trams. */
-const gorunen = (k: Pick<Kapi, "tur" | "ad">): Isaret => (k.tur === "metro" && /· T\d/.test(k.ad) ? "tramvay" : k.tur);
 function say(yer: string): Nokta[] {
   return [
-    ...kapilarOf(yer).flatMap((k, i): Nokta[] => (seferVar(yer, k.x, k.y) ? [{ id: `kapi-${i}`, tur: gorunen(k), ad: k.ad, x: k.x, y: k.y }] : [])),
+    ...kapilarOf(yer).flatMap((k, i): Nokta[] => (seferVar(yer, k.x, k.y) ? [{ id: `kapi-${i}`, tur: kapiTuru(k), ad: k.ad, x: k.x, y: k.y }] : [])),
     ...SERVICES.flatMap((s, i): Nokta[] => (s.id === "tramvay" && isHere(s) ? [{ id: `tram-${i}`, tur: "tramvay", ad: `${duraklar().reduce((a, b) => (Math.abs(b.x - s.x) < Math.abs(a.x - s.x) ? b : a)).name} tramvay durağı`, x: s.x, y: s.y }] : [])),
     ...SERVICES.flatMap((s, i): Nokta[] => (s.id === "kiralik" && isHere(s) ? [{ id: `kira-${i}`, tur: "scooter", ad: "Kiralık scooter", x: s.x, y: s.y }] : [])),
   ];
@@ -38,19 +36,32 @@ export const cikis = (q: Nokta): boolean => q.id.startsWith("kapi-");
 
 /** How to get to a quarter: the stops of this street from which one goes there, the quickest first; and, where nothing goes there from here, the quarter one
  *  has to go to first. `sayfa`: what is opened on getting to the stop. */
-export type Tarif = { to: string; ad: string; yol: { tur: Isaret; ad: string; x: number; y: number; dk: number }[]; once?: string; sayfa: string };
+export type Tarif = { to: string; ad: string; yol: { tur: Isaret; ad: string; x: number; y: number; dk: number; ile: string; off?: string }[]; once?: string; sayfa: string };
 export function tarifler(w: World): { il: string; ad: string; semtler: Tarif[]; ucak: boolean; /** The city one changes aeroplanes in, where nothing at all goes there from here. */ aktarma?: string }[] {
   const yer = burasi(w), ben = kayitOf(yer), ilim = ilceOf(ben?.ilce ?? "")?.il,
     kapilar = [...kapilarOf(yer), ...tramKapilari(w)].map((k) => ({ k, sefer: seferler(w, k) })),
-    /** The gates that lead to a quarter without a change, the quickest first, the steps to it counted in. */
-    dogru = (id: string): Tarif["yol"] => kapilar.flatMap(({ k, sefer }) => {
-      const l = sefer.filter((s) => s.to === id && s.tur !== "araba");
-      return l.length ? [{ tur: gorunen(k), ad: k.ad, x: k.x, y: k.y, dk: Math.min(...l.map((s) => s.dk)) }] : [];
-    }).sort((a, b) => a.dk + uzaklik(w, a) / ADIM - b.dk - uzaklik(w, b) / ADIM),
+    /** A gate may offer a bus and a train. Keep the time and name of the same usable service. When every option is closed, show why. */
+    yollar = new Map<string, Tarif["yol"]>(),
+    dogru = (id: string): Tarif["yol"] => {
+      const once = yollar.get(id);
+      if (once) return once;
+      const l = kapilar.flatMap(({ k, sefer }) => {
+        const s = sefer.filter((s) => s.to === id && s.tur !== "araba").sort((a, b) => Number(!!a.off) - Number(!!b.off) || a.dk - b.dk)[0];
+        return s ? [{ tur: kapiTuru(k), ad: k.ad, x: k.x, y: k.y, dk: s.dk, ile: seferAdi(s), off: s.off }] : [];
+      });
+      const uygun = l.some((q) => !q.off) ? l.filter((q) => !q.off) : l;
+      uygun.sort((a, b) => a.dk + uzaklik(w, a) / ADIM - b.dk - uzaklik(w, b) / ADIM);
+      yollar.set(id, uygun);
+      return uygun;
+    },
     /** Which quarters one can be in after one ride. */
     ilk = SEMTLER.filter((s) => s.id !== yer && dogru(s.id).length),
     /** Where one changes for a quarter that nothing goes to from here. */
     aktarma = (to: string): string | undefined => {
+      // On the island the first step towards a coach or a flight is a ferry to the mainland.
+      if (ilceOf(ben?.ilce ?? "")?.ada && ilceOf(kayitOf(to)!.ilce)?.il !== ilim) {
+        return ilk.find((s) => !ilceOf(s.ilce)?.ada && ilceOf(s.ilce)?.il === ilim)?.id;
+      }
       // (to another country one only flies)
       if (yurtdisi(kayitOf(to)!.ilce, ben?.ilce ?? "")) return undefined;
       const hedef = kayitOf(to)!, il = ilceOf(hedef.ilce)!.il, ada = !!ilceOf(hedef.ilce)?.ada;
@@ -71,8 +82,10 @@ export function tarifler(w: World): { il: string; ad: string; semtler: Tarif[]; 
     }).sort((a, b) => Number(kayitOf(b.to)!.ilce === ben?.ilce) - Number(kayitOf(a.to)!.ilce === ben?.ilce)),
   })).map((q) => (q.semtler.length || q.ucak || !alanli || q.il === ilim ? q : { ...q, aktarma: aktarmaIli(w, q.il) })).filter((q) => q.semtler.length || q.ucak || ("aktarma" in q && q.aktarma && SEMTLER.some((s) => ilceOf(s.ilce)?.il === q.il))).sort((a, b) => Number(b.il === ilim) - Number(a.il === ilim));
 }
-const ucakta = (k: Kapi): boolean => ["durak", "metro", "otogar"].includes(k.tur);
 /** The nearest place where one can ask for an aeroplane. */
 export const ucakKapisi = (w: World): Kapi | undefined => kapilarOf(burasi(w)).filter(ucakta).sort((a, b) => uzaklik(w, a) - uzaklik(w, b))[0];
 /** In words: how one gets there. */
-export const tarifSoz = (t: Tarif): string => (t.once ? `önce ${semtAdi(t.once)}` : `${t.yol[0].dk} dk`);
+export function tarifSoz(t: Tarif): string {
+  const q = t.yol[0];
+  return (t.once ? `önce ${semtAdi(t.once)} · ` : "") + (q.off ?? `${q.ile} · ${q.dk} dk`);
+}

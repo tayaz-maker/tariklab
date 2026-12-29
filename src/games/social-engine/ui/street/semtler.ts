@@ -17,7 +17,7 @@ export function semtlerPage(w: World): string {
     dugme = (t: Tarif): string => `<button data-semt="${t.to}"><span>${esc(t.ad)}<small>${esc(tarifSoz(t))} · durak ${Math.round(uzaklik(w, t.yol[0]))}\u00a0m</small></span><span class="isaretler">${[...new Set(t.yol.map((y) => y.tur))].map((k) => `<img class="ico isaret" alt="${ISARET[k].yazi}" src="${isaretUrl(k)}" />`).join("")}</span></button>`;
   return `<div class="sheet card semtler"><h2>Rota <span>${esc(tamAdi(burasi(w)))}</span></h2><p>Nereye? Seç, durağa kadar yürüyelim. Neyle gideceğini ve ücretini orada seçersin.</p>
     ${l.length > 1 ? `<div class="menu even three" role="group" aria-label="Şehir">${l.map((q) => `<button data-il="${q.il}" class="${q === d ? "on" : ""}" aria-pressed="${q === d}">${esc(q.ad)}</button>`).join("")}</div>` : ""}
-    ${d ? `<div class="place-row duraklar">${ucak ? `<button data-semt="ucak:${d.il}"><span>Uçakla ${esc(d.ad)}<small>bilet durakta · ${Math.round(uzaklik(w, ucak))} m</small></span><span class="isaretler"><img class="ico isaret" alt="" src="${isaretUrl("havalimani")}" /></span></button>` : ""}${d.aktarma ? `<button data-il="${d.aktarma}"><span>Önce ${esc(l.find((q) => q.il === d.aktarma)?.ad ?? "")}<small>${esc(d.ad)} uçağı oradan kalkıyor</small></span><span class="isaretler"><img class="ico isaret" alt="" src="${isaretUrl("havalimani")}" /></span></button>` : ""}${d.semtler.map(dugme).join("")}</div>` : `<p class="note">Buradan şimdilik bir yere sefer yok.</p>`}
+    ${d ? `<div class="place-row duraklar">${ucak ? `<button data-semt="ucak:${d.il}"><span>Uçakla ${esc(d.ad)}<small>bilet durakta · ${Math.round(uzaklik(w, ucak))} m</small></span><span class="isaretler"><img class="ico isaret" alt="" src="${isaretUrl("havalimani")}" /></span></button>` : ""}${d.aktarma ? `<button data-semt="ucak:${d.aktarma}"><span>Önce ${esc(l.find((q) => q.il === d.aktarma)?.ad ?? "")}<small>${esc(d.ad)} uçağı oradan kalkıyor</small></span><span class="isaretler"><img class="ico isaret" alt="" src="${isaretUrl("havalimani")}" /></span></button>` : ""}${d.semtler.map(dugme).join("")}</div>` : `<p class="note">Buradan şimdilik bir yere sefer yok.</p>`}
     <div class="menu"><button data-a="map">${icon("geri", 1)} Haritaya dön</button></div></div>`;
 }
 /** Another city's tab. */
@@ -26,7 +26,7 @@ export const semtlerIl = (id: string): void => void (il = id);
 export function semtYolu(w: World, id: string): { x: number; y: number; sayfa: string } | null {
   if (id.startsWith("ucak:")) {
     const k = ucakKapisi(w);
-    return k ? { x: k.x, y: k.y, sayfa: "kapi:ucak" } : null;
+    return k ? { x: k.x, y: k.y, sayfa: `kapi:${id}` } : null;
   }
   const t = tarifler(w).flatMap((q) => q.semtler).find((q) => q.to === id);
   return t ? { x: t.yol[0].x, y: t.yol[0].y, sayfa: t.sayfa } : null;

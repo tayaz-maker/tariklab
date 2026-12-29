@@ -3797,3 +3797,9 @@ and saves are untouched. What was found and repaired:
 - The player walks at 3.8 and runs at 6.1 cells a second (2.6 and 4.2 before); pursuers and companions keep pace.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
+
+## 2026-12-29 — SOCIAL ENGINE map and navigation audit
+
+- Map names lead to the corresponding doors and stops. Edges include the spires and shore. Warsaw door mats use Polish, cached by city.
+- Corrected walking entrances, rail and airport transfers, taxi stops and recovery of saved room and street positions in 47 districts.
+- Save version 11, keys, grid and permissions stay unchanged. Refresh the generated game bundle. No native changes.

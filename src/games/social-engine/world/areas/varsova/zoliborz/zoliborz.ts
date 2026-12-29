@@ -48,7 +48,7 @@ const signs = msi("STARY ŻOLIBORZ", [
   [20, 6.5, "PLAC", "INWALIDÓW"], [17, 25, "ULICA", "CZARNIECKIEGO"],
   [30, 25, "PLAC", "SŁONECZNY"], [41, 12.85, "ULICA", "HOZJUSZA"],
   [48, 25, "PARK", "ŻEROMSKIEGO"], [59.9, 12.85, "PLAC", "WILSONA"],
-  [63, 6.5, "ULICA", "KRASIŃSKIEGO"], [78, 12.85, "ULICA", "SUZINA"],
+  [63, 4.65, "ULICA", "KRASIŃSKIEGO"], [78, 12.85, "ULICA", "SUZINA"],
   [88, 12.85, "ULICA", "SŁOWACKIEGO"], [82, 25, "ULICA", "TUCHOLSKA"],
   [104, 25, "KĘPA", "POTOCKA", "MARYMONT-POTOK"], [115, 25, "ULICA", "POTOCKA", "MARYMONT-POTOK"],
 ]);
@@ -91,7 +91,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       { id: "zol.karakol", name: "Żoliborz Polis Merkezi", x0: 81, y0: 3, x1: 86, y1: 8, floors: 3, res: [83, 8] },
       { id: "zol.spor", name: "Çim Kort", x0: 86, y0: 3, x1: 92, y1: 9, floors: 3, res: [87, 9], venue: true, door: { out: [89, 9], in: [89, 8] } },
       { id: "zol.bakkal", name: "Yeşil Torba", x0: 92, y0: 3, x1: 98, y1: 9, floors: 4, res: [93, 9], venue: true, door: { out: [95, 9], in: [95, 8] } },
-      { id: "zol.cati", name: "Çatı Penceresi", x0: 98, y0: 3, x1: 102, y1: 8, floors: 4, res: [100, 8] },
+      { id: "zol.cati", name: "Çatı Penceresi", x0: 98, y0: 3, x1: 102, y1: 8, floors: 4, residential: true, res: [100, 8] },
       { id: "zol.eczane", name: "Papatya", x0: 102, y0: 3, x1: 106, y1: 8, floors: 3, res: [104, 8] },
       { id: "zol.yeni", name: "Çatı Katı", x0: 106, y0: 3, x1: 110, y1: 7, floors: 3, res: [108, 7] },
       { id: "zol.sube", name: "Çınarlı Han", x0: 110, y0: 3, x1: 116, y1: 9, floors: 4, res: [111, 9], venue: true, door: { out: [113, 9], in: [113, 8] } },

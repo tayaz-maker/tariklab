@@ -17,6 +17,8 @@ export type Building = {
   y1: number;
   floors: number;
   venue?: boolean;
+  /** A residential building with a proper name that gives no clue to its use. */
+  residential?: true;
   /** Outside cell in front of the residents' street door. */
   res?: [number, number];
   door?: { out: [number, number]; in: [number, number] };

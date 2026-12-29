@@ -819,7 +819,7 @@ body[data-touch]:has(.banner:not([hidden])) :is(.mini, .feed, .ping) { display: 
   body[data-touch] .banner { grid-auto-flow: row; top: 18%; left: calc(50% + 62px); }
   body[data-touch] .banner canvas { max-width: max(130px, 100vw - 416px); }
 }
-body[data-touch] .area { top: 31%; font-size: 20px; }
+body[data-touch] .area { top: 31%; max-width: calc(100vw - 20px); width: max-content; text-align: center; white-space: normal; overflow-wrap: anywhere; font-size: 20px; }
 body[data-touch] .rightcol { bottom: auto; gap: 6px; }
 body[data-touch] .me { position: relative; }
 body[data-touch] #hud .lvl { position: absolute; inset: 0; margin: 0; padding: 23px 5px 0; min-height: 44px; background: none; display: flex; align-items: flex-start; gap: 4px; font-size: 12.5px; line-height: 18px; letter-spacing: 0; text-transform: none; }

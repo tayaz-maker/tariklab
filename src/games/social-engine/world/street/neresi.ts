@@ -26,6 +26,7 @@ const MEKANI: Record<Tur, YerTuru> = {
 };
 /** What can be done at a counter, by the name of the counter: what kind of place that makes it, the picture, and the word if the house has another name. */
 const TEZGAH: Record<string, [YerTuru, string, string?]> = {
+  sgh: ["resmi", "defter"], daire: ["resmi", "haber"], emlak: ["ev", "hayat"],
   karakol: ["resmi", "polis"], muhtar: ["resmi", "haber", "muhtar"], ibadet: ["kultur", "yildiz"], kutup: ["kultur", "kitap"], hamam: ["keyif", "damla"], eczane: ["saglik", "saglik"], saglik: ["saglik", "saglik", "doktor"],
   gece: ["gece", "yildiz"], sokhane: ["gece", "ay"], amhane: ["gece", "ay"], berber: ["alis", "kisi"], terzi: ["alis", "dolap", "terzi"], giyim: ["alis", "dolap", "giyim"], mobilya: ["alis", "koltuk", "mobilya"],
   nalbur: ["alis", "kilit"], pasaj: ["alis", "kitap"], sahaf: ["alis", "kitap"], galeri: ["alis", "arac", "galeri"], acente: ["alis", "bavul", "turizm"], kahve: ["yemek", "cay"], salon: ["keyif", "demir", "spor salonu"], sube: ["alis", "is"], jeton: ["keyif", "istaka", "atari"], program: ["kultur", "film"],
@@ -33,17 +34,20 @@ const TEZGAH: Record<string, [YerTuru, string, string?]> = {
 /** By the name, the first that fits: whole words, or the way a word begins (`~`). */
 const ADI: [YerTuru, string, string][] = [
   ["saglik", "saglik", "~eczane|~poliklini|~hastane|kliniği|~muayenehane|~sağlık|~revir"],
-  ["kultur", "yildiz", "~camii|cami|kilisesi|~sinagog|~tekke|~türbe|~patrikhane|~mescit|kościół|~katedra|~archikatedra|~cerkiew|~sanktuarium|świątynia|~mauzoleum"],
-  ["resmi", "polis", "~polis"], ["resmi", "haber", "~muhtar|~adliye|~hükûmet|~belediye|~postane|meclis|~konsolos|nikâh"], ["resmi", "defter", "~üniversite|~fakülte|lisesi|~okul|~mektep|~mektebi|~dershane|~yurdu|kampüs|hall|lodge|mühendislik|~politechnika|öğrenci|~kütüphane"],
-  ["resmi", "bin", "~istasyon|garı|~havaliman|~aktarma|~viyadüğ"],
+  ["kultur", "yildiz", "~camii|cami|~kilise|~şapel|~bazylika|~sinagog|~tekke|~türbe|~patrikhane|~mescit|kościół|~katedra|~archikatedra|~cerkiew|~sanktuarium|świątynia|~mauzoleum"],
+  ["resmi", "polis", "~polis|~karakol|~komiserli"], ["resmi", "haber", "~muhtar|~adliye|~hükûmet|~belediye|~postane|meclis|yabancılar dairesi|~konsolos|nikâh"], ["resmi", "defter", "~anaokul|~ilkokul|~ortaokul|~ilköğretim|~kreş|~üniversite|~fakülte|lisesi|~okul|~mektep|~mektebi|~dershane|~yurdu|kampüs|hall|lodge|mühendislik|~politechnika|öğrenci|~kütüphane"],
+  ["resmi", "ucak", "~havaliman"],
+  ["resmi", "bin", "~istasyon|~tünel|garı|~aktarma|~viyadüğ"],
   ["gece", "ay", "bar|~meyhane|gece|~pavyon"],
   ["yemek", "cay", "~kahve|~kıraathane|çay|çayı|~demli|~kafe|~gazoz|dem"],
   ["yemek", "tokluk", "~fırın|~pastane|~tatlı|~simit|~börek|~pide|~lokma|~dondurma|şekeri|~mandıra|ezmesi"],
-  ["yemek", "pisir", "~lokanta|~sofra|~çorba|~köfte|~kebap|~söğüş|~turşu|~büfe|~balık|~tost|~kumru|~kepçe|~tencere|~kaşık|~tava|~kahvaltı|yemekleri|ızgara|imaret|imareti|tabak|~ocakbaşı"],
-  ["kultur", "afis", "~opera|~sahne|~sinema|~müze|~saray|~tapınağ|~höyü|kalesi|kadifekale|kulesi|atakule|sarnıcı|~surlar|~agora|kasrı|~yalı|köşkü|~merdivenler|kemerleri|~anıt|~yetimhane|~hümâyun|kültür|~stüdyo|palas|feshane|~muzeum|pałac|zamek|~barbakan|brama|fort|tunel|~rynek|schodki|gazownia|~królikarnia|~gołębnik|köşk|hisarı|~fener|kapısı"],
+  ["yemek", "pisir", "~lokanta|~döner|~şerbetçi|~sofra|~çorba|~köfte|~kebap|~söğüş|~turşu|~büfe|~balık|~tost|~kumru|~kepçe|~tencere|~kaşık|~tava|~kahvaltı|yemekleri|ızgara|imaret|imareti|tabak|~ocakbaşı"],
+  ["kultur", "afis", "oranżeria|pompownia|~opera|~sahne|~sinema|~müze|~saray|~geçidi|~tapınağ|~höyü|kalesi|kadifekale|kulesi|atakule|sarnıcı|~surlar|~agora|kasrı|~yalı|köşkü|~merdivenler|kemerleri|~anıt|~yetimhane|~hümâyun|kültür|~stüdyo|palas|feshane|~muzeum|pałac|zamek|~barbakan|brama|fort|tunel|~rynek|schodki|gazownia|~królikarnia|~gołębnik|köşk|hisarı|~fener|kapısı"],
+  ["keyif", "top", "tenis|~kort|~tribün"],
+  ["ev", "hayat", "villa|site|konutu|ev|~kamienica|apartmanı|bloğu|~blokları"],
   ["keyif", "cicek", "~park|~bahçe|~koru|ormanı|gölü|~hamam|~kaplıca|~teleferi|~asansör|~stad|~hipodrom|saha|~spor|diyarı|tepesi|~kültürpark|dağı|~şelale|çiftliği"],
   ["alis", "uyu", "~otel|~pansiyon"],
-  ["ev", "hayat", "~apart|evleri|~blokları|~lojman|~yamaçları|cumbaları|~yokuşu|ev|evi|katı|konağı|~avlu|~kamienica|blok|~bloğu|konutu|sitesi|villa|~sıraev"],
+  ["ev", "hayat", "~apart|evleri|~lojman|~yamaçları|cumbaları|~yokuşu|ev|evi|katı|konağı|~avlu|blok|sitesi|~sıraev"],
 ];
 const DESEN = ADI.map(([t, i, l]): [YerTuru, string, RegExp] => [t, i, new RegExp(l.split("|").map((q) => `(?:^|[\\s-])${q.startsWith("~") ? q.slice(1) : `${q}(?=$|[\\s·,])`}`).join("|"), "u")]);
 /** `ad`: what it is called; `tezgah`: what one can do there; `ev`: whether one can live in it. `ne`: what its name does not say, if anything. */

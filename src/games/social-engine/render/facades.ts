@@ -4,11 +4,20 @@ import { dayOf, hm, minuteOf } from "../core/time.ts";
 import { HERE, BUILDINGS, CANAL, W, type Building, isOpenAt, isHome, homeOfTier, isShopRoom } from "../world/district.ts";
 import { CH, CW, DOORS, type Front, type House, frontOfShop, mat, paintHouse, plate, beyond, styleOf } from "./buildings.ts";
 import { DEEDS, DOOR_OF } from "../world/money/lease.ts";
+import { kayitOf } from "../world/areas/index.ts";
+import { ilceOf } from "../world/turkiye.ts";
 import { dokuOf, siraOf } from "./doku.ts";
 import { isOpenNow, shopName } from "../sim/work/shop.ts";
 import { satildiMi } from "../sim/yer.ts";
 import type { Scene } from "./frame.ts";
 import { pic, pool } from "./sprites.ts";
+
+/** A travel screen can paint another district while the player still lives at home. */
+export function doorMat(district: string, home: boolean, vacant: boolean) {
+  const city = ilceOf(kayitOf(district)?.ilce ?? "")?.il ?? "istanbul",
+    title = home ? (city === "varsova" ? "DOM" : "EVİN") : vacant ? "BOŞ" : city === "varsova" ? "WEJŚCIE" : "GİRİŞ";
+  return { title, key: `mat:${city}:${title}` };
+}
 
 /** What stands behind each door, by its deed. */
 const FORSALE: Record<string, string[]> = Object.fromEntries(Object.keys(DEEDS).map((d) => [d, Object.keys(DOOR_OF).filter((k) => DOOR_OF[k] === d)]));
@@ -186,7 +195,8 @@ export function createFacades() {
         const side = !!styleOf(b.id).side,
           own = isHome(b.id),
           mine = isShopRoom(b.id) && w.player.shop?.at !== b.id,
-          cv = pic(own ? "matHome" : mine ? "matBos" : "mat", () => mat(own ? "EVİN" : mine ? "BOŞ" : "GİRİŞ"));
+          { key, title } = doorMat(HERE.id, own, mine),
+          cv = pic(key, () => mat(title));
         nodes.push({ d: 0, draw: () => put(cv, side ? X(d[0]) + 7 : X(d[0] + 0.5) - (cv.width >> 1), side ? Y(d[1]) + 1 : Y(b.y1) + 2) });
       }
     }

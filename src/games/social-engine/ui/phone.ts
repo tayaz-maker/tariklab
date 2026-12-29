@@ -5,6 +5,7 @@ import type { Gig, Meet, Msg, Wheels, World } from "../core/types.ts";
 import { yediemin } from "../sim/crime/karakol.ts";
 import { burasi, evSemti, ulkesi } from "../sim/yer.ts";
 import { semtte } from "../world/areas/index.ts";
+import { adaMi } from "../sim/street/akis.ts";
 import { cagir, damaWhy, kareliBirak, kareliOf, kareliler, plakasi, saati, soforOf, taksiSemtleri, ucret, vazgec, yerler } from "../sim/street/dama.ts";
 import { DAMA, KARELI } from "../world/street/dama.ts";
 import { clockText, dateText, dayOf, minuteOf, todOf } from "../core/time.ts";
@@ -274,6 +275,7 @@ function passengerCard(w: World): string {
 }
 /** "Dama": the yellow car, and the mopeds that are hired out by the minute. */
 function damaCard(w: World): string {
+  if (adaMi(w.place)) return "";
   const t = w.taksi,
     m = minuteOf(w),
     why = damaWhy(w, m),

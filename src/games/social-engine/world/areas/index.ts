@@ -178,7 +178,11 @@ export const seferVar = (from: string, x: number, y: number): boolean => {
   return !!k && SEMTLER.some((s) => gider(from, k, s));
 };
 const label = { iskele: "İskeleye in", durak: "Durakta bekle", metro: "Metroya in", metrobus: "Metrobüse çık", tramvay: "Tramvayı bekle", otogar: "Otogara gir", havalimani: "Havalimanı servisine bin", yaya: "Yürü" };
-const gates = (l: Kapi[]) => l.map((k) => ({ id: "kapi", label: `${label[k.tur]} · ${k.ad}`, x: k.x, y: k.y }));
+/** A rail entrance can be the stop of a tram even though it uses the same journey planner as a metro. */
+export const kapiTuru = (k: Pick<Kapi, "tur" | "ad">): Kapi["tur"] => k.tur === "metro" && /· T\d/.test(k.ad) ? "tramvay" : k.tur;
+const gates = (l: Kapi[]) => l.map((k) => ({
+  id: "kapi", label: `${k.tur === "metro" && /· (F\d|Tünel)/.test(k.ad) ? "Fünikülere bin" : label[kapiTuru(k)]} · ${k.ad}`, x: k.x, y: k.y,
+}));
 let open = false;
 /** Daramcık has had a pier and a stop all along; they lead somewhere as soon as there is somewhere else. */
 function openUp(): void {
