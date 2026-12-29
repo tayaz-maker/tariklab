@@ -3,7 +3,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "byg.mulk", ad: "Leylak Sineması’nın binası", kisa: "eski sinema", x: 35.5, y: 9.5, yer: "byg.mulk", fiyat: 720000, gelir: 3000,
+  id: "byg.mulk", ad: "Leylak Sineması’nın binası", kisa: "eski sinema", x: 34.5, y: 9.5, yer: "byg.mulk", fiyat: 720000, gelir: 3000,
   aylar: [1.25, 1.2, 1.05, 1, 0.9, 0.75, 0.65, 0.7, 0.95, 1.2, 1.15, 1.2], bakan: "byg.selim",
   satilik: [
     "Afiş camında film yok, “Satılık” kâğıdı var. Altında seans saatleri duruyor, hâlâ on dört, on altı, on sekiz.",
