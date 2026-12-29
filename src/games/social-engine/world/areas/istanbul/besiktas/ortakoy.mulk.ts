@@ -3,7 +3,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "ort.mulk", ad: "Köz Patates", kisa: "kumpirci", x: 57.2, y: 9.5, yer: "ort.mulk", fiyat: 380000, gelir: 1650,
+  id: "ort.mulk", ad: "Köz Patates", kisa: "kumpirci", x: 50.2, y: 9.5, yer: "ort.mulk", fiyat: 380000, gelir: 1650,
   aylar: [0.7, 0.75, 0.9, 1.1, 1.2, 1.2, 1.2, 1.2, 1.1, 1, 0.85, 0.8], bakan: "ort.yusuf",
   satilik: [
     "Yan yana sekiz kumpirci, sekizi de sana aynı anda “Buyur abi,” dedi. Satılık olan susandı.",

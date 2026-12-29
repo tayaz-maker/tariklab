@@ -13,7 +13,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "emg.masa", tur: "caybahcesi", ad: "Çınaraltı’nda ilk dem", x: 36.5, y: 20.5, yer: "emg.cay", saat: [hm(6), hm(23)],
+    id: "emg.masa", tur: "caybahcesi", ad: "Çınaraltı’nda ilk dem", x: 48.5, y: 20.5, yer: "emg.cay", saat: [hm(6), hm(23)],
     karsila: ["Ali ilk bardağı çınarın köküne boşalttı. “Onun yeri sabit.”", "Dalların arasında bir boşluk var. Güneş tam senin masaya tutuyor."],
     isler: [
       { id: "ince", ad: "Kıyıya bir açık çay iste", dk: 20, tl: 1, etki: "m4 e2",
@@ -23,7 +23,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "emg.olta", tur: "balik", ad: "Baltalimanı’nda kıyı avı", x: 21.5, y: 20.5, yer: "emg.balik", saat: [hm(5), hm(18)],
+    id: "emg.olta", tur: "balik", ad: "Baltalimanı’nda kıyı avı", x: 20.5, y: 20.5, yer: "emg.balik", saat: [hm(5), hm(18)],
     karsila: ["Kıyıdaki üç oltanın sahipleri tek gazetenin arkasına sığınmış.", "Rüzgâr misinada uğulduyor. Balıkçı kepinin kulaklarını indirdi."],
     isler: [
       { id: "bekle", ad: "Akıntının kırılmasını bekle", dk: 40, zar: ["sokak",4], acik: true, etki: "m5 so1", olmazEtki: "m-1",
@@ -34,7 +34,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "emg.rakim", tur: "manzara", ad: "Pembe Köşk’ten Boğaz", x: 75.5, y: 9.5, yer: "emg.pembe", saat: [hm(9), hm(19)],
+    id: "emg.rakim", tur: "manzara", ad: "Pembe Köşk’ten Boğaz", x: 86.5, y: 8.5, yer: "emg.pembe", saat: [hm(9), hm(19)],
     karsila: ["Rüzgâr önce köşkün köşesini dönüyor, sonra eteğini yakalıyor.", "İki kişi İstanbul’u arkalarına almış, karşıdaki sincaba bakıyor."],
     isler: [
       { id: "dur", ad: "Saçağın altından kıyıya bak", dk: 25, etki: "m5 e3",
@@ -55,7 +55,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "emg.salon", tur: "muze", ad: "Beyaz Köşk’ün eski fotoğrafları", x: 84.5, y: 9.5, yer: "emg.beyaz", saat: [hm(10), hm(17)],
+    id: "emg.salon", tur: "muze", ad: "Beyaz Köşk’ün eski fotoğrafları", x: 76.5, y: 7.5, yer: "emg.beyaz", saat: [hm(10), hm(17)],
     karsila: ["Çerçevedeki patika hâlâ orada. İki yanındaki fidanlar artık birer duvar.", "Bir fotoğrafta kimse gülmüyor. Bahçıvanın elindeki kürek bile ciddi."],
     isler: [
       { id: "bak", ad: "Pencereyi fotoğrafla eşle", dk: 25, etki: "zi1 m4",
@@ -65,7 +65,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "emg.su", tur: "vapurturu", ad: "Emirgan’dan kısa Boğaz turu", x: 49.5, y: 29.5, yer: "iskele", saat: [hm(10), hm(20)],
+    id: "emg.su", tur: "vapurturu", ad: "Emirgan’dan kısa Boğaz turu", x: 34.5, y: 29.5, yer: "iskele", saat: [hm(10), hm(20)],
     karsila: ["Güverteye kırmızı bir yün örtü konmuş. En öne oturanın dizine veriliyor.", "İskeleden bir selam yükseldi. Kaptan iki parmağını şapkasına götürdü."],
     isler: [
       { id: "tur", ad: "Kanlıca açıklarından dön", dk: 50, tl: 8, acik: true, etki: "m7 e4",
@@ -75,7 +75,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "emg.tat", tur: "lezzet", ad: "Çınar dibinde badem ezmesi", x: 42.5, y: 20.5, yer: "emg.tat", saat: [hm(8), hm(21)],
+    id: "emg.tat", tur: "lezzet", ad: "Çınar dibinde badem ezmesi", x: 53.5, y: 20.5, yer: "emg.tat", saat: [hm(8), hm(21)],
     karsila: ["Bir kâğıda iki dilim koydular. Üçüncüsü bıçağa yapışmış, onu da sıyırdılar.", "Kutuların üstünde köşklerin rengine göre üç ayrı kurdele var."],
     isler: [
       { id: "paket", ad: "İki dilim kestir", dk: 15, tl: 4, etki: "t8 m4",

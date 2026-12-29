@@ -10,7 +10,7 @@ import { ilceOf } from "../world/turkiye.ts";
 export type Doku = { walls: string[]; tops: string[]; trim: string; en: number[]; ara: number; sokak: number; duz: number };
 const DOKU: Record<string, Doku> = {
   // narrow houses shoulder to shoulder under tiles
-  istanbul: { walls: ["#e6c9a0", "#d9a184", "#c9b8a4", "#b9c7c4", "#e3d3b4", "#c98f7c", "#d8bf8c"], tops: ["#a8503a", "#b8603f", "#94453a", "#a45a44"], trim: "#f6ead2", en: [4, 5, 4, 6, 5], ara: 0, sokak: 4, duz: 2 },
+  istanbul: { walls: ["#e1b16f", "#b56565", "#c9b8a4", "#79a5a0", "#eccfaf", "#d19278", "#b7c7c8"], tops: ["#944435", "#ae5438", "#973f36", "#935349"], trim: "#ffefd5", en: [3, 5, 4, 6, 3, 4, 7], ara: 0, sokak: 4, duz: 3 },
   // blocks of flats, each in its garden
   ankara: { walls: ["#d9c8a8", "#cdbb9c", "#dcd2bf", "#c8b5a2", "#d3bba4", "#bfb9ae"], tops: ["#9a5c48", "#8c6a5c", "#a8684c", "#7c7480"], trim: "#f2ead8", en: [7, 8, 7], ara: 1, sokak: 3, duz: 4 },
   // low and white, for the sun

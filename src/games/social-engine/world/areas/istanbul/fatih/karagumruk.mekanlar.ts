@@ -3,7 +3,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "kgm.masa", tur: "racon", ad: "Pas Kahvesi", x: 51.5, y: 9.5, yer: "kgm.mulk", saat: [hm(10), hm(24)],
+    id: "kgm.masa", tur: "racon", ad: "Pas Kahvesi", x: 50.5, y: 9.5, yer: "kgm.mulk", saat: [hm(10), hm(24)],
     karsila: ["Masaya bir bardak eksik geldi. Fikri kimin kalktığını sormadı.", "Penceredeki üç kişi yana çekildi. Önünde yalnız boş sandalye var."],
     isler: [
       { id: "hesap", ad: "Fikri’yle açık hesabı topla", dk: 30, biri: "kgm.fikri", etki: "m3 b3",
@@ -14,7 +14,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kgm.mac", tur: "tribun", ad: "Çukurda maç günü", x: 78.5, y: 9.5, yer: "kgm.stat", saat: [hm(9), hm(22)],
+    id: "kgm.mac", tur: "tribun", ad: "Çukurda maç günü", x: 79.5, y: 9.5, yer: "kgm.stat", saat: [hm(9), hm(22)],
     karsila: ["Üst sıradan bakanlar karşı apartmandaki perdelerin de açıldığını gördü.", "Kırmızı siyah atkı bir sıra yukarıdan uzatıldı. “Şu uç sende dursun.”"],
     isler: [
       { id: "ses", ad: "Tempoyu tut", dk: 35, enerji: 3, etki: "m5",
@@ -24,7 +24,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kgm.defter", tur: "dernek", ad: "Çınaraltı Lokali", x: 61.5, y: 9.5, yer: "kgm.lokal", saat: [hm(11), hm(22)],
+    id: "kgm.defter", tur: "dernek", ad: "Çınaraltı Lokali", x: 60.5, y: 8.5, yer: "kgm.lokal", saat: [hm(11), hm(22)],
     karsila: ["Duvara asılan kâğıtta on bir isim var. On ikincinin yeri boş.", "Feray pencereyi kapattı. “Herkesin borcu kendine kalsın.”"],
     isler: [
       { id: "isim", ad: "Feray’la yardım sırası yaz", dk: 25, biri: "kgm.feray", etki: "b4 v1",
@@ -34,7 +34,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kgm.file", tur: "halisaha", ad: "Seki’de son adam", x: 101.5, y: 9.5, yer: "kgm.saha", saat: [hm(10), hm(23)],
+    id: "kgm.file", tur: "halisaha", ad: "Seki’de son adam", x: 100.5, y: 9.5, yer: "kgm.saha", saat: [hm(10), hm(23)],
     karsila: ["Eksik bir kişi arıyorlardı, sen girince mevkini bile sormadılar.", "Çizgide iki su şişesi, kenarda yama bekleyen bir file."],
     isler: [
       { id: "kaleci", ad: "Kaleye geç", dk: 35, enerji: 7, zar: ["beden",5], etki: "m5 be1", olmazEtki: "m-1",
@@ -45,7 +45,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kgm.tas", tur: "lezzet", ad: "Ağaran’da gece çorbası", x: 74.5, y: 20.5, yer: "kgm.corba", saat: [hm(17), hm(4)],
+    id: "kgm.tas", tur: "lezzet", ad: "Ağaran’da gece çorbası", x: 71.5, y: 20.5, yer: "kgm.corba", saat: [hm(17), hm(4)],
     karsila: ["“Az mı tam mı?” Şoför gözünü açmadan eliyle tam işareti yaptı.", "Ocakta tek tencere kaldı. Buhar camdaki yazıyı iki kere sildi."],
     isler: [
       { id: "kase", ad: "Bir tas iste", dk: 20, tl: 6, etki: "t22 m3",

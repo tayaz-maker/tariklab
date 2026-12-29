@@ -3,7 +3,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "emn.mulk", ad: "Kapalıçarşı’da Sedefli Dolap", kisa: "çarşı dolabı", x: 2.5, y: 20.5, yer: "emn.mulk", fiyat: 520000, gelir: 2150,
+  id: "emn.mulk", ad: "Kapalıçarşı’da Sedefli Dolap", kisa: "çarşı dolabı", x: 2.5, y: 19.5, yer: "emn.mulk", fiyat: 520000, gelir: 2150,
   aylar: [0.8, 0.85, 0.95, 1.05, 1.1, 1.05, 1.05, 1.15, 1.1, 1.05, 0.9, 0.95], bakan: "emn.saim",
   satilik: [
     "Çarşının dar bir dükkânı. İki kolunu açınca iki duvarına değiyorsun. Satıcı “Geniş,” dedi, kollarını biraz indirdi.",

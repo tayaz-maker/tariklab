@@ -1,6 +1,7 @@
 // Wooden bays facing the water and a narrow landing for the party boat.
 import type { Komut, Resim } from "../../../plan.ts";
 import { bayrak, bayrakDiregi, dolmus, her, minare, pencereler, ton } from "../../ortak.yapilar.ts";
+import { ev } from "../evler.yapilar.ts";
 
 const AK = "#fff3dd", TAS = "#dec7a8", ALTIN = "#edb142", GOLGE = "#272c3d", ISIK = "#ffde98", SU = "#a1dbdf";
 const dizi = (x: number, n: number, a: number): number[] => Array.from({ length: n }, (_, i) => x + i * a);
@@ -26,6 +27,19 @@ const yelkenli = (x: number, y: number, h: number, renk: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  evTerzi: ev("cumba", 4, 2, 1, "FİSTO", "cloth"),
+  evBerber: ev("tas", 3, 1, 2, "DALGA", "hair"),
+  evEczane: ev("seksen", 5, 2, 2, "ECZANE", "drug"),
+  evKarakol: ev("altmis", 6, 3, 1, "POLİS", "plain"),
+  evSaglik: ev("site", 4, 2, 1, "SAĞLIK", "plain"),
+  evKitap: ev("levanten", 4, 2, 0, "YOKUŞ", "books"),
+  evBalik: ev("yali", 4, 2, 1, "EBRULİ", "food"),
+  evMeyhane: ev("tas", 4, 2, 1, "DİLİM", "plain"),
+  evBadem: ev("cumba", 5, 2, 0, "ÇAĞLA", "food"),
+  evButik: ev("yali", 4, 2, 1, "ROTA", "cloth"),
+  evBar: ev("levanten", 5, 2, 2, "PUS", "plain"),
+  evCorba: ev("cumba", 4, 2, 2, "TANE", "food"),
+  evPansiyon: ev("yali", 7, 3, 2, "SARDUNYA", "plain"),
   camDurak: {
     w: 62, h: 44, ox: 0, oy: -44, sh: [31, 41, 29, 2],
     ciz: [
@@ -128,8 +142,25 @@ export const YAPILAR: Record<string, Resim> = {
     gece: [["r", 125, 58, 18, 2, ISIK], ["r", 22, 88, 96, 1, ISIK], ["r", 15, 124, 111, 1, ISIK]],
     isiyan: true, projektor: [[69, 91, 42, "#ffcc83"], [70, 139, 27, ISIK]],
   },
+  // The ticket office faces Sedef across the promenade. The sale sign belongs to the office.
   mulk: {
-    w: 198, h: 90, ox: 0, oy: 0,
+    w: 118, h: 69, ox: 0, oy: 0,
+    ciz: [
+      ["blok", 1, 64, 116, 4, "#726858"], ...ahsap(6, 20, 106, 44, "#94462c"),
+      ["cati", 1, 7, 116, 15, "#4a6778", 18, "arduvaz"], ["r", 1, 21, 116, 3, AK],
+      ["blok", 14, 31, 40, 22, AK], ...her([16, 28, 40], x => [["cam", x, 33, 10, 17, "#e6ba73"]]),
+      ["blok", 11, 51, 46, 4, "#653a23"], ["r", 12, 51, 44, 1, ALTIN],
+      ["blok", 60, 29, 20, 36, AK], ["r", 62, 31, 16, 33, GOLGE], ["cam", 64, 33, 12, 17, ALTIN],
+      ["p", 75, 54, ISIK], ["blok", 57, 64, 26, 3, "#d4be96"],
+      ["e", 95, 46, 10, 10, "#d53420"], ["e", 95, 46, 6, 6, GOLGE],
+      ...her([86, 101], x => [["r", x, 44, 4, 4, AK]]), ...her([37, 52], y => [["r", 93, y, 4, 4, AK]]),
+      ["levha", 58, 9, "SEDEF", "#235969", AK], ["levha", 34, 35, "DEVREN", "#962633", AK],
+    ],
+    gece: [["r", 1, 21, 116, 1, ISIK], ["r", 12, 51, 44, 1, ISIK]],
+    parlak: [[39, 9, 38, 11], [12, 35, 44, 11]], projektor: [[68, 50, 32, ISIK]],
+  },
+  sedef: {
+    w: 198, h: 90, ox: 0, oy: -90,
     ciz: [
       ["r", 35, 60, 129, 25, "#206fc0"], ["r", 39, 71, 120, 12, "#2380d8"],
       ...her([23, 67, 126, 163, 184], x => akis(x, 73 + x % 5, SU)),
@@ -145,11 +176,11 @@ export const YAPILAR: Record<string, Resim> = {
       ["blok", 6, 84, 186, 5, "#918685"], ...her([34, 159], x => [["blok", x, 65, 5, 21, "#856550"], ["e", x + 2, 66, 3, 2, "#d8be8e"]]), ["blok", 88, 52, 22, 36, "#b27246"],
       ...her(dizi(54, 9, 4), y => [["r", 89, y, 20, 1, "#edb77e"]]),
       ...her([87, 109], x => [["r", x, 48, 2, 38, AK], ["e", x + 1, 48, 2, 2, ALTIN]]),
-      ["levha", 99, 7, "SEDEF", "#683528", AK], ["levha", 56, 33, "DEVREN", "#962633", AK],
+      ["levha", 99, 7, "SEDEF", "#683528", AK],
     ],
     gece: [["r", 31, 15, 47, 1, ISIK], ["r", 120, 15, 44, 1, ISIK], ["r", 24, 28, 150, 1, ISIK],
       ...her([87, 109], x => [["r", x, 55, 1, 29, ISIK]]), ...her([18, 57, 143, 181], x => akis(x, 74, "#f2ad62"))],
-    parlak: [[80, 7, 38, 11], [34, 33, 44, 11]], isiyan: true, projektor: [[98, 48, 30, "#ffba69"]],
+    parlak: [[80, 7, 38, 11]], isiyan: true, projektor: [[98, 48, 30, "#ffba69"]],
   },
   kapi: {
     w: 158, h: 112, ox: 0, oy: 0,

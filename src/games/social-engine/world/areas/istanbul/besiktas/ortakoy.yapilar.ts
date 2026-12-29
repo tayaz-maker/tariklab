@@ -1,6 +1,7 @@
-// The suspended span is one continuous drawing across the mosque and the water.
+// The two towers lie beyond Esma Sultan, clear of the mosque and the ferry entrance.
 import type { Komut, Resim } from "../../../plan.ts";
 import { bayrak, bayrakDiregi, dolmus, her, minare, pencereler, ton } from "../../ortak.yapilar.ts";
+import { ev } from "../evler.yapilar.ts";
 
 const AK = "#fff1d6", MERMER = "#e4cfb7", GOLGE = "#312c3f", OYMA = "#b69981", ALTIN = "#edb041", ISIK = "#ffda94";
 const dizi = (x: number, n: number, a: number): number[] => Array.from({ length: n }, (_, i) => x + i * a);
@@ -15,37 +16,56 @@ const silme = (x: number, y: number, w: number): Komut[] => [
   ...her(dizi(x + 2, Math.floor(w / 5), 5), u => [["r", u, y + 3, 2, 2, OYMA]]),
 ];
 
-// Both halves meet at world pixel 276. The night string skips the silhouette in front of it.
-const asma = (sag: boolean, gece: boolean): Komut[] => {
-  const kule = sag ? 227 : 29, son = sag ? 278 : 276, tel = (x: number): number => {
-    const u = sag ? x + 276 : x;
-    return Math.round(u < 29 ? 15 + (29 - u) * 0.62 : u > 503 ? 15 + (u - 503) * 0.62 : 73 - 58 * ((u - 266) / 237) ** 2);
+// The two spans meet offshore. Both footings stay below the quay.
+const asma = (east: boolean): Resim => {
+  const pylon = east ? 227 : 29, last = east ? 278 : 276;
+  const cable = (x: number): number => {
+    const u = east ? x + 276 : x;
+    return Math.round(u < 29 ? 10 + (29 - u) * 0.47 : u > 503 ? 10 + (u - 503) * 0.47 : 52 - 42 * ((u - 266) / 237) ** 2);
   };
-  const xs = dizi(1, Math.floor((son - 1) / 11), 11);
-  if (gece) return [
-    ...her(dizi(1, Math.floor((son - 1) / 5), 5).filter(x => sag || x < 61 || x > 247), x => [
-      ["r", x, tel(x), 2, 1, "#ff6677"], ["r", x, 85, 2, 1, x % 2 ? "#fff7bf" : "#8ce5ff"],
-    ]),
-    ...her([kule - 10, kule + 8], x => [["r", x, 13, 2, 77, "#ef425c"], ["e", x, 11, 2, 1, "#ffae90"]]),
-    ["r", kule - 8, 20, 16, 1, "#ff6170"],
-  ];
-  return [
-    ...her(xs, x => [["l", x, tel(x), x, 86, "#7e8293"]]),
-    ...her(dizi(1, Math.ceil((son - 1) / 7), 7), x => {
-      const u = Math.min(x + 7, son);
-      return [["l", x, tel(x), u, tel(u), "#464960"], ["l", x, tel(x) + 3, u, tel(u) + 3, "#747889"]];
-    }),
-    ...her([kule - 12, kule + 6], x => [
-      ["blok", x, 11, 6, 136, "#b3bac3"], ["r", x, 11, 1, 136, "#e3e7ec"], ["blok", x - 2, 141, 10, 11, "#838b96"],
-    ]),
-    ...her([17, 53, 107], y => [["blok", kule - 6, y, 12, 5, "#9ea8b2"]]),
-    ["r", 1, 85, son, 6, "#545664"], ["r", 1, 85, son, 1, "#bbc5cc"], ["r", 1, 91, son, 2, "#3c4051"],
-    ...her(dizi(9, 12, 23), x => [["r", x, 78, 1, 7, "#7a808b"], ["r", x - 2, 77, 3, 1, "#7a808b"]]),
-    ["blok", kule - 17, 151, 34, 6, "#7a7881"],
-  ];
+  return {
+    w: 280, h: 131, ox: 0, oy: -131,
+    ciz: [
+      ...her(dizi(1, 25, 11), x => [["l", x, cable(x), x, 62, "#7e8293"]]),
+      ...her(dizi(1, Math.ceil((last - 1) / 7), 7), x => {
+        const end = Math.min(x + 7, last);
+        return [["l", x, cable(x), end, cable(end), "#464960"], ["l", x, cable(x) + 2, end, cable(end) + 2, "#747889"]];
+      }),
+      ...her([pylon - 11, pylon + 6], x => [
+        ["blok", x, 6, 5, 102, "#b3bac3"], ["r", x, 7, 1, 100, "#e3e7ec"], ["blok", x - 2, 101, 9, 9, "#838b96"],
+      ]),
+      ...her([11, 38, 78], y => [["blok", pylon - 6, y, 12, 4, "#9ea8b2"]]),
+      ["r", 1, 62, last, 5, "#545664"], ["r", 1, 62, last, 1, "#bbc5cc"], ["r", 1, 67, last, 2, "#3c4051"],
+      ...her(dizi(9, 12, 23), x => [["r", x, 56, 1, 6, "#7a808b"], ["r", x - 2, 55, 3, 1, "#7a808b"]]),
+      ["blok", pylon - 17, 110, 34, 5, "#7a7881"],
+      ["r", pylon - 26, 115, 51, 1, "#a5e5f4"], ["r", pylon - 7, 117, 21, 1, "#bcdedb"],
+    ],
+    gece: [
+      ...her(dizi(1, 55, 5), x => [
+        ["r", x, cable(x), 2, 1, "#ff6677"], ["r", x, 62, 2, 1, x % 2 ? "#fff7bf" : "#8ce5ff"],
+      ]),
+      ...her([pylon - 9, pylon + 8], x => [["r", x, 7, 2, 58, "#ef425c"], ["e", x, 6, 2, 1, "#ffae90"],
+        ...yansima(x, 118, "#f9597c"), ...yansima(x + 1, 124, "#eb4067")]),
+      ["r", pylon - 7, 13, 14, 1, "#ff6170"],
+    ],
+    isiyan: true, projektor: [[pylon, 38, 24, "#ed3b57"], [pylon, 101, 22, "#ff436d"]],
+  };
 };
 
 export const YAPILAR: Record<string, Resim> = {
+  evBerber: ev("tas", 5, 2, 1, "BONCUK", "hair"),
+  evFirinci: ev("levanten", 4, 2, 0, "KABUK", "food"),
+  evWaffle: ev("cumba", 4, 2, 0, "KARE", "food"),
+  evEczane: ev("altmis", 4, 2, 2, "ECZANE", "drug"),
+  evKarakol: ev("seksen", 6, 3, 2, "POLİS", "plain"),
+  evTerzi: ev("tas", 4, 2, 2, "EKİN", "cloth"),
+  evSaglik: ev("altmis", 5, 2, 1, "SAĞLIK", "plain"),
+  evAtolye: ev("cumba", 4, 2, 1, "MİNE", "plain"),
+  evButik: ev("tas", 4, 2, 2, "KIVRIM", "cloth"),
+  evCicek: ev("cumba", 4, 2, 1, "AKŞAM", "plain"),
+  evPansiyon: ev("yali", 7, 3, 0, "KIRLANGIÇ", "plain"),
+  evBar: ev("yali", 5, 2, 2, "KÖPÜK", "plain"),
+  evBalik: ev("cumba", 5, 2, 2, "KANCA", "food"),
   camDurak: {
     w: 62, h: 44, ox: 0, oy: -44, sh: [31, 41, 29, 2],
     ciz: [
@@ -65,7 +85,6 @@ export const YAPILAR: Record<string, Resim> = {
   cami: {
     w: 278, h: 178, ox: 0, oy: 0,
     ciz: [
-      ...asma(false, false),
       ...her([76, 106], x => [
         ...minare(x, 148, x === 76 ? 145 : 134, 1, MERMER, "#aba9a1"),
         ...her([x - 8, x - 4, x, x + 4, x + 8], a => [["r", a, x === 76 ? 48 : 59, 1, 6, MERMER], ["p", a, x === 76 ? 48 : 59, ALTIN]]),
@@ -99,18 +118,14 @@ export const YAPILAR: Record<string, Resim> = {
       ...madalyon(181, 85), ["blok", 22, 168, 234, 5, MERMER], ["r", 15, 173, 248, 2, "#867268"],
     ],
     gece: [
-      ...asma(false, true), ["r", 67, 58, 18, 2, ISIK], ["r", 97, 69, 18, 2, ISIK],
+      ["r", 67, 58, 18, 2, ISIK], ["r", 97, 69, 18, 2, ISIK],
       ["r", 33, 143, 82, 1, "#ffc26e"], ["e", 181, 37, 2, 2, ISIK],
       ...her([124, 163, 197, 237], x => [["r", x - 2, 132, 6, 2, ISIK], ["r", x - 1, 166, 4, 1, AK]]),
     ],
     isiyan: true, projektor: [[125, 131, 36, "#ffc887"], [225, 131, 36, "#ffc887"], [181, 76, 42, ISIK], [72, 154, 22, ISIK]],
   },
-  kopru: {
-    w: 280, h: 178, ox: 0, oy: -178,
-    ciz: [...asma(true, false), ["r", 199, 157, 51, 1, "#a5e5f4"], ["r", 220, 159, 21, 1, "#bcdedb"]],
-    gece: [...asma(true, true), ...her([216, 235], x => [...yansima(x, 160, "#f9597c"), ...yansima(x + 1, 167, "#eb4067")])],
-    isiyan: true, projektor: [[226, 53, 31, "#ed3b57"], [226, 141, 26, "#ff436d"]],
-  },
+  kopru: asma(false),
+  kopruDogu: asma(true),
   // A glass room stands back behind the roofless outer brick shell.
   esma: {
     w: 178, h: 125, ox: 0, oy: 0,

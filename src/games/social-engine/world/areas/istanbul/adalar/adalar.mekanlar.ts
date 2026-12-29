@@ -44,7 +44,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "adl.kulah", tur: "lezzet", ad: "Külah sırası", x: 71.5, y: 20.5, yer: "adl.dondurma", saat: [hm(10), hm(21)],
+    id: "adl.kulah", tur: "lezzet", ad: "Külah sırası", x: 82.5, y: 20.5, yer: "adl.dondurma", saat: [hm(10), hm(21)],
     karsila: ["Eriyen ilk damla sıranın önündeki adamın bileğine indi.", "“İki top bir külaha mı?” Lale cevabı beklemeden üçüncü kapağı açtı."],
     isler: [
       { id: "sakiz", ad: "Sakızlıyı dene", dk: 15, tl: 4, etki: "m4 t5",
@@ -66,7 +66,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "adl.hatira", tur: "muze", ad: "Dantel Köşk Müzesi", x: 105.5, y: 9.5, yer: "adl.muze", saat: [hm(10), hm(18)],
+    id: "adl.hatira", tur: "muze", ad: "Dantel Köşk Müzesi", x: 109.5, y: 8.5, yer: "adl.muze", saat: [hm(10), hm(18)],
     karsila: ["Bir duvarda yazlıkçı ailelerin bıraktığı yelpazeler, öbüründe fırtına kayıtları.", "Camın arkasında üç anahtar. Biri çoktan yıkılmış bir köşkün."],
     isler: [
       { id: "ses", ad: "Ada’yla ses kaydını dinle", dk: 25, biri: "adl.ada", etki: "m4 b4",

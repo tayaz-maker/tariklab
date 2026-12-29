@@ -26,7 +26,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "byg.pus", tur: "kulup", ad: "Pus", x: 35.5, y: 18.5, yer: "byg.gece", saat: [hm(21), hm(4)],
+    id: "byg.pus", tur: "kulup", ad: "Pus", x: 37.5, y: 18.5, yer: "byg.gece", saat: [hm(21), hm(4)],
     karsila: ["Vestiyerde herkesin ceketi siyah. Fişi cebine iki kere baktıktan sonra koydun.", "Merdivenin son basamağında bas sesi ayakkabının altına vuruyor."],
     isler: [
       { id: "gecis", ad: "Lale’ye sıradaki devri say", dk: 20, biri: "byg.lale", zar: ["zihin",5], etki: "m4 b3", olmazEtki: "m-1",
