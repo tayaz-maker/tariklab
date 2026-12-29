@@ -3,7 +3,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "sar.orta", tur: "okulbahcesi", ad: "Orta Saha", x: 76.5, y: 18.5, yer: "cim", saat: [hm(8), hm(22)],
+    id: "sar.orta", tur: "okulbahcesi", ad: "Orta Saha", x: 63.5, y: 18.5, yer: "cim", saat: [hm(8), hm(22)],
     karsila: ["Biri hırkasını kale direği yapmış. Öbür direk bir çift bot.", "Çimin en güneşli yerinde bir kediyle üç ders notu yatıyor."],
     isler: [
       { id: "frizbi", ad: "Diski havada yakala", dk: 25, enerji: 3, zar: ["beden",4], etki: "m4 be1", olmazEtki: "m-1",
@@ -55,7 +55,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "sar.salon", tur: "sahne", ad: "Albert Long Hall", x: 67.5, y: 20.5, yer: "sar.saat", saat: [hm(10), hm(23)],
+    id: "sar.salon", tur: "sahne", ad: "Albert Long Hall", x: 77.5, y: 20.5, yer: "sar.saat", saat: [hm(10), hm(23)],
     karsila: ["Prova arasında bir koltuk kendi kendine kapandı. Sesi en arkaya gitti.", "Kapının önünde biletler, pencerenin altında çalgı kutuları."],
     isler: [
       { id: "prova", ad: "Açık provaya otur", dk: 40, etki: "m5",
