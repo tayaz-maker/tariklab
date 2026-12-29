@@ -5,7 +5,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "sul.sipahi", tur: "carsi", ad: "Arasta Çarşısı", x: 10.5, y: 9.5, yer: "sul.arasta", saat: [hm(9), hm(19)],
+    id: "sul.sipahi", tur: "carsi", ad: "Arasta Çarşısı", x: 22.5, y: 9.5, yer: "sul.arasta", saat: [hm(9), hm(19)],
     karsila: ["İki dükkân arasına bir yolluk serilmiş. Püsküllerin üstünden bir çift güvercin geçiyor.", "Çarşının bir ucunda bakır tıkırtısı, öbüründe üç dilde aynı pazarlık."],
     isler: [
       { id: "oyalar", ad: "İşlemeli kese için pazarlık et", dk: 20, tl: 8, zar: ["karizma", 5], etki: "m6 ka2", olmazEtki: "m1 ka1",
@@ -19,7 +19,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["Arasta’da {ad} diye seslenen esnafın üçü birden aynı kapıdan başını uzatmış.", "Dün {ad} çarşıyı yavaş yavaş dolaşmış. Tezgâhtarlar birbirine çay göndermiş."],
   },
   {
-    id: "sul.avlu", tur: "ziyaret", ad: "Sultanahmet Camii avlusu", x: 24.5, y: 9.5, yer: "sul.cami", saat: [hm(5), hm(22)],
+    id: "sul.avlu", tur: "ziyaret", ad: "Sultanahmet Camii avlusu", x: 32.5, y: 9.5, yer: "sul.cami", saat: [hm(5), hm(22)],
     karsila: ["Revakların gölgesi bir tarafa düşmüş. Taşlar bir yanda serin, öte yanda ılık.", "Meydanda kalabalık dalga dalga geçiyor. Avluda ayak sesleri yavaşlıyor."],
     isler: [
       { id: "sabah", ad: "Sabah avluda sessizce otur", dk: 20, saat: [hm(5), hm(8)], etki: "m5 v3",
@@ -45,7 +45,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["Çeşmenin önünde {ad} durmuş, yanından geçen üç grup da yeni bir şey var diye durmuş.", "At Meydanı’nın ortasında {ad} o kadar uzun durmuş ki bir turist yolunu ona göre tarif etmiş."],
   },
   {
-    id: "sul.boya", tur: "atolye", ad: "Ay Çanağı · Ebru ve minyatür", x: 50.5, y: 9.5, yer: "sul.ebru", saat: [hm(10), hm(18)], gunler: SIX,
+    id: "sul.boya", tur: "atolye", ad: "Ay Çanağı · Ebru ve minyatür", x: 46.5, y: 8.5, yer: "sul.ebru", saat: [hm(10), hm(18)], gunler: SIX,
     karsila: ["Teknenin dibindeki karanlıktan bir sarı halka açıldı. Kenarda İnce Dal’dan gelmiş üç fırça duruyor.", "Yanda bir tekne, masada bir sayfa. Aynı çiçeği iki ayrı ustanın elinden göreceksin."],
     isler: [
       { id: "tekne", ad: "Ebruyu kâğıda al", dk: 35, tl: 9, zar: ["irade", 4], etki: "m6 ir2", olmazEtki: "m2 ir1",
@@ -59,7 +59,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "sul.gezi", tur: "muze", ad: "Yerebatan’dan müzelere", x: 56.5, y: 9.5, yer: "sul.sarnic", saat: [hm(9), hm(17)], gunler: 126,
+    id: "sul.gezi", tur: "muze", ad: "Yerebatan’dan müzelere", x: 71.5, y: 20.5, yer: "sul.sarnic", saat: [hm(9), hm(17)], gunler: 126,
     karsila: ["Yerebatan’a inen merdiven serin. Karşıda Ayasofya, meydanın ötesinde İbrahim Paşa Sarayı.", "Bir aile burada ikiye ayrıldı. Küçükler sarnıcı, büyükler sarayı seçti."],
     isler: [
       { id: "damla", ad: "Sarnıçta su damlalarını dinle", dk: 35, tl: 10, etki: "m5 ir1",
@@ -73,7 +73,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "sul.birinci", tur: "koru", ad: "Topkapı Sarayı · Birinci avlu", x: 82.5, y: 9.5, yer: "sul.kapi", saat: [hm(9), hm(17)], gunler: 125,
+    id: "sul.birinci", tur: "koru", ad: "Topkapı Sarayı · Birinci avlu", x: 84.5, y: 9.5, yer: "sul.kapi", saat: [hm(9), hm(17)], gunler: 125,
     karsila: ["Bâb-ı Hümâyun’dan geçtin. Meydanın uğultusu geride kaldı, önünde geniş bir avlu var.", "Kapıdan iki kişi yan yana geçti. Çınarın altında onlara kalabalık bir aile katıldı."],
     isler: [
       { id: "agac", ad: "Talip’le ağaçları dolaş", dk: 25, biri: "sul.talip", etki: "b3 m4 zi1",
@@ -98,7 +98,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["Gülhane’de {ad} için yer tutanlar çayı tazelemiş. Sonunda bütün masa birbirini tanımış.", "Kapıcı {ad} diye seslenince Gülhane’de üç kişi birden el etmiş."],
   },
   {
-    id: "sul.mermerlik", tur: "hamam", ad: "Köpük Hamamı", x: 21.5, y: 20.5, yer: "sul.hamam", saat: [hm(7), hm(23)],
+    id: "sul.mermerlik", tur: "hamam", ad: "Köpük Hamamı", x: 54.5, y: 9.5, yer: "sul.hamam", saat: [hm(7), hm(23)],
     karsila: ["Kubbenin ışık deliklerinden mermere yuvarlak yuvarlak aydınlık düşüyor.", "Arada bir düşen tasın sesi arkadaki odadan bile bir kere daha geliyor."],
     isler: [
       { id: "nalin", ad: "Cavit’le nalınları eşleştir", dk: 20, biri: "sul.cavit", etki: "i1 b3 m3",
@@ -120,7 +120,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "sul.kafes", tur: "nargile", ad: "Kafes Oteli · Avlu kahvesi", x: 115.8, y: 20.5, yer: "sul.otel", saat: [hm(17), hm(2)],
+    id: "sul.kafes", tur: "nargile", ad: "Kafes Oteli · Avlu kahvesi", x: 116.8, y: 18.5, yer: "sul.otel", saat: [hm(17), hm(2)],
     karsila: ["Dar avluda iki bavulun arasına bir tabure sığdırdılar. Üst kattan tavla sesi geliyor.", "Masada iki nargile şişesi, bir fincan kahve. Birisi eski bir haritayla herkese yol soruyor."],
     isler: [
       { id: "kelime", ad: "Konuklarla kelime oyunu oyna", dk: 25, zar: ["karizma", 4], etki: "m5 ka2", olmazEtki: "m1 ka1",

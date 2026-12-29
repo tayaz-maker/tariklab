@@ -4,7 +4,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "mok.mulk", ad: "Bisiklet Atölyesi", kisa: "atölye", x: 40.5, y: 20.5, yer: "mok.mulk", fiyat: 310000, gelir: 1480,
+  id: "mok.mulk", ad: "Bisiklet Atölyesi", kisa: "atölye", x: 28.5, y: 9.5, yer: "mok.mulk", fiyat: 310000, gelir: 1480,
   aylar: [0.4, 0.5, 1.1, 1.5, 1.6, 1.4, 0.9, 0.9, 1.4, 1.2, 0.6, 0.4], bakan: "mok.michal",
   satilik: [
     "Kapının üstünde eğri bir zil var, adı ondan: Krzywy Dzwonek. Michał “Doğrulttuk, kimse gelmedi,” dedi.",

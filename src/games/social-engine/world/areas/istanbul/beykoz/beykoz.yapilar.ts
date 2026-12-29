@@ -1,6 +1,7 @@
 // The Bosphorus below Çubuklu. The keep rises behind the houses at the mouth of the Göksu.
 import type { Komut, Resim } from "../../../plan.ts";
 import { bayrak, bayrakDiregi, dolmus, her, minare, pencereler, ton } from "../../ortak.yapilar.ts";
+import { ev } from "../evler.yapilar.ts";
 
 const AK = "#fff4dc", KREM = "#e3c9a0", MERMER = "#ede1cc", DEMIR = "#282735", NAR = "#9e4237", ISIK = "#ffda83";
 const dizi = (x: number, n: number, d: number): number[] => Array.from({ length: n }, (_, i) => x + i * d);
@@ -34,6 +35,18 @@ const akis = (x: number, y: number, c: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  evKarakol: ev("altmis", 6, 3, 0, "POLİS", "plain"),
+  evEczane: ev("kat", 4, 2, 1, "KORU", "drug"),
+  evSaglik: ev("seksen", 4, 2, 0, "KIR", "plain"),
+  evBerber: ev("levanten", 4, 2, 0, "DİK", "hair"),
+  evUn: ev("cumba", 4, 2, 2, "UN", "food"),
+  evFirin: ev("cumba", 4, 2, 1, "BADEM", "food"),
+  evTerzi: ev("tas", 3, 1, 0, "ÜÇLÜ", "cloth"),
+  evYogurthane: ev("tas", 4, 2, 1, "EYLÜL", "food"),
+  evFidan: ev("kat", 4, 2, 1, "FİDE", "plain"),
+  evBufeci: ev("levanten", 3, 1, 1, "KUM", "food"),
+  evYelken: ev("yali", 5, 2, 2, "YELKEN", "cloth"),
+  evAg: ev("cumba", 4, 2, 0, "AĞ", "plain"),
   hisar: {
     w: 252, h: 163, ox: 0, oy: 0,
     ciz: [

@@ -2,7 +2,7 @@
 import type { OzelMulk } from "../../mulk.ts";
 
 export const MULK: OzelMulk = {
-  id: "bal.mulk", ad: "İnciraltı’nda mandalina bahçesi", kisa: "mandalina bahçesi", x: 14.2, y: 20.5, yer: "mandalina", fiyat: 260000, gelir: 1180,
+  id: "bal.mulk", ad: "İnciraltı’nda mandalina bahçesi", kisa: "mandalina bahçesi", x: 30.6, y: 20.5, yer: "mandalina", fiyat: 260000, gelir: 1180,
   aylar: [1.9, 1.1, 0.6, 0.6, 0.7, 0.6, 0.5, 0.5, 0.7, 1.2, 1.9, 2], bakan: "bal.yekta",
   satilik: [
     "Telin üstünden bir dal sarkmış, ucunda bir mandalina, mandalinada “Satılık” etiketi.",

@@ -122,7 +122,7 @@ export function queueActors(scene: Scene, fx: Fx, on: Cues, sealed: boolean): [n
     const act = n ? n.act.type : w.player.seat && SPOTS[w.player.seat].t === "fish" ? "fish" : w.player.errand ? "carry" : "idle",
       slow = Math.floor(t / 520 + ph * 9) % 2;
     if (hush) return [sit ? "sit" : "idle", 0]; // nobody takes a step just now
-    if (moving) return ["walk", Math.floor(t / (n ? 135 : w.player.run ? 85 : 125) + ph * 4) % 4];
+    if (moving) return ["walk", Math.floor(t / (n ? 135 : w.player.run ? 64 : 92) + ph * 4) % 4];
     if (act === "fish") return ["fish", slow];
     if (sit) return ["sit", 0];
     if (talk) return ["talk", slow];

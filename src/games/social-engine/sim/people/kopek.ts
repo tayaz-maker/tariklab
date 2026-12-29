@@ -32,8 +32,8 @@ export const YURU = 20;
 const YAN = 25,
   GAP = 1.2,
   STEP = 0.45,
-  WALK = 3.1 / TPM,
-  RUN = 5.6 / TPM;
+  WALK = 4.5 / TPM,
+  RUN = 8.1 / TPM;
 const one = <T>(w: World, l: readonly T[]): T => l[Math.floor(rnd2(w) * l.length)];
 export const kopekOf = (w: World): Dog | null => w.dogs?.find((c) => c.id === w.player.mah?.kopek?.id) ?? null;
 const ad = (w: World): string => kopekOf(w)?.name ?? "Köpek";

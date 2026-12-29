@@ -3,7 +3,8 @@
 import type { World } from "../core/types.ts";
 import { CANAL, HERE, TRAM_XS, isHere, isHome, BUILDINGS, H, PROPS, SERVICES, T, W, homeOfTier, tileAt, venueAt, type Building, buildingById } from "../world/district.ts";
 import { hash } from "../core/rng.ts";
-import { CW, styleOf } from "../render/buildings.ts";
+import { CH, CW, styleOf } from "../render/buildings.ts";
+import { type Frame, type Renderer, createRenderer } from "../render/renderer.ts";
 import { thing } from "../render/things.ts";
 import { OZEL_KAPI, mekanBul, ozelBul } from "../world/areas/index.ts";
 import { KISA, SIMGE } from "../world/areas/kapida.ts";
@@ -20,22 +21,24 @@ import { meetNow } from "../sim/street/garage.ts";
 import { vardir } from "../sim/play/dis.ts";
 import { gorusNow, iceride, kapi } from "../sim/crime/gorus.ts";
 import { genitive } from "../core/suffix.ts";
-import { minuteOf } from "../core/time.ts";
+import { START_MIN, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
 
 /** `goal`: the next thing to do, marked with an arrow rather than a ring. */
 export type Mark = { x: number; y: number; col: string; goal?: boolean; /** A small picture in a frame instead of a ring: a friend's face, one's own scooter. */ pic?: HTMLCanvasElement };
 const COL = { sea: "#18539c", deep: "#122c6a", yard: "#21344b", cobble: "#bf8765", road: "#352950", alley: "#5a4b83", plaza: "#ebad6c", quay: "#7e91c1", pier: "#c4864a", grass: "#329968", bridge: "#d8c6a0", tea: "#c55445", rail: "#d8d5ef" };
 const MARGIN = 6;
-const TOP = 1; // the hills behind the street hold nothing to walk to
+const TOP = 5; // the roofs of the next street, and room for a tower
+const DIK = CH / CW; // a cell is as much lower than it is wide as in the street itself
+const TOPLAM = H + TOP;
 
 function paint(k: number): HTMLCanvasElement {
   const cv = document.createElement("canvas");
   cv.width = (W + MARGIN * 2) * k;
-  cv.height = (H + TOP + MARGIN) * k;
+  cv.height = Math.round(TOPLAM * k * DIK);
   const c = cv.getContext("2d")!;
   const box = (x0: number, y0: number, x1: number, y1: number, col: string) => {
     c.fillStyle = col;
-    c.fillRect(Math.round((x0 + MARGIN) * k), Math.round((y0 + TOP) * k), Math.round((x1 + MARGIN) * k) - Math.round((x0 + MARGIN) * k), Math.round((y1 + TOP) * k) - Math.round((y0 + TOP) * k));
+    c.fillRect(Math.round((x0 + MARGIN) * k), Math.round((y0 + TOP) * k * DIK), Math.round((x1 + MARGIN) * k) - Math.round((x0 + MARGIN) * k), Math.round((y1 + TOP) * k * DIK) - Math.round((y0 + TOP) * k * DIK));
   };
   // The same shore at both scales. All the masonry, reflections and roof tiles are baked into the map.
   const wide = k >= 12;
@@ -95,7 +98,7 @@ function paint(k: number): HTMLCanvasElement {
       hh = (th.g.h / CW) * k;
     c.imageSmoothingEnabled = true;
     c.imageSmoothingQuality = "high";
-    c.drawImage(th.cv, Math.round((x + MARGIN) * k - (mid ? ww / 2 : 0)), Math.round((y + TOP) * k - hh), Math.round(ww), Math.round(hh));
+    c.drawImage(th.cv, Math.round((x + MARGIN) * k - (mid ? ww / 2 : 0)), Math.round((y + TOP) * k * DIK - hh), Math.round(ww), Math.round(hh));
     c.imageSmoothingEnabled = false;
   };
   for (const b of BUILDINGS) {
@@ -140,13 +143,55 @@ function paint(k: number): HTMLCanvasElement {
   return cv;
 }
 
+/**
+ * The map is the street itself, seen from further away: the same houses, trees, stones and water, painted by the same hand (render/renderer.ts) at noon on
+ * a dry day with nobody about. It is painted in strips, a strip at a time, because a whole quarter at once would hold up a telephone; until a strip is there
+ * the plain drawing above shows in its place.
+ */
+const SERIT = 6, // cells in a strip: twenty-two strips from end to end
+  EN = W + MARGIN * 2;
+let resim: { n: number; key: string; cv: HTMLCanvasElement; r: Renderer | null; tuval: HTMLCanvasElement | null; next: number } | null = null;
+const bos: Frame = { at: (_, x, y) => [x, y], alpha: 0, target: null, showPlayer: false, floats: [], quiet: true, plain: true, posed: { x: -90, y: -90, r: 0, who: "" } };
+
+/** One more strip of it. Says whether there is anything left to paint. */
+export function haritaCiz(w: World): boolean {
+  const m = minuteOf(w), key = `${HERE.n}|${Math.floor(dayOf(m) / 10)}`;
+  if (resim?.key !== key) {
+    const cv = resim?.cv ?? document.createElement("canvas"), tuval = document.createElement("canvas");
+    cv.width = EN * CW;
+    cv.height = TOPLAM * CH;
+    resim = { n: HERE.n, key, cv, tuval, r: createRenderer(tuval, [SERIT * CW, TOPLAM * CH]), next: 0 };
+    bases.clear();
+  }
+  const q = resim;
+  if (!q.r) return false;
+  const oglen: World = { ...w, npcs: [], chats: [], cats: [], tick: (dayOf(m) * 1440 + hm(12, 30) - START_MIN) * TPM, weather: { ...w.weather, kind: "clear", from: 0, to: 0 } };
+  q.r.draw(oglen, { x: q.next * SERIT - MARGIN + SERIT / 2, y: (H - TOP) / 2 + 11 / CH, zoom: 1 }, 4000, bos);
+  const c = q.cv.getContext("2d")!;
+  c.drawImage(q.tuval!, q.next * SERIT * CW, 0);
+  bases.clear();
+  if (++q.next * SERIT < EN) return true;
+  // nothing of the workshop is kept
+  q.tuval!.width = q.tuval!.height = 0;
+  q.r = q.tuval = null;
+  return false;
+}
+
 const bases = new Map<number, HTMLCanvasElement>();
 let drawn = -1;
 const base = (k: number): HTMLCanvasElement => {
   if (drawn !== HERE.n) bases.clear();
   drawn = HERE.n;
   let b = bases.get(k);
-  if (!b) bases.set(k, (b = paint(k)));
+  if (b) return b;
+  const var_ = resim?.n === HERE.n ? Math.min(EN, resim.next * SERIT) : 0;
+  bases.set(k, (b = paint(k)));
+  if (var_) {
+    const c = b.getContext("2d")!, en = Math.round(var_ * k);
+    c.imageSmoothingEnabled = k < CW;
+    c.imageSmoothingQuality = "high";
+    c.drawImage(resim!.cv, 0, 0, var_ * CW, TOPLAM * CH, 0, 0, en, b.height);
+  }
   return b;
 };
 
@@ -218,15 +263,15 @@ export function drawMini(cv: HTMLCanvasElement, w: World, marks: Mark[], now: nu
     b = base(k),
     c = cv.getContext("2d")!,
     sx = Math.round(Math.max(0, Math.min(b.width - cw, (w.player.x + MARGIN) * k - cw / 2))),
-    sy = Math.round(Math.max(0, Math.min(b.height - ch, (w.player.y + TOP) * k - ch / 2)));
+    sy = Math.round(Math.max(0, Math.min(b.height - ch, (w.player.y + TOP) * k * DIK - ch / 2)));
   c.imageSmoothingEnabled = false;
   c.drawImage(b, sx, sy, cw, ch, 0, 0, cw, ch);
   // a mark outside the window waits at its edge
-  const inside = marks.map((m) => ({ ...m, x: Math.max((sx + 7) / k - MARGIN, Math.min((sx + cw - 7) / k - MARGIN, m.x)), y: Math.max((sy + 7) / k - TOP, Math.min((sy + ch - 7) / k - TOP, m.y)) }));
-  wash(c, w, (x, y) => [(x + MARGIN) * k - sx, (y + TOP) * k - sy], Math.max(1, Math.round(k / 4)), 0.55);
+  const inside = marks.map((m) => ({ ...m, x: Math.max((sx + 7) / k - MARGIN, Math.min((sx + cw - 7) / k - MARGIN, m.x)), y: Math.max((sy + 7) / k / DIK - TOP, Math.min((sy + ch - 7) / k / DIK - TOP, m.y)) }));
+  wash(c, w, (x, y) => [(x + MARGIN) * k - sx, (y + TOP) * k * DIK - sy], Math.max(1, Math.round(k / 4)), 0.55);
   // a stop outside the window waits at its edge like a mark does, so that one knows which way it is; the trams are shown where they are
   const z = Math.max(1, Math.round(dpr)), kx = (17 * z) / 2 + z, ky = (15 * z) / 2 + z,
-    at = (x: number, y: number): [number, number] => [(x + MARGIN) * k - sx, (y + TOP) * k - sy];
+    at = (x: number, y: number): [number, number] => [(x + MARGIN) * k - sx, (y + TOP) * k * DIK - sy];
   if (allHere()) for (const [l, kenar] of [[noktalar(w).filter((q) => !cikis(q)), false], [noktalar(w).filter(cikis).sort((a, b) => uzaklik(w, b) - uzaklik(w, a)), true]] as [Nokta[], boolean][])
     stops(c, l, z, (x, y) => (([X, Y]) => (kenar ? [Math.max(kx, Math.min(cw - kx, X)), Math.max(ky, Math.min(ch - ky, Y))] : [X, Y]) as [number, number])(at(x, y)));
   dots(c, w, inside, k, at, now);
@@ -289,12 +334,12 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
     b = base(k * dpr),
     c = cv.getContext("2d")!;
   cv.width = b.width;
-  cv.height = Math.ceil((H + TOP + 1) * k * dpr);
+  cv.height = b.height;
   cv.style.width = `${b.width / dpr}px`;
   cv.style.height = `${cv.height / dpr}px`;
   c.imageSmoothingEnabled = false;
   c.drawImage(b, 0, 0);
-  const at = (x: number, y: number): [number, number] => [(x + MARGIN) * k * dpr, (y + TOP) * k * dpr];
+  const at = (x: number, y: number): [number, number] => [(x + MARGIN) * k * dpr, (y + TOP) * k * dpr * DIK];
   wash(c, w, at, Math.max(2, Math.round((k * dpr) / 5)));
   c.textAlign = "center";
   c.textBaseline = "middle";
@@ -312,11 +357,12 @@ export function drawCity(cv: HTMLCanvasElement, w: World, marks: Mark[], k: numb
   for (const m of marks) reserve(m.x, m.y - (m.goal ? 0.7 : 0), m.pic ? 7 * Math.round(k * dpr / 5) / dpr + k * 0.4 : k * 1.25);
   function label(x: number, y: number, width: number, height: number): [number, number] {
     const [a, b] = at(x, y), rx = width / 2 + dpr, ry = height / 2 + dpr;
-    for (let i = 0; i <= 6; i++) for (const sign of [1, -1]) {
-      const v = Math.round(b + sign * i * 8 * dpr);
-      if (v < ry || v + ry > cv.height || occupied.some((q) => Math.abs(a - q.x) < rx + q.rx && Math.abs(v - q.y) < ry + q.ry)) continue;
-      occupied.push({ x: a, y: v, rx, ry });
-      return [a, v];
+    // (up and down first; where a corner is full, a little to either side as well)
+    for (const yan of [0, 14, -14, 28, -28, 44, -44]) for (let i = 0; i <= (yan ? 4 : 6); i++) for (const sign of [1, -1]) {
+      const u = Math.round(a + yan * dpr), v = Math.round(b + sign * i * 8 * dpr);
+      if (v < ry || v + ry > cv.height || occupied.some((q) => Math.abs(u - q.x) < rx + q.rx && Math.abs(v - q.y) < ry + q.ry)) continue;
+      occupied.push({ x: u, y: v, rx, ry });
+      return [u, v];
     }
     return [a, b];
   }
@@ -376,9 +422,10 @@ export const durakDugme = (w: World): string => {
 /** Which cell of the big map a point on it is. */
 export function cityAt(cv: HTMLCanvasElement, clientX: number, clientY: number, k: number): [number, number] {
   const r = cv.getBoundingClientRect();
-  return [(clientX - r.left) / k - MARGIN, (clientY - r.top) / k - TOP];
+  return [(clientX - r.left) / k - MARGIN, (clientY - r.top) / k / DIK - TOP];
 }
 export const cityX = (x: number, k: number): number => (x + MARGIN) * k;
+export const cityY = (y: number, k: number): number => (y + TOP) * k * DIK;
 
 export type Place = { id: string; name: string; icon: string; x: number; y: number; act?: boolean; /** What it is, where its name would not say it. */ tur?: YerTuru };
 /** Where the player can ask to be walked to. */

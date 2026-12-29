@@ -1,6 +1,7 @@
 // Sincan, 2017. An open mainline platform at the station. Red and white tulips in the square.
 import type { Komut, Resim } from "../../../plan.ts";
 import { her, minare, pencereler, ton } from "../../ortak.yapilar.ts";
+import { ev } from "../evler.yapilar.ts";
 
 const ink = "#1d213a", steel = "#56627c", wood = "#815035", milk = "#fff7df", amber = "#ffca73", red = "#e03745", cyan = "#7ef3ff";
 
@@ -25,6 +26,21 @@ const tulip = (x: number, y: number, color: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  evPres: ev("lojman", 6, 3, 0, "DÖNÜŞ PRES", "tools"),
+  evServis: ev("koop", 5, 2, 1, "BEŞ KALA", "plain"),
+  evEczane: ev("blok", 5, 2, 1, "ECZANE", "drug"),
+  evConta: ev("blok", 6, 3, 2, "HALKA", "tools"),
+  evNalbur: ev("lojman", 5, 2, 1, "PERÇİN", "tools"),
+  evKarakol: ev("tas", 6, 3, 2, "POLİS", "plain"),
+  evCinar: ev("koop", 7, 3, 2, "BEŞDAL"),
+  evBerber: ev("yetmis", 5, 2, 1, "KESKİN", "hair"),
+  evCicek: ev("bahce", 4, 2, 0, "ÇİY", "plain"),
+  evTerzi: ev("koop", 5, 2, 2, "RENKLİ İPLİK", "cloth"),
+  evKahve: ev("yetmis", 6, 3, 0, "ZARALTI", "tea"),
+  evSaat: ev("bahce", 4, 2, 1, "İLERİ", "plain"),
+  evSaglik: ev("tas", 4, 2, 1, "SEDİR", "plain"),
+  evPerde: ev("yetmis", 3, 1, 2, "GÜNIŞIĞI", "cloth"),
+  evSen: ev("koop", 4, 2, 0, "ÜÇGEN"),
   // The glass at Lale Meydanı has a red tulip on either side of the bench.
   laleBekleme: {
     w: 78, h: 46, ox: 0, oy: -46, sh: [39, 42, 36, 3],
@@ -219,6 +235,7 @@ export const YAPILAR: Record<string, Resim> = {
     gece: her([21, 82, 143], (x) => [["r", x, 116, 24, 1, amber]]),
     parlak: [[21, 116, 24, 1], [82, 116, 24, 1], [143, 116, 24, 1]], projektor: [[33, 124, 26, amber], [94, 124, 27, cyan], [155, 124, 26, amber]],
   },
+  // Lale Meydanı has three red and white tulips above a low hedge.
   lale: {
     w: 108, h: 82, ox: 0, oy: -82, sh: [54, 76, 51, 5],
     ciz: [
@@ -228,8 +245,12 @@ export const YAPILAR: Record<string, Resim> = {
         ...her([0, 1, 2, 3], (j) => [["l", 53 + j, 64, 53 + j + 18 * d, 38, "#3f8c53"]]),
         ["l", 54, 62, 54 + 17 * d, 37, "#96bc5b"], ["e", 54 + d * 10, 56, 6, 13, "#225942"],
       ]),
-      ...tulip(46, 3, red), ...tulip(26, 22, "#e5e9ec"), ...tulip(66, 22, red),
+      ...tulip(46, 3, red), ...tulip(26, 22, red), ...tulip(66, 22, "#e5e9ec"),
+      ...her([30, 40, 51, 64, 76], (x) => [
+        ["e", x, 60, 8, 9, "#265639"], ["e", x - 2, 57, 6, 5, "#4e8741"], ["p", x - 3, 54, "#a0b34e"],
+      ]),
       ...flowers(20, 71, red), ...flowers(87, 71, red), ...flowers(43, 73, milk), ...flowers(65, 73, milk),
+      ...her([24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 84], (x) => [["e", x, 74, 2, 2, red], ["p", x, 73, "#ffac88"]]),
     ],
     projektor: [[54, 31, 30, "#ff837c"], [54, 66, 24, amber]],
   },

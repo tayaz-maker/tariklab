@@ -3,7 +3,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "byk.mulk", ad: "Göksu Kayıkhanesi", kisa: "kayıkhane", x: 17.5, y: 20.5, yer: "byk.mulk", fiyat: 760000, gelir: 3400, yatak: true,
+  id: "byk.mulk", ad: "Göksu Kayıkhanesi", kisa: "kayıkhane", x: 16.5, y: 20.5, yer: "byk.mulk", fiyat: 760000, gelir: 3400, yatak: true,
   aylar: [0.3, 0.4, 0.8, 1.2, 1.6, 1.7, 1.6, 1.5, 1.2, 0.9, 0.5, 0.3], bakan: "byk.ayla",
   satilik: [
     "On iki kayık, on bir çift kürek. Ayla Kaptan “On ikincisi hep suda bir yerde,” dedi.",

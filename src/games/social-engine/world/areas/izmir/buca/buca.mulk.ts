@@ -3,7 +3,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "buc.mulk", ad: "“Geç Kalan” adlı yarış atı", kisa: "yarış atı", x: 17.2, y: 20.5, yer: "ahir", fiyat: 115000, gelir: 640, bakan: "buc.ferdi",
+  id: "buc.mulk", ad: "“Geç Kalan” adlı yarış atı", kisa: "yarış atı", x: 29.2, y: 20.5, yer: "ahir", fiyat: 115000, gelir: 640, bakan: "buc.ferdi",
   satilik: [
     "Üç yaşında, doru, adı “Geç Kalan”. Satıcı “Adına bakma,” dedi. At kapıya en son geldi.",
     "Ahır kapısında “Satılık” yazıyor. At kâğıdın yarısını yemiş, “Satı” kalmış.",

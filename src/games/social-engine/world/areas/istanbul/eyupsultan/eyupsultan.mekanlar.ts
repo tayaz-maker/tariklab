@@ -13,7 +13,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "eyp.kabir", tur: "ziyaret", ad: "Eyüp Sultan Türbesi", x: 66.5, y: 9.5, yer: "eyp.turbe", saat: [hm(8), hm(18)],
+    id: "eyp.kabir", tur: "ziyaret", ad: "Eyüp Sultan Türbesi", x: 66.5, y: 8.5, yer: "eyp.turbe", saat: [hm(8), hm(18)],
     karsila: ["Sokağın kalabalığı avluda birden sessizleşti.", "Kapı önündeki sırada herkes öndekine biraz yer bırakmış."],
     isler: [
       { id: "ziyaret", ad: "Sıran gelince ziyaret et", dk: 25, etki: "v2 m4",
@@ -34,7 +34,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "eyp.pay", tur: "dernek", ad: "İmaretin avlusu", x: 74.5, y: 9.5, yer: "eyp.imaret", saat: [hm(8), hm(17)],
+    id: "eyp.pay", tur: "dernek", ad: "İmaretin avlusu", x: 75.5, y: 8.5, yer: "eyp.imaret", saat: [hm(8), hm(17)],
     karsila: ["Hasan kapları üst üste dizerken kimin ne alacağını bir kâğıda yazmış.", "Bir tepsi daha çıktı. Avludaki boşluk hemen doldu."],
     isler: [
       { id: "tasi", ad: "Hasan’la kap taşı", dk: 25, enerji: 3, biri: "eyp.hasan", etki: "v2 b3",
@@ -44,7 +44,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "eyp.seyir", tur: "caybahcesi", ad: "Pierre Loti’de çay", x: 99.5, y: 9.5, yer: "eyp.tepe", saat: [hm(7), hm(23)],
+    id: "eyp.seyir", tur: "caybahcesi", ad: "Pierre Loti’de çay", x: 99.5, y: 7.5, yer: "eyp.tepe", saat: [hm(7), hm(23)],
     karsila: ["Taylan masaya iki bardak koydu. Manzarayı görünce sayı sormayı unutmuşsun.", "Karşı kıyıdaki ilk ışıklar henüz çaya vuruyor."],
     isler: [
       { id: "dem", ad: "Çayını alıp Haliç’e dön", dk: 25, tl: 3, etki: "m5",
@@ -64,7 +64,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "eyp.kutu", tur: "pazar", ad: "Oyuncakçılar Çarşısı", x: 25.5, y: 9.5, yer: "eyp.han", saat: [hm(8), hm(19)],
+    id: "eyp.kutu", tur: "pazar", ad: "Oyuncakçılar Çarşısı", x: 45.5, y: 20.5, yer: "eyp.han", saat: [hm(8), hm(19)],
     karsila: ["Tahta arabaların tekeri tezgâhın başından sonuna kadar dönüyor.", "Bir dükkânda tahta kuş, öbüründe incecik bir tef sesi var."],
     isler: [
       { id: "kus", ad: "Eş kanatları bul", dk: 25, zar: ["zihin",4], etki: "m4 zi1", olmazEtki: "m-1",

@@ -498,8 +498,8 @@ function goHome(w: World, m: number, how: "dondu" | "yoruldu" | "gordu" | ""): v
 }
 const STEP = 0.55,
   /** Cells a tick: a brisk walk, and a run when left behind. */
-  WALK = 3.1 / TPM,
-  RUN = 5.4 / TPM;
+  WALK = 4.5 / TPM,
+  RUN = 7.8 / TPM;
 /** Where the player has been, the one who comes along goes: over the same cells, a step or two behind. */
 export function besideTick(w: World): void {
   const p = w.player,

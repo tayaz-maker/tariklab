@@ -4,7 +4,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "srd.mulk", ad: "Avlu Fotoğrafçısı", kisa: "fotoğrafçı", x: 86.5, y: 20.5, yer: "srd.mulk", fiyat: 360000, gelir: 1700,
+  id: "srd.mulk", ad: "Avlu Fotoğrafçısı", kisa: "fotoğrafçı", x: 80.5, y: 7.5, yer: "srd.mulk", fiyat: 360000, gelir: 1700,
   aylar: [0.8, 0.9, 1, 1.1, 1.4, 1.5, 0.8, 0.8, 1.3, 1.1, 0.8, 1.2], bakan: "srd.alesia",
   satilik: [
     "Vitrinde elli vesikalık, ellisi de ciddi. Alesia “Gülümsemek yasak,” dedi. “Çıkışta serbest.”",

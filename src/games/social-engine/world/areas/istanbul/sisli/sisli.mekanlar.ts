@@ -64,7 +64,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "sis.baca", tur: "bar", ad: "Baca Bar", x: 80.5, y: 9.5, yer: "sis.bar", saat: [hm(18), hm(2)],
+    id: "sis.baca", tur: "bar", ad: "Baca Bar", x: 81.5, y: 9.5, yer: "sis.bar", saat: [hm(18), hm(2)],
     karsila: ["Tuğla duvarın içinde eski fabrikanın penceresi kalmış.", "Müzik kapının önünde daha güzel duyuluyor."],
     isler: [
       { id: "soda", ad: "Soda alıp cam kenarına geç", dk: 25, tl: 5, etki: "m4",
@@ -74,7 +74,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "sis.pazar", tur: "pazar", ad: "Feriköy tezgâhı", x: 70.5, y: 25.5, yer: "tezgah", saat: [hm(7), hm(18)],
+    id: "sis.pazar", tur: "pazar", ad: "Feriköy tezgâhı", x: 74.5, y: 7.5, yer: "tezgah", saat: [hm(7), hm(18)],
     karsila: ["Eski düğmeler cam kavanozlarda, her birinin altında başka bir tarih.", "Bir sandığın içinden dört aynaya bakan dört ayrı yüz çıktı."],
     isler: [
       { id: "dugme", ad: "Aynı düğmeden beş tane bul", dk: 25, zar: ["zihin",4], etki: "m4 zi1", olmazEtki: "m-1",

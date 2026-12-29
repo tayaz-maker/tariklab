@@ -239,7 +239,6 @@ test("somebody whose days are planned goes there by themselves, pays, and never 
     const m = minuteOf(w);
     while (minuteOf(w) < m + 5 * DAY && !w.over) {
       if (p.career.at) momentAct(w, momentView(w)!.ways[0].id);
-      if (w.convo) w.convo = null;
       stepMany(w, TPM);
     }
     assert.ok((p.done.mekan ?? 0) >= 2, `${yer}: beş günde ${p.done.mekan ?? 0} kez`);

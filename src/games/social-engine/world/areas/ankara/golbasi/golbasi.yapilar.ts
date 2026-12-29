@@ -1,6 +1,7 @@
 // Gölbaşı, 2017. The dry Mogan shore, slatted boardwalk and the wooded hills around Eymir.
 import type { Komut, Resim } from "../../../plan.ts";
 import { her, minare, ton } from "../../ortak.yapilar.ts";
+import { ev } from "../evler.yapilar.ts";
 
 const ink = "#182537", iron = "#495a63", wood = "#885437", sand = "#d5ab72", milk = "#fff8e6", mint = "#63efb3", gold = "#ffd181";
 
@@ -54,6 +55,23 @@ const ripple = (x: number, y: number, c: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  evKir: ev("bahce", 4, 2, 0, "AKŞAM", "plain"),
+  evBerber: ev("lojman", 3, 1, 1, "KISA KES", "hair"),
+  evTerzi: ev("bahce", 6, 3, 2, "PERVAZ", "cloth"),
+  evEczane: ev("yetmis", 4, 2, 1, "ECZANE", "drug"),
+  evSaglik: ev("lojman", 5, 2, 0, "YAPRAK", "plain"),
+  evNalbur: ev("yetmis", 4, 2, 1, "MENTEŞE", "tools"),
+  evGumus: ev("koop", 6, 3, 1, "GÜMÜŞ"),
+  evFotograf: ev("bahce", 4, 2, 2, "ANLIK", "plain"),
+  evKahve: ev("bahce", 6, 3, 1, "DİP", "tea"),
+  evDurbun: ev("bahce", 6, 3, 1, "İKİ MERCEK", "tools"),
+  evDondurma: ev("yetmis", 5, 2, 0, "SOĞUK KAŞIK", "food"),
+  evPansiyon: ev("bahce", 7, 3, 0, "SUSAMIŞ SÖĞÜT"),
+  evBalik: ev("yetmis", 6, 3, 1, "İKİ KILÇIK", "food"),
+  evKarakol: ev("tas", 4, 2, 0, "POLİS", "plain"),
+  evOltaevi: ev("bahce", 6, 3, 0, "MİSİNA", "tools"),
+  evGelin: ev("lojman", 3, 1, 2, "TÜL", "cloth"),
+  evCayir: ev("koop", 4, 2, 2, "ÇAYIR"),
   // Mogan Park. A strip of rippling water, seen through blue glass beneath the shelter.
   moganBekleme: {
     w: 70, h: 44, ox: 0, oy: -44, sh: [35, 40, 32, 3],
@@ -89,7 +107,12 @@ export const YAPILAR: Record<string, Resim> = {
   kule: {
     w: 160, h: 60, ox: 0, oy: 0,
     ciz: [
-      ...landing(40, 14, 26), ...her([36, 63, 91, 118], (x) => pile(x, 44)),
+      // The boardwalk from the suspension bridge reaches the same grassy island as the tower.
+      ["r", 1, 33, 57, 11, "#74a453"], ["r", 1, 44, 65, 3, "#856947"],
+      ["e", 55, 42, 55, 10, "#856947"], ["e", 56, 39, 55, 10, "#74a453"],
+      ["e", 55, 36, 42, 6, "#95bb55"], ...reeds(24, 48),
+      ["r", 1, 36, 47, 5, sand], ["r", 1, 40, 47, 1, wood],
+      ...her([91, 118], (x) => pile(x, 44)),
       ["blok", 30, 40, 98, 6, "#9b6345"], ["r", 31, 41, 96, 1, "#f3d2a1"],
       ["korkuluk", 51, 32, 74, wood], ...lamp(114, 40),
       ...her([0, 1, 2, 3, 4, 5], (i) => [
@@ -135,13 +158,14 @@ export const YAPILAR: Record<string, Resim> = {
     parlak: [[45, 23, 13, 1], [111, 33, 13, 1], [81, 46, 16, 8]],
     projektor: [[51, 23, 13, "#ffbc60"], [117, 33, 9, gold]],
   },
-  // The short landward approach runs down to the suspension bridge. Its far end meets Sevgi Island.
+  // The short landward approach runs down to the suspension bridge. Its far end meets the marina island.
   kopru: {
     w: 190, h: 60, ox: 0, oy: 0,
     ciz: [
       ...landing(14, 14, 23),
       ["e", 168, 41, 20, 9, "#856947"], ["e", 168, 39, 20, 8, "#74a453"],
       ["e", 173, 36, 10, 5, "#95bb55"], ...reeds(177, 48),
+      ["r", 180, 33, 9, 11, "#74a453"], ["r", 180, 44, 9, 3, "#856947"], ["r", 175, 36, 14, 5, sand], ["r", 175, 40, 14, 1, wood],
       ...her([161, 175], (x) => [
         ["r", x - 1, 21, 3, 18, wood], ["e", x, 21, 8, 14, "#2e6249"], ["e", x - 2, 17, 5, 11, "#619d4c"],
       ]),

@@ -36,6 +36,10 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | 8 | [Varşova'nın kartları](#8-varşovanın-kartları) | **Bitti** (PR #587, `social-engine-k0` içinde, sayfalara bağlandı) |
 | 9 | [Varşova'da bir ay: bağımsız denetim](#9-varşovada-bir-ay-bağımsız-denetim) | **Bitti** (konu #589; on yedi bulgu düzeltildi, `social-engine-k0` içinde) |
 | 10 | [Türkiye'de üç hafta: ikinci denetim](#10-türkiyede-üç-hafta-ikinci-denetim) | **Bitti** (konu #590; yirmi dokuz bulgu, `social-engine-k0` içinde düzeltildi) |
+| 11 | [Her semtin kendi planı](#11-her-semtin-kendi-planı) | **İlk dört semt bitti** (PR #606, `social-engine-k0` içinde); kalanı iş 14 |
+| 12 | [Varşova, en yüksek doğrulukla](#12-varşova-en-yüksek-doğrulukla) | **Bitti** (PR #608, denetlendi, `social-engine-k0` içinde) |
+| 13 | [Her şehrin gerçek evleri](#13-her-şehrin-gerçek-evleri) | **Bitti** (PR #608–#611, otuz iki ev tipi) |
+| 14 | [Türkiye'nin kalan semtleri](#14-türkiyenin-kalan-semtleri) | **Bitti** (PR #609–#611, `social-engine-k0` içinde) |
 
 ## 1. Durakların binası
 
@@ -225,3 +229,93 @@ Dokuzuncu işin aynısı, bu kez Türkiye'nin semtlerinde. Kod yok, dal yok, yal
 | Stare Miasto, Praga-Północ, Wola, Żoliborz, Wilanów (#585) | 28 Aralık 2026, `social-engine-k0` içinde. Özel mülkleri yazıldı. Haritada düzelen: üç lokantanın masası yan duvara giriyordu (praga, wola, zoliborz; bina genişledi), park eden yedi araç lambaya ya da kapıya değiyordu, Plac Wilsona'nın tabelası durak direğinin arkasındaydı. Özel mülk eksikken denetim bunları göstermiyordu |
 | Varşova'nın kartları (#587) | 28 Aralık 2026, `social-engine-k0` içinde, olduğu gibi alındı. Claude telefona, Aile'ye, Yabancılar Dairesi'ne, nikâha ve dil dersine bağladı, içine insanları koydu |
 | Varşova'nın ufku, sarı kırmızı otobüs ve tramvay, M1 ve M2, beyaz taksi, kar (#586) | 28 Aralık 2026, `social-engine-k0` içinde, olduğu gibi alındı. Bulduğu tramvay hatası düzeldi (Türkiye'deki semtlerde de vardı); taksinin plakası ve sürücüleri artık şehrin kendisinin |
+
+## 11. Her semtin kendi planı
+
+Sahibi (29 Aralık 2026): "haritalar daha tutarlı olmalı. astra olabildiğince daha tutarlı görüntüler oluşturmalı. haritalandırma her şehre uygun olmalı. … sadece bu harita değil komple tüm haritalar için geçerli."
+
+**Claude'un yaptığı:** harita artık sokağın kendisidir; ayrıca harita resmi çizme. İki caddenin arkasındaki şehir her ilde kendi evleriyle durur (`render/doku.ts`).
+
+**Sorun:** bütün semtler aynı kalıpta: iki yatay cadde, arasında eşit enli evler. Haritadan hangi şehir olduğu yalnız anıtlardan anlaşılıyor.
+
+**Senin işin:** semtin **plan biçimini** gerçeğine benzetmek. Önce gerçek haritasına bak, sonra şunları değiştir:
+
+| Şehir | Planı |
+|---|---|
+| Varşova | Geniş, düz bulvarlar; uzun bitişik bloklar, içlerinde avlu; büyük boş meydan. Stare Miasto bunun tersi: ortada kare pazar meydanı, çevresinde dar evler, sur ve eğri ara sokak. Wilanów: sarayın ekseni ve bahçe |
+| İstanbul | Eğri ve dar ara sokaklar, farklı enlerde sıkışık evler, küçük meydancıklar, kıyıya inen aralıklar. Boğaz semtinde yalı sırası, adada bahçe içinde köşk |
+| Ankara | Kuzeyden güneye geniş bulvar ve onu kesen caddeler, kavşakta meydan; bahçeli apartman sırası. Ulus'ta kaleye çıkan eski dokular |
+| İzmir | Kıyı boyu ferah kordon, ona dik inen kısa sokaklar, palmiyeli ada bloklar; Kemeraltı'nda kıvrılan çarşı |
+
+**Nasıl:** `plan.ground`, `plan.buildings`, `plan.names`, `look.houses`, `look.decor`. Araç şu: bina **enleri ve derinlikleri** eşit olmasın; en az iki dikey sokak ya da aralık iki caddeyi bağlasın; ortadaki sıra tek dizi ev olmasın (avlu, pasaj, bahçe, meydan). Ev renkleri `render/doku.ts` içindeki şehrin renklerine yakın dursun, dükkân cepheleri canlı kalabilir. Aynı ilin semtleri akraba görünür, aynı görünmez.
+
+**Değişmeyen:** 120 × 36 ızgara; iki ana caddenin satırları (9–13 ve 20–24), çünkü tramvay, trafik ve kapılar onlara göre yürür; **bina, komşu, kapı, tezgâh ve mekân kimlikleri** (eski kayıtlar onlarla açılır); gerçek yapının aslı. Bina taşınınca kapısı, tezgâhı, evdeki yerleri ve mekânı da onunla taşınır.
+
+**Sıra:** önce Varşova ([iş 12](#12-varşova-en-yüksek-doğrulukla)), sonra Beyoğlu, Çankaya, Konak. Taslak PR aç ve dur; sahibi beğenince kalanlar aynı ölçüyle yapılır. Daramcık'a dokunma.
+
+**Bakmak:** `semt-bak.mjs <semt>`; `7-harita-telefon` resmini gerçek haritayla yan yana koy. `semt-bak` üç satırda "tamam" demeli.
+**Dosyalar:** yalnız o semtlerin klasörü. **Eksik altyapı** (örneğin dikey araç yolu) PR'a yazılır, Claude yapar.
+
+## 12. Varşova, en yüksek doğrulukla
+
+Sahibi (29 Aralık 2026): "varşova en değerlimiz o yüzden ona çok özensin. maximum doğrulukta."
+
+Sahibi Varşova'yı yakından tanır. Uydurma, yaklaşık ya da "Avrupa şehri" gibi duran hiçbir şey kalmaz. İş 11'in plan kuralları burada da geçer; bunlar üstüne eklenir.
+
+**Çalışma biçimi:** her semt için önce gerçek haritaya bak (OpenStreetMap, mapa.um.warszawa.pl), sonra yapı yapı fotoğrafa. **Bir şeyden emin değilsen iki ayrı kaynakla doğrula; doğrulayamıyorsan çizme, PR'a yaz.** Aşağıdaki bilgiler de denetlenir: yanlış bulursan kaynağıyla düzelt.
+
+**Şimdiden bilinen hatalar, önce bunlar:**
+
+- Sokak levhalarında Türkçe ek var ("MARSZAŁKOWSKA CADDESİ", "CHMIELNA SOKAĞI", "DOMANIEWSKA CADDESİ", "SŁUŻEWIEC OFİSLERİ", "GÜNEY GİRİŞİ"). Varşova'da levha Lehçedir: `ULICA`, `ALEJA`, `PLAC`, `RONDO` ya da yalnız ad. Dükkân ve yapı tabelaları da Lehçedir (APTEKA, PIEKARNIA, KSIĘGARNIA, BAR MLECZNY). Oyuncuya söylenen söz ve düğme Türkçe kalır.
+- Levha rengi: şehrin bilgi sisteminde (MSI) zemin **mavi**, yazı beyazdır; semt adı **kırmızı** şerittedir; tarihî ve turistik bölgede zemin **kahverengidir** (se.pl, MSI'nin 30. yılı). Yeşil sokak levhası kalkar; Stare Miasto kahverengi olur.
+- Hala Mirowska, Wola'nın içinde duruyor; adresi plac Mirowski 1 ve kaynaklar Śródmieście'yi gösteriyor. İlçe sınırını denetle; Wola'da kalacaksa doğu kenarında ve sınırda olduğu belli olsun.
+
+**Yön ve sıra doğruluğu:** haritanın dosyadaki `Yön` satırı bir vaattir: soldan sağa ve yukarıdan aşağı her yapı gerçek sırasında, doğru yakada, komşusunun yanında durur. Sığmayan atlanır, yeri değiştirilmez.
+
+| Semt | Doğru olacak olan |
+|---|---|
+| Śródmieście | Marszałkowska kuzey-güney, Aleje Jerozolimskie doğu-batı; kesiştikleri yer rondo Dmowskiego ve metro Centrum. Pałac Kultury i Nauki ile plac Defilad kavşağın kuzeybatısında, Centralna sarayın güneybatısında. Plac Konstytucji ve plac Zbawiciela güneyde, Marszałkowska üstünde. Chmielna yaya sokağı; Nowy Świat doğuda, rondo de Gaulle'a palmiyeyle; Muzeum Narodowe onun doğusunda. MDM'nin kalın kemerli taş blokları, savaş öncesi kamienica'lar ve düz bloklar birbirinden ayrılır |
+| Stare Miasto | Güneyde plac Zamkowy: Zygmunt sütunu, doğuda kraliyet sarayı. Świętojańska ve katedralden kare Rynek'e (ortada Syrenka), Nowomiejska'dan Barbakan'a, çevrede tuğla sur. Evler dar, dört-beş katlı, renkli ve bitişik; meydanın dört yüzü de kapalı |
+| Praga-Północ | Vistül'ün doğu yakası. Yıkılmamış tuğla kamienica'lar, derin avlular ve avlu şapelleri; Ząbkowska'nın eğrisi, Koneser, Bazar Różyckiego, iki kuleli św. Florian, soğan kubbeli Ortodoks kilisesi, Dworzec Wileński |
+| Wola | Rondo Daszyńskiego çevresinde cam kuleler, dibinde kalan tuğla fabrikalar ve işçi evleri: eskiyle yeninin yan yana oluşu semtin kendisidir. Isı ve gaz binaları, Norblin, Muzeum Powstania'nın kulesi |
+| Żoliborz | Plac Wilsona'dan ışınsal çıkan yollar, Żoliborz Oficerski'nin bahçeli küçük evleri, iki savaş arası modern bloklar, Cytadela, park Żeromskiego |
+| Mokotów | Rakowiecka ve SGH (sahibinin okulu: binalarına ayrıca özen göster), aleja Niepodległości'nin geniş ekseni, Puławska, iki savaş arası villalar ve büyük bloklar, Królikarnia, Morskie Oko |
+| Wilanów | Sarayın doğu-batı ekseni, giriş avlusu ve arkadaki bahçe, göl; św. Anna; Potocki anıt mezarı; karşısında alçak yeni Miasteczko Wilanów ve Świątynia Opatrzności Bożej |
+
+**Sokağın kendisi:** kaldırım, lamba, ağaç (ıhlamur, çınar; palmiye yalnız rondo de Gaulle'a), sarı-kırmızı tramvay ve otobüs, durak direği, Veturilo tarzı ama markasız bisiklet, kamienica kapısı (`brama`) ve avlusu, süt barı, kiosk. Duvar renkleri `render/doku.ts` içindeki `varsova` satırına yakın.
+**Yıl:** oyun 2017'de başlar; toplu taşıma 2026–2027 hâlidir [Karar]. Yapı 2017'den sonra açıldıysa bunu PR'a yaz.
+**Hassasiyet:** ayaklanma, getto ve anıt yerleri ağırbaşlı çizilir; şaka, dükkân ve gece mekânı yanına konmaz.
+**Lehçe:** her ad işaretleriyle yazılır (ł, ó, ś, ż, ź, ć, ń, ą, ę). Harf çizilmiyorsa "eksik altyapı" diye yaz.
+
+**Teslim:** semt başına ayrı kayıt. Sıra: Śródmieście, Stare Miasto, Mokotów, Praga, Wola, Żoliborz, Wilanów. PR'da her semt için bir tablo: yapı, gerçekte nerede, oyunda nerede, kaynak bağlantısı; yanında gerçek harita bağlantısı ve oyunun haritası. Limit biterse biten semtleri gönder, kalanı yaz.
+**Dosyalar:** yalnız `world/areas/varsova/**`. Kimlikler değişmez.
+
+## 13. Her şehrin gerçek evleri
+
+Sahibi (29 Aralık 2026): "astra hızlı çalıştığı için kapsamını genişletebilirsin. daha gerçekçi çalışabilir."
+
+**Sorun:** anıtlar gerçek, sıradan evler her şehirde aynı kutu: aynı pencere, aynı çatı, yalnız renk değişiyor. Şehri asıl sıradan evler anlatır.
+
+**Senin işin:** her şehre **kendi ev tiplerini** çizmek, sonra anıt olmayan ve içine girilmeyen evlerde kullanmak (`look.houses[id].anit`). Şehir başına en az sekiz tip, her tipin iki-üç renk ve en değişkeni; aynı tip yan yana iki kez durmaz.
+
+| Şehir | Tipler |
+|---|---|
+| Varşova | Savaş öncesi bezemeli kamienica, sıvası dökülmüş tuğla kamienica (Praga), MDM'nin kemerli taş bloğu, iki savaş arası beyaz modern ev, altmışların uzun bloğu, büyük pano blok (`blok z wielkiej płyty`), Stare Miasto'nun dar renkli evi, yeni cam-tuğla konut |
+| İstanbul | Cumbalı ahşap ev, Levanten apartmanı, Rum taş evi, yalı, altmışların bitişik apartmanı, seksenlerin beş katlısı, gecekondudan dönme ev, yeni site bloğu |
+| Ankara | Erken cumhuriyet taş apartmanı, bahçeli üç katlı, yetmişlerin geniş balkonlu apartmanı, memur kooperatif bloğu, kale içi hımış ev, çok katlı yeni blok |
+| İzmir | Sakız evi, Levanten köşkü, kordonun balkonlu apartmanı, Kemeraltı hanı, yamaç evi, güneş kırıcılı modern blok |
+
+- **Yeri:** `world/areas/<il>/evler.yapilar.ts` (her ilde bir dosya, semtler oradan alır). Biçim ve ölçü `Resim`; kapı aynı hücrede kalır, geceleri yanacak pencereler doldurulur, dükkânı olan evin vitrini ve tabelası okunur.
+- **Arkadaki şehir:** `render/doku.ts` bu iş için sana açıktır: duvar, çatı, en, ara ve sokak sayılarını gerçeğe göre ayarla. Alan ekleme, işlev değiştirme yok. Ev tiplerini oraya Claude bağlar.
+- **Yük:** bir semtin paketi 130 KB'ı geçmesin. Ortak çizimi kopyalama, al.
+
+## 14. Türkiye'nin kalan semtleri
+
+Varşova bitince, iş 11'in plan kuralları ve iş 13'ün evleriyle, şehir şehir: önce İstanbul'un, sonra Ankara'nın, sonra İzmir'in kalan semtleri. Ölçü iş 12'nin ölçüsüdür: gerçek sıra, doğru yaka, kaynaklı tablo, önce ve sonra resmi. Daramcık hariç. Şehir başına ayrı PR.
+
+## Bundan sonra her teslimde
+
+- Kendin denetle, sonra bir kez de **sahibinin gözüyle** bak: "Bu semti bilen biri tanır mı, neye güler?" Bulduğunu teslimden önce düzelt.
+- Bir PR'ı bitirince durma; sıradaki işe geç, yeni dal aç. Yalnız geri alınamaz bir karar varsa dur.
+- `mekan.test.ts`in beş günlük sınaması düzeldi (`social-engine-k0`); derleme çıktısını Claude üretir. Bu ikisi için bekleme.
+- Dikey araç yolu yapılmayacak: dikey sokak yaya sokağı, yaya geçidi, park etmiş araç ve ağaçla anlatılır.

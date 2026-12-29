@@ -1,6 +1,7 @@
 // Limestone on the shore, rows of houses up the hill and a steel eagle in the market.
 import type { Komut, Resim } from "../../../plan.ts";
 import { bayrak, bayrakDiregi, dolmus, her, minare, neonKapi, pencereler, ton } from "../../ortak.yapilar.ts";
+import { ev } from "../evler.yapilar.ts";
 
 const AK = "#fff2dc", TAS = "#d8c6ad", KUM = "#b5a089", DERIN = "#29293b", ALTIN = "#efb64f", ISIK = "#ffdf97";
 const sira = (x: number, n: number, d: number): number[] => Array.from({ length: n }, (_, i) => x + i * d);
@@ -20,6 +21,19 @@ const silme = (x: number, y: number, w: number): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  evAjans: ev("levanten", 4, 2, 2, "PUSULA", "plain"),
+  evBag: ev("levanten", 4, 2, 0, "BAĞLI", "paper"),
+  evTerzi: ev("tas", 4, 2, 1, "PENS", "cloth"),
+  evBerber: ev("kat", 4, 2, 0, "PERDE", "hair"),
+  evEczane: ev("altmis", 4, 2, 2, "ECZANE", "drug"),
+  evSaglik: ev("altmis", 4, 2, 1, "SAĞLIK", "plain"),
+  evBar: ev("tas", 4, 2, 0, "UZATMA", "plain"),
+  evMeyhane: ev("cumba", 4, 2, 1, "SON DEM", "plain"),
+  evKarakol: ev("seksen", 4, 2, 2, "POLİS", "plain"),
+  evLokma: ev("yali", 4, 2, 1, "KATLI", "food"),
+  evKahve: ev("yali", 4, 2, 0, "İKİNCİ", "tea"),
+  evBalik: ev("levanten", 4, 2, 1, "TAVA", "food"),
+  evButik: ev("cumba", 4, 2, 2, "İKİ RENK", "cloth"),
   camDurak: {
     w: 62, h: 44, ox: 0, oy: -44, sh: [31, 41, 29, 2],
     ciz: [

@@ -3,7 +3,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "stm.galeri", tur: "muze", ad: "Muzeum Warszawy", x: 69.5, y: 9.5, yer: "stm.muze", saat: [hm(10), hm(17)],
+    id: "stm.galeri", tur: "muze", ad: "Muzeum Warszawy", x: 69.5, y: 20.5, yer: "stm.muze", saat: [hm(10), hm(17)],
     karsila: ["Eski bir anahtar, karşısında o evin fotoğrafı. Kimse vitrinin önünden hemen ayrılmıyor.", "Michalina kapının ağır kanadını tuttu. “Önce şehrin eşyalarıyla tanışın.”"],
     isler: [
       { id: "plan", ad: "Rehberle eski plana bak", dk: 30, biri: "stm.michalina", etki: "m4 b3",
@@ -13,7 +13,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "stm.gotik", tur: "ziyaret", ad: "Archikatedra św. Jana", x: 46.5, y: 9.5, yer: "stm.katedra", saat: [hm(9), hm(17)],
+    id: "stm.gotik", tur: "ziyaret", ad: "Archikatedra św. Jana", x: 48.5, y: 20.5, yer: "stm.katedra", saat: [hm(9), hm(17)],
     karsila: ["Taş zeminde tek bir adım bile duyuluyor. Eşikte durup içeri baktın.", "Arka sırada oturan kadın, geçmen için paltosunu topladı."],
     isler: [
       { id: "sira", ad: "Arkada bir sıraya otur", dk: 15, etki: "m3",
@@ -23,7 +23,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "stm.resim", tur: "pazar", ad: "Rynek ressamları", x: 56.5, y: 17.5, yer: "palet", saat: [hm(10), hm(18)],
+    id: "stm.resim", tur: "pazar", ad: "Rynek ressamları", x: 57.5, y: 14.5, yer: "palet", saat: [hm(10), hm(18)],
     karsila: ["“Tek kişi bu kadar.” Köpeğe baktın. “O da oturacaksa iki.”", "Kâğıdı kıskaca taktı. “Gülüşü sonra ekleriz. Sen kıpırdama.”"],
     isler: [
       { id: "poz", ad: "Bogna’ya portre çizdir", dk: 30, tl: 12, biri: "stm.bogna", etki: "m5 b3",
@@ -34,7 +34,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "stm.nehir", tur: "manzara", ad: "Kamienne Schodki", x: 72.5, y: 20.5, yer: "stm.schodki", saat: [hm(0), hm(24)],
+    id: "stm.nehir", tur: "manzara", ad: "Kamienne Schodki", x: 63.5, y: 20.5, yer: "stm.schodki", saat: [hm(0), hm(24)],
     karsila: ["Sokağın iki duvarı arasına karşı kıyıdan bir avuç ışık sığıyor.", "Taşlara oturan çift sana da bir basamak açtı."],
     isler: [
       { id: "in", ad: "Wisła kıyısına kadar in", dk: 25, etki: "m4",
@@ -44,7 +44,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "stm.gezinti", tur: "fayton", ad: "Plac Zamkowy faytonları", x: 31.5, y: 20.5, yer: "fayton", saat: [hm(10), hm(19)],
+    id: "stm.gezinti", tur: "fayton", ad: "Plac Zamkowy faytonları", x: 19.5, y: 12.5, yer: "fayton", saat: [hm(10), hm(19)],
     karsila: ["Miłosz battaniyeyi silkeledi. “Bir turda iki meydan. İkincisinde üşürsen dizine ört.”", "Atın kulağı kıpırdadı. Arabacı önce ona sordu. “İyi miyiz?”"],
     isler: [
       { id: "tur", ad: "Sur boyunca bir tur at", dk: 30, tl: 20, biri: "stm.milosz", etki: "m6 b3",
@@ -54,7 +54,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "stm.bodrum", tur: "bar", ad: "Son Fayton", x: 88.5, y: 9.5, yer: "stm.bar", saat: [hm(17), hm(2)],
+    id: "stm.bodrum", tur: "bar", ad: "Son Fayton", x: 82.5, y: 9.5, yer: "stm.bar", saat: [hm(17), hm(2)],
     karsila: ["Kornel bir bardak daha kuruladı. “Masa yok. Yer var.”", "Bir grup adresi ezberlemiş. Tabelayı görünce hep bir ağızdan okudular."],
     isler: [
       { id: "salamura", ad: "Turşu tabağı söyle", dk: 20, tl: 5, etki: "m4",
@@ -65,7 +65,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "stm.koruk", tur: "sahne", ad: "Denizkızı’nın akordeoncusu", x: 63.5, y: 16.5, yer: "syrenka", saat: [hm(14), hm(21)],
+    id: "stm.koruk", tur: "sahne", ad: "Denizkızı’nın akordeoncusu", x: 62.5, y: 13.5, yer: "syrenka", saat: [hm(14), hm(21)],
     karsila: ["Zenek körüğü usulca açıyor. Boş kılıfın içinde ilk bozukluk kendisinden.", "Kalabalığın arkasından biri ıslıkla bir ezgi istedi. Zenek başını salladı."],
     isler: [
       { id: "eslik", ad: "Ritmi topuğunla tut", dk: 15, biri: "stm.zenek", etki: "m4 b3",

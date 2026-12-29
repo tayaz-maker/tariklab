@@ -3,7 +3,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "byg.leylak", tur: "sinema", ad: "Leylak Sineması", x: 32.5, y: 9.5, yer: "byg.mulk", saat: [hm(12), hm(24)],
+    id: "byg.leylak", tur: "sinema", ad: "Leylak Sineması", x: 31.5, y: 9.5, yer: "byg.mulk", saat: [hm(12), hm(24)],
     karsila: ["Perdenin yamasını ancak ışıklar sönünce fark ediyorsun. Üçüncü sırada bir koltuk gıcırdıyor.", "Gişeci elindeki bileti ikiye yırttı. “Sen sağdan gir, rüzgâr yapmasın.”"],
     isler: [
       { id: "matine", ad: "Matinede balkona çık", dk: 95, tl: 9, saat: [hm(12), hm(17)], etki: "m7",
@@ -15,7 +15,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "byg.esik", tur: "sahne", ad: "Eşik Sahne", x: 99.5, y: 9.5, yer: "byg.sahne", saat: [hm(16), hm(24)],
+    id: "byg.esik", tur: "sahne", ad: "Eşik Sahne", x: 100.5, y: 7.5, yer: "byg.sahne", saat: [hm(16), hm(24)],
     karsila: ["Sahneye giden merdiven bir daire kapısında bitiyor. Zilde “Gişe” yazıyor.", "Otuz sandalye saydın. Oyuncular kendi sandalyelerini yanlarında getirdiler."],
     isler: [
       { id: "sufle", ad: "Eda’ya karşıdan replik ver", dk: 30, biri: "byg.eda", zar: ["karizma",4], etki: "m4 b3 ka1", olmazEtki: "m-1",
@@ -26,7 +26,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "byg.pus", tur: "kulup", ad: "Pus", x: 36.5, y: 20.5, yer: "byg.gece", saat: [hm(21), hm(4)],
+    id: "byg.pus", tur: "kulup", ad: "Pus", x: 37.5, y: 18.5, yer: "byg.gece", saat: [hm(21), hm(4)],
     karsila: ["Vestiyerde herkesin ceketi siyah. Fişi cebine iki kere baktıktan sonra koydun.", "Merdivenin son basamağında bas sesi ayakkabının altına vuruyor."],
     isler: [
       { id: "gecis", ad: "Lale’ye sıradaki devri say", dk: 20, biri: "byg.lale", zar: ["zihin",5], etki: "m4 b3", olmazEtki: "m-1",
@@ -37,7 +37,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "byg.nar", tur: "meyhane", ad: "Kırık Nar", x: 47.5, y: 20.5, yer: "byg.meyhane", saat: [hm(17), hm(1)],
+    id: "byg.nar", tur: "meyhane", ad: "Kırık Nar", x: 44.5, y: 20.5, yer: "byg.meyhane", saat: [hm(17), hm(1)],
     karsila: ["Sandalyeyi çekince bütün sokak yana kayıyor. Ortadaki boşluk tam bir tepsi genişliğinde.", "Sokağın başında kurulan masanın sonuna yürüyene kadar üç kere selam verdin."],
     isler: [
       { id: "meze", ad: "Melih’in seçtiği mezeyi dene", dk: 35, tl: 12, biri: "byg.melih", etki: "m4 t20 b3",
@@ -47,7 +47,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "byg.yanki", tur: "bar", ad: "Yankı", x: 41.5, y: 20.5, yer: "byg.bar", saat: [hm(17), hm(3)],
+    id: "byg.yanki", tur: "bar", ad: "Yankı", x: 40.5, y: 18.5, yer: "byg.bar", saat: [hm(17), hm(3)],
     karsila: ["Duvarda eski konserlerin biletleri çerçeveli. Birinin arkasında hâlâ bir telefon numarası var.", "Sahne o kadar yakın ki davulcu suyu senden istedi."],
     isler: [
       { id: "ses", ad: "Cem’le ses kontrolü yap", dk: 20, biri: "byg.cem", saat: [hm(17), hm(20)], etki: "m4 b3",
@@ -68,7 +68,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "byg.cicek", tur: "lezzet", ad: "Pasajın içi", x: 50.5, y: 9.5, yer: "byg.pasaj", saat: [hm(10), hm(23)],
+    id: "byg.cicek", tur: "lezzet", ad: "Pasajın içi", x: 55.5, y: 20.5, yer: "byg.pasaj", saat: [hm(10), hm(23)],
     karsila: ["Taşın üstünde bir tepsi sesi, başını kaldırınca tavanda bir yüz daha.", "Yağmuru cam tavandan saymak kolay. Hangi masaya kaç damla düştüğünü de garson biliyor."],
     isler: [
       { id: "dolma", ad: "Bir tabak midye söyle", dk: 20, tl: 6, etki: "m3 t14",
@@ -89,7 +89,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "byg.avlu", tur: "ziyaret", ad: "Sent Antuan avlusu", x: 73.5, y: 9.5, yer: "byg.kilise", saat: [hm(9), hm(18)],
+    id: "byg.avlu", tur: "ziyaret", ad: "Sent Antuan avlusu", x: 74.5, y: 6.5, yer: "byg.kilise", saat: [hm(9), hm(18)],
     karsila: ["Kemerin altında adımlarını yavaşlattın. Caddenin uğultusu arkada kaldı.", "Kırmızı tuğlanın arasındaki pencerelerden renkli ışıklar düşüyor."],
     isler: [
       { id: "sessiz", ad: "Arka sırada sessizce otur", dk: 15, etki: "m3 v3",

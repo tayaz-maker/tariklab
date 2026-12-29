@@ -16,7 +16,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "gal.dis", tur: "atolye", ad: "Perşembe Pazarı", x: 82.5, y: 9.5, yer: "gal.pazar", saat: [hm(7), hm(18)],
+    id: "gal.dis", tur: "atolye", ad: "Perşembe Pazarı", x: 11.5, y: 19.5, yer: "gal.pazar", saat: [hm(7), hm(18)],
     karsila: ["Aradığın vidayı gösterdin. Üç dükkândan aynı anda aynı soru geldi. “Nereden söktün?”", "Tahta gözlerin hepsinin üstünde başka bir sayı. En küçüğünde çay parası duruyor."],
     isler: [
       { id: "vida", ad: "Vidanın dişini eşle", dk: 30, tl: 2, zar: ["zihin",5], etki: "zi1 m4", olmazEtki: "m-1",
@@ -58,7 +58,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "gal.civi", tur: "bar", ad: "Çivi", x: 26.5, y: 20.5, yer: "gal.bar", saat: [hm(18), hm(3)],
+    id: "gal.civi", tur: "bar", ad: "Çivi", x: 27.5, y: 20.5, yer: "gal.bar", saat: [hm(18), hm(3)],
     karsila: ["Kasaların üstüne oturmuş iki kişi plak kapaklarına bakıyor. Kapının kolu bir İngiliz anahtarı.", "Duvar boydan boya eski aletler. Çekicin yeri boş, üst kattaki komşuya gitmiş."],
     isler: [
       { id: "sec", ad: "Buket’e bir kapak seç", dk: 25, biri: "gal.buket", etki: "b3 m4",
@@ -79,7 +79,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "gal.kirim", tur: "ziyaret", ad: "Kırım Kilisesi bahçesi", x: 10.5, y: 9.5, yer: "gal.kilise", saat: [hm(10), hm(17)],
+    id: "gal.kirim", tur: "ziyaret", ad: "Kırım Kilisesi bahçesi", x: 90.5, y: 8.5, yer: "gal.kilise", saat: [hm(10), hm(17)],
     karsila: ["Yokuşta taş duvar birden aralanıyor. Arkasında dar bir bahçe var.", "Sivri kemerlerin gölgesi basamaklardan aşağı inmiş. Girişte sessiz olmanı rica ettiler."],
     isler: [
       { id: "giris", ad: "Taş avluda dinlen", dk: 20, etki: "m3 v3",

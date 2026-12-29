@@ -4,7 +4,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "stm.mulk", ad: "Akrep Yelkovan", kisa: "saatçi", x: 38.5, y: 20.5, yer: "stm.mulk", fiyat: 420000, gelir: 1950,
+  id: "stm.mulk", ad: "Akrep Yelkovan", kisa: "saatçi", x: 41.5, y: 9.5, yer: "stm.mulk", fiyat: 420000, gelir: 1950,
   aylar: [0.7, 0.7, 0.8, 1, 1.3, 1.4, 1.4, 1.3, 1, 0.9, 0.7, 1.1], bakan: "stm.ludwik",
   satilik: [
     "Vitrinde kırk saat var, kırkı da başka bir vakti gösteriyor. Pan Ludwik “Biri doğru,” dedi. Hangisi olduğunu söylemedi.",

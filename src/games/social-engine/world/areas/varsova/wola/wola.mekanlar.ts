@@ -4,7 +4,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "wol.sepet", tur: "pazar", ad: "Hala Mirowska", x: 104.5, y: 20.5, yer: "wol.hala", saat: [hm(6), hm(18)], gunler: SIX,
+    id: "wol.sepet", tur: "pazar", ad: "Hala Mirowska", x: 113.5, y: 9.5, yer: "wol.hala", saat: [hm(6), hm(18)], gunler: SIX,
     karsila: ["İki sıra tezgâhın arasında bir demet dereotu elden ele ilerliyor. Parasını ters yönden gönderdiler.", "Dışarıda çiçek kokusu, içeride turşu. Önündeki sepet sağa çekilince koca bir sıra elma çıktı."],
     isler: [
       { id: "tursu", ad: "Az tuzlu salatalıktan tat", dk: 10, tl: 2, etki: "t4 m2",
@@ -15,7 +15,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "wol.mola", tur: "lezzet", ad: "Öğle Zili", x: 42.5, y: 20.5, yer: "wol.lokanta", saat: [hm(8), hm(17)], gunler: SIX,
+    id: "wol.mola", tur: "lezzet", ad: "Öğle Zili", x: 93.5, y: 20.5, yer: "wol.lokanta", saat: [hm(8), hm(17)], gunler: SIX,
     karsila: ["Girişte tepsi sırası, kasada fiş sırası. İkisinin ortasında bir adam elinde çatalıyla masa kolluyor.", "Eliza tek boş sandalyeyi önüne çekti. “Çantan oturursa sen ayakta kalırsın.”"],
     isler: [
       { id: "tabak", ad: "Kotlet ve patates söyle", dk: 20, tl: 9, etki: "m4 t18",
@@ -25,7 +25,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "wol.paydos", tur: "bar", ad: "Son Vardiya", x: 94.5, y: 9.5, yer: "wol.bar", saat: [hm(17), hm(2)],
+    id: "wol.paydos", tur: "bar", ad: "Son Vardiya", x: 34.5, y: 20.5, yer: "wol.bar", saat: [hm(17), hm(2)],
     karsila: ["İki taburede birer iş çantası var. Sahipleri ayakta, yarın kimin erken geleceğini tartışıyor.", "Bojan camın önüne bir sıra bardak dizmiş. Karşıdaki ışıklar her bardağın dibinde bir kat daha çıkıyor."],
     isler: [
       { id: "kart", ad: "Bojan’ın kart oyununa katıl", dk: 25, biri: "wol.bojan", zar: ["zihin", 4], etki: "m5 b4", olmazEtki: "b1",
@@ -36,7 +36,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "wol.goz", tur: "sanayi", ad: "İki Rulman", x: 71.5, y: 20.5, yer: "wol.tamir", saat: [hm(7), hm(15)], gunler: SIX,
+    id: "wol.goz", tur: "sanayi", ad: "İki Rulman", x: 9.5, y: 20.5, yer: "wol.tamir", saat: [hm(7), hm(15)], gunler: SIX,
     karsila: ["Duvar boyu çekmece. Bir gözün üstüne kocaman bir soru işareti çizilmiş.", "Usta kulağını masaya yaklaştırdı. Dönen rulmanın sesi kesilene kadar kimse konuşmadı."],
     isler: [
       { id: "esle", ad: "Matylda’yla parçaları eşle", dk: 25, biri: "wol.matylda", zar: ["zihin", 4], etki: "m3 b4", olmazEtki: "m-1",
@@ -47,7 +47,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "wol.arsiv", tur: "muze", ad: "Muzeum Powstania Warszawskiego", x: 62.5, y: 9.5, yer: "wol.muze", saat: [hm(10), hm(18)], gunler: 125,
+    id: "wol.arsiv", tur: "muze", ad: "Muzeum Powstania Warszawskiego", x: 45.5, y: 9.5, yer: "wol.muze", saat: [hm(10), hm(18)], gunler: 125,
     karsila: ["Eski santralin kapısından içeri girdin. İlk salonda insanlar 1944’ün Varşova’sına sessizce bakıyor.", "Koridorun başında bir grup bekliyor. Sen de sesini alçaltıp yanlarından geçtin."],
     isler: [
       { id: "tanik", ad: "Tanıkların sesini dinle", dk: 30, etki: "v3",
@@ -57,7 +57,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "wol.parke", tur: "spor", ad: "Potanın Altı", x: 100.5, y: 9.5, yer: "wol.spor", saat: [hm(7), hm(23)],
+    id: "wol.parke", tur: "spor", ad: "Potanın Altı", x: 4.5, y: 9.5, yer: "wol.spor", saat: [hm(7), hm(23)],
     karsila: ["Banklardan birinde spor çantasına iliştirilmiş iki ofis kartı sallanıyor.", "Caddeye bakan camlar buğulu. İçeride her pası iki çift ayakkabı sesi izliyor."],
     isler: [
       { id: "duvar", ad: "Zeki’yle pas çalış", dk: 25, saat: [hm(12), hm(22)], enerji: 7, biri: "wol.zeki", zar: ["beden", 3], etki: "m5 b4", olmazEtki: "b1",
@@ -68,7 +68,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "wol.kopuk", tur: "gazoz", ad: "Yarım Mola", x: 78.5, y: 9.5, yer: "wol.kahve", saat: [hm(7), hm(23)],
+    id: "wol.kopuk", tur: "gazoz", ad: "Yarım Mola", x: 83.5, y: 20.5, yer: "wol.kahve", saat: [hm(7), hm(23)],
     karsila: ["Pencere önündeki masada tek bir boş sandalye var. Üç ayrı bilgisayarın kablosu altından geçiyor.", "Bir müşteri oturur oturmaz saatini çıkardı. Yanına bıraktığı telefon hemen çalmaya başladı."],
     isler: [
       { id: "kupa", ad: "Kulplu fincanda kahve iç", dk: 15, tl: 5, etki: "m3 e3",
@@ -78,7 +78,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "wol.tugla", tur: "manzara", ad: "Stara Gazownia’nın dışı", x: 6.5, y: 9.5, yer: "wol.gazownia", saat: [hm(7), hm(21)],
+    id: "wol.tugla", tur: "manzara", ad: "Stara Gazownia’nın dışı", x: 23.5, y: 20.5, yer: "wol.gazownia", saat: [hm(7), hm(21)],
     karsila: ["Yolun öteki yanından iki koca tuğla silindire bakıyorsun. Kemerli pencereler kıvrılıp gözden kayboluyor.", "Demir çitin gerisinde gaz depolarının yuvarlak duvarları. Kaldırımdan görünen bölümü bile bir sokağı tutuyor."],
     isler: [
       { id: "ciz", ad: "Kaldırımdan kemerleri çiz", dk: 20, etki: "m3",

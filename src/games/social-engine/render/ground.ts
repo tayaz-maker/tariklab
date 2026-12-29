@@ -1,5 +1,6 @@
 // What people walk on: the pavement and the tram street, the square's warm stone, the tea garden's brick, the quay, the
 // planks of the pier, grass, and the sea. It is painted cell by cell in whole pixels, a block of the map at a time.
+import { sokakta } from "./doku.ts";
 import { hash } from "../core/rng.ts";
 import { BUILDINGS, CANAL, H, HERE, PROPS, T, TRAM_XS, W, inMap, tileAt } from "../world/district.ts";
 import { CH, CW } from "./buildings.ts";
@@ -290,7 +291,7 @@ export function paintBlock(gx: number, gy: number, s: readonly number[]): HTMLCa
         cy = gy * BY + v;
       if (seaAt(cx, cy)) continue;
       const here = inMap(cx, cy) ? tileAt(cx, cy) : T.SOLID,
-        t = here === T.SOLID && HERE.look ? (cx < 2 || cx >= W - 2 ? onward(cx, cy) : plot(cx, cy)) : here,
+        t = here === T.SOLID && HERE.look ? (sokakta(cx, cy) ? T.COBBLE : cx < 2 || cx >= W - 2 ? onward(cx, cy) : plot(cx, cy)) : here,
         road = t === T.COBBLE && (cy === 10 || cy === 11);
       for (let j = 0; j < CH; j++)
         for (let i = 0; i < CW; i++) {

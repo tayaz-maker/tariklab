@@ -22,7 +22,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["Elvankent’te pazarcı {ad} için haftaya da bir kasa ayırmış. Eve nasıl gidecek o kadar elma?", "Dün pazarda {ad} ile karşılaşan üç kişi, ellerinde aynı desen havluyla dönmüş."],
   },
   {
-    id: "eti.cevre", tur: "bisiklet", ad: "Göksu Göl Yolu", x: 41.5, y: 9.5, yer: "eti.goksu", saat: [hm(8), hm(21)],
+    id: "eti.cevre", tur: "bisiklet", ad: "Göksu Göl Yolu", x: 36.5, y: 7.5, yer: "eti.goksu", saat: [hm(8), hm(21)],
     karsila: [
       "Kiraya verilen bisikletlerin selesi hep en aşağıda. Görevli seni görünce daha selam vermeden anahtarı eline aldı.",
       "Yol göle kıvrılıyor. Bir bisiklet zili duyuldu, iki yürüyüşçü hiç konuşmadan tek sıraya geçti.",
@@ -38,7 +38,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "eti.duba", tur: "sandal", ad: "Göksu’da sandal ve deniz bisikleti", x: 46.5, y: 9.5, yer: "eti.goksu", saat: [hm(10), hm(22)],
+    id: "eti.duba", tur: "sandal", ad: "Göksu’da sandal ve deniz bisikleti", x: 41.5, y: 7.5, yer: "eti.goksu", saat: [hm(10), hm(22)],
     karsila: [
       "İskelede sarı yelekler boy boy asılı. Gişedeki adam gölü gösterdi. “Şu beyaz dubalardan berisi sizin.”",
       "Dönenler ayakkabısına bakıyor, binecekler saate. Göksu’da sıra iki ıslak ayak izi kadar ilerledi.",
@@ -55,7 +55,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["Göksu’daki iskeleci {ad} için “Karada da böyle ağırdan mı alır?” diye sormuş.", "Dün suyun üstünden {ad} seslenmiş. Eryaman’da üç balkon birden cevap vermiş."],
   },
   {
-    id: "eti.kizak", tur: "lunapark", ad: "Göksu Lunaparkı", x: 50.5, y: 9.5, yer: "eti.goksu", saat: [hm(11), hm(23)],
+    id: "eti.kizak", tur: "lunapark", ad: "Göksu Lunaparkı", x: 45.5, y: 7.5, yer: "eti.goksu", saat: [hm(11), hm(23)],
     karsila: [
       "Dağ kızağının tepesinden ince bir çığlık geldi. Gişedeki kadının başı kalktı. “Yine mi bizimki?”",
       "Bir elinde pamuk şeker, öbüründe avuç dolusu biletle dönen adam kapıdan geri seslendi. “Ceketim kimde?”",
@@ -88,7 +88,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "eti.hangar", tur: "muze", ad: "Hava Kuvvetleri Müzesi", x: 114.5, y: 9.5, yer: "eti.muze", saat: [hm(9), hm(16, 30)], gunler: 126, giris: 5,
+    id: "eti.hangar", tur: "muze", ad: "Hava Kuvvetleri Müzesi", x: 114.5, y: 8.5, yer: "eti.muze", saat: [hm(9), hm(16, 30)], gunler: 126, giris: 5,
     karsila: [
       "İstanbul Yolu’nun gürültüsü kapıda kaldı. Bahçede kanat kanada uçak var, bir motor sesi yok.",
       "Görevli içeri girenleri sayıyor. Sırada bir adam küçük bir uçak maketi taşıyor. Büyüğünü bulmaya gelmiş.",

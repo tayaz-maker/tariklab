@@ -4,7 +4,7 @@ import type { Mekan } from "../../mekan.ts";
 
 export const MEKANLAR: Mekan[] = [
   {
-    id: "srd.talerz", tur: "lezzet", ad: "Süt Barı Papatya", x: 71.5, y: 20.5, yer: "srd.sutbari", saat: [hm(7), hm(15)], gunler: SIX,
+    id: "srd.talerz", tur: "lezzet", ad: "Süt Barı Papatya", x: 75.5, y: 20.5, yer: "srd.sutbari", saat: [hm(7), hm(15)], gunler: SIX,
     karsila: ["Halina, “Ruskie bitti,” dedi. Arkadaki adam tepsisini indirdi. “Peynirliyi ne zaman çıkarırsın?”", "Camın arkasındaki yazılar değişiyor. Tebeşir bitince fiyat listesi de bitti."],
     isler: [
       { id: "pierogi", ad: "Soğanlı pierogi söyle", dk: 20, tl: 7, etki: "m5",
@@ -15,7 +15,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "srd.perde", tur: "sahne", ad: "Küçük Tiyatro Perde Arası", x: 17.5, y: 20.5, yer: "srd.sahne", saat: [hm(14), hm(23)], gunler: SIX,
+    id: "srd.perde", tur: "sahne", ad: "Küçük Tiyatro Perde Arası", x: 38.5, y: 18.5, yer: "srd.sahne", saat: [hm(14), hm(23)], gunler: SIX,
     karsila: ["Sahne kapısından bir el uzandı. “Piyanonun öbür ucundan tutar mısın?”", "Bir çift kırmızı ayakkabı kuliste. İçinde kimin duracağına bu akşam karar verilecek."],
     isler: [
       { id: "prova", ad: "Ola’yla sessiz prova yap", dk: 35, biri: "srd.ola", zar: ["irade",4], enerji: 3, saat: [hm(14), hm(18)], etki: "m5 b3", olmazEtki: "m-1",
@@ -26,7 +26,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "srd.teras", tur: "manzara", ad: "Sarayın otuzuncu katı", x: 66.5, y: 9.5, yer: "srd.saray", saat: [hm(10), hm(20)],
+    id: "srd.teras", tur: "manzara", ad: "Sarayın otuzuncu katı", x: 45.5, y: 8.5, yer: "srd.saray", saat: [hm(10), hm(20)],
     karsila: ["Asansörün aynasında sekiz kişi var. Kapı açılınca sekizi de rüzgârı yedi.", "Görevli kapıyı tutuyor. “Cebindekileri içeri koy. Aşağıdakiler bozuk para beklemiyor.”"],
     isler: [
       { id: "peron", ad: "Yukarıdan garı ara", dk: 25, tl: 20, acik: true, etki: "m7",
@@ -36,7 +36,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "srd.sontramvay", tur: "bar", ad: "Votka Barı Son Tramvay", x: 94.5, y: 20.5, yer: "srd.votka", saat: [hm(17), hm(3)],
+    id: "srd.sontramvay", tur: "bar", ad: "Votka Barı Son Tramvay", x: 104.5, y: 9.5, yer: "srd.votka", saat: [hm(17), hm(3)],
     karsila: ["İlk kapıdan girince ikinci bir sokak çıktı. Jacek, “Gelen ayakta içer, oturacak yer arıyorsan tramvay geldi,” dedi.", "Masadaki küçük çatallar eksiksiz. Masaya yaslanınca boyu anca dirseğine geliyor."],
     isler: [
       { id: "tursu", ad: "Çavdar ekmeğiyle turşu al", dk: 25, tl: 5, etki: "m4",
@@ -46,7 +46,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "srd.bodrum", tur: "kulup", ad: "Kulüp Bodrum", x: 102.5, y: 9.5, yer: "srd.kulup", saat: [hm(21), hm(3)], gunler: 48,
+    id: "srd.bodrum", tur: "kulup", ad: "Kulüp Bodrum", x: 106.5, y: 7.5, yer: "srd.kulup", saat: [hm(21), hm(3)], gunler: 48,
     karsila: ["Vestiyerin sırası merdivene dayanmış. İçeriden her bas vuruşunda askılar birbirine çarpıyor.", "Kapıda bir adam ayakkabısını bağlıyor. Müziğin arasına tam iki düğüm sığdı."],
     isler: [
       { id: "ritim", ad: "Kırık ritmi yakala", dk: 40, enerji: 6, tl: 12, zar: ["beden",4], etki: "m8", olmazEtki: "m-1",
@@ -68,7 +68,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "srd.avlubaski", tur: "atolye", ad: "Chmielna baskı tezgâhı", x: 95.5, y: 9.5, yer: "srd.pasaz", saat: [hm(10), hm(19)],
+    id: "srd.avlubaski", tur: "atolye", ad: "Chmielna baskı tezgâhı", x: 70.5, y: 7.5, yer: "srd.pasaz", saat: [hm(10), hm(19)],
     karsila: ["Bir kapı aralık. İçeride iki kişi bir harfin kuyruğuna bakıyor.", "Dizgi kutusunun en geniş gözü boş. Usta, “Sesli harfler öğleye kalmıyor,” dedi."],
     isler: [
       { id: "kagit", ad: "Kendi kartını bas", dk: 25, tl: 4, etki: "m4",
@@ -79,7 +79,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "srd.ders", tur: "gazoz", ad: "Merdiven altı kafesi", x: 19.5, y: 9.5, yer: "srd.okul", saat: [hm(8), hm(22)],
+    id: "srd.ders", tur: "gazoz", ad: "Merdiven altı kafesi", x: 28.5, y: 20.5, yer: "srd.okul", saat: [hm(8), hm(22)],
     karsila: ["Çizim tüpleri duvara yaslanmış. Masanın en kıdemlisi üç gündür buradaki kahve fincanı.", "Biri sandalyeyi gösterdi. “Orası boş ama birazdan bir köprü gelecek.”"],
     isler: [
       { id: "maket", ad: "Adam’ın köprü maketini tut", dk: 20, biri: "srd.adam", saat: [hm(9), hm(17)], etki: "m4 b4",

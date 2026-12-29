@@ -38,6 +38,13 @@ const swan = (x: number, y: number, dark: boolean): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  // Painted on the asphalt, never in front of feet or wheels. The paving on either side runs up to the first stripe.
+  gecit: {
+    w: 140, h: 15, ox: 0, oy: 0,
+    ciz: her([2, 12, 22, 32, 42, 52, 62, 72, 82, 92, 102, 112, 122, 132], (x) => [
+      ["r", x, 2, 6, 11, "#c3bdb2"], ["r", x, 2, 6, 1, "#ded4be"], ["p", x + 1, 9, "#9e9b9e"],
+    ]),
+  },
   // Güvenpark. Blue solar cells over the red fascia, a backlit timetable and a slatted bench.
   durak: {
     w: 58, h: 46, ox: 0, oy: -46, sh: [29, 42, 27, 3],

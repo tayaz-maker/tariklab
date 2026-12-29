@@ -37,7 +37,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["Organize’de {ad} için bir kaşık daha koymuşlar. Akşamcılar da duymuş, sabahçılar da.", "{ad} yemekhaneye girmiş. Servisler üç kere dönmüş, masada hâlâ aynı konu konuşuluyormuş."],
   },
   {
-    id: "sin.dugun", tur: "dugun", ad: "Üçgen Düğün Salonu", x: 113.5, y: 20.5, yer: "dugun", gunler: 16 + 32 + 64, saat: [hm(19), hm(23, 30)],
+    id: "sin.dugun", tur: "dugun", ad: "Üçgen Düğün Salonu", x: 112.5, y: 20.5, yer: "dugun", gunler: 16 + 32 + 64, saat: [hm(19), hm(23, 30)],
     karsila: [
       "Üçgen Apartmanı’nın altından davul sesi geliyor. Balkondaki adam kravatını bağlıyor. “Bir dakika tutun, ben de iniyorum!”",
       "Girişte “Kız tarafı mı, oğlan tarafı mı?” diye sordular. Arkandan bir el omzuna kondu. “Bizden, bizden.”",
@@ -71,7 +71,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["Meydanda {ad} için masayı lalenin gölgesine çekmişler. Güneş döndükçe masayı da döndürüyorlarmış.", "Mehpare Hanım Lale Zamanı’nda {ad} için bir çay bırakmış. Soğudukça tazelenecekmiş."],
   },
   {
-    id: "sin.pazar", tur: "pazar", ad: "Çarşı Sokak Pazarı", x: 76.5, y: 9.5, yer: "sin.cadde", gunler: 4 + 64, saat: [hm(8), hm(19)],
+    id: "sin.pazar", tur: "pazar", ad: "Çarşı Sokak Pazarı", x: 75.5, y: 20.5, yer: "sin.cadde", gunler: 4 + 64, saat: [hm(8), hm(19)],
     karsila: [
       "Çarşı Sokak’ta bir esnaf kepengini yarıya kadar kaldırmış. Geri kalanına askı askı pazen pijama asmışlar.",
       "Koca bir örtünün üstünde bin türlü düğme. Satıcı avcuyla karıştırdıkça şıkır şıkır bir ses yayılıyor.",

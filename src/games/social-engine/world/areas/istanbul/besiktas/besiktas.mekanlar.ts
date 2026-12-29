@@ -40,7 +40,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "bes.deniz", tur: "muze", ad: "Deniz Müzesi", x: 89.5, y: 9.5, yer: "bes.muze", saat: [hm(9), hm(17)],
+    id: "bes.deniz", tur: "muze", ad: "Deniz Müzesi", x: 78.5, y: 20.5, yer: "bes.muze", saat: [hm(9), hm(17)],
     karsila: ["Duvar kadar uzun bir kayığın burnunda çiçek kadar ince yaldızlar var.", "Kıyıdaki iskele bile içerideki kayıklardan kısa göründü."],
     isler: [
       { id: "kayik", ad: "Saltanat kayıklarını gez", dk: 45, tl: 8, etki: "m5 zi1",
@@ -50,7 +50,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "bes.kapi", tur: "ziyaret", ad: "Saray kapısı", x: 16.5, y: 9.5, yer: "bes.saray", saat: [hm(9), hm(17)],
+    id: "bes.kapi", tur: "ziyaret", ad: "Saray kapısı", x: 23.5, y: 20.5, yer: "bes.saray", saat: [hm(9), hm(17)],
     karsila: ["Süsler iki yanda aynı sanmıştın. Birinde öğle güneşi gölgesinden küçük bir oda yapmış.", "Saatin sesiyle herkesin başı aynı anda sola döndü."],
     isler: [
       { id: "tas", ad: "Oymalardaki çiçekleri ara", dk: 20, etki: "m3 zi1",
@@ -70,7 +70,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "bes.uzatma", tur: "bar", ad: "Uzatma", x: 68.5, y: 20.5, yer: "bes.bar", saat: [hm(17), hm(3)],
+    id: "bes.uzatma", tur: "bar", ad: "Uzatma", x: 67.5, y: 20.5, yer: "bes.bar", saat: [hm(17), hm(3)],
     karsila: ["Duvardaki tahta son maçın tahminleriyle dolu. Kimse gerçeğini yazmaya kıyamamış.", "Sandalyeler ekrana dönmüş. Barış tabureyi çevirip sana yer açtı."],
     isler: [
       { id: "skor", ad: "Barış’a eski bir skoru sor", dk: 20, biri: "bes.baris", etki: "b3 m3",
@@ -81,7 +81,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "bes.dem", tur: "meyhane", ad: "Son Dem", x: 73.5, y: 20.5, yer: "bes.meyhane", saat: [hm(17), hm(1)],
+    id: "bes.dem", tur: "meyhane", ad: "Son Dem", x: 71.5, y: 20.5, yer: "bes.meyhane", saat: [hm(17), hm(1)],
     karsila: ["Son vapuru soran masaya garson küçük bir çalar saat getirdi.", "Kapıdaki tebeşir tahtasında yalnızca iki çeşit kalmış. Tunç ikisini de eliyle gösterdi."],
     isler: [
       { id: "ot", ad: "Ot tabağını paylaş", dk: 35, tl: 10, etki: "m4 t18",

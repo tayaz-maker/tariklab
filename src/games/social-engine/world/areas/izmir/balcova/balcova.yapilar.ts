@@ -1,6 +1,7 @@
 // Balçova. The cableway drops from the wooded ridge towards the baths and the ferry landing.
 import type { Komut, Resim } from "../../../plan.ts";
 import { bayrak, bayrakDiregi, dolmus, her, minare, pencereler } from "../../ortak.yapilar.ts";
+import { ev } from "../evler.yapilar.ts";
 
 const steel = "#8d9da6", cream = "#edcfa3", ink = "#1d2335", blue = "#25538e", teal = "#148999", mint = "#66ebfc", white = "#fff8e8";
 const gold = "#ffcf61", red = "#d73435", wood = "#775041", soil = "#ae7963", leaf = "#83a74b", pine = "#26553f";
@@ -32,6 +33,18 @@ const cabin = (x: number, y: number, paint: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
+  evEczane: ev("modern", 4, 2, 0, "NAR", "drug"),
+  evHamam: ev("levanten", 4, 2, 1, "KURNA", "plain"),
+  evYurt: ev("elli", 5, 2, 1, "MİMOZA"),
+  evServis: ev("modern", 6, 3, 2, "AÇIK YOL", "tools"),
+  evBalik: ev("sayfiye", 6, 3, 1, "İNCE AĞ", "food"),
+  evKarakol: ev("elli", 6, 3, 0, "POLİS", "plain"),
+  evYikama: ev("kordon", 7, 3, 2, "KAT KAT", "cloth"),
+  evPansiyon: ev("sakiz", 6, 3, 1, "SÜSEN"),
+  evFirin: ev("sakiz", 4, 2, 2, "TAHİNLİ", "bread"),
+  evBilet: ev("modern", 5, 2, 1, "BİLET", "paper"),
+  evBerber: ev("kordon", 5, 2, 1, "MAŞA", "hair"),
+  evNar: ev("sayfiye", 5, 2, 0, "NAR", "food"),
   // Blue steel, a lattice windbreak and individual seats along Mithatpaşa.
   mithatpasaDurak: {
     w: 74, h: 45, ox: 0, oy: -45, sh: [37, 41, 35, 3],

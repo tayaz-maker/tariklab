@@ -164,7 +164,7 @@ export function kos(w: World, o: Olayda): void {
   Object.assign(o, { st: "kac", kx: o.x + 0.6, ky: o.y, path: best, pi: 0, t0: w.tick });
 }
 /** How fast they are, in cells a second: as frightened as one can be to begin with, and out of breath after that. */
-export const hizi = (s: number): number => (s < 2 ? 4.35 : Math.max(2.75, 4.35 - (s - 2) * 0.24));
+export const hizi = (s: number): number => (s < 2 ? 6.3 : Math.max(4, 6.3 - (s - 2) * 0.35));
 /** Every tick of it. */
 export function olayTick(w: World, ask: Ask): void {
   const o = w.olay,

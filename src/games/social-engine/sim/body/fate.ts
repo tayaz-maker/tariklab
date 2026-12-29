@@ -285,6 +285,8 @@ function olur(w: World, q: Acik, m: number): boolean {
   if (p.held) return q.k === "cezaevi" ? p.held === "cezaevi" : p.held === "mesai" && (q.k === "is" || q.k === "sicak" || q.adim === "an");
   if (q.k === "cezaevi") return false;
   if (q.adim === "an") return true;
+  // (the last evening is that evening, even for whoever has gone to bed early)
+  if (q.k === "yas" && tod >= hm(19)) return true;
   return !p.sleepUntil && tod >= hm(7) && tod < hm(22, 40);
 }
 export function fateMinute(w: World, m: number): void {

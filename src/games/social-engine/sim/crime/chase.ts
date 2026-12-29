@@ -3,6 +3,7 @@
 // for long enough: a corner, a crowd, a door, an alley, a garage, or one of the three roads that leave the district. What it costs comes
 // later: a number plate that was read is a letter in the morning. While nobody has seen them for a moment the player may leave it to their
 // own nose, once. It comes after the first screen (core/late.ts).
+import { KOSU, YURU } from "../../core/time.ts";
 import { sor } from "../body/fate.ts";
 import type { Chase, Unit, Wheels, World } from "../../core/types.ts";
 import { DAY, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
@@ -31,7 +32,7 @@ const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(
 /** Ticks in a second of anybody's evening. */
 const SEC = 20,
   CAR = { top: 7.7, acc: 5, turn: 3.7, r: 0.5 },
-  LEGS = 3.85;
+  LEGS = KOSU * 0.917; // a little slower than somebody who runs for it
 /** Where the roads go on without the district: up the hill, and east along the shops and along the shore. */
 export const ROADS_OUT: { name: string; in: (x: number, y: number) => boolean }[] = [
   { name: "Selvi Yokuşu", in: (x, y) => x >= 83 && x < 85 && y < 4.4 },
@@ -286,7 +287,7 @@ export function chaseTick(w: World): void {
   if (w.convo || w.fight || p.career.at) return;
   c.ticks++;
   const ride = rideOf(w),
-    v = ride ? Math.abs(ride.v) : p.moving ? (p.run ? 4.2 : 2.6) : 0,
+    v = ride ? Math.abs(ride.v) : p.moving ? (p.run ? KOSU : YURU) : 0,
     inside = roomAt(Math.floor(p.x), Math.floor(p.y)) !== 0;
   let seen = false;
   for (const u of c.units) if (sees(w, c, u)) {

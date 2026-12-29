@@ -4,7 +4,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "wol.mulk", ad: "Bir Çift", kisa: "kunduracı", x: 19.5, y: 20.5, yer: "wol.mulk", fiyat: 280000, gelir: 1330,
+  id: "wol.mulk", ad: "Bir Çift", kisa: "kunduracı", x: 15.5, y: 20.5, yer: "wol.mulk", fiyat: 280000, gelir: 1330,
   aylar: [1.2, 1.1, 1.1, 1, 0.9, 0.8, 0.7, 0.8, 1.1, 1.2, 1.2, 1], bakan: "wol.franek",
   satilik: [
     "Rafta yüz kırk kalıp var, her birinin altında bir ad. Franek “Mahalleyi ayaklarından tanırım,” dedi, seninkilere baktı.",

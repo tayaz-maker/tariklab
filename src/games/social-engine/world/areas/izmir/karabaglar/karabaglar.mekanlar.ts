@@ -14,7 +14,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kbl.torna", tur: "sanayi", ad: "Mil Torna", x: 109.5, y: 9.5, yer: "kbl.sanayi", saat: [hm(8), hm(19)],
+    id: "kbl.torna", tur: "sanayi", ad: "Mil Torna", x: 108.5, y: 9.5, yer: "kbl.sanayi", saat: [hm(8), hm(19)],
     karsila: ["Duvarda ufacık gözler. Her gözün içinde başka bir pul, pim, somun.", "Tamer penceredeki çay bardağını kaldırdı. Altında bir rulman izi çıktı."],
     isler: [
       { id: "dis", ad: "Tamer’le dişleri eşle", dk: 20, biri: "kbl.tamer", zar: ["zihin",4], etki: "m4 b4 zi1", olmazEtki: "b1",
@@ -55,7 +55,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kbl.ince", tur: "lezzet", ad: "Çatal Söğüş", x: 73.5, y: 9.5, yer: "kbl.sogus", saat: [hm(17), hm(3)],
+    id: "kbl.ince", tur: "lezzet", ad: "Çatal Söğüş", x: 71.5, y: 9.5, yer: "kbl.sogus", saat: [hm(17), hm(3)],
     karsila: ["Sokağın öteki ucundan bıçağın tahtaya vurduğunu duydun. Sinan maydanozu doğruyor.", "Servis minibüsü boşaldı. Sinan’ın önündeki tabureler birden doldu."],
     isler: [
       { id: "durum", ad: "Soğanı bol dürüm söyle", dk: 15, tl: 6, biri: "kbl.sinan", etki: "m4 t16",

@@ -98,6 +98,7 @@ ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıkö
 | **G7** | **Varşova'nın düğünü ve raconu:** iki günlük wesele, Praga'da Pani Bożena'nın masası ([G7](PAKETLER.md#g7-varşovanın-düğünü-ve-raconu)) | **Bitti, canlıda** | 1 var |
 | **G8** | **Varşova denetiminin düzeltmeleri:** dolmuş kalktı, boş tezgâhlar doldu, para birimi, taksi, levhalar ([G8](PAKETLER.md#g8-varşova-denetiminin-düzeltmeleri)) | **Bitti, canlıda** | 1 var |
 | **G9** | **Türkiye denetiminin düzeltmeleri:** ilk günün kilidi, iniş yeri, peşin toplam, boş tezgâh, kapatma düğmesi ([G9](PAKETLER.md#g9-türkiye-denetiminin-düzeltmeleri)) | **Bitti, canlıda** | |
+| **H1** | **Harita sokağın kendisi:** her şehrin kendi dokusu, hızlı yürüyüş ([H1](PAKETLER.md#h1-harita-sokağın-kendisi)) | **Bitti, canlıda** | |
 | **W4** | **Açık hava:** on bir uğraş, altı tepe, çadır, üç yeni el oyunu; yedi oyunun listesinde "Yok" kalan son iki satır ([W4](PAKETLER.md#w4-açık-hava)) | **Bitti, canlıda** | 1 var |
 | W5–W8 | Yeni şehirler | Sonra (Claude) | |
 

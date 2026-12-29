@@ -20,7 +20,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["{ad} pazarlık ederken karşı dükkân kepengi indirmeyi unutmuş.", "Çarşıda {ad} için birer karış açılan kumaşlar akşama zor toplanmış."],
   },
   {
-    id: "emn.kalip", tur: "atolye", ad: "Büyük Valide Han · Baskı odası", x: 19.5, y: 9.5, yer: "emn.han", saat: [hm(8), hm(17)], gunler: SIX,
+    id: "emn.kalip", tur: "atolye", ad: "Büyük Valide Han · Baskı odası", x: 30.5, y: 9.5, yer: "emn.han", saat: [hm(8), hm(17)], gunler: SIX,
     karsila: ["Avludan bakınca üç ip dolusu yazma. Yukarıdan bir ses, “Mavilere değme, daha yaş.”", "Merdivenin başından bir işaret geldi. İkinci kattaki dar odanın kapısı açık."],
     isler: [
       { id: "iz", ad: "Yazmaya tahta kalıp bas", dk: 35, tl: 8, enerji: 3, zar: ["zihin", 4], etki: "m6 zi2", olmazEtki: "m1 zi1",
@@ -69,7 +69,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "emn.sogukluk", tur: "hamam", ad: "Nalın Hamamı", x: 27.5, y: 20.5, yer: "emn.hamam", saat: [hm(7), hm(22)],
+    id: "emn.sogukluk", tur: "hamam", ad: "Nalın Hamamı", x: 34.5, y: 19.5, yer: "emn.hamam", saat: [hm(7), hm(22)],
     karsila: ["Kapı açılınca kaldırıma bir sabun kokusu yayıldı. İçeride nalınlar takırdıyor.", "Soğuklukta bir çay kaşığı döndü, içeriden üç ayrı tas sesi geldi."],
     isler: [
       { id: "havlu", ad: "Nermin’le havlulara saçak ör", dk: 25, biri: "emn.nermin", etki: "m4 b3 zi1",
@@ -79,7 +79,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "emn.lule", tur: "nargile", ad: "Lüle Bahçesi", x: 39.5, y: 20.5, yer: "emn.nargile", saat: [hm(16), hm(1)], gunler: SIX,
+    id: "emn.lule", tur: "nargile", ad: "Lüle Bahçesi", x: 87.5, y: 19.5, yer: "emn.nargile", saat: [hm(16), hm(1)], gunler: SIX,
     karsila: ["Bahçedeki her masada ayrı bir oyun. Birinin başında iki kişi, arkasında on iki akıl hocası.", "İçeriden kahkaha taşıyor, tentenin altında iki inatçı hâlâ ilk hamlede."],
     isler: [
       { id: "satranc", ad: "Galip’le bir el satranç oyna", dk: 40, biri: "emn.galip", zar: ["zihin", 5], etki: "b4 m5 zi2", olmazEtki: "b2 zi1",

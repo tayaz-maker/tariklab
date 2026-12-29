@@ -124,7 +124,7 @@ Uzaktaki bir yapı küçük çizilecekse suyun ötesinde ya da damların arkası
 ## 3. Harita
 
 Izgara her semtte **120 × 36** karodur ve bütün eni yaşanır: caddeler 2. karodan 118. karoya kadar gider, araları bina, park, avlu, meydan, pazar yeridir.
-- **Satırlar sabittir:** iki cadde haritanın dışında da sürer, arkadaki evler bu satırlara göre dizilir; kaydırma. 0–2 boş kalsın. Evler 3–9, sokak 9–13, ikinci sıra ev 14–20, ikinci sokak 20–24. Denizi olan semtte 24–27 rıhtım, 27'den aşağısı su (`sea: true`). Denizsiz semtte
+- **Satırlar sabittir:** (aradaki doku değil: her şehrin planı [ASTRA.md, iş 11](ASTRA.md#11-her-semtin-kendi-planı)) iki cadde haritanın dışında da sürer, arkadaki evler bu satırlara göre dizilir; kaydırma. 0–2 boş kalsın. Evler 3–9, sokak 9–13, ikinci sıra ev 14–20, ikinci sokak 20–24. Denizi olan semtte 24–27 rıhtım, 27'den aşağısı su (`sea: true`). Denizsiz semtte
   26'dan aşağıya zemin yazma; oraya şehrin kalanı çizilir.
 - **`ground`**: `[x0, y0, x1, y1, tür]`; sonraki öncekinin üstüne yazılır. Türler: `COBBLE` sokak, `PLAZA` meydan, `GRASS` park, `ALLEY` aralık, `QUAY` rıhtım, `PIER` iskele, `BRIDGE` köprü.
 - **Binanın adı ne olduğunu söylesin** ("Kıtır Fırın", "Pens Terzi", "Bebek Camii"): büyük haritadaki rengi ve simgesi adından ve tezgâhından çıkar (`world/street/neresi.ts`). Adından anlaşılmayan bina "Dükkân, iş" sayılır.

@@ -34,7 +34,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kzg.koru", tur: "koru", ad: "Fethi Paşa Korusu", x: 4.5, y: 9.5, yer: "kzg.konak", saat: [hm(7), hm(22)],
+    id: "kzg.koru", tur: "koru", ad: "Fethi Paşa Korusu", x: 5.5, y: 9.5, yer: "kzg.konak", saat: [hm(7), hm(22)],
     karsila: ["Köşkün önünde yüzü denize dönük tek bir bank boş.", "İlk yokuşta sokak sesi bitti. Sonrasında ayağının altındaki dalları duyuyorsun."],
     isler: [
       { id: "iz", ad: "Cemal’le yaprakları ayır", dk: 25, biri: "kzg.cemal", etki: "b3 zi1",
@@ -75,7 +75,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kzg.kiyi", tur: "balik", ad: "Kürek Balık", x: 96.5, y: 20.5, yer: "kzg.balik", saat: [hm(11), hm(22)],
+    id: "kzg.kiyi", tur: "balik", ad: "Kürek Balık", x: 97.5, y: 20.5, yer: "kzg.balik", saat: [hm(11), hm(22)],
     karsila: ["Masadaki kâğıt örtüye birisi koyun şeklini çizmiş.", "Irmak tezgâhtan “limonu kim unuttu” diye seslendi. Üç el birden kalktı."],
     isler: [
       { id: "ekmek", ad: "Kılçıksız bir dürüm söyle", dk: 20, tl: 8, etki: "t23 m3",
@@ -85,7 +85,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kzg.cesme", tur: "ziyaret", ad: "Ayazma avlusu", x: 41.5, y: 9.5, yer: "kzg.rum", saat: [hm(9), hm(17)],
+    id: "kzg.cesme", tur: "ziyaret", ad: "Ayazma avlusu", x: 54.5, y: 9.5, yer: "kzg.rum", saat: [hm(9), hm(17)],
     karsila: ["Taş duvarın gölgesinde küçük bir avlu açıldı. Trafiğin sesi dışarıda kaldı.", "Kapının yanındaki yazıyı okumak için bir an durdun."],
     isler: [
       { id: "gez", ad: "Avluda sessizce dolaş", dk: 15, etki: "m3",

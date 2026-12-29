@@ -14,7 +14,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "bal.su", tur: "kaplica", ad: "Agamemnon Kaplıcaları", x: 21.5, y: 9.5, yer: "bal.termal", saat: [hm(8), hm(22)],
+    id: "bal.su", tur: "kaplica", ad: "Agamemnon Kaplıcaları", x: 12.5, y: 9.5, yer: "bal.termal", saat: [hm(8), hm(22)],
     karsila: ["Taşların arasından ılık bir buğu geçiyor. Terlikleri birbirinden ayırmak zor.", "Kilitlerin üstünde numara yerine çiçek resmi var. Seninki sümbül."],
     isler: [
       { id: "dinlen", ad: "Havuz kenarında soluklan", dk: 30, tl: 8, etki: "m6 e4",

@@ -14,7 +14,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "blt.carsi", tur: "pazar", ad: "Balat Çarşısı", x: 32.5, y: 9.5, yer: "blt.han", saat: [hm(8), hm(19)],
+    id: "blt.carsi", tur: "pazar", ad: "Balat Çarşısı", x: 33.5, y: 9.5, yer: "blt.han", saat: [hm(8), hm(19)],
     karsila: ["Hırdavatçının gölgesinde sekiz ayrı çekmece kulpu dizili.", "Arka sokağı sorana iki dükkân birden kapısını açtı."],
     isler: [
       { id: "es", ad: "Esin’le kulp ara", dk: 30, biri: "blt.esin", etki: "m4 b3",
@@ -45,7 +45,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "blt.kahve", tur: "lezzet", ad: "Köz’de sıra", x: 83.5, y: 9.5, yer: "blt.kahve", saat: [hm(8), hm(23)],
+    id: "blt.kahve", tur: "lezzet", ad: "Köz’de sıra", x: 81.5, y: 7.5, yer: "blt.kahve", saat: [hm(8), hm(23)],
     karsila: ["Sıranın başını ararken sonuna geldin. En azından yerin belli.", "Bir fincanlık boşluk açıldı. Tabureyi kimse bırakmıyor."],
     isler: [
       { id: "kopuk", ad: "Dibek kahvesi iç", dk: 30, tl: 4, etki: "m5 e3",
@@ -55,7 +55,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "blt.ayna", tur: "atolye", ad: "Pervaz’ın arka tezgâhı", x: 39.5, y: 9.5, yer: "blt.cerceve", saat: [hm(9), hm(19)],
+    id: "blt.ayna", tur: "atolye", ad: "Pervaz’ın arka tezgâhı", x: 40.5, y: 9.5, yer: "blt.cerceve", saat: [hm(9), hm(19)],
     karsila: ["Duvarda çerçevesinden geniş bir ayna izi kalmış.", "Usta resmin kenarına ince bir kâğıt yatırdı. “Bu kadar pay.”"],
     isler: [
       { id: "olcu", ad: "Paspartuyu ortala", dk: 35, zar: ["zihin",4], etki: "m4 zi1", olmazEtki: "m-1",
@@ -76,7 +76,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "blt.pul", tur: "balik", ad: "Pul’un kıyı tezgâhı", x: 111.5, y: 20.5, yer: "blt.balik", saat: [hm(11), hm(22)],
+    id: "blt.pul", tur: "balik", ad: "Pul’un kıyı tezgâhı", x: 111.5, y: 18.5, yer: "blt.balik", saat: [hm(11), hm(22)],
     karsila: ["Balıkçı kâğıdı iki kat açtı. “Limonu sen sık.”", "Tezgâhın önünde üç kedi, duvarın üstünde bir yedek."],
     isler: [
       { id: "ekmek", ad: "Yarım ekmek al", dk: 20, tl: 8, etki: "t19 m4",
