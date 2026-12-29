@@ -17,7 +17,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["{ad} dün Dip Ses’teymiş. Kapıdan bir türlü ayrılamadı diyorlar.", "{ad} sahnenin önünde yer bulmuş. Bir de bizim için baksın."],
   },
   {
-    id: "bor.cim", tur: "okulbahcesi", ad: "Ege kampüs çimleri", x: 90.5, y: 9.5, yer: "bor.kampus", saat: [hm(7), hm(23)],
+    id: "bor.cim", tur: "okulbahcesi", ad: "Ege kampüs çimleri", x: 85.5, y: 20.5, yer: "bor.kampus", saat: [hm(7), hm(23)],
     karsila: ["İki mont serilmiş. Çimenin geri kalanı çantalara ayrılmış.", "Fakülteden biri koşarak geldi. “Hoca salı mı demiş, salonda mı demiş?”"],
     isler: [
       { id: "not", ad: "Kıvanç’la not karşılaştır", dk: 30, biri: "bor.kivanc", etki: "b4 zi1",
@@ -69,7 +69,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "bor.sirke", tur: "atolye", ad: "Sirkehane’de desen masası", x: 99.5, y: 9.5, yer: "bor.sirke", saat: [hm(10), hm(17)],
+    id: "bor.sirke", tur: "atolye", ad: "Sirkehane’de desen masası", x: 52.5, y: 20.5, yer: "bor.sirke", saat: [hm(10), hm(17)],
     karsila: ["Vitrinin yanına bir demet kâğıt bıraktılar. Öndeki sayfada boyasız bir kaftan.", "İşlemenin altına cetvel koydular. İki parmak araya bir bahçe sığmış."],
     isler: [
       { id: "ciz", ad: "Deseni kâğıda geçir", dk: 25, etki: "m3 zi1",
