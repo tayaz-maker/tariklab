@@ -3,7 +3,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "kgm.mulk", ad: "Pas Kahvesi’nin tapusu", kisa: "eski kahve", x: 56.3, y: 9.5, yer: "kgm.mulk", fiyat: 340000, gelir: 1450,
+  id: "kgm.mulk", ad: "Pas Kahvesi’nin tapusu", kisa: "eski kahve", x: 55.3, y: 9.5, yer: "kgm.mulk", fiyat: 340000, gelir: 1450,
   aylar: [1.15, 1.15, 1.1, 1, 0.9, 0.8, 0.8, 0.8, 1, 1.1, 1.15, 1.1], bakan: "kgm.fikri",
   satilik: [
     "On iki masa, elli sandalye, bir soba. Fikri Abi “Bir de sessizlik var,” dedi, “o demirbaş.”",
