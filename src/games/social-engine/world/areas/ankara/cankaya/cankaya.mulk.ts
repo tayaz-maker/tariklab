@@ -3,7 +3,7 @@ import type { OzelMulk } from "../../mulk.ts";
 import { hm } from "../../../../core/time.ts";
 
 export const MULK: OzelMulk = {
-  id: "cnk.mulk", ad: "Gökdelen’in son katı", kisa: "son kat", x: 40.5, y: 9.5, yer: "cnk.gokdelen", fiyat: 420000, gelir: 1720, bakan: "cnk.cihan",
+  id: "cnk.mulk", ad: "Gökdelen’in son katı", kisa: "son kat", x: 61.5, y: 20.5, yer: "cnk.gokdelen", fiyat: 420000, gelir: 1720, bakan: "cnk.cihan",
   satilik: [
     "Asansörün en üst düğmesi sökülmüş. Yerine “Satılık” yazan bir bant yapıştırmışlar.",
     "Kapıcı anahtarı gösterdi. “Eskiden yukarıda lokanta vardı. Müdürler çorbayı Kızılay’a bakarak içerdi.”",

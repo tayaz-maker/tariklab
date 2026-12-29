@@ -13,7 +13,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kon.kahve", tur: "lezzet", ad: "Kızlarağası avlusu", x: 58.5, y: 9.5, yer: "kon.han", saat: [hm(7), hm(20)],
+    id: "kon.kahve", tur: "lezzet", ad: "Kızlarağası avlusu", x: 50.5, y: 8.5, yer: "kon.han", saat: [hm(7), hm(20)],
     karsila: ["Hanın kapısında önce kahvenin kokusu, ardından küçük fincanların sesi geliyor.", "Kumun üstünde yedi cezve var. En ufak olanın başında iki kişi bekliyor."],
     isler: [
       { id: "tepsi", ad: "Sadri’yle boyoz ve yumurta ye", dk: 20, tl: 6, biri: "kon.sadri", saat: [hm(7), hm(11)], etki: "m4 t32 b3",
@@ -26,7 +26,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kon.kemer", tur: "muze", ad: "Smyrna Agorası", x: 82.5, y: 9.5, yer: "kon.agora", saat: [hm(9), hm(17)], giris: 10,
+    id: "kon.kemer", tur: "muze", ad: "Smyrna Agorası", x: 74.5, y: 7.5, yer: "kon.agora", saat: [hm(9), hm(17)], giris: 10,
     karsila: ["Sütunların başında toz var. Birkaç basamak indin, su sesi.", "Bazilikanın kemerleri seni serine çağırıyor. Gişedeki görevli şapkasını yelpaze yapmış."],
     isler: [
       { id: "su", ad: "Kemerlerin altında suyu dinle", dk: 25, etki: "m4 e3",
@@ -37,7 +37,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kon.tas", tur: "hamam", ad: "Buharlı Taş", x: 66.5, y: 20.5, yer: "kon.hamam", saat: [hm(8), hm(22)], giris: 22,
+    id: "kon.tas", tur: "hamam", ad: "Buharlı Taş", x: 63.5, y: 17.5, yer: "kon.hamam", saat: [hm(8), hm(22)], giris: 22,
     karsila: ["Dışarıdaki kornaları son kez duydun. Kalın bir kapı daha var.", "Kapıdaki askıda bir telaşla çıkarılmış dört önlük. Çarşı paydos etmiş."],
     isler: [
       { id: "serin", ad: "Soğuklukta limonata iç", dk: 15, tl: 3, etki: "m3 e4",
@@ -47,7 +47,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kon.sergi", tur: "fuar", ad: "Kültürpark sergi salonu", x: 95.5, y: 9.5, yer: "kon.kultur", saat: [hm(10), hm(21)],
+    id: "kon.sergi", tur: "fuar", ad: "Kültürpark sergi salonu", x: 95.5, y: 8.5, yer: "kon.kultur", saat: [hm(10), hm(21)],
     karsila: ["Kapıda, geçmiş fuarların biletlerini tarih sırasıyla ipe asmışlar.", "Stantlar yeni kuruluyor. Çekicin sesi avlunun bir başından ötekine gidiyor."],
     isler: [
       { id: "pul", ad: "Eski fuar biletlerini sırala", dk: 25, zar: ["zihin",3], etki: "zi2 m4", olmazEtki: "zi1",
@@ -58,7 +58,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kon.isik", tur: "lunapark", ad: "Kültürpark Lunaparkı", x: 99.5, y: 9.5, yer: "kon.kultur", saat: [hm(15), hm(23)],
+    id: "kon.isik", tur: "lunapark", ad: "Kültürpark Lunaparkı", x: 99.5, y: 8.5, yer: "kon.kultur", saat: [hm(15), hm(23)],
     karsila: ["Birinin cebinden bozuk para sesleri geliyor. Adım atınca anladın, senin cebin.", "Gişenin camında dönme dolabın renkleri bir yanıp bir sönüyor."],
     isler: [
       { id: "dolap", ad: "Dönme dolaba bin", dk: 15, tl: 5, acik: true, etki: "m6",
@@ -68,7 +68,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kon.ayva", tur: "meyhane", ad: "Ayvalı Kadeh", x: 89.5, y: 20.5, yer: "mezeKapi", saat: [hm(17), hm(1)],
+    id: "kon.ayva", tur: "meyhane", ad: "Ayvalı Kadeh", x: 90.5, y: 18.5, yer: "mezeKapi", saat: [hm(17), hm(1)],
     karsila: ["Ara sokağın başından deniz görünüyor. Masa örtüsünün köşesine bir limon konmuş.", "Masalardan birinde dört küçük tabak için altı çatal yarışıyor."],
     isler: [
       { id: "ot", ad: "Güliz’den otların adını öğren", dk: 20, tl: 9, biri: "kon.guliz", saat: [hm(17), hm(23)], etki: "m4 b4 t15",
@@ -79,7 +79,7 @@ export const MEKANLAR: Mekan[] = [
     dedikodu: ["{ad} dün akşam ot tabağının başında sözlüye kalkmış.", "Güliz, {ad} gelirse ayvalıyı ayırın demiş."],
   },
   {
-    id: "kon.yedi", tur: "bar", ad: "Yedi Masa", x: 109.5, y: 20.5, yer: "barKapi", saat: [hm(17), hm(2)],
+    id: "kon.yedi", tur: "bar", ad: "Yedi Masa", x: 110.5, y: 17.5, yer: "barKapi", saat: [hm(17), hm(2)],
     karsila: ["Barın adı kapıda yazıyor. İçeride altı masa saydın. Yedinci kapının öte yanında.", "Dupduru bir gitar sesi geliyor. Sahnenin arkasından biri “Kabloyu şimdi tut!” dedi."],
     isler: [
       { id: "tek", ad: "Fatih’le yedinciyi kur", dk: 15, biri: "kon.fatih", etki: "b4 i1 m3",
@@ -90,7 +90,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kon.marti", tur: "kulup", ad: "Martı Katı", x: 114.5, y: 20.5, yer: "geceKapi", saat: [hm(21), hm(4)], giris: 20, gunler: 126,
+    id: "kon.marti", tur: "kulup", ad: "Martı Katı", x: 115.5, y: 19.5, yer: "geceKapi", saat: [hm(21), hm(4)], giris: 20, gunler: 126,
     karsila: ["Kapı açılınca mavi ışık ayakkabılarına kadar uzandı. Kapandı. Bir daha açıldı.", "Vestiyerdeki numarayı bileğine yazdın. İçeride ışık vurunca kocaman parladı."],
     isler: [
       { id: "yukari", ad: "Koray’la ışık masasına çık", dk: 20, biri: "kon.koray", saat: [hm(21), hm(2)], etki: "m5 b3 zi1",
