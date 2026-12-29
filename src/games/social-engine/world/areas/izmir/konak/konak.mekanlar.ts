@@ -13,7 +13,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kon.kahve", tur: "lezzet", ad: "Kızlarağası avlusu", x: 50.5, y: 8.5, yer: "kon.han", saat: [hm(7), hm(20)],
+    id: "kon.kahve", tur: "lezzet", ad: "Kızlarağası avlusu", x: 50.5, y: 7.5, yer: "kon.han", saat: [hm(7), hm(20)],
     karsila: ["Hanın kapısında önce kahvenin kokusu, ardından küçük fincanların sesi geliyor.", "Kumun üstünde yedi cezve var. En ufak olanın başında iki kişi bekliyor."],
     isler: [
       { id: "tepsi", ad: "Sadri’yle boyoz ve yumurta ye", dk: 20, tl: 6, biri: "kon.sadri", saat: [hm(7), hm(11)], etki: "m4 t32 b3",
@@ -37,7 +37,7 @@ export const MEKANLAR: Mekan[] = [
     ],
   },
   {
-    id: "kon.tas", tur: "hamam", ad: "Buharlı Taş", x: 63.5, y: 17.5, yer: "kon.hamam", saat: [hm(8), hm(22)], giris: 22,
+    id: "kon.tas", tur: "hamam", ad: "Buharlı Taş", x: 63.5, y: 18.5, yer: "kon.hamam", saat: [hm(8), hm(22)], giris: 22,
     karsila: ["Dışarıdaki kornaları son kez duydun. Kalın bir kapı daha var.", "Kapıdaki askıda bir telaşla çıkarılmış dört önlük. Çarşı paydos etmiş."],
     isler: [
       { id: "serin", ad: "Soğuklukta limonata iç", dk: 15, tl: 3, etki: "m3 e4",
