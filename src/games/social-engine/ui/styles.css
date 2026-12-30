@@ -785,7 +785,7 @@ body[data-touch] .goal kbd, body[data-touch] .coach .caps, body[data-touch] .key
 body[data-touch] #hud { isolation: isolate; }
 body[data-touch] .leftcol { max-height: calc(100dvh - var(--sat) - var(--sab) - 232px); }
 body[data-touch] .leftcol > .clock { flex-shrink: 0; }
-body[data-touch] .side { z-index: 1; overflow-y: auto; max-width: 100%; touch-action: pan-y; overscroll-behavior: contain; }
+body[data-touch] .side { z-index: 1; overflow: hidden auto; max-width: 100%; touch-action: pan-y; overscroll-behavior: contain; }
 body[data-touch] .side > * { flex-shrink: 0; max-width: 100%; }
 body[data-touch] .stick { display: block; position: absolute; left: 0; bottom: calc(64px + var(--sab)); width: calc(188px + var(--sal)); height: 188px; pointer-events: auto; touch-action: none; }
 .stick .ring { position: absolute; left: calc(20px + var(--sal)); bottom: 16px; width: 132px; height: 132px; border: calc(3 * var(--u)) solid transparent; border-image: var(--f-soft) 3 fill / calc(3 * var(--u)) stretch; opacity: 0.62; }

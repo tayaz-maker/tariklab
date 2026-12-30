@@ -1672,7 +1672,9 @@ Claude'un denetiminde bulunup düzeltilenler:
 - **Zaman dururken verilen cevap:** sonuç penceresi olayın kendi başlığını taşır; dilekçenin, kedinin, gitarın sonucu artık "Davet" diye başlamaz. `ui/time/time.ts: runPress`.
 - **Durak camı, büfe, ilan sütunu:** oyuncunun önüne düşünce ağaç gibi saydamlaşır. Śródmieście'de otobüsten inen kendini görür. `render/outdoors.ts: hidesWalker`.
 - **Varşova'nın ilk düğmesi:** oyuncu yatağın dibinde doğduğu için ilk büyük düğme "Uzan" oluyor, dokunan altı saat uyuyup ilk işi kaçırıyordu. Artık birkaç adım ötede, ayakta başlar; ilk düğme hedefe götürür. `sim/time/dogum.ts: kalkti`.
-- **Sınav:** `tests/street-art.test.ts`, `tests/meeting-direction.test.ts`, `tests/dogum.test.ts`.
+- **Sahte kazanç yazısı:** hayat açılırken ve lira zlotiye dönünce cüzdanın üstünde "+850", "−206" gibi bir sayı beliriyordu; artık yalnız gerçek gelir ve gider görünür. `ui/app.ts: kese`.
+- **Yeni gün bandı** telefonda tek satır; hedef kartının altında kaydırma çubuğu belirmez.
+- **Sınav:** `tests/street-art.test.ts`, `tests/meeting-direction.test.ts`, `tests/dogum.test.ts`, `tests/hud-touch.test.mjs`.
 
 ## W4 Açık hava
 
