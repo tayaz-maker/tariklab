@@ -90,3 +90,37 @@ test("rotation discards the previous frame's stop labels before the next layout"
   });
   assert.deepEqual(state, [true, true]);
 });
+
+test("a new life and another country's money are no gain; a wage still is", async (t) => {
+  const script = fileURLToPath(new URL("../../../../scripts/social-engine/serve.mjs", import.meta.url));
+  const server = spawn(process.execPath, [script], { env: { ...process.env, SE_PORT: "0" } });
+  t.after(() => { server.kill(); });
+  const [line] = await once(server.stdout, "data", { signal: AbortSignal.timeout(10000) });
+  const base = new URL(line.toString().trim());
+  assert.equal(base.hostname, "127.0.0.1");
+  const browser = await chromium.launch({ args: ["--mute-audio"] });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 632 }, hasTouch: true, isMobile: true });
+  await page.route("**/*", (route) => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
+  await page.addInitScript(() => {
+    const seen = Object.assign(window, { chips: 0 });
+    new MutationObserver((list) => {
+      for (const q of list) for (const n of q.addedNodes) if (n instanceof Element && n.classList.contains("cl-chip")) seen.chips++;
+    }).observe(document, { childList: true, subtree: true });
+  });
+  /** How many times the purse has flashed a change, once the page has had time to read it. */
+  const chips = async () => { await page.waitForTimeout(1500); return page.evaluate(() => Reflect.get(window, "chips")); };
+  /** @param {string} code */
+  const qa = (code) => page.evaluate(code);
+  await page.goto(new URL("index.html?qa=1&seed=42", base).href);
+  await page.waitForTimeout(1200);
+  await page.tap("#new");
+  await page.tap("#quick");
+  assert.equal(await chips(), 0, "the first sum of a life");
+  assert.match(await page.locator("#money").innerText(), /₺/);
+  await qa("window.__se.world().player.money += 25");
+  assert.equal(await chips(), 1, "money that came in");
+  await qa("window.__se.git('srodmiescie')");
+  assert.equal(await chips(), 1, "lira that became złoty");
+  assert.match(await page.locator("#money").innerText(), /zł/);
+});

@@ -116,6 +116,8 @@ function zoomTo(z: number): void {
 }
 let zoomMood = 1,
   zoomRide = 1;
+/** Whose purse the display shows, in what money, and since when. */
+let kese: { w: World | null; lira: boolean; at: number } = { w: null, lira: true, at: 0 };
 const prev = new Map<string, [number, number]>();
 const keys = new Set<string>();
 const shiftHeld = (): boolean => keys.has("ShiftLeft") || keys.has("ShiftRight");
@@ -740,9 +742,14 @@ function hud(w: World, now: number): void {
   // the sum itself is always there to be read; one too long for its box is shown in short (the site's own layer reads it too)
   const sum = tl(p.money),
     brief = tlShort(p.money);
-  $("money").textContent = sum;
+  // Another life, or another country's money: the sum before it belongs to nobody here. The layer compares every sum with the
+  // one it read last, and would call the difference a gain; for a moment only the short form is written, which it does not read.
+  const lira = sum.includes("₺");
+  if (kese.w !== w || kese.lira !== lira) kese = { w, lira, at: now };
+  const yeniKese = now - kese.at < 420;
+  $("money").textContent = yeniKese ? "" : sum;
   $("money").dataset.brief = brief;
-  $("money").classList.toggle("brief", brief !== sum);
+  $("money").classList.toggle("brief", yeniKese || brief !== sum);
   $("money").classList.toggle("long", brief.length > 11);
   const wanted = $("wanted");
   wanted.hidden = p.law.heat < 1 && !p.law.trial;

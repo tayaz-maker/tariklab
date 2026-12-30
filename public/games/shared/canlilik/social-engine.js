@@ -36,7 +36,8 @@
           : { tr: `${place} · YENİ GÜN`, en: `${place} · A NEW DAY`, pl: `${place} · NOWY DZIEŃ` };
       },
       label: (_value, ctx) =>
-        (ctx && ctx.dateText) || { tr: "YENİ GÜN", en: "NEW DAY", pl: "NOWY DZIEŃ" },
+        // "19 Nisan 2017 · Çarşamba" breaks after its dot on a phone; the year is on the clock's card
+        (ctx && ctx.dateText && ctx.dateText.replace(/ \d{4}(?= ·)/, "")) || { tr: "YENİ GÜN", en: "NEW DAY", pl: "NOWY DZIEŃ" },
       sub: (ctx) => ctx.weatherText || "",
     },
     read(ctx, $) {
