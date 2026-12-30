@@ -5,13 +5,14 @@
 import type { Npc, World } from "../../core/types.ts";
 import { DAY, DAY_NAMES, clockText, dateOf, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { hash, hashStr, pick2, rnd2 } from "../../core/rng.ts";
+import { dahi } from "../../core/suffix.ts";
 import { r2, tl } from "../../core/money.ts";
 import { SPOTS, buildingById } from "../../world/district.ts";
 import { semtOf } from "../../world/areas/index.ts";
 import { WOMEN } from "../../world/people.ts";
 import { KISA } from "../../world/areas/kapida.ts";
 import { ICKILI, type Eylem, type Mekan, type Tur } from "../../world/areas/mekan.ts";
-import { BALON, DEDIKODU, HAL_, ICKI, KUREK_, MUDAVIM, OYUN_HAVASI, PAVYON, PAZAR, PEDAL, PIST, POTA_, SANAYI_, TANIS, YIKAN } from "../../world/play/mekan.ts";
+import { BALON, DEDIKODU, HAL_, ICKI, KUREK_, MUDAVIM, OYUN_HAVASI, PAVYON, PAZAR, PEDAL, PIST, POTA_, SANAYI_, SESSIZ_TANIS, TANIS, YIKAN } from "../../world/play/mekan.ts";
 import { duy } from "../body/duygu.ts";
 import { lodos } from "../body/fate.ts";
 import { consume, has, hold } from "../body/vice.ts";
@@ -113,7 +114,8 @@ function gorul(w: World, q: Mekan): string {
       p.met[n.id] = { n: 1, day: dayOf(m), facts: 0, small: -1, news: -1 };
       p.done.met = (p.done.met ?? 0) + 1;
       n.rel.player = clamp((n.rel.player ?? 0) + 3, -100, 100);
-      soz = pick2(w, TANIS).replaceAll("{a}", n.title);
+      const lines = q.tur === "muze" || q.tur === "ziyaret" ? SESSIZ_TANIS : TANIS;
+      soz = dahi(pick2(w, lines).replaceAll("{a}", n.title));
     }
   }
   return soz;

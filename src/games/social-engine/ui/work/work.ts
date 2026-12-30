@@ -6,6 +6,7 @@ import { count, tl } from "../../core/money.ts";
 import { ATTR_LABELS } from "../../sim/rpg.ts";
 import { PENSION, ageOf, apply, askBooks, askDole, bossOf, entryRung, insured, lacks, mateOf, momentAct, momentView, nerede, nextShift, pensionAge, resign, retire, rungOf, severance, takeLeave, tellOn, terms, vacancies, wageNow, withdraw, type WayOut } from "../../sim/work/career.ts";
 import { WAYS, postOf, type Post } from "../../world/work/jobs.ts";
+import { semtinden, tamAdi } from "../../world/areas/index.ts";
 import { whenWord } from "../../sim/time/agenda.ts";
 import { faceLook, portrait } from "../../render/folk.ts";
 import { saati, ulkesi } from "../../sim/yer.ts";
@@ -82,10 +83,11 @@ const card = (w: World, post: Post, act: Act): string => {
 /** The posts to be had this week. */
 export function postsPage(w: World, act: Act): string {
   const c = w.player.career,
+    interview = c.seek && postOf(c.seek.post),
     list = vacancies(w),
     can = list.filter((q) => !lacks(w, q)),
     not = list.filter((q) => lacks(w, q));
-  return `${c.seek ? `<div class="ph-job on"><b>Görüşme · ${esc(postOf(c.seek.post).name)}</b><small>${esc(whenWord(w, c.seek.m))}${postOf(c.seek.post).yol ? `, ${esc(nerede(c.seek.post))}` : postOf(c.seek.post).ferry ? ", iskelede" : ""}${c.seek.ref ? ` · ${esc(w.npcs.find((n) => n.id === c.seek!.ref)?.title ?? "")} adını verdi` : ""}. Yirmi beş dakikadan fazla beklemezler.</small><div class="ph-two">${act(`yol:${postOf(c.seek.post).x}:${postOf(c.seek.post).y}`, "Yola çık", "", "go")}${act("vazgecis", "Vazgeç")}</div></div>` : ""}
+  return `${c.seek && interview ? `<div class="ph-job on"><b>Görüşme · ${esc(interview.name)}</b><small>${esc(whenWord(w, c.seek.m))}${interview.uzakta ? ` · ${esc(tamAdi(interview.semt ?? semtinden(c.seek.post)))}` : interview.yol ? `, ${esc(nerede(c.seek.post))}` : interview.ferry ? ", iskelede" : ""}${c.seek.ref ? ` · ${esc(w.npcs.find((n) => n.id === c.seek!.ref)?.title ?? "")} adını verdi` : ""}. Yirmi beş dakikadan fazla beklemezler.</small><div class="ph-two">${interview.uzakta ? act("app:harita", "Haritayı aç") : act(`yol:${interview.x}:${interview.y}`, "Yola çık", "", "go")}${act("vazgecis", "Vazgeç")}</div></div>` : ""}
     ${[...can, ...not].map((q) => card(w, q, act)).join("")}
     <p class="ph-none">İlanlar hafta hafta değişir; dükkânların camında da yazar, sahibine sorabilirsin. Tanıdığın adını verirse görüşme kolaylaşır.</p>`;
 }

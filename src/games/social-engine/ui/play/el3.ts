@@ -1,5 +1,6 @@
 // A green cloth under a lamp, a hoop at the edge of the market place, a road along the sea at one in the morning: how the first three of the games outside
 // look (sim/play/el3.ts has their rules, ui/play/el.ts the page they stand on). It comes after the first screen (core/late.ts).
+import { impactAlpha } from "../../render/motion.ts";
 import { hash } from "../../core/rng.ts";
 import type { Look } from "../../core/types.ts";
 import { faceLook } from "../../render/folk.ts";
@@ -305,7 +306,9 @@ export const yarisRessam: Ressam = {
     c.globalAlpha = 0.2;
     for (let i = 0; i < 26; i++) r(c, YARIS.araba + 14 + i * 2, s.y - 3 - i * 0.28, 2, 7 + i * 0.56, "#fff2c0");
     c.globalAlpha = 1;
-    if (!(s.t - s.carpti < 0.9 && !still && Math.floor(s.t * 14) % 2)) kasa(c, q.ben[0], q.ben[1], YARIS.araba, s.y + 3, q.ben[2], -go);
+    c.globalAlpha = impactAlpha(0.9 - (s.t - s.carpti), still);
+    kasa(c, q.ben[0], q.ben[1], YARIS.araba, s.y + 3, q.ben[2], -go);
+    c.globalAlpha = 1;
     if (s.v > 90 && !still) for (let i = 0; i < 5; i++) r(c, (((i * 47 - s.x * 1.8) % 190) + 190) % 190 - 10, 44 + i * 10, 10 + s.v * 0.06, 1, "rgba(255,242,208,.35)");
     // the clock with the needle
     const [a, b] = YARIS.yesil,

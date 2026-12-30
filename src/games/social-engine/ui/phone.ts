@@ -5,6 +5,7 @@ import type { Gig, Meet, Msg, Wheels, World } from "../core/types.ts";
 import { yediemin } from "../sim/crime/karakol.ts";
 import { burasi, evSemti, ulkesi } from "../sim/yer.ts";
 import { semtte } from "../world/areas/index.ts";
+import { adaMi } from "../sim/street/akis.ts";
 import { cagir, damaWhy, kareliBirak, kareliOf, kareliler, plakasi, saati, soforOf, taksiSemtleri, ucret, vazgec, yerler } from "../sim/street/dama.ts";
 import { DAMA, KARELI } from "../world/street/dama.ts";
 import { clockText, dateText, dayOf, minuteOf, todOf } from "../core/time.ts";
@@ -16,7 +17,7 @@ import { instalmentOf, loanLeft } from "../sim/money/finance.ts";
 import { OFFICES, PLAN, answer, callChoose, canDo, gigStop, hangUp, open, planOn, presence, quitGig, renewPlan, rentByPhone, repay, ring, sender, starsOf, takeGig, unread } from "../sim/phone.ts";
 import { groupChat } from "../sim/people/group.ts";
 import { oranin } from "../sim/people/yerel.ts";
-import { bondWord } from "../sim/people/memory.ts";
+import { relationship } from "../sim/people/memory.ts";
 import { pedalAl } from "../sim/street/bisiklet.ts";
 import { VEHICLES, advertise, callTow, enrol, insure, KINDS, LICENCE, nameOf, parkedAway, pumpHere, WINCH, worthOf } from "../sim/street/wheels.ts";
 import { cezaOde, cezaSatir } from "../sim/street/trafik.ts";
@@ -27,7 +28,7 @@ import { Pix, hex, blend, type Ink } from "../render/pix.ts";
 import { varsovaDuvar } from "../render/varsova/duvar.ts";
 import { isWinter } from "../core/season.ts";
 import { icon, iconUrl } from "./icons.ts";
-import { clash } from "../sim/time/agenda.ts";
+import { clash, replyLabel } from "../sim/time/agenda.ts";
 import { jobPage, jobPress, postsPage, workTabs } from "./work/work.ts";
 import { schoolPage, schoolPress } from "./work/school.ts";
 import { shopPage, shopPress } from "./work/shop.ts";
@@ -156,7 +157,7 @@ function thread(w: World, id: string): string {
     busy = ask?.kind === "davet" ? clash(w, ask.n!, id) : "";
   for (const q of list) q.read = true;
   return `${head(sender(w, id), OFFICES[id] ? "" : presence(w, id), "mesaj")}<div class="ph-body talk-thread" data-end>${list.map((q) => `<div class="ph-bub them"><p>${esc(q.text)}</p><small>${stamp(w, q.m)}</small></div>${q.mine ? `<div class="ph-bub me"><p>${esc(q.mine)}</p></div>` : ""}`).join("")}</div>
-    ${busy ? `<p class="ph-busy">${esc(busy)}</p>` : ""}<footer class="ph-foot">${ask ? ask.opts!.map((o) => act(`cevap:${ask.id}:${o.id}`, o.label.replace(/\s{2}🎲.*/, ""), "", "reply")).join("") : OFFICES[id] ? "" : act(`ara:${id}`, "Ara", "", "call")}</footer>`;
+    ${busy ? `<p class="ph-busy">${esc(busy)}</p>` : ""}<footer class="ph-foot">${ask ? ask.opts!.map((o) => act(`cevap:${ask.id}:${o.id}`, replyLabel(w, ask, o), "", "reply")).join("") : OFFICES[id] ? "" : act(`ara:${id}`, "Ara", "", "call")}</footer>`;
 }
 
 const cap = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
@@ -177,7 +178,7 @@ function card(w: World, id: string): string {
     iou = ph.ious.filter((x) => x.who === id),
     seen = (ph.seen[id] ?? 0) > m && n && !n.hidden;
   return `${head(sender(w, id), "", "rehber")}<div class="ph-body ph-card">${face(w, id)}<h3>${esc(sender(w, id))}</h3><p>${esc(n ? isi(n) : "mahalleli")} · ${esc(presence(w, id))}</p>
-    ${rows([["Aranız", `${hearts(n?.rel.player ?? 0)} ${bondWord(n?.rel.player ?? 0, n)}`.trim()], ...(meet ? ([["Buluşma", `${clockText(meet.m)} · ${meetWord(w, meet)}`]] as [string, string][]) : []), ...iou.map((x): [string, string] => [x.v > 0 ? "Sana borcu" : "Ona borcun", `${tl(Math.abs(x.v))} · ${dateText(x.due, false)}`]), ...(seen ? ([["Konumu", areaName(n!.x, n!.y)]] as [string, string][]) : [])])}</div>
+    ${rows([["Aranız", `${hearts(n?.rel.player ?? 0)} ${relationship(w, n)}`.trim()], ...(meet ? ([["Buluşma", `${clockText(meet.m)} · ${meetWord(w, meet)}`]] as [string, string][]) : []), ...iou.map((x): [string, string] => [x.v > 0 ? "Sana borcu" : "Ona borcun", `${tl(Math.abs(x.v))} · ${dateText(x.due, false)}`]), ...(seen ? ([["Konumu", areaName(n!.x, n!.y)]] as [string, string][]) : [])])}</div>
     <footer class="ph-foot">${act(`ara:${id}`, "Ara", planOn(w) ? "" : "paket bitti", "call")}${act(`konu:${id}`, "Mesajlar")}${seen ? act(`yol:${n!.x.toFixed(1)}:${n!.y.toFixed(1)}`, "Yanına git") : ""}${n ? act(`hediye:${id}`, "Hediye yolla") : ""}</footer>`;
 }
 function call(w: World): string {
@@ -274,6 +275,7 @@ function passengerCard(w: World): string {
 }
 /** "Dama": the yellow car, and the mopeds that are hired out by the minute. */
 function damaCard(w: World): string {
+  if (adaMi(w.place)) return "";
   const t = w.taksi,
     m = minuteOf(w),
     why = damaWhy(w, m),

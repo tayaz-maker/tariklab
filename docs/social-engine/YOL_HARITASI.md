@@ -9,6 +9,12 @@ gerekçesiyle değiştirilir ve buraya yazılır.
 
 ## 0. Bir bakışta
 
+**30 Aralık 2026 · Görsel cila.** Açılış, telefon, sokaklar, odalar, el oyunları ve yolculuklar için 20 önce–sonra çifti alındı. Dört kat yavaşlatılmış Chromium’da ortanca açılış 510,8 ms’den 495,6 ms’ye indi. Kare aralığı 16,7 ms kaldı. Oyun paketi %0,22 büyüdü.
+
+**29 Aralık 2026 · Oynanış.** Sekiz hayat en az dört hafta oynandı. Birinde yıl atlayarak 2030’a varıldı. Hedefler, davetler, okul yolu, kira ve para özeti düzeltildi. Yıl geçerken para uyarısı her beş dakikada bir tekrarlanmaz. Aynı 200 tohumla beş geçim yolu karşılaştırılır.
+
+**29 Aralık 2026 · Haritalar.** 47 semtte kapılar, yürüyüş, taksi duruşları, gidiş ve dönüşler denetlendi. Eski plandaki ev, eşya, aile ve araçlar güncel sokakta kontrol edilir. Kayıt sürümü 11 ve anahtarlar korunur.
+
 **Oyun:** Gerçekçi bir Türkiye hayat simülasyonu RPG'si. GTA 6, Racon Manager, TC SIM, TC SIM: Boardworld, The Sims, Sanalika ve
 ADDICTED'ın **harmanı**; en çok da TC SIM ile Boardworld. Daramcık, Kadıköy'ün hayalî bir mahallesi ve başlangıçtır.
 **Yol:** önce Daramcık'ta her mekanik eksiksiz → sonra Kadıköy'ün kendisi → İstanbul'un ilçeleri → Ankara, İzmir → diğer şehirler.

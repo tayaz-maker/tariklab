@@ -140,7 +140,7 @@ export const semt: Semt = {
       { id: "saglik", label: "Yonca Sağlık Ocağı · Muayene ol", x: 108.5, y: 7.5 },
       { id: "hamam", label: "Balat Çavuş Hamamı · Yıkan", x: 21.5, y: 20.5 },
       { id: "terzi", label: "Piko Terzi · Ölçü ver", x: 76.5, y: 9.5 },
-      { id: "atm", label: "Bankamatik · Ayvansaray", x: 16.5, y: 9.5 },
+      { id: "atm", label: "Bankamatik · Ayvansaray", x: 14.5, y: 9.5 },
       { id: "atm", label: "Bankamatik · Fener", x: 71.5, y: 20.5 },
     ],
     homes: ["blt.nar", "blt.nar", "blt.lale", "blt.lale", "blt.nar"],
@@ -319,7 +319,7 @@ export const semt: Semt = {
     { tur: "yaya", ad: "Ayvansaray yolu", x: 2.5, y: 22.5 },
     { tur: "yaya", ad: "Fener yolu", x: 117.5, y: 22.5 },
     { tur: "durak", ad: "Balat durağı", x: 33.5, y: 23.55 },
-    { tur: "metro", ad: "Balat · T5", x: 41.5, y: 19.5 },
+    { tur: "metro", ad: "Balat · T5", x: 39.5, y: 19.5 },
     { tur: "metrobus", ad: "Ayvansaray Metrobüs", x: 8.6, y: 25.5 },
   ],
   imza: {

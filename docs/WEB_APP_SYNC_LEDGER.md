@@ -3797,3 +3797,26 @@ and saves are untouched. What was found and repaired:
 - The player walks at 3.8 and runs at 6.1 cells a second (2.6 and 4.2 before); pursuers and companions keep pace.
 - Saves keep version 11 and the existing keys. No new permissions, media files or dependencies.
 - Native follow-up: no.
+
+## 2026-12-29 — SOCIAL ENGINE map and navigation audit
+
+- Map names lead to the corresponding doors and stops. Edges include the spires and shore. Warsaw door mats use Polish, cached by city.
+- Corrected walking entrances, rail and airport transfers, taxi stops and recovery of saved room and street positions in 47 districts.
+- Save version 11, keys, grid and permissions stay unchanged. Refresh the generated game bundle. No native changes.
+
+## 2026-12-29 — SOCIAL ENGINE gameplay audit
+
+- Follow the route card for school and cross-district goals. The clock summary includes payments made during interruptions and separates cash from bank deposits.
+- Fixed a trapped seat exit, repeated insolvency alerts, invitation and partner labels, and joystick interception on short touch screens.
+- Refresh the bundled game. Save keys and version 11, permissions, economy constants and native interfaces are unchanged.
+
+## 2026-12-30 — SOCIAL ENGINE visual polish
+
+- The opening screen and phone keep the main actions within reach. An appointment leaves all 22 apps accessible in portrait and landscape.
+- Neighbours have distinct faces. The four waterfronts, Warsaw rooms and airport arrivals reflect the city. Reduced motion keeps feedback visible without flashing the screen.
+- Refresh the generated web bundle. This visual pass keeps save version 11, keys, rules, permissions and native interfaces unchanged.
+
+## 2026-12-30 — SOCIAL ENGINE final review
+
+- The summary of passed days keeps its exact figures and ends with a line from the street. An answered event keeps its own title above the outcome. Shelters and kiosks turn see-through in front of the player. A life that begins in Warsaw starts on its feet, so the first button leads to the door instead of the bed.
+- Refresh the generated web bundle. Save version 11, keys, rules, permissions and native interfaces are unchanged.

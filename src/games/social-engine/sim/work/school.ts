@@ -21,11 +21,12 @@ import type { View, WayOut } from "./career.ts";
 import { able, spend } from "../money/purse.ts";
 import { isHoliday } from "../../core/season.ts";
 import { evdeKal, kapaliMi } from "../../core/genelge.ts";
-import { HERE, SPOTS, buildingById, homeOfTier, homeSpots } from "../../world/district.ts";
+import { FIRST, HERE, SPOTS, buildingById, homeOfTier, homeSpots } from "../../world/district.ts";
 import { kayitOf } from "../../world/areas/index.ts";
+import { istanbulVapuru } from "../gecis.ts";
 import { hazirBolum, kabul, kampusHaber, yanSira } from "./bogazici.ts";
 import { yurdu } from "../street/sinir.ts";
-import { burasi, ulkesi } from "../yer.ts";
+import { burasi, evdenUzak, ulkesi } from "../yer.ts";
 
 export { schoolingOf } from "../bare.ts";
 export const holds = (w: World, doc: string): boolean => w.player.school.docs.includes(doc);
@@ -37,23 +38,29 @@ const like = (w: World, id: string, v: number): void => {
 const titleOf = (w: World, id: string): string => w.npcs.find((n) => n.id === id)?.title ?? "biri";
 
 // ---- a school in another quarter ------------------------------------------------------------------------------------------------------
-/** Its door from here: the door itself in its own quarter, or else the stop from which one gets there, `dk` minutes before. Null: not from this city. */
+/** The door in its own quarter, or a direct commute from here. Transfers and intercity trips must be made in person. */
 export function okulYolu(s: School): { x: number; y: number; dk: number; tur?: "durak" | "metro" | "iskele" } | null {
-  if (s.semt && s.semt !== HERE.id) return kayitOf(s.semt) ? gecitten(HERE.id, s.semt) : null;
+  const to = s.semt ?? FIRST;
+  if (to !== HERE.id) {
+    const route = kayitOf(to) ? gecitten(HERE.id, to) : null;
+    // From the islands a pier on the far side need not have a boat from this one.
+    return route?.tur === "iskele" && !istanbulVapuru(HERE.id, to) ? null : route;
+  }
   const b = s.bina ? buildingById(s.bina) : undefined, d = b?.door?.out ?? b?.res;
-  return d ? { x: d[0] + 0.5, y: d[1] + 0.7, dk: 0 } : { x: s.x, y: s.y, dk: 0 };
+  const x = d ? d[0] + 0.5 : s.x, y = d ? d[1] + 0.7 : s.y;
+  return x >= 0 && y >= 0 ? { x, y, dk: 0 } : null;
 }
 /** What a term costs today where one pays by the term; nought elsewhere. */
 /** What a term costs; whoever is a citizen there studies for nothing. */
 export const donemTl = (w: World, s: School): number => (s.donem && yurdu(w) === "pl" ? 0 : Math.round((s.donem ?? 0) * w.eco.eur));
 /** What a lesson begins or ends with. */
 const sinifta = (s: School, k: "giris" | "cikis"): string[] | undefined => (s.donem ? SGH_DERS : DERSTE[s.id])?.[k];
-export const okulDk = (s: School): number => okulYolu(s)?.dk ?? 0;
+export const okulDk = (s: School, at?: number): number => at !== undefined && ekranda(at) ? 0 : (okulYolu(s)?.dk ?? 0);
 const BIN = { iskele: "Vapura bin", durak: "Otobüse bin", metro: "Metroya bin" };
 const NEYE = { ders: "derse", sinav: "sınava" };
 /** What stands on the button: the screen, the boat, whatever leaves from here, or the door itself. */
 const binip = (s: School, screen: boolean, k: keyof typeof NEYE): string => {
-  const y = s.semt ? okulYolu(s) : null;
+  const y = okulYolu(s);
   return screen ? `Ekranı aç, ${NEYE[k]} gir` : s.ferry || y?.tur ? `${BIN[y?.tur ?? "iskele"]}, ${NEYE[k]} git` : NEYE[k].replace(/^./, (c) => c.toLocaleUpperCase("tr")) + " gir";
 };
 /** Where it is, for a sentence. */
@@ -130,7 +137,7 @@ export function nextClass(w: World): number {
   if (!s.days) return 0;
   const ilk = Math.max(dayOf(m), dayOf(a.since));
   for (let d = ilk; d < ilk + 90; d++) {
-    const at = d * DAY + s.from - yol; // when one sets out
+    const start = d * DAY + s.from, at = start - (ekranda(start) ? 0 : yol);
     if (at >= a.exam - 24 * 60 && a.exam > m) return 0; // the lessons are over
     if (a.day < d && teaches(s, d) && at + 30 > m && !onBreak(w, at)) return at;
   }
@@ -139,11 +146,12 @@ export function nextClass(w: World): number {
 /** While the doors are shut (core/genelge.ts) a lesson is at one's own table. */
 export const ekranda = (m: number): boolean => kapaliMi(m) || evdeKal(m);
 /** The destination is decided for the hour of the lesson, even if the trip starts earlier. */
-export function schoolDoor(w: World, s: School, m: number): { x: number; y: number; name: string } {
+export function schoolDoor(w: World, s: School, m: number): { x: number; y: number; name: string } | null {
   if (!ekranda(m)) {
     const y = okulYolu(s);
-    return { x: y?.x ?? -999, y: y?.y ?? -999, name: s.name };
+    return y && { x: y.x, y: y.y, name: s.name };
   }
+  if (evdenUzak(w)) return null;
   const { x, y } = SPOTS[homeSpots(homeOfTier(w.player.home.tier)).seat];
   return { x, y, name: `${s.name}, ekranda` };
 }
@@ -153,11 +161,16 @@ export function schoolCall(w: World, ahead = 40): { m: number; x: number; y: num
     m = minuteOf(w);
   if (!a || a.frozen) return null;
   const s = schoolOf(a.id),
-    sinav = a.exam - okulDk(s);
-  if (s.semt && !okulYolu(s)) return null;
-  if (m >= sinav - Math.max(ahead, 60) && m < sinav + 30) return { ...schoolDoor(w, s, a.exam), m: sinav, k: "sinav", label: binip(s, ekranda(a.exam), "sinav") };
+    sinav = a.exam - okulDk(s, a.exam);
+  if (m >= sinav - Math.max(ahead, 60) && m < sinav + 30) {
+    const door = schoolDoor(w, s, a.exam);
+    return door && { ...door, m: sinav, k: "sinav", label: binip(s, ekranda(a.exam), "sinav") };
+  }
   const next = nextClass(w);
-  if (next && m >= next - ahead && m < next + 30) return { ...schoolDoor(w, s, next), m: next, k: "ders", label: binip(s, ekranda(next), "ders") };
+  if (next && m >= next - ahead && m < next + 30) {
+    const door = schoolDoor(w, s, next);
+    return door && { ...door, m: next, k: "ders", label: binip(s, ekranda(next), "ders") };
+  }
   return null;
 }
 /** Whether a lesson or an examination is on at a time to come. */
@@ -168,7 +181,7 @@ export function schoolAt(w: World, at: number): string {
     d = dayOf(at),
     t = todOf(at);
   if (Math.abs(at - a.exam) < 150) return `sınavın var: ${whenWord(w, a.exam)}`;
-  return s.days && teaches(s, d) && at >= a.since && at < a.exam && t > s.from - 40 - okulDk(s) && t < s.to + (s.ferry ? 40 : 10) + okulDk(s) ? `derstesin: ${s.name}, ${clockText(s.from)}–${clockText(s.to)}` : "";
+  return s.days && teaches(s, d) && at >= a.since && at < a.exam && t > s.from - 40 - okulDk(s, at) && t < s.to + (s.ferry ? 40 : 10) + okulDk(s, at) ? `derstesin: ${s.name}, ${clockText(s.from)}–${clockText(s.to)}` : "";
 }
 /** At the door. */
 export function classDo(w: World): string {
@@ -177,16 +190,16 @@ export function classDo(w: World): string {
     a = p.school.at!,
     m = minuteOf(w);
   if (!c) return "";
-  const s = schoolOf(a.id);
+  const s = schoolOf(a.id), travel = okulDk(s, c.m);
   if (c.k === "sinav") {
-    if (m < c.m - 30) return `${okulDk(s) ? "Yola" : "Kapılar"} ${atTime(clockText(c.m - 30))} ${okulDk(s) ? "çıksan yeter" : "açılıyor"}.`;
+    if (m < c.m - 30) return `${travel ? "Yola" : "Kapılar"} ${atTime(clockText(c.m - 30))} ${travel ? "çıksan yeter" : "açılıyor"}.`;
     p.career.at = { k: "sinav", id: a.id, m };
     return "";
   }
-  if (m < c.m - 25) return okulDk(s) ? `Erken geldin; ${atTime(clockText(c.m))} çıksan yetişirsin.` : `Erken geldin; ${atTime(clockText(c.m))} başlıyor.`;
+  if (m < c.m - 25) return travel ? `Erken geldin; ${atTime(clockText(c.m))} çıksan yetişirsin.` : `Erken geldin; ${atTime(clockText(c.m))} başlıyor.`;
   if (p.energy < 10) return "Bu hâlde sırada uyursun. Biraz soluklan.";
   a.day = dayOf(c.m);
-  hold(w, "ders", Math.max(30, Math.floor(m / DAY) * DAY + s.to + okulDk(s) - m));
+  hold(w, "ders", Math.max(30, Math.floor(m / DAY) * DAY + s.to + travel - m));
   return `${s.name}: ${pick2(w, ekranda(c.m) ? ["on altı kare, biri kedi; en dikkatlisi o", "hoca ekranını paylaştı, tatil fotoğraflarını da", "kamera kapalı, mikrofon kapalı, sen yarı açıksın"] : sinifta(s, "giris") ?? ["yerine oturdun, defteri açtın", "tahta dolmuş, silmesinler diye yazdın", "arka sıra sıcak, ön sıra boş; ortaya oturdun"])}.`;
 }
 /** How much sinks in: whoever is tired or hungry hears half of it. */

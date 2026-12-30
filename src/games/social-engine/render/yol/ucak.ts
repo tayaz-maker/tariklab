@@ -4,7 +4,7 @@
 // (docs/social-engine/ASTRA.md).
 import type { Look } from "../../core/types.ts";
 import type { Adim, Belge } from "../../sim/street/ucus.ts";
-import { HAVALAR, type Bavul } from "../../world/havalimani.ts";
+import { ALANLAR, HAVALAR, type Bavul } from "../../world/havalimani.ts";
 import { cati, ufuk } from "./alanlar.ts";
 import { sokakta } from "./disari.ts";
 import { type Ctx, type Ink, type Sahne, OUT, Pix, ara, balon, blend, camdan, dk, geceCok, gidilen, gokyuzu, hex, hizi, isik, isilti, kisi, lt, mod, pic, portrait, rnd, saatinde, word, wordWidth, yazi, yumusak } from "./kit.ts";
@@ -12,6 +12,8 @@ import { metroda } from "./metro.ts";
 
 export type UcSahne = {
   adim: Adim;
+  /** Going back to town without having boarded. */
+  geri?: boolean;
   /** How far through this part, 0 to 1. */
   p: number;
   hava: string; renk: string; no: string; a: string; b: string; kalkis: string; rotar?: number;
@@ -68,13 +70,13 @@ const ucak = (renk: string, ad: string, isikli: boolean): HTMLCanvasElement => p
   g.e(128, 63, 13, 6, 0xdfe4f0).e(139, 63, 3, 5, 0x2a2838).r(116, 62, 14, 2, r);
   return g.line();
 });
-/** The board: ours blinks among the others. */
+/** The board keeps our flight highlighted, including when animations are off. */
 function tabela(c: Ctx, q: Sahne, u: UcSahne, x: number, y: number, w: number): void {
   const n = 3, YER = u.pl ? ["GDN", "KRK", "PRG", "VIE", "RZE", "WRO", "BUD"] : ["TZX", "BJV", "DLM", "VAN", "GZT", "AYT", "ERZ"];
   c.drawImage(pic(`uc:tabela:${w}:${u.pl ? 1 : 0}`, () => new Pix(w, 14 + n * 13).r(0, 0, w, 14 + n * 13, OUT).r(1, 1, w - 2, 12 + n * 13, 0x14122a).r(1, 1, w - 2, 10, 0x2a2650).put(word(u.pl ? "ODLOTY" : "GİDİŞ", 0xffe04a), 5, 2)), x, y);
   for (let i = 0; i < n; i++) {
-    const benim = i === 1, yy = y + 14 + i * 13, sa = benim ? u.kalkis : `${10 + ((q.tohum + i * 3) % 12)}.${(q.tohum * (i + 2)) % 6}5`, yaniyor = Math.sin(q.s * 5) > -0.3, ink = benim ? (u.rotar ? "#ff7a5a" : "#ffe04a") : "#9ad8ff";
-    if (benim && yaniyor) boyali(c, "#3a3470", x + 2, yy - 1, w - 4, 12);
+    const benim = i === 1, yy = y + 14 + i * 13, sa = benim ? u.kalkis : `${10 + ((q.tohum + i * 3) % 12)}.${(q.tohum * (i + 2)) % 6}5`, ink = benim ? (u.rotar ? "#ff7a5a" : "#ffe04a") : "#9ad8ff";
+    if (benim) boyali(c, "#3a3470", x + 2, yy - 1, w - 4, 12);
     c.drawImage(harf(sa, ink), x + 5, yy);
     c.drawImage(harf(benim ? u.b : YER[(q.tohum + i * 2) % YER.length], ink), x + 40, yy);
     if (w > 134) c.drawImage(harf(benim ? (u.rotar ? `+${u.rotar} ${u.pl ? "MIN" : "DK"}` : u.pl ? "NA CZAS" : "ZAMANINDA") : (u.pl ? ["BRAMKA", "OPÓŹN.", "OSTATNI"] : ["KAPI", "RÖTAR", "SON"])[(q.tohum + i) % 3], ink), x + 72, yy);
@@ -204,7 +206,7 @@ function tarayici(c: Ctx, q: Sahne, x: number, y: number): void {
   boyali(c, "#d8ffffaf", beam, y + 3, 1, 31);
 }
 function guvenlik(c: Ctx, q: Sahne, u: UcSahne): void {
-  const yer = yerde(q), o = Math.round(q.W / 2), ottu = u.yap.includes("ottu"), kirmizi = ottu && Math.sin(q.s * 10) > 0;
+  const yer = yerde(q), o = Math.round(q.W / 2), ottu = u.yap.includes("ottu");
   boyali(c, "#cfd4e4", 0, 0, q.W, yer); boyali(c, "#b4bbd0", 0, yer - 70, q.W, 70);
   for (let x = o % 48; x < q.W; x += 48) boyali(c, "#bcc3d8", x, 0, 2, yer);
   for (let x = -10; x < q.W; x += 62) { boyali(c, "#ffffff", x, 24, 40, 5); isilti(c, x + 20, 28, 34, "#fffbe8", 0.5); }
@@ -222,7 +224,7 @@ function guvenlik(c: Ctx, q: Sahne, u: UcSahne): void {
   // the gate; it is red until every pocket is empty
   const kx = Math.min(o + 30, q.W - 68);
   c.drawImage(pic("uc:kapi", () => new Pix(46, 88).r(0, 0, 46, 12, 0x5a6078).r(0, 0, 46, 2, 0xa8b0c8).r(0, 12, 8, 76, 0x7a82a0).r(38, 12, 8, 76, 0x7a82a0).r(1, 12, 2, 76, 0xc0c8dc).r(39, 12, 2, 76, 0xc0c8dc).line()), kx, yer - 80);
-  const lamba = kirmizi ? "#ff3a4a" : ottu ? "#7a2030" : "#4aff8a";
+  const lamba = ottu ? "#ff3a4a" : "#4aff8a";
   boyali(c, lamba, kx + 18, yer - 76, 10, 4); isilti(c, kx + 23, yer - 74, 22, lamba, 0.9);
   const ben = Math.round(o - 6 + ara(u.p, 0.1, 0.95) * (kx - o + (ottu ? 14 : 49)));
   kisi(c, q.ben, ben, yer + 8, { dir: 2, pose: "walk", step: Math.floor(q.s * 3) % 4 });
@@ -608,9 +610,27 @@ function bulutDenizi(c: Ctx, q: Sahne, y: number, v: number): void {
       c.drawImage(kat, x, y + i * 28);
   }
 }
+/** The seated sprite has its shoulders 14 pixels above its feet. */
+export const cabinRow = (floor: number) => ({ feet: floor - 11, scale: 2, arm: floor - 32 });
+
+/** The back, the cushion and the floor runners. The armrest is in front of the passenger. */
+function cabinSeat(colour: Ink): Pix {
+  const g = new Pix(46, 70), shade = dk(colour, 2.2), seam = lt(colour, 1.5);
+  g.r(4, 52, 30, 5, 0x4f4863).r(14, 56, 6, 11, 0x736a85).r(15, 58, 1, 8, 0xbfbad2)
+    .r(32, 56, 5, 11, 0x736a85).r(33, 58, 1, 8, 0xbfbad2).r(9, 66, 34, 3, 0x484162)
+    .r(6, 45, 37, 10, shade).r(8, 44, 34, 7, colour).r(9, 44, 32, 2, seam);
+  for (let i = 0; i < 49; i++) {
+    const x = 1 + Math.floor(i / 9);
+    g.r(x, 3 + i, 12, 1, shade).r(x + 1, 3 + i, 8, 1, colour).r(x + 2, 3 + i, 1, 1, seam);
+  }
+  g.r(1, 4, 15, 14, 0xc0bfd5).r(3, 2, 12, 14, 0xfffbf0).r(14, 4, 2, 11, 0xe4e2ec)
+    .r(5, 9, 7, 3, colour).r(7, 8, 4, 5, colour).r(1, 26, 3, 15, 0x675979).r(2, 27, 1, 10, 0xa9a2c1);
+  return g.line();
+}
+
 /** Above the clouds: from outside while it climbs and while it comes down, from one's own seat between. */
 function gokte(c: Ctx, q: Sahne, u: UcSahne): void {
-  const o = Math.round(q.W / 2), dis = u.p < 0.17 || u.p > 0.84, sar = u.sarsinti ? Math.round(Math.sin(q.s * 31) * 3) : 0, v = u.p * 2600 + q.s * 26;
+  const o = Math.round(q.W / 2), dis = u.p < 0.17 || u.p > 0.84, sar = u.sarsinti && !q.still ? Math.round(Math.sin(q.s * 31) * 3) : 0, v = u.p * 2600 + q.s * 26;
   const acik = { ...q, yol: v * 3, bulut: false, yagmur: false }, gece = isik(q).dark > 0.36;
   if (dis) {
     const kalk = u.p < 0.5, kod = kalk ? u.a : u.b, dik = q.H > q.W;
@@ -660,7 +680,7 @@ function gokte(c: Ctx, q: Sahne, u: UcSahne): void {
       }
     }
     c.drawImage(saatinde(cv, acik, 0.25), -Math.round(en / 2), -Math.round(boy / 2), en, boy);
-    if (Math.sin(q.s * 7) > 0.7) isilti(c, -Math.round(44 * oran), Math.round(32 * oran), 10, "#ff5050", 1);
+    isilti(c, -Math.round(44 * oran), Math.round(32 * oran), 10, "#ff5050", 0.72);
     c.restore();
     return;
   }
@@ -670,7 +690,17 @@ function gokte(c: Ctx, q: Sahne, u: UcSahne): void {
   for (let x = (o % 74) - 74; x < q.W; x += 74) c.drawImage(pic("uc:dolap", () => new Pix(72, 40).r(0, 0, 72, 40, 0xb8b4ca).r(1, 1, 70, 37, 0xf0eef8).r(1, 1, 70, 2, 0xffffff).r(1, 33, 70, 5, 0xd6d2e4).r(30, 28, 12, 3, 0x8a86a0)), x, yer - 170 + sar);
   if (q.H > q.W) for (let x = (o % 74) - 40; x < q.W; x += 74) { boyali(c, "#ffffff", x, yer - 206 + sar, 46, 6); isilti(c, x + 23, yer - 203 + sar, 30, "#fff6e0", 0.35); }
   boyali(c, "#d6d2e4", 0, yer - 122 + sar, q.W, 14); for (let x = o % 31; x < q.W; x += 31) boyali(c, "#ffe9a0", x, yer - 117 + sar, 6, 2);
-  if (u.sarsinti || u.p > 0.8) { boyali(c, "#1a1424", o - 14, yer - 121 + sar, 28, 11); boyali(c, Math.sin(q.s * 8) > 0 ? "#ff9a3a" : "#7a4a20", o - 8, yer - 118 + sar, 16, 5); }
+  if (u.sarsinti || u.p > 0.8) { boyali(c, "#1a1424", o - 14, yer - 121 + sar, 28, 11); boyali(c, "#ff9a3a", o - 8, yer - 118 + sar, 16, 5); }
+  // Reading lights and a recessed sill. Keep the view through each pane clear.
+  boyali(c, "#b3afc9", 0, cy + 45, q.W, 4); boyali(c, "#ffffff", 0, cy + 45, q.W, 1);
+  boyali(c, "#9d94b4", 0, yer + 8, q.W, 14);
+  for (let x = o - 4 * aralik; x < q.W + 28; x += aralik) {
+    boyali(c, "#bbb5cb", x - 31, cy - 11, 1, 55);
+    boyali(c, "#8882a4", x - 12, cy - 14, 24, 5);
+    for (const i of [-7, 2]) boyali(c, "#fff1bf", x + i, cy - 13, 6, 3);
+    isilti(c, x, cy - 10, 14, "#ffdc96", 0.32);
+  }
+  if (gece) boyali(c, "#231a5866", 0, 0, q.W, yer + 22);
   // One moving sky across all the portholes. Through the breaks in the clouds at night, ribbons of traffic.
   c.save();
   c.beginPath();
@@ -690,6 +720,12 @@ function gokte(c: Ctx, q: Sahne, u: UcSahne): void {
     for (let x = -Math.round(mod(v / 6, isiklar.width)); x < q.W; x += isiklar.width) c.drawImage(isiklar, x, 18);
   }
   for (let i = 0; i < 5; i++) c.drawImage(saatinde(bulut(i % 3), acik), Math.round(mod(i * 71 - v * 0.56, q.W + 100) - 96), 15 + (i % 3) * 4, 65, 17);
+  // The city is still visible through the clouds on the climb, and again on approach.
+  const coast = Math.round(20 * (1 - yumusak(ara(u.p, 0.17, 0.33)) + yumusak(ara(u.p, 0.68, 0.84))));
+  if (coast) {
+    const code = u.p < 0.5 ? u.a : u.b;
+    c.drawImage(kusbakisi(code, gece, code === "WAW" && q.kis), o - 100, 36 - coast, 200, 27);
+  }
   const kanat = pic(`uc:kanat:${u.renk}`, () => {
     const g = new Pix(29, 20);
     for (let i = 0; i < 26; i++) {
@@ -705,16 +741,41 @@ function gokte(c: Ctx, q: Sahne, u: UcSahne): void {
     if (x < -40 || x > q.W + 40) continue;
     c.drawImage(pic("uc:pencere", () => { const g = new Pix(36, 46); g.r(3, 0, 30, 46, 0xb8b4ca).r(0, 3, 36, 40, 0xb8b4ca).r(4, 1, 28, 1, 0xffffff); for (let y = 5; y < 41; y++) for (let xx = 5; xx < 31; xx++) g.p(xx, y, -1); g.p(5, 5, 0xb8b4ca).p(30, 5, 0xb8b4ca).p(5, 40, 0xb8b4ca).p(30, 40, 0xb8b4ca); return g; }), x - 18, cy - 5);
   }
-  for (let i = -4; i <= 4; i++) {
-    const x = o + i * aralik + 6, r = hex(u.renk);
-    if (x < -50 || x > q.W + 50) continue;
-    const ben = i === 0, kim = ben ? q.ben : sirada(q, i + 4);
-    c.drawImage(pic(`uc:yer:${u.renk}`, () => new Pix(40, 70).r(0, 6, 12, 50, r).r(0, 6, 3, 50, lt(r, 1.6)).r(1, 2, 10, 8, 0xf4f2fb).r(10, 40, 26, 12, dk(r, 1.2)).r(10, 40, 26, 2, r).r(6, 56, 4, 14, 0x6a6488).r(30, 52, 4, 18, 0x6a6488).line()), x - 26, yer - 46 + sar);
-    if (ben || rnd(q, i + 9, 91) < 0.75) kisi(c, kim, x - 3, yer + 6 + sar, { dir: ben && u.yap.includes("bak") && !u.uyku ? 1 : 2, pose: "sit", blink: ben && u.uyku });
-    boyali(c, "#5a5670", x - 12, yer - 14 + sar, 20, 3); boyali(c, "#8a86a4", x - 12, yer - 14 + sar, 20, 1);
-    if (ben && u.yap.includes("ikram")) { boyali(c, "#d8d4e6", x + 12, yer - 10 + sar, 16, 3); boyali(c, "#c8402a", x + 17, yer - 16 + sar, 6, 6); boyali(c, "#ffffff", x + 16, yer - 17 + sar, 8, 1); }
+  const floor = yer + 22 + sar;
+  boyali(c, "#514968", 0, floor, q.W, q.H - floor);
+  for (let y = floor; y < q.H; y += 8) {
+    boyali(c, "#61597c", 0, y, q.W, 3);
+    for (let x = o % aralik - aralik; x < q.W; x += aralik) boyali(c, "#47405f", x + (y % 16), y + 4, 22, 1);
   }
-  boyali(c, "#6a6488", 0, yer + 22, q.W, q.H - yer - 22); boyali(c, "#8a84a8", 0, yer + 22, q.W, 2);
+  boyali(c, "#292644", 0, floor + 10, q.W, 6);
+  for (let x = o % aralik - aralik; x < q.W; x += aralik) boyali(c, "#7fdfdd", x, floor + 11, 32, 2);
+  const { feet, scale, arm } = cabinRow(floor);
+  const seat = pic(`uc:seat:${u.renk}`, () => cabinSeat(hex(u.renk)));
+  for (let i = -4; i <= 4; i++) {
+    const x = o + i * aralik;
+    if (x < -45 || x > q.W + 38) continue;
+    const ben = i === 0, kim = ben ? q.ben : sirada(q, i + 4);
+    boyali(c, "#2e2749", x - 21, floor - 2, 50, 4);
+    c.drawImage(seat, x - 25, floor - 70);
+    if (ben || rnd(q, i + 9, 91) < 0.75) {
+      c.save();
+      c.translate(x, feet);
+      c.scale(scale, scale);
+      kisi(c, kim, 0, 0, { dir: ben && u.yap.includes("bak") && !u.uyku ? 1 : 2, pose: "sit", blink: ben && u.uyku });
+      c.restore();
+    }
+    // The armrest is level with the elbow. Even the shortest seated face clears it.
+    boyali(c, "#302944", x - 14, arm, 24, 5);
+    boyali(c, "#b1acc8", x - 13, arm + 1, 22, 2);
+    boyali(c, "#52496b", x - 12, arm + 5, 5, 7);
+    if (ben && u.yap.includes("ikram")) {
+      boyali(c, "#736f92", x + 10, floor - 30, 27, 3);
+      boyali(c, "#fff7d4", x + 10, floor - 31, 27, 2);
+      boyali(c, "#c8402a", x + 17, floor - 38, 7, 7);
+      boyali(c, "#ffffff", x + 16, floor - 39, 9, 2);
+      boyali(c, "#ee9153", x + 18, floor - 37, 1, 5);
+    }
+  }
   if (u.uyku) for (let i = 0; i < 3; i++) { const f = mod(q.s * 0.5 + i / 3, 1); c.globalAlpha = 1 - f; c.drawImage(harf("Z", "#3a3060"), o + 6 + Math.round(f * 12), yer - 58 - Math.round(f * 26)); c.globalAlpha = 1; }
 }
 const bulut = (n: number): HTMLCanvasElement => pic(`uc:bulut:${n}`, () => { const g = new Pix(96, 34); for (const [x, y, r] of [[18, 22, 12], [36, 15, 14], [56, 14 + n, 15], [76, 22, 12]]) g.e(x, y + 4, r + 3, r * 0.62, 0xc4ccec).e(x, y, r + 2, r * 0.62, 0xffffff); return g; });
@@ -741,13 +802,28 @@ function bant(c: Ctx, q: Sahne, u: UcSahne): void {
   kisi(c, q.ben, o + 4, yer + 58, { dir: aldi ? 0 : 1 });
   if (aldi && u.bavul) c.drawImage(valiz(BAVUL[u.bavul]), o + 12, yer + 34);
 }
+// The game changes district after the last ride. Draw the airport at this end of the
+// flight, including the two suburban trains that run outside, before that change.
+export function airportRide(u: Pick<UcSahne, "adim" | "a" | "b" | "hat" | "geri">): Pick<Sahne, "il" | "tur" | "banliyo" | "renk"> {
+  const airport = ALANLAR.find((a) => a.kod === (u.adim === "sehir" && !u.geri ? u.b : u.a))!;
+  const banliyo = u.hat?.ad === "S2" || u.hat?.ad === "İZBAN";
+  return { il: airport.il, tur: banliyo ? "tramvay" : u.hat ? "metro" : "otobus", banliyo, renk: u.hat?.renk ?? "#e8eaf4" };
+}
+
+/** An airport has its own simulation clock. Freeze incidental motion, not the ticket or the available choices. */
+export const flightFrame = (q: Pick<Sahne, "uc" | "still">): UcSahne | undefined =>
+  q.still && q.uc ? { ...q.uc, p: 0.5 } : q.uc;
+
 export function ucakta(c: Ctx, q: Sahne): void {
-  const u = q.uc;
+  const u = flightFrame(q);
   if (!u) { gokyuzu(c, q, q.H); return; }
   if (u.adim === "yol" || u.adim === "sehir") {
     // the ride out and in: by rail where there are rails, else on the airport bus
-    const y = { ...q, t: u.p, hiz: hizi(u.p), son: 2600, yol: 2600 * gidilen(u.p), soz: undefined };
-    return u.hat ? metroda(c, { ...y, tur: "metro", hat: u.hat, nereden: u.hat.duraklar[0], nereye: u.hat.duraklar.at(-1)! }) : sokakta(c, { ...y, tur: "otobus", renk: "#e8eaf4", nereden: u.adim === "sehir" ? q.nereye : q.nereden, nereye: u.adim === "yol" ? q.nereden : "Merkez", son: 1150, yol: 1150 * gidilen(u.p) });
+    const ride = airportRide(u), son = u.hat ? 2600 : 1150;
+    const y = { ...q, ...ride, t: u.p, hiz: hizi(u.p), son, yol: son * gidilen(u.p), soz: undefined, hat: u.hat,
+      nereden: u.hat?.duraklar[0] ?? (u.adim === "sehir" && !u.geri ? q.nereye : q.nereden),
+      nereye: u.hat?.duraklar.at(-1) ?? (u.adim === "yol" ? q.nereden : "Merkez") };
+    return ride.tur === "metro" ? metroda(c, y) : sokakta(c, y);
   }
   const f = { salon, guvenlik, pasaport: gise, giris: gise, kapi: kapida, ucus: gokte, bant }[u.adim];
   f(c, q, u);

@@ -26,11 +26,12 @@ export function daylight(tod: number, weather: Weather, raining: boolean): Light
   while (i < KEYS.length - 2 && tod >= KEYS[i + 1][0]) i++;
   const a = KEYS[i],
     b = KEYS[i + 1],
-    t = Math.max(0, Math.min(1, (tod - a[0]) / (b[0] - a[0])));
+    u = Math.max(0, Math.min(1, (tod - a[0]) / (b[0] - a[0]))),
+    t = u * u * (3 - 2 * u);
   let r = a[1] + (b[1] - a[1]) * t,
     g = a[2] + (b[2] - a[2]) * t,
     bl = a[3] + (b[3] - a[3]) * t;
-  const dark = Math.max(0, Math.min(1, (208 - (r + g + bl) / 3) / 100));
+  const dark = Math.max(0, Math.min(1, ((raining ? 255 : 208) - (r + g + bl) / 3) / 100 + (raining ? 0.24 : 0)));
   const k = raining ? [0.74, 0.81, 0.95] : weather.kind !== "clear" ? [0.95, 0.96, 0.99] : [1, 1, 1];
   r *= k[0];
   g *= k[1];

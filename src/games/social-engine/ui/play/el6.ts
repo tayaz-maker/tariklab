@@ -187,8 +187,23 @@ export const kareRessam: Ressam = {
     g.r(0, 20, 168, 2, hex("#c8bce8")).r(0, 22, 168, 44, road).r(0, 66, 168, 2, hex("#c8bce8"));
     for (let i = 0; i < 90; i++) g.r(Math.floor(hash(i, 11) * 168), 24 + Math.floor(hash(i, 13) * 40), 2, 1, i % 3 ? dk(road, 0.4) : lt(road, 0.4));
     for (const y of [38, 50]) g.r(0, y, 168, 1, hex("#8f86c8")).r(0, y + 1, 168, 1, dk(road, 0.8));
-    for (const [x, ink] of [[28, "#ff4fa3"], [132, "#4fe3e0"]] as [number, string][]) for (let i = 0; i < 10; i++) g.e(x, 26, 34 - i * 3, 22 - i * 2, blend(road, hex(ink), 0.02 + i * 0.012));
-    for (const x of [28, 132]) g.r(x - 4, 20, 9, 2, hex("#120a24")).r(x - 3, 20, 7, 1, hex(x === 28 ? "#ff9abe" : "#9df4f0"));
+    // Leave the focusing frame clear. The shop lights tint the tracks and kerb instead of painting over them.
+    for (const [x, ink] of [[28, "#ff4fa3"], [132, "#4fe3e0"]] as const) {
+      const neon = hex(ink);
+      g.r(x - 26, 0, 52, 14, hex("#1c1330")).r(x - 24, 0, 48, 12, dk(neon, 2.7));
+      for (let i = -21; i < 24; i += 8) {
+        g.r(x + i, 1, 6, 9, dk(neon, 1.2)).r(x + i, 2, 1, 5, lt(neon));
+        g.r(x + i, 8 - (i & 2), 6, 3, hex("#483269")).p(x + i + 2, 8, hex("#ffd07a"));
+      }
+      g.r(x - 26, 11, 52, 2, neon).r(x - 22, 11, 42, 1, lt(neon, 4));
+      g.over(x - 28, 8, 56, 48, (base, u, v) => blend(base, neon, Math.max(0, 0.52 - Math.abs(u - x) * 0.018 - Math.abs(v - 14) * 0.011)));
+      for (let i = 0; i < 26; i++) {
+        const u = x + Math.floor(hash(x, i) * 30) - 15, y = 23 + Math.floor(hash(i, x) * 39);
+        g.r(u, y, 1 + (i % 6), 1, blend(road, neon, 0.83 - (y - 23) * 0.012));
+      }
+      for (const u of [x - 20, x + 18]) g.r(u, 4, 2, 14, hex("#211b3b")).r(u - 2, 4, 6, 5, neon).r(u - 1, 5, 4, 3, hex("#fff8bd"));
+    }
+    for (let y = 26; y < 66; y += 7) g.r(44, y, 8, 4, hex("#bdb5bc"));
     for (let y = 68; y < 88; y += 5) for (let x = (y % 2) * 6 - 6; x < 168; x += 12) g.r(x, y, 11, 4, hash(x + 20, y, 5) < 0.3 ? lt(walk, 0.4) : walk).r(x, y + 4, 12, 1, dk(walk, 0.9));
   },
   ciz: (c, s: Kare, still) => {
@@ -210,7 +225,7 @@ export const kareRessam: Ressam = {
       c.globalAlpha = 1;
     }
     // everything that will not be on the film
-    c.globalAlpha = 0.52;
+    c.globalAlpha = 0.35;
     r(c, 0, 0, 168, y0, "#120a34");
     r(c, 0, y1, 168, 88 - y1, "#120a34");
     r(c, 0, y0, x0, y1 - y0, "#120a34");
@@ -241,9 +256,12 @@ export const kareRessam: Ressam = {
       }
       r(c, x + 1, 76, 15, 6, !q ? "#3a2f6a" : q[0] > 0.72 ? TEN.yesil : q[0] > 0.44 ? TEN.sari : TEN.pembe);
     }
-    // the shutter: dark for an instant
+    // The blades close briefly at the edges. The scene never flashes white.
     const son = s.cek.at(-1)?.[1] ?? -9;
-    if (s.t - son < 0.12 && !still) r(c, x0, y0, x1 - x0, y1 - y0, "#ffffff");
+    if (s.t - son < 0.24 && !still) {
+      const h = Math.round(10 * Math.sin((s.t - son) * Math.PI / 0.24));
+      for (const y of [y0 + 2, y1 - h - 2]) r(c, x0 + 2, y, x1 - x0 - 4, h, "#120a34");
+    }
   },
   yaz: (c, s: Kare, k, px) => {
     c.textAlign = "center";

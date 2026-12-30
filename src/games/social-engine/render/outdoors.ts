@@ -100,8 +100,27 @@ export const createDecorations = () => {
   return about().decor.filter((d) => !active || (d.k !== "belediyeotobusu" && d.k !== "otobus")).map((d) => ({ ...d, th: thing(d.k, d.a ?? 0) }));
 };
 
+/** A Warsaw plate has two layers (the posts and the local enamel face).
+ * Move both behind the walker together while the board crosses their silhouette. */
+export function signDepth(kind: string, depth: number, x: number, width: number, player?: [number, number]): number {
+  if (!player || !(kind === "levha" || /^msi\d+$/.test(kind))) return depth;
+  const [px, py] = player;
+  return py <= depth && py >= depth - 42 && px > x - 8 && px < x + width + 8 ? py - 1 : depth;
+}
+
+/** Whether a shelter, a kiosk or a poster column stands right in front of the walker. The plates step behind instead; a long
+ * thing on the ground (a tram, a coach) hides nobody for long and stays whole. */
+export function hidesWalker(kind: string, depth: number, x: number, width: number, height: number, player?: [number, number]): boolean {
+  if (!player || kind === "levha" || /^msi\d+$/.test(kind) || width > 110 || height < 20) return false;
+  const [px, py] = player;
+  return depth > py && depth - height < py - 6 && depth - 48 < py && px > x - 3 && px < x + width + 3;
+}
+/** How see-through each of them is by now. */
+const veil = new WeakMap<object, number>();
+
 export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof createDecorations>, laid: Piece[]): void {
-  const { w, f, t, dt, tod, now, day, season, dark, kesik, raining, pv, ix, iy, X, Y, c, seen, nodes, bright, glows } = scene;
+  const t = scene.still ? 0 : scene.t;
+  const { w, f, dt, tod, now, day, season, dark, kesik, raining, pv, ix, iy, X, Y, c, seen, nodes, bright, glows } = scene;
   const { posts, boats, buoys, flags } = about(),
     own = !HERE.look;
   for (const [bx, by] of posts) {
@@ -121,13 +140,27 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
   const kar = season[3] > 0.35 ? Math.round(season[3] * 10) / 10 : 0;
   // (a board at the door of what is for sale, a lantern once it is somebody's)
   const isaret = allHere() && !f.posed ? ozelIsaret(w) : null;
+  const foot = f.showPlayer && !pv && !f.posed ? f.at("player", w.player.x, w.player.y) : null;
+  const walker: [number, number] | undefined = foot ? [X(foot[0]), foot[1] * CH] : undefined;
   for (const d of isaret ? [...decorations, isaret] : decorations) {
     const th = kar && (HERE.look?.resimler?.[d.k]?.w ?? 0) >= 100 ? thing(d.k, 0, kar) : d.th,
       dx = X(d.x) + th.ox,
       dy = Y(d.y) + th.oy,
       on = dark > 0.2 && !!th.lit && !(kesik && th.parlak);
     if (!seen(dx, dy, th.cv.width, th.cv.height)) continue;
-    nodes.push({ d: d.y * CH, draw: () => c.drawImage(on ? th.lit! : th.cv, dx, dy) });
+    const goal = hidesWalker(d.k, d.y * CH, dx, th.cv.width, th.cv.height, walker) ? 1 : 0,
+      was = veil.get(d) ?? 0,
+      thin = was + Math.max(-dt / 200, Math.min(dt / 200, goal - was));
+    if (thin || was) veil.set(d, thin);
+    nodes.push({ d: signDepth(d.k, d.y * CH, dx, th.cv.width, walker), draw: () => {
+      if (thin) c.globalAlpha = 1 - 0.62 * thin;
+      c.drawImage(on ? th.lit! : th.cv, dx, dy);
+      if (thin) c.globalAlpha = 1;
+    } });
+    // The letters of an enamel plate still catch ambient light at night.
+    if ((d.k === "levha" || /^msi\d+$/.test(d.k)) && dark > 0.18) {
+      glows.push([dx + th.cv.width / 2, dy + 9, Math.max(36, th.cv.width * 0.85), "#b2d3ff", dark * 0.75]);
+    }
     if (on && th.neon) {
       const [u, v, ww, hh, ink] = th.neon;
       bright.push([dx + u, dy + v, ww, hh]);
@@ -135,7 +168,10 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
     }
     if (on && !kesik) {
       for (const [u, v, ww, hh] of th.parlak ?? []) bright.push([dx + u, dy + v, ww, hh]);
-      for (const [u, v, r, ink] of th.projektor ?? []) glows.push([dx + u, dy + v, r, ink, dark * 0.85]);
+      for (const [u, v, r, ink] of th.projektor ?? []) {
+        glows.push([dx + u, dy + v, r, ink, dark * 0.85]);
+        if (HERE.sea && d.y >= 27 && r >= 12) scene.mirrors.push([dx + u, Y(d.y) + 1, Math.min(27, r), 46, ink, dark * 0.87]);
+      }
     }
   }
   for (const q of laid) {

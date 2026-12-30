@@ -4,6 +4,7 @@
 // world/family/match.ts. It comes after the first screen (core/late.ts).
 import type { Career, Fame, Look, Npc, World } from "../../core/types.ts";
 import { DAY, dayOf, hm, minuteOf } from "../../core/time.ts";
+import { dahi } from "../../core/suffix.ts";
 import { priced } from "../../core/money.ts";
 import { hash, hashStr, rint2, rnd2 } from "../../core/rng.ts";
 import { ADAYLAR, KOMSU_CIKTI, KOMSU_YOL, TAKMA, YAKALANDI, YAZ, type Aday } from "../../world/family/match.ts";
@@ -82,7 +83,7 @@ export function strike(w: World, yes: boolean): string {
   if (yes && rnd2(w) < 0.35 + w.player.stats.sosyallik / 250 + (w.player.closet.kir < 40 ? 0.1 : 0) + w.player.stats.taninirlik / 500) {
     b.st = 1;
     b.m = m;
-    return `Yandı. ${c.ad} da çakmış. İlk sözü kimin yazacağı belli olmadı; sen belli et.`;
+    return dahi(`Yandı. ${c.ad} da çakmış. İlk sözü kimin yazacağı belli olmadı, sen belli et.`);
   }
   b.bu = "";
   b.next = m + rint2(w, 2, 4) * DAY;

@@ -8,15 +8,26 @@ const CAM: [number, number, number, number][] = [[14, 22, 48, 30], [66, 22, 42, 
 const KAPI: [number, number, number, number] = [112, 16, 32, 64], KAPI2: [number, number, number, number] = [228, 16, 32, 64];
 const IC: [string, string] = ["#f2f6ff", "#3a5ac0"];
 const YOLCU: [cam: number, dx: number, otur: boolean, kim: number | "ben", ters?: boolean][] = [[0, -12, true, 0], [0, 10, true, 1], [1, 2, false, 2, true], [2, 2, false, "ben"], [3, 10, true, 3], [4, -8, true, 4], [4, 11, false, 5, true], [5, -10, true, 1]];
-const tren = (renk: string): HTMLCanvasElement => pic(`yol:tren:${renk}`, () => {
+const tren = (renk: string, line: string): HTMLCanvasElement => pic(`yol:tren:${renk}:${line}`, () => {
   const g = new Pix(TW, TH), r = hex(renk);
   g.r(2, 8, TW - 4, 74, 0xe4e8f4).r(2, 8, TW - 4, 3, 0xffffff).r(6, 4, TW - 12, 5, 0x8a94b0).r(2, 58, TW - 4, 9, r).r(2, 58, TW - 4, 1, lt(r, 2)).r(2, 67, TW - 4, 3, dk(r, 1.4)).r(2, 76, TW - 4, 6, 0x6a7490).r(2, 82, TW - 4, 4, 0x2a2440).r(2, 17, TW - 4, 38, 0x231a3a);
   for (const x of [20, 62, 270, 312]) g.r(x, 84, 30, 6, 0x1a1430).e(x + 7, 88, 5, 4, 0x3a3450).e(x + 23, 88, 5, 4, 0x3a3450);
   for (const k of CAM) g.r(k[0], k[1], k[2], k[3], 0x24304e);
+  // Never stamp a connecting line, or part of one, on the side of this train.
+  if (line) {
+    g.r(148, 7, 31, 12, OUT);
+    print(g, 163 - Math.floor(lineWidth(line) / 2), 8, line, 0xffbe59);
+  }
+  for (const x of [38, 87, 201, 324]) {
+    g.r(x - 13, 1, 27, 5, 0x57516f);
+    for (let dx = -12; dx < 14; dx += 4) g.r(x + dx, 2, 2, 3, 0xb4bacc);
+  }
   for (const [x, y, w, h] of [KAPI, KAPI2]) {
     g.r(x - 2, y - 2, w + 4, h + 4, OUT).r(x, y, w, h, 0xc8d0e4);
     for (const a of [x + 2, x + w / 2 + 2]) g.r(a, y + 5, w / 2 - 4, 30, 0x2f5f94).r(a + 1, y + 6, 2, 26, 0x9fe4f8);
     g.r(x + w / 2, y, 1, h, OUT).r(x, y + 42, w, 6, r);
+    g.r(x, y + h - 4, w, 3, 0xffca5b).e(x + 22, 70, 2, 2, OUT).p(x + 22, 70, 0x9afa90);
+    for (const dx of [4, 20]) g.l(x + dx, 39, x + dx + 8, 29, 0x86c2ef);
   }
   return g.line();
 });
@@ -169,11 +180,17 @@ function warsawStop(c: Ctx, q: Sahne, ad: string, m2: boolean, cx: number, roof:
   for (let x = mod(cx, step) - step; x < q.W + sign.width / 2; x += step) c.drawImage(sign, x - (sign.width >> 1), y);
 }
 
+export function airportBoard(line: string, station: string, width: number): string {
+  const title = line ? line + " " + station : station;
+  return lineWidth(title) <= width - 20 ? title : station;
+}
+
 export function metroda(c: Ctx, q: Sahne): void {
   const wa = q.il === "varsova", line = q.hat?.ad, fromM2 = line === "M2" || line === "M2 · M1";
-  const renk = q.hat?.renk ?? "#e0407f", yer = Math.round(q.H * (q.H > q.W ? 0.72 : 0.82)), tavan = yer - 156, orta = Math.round(q.W >= TW + 10 ? (q.W - TW) / 2 : q.W / 2 - 146),
+  const renk = q.hat?.renk ?? "#e0407f", yer = Math.round(q.H * (q.H > q.W ? 0.72 : q.uc ? 0.86 : 0.82)), tavan = yer - 156, orta = Math.round(q.W >= TW + 10 ? (q.W - TW) / 2 : q.W / 2 - 146),
     geldi = 1 - ara(q.t, 0, 0.115), x = Math.round(orta - (TW + orta + 60) * geldi * geldi), y = yer - 4 - TH + (q.hiz > 0.2 ? sallan(q, 1.2) : 0),
     d = q.hat?.duraklar ?? [q.nereden, q.nereye], n = d.length, kapiX = orta + KAPI[0] + KAPI[2] / 2;
+  const ticker = q.uc && (q.H < 308 || q.W < 180);
   const change = wa && (line === "M1 · M2" || line === "M2 · M1") ? interchange(d, fromM2) : Infinity;
   // each station is a stretch of the wall; between them it is dark
   const ist = d.map((ad, i) => { const o = (q.son * i) / (n - 1) - q.yol, yari = i && i < n - 1 ? 210 : 330; return { ad, i, a: kapiX + o - yari, b: kapiX + o + yari, m: kapiX + o }; }).filter((s) => s.b > 0 && s.a < q.W);
@@ -205,20 +222,47 @@ export function metroda(c: Ctx, q: Sahne): void {
       for (let vy = tavan + 20, k = 0; vy > -10; vy -= 26, k++) { c.fillStyle = k % 2 ? "#332856" : "#3c3064"; c.fillRect(0, vy - 12, q.W, 12); c.fillStyle = "#4e4080"; c.fillRect(0, vy - 12, q.W, 1); if (k === 1 || k === 4) for (let vx = kay + 20; vx < q.W; vx += 64) if (vx > -40) { c.fillStyle = "#fffbe6"; c.fillRect(vx, vy - 8, 36, 4); isilti(c, vx + 18, vy - 6, 30, "#ffe9b0", 0.7); } }
       for (let vx = kay; vx < q.W; vx += 48) if (vx > -48) c.drawImage(cv, vx, tavan + 28);
       c.fillStyle = "#00000026"; c.fillRect(0, tavan + 28, q.W, 7);
-      const l = levha(s.ad, renk), adim = Math.max(150, l.width + 34);
-      for (let vx = s.m - Math.ceil(330 / adim) * adim; vx < s.b; vx += adim) c.drawImage(l, Math.round(vx - l.width / 2), tavan + 29);
+      if (!ticker) {
+        const l = levha(s.ad, renk), adim = Math.max(150, l.width + 34);
+        for (let vx = s.m - Math.ceil(330 / adim) * adim; vx < s.b; vx += adim) c.drawImage(l, Math.round(vx - l.width / 2), tavan + 29);
+      }
     }
     // the platform on this side: a yellow edge one keeps behind, and pale stone
     c.fillStyle = "#c8c4dc"; c.fillRect(0, yer - 2, q.W, q.H);
     c.fillStyle = "#ffcf3a"; c.fillRect(0, yer + 3, q.W, 6);
     c.fillStyle = "#d8a020"; for (let vx = kay; vx < q.W; vx += 5) if (vx > -5) { c.fillRect(vx, yer + 4, 2, 1); c.fillRect(vx + 2, yer + 7, 2, 1); }
     c.fillStyle = "#b0aacb"; for (let r = 0; yer + 14 + r * 15 < q.H; r++) { c.fillRect(0, yer + 14 + r * 15, q.W, 1); for (let vx = kay + (r % 2) * 16; vx < q.W; vx += 32) if (vx > -32) c.fillRect(vx, yer + 14 + r * 15, 1, 15); }
+    // Cool, long pools of ceiling light and a faint echo of the train's stripe in the polished floor.
+    c.fillStyle = renk;
+    c.globalAlpha = 0.16;
+    c.fillRect(0, yer + 11, q.W, 9);
+    c.globalAlpha = 0.27;
+    c.fillStyle = "#f3fbff";
+    for (let vx = kay + 20; vx < q.W; vx += 64) if (vx > -46) {
+      c.fillRect(vx, yer + 20, 31, 4);
+      c.fillRect(vx + 4, yer + 26, 21, 2);
+      c.fillRect(vx + 4, yer + 48, 38, 4);
+    }
+    c.globalAlpha = 1;
     c.fillStyle = "#e8e4f4"; for (let vx = kay + 9; vx < q.W; vx += 37) if (vx > -20) c.fillRect(vx, yer + 22 + (Math.abs(vx - kay) % 5) * 8, 9, 1);
   });
   // ---- the train ----
   if (geldi > 0) { isilti(c, x + TW + 10, y + 62, 46, "#fff2c0", 1); isilti(c, x + TW + 50, y + 66, 38, "#fff2c0", 0.7); }
   const m2 = fromM2 !== (q.yol * (n - 1) > change * q.son);
-  c.drawImage(wa ? warsawTrain(m2) : tren(renk), x, y);
+  const badge = line && /^[A-Z][0-9]{1,2}$/.test(line) ? line : "";
+  c.drawImage(wa ? warsawTrain(m2) : tren(renk, ticker ? "" : badge), x, y);
+  // A short screen has two rows of flight information where a station's wall sign would be.
+  // Move the station name to the train's illuminated destination board in those frames.
+  if (ticker) {
+    const station = d[Math.round(q.yol / q.son * (n - 1))];
+    const title = airportBoard(badge, station, q.W);
+    const label = pic(`yol:airport:${title}`, () => {
+      const g = new Pix(lineWidth(title) + 10, 13, OUT);
+      print(g, 5, 2, title, 0xffd26f);
+      return g;
+    });
+    c.drawImage(label, x + 146 - Math.floor(label.width / 2), y + 8);
+  }
   CAM.forEach((k, i) => camdan(c, x + k[0], y + k[1], k[2], k[3], () => {
     c.fillStyle = IC[0]; c.fillRect(x + k[0], y + k[1], k[2], k[3]);
     c.fillStyle = "#ffffff"; c.fillRect(x + k[0], y + k[1], k[2], 3);

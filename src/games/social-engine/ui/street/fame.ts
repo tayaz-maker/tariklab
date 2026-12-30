@@ -30,7 +30,7 @@ const sea = (g: Pix, y: number, ink = "#2a6a8a", glint = "#9adcff"): void => {
 const room = (g: Pix, wall = "#c8a878", floor = "#8a5a3a"): void => void g.r(0, 0, S, S, hex(wall)).r(0, 31, S, 13, hex(floor)).r(0, 30, S, 1, dk(hex(floor)));
 /** One's own face, as it was that day. */
 function me(g: Pix, w: World, x: number, y: number, mood: "calm" | "glad" = "glad"): void {
-  const f = portrait(faceLook(w.player.name, w.player.look), mood),
+  const f = portrait(w.player.look, mood),
     ground = new Set<number>();
   // without the coloured ground a portrait stands on: what is seen along its edge above the shoulders
   for (let k = 0; k < 20; k++) for (const c of [f.at(0, k), f.at(1, k), f.at(k, 0), f.at(k, 1), f.at(k, 2), f.at(2, k)]) ground.add(c);
@@ -213,7 +213,7 @@ const face = (w: World, id: string, look?: World["player"]["look"]): string => {
     l = look ?? n?.look ?? w.player.look,
     key = `yuz:${id}:${Object.values(l).join()}`;
   let u = drawn.get(key);
-  if (!u) drawn.set(key, (u = portrait(faceLook(n?.title ?? id, l), "glad").canvas().toDataURL()));
+  if (!u) drawn.set(key, (u = portrait(faceLook(id, l), "glad").canvas().toDataURL()));
   return `<img class="face" alt="" src="${u}" />`;
 };
 export function balkonPage(w: World, head: Head, act: Act): string {

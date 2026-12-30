@@ -4,11 +4,20 @@ import { dayOf, hm, minuteOf } from "../core/time.ts";
 import { HERE, BUILDINGS, CANAL, W, type Building, isOpenAt, isHome, homeOfTier, isShopRoom } from "../world/district.ts";
 import { CH, CW, DOORS, type Front, type House, frontOfShop, mat, paintHouse, plate, beyond, styleOf } from "./buildings.ts";
 import { DEEDS, DOOR_OF } from "../world/money/lease.ts";
+import { kayitOf } from "../world/areas/index.ts";
+import { ilceOf } from "../world/turkiye.ts";
 import { dokuOf, siraOf } from "./doku.ts";
 import { isOpenNow, shopName } from "../sim/work/shop.ts";
 import { satildiMi } from "../sim/yer.ts";
 import type { Scene } from "./frame.ts";
 import { pic, pool } from "./sprites.ts";
+
+/** A travel screen can paint another district while the player still lives at home. */
+export function doorMat(district: string, home: boolean, vacant: boolean) {
+  const city = ilceOf(kayitOf(district)?.ilce ?? "")?.il ?? "istanbul",
+    title = home ? (city === "varsova" ? "DOM" : "EVİN") : vacant ? "BOŞ" : city === "varsova" ? "WEJŚCIE" : "GİRİŞ";
+  return { title, key: `mat:${city}:${title}` };
+}
 
 /** What stands behind each door, by its deed. */
 const FORSALE: Record<string, string[]> = Object.fromEntries(Object.keys(DEEDS).map((d) => [d, Object.keys(DOOR_OF).filter((k) => DOOR_OF[k] === d)]));
@@ -40,6 +49,19 @@ backdropOf();
 /** The cache belongs to one renderer. Snow on the roofs invalidates it. */
 export function createFacades() {
   const houses = new Map<string, House>();
+  // Residents change their lights over the day, but not the order in which
+  // they switch them on. Sort each facade once per date, not once per frame.
+  const panes = new WeakMap<House, { day: number; windows: House["windows"] }>();
+  function litOrder(h: House, id: string, day: number): House["windows"] {
+    const old = panes.get(h);
+    if (old?.day === day) return old.windows;
+    const seed = hashStr(id) + day;
+    const windows = h.windows.filter((q) => !q.shop)
+      .map((pane, i) => ({ key: hash(seed, i), pane }))
+      .sort((a, b) => a.key - b.key).map((q) => q.pane);
+    panes.set(h, { day, windows });
+    return windows;
+  }
   /** What is behind the window of a room that can be let. */
   const frontNow = (w: World, id: string): Front => {
     const s = w.player.shop;
@@ -78,9 +100,8 @@ export function createFacades() {
         hours = SHOP_HOURS[b.id],
         open = kesik ? false : isShopRoom(b.id) ? w.player.shop?.at === b.id && isOpenNow(w) : b.venue ? b.id !== "marti" && isOpenAt(b.id, now) || (!!b.gizli && now >= hm(9) && now < hm(21)) : !!hours && now >= hours[0] && now < hours[1],
         k = Math.min(1, dark * 1.6),
-        res = h.windows.filter((q) => !q.shop),
-        lit = kesik ? (hash(hashStr(b.id) + dayOf(m), 77) < 0.45 ? 1 : 0) : stranger ? Math.round(res.length * evening) : Math.min(res.length, (isHome(b.id) && pv === b ? 0 : (home[b.id] ?? 0) * 2) + Math.round(res.length * evening * 0.7)),
-        order = res.map((q, i) => [hash(hashStr(b.id) + dayOf(m), i), q] as const).sort((p, q) => p[0] - q[0]);
+        res = litOrder(h, b.id, dayOf(m)),
+        lit = kesik ? (hash(hashStr(b.id) + dayOf(m), 77) < 0.45 ? 1 : 0) : stranger ? Math.round(res.length * evening) : Math.min(res.length, (isHome(b.id) && pv === b ? 0 : (home[b.id] ?? 0) * 2) + Math.round(res.length * evening * 0.7));
       c.globalAlpha = k;
       const pane = (q: House["windows"][number], col: string, r: number): void => {
         glows.push([hx + q.x + q.w / 2, hy + q.y + q.h / 2, r, col, k * 0.55]);
@@ -98,7 +119,7 @@ export function createFacades() {
         if (q.w < 12) c.fillRect(hx + q.x + (q.w >> 1), hy + q.y, 1, q.h);
         bright.push([hx + q.x, hy + q.y, q.w, q.h]);
       };
-      for (let i = 0; i < lit && i < order.length; i++) pane(order[i][1], kesik ? "#c8803a" : i % 3 ? "#ffc86a" : "#ffe08a", kesik ? 9 : 16);
+      for (let i = 0; i < lit && i < res.length; i++) pane(res[i], kesik ? "#c8803a" : i % 3 ? "#ffc86a" : "#ffe08a", kesik ? 9 : 16);
       // a lit shop window: the goods show, in warm light
       if (open) for (const q of h.windows) if (q.shop) {
         c.globalAlpha = 0.3 * k;
@@ -117,7 +138,7 @@ export function createFacades() {
         c.fillStyle = "#ff9a3c";
         c.fillRect(cx - 2, cy - 1, 5, 3);
         c.fillRect(cx - 1, cy - 2, 3, 5);
-        c.fillStyle = Math.floor(t / 700) % 3 ? "#ffe9a8" : "#ffd27a";
+        c.fillStyle = scene.still || Math.floor(t / 700) % 3 ? "#ffe9a8" : "#ffd27a";
         c.fillRect(cx - 1, cy - 1, 3, 3);
         bright.push([cx - 2, cy - 2, 5, 5]);
         glows.push([cx, cy + 5, 24, "#ffb45a", k]);
@@ -159,6 +180,11 @@ export function createFacades() {
       const h = houseOf(b, false, season[3], w),
         a = b.venue ? cut[b.id] : 0;
       if (!seen(h.x - ix, h.y - iy, h.w, h.h)) continue;
+      if (wet > 0 && dark > 0.12 && !kesik && !a && !h.neon) {
+        // Narrow warm reflections under the lit windows of the upper row.
+        const q = h.windows.find((pane) => pane.shop);
+        if (q && (b.venue ? isOpenAt(b.id, now) : !!SHOP_HOURS[b.id] && now >= SHOP_HOURS[b.id][0] && now < SHOP_HOURS[b.id][1])) mirrors.push([h.x - ix + q.x + q.w / 2, Y(b.y1) + 2, Math.min(28, q.w), 33, "#f7ae74", wet * dark * 0.48]);
+      }
       if (wet > 0 && dark > 0.12 && h.neon && h.sign && a < 0.5 && !kesik && !b.gizli) {
         const hours = SHOP_HOURS[b.id];
         if (isShopRoom(b.id) ? w.player.shop?.at === b.id && isOpenNow(w) : b.venue || !hours || b.id === "eczane" || (now >= hours[0] && now < hours[1])) mirrors.push([h.x - ix + h.sign.x + h.sign.w / 2, Y(b.y1) + 5, h.sign.w * 0.9, 62, h.sign.ink, wet * Math.min(1, dark * 1.8)]);
@@ -186,7 +212,8 @@ export function createFacades() {
         const side = !!styleOf(b.id).side,
           own = isHome(b.id),
           mine = isShopRoom(b.id) && w.player.shop?.at !== b.id,
-          cv = pic(own ? "matHome" : mine ? "matBos" : "mat", () => mat(own ? "EVİN" : mine ? "BOŞ" : "GİRİŞ"));
+          { key, title } = doorMat(HERE.id, own, mine),
+          cv = pic(key, () => mat(title));
         nodes.push({ d: 0, draw: () => put(cv, side ? X(d[0]) + 7 : X(d[0] + 0.5) - (cv.width >> 1), side ? Y(d[1]) + 1 : Y(b.y1) + 2) });
       }
     }

@@ -9,7 +9,7 @@ import { bodyLine } from "../sim/body/vice.ts";
 import { doing, handOver } from "../sim/time/routine.ts";
 import { beginPass, endPass, passMinute, passWhy, resumePass, type Go, type Stop } from "../sim/time/pass.ts";
 import type { Run } from "./time/time.ts";
-import { FIRST, BUILDINGS, SERVICES, SHOP_ROOMS, SPOTS, W, areaName, buildingById, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/district.ts";
+import { FIRST, HERE, BUILDINGS, SERVICES, SHOP_ROOMS, SPOTS, W, areaName, buildingById, homeName, homeOfTier, isOpen, roomAt, venueAt } from "../world/district.ts";
 import { createWorld, DEFAULT_LOOK } from "../sim/create.ts";
 import { step } from "../sim/engine.ts";
 import { FERRIES } from "../sim/street/ferry.ts";
@@ -33,7 +33,7 @@ import { disBench } from "../sim/play/dis.ts";
 import { mekanBench } from "../sim/play/mekan.ts";
 import { mikCal, resimYap } from "../sim/play/hobi.ts";
 import { KADRAJ, albume } from "../sim/play/zanaat.ts";
-import { cityAt, cityX, cityY, haritaCiz, closet, closetPage, closetPress, desk, drawCity, drawMini, durakAt, durakDugme, durakOklari, haritaAnahtar, type Kutu, yerDugme, elDurum, elKendi, elKey, elOyna, elOynuyor, gorulen, helpPage, kol, kolBakildi, kolDugme, kolPage, kolPress, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, places, ringPic, runPress, semtYolu, semtlerIl, semtlerPage, sendLife, sendPage, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, yuzDurum, yuzles, yuzlesKey, yuzlesiyor, zaman } from "./pages.ts";
+import { mapTarget, cityX, cityY, haritaCiz, closet, closetPage, closetPress, desk, drawCity, drawMini, durakDugme, durakOklari, haritaAnahtar, type Kutu, yerDugme, elDurum, elKendi, elKey, elOyna, elOynuyor, gorulen, helpPage, kol, kolBakildi, kolDugme, kolPage, kolPress, lifeCard, lifeReel, mountCreator, passPage, passStep, phonePage, phonePress, places, ringPic, runPress, semtYolu, semtlerIl, semtlerPage, sendLife, sendPage, sendPress, sendingOver, sendingWork, spotOf, tel, timePage, timePress, workPage, workPress, yuzDurum, yuzles, yuzlesKey, yuzlesiyor, zaman } from "./pages.ts";
 import { VEHICLES, horn, rideOf, roadNear } from "../sim/street/wheels.ts";
 import { decor, decorBar, decorFrame, decorPress, decorTap } from "./family/decor.ts";
 import { dukkan } from "./work/shop.ts";
@@ -72,7 +72,7 @@ import { buyukHarf } from "../world/ulke.ts";
 import { sozBas, sozCiz, sozTus } from "./people/soz.ts";
 import { book } from "./book.ts";
 import { counterPage, type Counter } from "./work/counter.ts";
-import { mapMarks, marksOf } from "./marks.ts";
+import { mapMarks, marksOf, refreshMap, streetNameTop } from "./marks.ts";
 import { noktalar } from "../sim/street/isaret.ts";
 import { kapiAt } from "../sim/gecis.ts";
 import { rich, withOdds } from "./odds.ts";
@@ -141,7 +141,7 @@ let run: Run | null = null,
 let arrived: Aim | null = null;
 let cam: [number, number, number] | null = null; // QA: a fixed camera for screenshots
 let target: Target | null = null;
-let lastHud = 0;
+let lastHud = 0, hudDistrict = -1;
 let moodShown = "";
 let lastArea = "";
 let areaUntil = 0;
@@ -295,10 +295,10 @@ function goThere(w: World, to: Lead | Need | null): void {
     tel.arg = "tab" in to ? (to.tab ?? "") : "";
     return openPanel("phone");
   }
-  if (!to?.at) return;
+  if (!to?.at) return openPanel("journal", to && !("chapter" in to) ? "life" : "goals");
   // to a corner that is about to be raided one goes and stands: there is no counter to open
   if ("id" in to && to.id === "baskin") return walk(w, to.at[0], to.at[1]);
-  walk(w, to.at[0], to.at[1], to.npc ? { kind: "npc", id: to.npc } : { kind: "at", x: to.at[0], y: to.at[1] });
+  walk(w, to.at[0], to.at[1], to.npc ? { kind: "npc", id: to.npc } : { kind: "at", x: to.at[0], y: to.at[1], sayfa: "sayfa" in to ? to.sayfa : undefined });
 }
 
 /** Having walked up to someone or something on request, do it. */
@@ -497,6 +497,9 @@ function frame(now: number): void {
     requestAnimationFrame(frame);
     return;
   }
+  if (mode !== "play") renderer.setStill(feel.still());
+  // A viewport can have its new size one frame before its resize event.
+  if (hudWidth !== innerWidth || hudHeight !== innerHeight) resizeHud();
   const dt = Math.max(0, Math.min(250, now - last));
   last = now;
   const w = current();
@@ -626,8 +629,9 @@ function frame(now: number): void {
     view.zoom = base * cam[2];
     target = null;
   } else {
-    view.x = 23 + Math.sin(now / 21000) * 11;
-    view.y = 17.5 + Math.sin(now / 15000 + 1) * 5;
+    const drift = feel.still() ? 0 : now;
+    view.x = 23 + Math.sin(drift / 21000) * 11;
+    view.y = 17.5 + Math.sin(drift / 15000 + 1) * 5;
     target = null;
   }
   const t0 = performance.now();
@@ -668,7 +672,8 @@ function frame(now: number): void {
   if (yolSesi) audio.engine(paused || w.over ? null : yolSesi.motor, yolSesi.hiz, now);
   else audio.engine(wheel && !paused && !w.over ? wheel.k : null, wheel ? Math.abs(wheel.v) / VEHICLES[wheel.k].top : 0, now, wheel?.mod);
   if (mode === "play") {
-    if (now - lastHud > 120) {
+    if (refreshMap(hudDistrict, now - lastHud)) {
+      hudDistrict = HERE.n;
       lastHud = now;
       if (!run || w.fight) hud(w, now); // while days go by the page says it all; the cards wait behind it
     }
@@ -710,7 +715,7 @@ function hud(w: World, now: number): void {
   $("ferry").hidden = !/İskele|Rıhtım/.test(area) || p.x > 45;
   $("weather").classList.toggle("plain", !raining && !winter && w.weather.kind !== "rain");
   haritaCiz(w);
-  drawMini($<HTMLCanvasElement>("mini"), w, mapMarks(w, lead), now);
+  drawMini($<HTMLCanvasElement>("mini"), w, mapMarks(w, lead, auto), now);
   cardsEnd(now);
   $("mini-label").textContent = area;
   // (Daramcık is a part of Kadıköy, and says so)
@@ -777,7 +782,7 @@ function hud(w: World, now: number): void {
     goal.dataset.h = card;
     goal.dataset.t = lead?.text ?? "";
     goal.innerHTML = card;
-    goal.classList.toggle("still", !lead?.at && !lead?.app);
+    goal.title = lead?.at ? "Oraya yürü (G)" : lead?.app ? "Telefonda aç (G)" : "Hedefleri aç (G)";
     document.querySelector('.keys [data-key="KeyT"]')!.classList.toggle("lead", !!lead?.app);
     if (fresh) {
       goal.classList.remove("fresh");
@@ -935,7 +940,7 @@ function hud(w: World, now: number): void {
     cards.at = -1e9;
     const { left, right } = cardsEnd(now),
       foot = touching() && innerHeight >= 480 ? Math.round(Math.max(left, right)) : 0;
-    $("area").style.top = foot ? `${foot + 12}px` : "";
+    $("area").style.top = foot ? `${streetNameTop(foot, innerHeight, $("area").offsetHeight)}px` : "";
   }
   placeBanner(now);
   $("sleep").hidden = !(p.sleepUntil > 0) || p.held === "dukkan";
@@ -1057,11 +1062,19 @@ function cardsEnd(now: number): typeof cards {
   }
   return cards;
 }
-window.addEventListener("resize", () => {
+let hudWidth = innerWidth, hudHeight = innerHeight;
+function resizeHud(): void {
+  hudWidth = innerWidth;
+  hudHeight = innerHeight;
   cards.at = -1e9;
-  $("way").hidden = true; // the arrow's place belongs to the screen that was; the next picture gives it a new one
-  lastHud = 0; // the cards are drawn anew with the next picture, not in a tenth of a second
-});
+  // Both direction layers still have the previous viewport's coordinates until the next frame.
+  $("way").hidden = true;
+  $("stops").hidden = true;
+  stopsAt = -1e9;
+  $("area").classList.remove("show");
+  lastHud = -1e9;
+}
+window.addEventListener("resize", resizeHud);
 /** What is announced stands between the cards and the message under them; on a small screen where nothing is left between, below the message, and
  *  beside the button when that is in its way. */
 function placeBanner(now: number): void {
@@ -1530,13 +1543,13 @@ function openPanel(name: string, tab = "goals"): void {
     const cv = $<HTMLCanvasElement>("city"),
       box = cv.parentElement!;
     mapK = Math.max(12, Math.min(16, Math.floor(box.clientWidth / (W + 12))));
-    drawCity(cv, w, mapMarks(w, lead), mapK, performance.now());
+    drawCity(cv, w, mapMarks(w, lead, auto), mapK, performance.now());
     box.scrollLeft = cityX(w.player.x, mapK) - box.clientWidth / 2;
     // the rest of the picture comes in while one looks, a strip at each frame
     const ciz = (): void => {
       if (!cv.isConnected || !world) return;
       const more = haritaCiz(world);
-      drawCity(cv, world, mapMarks(world, lead), mapK, performance.now());
+      drawCity(cv, world, mapMarks(world, lead, auto), mapK, performance.now());
       if (more) requestAnimationFrame(ciz);
     };
     requestAnimationFrame(ciz);
@@ -1601,11 +1614,10 @@ $("mini-open").onclick = () => {
 $("panel").addEventListener("click", (e) => {
   const cv = e.target as HTMLElement;
   if (cv.id !== "city" || !world) return;
-  const [x, y] = cityAt(cv as HTMLCanvasElement, e.clientX, e.clientY, mapK);
+  const to = mapTarget(cv as HTMLCanvasElement, world, e.clientX, e.clientY, mapK);
+  if (!to) return;
   closePanel();
-  const durak = durakAt(world, x, y);
-  if (durak) return walk(world, durak.x, durak.y, { kind: "at", x: durak.x, y: durak.y });
-  tapWorld(world, x, y);
+  walk(world, to.x, to.y, to.act ? { kind: "at", x: to.x, y: to.y } : null);
 });
 $("menu-button").onclick = () => {
   if (mode === "play" && !panel && !world?.convo) openPanel("pause");

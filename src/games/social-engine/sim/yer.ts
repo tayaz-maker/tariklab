@@ -50,11 +50,13 @@ export function bagliSemtler(w: World): { is: string[]; gidilen: string[] } {
 }
 /** What has to be fetched before this life can go on: where one is, and where one lives. */
 export const beklenen = (w: World): string[] => [...new Set([burasi(w), evSemti(w)])].filter((id) => !isKnown(id));
+/** A file can open before its street has arrived. Resume on that life only, once both maps are known. */
+export const afterMap = new WeakMap<World, (w: World) => void>();
 /** See to it that the map is the one this life is lived on, and the home the one it has; false while either is still on its way here. */
 export function yerles(w: World, restoring = false): boolean {
   const id = burasi(w),
     ev = evSemti(w);
-  if (!restoring && HERE.id === id && evYeri() === ev) return true;
+  if (!restoring && HERE.id === id && evYeri() === ev && !afterMap.has(w)) return true;
   if (!isKnown(id) || !isKnown(ev)) return false;
   if (HERE.id !== id) lay(id);
   // one pays in the money of the country one is in
@@ -64,6 +66,11 @@ export function yerles(w: World, restoring = false): boolean {
   evKur(ev);
   // Travel swaps the animals after laying the map. Wait until the destination's lists are in place.
   if (!w.areas?.[id]) evcilYerles(w);
+  const finish = afterMap.get(w);
+  if (finish) {
+    afterMap.delete(w);
+    finish(w);
+  }
   return true;
 }
 

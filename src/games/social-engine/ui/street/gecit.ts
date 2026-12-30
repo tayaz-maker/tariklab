@@ -5,6 +5,7 @@ import { hash } from "../../core/rng.ts";
 import { TPM, clockText, minuteOf, todOf } from "../../core/time.ts";
 import { r2 } from "../../core/money.ts";
 import { isWinter } from "../../core/season.ts";
+import { faceLook } from "../../render/folk.ts";
 import { RENK } from "../../render/otobus.ts";
 import { PAINT } from "../../render/wheels.ts";
 import { css } from "../../render/pix.ts";
@@ -59,7 +60,7 @@ function simdi(w: World): { key: string; son: number } | null {
 }
 const BANLIYO = new Set(["Marmaray", "B2", "Başkentray", "İZBAN"]);
 /** Everything its picture needs that does not change on the way. */
-function kur(w: World, key: string): Yol {
+export function journeyScene(w: World, key: string): Yol {
   const p = w.player, y = w.yolda, m = minuteOf(w), nerden = y?.nerden ?? burasi(w), il = ilOf(kayitOf(nerden)?.ilce ?? "kadikoy")?.id ?? "istanbul",
     l = w.npcs.filter((n) => semtiOf(n) === nerden && n.age >= 18), a = Math.floor(hash(w.seed, m, 77) * Math.max(1, l.length)),
     halk: Look[] = Array.from({ length: Math.min(6, l.length) }, (_, i) => l[(a + i * 5) % l.length].look),
@@ -82,7 +83,11 @@ function kur(w: World, key: string): Yol {
   if (tur === "otogar") Object.assign(q, { nereden: sehir(nerden), nereye: sehir(y.to), soz: laf("otogar") });
   if (tur === "taksi") Object.assign(q, { o: soforOf({ who: (il === "varsova" ? PL : 0) + Math.floor(hash(w.seed, m, 80) * 4) })?.look, soz: laf("taksi") });
   if (tur === "araba" || tur === "motor") q.renk = css(PAINT[(benim?.col ?? 0) % PAINT.length]);
-  if (tur === "misafir") Object.assign(q, { o: w.npcs.find((n) => `misafir:${n.id}` === y.how)?.look, renk: css(PAINT[(y.misafir?.araba ?? 3) % PAINT.length]) });
+  if (tur === "misafir") {
+    const host = w.npcs.find((n) => `misafir:${n.id}` === y.how);
+    if (host) q.o = faceLook(host.id, host.look);
+    q.renk = css(PAINT[(y.misafir?.araba ?? 3) % PAINT.length]);
+  }
   // on the way to a place one hears what is said of it there
   const orali = semtOf(y.to)?.yolda;
   if (orali?.length && ["otobus", "dolmus", "metro", "tramvay", "vapur"].includes(tur)) q.soz = orali[Math.floor(hash(w.seed, m, 82) * orali.length)];
@@ -95,7 +100,7 @@ function kur(w: World, key: string): Yol {
     const a = alanOf(y.bus.uc.a), b = alanOf(y.bus.uc.b), hv = HAVALAR[y.bus.uc.hava];
     return { key, tur: "ucak", m0, t0: 0, T: 60, q: { ...q, renk: hv.renk, nereden: a.ad, nereye: b.ad, sayac: undefined }, canli: (v) => {
       const u = v.yolda?.bus?.uc;
-      return !u ? {} : { uc: { adim: u.adim, p: Math.max(0, Math.min(1, (saat(v) - u.bas) / Math.max(1, u.bit - u.bas))), hava: hv.ad, renk: HAVALAR[u.hava].renk, no: u.no, a: alanOf(u.a).kod, b: alanOf(u.b).kod, kalkis: clockText(u.kalkis), rotar: u.rotar && u.yap.includes("rotar") ? u.rotar : undefined, yap: u.yap, bavul: u.bagaj ? u.renk : undefined, cam: u.yer !== "koridor",
+      return !u ? {} : { uc: { adim: u.adim, geri: !!u.geri, p: Math.max(0, Math.min(1, (saat(v) - u.bas) / Math.max(1, u.bit - u.bas))), hava: hv.ad, renk: HAVALAR[u.hava].renk, no: u.no, a: alanOf(u.a).kod, b: alanOf(u.b).kod, kalkis: clockText(u.kalkis), rotar: u.rotar && u.yap.includes("rotar") ? u.rotar : undefined, yap: u.yap, bavul: u.bagaj ? u.renk : undefined, cam: u.yer !== "koridor",
         uyku: !!u.uyku, sarsinti: u.sarsildi !== undefined && saat(v) - u.sarsildi < 5, gise: u.gise ? { ister: u.gise.sira[0], damga: u.gise.damga, dm: u.gise.m === undefined ? 0 : saat(v) - u.gise.m, soru: u.gise.soru } : undefined, pl: alanOf(u.adim === "giris" ? u.b : u.a).ulke === "pl", hat: u.geri ? undefined : u.adim === "sehir" ? b.hat && { ...b.hat, duraklar: [...b.hat.duraklar].reverse() } : a.hat } };
     } };
   }
@@ -189,7 +194,7 @@ export function gecit(w: World | null, dt: number, dur: boolean, sabit: boolean)
     }
     else kapat(!sabit);
   }
-  if (!hal && y) hal = ac(kur(w, y.key));
+  if (!hal && y) hal = ac(journeyScene(w, y.key));
   if (!hal) return;
   const h = hal, sn = Math.min(0.1, dt / 1000);
   h.s += sn;
@@ -222,8 +227,8 @@ export function gecit(w: World | null, dt: number, dur: boolean, sabit: boolean)
     canli = h.canli?.(w),
     // the meter has started before one looks at it, and stops where the fare is
     sayac = (h.tl = canli?.sayac ?? h.tl) === undefined ? undefined : r2(h.tl * (0.42 + 0.58 * Math.min(1, t / VARIS))).toFixed(2).replace(".", ",");
-  if (dur) h.bekle += sn * hizi(t); // somebody asks something: the clock stands, the road does not
-  ciz(h.cv.getContext("2d")!, { nereden: "", nereye: "", ben: w.player.look, halk: [], il: "istanbul", tohum: 1, ...h.q, agiz: canli?.agiz, yer: canli?.yer, uc: canli?.uc, sayac, tur: h.tur, t, s: sabit ? 1 : h.s, hiz: hizi(t), yol: h.son * gidilen(t) + h.bekle * 260, son: h.son + h.bekle * 260, W, H, tod: todOf(m), yagmur, bulut: w.weather.kind === "cloudy", kar: yagmur && kis, kis, pay: h.ust });
+  if (dur && !sabit) h.bekle += sn * hizi(t); // somebody asks something: the clock stands, the road does not
+  ciz(h.cv.getContext("2d")!, { nereden: "", nereye: "", ben: w.player.look, halk: [], il: "istanbul", tohum: 1, ...h.q, agiz: canli?.agiz, yer: canli?.yer, uc: canli?.uc, still: sabit, sayac, tur: h.tur, t, s: sabit ? 1 : h.s, hiz: hizi(t), yol: h.son * gidilen(t) + h.bekle * 260, son: h.son + h.bekle * 260, W, H, tod: todOf(m), yagmur, bulut: w.weather.kind === "cloudy", kar: yagmur && kis, kis, pay: h.ust });
   // what stands below: where to; and whatever has just been said to one (an inspector does not wait until one has arrived)
   const not = h.bitti < 0 && w.toast && w.tick - w.toast.tick < 60 * TPM && w.toast.text !== ilkSoz(h, w) ? w.toast.text : "", kendi = !!(w.yolda?.bus || w.yolda?.misafir),
     metin = kendi ? "" : not || `${h.q.hat ? `${h.q.hat.ad === "TRAMVAY" ? "Tramvay" : h.q.hat.ad} · ` : ""}${h.q.nereye ? buyuk(h.q.nereye) : ""}`;

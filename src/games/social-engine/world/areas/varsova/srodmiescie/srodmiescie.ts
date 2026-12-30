@@ -191,7 +191,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       [60, 21, 94, 26, "Mokotowska"], [94, 15, 101, 26, "Plac Trzech Krzyży"], [101, 13, 119, 26, "Aleje Jerozolimskie"],
       [0, 0, 120, 36, "Śródmieście"],
     ],
-    park: { arabalar: [[26, 23.1, 0], [37, 23.2, 0], [76, 23.2, 0], [88, 23.1, 0]], motorlar: [[24, 12.5, 0], [84, 12.5, 0.2], [112, 23.4, 0]] },
+    park: { arabalar: [[26, 23.1, 0], [39.5, 23.2, 0], [76, 23.2, 0], [88, 23.1, 0]], motorlar: [[24, 12.5, 0], [84, 12.5, 0.2], [112, 23.4, 0]] },
     trafik: [[9, 12, 22, 1], [98, 11, 22, 1]],
     hat: { yeni: true, duraklar: [[29.5, "Dw. Centralny"], [56.5, "Centrum"], [102.8, "Muzeum Narodowe"]], soz: "Cama buğuyla çizdiğin kalbi silecek sandın. Adam yanına bir tane daha çizdi." },
     look: {

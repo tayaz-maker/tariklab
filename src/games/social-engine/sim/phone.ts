@@ -355,12 +355,33 @@ export function answer(w: World, id: number, optId: string): string {
 const payAny = (p: Player, v: number, what = ""): boolean => spend(p, v, what) !== null;
 
 // ---- the bank in one's pocket ------------------------------------------------------------------------------------------------
+/** An EFT always pays one instalment. The amount to deposit and the amount still to earn are different. */
+export function rentPlan(p: Player): { month: number; deposit: number; missing: number } {
+  const month = Math.min(p.rent.owed, p.home.rent || p.rent.owed),
+    deposit = Math.max(0, r2(month - p.fin.bank));
+  return { month, deposit, missing: Math.max(0, r2(deposit - p.money)) };
+}
+
+function rentReminder(p: Player, day: number): string {
+  const { month, deposit, missing } = rentPlan(p),
+    line = ["Kira gecikti", "Kirayı unutma", "Kira hâlâ açık", "Kira yatmadı"][Math.floor(day / 3) % 4],
+    bill = `${line}, borcun ${tl(p.rent.owed)}.`;
+  if (p.fin.bank >= month) return `${bill} Bankam › Kirayı gönder ile ${tl(month)} yolla.`;
+  if (p.money >= month) return `${bill} Elden ${tl(month)} de olur.`;
+  if (missing) return `${bill} EFT için ${tl(missing)} eksik. Tamamlayınca ATM'den yatır.`;
+  return `${bill} ATM'den ${tl(deposit)} yatır, Bankam'dan gönder.`;
+}
+
 export function rentByPhone(w: World): string {
   const p = w.player,
     owed = p.rent.owed;
   if (!owed) return "Kira borcun yok.";
-  const month = Math.min(owed, p.home.rent || owed);
-  if (p.fin.bank < month) return `Hesabında ${tl(p.fin.bank)} var; kira ${tl(month)}. ATM'den yatırıp dene.`;
+  const { month, deposit, missing } = rentPlan(p);
+  if (p.fin.bank < month) {
+    if (missing && p.money >= month) return `Hesabın ekside. Ev sahibine elden ${tl(month)} ödeyebilirsin.`;
+    const before = missing ? `EFT için ${tl(missing)} eksik. Tamamlayınca ` : "";
+    return `${before}ATM'den ${tl(deposit)} yatırıp dene.`;
+  }
   bump(p, "itibar", minuteOf(w) - p.rent.since <= 2 * DAY ? 2 : 0.5);
   p.fin.bank = r2(p.fin.bank - month);
   p.rent.owed = r2(p.rent.owed - month);
@@ -851,7 +872,7 @@ export function phoneMinute(w: World, m: number): void {
   // ---- dates in the calendar ----
   if (m === ph.plan) text(w, "gsm", `Paketiniz bitti. ${tl(PLAN.price)} ile 30 gün konuş, yaz, mahalleden kopma.`, { kind: "paket", opts: [{ id: "yenile", label: `Yenile · ${tl(PLAN.price)}` }], until: m + 20 * DAY });
   if (tod === hm(18, 30) && p.home.rent && p.rent.due - m > DAY && p.rent.due - m <= DAY + 120) text(w, evSahibi(w), `Evladım yarın kira günü, hatırlatayım dedim. ${tl(p.home.rent)}. Elden de olur EFT de olur`);
-  if (tod === hm(11) && p.rent.owed && m - p.rent.since > DAY && (day + 1) % 3 === 0) text(w, evSahibi(w), `Kirayı bekliyorum evladım: ${tl(p.rent.owed)}.`, { kind: "kira", opts: [{ id: "ode", label: "EFT yap" }], until: m + 3 * DAY });
+  if (tod === hm(11) && p.rent.owed && m - p.rent.since > DAY && (day + 1) % 3 === 0) text(w, evSahibi(w), rentReminder(p, day), { kind: "kira", opts: [{ id: "ode", label: "EFT yap" }], until: m + 3 * DAY });
   if (tod === hm(10, 5) && p.fin.loan && p.fin.loan.nextDue - m > DAY && p.fin.loan.nextDue - m <= 2 * DAY) text(w, "banka", `Kredi taksitiniz ${tl(p.fin.loan.instalment)}, vadesi ${dateText(p.fin.loan.nextDue)}. Hesabınızda ${tl(p.fin.bank)} görünüyor.`);
   debts(w, m);
   if (!planOn(w)) return;

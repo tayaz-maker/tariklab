@@ -14,11 +14,12 @@ import { DOLU } from "../core/genelge.ts";
 import { seasonShown } from "../core/season.ts";
 import { BUILDINGS, CANAL, HERE, PROPS, SPOTS, T, VENUES, W, H, tileAt, isOpenAt, venueAt, homeOfTier, isShopRoom } from "../world/district.ts";
 import { marketOpen } from "../sim/street/selvili.ts";
+import { footfall } from "./motion.ts";
 import { falling, onGround, reflection } from "./weather.ts";
 import { daylight } from "./palette.ts";
 import { BOARDS, CH, CW, ROOM, roomSize, paintRoom, plate, roomWindows } from "./buildings.ts";
 import { BX, BY, WAVE, groundOf, paintBlock, quayWall, sea } from "./ground.ts";
-import { type Thing, thing, treeFor } from "./things.ts";
+import { type Thing, thing, treeFor, roomProp } from "./things.ts";
 import { YER } from "./yer.ts";
 import { type Fx, createFx } from "./fx.ts";
 import { SIZE, beam } from "./wheels.ts";
@@ -68,7 +69,8 @@ function piersOf(): [number, number, number][] {
 }
 /** `studio`: a picture of so many of the game's own pixels, one to one, for whoever wants to frame it. */
 export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, number]) {
-  const mc = canvas.getContext("2d")!,
+  // The live viewport is always covered. Only studio cutouts need an alpha channel.
+  const mc = canvas.getContext("2d", { alpha: !!studio })!,
     make = () => {
       const cv = document.createElement("canvas");
       return { cv, c: cv.getContext("2d")! as Ctx };
@@ -88,6 +90,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     pickY = 0,
     lastFlash = -1,
     still = false;
+  let rings: { frame: number; n: number; cv: HTMLCanvasElement; x: number; y: number; w: number; h: number } | undefined;
   const blocks = new Map<string, HTMLCanvasElement>(),
     facades = createFacades(),
     rooms = new Map<string, HTMLCanvasElement>(),
@@ -100,22 +103,26 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
 
   // A shop chair does not change rooms between frames. Keep the anchor, the room and the
   // sprite together. Only the season, a vendor and the player's upgrades can change the picture.
-  const placed = () => PROPS.map((p, i) => ({ p, i }))
+  const placed = () => PROPS.map((p, i) => ({ p, i, room: venueAt(p.x, p.y) }))
     .filter(({ p }) => !(p.k === "rug" || (p.k === "statue" && p.a !== 3) || (p.a && (p.k === "bed" || p.k === "sofa" || p.k === "oven" || p.k === "rack" || p.k in YER))))
-    .map(({ p, i }) => ({
-      p, i, room: venueAt(p.x, p.y),
+    .map(({ p, i, room }) => ({
+      p, i, room, propKey: roomProp(p.k, room),
       x: Math.round((p.k === "lamp" ? p.x : Math.floor(p.x)) * CW),
       y: Math.round((p.k === "lamp" ? p.y : Math.floor(p.y)) * CH),
-      th: p.k === "tree" ? treeFor((p.a ?? 0) + Math.floor(p.x) * 3, [0, 0, 0, 0]) : thing(p.k === "chair" ? "stool" : p.k, p.a ?? 0),
+      // A chair behind a closed door need not be painted to open the game.
+      th: undefined as Thing | undefined,
+      custom: !!HERE.look?.resimler?.[p.k],
     }));
   let props = placed(),
     decorations = createDecorations(),
     piers = piersOf(),
+    stride = footfall(),
     drawn = HERE.n;
-  const visible: typeof props = [];
+  const visible: (typeof props[number] & { th: Thing })[] = [];
   /** Another quarter: its stones, its houses and what stands about are painted afresh, and nothing of the last one is kept. */
   function arrive(): void {
     drawn = HERE.n;
+    stride = footfall();
     groundOf();
     doorsOf();
     backdropOf();
@@ -143,7 +150,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
   function draw(w: World, view: View, t: number, f: Frame): void {
     if (!Wp) resize();
     if (drawn !== HERE.n) arrive();
-    const dt = Math.min(100, Math.max(0, t - lastT));
+    const dt = Math.min(100, Math.max(0, t - lastT)), breeze = still ? 0 : t;
     lastT = t;
     fx.tick(t);
     // the zoom glides, and always comes to rest on a whole number
@@ -208,7 +215,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       y0 = Math.floor(iy / CH) - 1,
       y1 = Math.ceil((iy + ah) / CH) + 1;
     if ((HERE.sea && y1 >= 27) || (x1 >= CANAL[0] && x0 <= CANAL[1])) {
-      const wave = sea(Math.floor(t / 190));
+      const wave = sea(Math.floor(breeze / 260));
       for (let y = Math.floor(iy / WAVE) * WAVE; y < iy + ah; y += WAVE) for (let x = Math.floor(ix / WAVE) * WAVE; x < ix + aw; x += WAVE) c.drawImage(wave, x - ix, y - iy);
     }
     for (let gy = Math.floor(y0 / BY); gy <= Math.floor(y1 / BY); gy++)
@@ -236,8 +243,9 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       for (let x = Math.floor(ix / 6) * 6; x < ix + aw; x += 6) {
         const cx = x / CW;
         if (gaps.some(([a, b]) => cx > a && cx < b)) continue;
-        const h = hash(x, Math.floor(t / 420 + hash(x, 1) * 5), 2);
+        const h = hash(x, Math.floor(breeze / 470 + hash(x, 1) * 5), 2);
         if (h > 0.35) c.fillRect(x - ix, wy + 11 + (h > 0.7 ? 1 : 0), 3 + Math.floor(h * 4), 1);
+        if (h > 0.8) c.fillRect(x - ix + 3, wy + 14, 3, 1);
       }
     }
     c.fillStyle = css(hex("#4f5f94"));
@@ -256,14 +264,14 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     // a wet street: the ground darkens, water stands in the low places and gives the lights back
     const wet = snowing || season[3] > 0.5 ? 0 : raining ? Math.min(1, (m - w.weather.from) / 8 + 0.15) : w.weather.kind === "rain" && m >= w.weather.to && m < w.weather.to + 55 ? 1 - (m - w.weather.to) / 55 : 0;
     if (wet > 0) {
-      const sky = dark > 0.4 ? ["#3a3f86", "#6f7bd0"] : ["#8fb0d8", "#dcecff"];
+      const sky = dark > 0.7 ? ["#46518c", "#9badeb"] : ["#80a9cf", "#dcecff"];
       for (let cy = Math.max(8, y0); cy <= Math.min(H - 1, y1); cy++)
         for (let cx = Math.max(0, x0); cx <= Math.min(W - 1, x1); cx++) {
           const h = hash(cx, cy, 41);
-          if (h > 0.085) continue;
+          if (h > 0.14) continue;
           const k = tileAt(cx, cy);
           if (k !== T.COBBLE && k !== T.PLAZA && k !== T.QUAY && k !== T.ALLEY) continue;
-          const px = X(cx) + 3 + Math.floor(h * 90),
+          const px = X(cx) + 3 + Math.floor(h * 70),
             py = Y(cy) + 5,
             r = Math.round((5 + hash(cx, cy, 43) * 7) * Math.min(1, wet * 1.4));
           if (r < 3) continue;
@@ -278,6 +286,14 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     }
     /** Lights on the water and on wet stone: x, y, width, length, colour, strength. */
     const mirrors: Scene["mirrors"] = [];
+    // A broken path of light, fixed on the water as the camera pans.
+    if (HERE.sea && wy + 12 < ah && !raining) {
+      const sun = Math.max(0, 1 - Math.min(Math.abs(tod - 415), Math.abs(tod - 1140)) / 80);
+      if (sun > 0) for (let u = Math.floor(x0 / 16) * 16 - 4; u < x1 + 2; u += 16) {
+        if (piers.some(([a, b]) => u >= a - 1 && u <= b + 1)) continue;
+        mirrors.push([X(u), wy + 13, 42, 96, "#ffbd8d", sun * 0.48], [X(u) + 2, wy + 15, 17, 76, "#fff3b7", sun * 0.89]);
+      }
+    }
     const reflect = (q: Ctx, much: number): void => {
       const beatNow = still ? 0 : Math.floor(t / 150);
       for (const [x, y, ww, len, col, k] of mirrors) {
@@ -290,7 +306,25 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     };
 
     const sky = { ix, iy, aw, ah, t, still, raining, snowing, season };
-    onGround(c, sky, dayOf(m) === DOLU.gun ? tod : 0);
+    const hailTime = dayOf(m) === DOLU.gun ? tod : 0;
+    if (raining && !snowing && !hailTime) {
+      // The rings keep their shape for 80 ms. Paint the extra margin once
+      // so walking a few pixels still reuses the same ground-fixed layer.
+      const frame = Math.floor(breeze / 80);
+      if (!rings || rings.frame !== frame || rings.n !== HERE.n || rings.w !== aw || rings.h !== ah ||
+          Math.abs(ix - rings.x) > 12 || Math.abs(iy - rings.y) > 12) {
+        const cv = rings?.cv ?? document.createElement("canvas");
+        if (cv.width !== aw + 32 || cv.height !== ah + 32) {
+          cv.width = aw + 32;
+          cv.height = ah + 32;
+        }
+        const ctx = cv.getContext("2d")!;
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        onGround(ctx, { ...sky, ix: ix - 16, iy: iy - 16, aw: cv.width, ah: cv.height }, 0);
+        rings = { frame, n: HERE.n, cv, x: ix, y: iy, w: aw, h: ah };
+      }
+      c.drawImage(rings.cv, rings.x - ix - 16, rings.y - iy - 16);
+    } else if (hailTime) onGround(c, sky, hailTime);
 
     // ---- which room is open ----
     const pv = f.showPlayer || f.decor ? venueAt(w.player.x, w.player.y) : null;
@@ -308,6 +342,12 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     s.fillStyle = "#1c1034";
     const blob = (x: number, y: number, rx: number, ry: number): void => {
       if (!seen(x - rx, y - ry, rx * 2, ry * 2)) return;
+      if (rx === 8 && ry === 3) {
+        // Stamp the identical foot shadow for every pedestrian.
+        s.fillRect(x - 6, y - 2, 12, 5);
+        s.fillRect(x - 8, y - 1, 16, 3);
+        return;
+      }
       for (let j = -Math.ceil(ry); j <= ry; j++) {
         const h = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j / ry) ** 2)));
         if (h > 0) s.fillRect(Math.round(x) - h, Math.round(y) + j, h * 2, 1);
@@ -332,6 +372,8 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     for (const item of props) {
       const { p, room, x, y } = item;
       if (room && room !== openRoom) continue;
+      // Stock props and their shadows fit this margin. Custom landmarks can be much larger.
+      if (!item.custom && (x < ix - 96 || x > ix + aw + 96 || y < iy - 96 || y > iy + ah + 96)) continue;
       if (p.k === "tree") item.th = treeFor((p.a ?? 0) + Math.floor(p.x) * 3, season);
       else if (p.k === "stall") item.th = marketOpen(m) ? thing(p.k, p.a ?? 0) : thing("tarp");
       else if (p.k === "kofte") {
@@ -339,9 +381,9 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         item.th = vendor ? thing("kofte", vendor - 1) : thing("tarp");
       } else if (p.k === "bed") item.th = thing(better.yatak && room?.id === own ? "yatak2" : "bed", p.a ?? 0);
       else if (p.k === "sofa") item.th = thing(better.kanepe && room?.id === own ? "kanepe2" : "sofa", p.a ?? 0);
-      const th = item.th;
+      const th = (item.th ??= thing(item.propKey, p.a ?? 0));
       if (!room) casts(th, x - ix, y - iy);
-      if (seen(x - ix + th.ox, y - iy + th.oy, th.cv.width, th.cv.height)) visible.push(item);
+      if (seen(x - ix + th.ox, y - iy + th.oy, th.cv.width, th.cv.height)) visible.push(item as typeof visible[number]);
     }
     for (const d of decorations) casts(d.th, X(d.x), Y(d.y));
     // what has been put out for the day, if it is one of those
@@ -351,9 +393,9 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       laid = day?.mid || day?.tree ? [...laidOut(day), ...quay] : inDaramcik ? quay : allHere() ? gozler(w.kor, m) : [];
     for (const q of laid) casts(q.th, X(q.x), Y(q.y));
     const foot = (id: string, x: number, y: number): void => {
-      if (venueAt(x, y)) return;
+      if (!seen(X(x) - 40, Y(y) - 30, 80, 60) || venueAt(x, y)) return;
       const [ax, ay] = f.at(id, x, y);
-      blob(X(ax) + 1, Y(ay), 8, 3);
+      blob(X(ax) + 3, Y(ay) + 1, 8, 3);
     };
     for (const n of w.npcs) if (!n.hidden && !n.rides) foot(n.id, n.x, n.y);
     for (const q of w.dogs ?? []) if (!venueAt(q.x, q.y)) blob(X(f.at(q.id, q.x, q.y)[0]), Y(f.at(q.id, q.x, q.y)[1]), 9, 3);
@@ -372,7 +414,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     fx.draw(c, X, Y, t, true);
 
     // ---- marks on the ground: where you are going, what to do next, who you would speak to ----
-    const beat = Math.floor(t / 240) % 2,
+    const beat = Math.floor(breeze / 240) % 2,
       goalAt = f.goal ? goalSpot(f) : null,
       indoors = inside > 0.01 && !!openRoom;
     const marks = (): void => {
@@ -397,7 +439,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       }
       if (f.trail) {
         // studs of light along the pavement, and one running ahead of the rest
-        const lead = Math.floor(t / 130) % 9;
+        const lead = Math.floor(breeze / 130) % 9;
         f.trail.forEach(([x, y], i) => {
           const hot = i === lead,
             gx = X(x),
@@ -432,14 +474,14 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
           gx = X(ax),
           gy = Y(ay);
         c.fillStyle = "#ffc93f";
-        for (let a = 0; a < 20; a++) if ((a + Math.floor(t / 140)) % 5) c.fillRect(gx + Math.round(Math.cos(a * 0.314) * 12), gy + Math.round(Math.sin(a * 0.314) * 7), 2, 1);
+        for (let a = 0; a < 20; a++) if ((a + Math.floor(breeze / 140)) % 5) c.fillRect(gx + Math.round(Math.cos(a * 0.314) * 12), gy + Math.round(Math.sin(a * 0.314) * 7), 2, 1);
       }
     };
     if (!indoors) marks();
 
     // ---- everything that stands up ----
     const scene: Scene = {
-      w, f, m, now, tod, t, dt, dark, raining, wet, season, day, kesik, pv, openRoom, cut,
+      w, f, m, now, tod, t, dt, still, stride, dark, raining, wet, season, day, kesik, pv, openRoom, cut,
       c, ix, iy, X, Y, put, seen, mirrors, nodes: [], within: [], glows: [], headlamps: [], bright: [], late: [],
     };
     const { nodes, within, glows, headlamps, bright, late } = scene;
@@ -448,8 +490,8 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     if (dayOf(m) === DOLU.gun && tod >= DOLU.den && tod < DOLU.e) late.push(() => {
       c.fillStyle = "#e6f0ff";
       for (let i = 0; i < 150; i++) {
-        const life = (t / 420 + hash(i, 7)) % 1,
-          n = Math.floor(t / 420 + hash(i, 7)),
+        const life = (breeze / 420 + hash(i, 7)) % 1,
+          n = Math.floor(breeze / 420 + hash(i, 7)),
           gx = Math.floor(hash(i, n, 3) * aw),
           gy = Math.floor(hash(i, n, 5) * ah),
           up = life < 0.55 ? (0.55 - life) * 260 : Math.sin(((life - 0.55) / 0.45) * Math.PI) * 9;
@@ -490,7 +532,15 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       const on = dark > 0.2 && !!th.lit && !kesik;
       (room ? within : nodes).push({ d, draw: () => {
         c.globalAlpha = fade * (room ? cut[room.id] : 1);
-        c.drawImage(on ? th.lit! : th.cv, tx, ty);
+        const art = on ? th.lit! : th.cv;
+        // Bend the crown, not the trunk. Move only the canvas of a stall or cart.
+        const top = still || room ? 0 : p.k === "tree" ? Math.floor(art.height * 0.52) : p.k === "cart" ? 10 : p.k === "stall" && art.height === 48 ? 20 : 0,
+          lean = top ? Math.round(Math.sin(t / 810 + x * 0.013) * (raining ? 1.4 : 0.74)) : 0;
+        if (!lean) c.drawImage(art, tx, ty);
+        else {
+          c.drawImage(art, 0, 0, art.width, top, tx + lean, ty, art.width, top);
+          c.drawImage(art, 0, top, art.width, art.height - top, tx, ty + top, art.width, art.height - top);
+        }
         if (p.k === "ttable" && tables.has(`${Math.floor(p.x)},${cy}`)) {
           // two friends at one table: out comes the backgammon board
           c.fillStyle = "#6b3f22";
@@ -505,9 +555,11 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       if (on && p.k === "lamp") {
         bright.push([tx + 3, ty + 4, 7, 8]);
         glows.push([tx + 6, ty + 44, 62, "#ffb45a", dark], [tx + 6, ty + 8, 20, "#ffe0a0", dark]);
-        if (wet > 0) mirrors.push([tx + 6, ty + 46, 7, 34, "#ffd48a", wet * dark]);
+        if (wet > 0) mirrors.push([tx + 6, ty + 46, 12, 39, "#ffd48a", wet * Math.min(1, dark + 0.27)]);
         // the lamps along the quay stand in the sea as well
-        if (HERE.sea && p.y > 23.5) mirrors.push([tx + 6, Y(27) + 13, 8, 52, "#ffd48a", dark * 0.9]);
+        if (HERE.sea && p.y > 23.5) {
+          mirrors.push([tx + 6, Y(27) + 13, 17, 69, "#ffbf68", dark * 0.6], [tx + 6, Y(27) + 13, 6, 43, "#fff4c2", dark]);
+        }
       } else if (on && p.k === "pump") {
         bright.push([tx + 4, ty + 2, 11, 11]);
         glows.push([tx + 9, ty + 8, 34, "#ffe0a0", dark], [tx + 9, ty + 42, 46, "#ffb45a", dark * 0.8]);
@@ -571,13 +623,13 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
     // gulls over the water
     if (!raining && dark < 0.6 && HERE.sea)
       for (let i = 0; i < 6; i++) {
-        const a = t / (5200 + i * 700) + i * 2.1,
+        const a = breeze / (5200 + i * 700) + i * 2.1,
           gx = 24 + (i % 3) * 14 + Math.cos(a) * (7 + i),
           gy = 27 + (i % 2) * 4 + Math.sin(a) * (4 + (i % 3));
-        put(gull(Math.floor(t / 170 + i) % 2 === 0), X(gx), Y(gy) - 50);
+        put(gull(Math.floor(breeze / 170 + i) % 2 === 0), X(gx), Y(gy) - 50);
       }
 
-    // ---- lightning, on the stormier of the wet days: two quick pulses, never a strobe ----
+    // A single slow swell of light. No double flash or jump in exposure.
     let flash = 0;
     if (raining && !snowing && hash(dayOf(m), 31, 7) < 0.6) {
       const slot = Math.floor(t / 11000),
@@ -587,7 +639,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
           lastFlash = slot;
           on.flash?.();
         }
-        if (!still) flash = u < 90 ? 0.8 : u < 260 ? 0.12 : u < 340 ? 0.5 : 0.5 * (1 - (u - 340) / 560);
+        if (!still) flash = 0.28 * Math.sin(Math.PI * u / 900) ** 2;
       }
     }
     // ---- light ----
@@ -604,7 +656,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
         l.globalAlpha = 1;
       }
       l.globalCompositeOperation = "lighter";
-      if (mirrors.length) reflect(l, 0.9);
+      if (mirrors.length && dark > 0.1) reflect(l, 0.9);
       const shine = (x: number, y: number, r: number, col: string, k: number): void => {
         if (k <= 0.03 || !seen(x - r, y - r, r * 2, r * 2)) return;
         const p = pool(r, col);
@@ -642,7 +694,7 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
           l.rect(rx, ry, rw, rh);
           l.clip();
           l.globalCompositeOperation = "lighter";
-          const r = 92 + ((Math.floor(t / 130) * 7) % 5) * 2,
+          const r = 92 + ((Math.floor(breeze / 530) * 7) % 5) * 2,
             p = pool(r, "#ffb45a");
           l.globalAlpha = Math.min(1, dark * 1.1) * cut[openRoom.id];
           l.drawImage(p, Math.round(X(ppx) + 7 - p.width / 2), Math.round(Y(ppy) - 10 - p.height / 2));
@@ -663,6 +715,16 @@ export function createRenderer(canvas: HTMLCanvasElement, studio?: [number, numb
       }
       c.globalAlpha = 1;
       c.globalCompositeOperation = "source-over";
+    }
+    // A veil of river mist gathers at dawn, behind the player's outline.
+    const fog = HERE.sea && !openRoom ? Math.max(0, 1 - Math.abs(tod - 402) / 86) : 0;
+    if (fog && wy < ah) {
+      const mist = pool(112, "#a0dbf0");
+      c.globalCompositeOperation = "lighter";
+      c.globalAlpha = fog * 0.22;
+      for (let x = -90; x < aw + 100; x += 156) c.drawImage(mist, x - 78, wy - 89 + Math.round(6 * Math.sin((x + ix) / 50 + breeze / 4100)));
+      c.globalCompositeOperation = "source-over";
+      c.globalAlpha = 1;
     }
     for (const fn of late) fn();
     c.globalAlpha = 1;

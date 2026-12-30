@@ -34,6 +34,7 @@ export const semt: Semt = {
     ground: [
       [2, 9, 118, 13, "COBBLE"], // Söğütlüçeşme Caddesi, and from Altıyol on Bahariye
       [2, 13, 30, 24, "PLAZA"], // İskele Meydanı
+      [22, 13, 29, 15, "ALLEY"], // Rıhtım bus bay. The shelter stands beside it, clear of both bumpers.
       [30, 20, 118, 24, "COBBLE"], // Mühürdar Caddesi, and past Altıyol Moda Caddesi
       [47, 13, 60, 20, "PLAZA"], // Altıyol, where the bull stands
       [33, 3, 38, 9, "PLAZA"], [34, 0, 36, 9, "ALLEY"], // Yeldeğirmeni side of the tram
@@ -101,7 +102,7 @@ export const semt: Semt = {
       ["w.busk", "work", 56.5, 16.5, 0, 1], ["w.simit", "work", 17.5, 21.5, 0, 1], ["w.cicek", "work", 21.5, 15.5, 0, 1], ["w.iskele", "work", 19.4, 28.45, -1, 0], ["w.midye", "work", 75.4, 18.5, -1, 0], ["w.tren", "work", 7.5, 26.3, 0, 1], ["aud0", "aud", 54.5, 18.5, 0, -1], ["aud1", "aud", 56.5, 18.7, 0, -1], ["aud2", "aud", 58.5, 17.5, -1, 0],
       ["feed", "feed", 90.5, 18.5, 1, 0], ["meet0", "meet", 51.5, 17.5, 1, 0], ["meet1", "meet", 52.5, 17.5, -1, 0], ["meet2", "meet", 20.5, 14.5, 0, 1], ["meet3", "meet", 74.5, 15.5, 0, 1], ["meet4", "meet", 73.5, 18.5, 0, 1], ["meet5", "meet", 98.5, 25.5, 0, 1],
     ],
-    solid: [[42, 3, 44, 5], [64, 24, 70, 25], [113, 14, 115, 15], [115, 15, 117, 16], [113, 17, 114, 18], [52, 15, 55, 16], [31, 22, 37, 23], [49, 22, 56, 23], [22, 13, 30, 14]],
+    solid: [[42, 3, 44, 5], [64, 24, 70, 25], [113, 14, 115, 15], [115, 15, 117, 16], [113, 17, 114, 18], [52, 15, 55, 16], [31, 22, 37, 23], [49, 22, 56, 23], [19, 13, 22, 14]],
     lamps: [[7, 12.85], [19, 12.85], [31, 12.85], [43, 12.85], [55, 12.85], [67, 12.85], [82, 12.85], [94, 12.85], [106, 12.85], [117, 12.85], [33, 23.7], [46, 23.7], [62, 23.7], [72, 23.7], [84, 23.7], [96, 23.7], [110, 23.7], [4, 26.4], [14, 26.4], [24, 26.4], [34, 26.4], [44, 26.4], [54, 26.4], [64, 26.4], [74, 26.4], [86, 26.4], [102, 26.4], [114, 26.4], [10, 19], [22, 14], [28, 22], [73.6, 14.4]],
     services: [
       { id: "karakol", label: "Kadıköy Polis Merkezi'ne gir", x: 2.5, y: 9.5 },
@@ -133,7 +134,7 @@ export const semt: Semt = {
       [33, 13, 35, 20, "Güneşlibahçe Sokak"], [35, 18, 41, 20, "Osmanağa Camii avlusu"], [72, 13, 76, 20, "Kadife Sokak"], [88, 13, 106, 20, "Moda Parkı"], [30, 20, 60, 24, "Mühürdar Caddesi"], [60, 20, 118, 24, "Moda Caddesi"], [106, 24, 114, 27, "Tek Pota"], [0, 24, 84, 27, "Rıhtım"], [84, 24, 120, 27, "Moda Sahili"],
       [42, 3, 44, 9, "Söğütlüçeşme bağlantısı"], [111, 13, 113, 20, "Şifa Sokak"], [0, 0, 120, 36, "Kadıköy"],
     ],
-    park: { arabalar: [[100, 23.2, 0], [65, 23.2, 0], [76, 23.2, 0], [80.5, 23.2, 0], [90, 23.2, 0], [106.6, 23.2, 0, 20.8]], motorlar: [[34.6, 12.5, 1.2], [68.6, 12.5, 1.9], [91.6, 12.5, 1.2], [58.6, 21.2, 1.9]] },
+    park: { arabalar: [[100, 23.2, 0], [65.5, 23.2, 0], [76, 23.2, 0], [80.5, 23.2, 0], [90, 23.2, 0], [106.6, 23.2, 0, 20.8]], motorlar: [[34.3, 12.5, 1.2], [65.6, 12.5, 1.9], [91.6, 12.5, 1.2], [58.6, 21.2, 1.9]] },
     trafik: [[71.5, 17, 11, 1], [96, 18, 11, 1], [71.5, 17, 11, 1]],
     look: {
       houses: {
@@ -201,7 +202,7 @@ export const semt: Semt = {
       decor: [
         { k: "metrobus", x: 42, y: 5 }, { k: "metrobusyolu", x: 41.5, y: 9.2 }, { k: "haydarpasa", x: -4.2, y: 39.6 }, { k: "bayrak", x: 13.6, y: 24.2 }, { k: "iskele", x: 16, y: 29.5 }, { k: "modaiskelesi", x: 96.3, y: 37.7 }, { k: "kayalar", x: 85.6, y: 27.9 }, { k: "kayalar", x: 91.4, y: 28.1 }, { k: "kayalar", x: 103.4, y: 28 }, { k: "kayalar", x: 109.6, y: 27.9 }, { k: "kayalar", x: 114.8, y: 28.1 },
         { k: "levha", x: 46.6, y: 13.4, a: 0 }, { k: "levha", x: 61, y: 12.6, a: 1 }, { k: "levha", x: 73.6, y: 20.8, a: 2 }, { k: "levha", x: 37.6, y: 20.8, a: 3 }, { k: "levha", x: 90, y: 20.9, a: 4 }, { k: "saat", x: 48, y: 9.05 }, { k: "rihtimInis", x: 12.25, y: 15.65 }, { k: "falso", x: 66.6, y: 9.05 }, { k: "kupeste", x: 67, y: 25.2 }, { k: "kasa", x: 71.4, y: 9.6 },
-        { k: "afisler", x: 80, y: 20.9 }, { k: "afisler", x: 57, y: 12.6 }, { k: "atkilar", x: 97.6, y: 9.7 }, { k: "atkilar", x: 65, y: 20.6 }, { k: "notice", x: 41.4, y: 9.5 }, { k: "board", x: 15.4, y: 9.8, a: 1 }, { k: "board", x: 19, y: 9.9, a: 0 }, { k: "baliktezgahi", x: 31, y: 20.9 }, { k: "stall", x: 34.6, y: 20.7 }, { k: "kavanozlar", x: 39.6, y: 20.8 }, { k: "dolmus", x: 49.2, y: 22.9 }, { k: "dolmus", x: 52.8, y: 22.9 }, { k: "rihtim", x: 22.32, y: 13.95 }, { k: "duvarresmi", x: 83.35, y: 20.04 }, { k: "ortu", x: 92, y: 24.5 }, { k: "ortu", x: 115.4, y: 24.6 }, { k: "bollard", x: 3.4, y: 26.5 }, { k: "bollard", x: 9, y: 26.5 }, { k: "bollard", x: 30, y: 26.5 }, { k: "bollard", x: 44, y: 26.5 },
+        { k: "afisler", x: 80, y: 20.9 }, { k: "afisler", x: 57, y: 12.6 }, { k: "atkilar", x: 97.6, y: 9.7 }, { k: "atkilar", x: 65, y: 20.6 }, { k: "notice", x: 41.4, y: 9.5 }, { k: "board", x: 15.4, y: 9.8, a: 1 }, { k: "board", x: 19, y: 9.9, a: 0 }, { k: "baliktezgahi", x: 31, y: 20.9 }, { k: "stall", x: 34.6, y: 20.7 }, { k: "kavanozlar", x: 39.6, y: 20.8 }, { k: "dolmus", x: 49.2, y: 22.9 }, { k: "dolmus", x: 52.8, y: 22.9 }, { k: "rihtim", x: 19.35, y: 13.95 }, { k: "duvarresmi", x: 83.35, y: 20.04 }, { k: "ortu", x: 92, y: 24.5 }, { k: "ortu", x: 115.4, y: 24.6 }, { k: "bollard", x: 3.4, y: 26.5 }, { k: "bollard", x: 9, y: 26.5 }, { k: "bollard", x: 30, y: 26.5 }, { k: "bollard", x: 44, y: 26.5 },
         { k: "flowers", x: 91, y: 13.6, a: 0 }, { k: "flowers", x: 101, y: 13.4, a: 2 }, { k: "flowers", x: 103.4, y: 19.2, a: 1 }, { k: "flowers", x: 89, y: 19.2, a: 0 }, { k: "flowers", x: 91, y: 24.3, a: 1 }, { k: "flowers", x: 102.6, y: 24.3, a: 2 }, { k: "pot", x: 63.6, y: 9.45, a: 3 }, { k: "pot", x: 60.4, y: 9.45, a: 5 }, { k: "pot", x: 107.6, y: 9.45, a: 2 }, { k: "pot", x: 113.6, y: 9.45, a: 4 },
       ],
       boats: [[41, 28.2, 0], [62, 28.4, 1], [78, 28.2, 2]],

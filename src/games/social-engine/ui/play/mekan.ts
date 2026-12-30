@@ -8,6 +8,7 @@ import { icerdekiler, kapali, mekanOf } from "../../sim/play/mekan.ts";
 import { HERE, buildingById } from "../../world/district.ts";
 import type { Mekan, Tur } from "../../world/areas/mekan.ts";
 import { LADY } from "../../render/folk.ts";
+import { roomCity } from "../../render/buildings.ts";
 import { CLEAR, Pix, blend, dk, hex, lt, type Ink } from "../../render/pix.ts";
 import { resim, tabelasiz } from "../../render/resim.ts";
 import { satildiMi } from "../../sim/yer.ts";
@@ -98,7 +99,7 @@ const IC: Partial<Record<Tur, (g: Pix, e: Ekip) => Sahne>> = {
     };
   },
   kulup: (g, e) => {
-    g.r(0, 0, W, 48, c("#10103a"));
+    g.r(0, 0, W, H, c("#10103a"));
     const renk = ["#ff2f9e", "#2fd6ff", "#ffd23f", "#7a4dff", "#2fe08a"];
     for (let x = 0, i = 0; x < W; x += 11, i++) for (let y = 3, j = 0; y < 42; y += 8, j++) g.r(x + 1, y, 9, 6, blend(c("#10103a"), c(renk[(i + j * 2 + e.tohum) % 5]), hash(i, j, e.tohum) < 0.42 ? 0.62 : 0.16));
     // the booth
@@ -475,23 +476,43 @@ IC.carsi = (g, e) => {
 };
 /** From the rail of the upper deck: a shore that goes by, a gull that does not. */
 IC.vapurturu = (g, e) => {
-  for (let y = 0; y < 34; y++) g.r(0, y, W, 1, blend(c("#5ab4ec"), c("#ffd8a8"), y / 38));
-  // the bridge, the hills, the houses on the water
-  for (let x = 0; x < W; x++) {
-    const u = (x - 88) / 88;
-    g.p(x, Math.round(6 + u * u * 10), c("#8a94b0")).p(x, 17, c("#6a7490")).p(x, 18, c("#6a7490"));
-    if (x % 5 === 0) g.r(x, Math.round(6 + u * u * 10), 1, 17 - Math.round(6 + u * u * 10), c("#a8b0c8"));
+  if (roomCity() === "varsova") {
+    // Looking back towards the castle above the Vistula. A tram is crossing the low bridge.
+    for (let y = 0; y < 34; y++) g.r(0, y, W, 1, blend(c("#63abe0"), c("#ffe8be"), y / 36));
+    g.r(0, 30, W, 9, c("#55735f")).r(0, 39, W, 14, c("#558e92"));
+    distant(g, "rynek", 6, 31, 6);
+    distant(g, "zamek", 45, 29, 7);
+    for (let i = 0; i < 45; i++) {
+      const x = (i * 37) % W;
+      g.e(x, 33 + (i % 3), 4, 2 + (i % 4), c(i % 2 ? "#397252" : "#70984e"));
+      g.r(x, 39 + i % 14, 3, 1, c(i % 2 ? "#70b9ba" : "#3d838b"));
+    }
+    for (let x = 99; x < W; x += 27) g.r(x, 22, 5, 17, c("#988780")).r(x - 1, 21, 7, 3, c("#5a5963")).r(x, 12, 1, 8, c("#535462"));
+    g.r(86, 20, 90, 3, c("#58706e")).r(86, 19, 90, 1, c("#d5dbd3")).r(99, 13, 77, 1, c("#697084"));
+    for (const x of [120, 135]) {
+      g.r(x, 14, 14, 5, c("#ffd243")).r(x, 18, 14, 1, c("#c62846"));
+      for (let u = 1; u < 13; u += 4) g.r(x + u, 15, 3, 2, c("#41354d"));
+    }
+  } else {
+    // the bridge, the hills, the houses on the water
+    g.r(0, 34, W, 3, c("#4f8a56"));
+    for (let y = 0; y < 34; y++) g.r(0, y, W, 1, blend(c("#5ab4ec"), c("#ffd8a8"), y / 38));
+    for (let x = 0; x < W; x++) {
+      const u = (x - 88) / 88;
+      g.p(x, Math.round(6 + u * u * 10), c("#8a94b0")).p(x, 17, c("#6a7490")).p(x, 18, c("#6a7490"));
+      if (x % 5 === 0) g.r(x, Math.round(6 + u * u * 10), 1, 17 - Math.round(6 + u * u * 10), c("#a8b0c8"));
+    }
+    for (const x of [12, 160]) g.r(x, 2, 4, 28, c("#7a84a0")).r(x, 2, 1, 28, c("#9aa4c0"));
+    for (let x = 0; x < W; x++) g.r(x, 26 - Math.round(4 * Math.sin(x / 17 + 1) + 2 * Math.sin(x / 7)), 1, 12, c("#4f8a56")).p(x, 26 - Math.round(4 * Math.sin(x / 17 + 1) + 2 * Math.sin(x / 7)), c("#6aa86a"));
+    for (let i = 0; i < 9; i++) {
+      const x = 4 + i * 19, h = 7 + ((i * 7) % 4), k = c(["#c8483a", "#f4e8d8", "#e8c878", "#a8c8d8", "#e8a8a0"][i % 5]);
+      g.r(x, 36 - h, 14, h, k).r(x - 1, 34 - h, 16, 2, c("#8a4a38"));
+      for (let j = 0; j < 4; j++) g.r(x + 1 + j * 3, 38 - h, 2, 3, c("#3a4a6a"));
+      g.r(x, 36, 14, 1, c("#e8dcc8"));
+    }
+    g.r(0, 37, W, 16, c("#2f7fa8"));
+    for (let i = 0; i < 40; i++) g.r((i * 31) % W, 38 + (i * 7) % 14, 4 + (i % 4), 1, c(i % 3 ? "#4a9ac0" : "#bfe8f4"));
   }
-  for (const x of [12, 160]) g.r(x, 2, 4, 28, c("#7a84a0")).r(x, 2, 1, 28, c("#9aa4c0"));
-  for (let x = 0; x < W; x++) g.r(x, 26 - Math.round(4 * Math.sin(x / 17 + 1) + 2 * Math.sin(x / 7)), 1, 12, c("#4f8a56")).p(x, 26 - Math.round(4 * Math.sin(x / 17 + 1) + 2 * Math.sin(x / 7)), c("#6aa86a"));
-  for (let i = 0; i < 9; i++) {
-    const x = 4 + i * 19, h = 7 + ((i * 7) % 4), k = c(["#c8483a", "#f4e8d8", "#e8c878", "#a8c8d8", "#e8a8a0"][i % 5]);
-    g.r(x, 36 - h, 14, h, k).r(x - 1, 34 - h, 16, 2, c("#8a4a38"));
-    for (let j = 0; j < 4; j++) g.r(x + 1 + j * 3, 38 - h, 2, 3, c("#3a4a6a"));
-    g.r(x, 36, 14, 1, c("#e8dcc8"));
-  }
-  g.r(0, 37, W, 16, c("#2f7fa8"));
-  for (let i = 0; i < 40; i++) g.r((i * 31) % W, 38 + (i * 7) % 14, 4 + (i % 4), 1, c(i % 3 ? "#4a9ac0" : "#bfe8f4"));
   // the gull, and what it is after
   g.l(108, 12, 112, 15, c("#ffffff")).l(112, 15, 117, 11, c("#ffffff")).e(112, 16, 3, 1.4, c("#f4f4ff")).p(115, 16, c("#ffb03a")).p(104, 18, c("#c98a4a"));
   doseme(g, 53, "#c89a6a", "#b0845a");
@@ -501,29 +522,38 @@ IC.vapurturu = (g, e) => {
   const l = e.halk;
   return { kisiler: [...(l[0] ? [[l[0], 122, 66, { dir: 1, pose: "talk" }] as Kisi] : []), [e.ben, 62, 67, { dir: 1, pose: "talk" }], ...(l[1] ? [[l[1], 24, 66, { dir: 1, pose: "idle" }] as Kisi] : [])] };
 };
-/** From the bench of the carriage: a fringe above, a horse's back in front, the island on both sides. */
+/** A view from the carriage through a fringed canopy. */
 IC.fayton = (g, e) => {
   const at = e.devir !== "elektrik";
   for (let y = 0; y < 34; y++) g.r(0, y, W, 1, blend(c("#52b0ea"), c("#ffe6c0"), y / 40));
-  // the sea between the pines, the other shore on it
-  g.r(0, 27, W, 8, c("#2f8fb4"));
-  for (let i = 0; i < 24; i++) g.r((i * 23) % W, 28 + (i * 5) % 7, 4, 1, c("#8fd4e4"));
-  for (let x = 96; x < W; x += 6) g.r(x, 25 - (x % 5), 5, 3 + (x % 5), c("#9ab0cc"));
-  // the ground and the road that goes up between them
-  for (let y = 34; y < H; y++) {
-    const v = (y - 34) / 36, sol = Math.round(82 - v * 62), sag = Math.round(94 + v * 62);
-    g.r(0, y, W, 1, c(y % 3 ? "#7aa84a" : "#86b454")).r(sol, y, sag - sol, 1, c(y % 5 ? "#d2b48c" : "#c4a47c"));
-    g.r(sol, y, 1 + Math.round(v * 3), 1, c("#f0e2c8")).r(sag - Math.round(v * 3), y, 1 + Math.round(v * 3), 1, c("#f0e2c8"));
-  }
-  // a wooden house with a tower on the left, bougainvillea over its wall
-  g.r(4, 10, 44, 30, c("#f6ead6")).r(4, 9, 44, 2, c("#8a4a38")).r(12, 0, 14, 11, c("#fff4e2")).r(10, 0, 18, 1, c("#8a4a38"));
-  for (let y = 13; y < 40; y += 3) g.r(4, y, 44, 1, c("#e4d2b8"));
-  for (const [x, y] of [[8, 15], [18, 15], [28, 15], [38, 15], [8, 27], [38, 27], [16, 3]] as const) g.r(x - 1, y - 1, 8, 9, c("#3f7f6a")).r(x + 1, y, 4, 7, c("#5a90b0"));
-  g.r(21, 27, 10, 13, c("#7a4a30")).r(20, 26, 12, 1, c("#8a4a38"));
-  for (let i = 0; i < 40; i++) g.e(2 + (i * 7) % 50, 36 + (i * 11) % 9, 2.4, 2, c(["#d8408a", "#f05aa0", "#4f8a3f"][i % 3]));
-  // stone pines on the right
-  for (const [x, y, r] of [[128, 14, 13], [158, 9, 17], [112, 22, 8]] as const) {
-    g.r(x - 1, y, 3, 40 - y, c("#7a4a34")).e(x, y, r, r * 0.46, c("#3f7a44")).e(x - 2, y - 2, r * 0.72, r * 0.26, c("#5f9c50"));
+  if (roomCity() === "varsova") {
+    // The old square through the opening below the carriage canopy.
+    g.r(0, 7, W, 32, c("#99caeb")).r(0, 39, W, 31, c("#ad938a"));
+    for (let y = 40; y < H; y += 4) for (let x = y % 8; x < W; x += 9) g.r(x, y, 8, 3, c((x + y) % 3 ? "#d5ba9d" : "#bda48f"));
+    distant(g, "rynek", 0, 43, 4);
+    distant(g, "zamek", 103, 43, 5);
+    distant(g, "kolumna", 63, 48, 3);
+  } else {
+    // the sea between the pines, the other shore on it
+    g.r(0, 27, W, 8, c("#2f8fb4"));
+    for (let i = 0; i < 24; i++) g.r((i * 23) % W, 28 + (i * 5) % 7, 4, 1, c("#8fd4e4"));
+    for (let x = 96; x < W; x += 6) g.r(x, 25 - (x % 5), 5, 3 + (x % 5), c("#9ab0cc"));
+    // the ground and the road that goes up between them
+    for (let y = 34; y < H; y++) {
+      const v = (y - 34) / 36, sol = Math.round(82 - v * 62), sag = Math.round(94 + v * 62);
+      g.r(0, y, W, 1, c(y % 3 ? "#7aa84a" : "#86b454")).r(sol, y, sag - sol, 1, c(y % 5 ? "#d2b48c" : "#c4a47c"));
+      g.r(sol, y, 1 + Math.round(v * 3), 1, c("#f0e2c8")).r(sag - Math.round(v * 3), y, 1 + Math.round(v * 3), 1, c("#f0e2c8"));
+    }
+    // a wooden house with a tower on the left, bougainvillea over its wall
+    g.r(4, 10, 44, 30, c("#f6ead6")).r(4, 9, 44, 2, c("#8a4a38")).r(12, 0, 14, 11, c("#fff4e2")).r(10, 0, 18, 1, c("#8a4a38"));
+    for (let y = 13; y < 40; y += 3) g.r(4, y, 44, 1, c("#e4d2b8"));
+    for (const [x, y] of [[8, 15], [18, 15], [28, 15], [38, 15], [8, 27], [38, 27], [16, 3]] as const) g.r(x - 1, y - 1, 8, 9, c("#3f7f6a")).r(x + 1, y, 4, 7, c("#5a90b0"));
+    g.r(21, 27, 10, 13, c("#7a4a30")).r(20, 26, 12, 1, c("#8a4a38"));
+    for (let i = 0; i < 40; i++) g.e(2 + (i * 7) % 50, 36 + (i * 11) % 9, 2.4, 2, c(["#d8408a", "#f05aa0", "#4f8a3f"][i % 3]));
+    // stone pines on the right
+    for (const [x, y, r] of [[128, 14, 13], [158, 9, 17], [112, 22, 8]] as const) {
+      g.r(x - 1, y, 3, 40 - y, c("#7a4a34")).e(x, y, r, r * 0.46, c("#3f7a44")).e(x - 2, y - 2, r * 0.72, r * 0.26, c("#5f9c50"));
+    }
   }
   if (at) {
     // the horse: a back, a neck, two ears that listen
@@ -604,7 +634,12 @@ export function disari(g: Pix, e: Ekip, q: Pick<Mekan, "tur" | "yer"> & { yakin?
   }
   // what stands there on the street, seen from close by
   const L = HERE.look, bina = L?.houses[q.yer], ad = bina?.anit ?? q.yer, ilk = L?.resimler?.[ad], res = ilk && q.benim ? tabelasiz(ilk) : ilk;
-  if (res) {
+  if (q.tur === "sahne" && roomCity() === "varsova" && (ad === "syrenka" || ad === "mural")) {
+    if (ad === "syrenka") {
+      distant(g, "rynek", 45, 50, 3, t);
+      distant(g, ad, 74, 62, 2, t);
+    } else distant(g, ad, 65, 55, 3, t);
+  } else if (res) {
     // (what is small is gone up to: twice as large)
     const s = resim(res), r = t === "gun" ? s.g : (s.lit ?? s.g), z = q.yakin && r.w <= 92 && r.h <= 42 ? 2 : 1, x0 = Math.round(W / 2 - (r.w * z) / 2) + (z > 1 ? 8 : 0),
       // a name that the upper edge would cut through is let down on to the pavement by as much as it takes
@@ -632,6 +667,66 @@ function ev(g: Pix, _ad: string, h: NonNullable<NonNullable<typeof HERE.look>["h
   if (t !== "gun") for (const x of [60, 114]) hale(g, x, 48, 26, c("#ffd98a"), 0.26);
 }
 
+/** The same castle and tenements that stand on the district plan, seen at a distance. */
+function distant(g: Pix, name: string, left: number, bottom: number, scale: number, t: Saat = "gun"): void {
+  const def = HERE.look?.resimler?.[name];
+  if (!def) return;
+  const s = resim(def), p = t === "gun" ? s.g : s.lit ?? s.g;
+  for (let y = 0; y < p.h; y += scale) for (let x = 0; x < p.w; x += scale) {
+    const ink = p.at(x, y);
+    if (ink !== CLEAR) g.p(left + x / scale, bottom - Math.ceil(p.h / scale) + y / scale, t === "gece" ? blend(ink, c("#1c1244"), 0.3) : ink);
+  }
+}
+
+/** Dress only the room behind the actors, leaving their poses, table and order untouched. */
+function warsawScene(g: Pix, q: Pick<Mekan, "tur" | "yer">): void {
+  if (q.tur === "bar" || q.tur === "kulup") {
+    const bar = q.tur === "bar", end = bar ? 93 : W;
+    for (let y = 0; y < 46; y += 5) for (let x = y % 2 ? -6 : 0; x < end; x += 12) {
+      if (!bar && x > 52 && x < 116) continue;
+      g.r(x, y, Math.min(end - x, 11), 4, c((x + y) % 3 ? "#613045" : "#793945"));
+    }
+    for (const x of bar ? [8, 34, 60] : [12, 136]) {
+      g.r(x, 6, 22, 26, c("#271634")).r(x + 1, 7, 20, 24, c("#f9d99b")).r(x + 2, 8, 18, 22, c(x % 5 ? "#365487" : "#aa2e5f"));
+      g.e(x + 11, 17, 8, 8, c("#191330")).e(x + 11, 17, 3, 3, c("#fb8b6e")).r(x + 4, 27, 14, 1, c("#fff3c6"));
+      hale(g, x + 11, 14, 19, c("#fd5ab7"), 0.25);
+    }
+    ampuller(g, 0, end, 2, "#ffb467", "#ff83c0", 10);
+  } else if (q.tur === "atolye") {
+    // Praga's radio bench and the print shop off Chmielna.
+    const radio = q.yer === "prg.tamir";
+    g.r(8, 4, 91, 24, c("#2e3c47"));
+    for (const x of [10, 32, 54, 76]) {
+      g.r(x, 8, 20, 16, c(radio ? "#ac664b" : "#eadcbc")).r(x + 2, 10, 16, 12, c(radio ? "#472738" : "#47888b"));
+      if (radio) g.e(x + 7, 16, 4, 4, c("#dcac6a")).r(x + 12, 12, 5, 2, c("#9ae6ed")).r(x + 13, 18, 3, 3, c("#e4d4c0"));
+      else g.l(x + 2, 21, x + 15, 10, c("#fff6da")).e(x + 14, 18, 3, 3, c("#e99a51"));
+    }
+  } else if (q.tur === "racon") {
+    // The back table in Praga looks out on the courtyard.
+    g.r(0, 0, W, 43, c("#995e52"));
+    for (const x of [10, 52, 112, 142]) g.r(x, 3, 20, 26, c("#efc597")).r(x + 2, 5, 16, 21, c("#425571")).r(x + 9, 5, 2, 21, c("#f8d0ab")).r(x, 12, 20, 2, c("#f8d0ab"));
+    g.r(76, 18, 26, 28, c("#3d3042")).e(89, 18, 13, 13, c("#3d3042"));
+    ampuller(g, 0, W, 3, "#ffe0a8", "#ffb080", 12);
+    hale(g, 88, 36, 48, c("#ffcf70"), 0.3);
+  } else if (q.tur === "sinema") {
+    // The matinee is a city film.
+    g.r(31, 6, 114, 32, c("#787398")).r(31, 30, 114, 8, c("#2c2a4e")).e(112, 14, 6, 6, c("#ffe0af"));
+    for (let x = 31; x < 142; x += 7) g.r(x, 20 - x % 6, 6, 10 + x % 6, c("#433464")).r(x + 2, 24, 1, 2, c("#f2c495"));
+    g.r(78, 19, 20, 12, c("#332d57")).r(82, 12, 12, 9, c("#332d57")).r(85, 9, 6, 4, c("#332d57")).r(87, 6, 2, 5, c("#332d57"));
+    for (let y = 7; y < 37; y += 4) isik(g, 31, y, 114, 1, c("#e2deff"), 0.15);
+  }
+}
+
+/** Paint the backdrop alone before stamping its cast and foreground. */
+export function venueBackdrop(g: Pix, e: Ekip, q: Pick<Mekan, "tur" | "yer">, t: Saat, closed: boolean, mine: boolean): Sahne {
+  const pl = roomCity() === "varsova", outdoor = pl && q.tur === "sahne" && (q.yer === "syrenka" || q.yer === "prg.mural"),
+    inside = closed || outdoor || (q.tur === "fayton" && e.devir === "dur") || (DISARIDA.has(q.tur) && HERE.look?.resimler?.[HERE.look.houses[q.yer]?.anit ?? q.yer]) ? undefined : IC[q.tur];
+  if (!inside) return disari(g, e, { ...q, benim: mine }, t);
+  const scene = inside(g, e);
+  if (pl) warsawScene(g, q);
+  return scene;
+}
+
 /** The picture at the head of its page; "" for a door that is shut. */
 export function mekanPic(w: World, id: string): string {
   const q = mekanOf(w, id), m = minuteOf(w);
@@ -639,7 +734,7 @@ export function mekanPic(w: World, id: string): string {
   const p = w.player, ben = p.look, l = icerdekiler(w, q), t = saatOf(todOf(m)), kapi = !!kapali(w, q), masasi = p.masa?.y === q.id ? p.masa : undefined, benim = satildiMi(w, q.yer),
     e: Ekip = { ben, halk: l.map((n) => n.look), sise: masasi?.sise ?? 0, konuk: !!masasi?.konuk, tohum: hashStr(q.id) % 997, devir: faytonDevri(m) };
   return `<img class="masa" alt="" src="${keep(`mk|${q.id}|${benim ? "b" : ""}${q.tur === "fayton" ? e.devir : ""}${t}|${kapi}|${e.sise}|${e.konuk}|${l.map((n) => n.id).join()}|${Object.values(ben).join()}`, () => {
-    const g = new Pix(W, H), ic = kapi || (q.tur === "fayton" && e.devir === "dur") || (DISARIDA.has(q.tur) && HERE.look?.resimler?.[HERE.look.houses[q.yer]?.anit ?? q.yer]) ? undefined : IC[q.tur], s = ic ? ic(g, e) : disari(g, e, { ...q, benim }, t), cv = backdrop(g), x = cv.getContext("2d")!;
+    const g = new Pix(W, H), s = venueBackdrop(g, e, q, t, kapi, benim), cv = backdrop(g), x = cv.getContext("2d")!;
     for (const [look, kx, ayak, o] of s.kisiler) stamp(x, look, kx, ayak, o);
     if (s.on) {
       const f = new Pix(W, H);

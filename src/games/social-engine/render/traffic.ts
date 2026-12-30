@@ -150,7 +150,7 @@ export function queueTraffic(scene: Scene, traffic: Vehicle[]): void {
       step = q.c.k === "fayton" ? (Math.abs(q.c.v) > 0.15 ? Math.floor(w.tick / 5) % 4 : 1) : bike && q.who ? pedalStep(w.tick, q.c.v, !q.me || (!w.player.brake && !!(w.player.mx || w.player.my))) : 0,
       s = sight(q.c.k, q.c.col, q.a, q.load, mod, step),
       r = q.who && two ? riding(q.who, q.c.k, q.c.col, q.a, season[3] > 0.5, q.load, q.me, mod, step) : null,
-      shake = !bike && q.c.k !== "fayton" && q.who && Math.abs(q.c.v) < 0.2 && Math.floor(t / 90) % 2 ? 1 : 0, // an engine turning over
+      shake = !scene.still && !bike && q.c.k !== "fayton" && q.who && Math.abs(q.c.v) < 0.2 && Math.floor(t / 90) % 2 ? 1 : 0, // an engine turning over
       paint = (): void => c.drawImage(r ? r.cv : s.all, r ? vx - HX : vx + s.ox, (r ? vy - HY : vy + s.oy) - shake);
     if (q.c.mod?.includes("neon") && dark > 0.12) {
       // a light of its own on the ground under it
@@ -160,7 +160,7 @@ export function queueTraffic(scene: Scene, traffic: Vehicle[]): void {
     const siren = q.c.k === "ekip" || q.c.k === "ambulans" || q.c.k === "itfaiye";
     if (siren) {
       // red, blue, red: over the roofs and on the walls; blue and blue where it is not the police
-      const beat2 = Math.floor(t / 130) % 2,
+      const beat2 = scene.still ? 0 : Math.floor(t / 680) % 2,
         rx = Math.round(-Math.sin(q.a) * 5) * (beat2 ? 1 : -1),
         col = beat2 ? "#4a7aff" : q.c.k === "ekip" ? "#ff3a4a" : "#9ac0ff";
       if (q.c.k === "ekip") bright.push([vx - 8, vy - 22, 16, 5]);
@@ -179,7 +179,7 @@ export function queueTraffic(scene: Scene, traffic: Vehicle[]): void {
       }
       if (r?.ring) c.drawImage(r.ring, vx - HX, vy - HY - shake);
       else c.drawImage(s.ring, vx + s.ox - 1, vy + s.oy - 1 - shake);
-      c.drawImage(arrow("#ff4fa3"), vx - 6, vy - (two ? 62 : 46) + (Math.floor(t / 320) % 2));
+      c.drawImage(arrow("#ff4fa3"), vx - 6, vy - (two ? 62 : 46) + (scene.still ? 0 : Math.floor(t / 320) % 2));
     });
   }
 }

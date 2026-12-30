@@ -83,17 +83,26 @@ export function mountCreator(on: { start: (b: Birth) => void; leave: () => void 
 
   function portrait(): void {
     const c = $<HTMLCanvasElement>("preview").getContext("2d")!;
-    c.fillStyle = "#4a2f86";
-    c.fillRect(0, 0, 40, 54);
-    c.fillStyle = "#3b2470";
-    for (let y = 0; y < 44; y += 4) for (let x = (y / 4) % 2 ? 2 : 0; x < 40; x += 4) c.fillRect(x, y, 2, 2);
-    c.fillStyle = "#d9a86c";
-    c.fillRect(0, 43, 40, 11);
-    c.fillStyle = "#b98550";
-    for (let x = 0; x < 40; x += 10) c.fillRect(x, 43, 1, 11);
-    c.fillRect(0, 48, 40, 1);
-    c.fillStyle = "rgba(28,16,52,0.35)";
-    c.fillRect(11, 49, 18, 3);
+    // The mirror in the hall, with stepped lights and a striped rug at the player's feet.
+    const tile = (x: number, y: number, w: number, h: number, color: string): void => {
+      c.fillStyle = color;
+      c.fillRect(x, y, w, h);
+    };
+    tile(0, 0, 40, 54, "#33205b");
+    tile(4, 2, 32, 43, "#110a24");
+    tile(6, 4, 28, 39, "#57498f");
+    tile(6, 4, 28, 12, "#8272bf");
+    for (const x of [1, 36]) for (let y = 3; y < 42; y += 6) {
+      tile(x, y, 3, 3, "#d25c7a");
+      tile(x, y, 2, 2, "#fff2d0");
+    }
+    for (let i = 0; i < 9; i++) tile(6 + i, 12 - i, 2, 1, "#b9aede");
+    tile(0, 43, 40, 11, "#b96f47");
+    for (let i = 0; i < 40; i += 8) tile(i, 44, 7, 10, "#d9a86c");
+    tile(1, 48, 38, 4, "#ffcd85");
+    tile(3, 46, 34, 7, "#992755");
+    tile(5, 47, 30, 5, "#e85674");
+    tile(11, 49, 18, 2, "#72214d");
     c.drawImage(person(look, { dir: 0, pose: "idle", step: 0 }), 20 - FW / 2, 52 - FH + 1);
   }
 

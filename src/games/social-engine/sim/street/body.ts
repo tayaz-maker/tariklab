@@ -1,7 +1,7 @@
 // Ground footprints of the block models in render/wheels.ts, before the screen's vertical foreshortening.
 import { minuteOf } from "../../core/time.ts";
 import type { Npc, World } from "../../core/types.ts";
-import { HERE, T, isOpen, roomAt, tileAt } from "../../world/district.ts";
+import { FIRST, HERE, T, isOpen, roomAt, tileAt } from "../../world/district.ts";
 import { SHOWN } from "../../world/street/garage.ts";
 import { gorusNow } from "../crime/gorus.ts";
 import { olayDef } from "../people/olay.ts";
@@ -24,6 +24,11 @@ type Box = Shape & { u: number; v: number; rx: number; ry: number };
 function box(k: string, a: number): Box {
   const u = Math.cos(a), v = Math.sin(a), s = sizes[k] ?? car;
   return { ...s, u, v, rx: Math.abs(u) * s.length + Math.abs(v) * s.width, ry: Math.abs(v) * s.length + Math.abs(u) * s.width };
+}
+
+/** A parked vehicle must leave the whole track clear, even if it stops at an angle. */
+export function blocksTracks(k: string, y: number, a: number): boolean {
+  return (HERE.id === FIRST || !!HERE.hat) && Math.abs(y - 10.85) < 0.5 + box(k, a).ry;
 }
 
 /** Overlap on all four separating axes. Exactly touching leaves room to slide alongside. */

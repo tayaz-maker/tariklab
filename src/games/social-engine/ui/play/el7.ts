@@ -6,7 +6,6 @@ import { GOLF, KANAT, YELKEN, cember, cekis, esinti, kapali, ruzgar, saha, type 
 import { pul } from "./el3.ts";
 import { TEN, label, r, uzuv, type Ressam } from "./ressam.ts";
 
-type Ctx = CanvasRenderingContext2D;
 const KOYU = "#120a24";
 let sac = "#4a2a1a", ust = "#ff4fa3", dron = false;
 const SAC = ["#2a1c1a", "#4a2a1a", "#7a4a24", "#d8a848", "#8a2f1a", "#8a8a96", "#e8e4ee", "#5a2f7a"];
@@ -109,19 +108,39 @@ export const kanatRessam: Ressam = {
       return;
     }
     for (let y = 0; y < 98; y++) g.r(0, y, 168, 1, blend(hex("#4aa8e8"), hex("#ffe0b0"), Math.min(1, y / 90)));
+    for (const [x, y] of [[4, 11], [80, 25], [148, 40]]) {
+      g.e(x + 11, y, 10, 3, hex("#e8f2fc")).e(x + 18, y - 2, 7, 4, hex("#fcf6e8")).e(x + 25, y, 8, 3, hex("#fcf6e8"));
+      g.r(x, y + 1, 35, 2, hex("#d6e8f7")).r(x + 8, y + 4, 20, 1, hex("#c5deef"));
+    }
     g.e(136, 18, 8, 8, hex("#fff2a0")).e(136, 18, 6, 6, hex("#ffffff"));
+    // A distant ridge and the lake remain behind the moving shore.
+    for (let x = 0; x < 168; x += 2) {
+      const y = 58 - Math.round(Math.sin(x * 0.031) * 8 + Math.sin(x * 0.083) * 3);
+      g.r(x, y, 2, 74 - y, hex("#8a9ad0")).r(x, y + 4, 2, 70 - y, hex("#778dc0"));
+    }
+    g.r(0, 70, 168, 20, hex("#267d9d")).r(0, 72, 168, 11, hex("#49add1"));
+    for (let i = 0; i < 24; i++) g.r((i * 37) % 166, 71 + (i * 5) % 15, 3 + i % 6, 1, hex("#8bdcea"));
+    for (let j = 0; j < 5; j++) g.r(130 - j, 71 + j * 3, 9 + j * 2, 1, hex("#fff1b4"));
   },
   ciz: (c, s: Kanat, still) => {
     const cam = s.x - 42, t = still ? 0 : s.t, R = cember(s);
     if (!dron) {
-      // far hills go by slowly, near ones faster; the lake between them
-      for (const [k, h, ink, isik] of [[0.25, 22, "#8a9ad0", "#a8b8e8"], [0.55, 13, "#4a8a6a", "#6ab080"]] as const) for (let x = 0; x < 168; x += 2) {
-        const u = x + cam * k, y = 88 - h - Math.sin(u * 0.031 + h) * h * 0.4 - Math.sin(u * 0.083 + h * 2) * h * 0.16;
-        r(c, x, y, 2, 98 - y, ink);
-        r(c, x, y, 2, 1, isik);
+      const far = still ? 0 : cam * 0.22;
+      for (let x = 0; x < 168; x += 2) {
+        const y = Math.round(65 - Math.sin((x + far) * 0.064) * 4);
+        r(c, x, y, 2, 70 - y, "#509078");
       }
-      r(c, 0, 89, 168, 9, "#3f7a4a");
-      for (let x = -((cam * 1) % 13); x < 168; x += 13) r(c, x, 89, 7, 1, "#6ab080");
+      for (let x = -(far % 74); x < 168; x += 74) {
+        for (const u of [0, 4, 33, 62]) r(c, x + u, 61 + u % 5, 2, 9 - u % 5, "#346465");
+        for (const u of [9, 16, 25]) {
+          const y = 66 - u % 4;
+          r(c, x + u, y, 6, 70 - y, "#ffe3ad");
+          r(c, x + u - 1, y - 2, 8, 2, "#b65743");
+          r(c, x + u + 2, y + 1, 2, 2, "#546684");
+        }
+      }
+      r(c, 0, 87, 168, 11, "#3f7a4a");
+      for (let x = -((still ? 0 : cam) % 13); x < 168; x += 13) r(c, x, 86, 7, 2, "#6ab080");
       const w = esinti(s);
       c.globalAlpha = 0.5;
       for (let i = 0; i < 7; i++) r(c, (((hash(i, 3) * 190 - t * 46) % 190) + 190) % 190 - 12, 14 + hash(i, 5) * 60 + w * 0.3, 9, 1, "#ffffff");
@@ -144,7 +163,7 @@ export const kanatRessam: Ressam = {
         }
         r(c, x - 2, hy - R, 1, R * 2, KOYU);
         r(c, x - 1, hy - R, 2, R * 2, ink);
-        for (let y = -R + 3; y < R; y += 6) r(c, x - 1, hy + y, 2, 2, how ? ink : Math.floor(t * 4 + y) % 2 ? TEN.pembe : TEN.mavi);
+        for (let y = -R + 3; y < R; y += 6) r(c, x - 1, hy + y, 2, 2, how ? ink : TEN.mavi);
         r(c, x, hy + R, 1, 88 - hy - R, "#4a3a80");
         return;
       }
@@ -166,7 +185,7 @@ export const kanatRessam: Ressam = {
       r(c, x + 3, y - 2 - (yat > 0 ? 1 : 0), 5, 3, "#c8cce0");
       r(c, x - 3, y - 2, 7, 5, ust);
       r(c, x + 2, y, 2, 2, "#ffffff");
-      const p = Math.floor(t * 20) % 2 ? 7 : 4;
+      const p = 6 + Math.round(Math.sin(t * 9));
       r(c, x - 5 - p / 2, y - 5, p, 1, "#e8f8ff");
       r(c, x + 6 - p / 2, y - 5, p, 1, "#e8f8ff");
     } else {
@@ -183,7 +202,7 @@ export const kanatRessam: Ressam = {
       r(c, x - 2, y + 1, 5, 4, "#4fe3e0");
       r(c, x - 1, y + 5, 5, 2, "#2a3a6a");
     }
-    if (s.t - s.son < 0.5) pul(c, x, y + (s.y > 48 ? 9 : -9), 5 + (s.t - s.son) * 8, "rgba(255,255,255,.5)");
+    if (!still && s.t - s.son < 0.5) pul(c, x, y + (s.y > 48 ? 9 : -9), 5 + (s.t - s.son) * 8, "rgba(255,255,255,.5)");
   },
   yaz: (c, s: Kanat, k, px) => {
     label(c, `${s.halka.filter((q) => q[2] === 1).length}/${KANAT.halka}`, 146 * k, 13 * k, px, TEN.sari);

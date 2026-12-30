@@ -1,7 +1,9 @@
 import { burasi, disarida, evSemti, evdenUzak, ulkesi } from "../yer.ts";
 import { cayYeri } from "../people/yerel.ts";
-import { kapilarOf, kayitOf, seferVar } from "../../world/areas/index.ts";
+import { tarifler, ucakKapisi } from "../street/isaret.ts";
+import { kayitOf } from "../../world/areas/index.ts";
 import type { Npc, World } from "../../core/types.ts";
+import { tl } from "../../core/money.ts";
 import { clockText, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { BUILDINGS, FIRST, SERVICES, SPOTS, buildingById, homeOfTier, homeSpots, isHere, isOpenAt, venueAt } from "../../world/district.ts";
 import { ITEMS } from "../../world/people.ts";
@@ -13,7 +15,7 @@ import { BUCKET, atWork, evSahibi, dative, homeId, priceFor, tillOf, wantsRunner
 import { groceryPrice } from "../street/selvili.ts";
 import { dueScene } from "../people/story.ts";
 import { workStop } from "../work/career.ts";
-import { NUMBER_AT, hasNumber, phoneLead } from "../phone.ts";
+import { NUMBER_AT, canDo, hasNumber, phoneLead, rentPlan } from "../phone.ts";
 import { crewLead } from "../crime/crew.ts";
 import { eldenLead } from "../money/trade.ts";
 import { tramRuns } from "../street/tram.ts";
@@ -29,6 +31,8 @@ export type Lead = {
   text: string;
   /** Where to go; missing when there is nowhere to be sent just now. */
   at?: [number, number];
+  /** The exact service to open at an interchange. */
+  sayfa?: string;
   /** Not a place but a page of the telephone. */
   app?: string;
   /** And which of its pages. */
@@ -40,7 +44,7 @@ export type Lead = {
   opts?: string[];
 };
 
-type Place = Pick<Lead, "at" | "npc" | "svc" | "opts" | "app" | "tab">;
+type Place = Pick<Lead, "at" | "npc" | "svc" | "opts" | "app" | "tab" | "sayfa"> & { text?: string };
 const far = (w: World, x: number, y: number): number => Math.abs(x - w.player.x) + Math.abs(y - w.player.y);
 /** The nearest neighbour out and about whom `fit` accepts. */
 function nearest(w: World, fit: (n: Npc) => boolean, opts: string[] = []): Place | null {
@@ -115,7 +119,27 @@ const friend = (w: World): Place | null => {
   return nearest(w, (n) => !!w.player.met[n.id] && (n.rel.player ?? 0) < 20 && w.player.met[n.id].small !== day, ["dice:gonul", "treat", "small"]) ?? nearest(w, (n) => !w.player.met[n.id]);
 };
 const stranger = (w: World): Place | null => nearest(w, (n) => !w.player.met[n.id]);
-const rent = (w: World): Place | null => (w.player.rent.owed && w.player.money >= Math.min(w.player.rent.owed, w.player.home.rent) ? nearest(w, (n) => n.id === evSahibi(w), ["rent"]) : null);
+function rent(w: World): Place | null {
+  const p = w.player;
+  if (!p.rent.owed) return null;
+  const { month, deposit, missing } = rentPlan(p);
+  if (p.fin.bank >= month) return { app: "banka", text: `Bankam › Kirayı gönder · ${tl(month)}` };
+  if (p.money >= month) {
+    const owner = evSahibi(w),
+      hand = nearest(w, (n) => n.id === owner && isHere(n), ["rent"]);
+    if (hand) return { ...hand, text: `Kirayı elden öde · ${tl(month)}` };
+    if (missing) return { app: "kisi", tab: owner, text: `Ev sahibine elden öde · ${tl(month)}` };
+  }
+  if (!missing) {
+    const atm = counter(w, "atm");
+    return atm.at && isHere({ x: atm.at[0] }) ? { ...atm, text: `Kira için ATM'ye ${tl(deposit)} yatır` } : { app: "banka", text: "Kira için en yakın ATM'ye bak" };
+  }
+  const short = `Kiraya ${tl(missing)} eksik`,
+    task = jobs(w);
+  if (task) return { ...task, text: `${short}. Esnafa iş sor` };
+  const daily = p.phone.offers.some((g) => g.kind !== "gece" && g.until > minuteOf(w) && !canDo(w, g));
+  return { app: "is", tab: daily ? "" : p.career.job ? "evden" : "kadro", text: `${short}. İş Kapısı'na bak` };
+}
 
 /** Where each goal is to be had. A goal that is only a matter of time, or of many small things, has no place. */
 const WHERE: Record<string, (w: World) => Place | null> = {
@@ -133,8 +157,15 @@ const WHERE: Record<string, (w: World) => Place | null> = {
     const p = w.player,
       full = p.fish >= Math.min(5, BUCKET),
       kaptan = nearest(w, (n) => atWork(n) && tillOf(n) === "balik", ["sell"]);
+    if (!p.fish && disarida(w) && !Object.values(SPOTS).some((s) => s.t === "fish" && isHere(s))) {
+      return { at: [-1, -1], text: "Daramcık’a git, Rıhtım’da olta at" };
+    }
     if (p.fish && !kaptan && disarida(w)) return { at: [-1, -1] }; // (nobody buys any here: the way to Daramcık)
-    if (p.fish && (full || !p.seat) && kaptan) return kaptan;
+    if (p.fish && (full || !p.seat) && kaptan) return { ...kaptan, text: "Kovandaki balıkları Kaptan'ın tezgâhında sat" };
+    if (full && !p.seat) {
+      const shift = w.npcs.find((n) => n.job?.spot === "w.balik")?.job;
+      if (shift) return { ...at("c.balik"), text: `Balıkları Kaptan'a sat · Rıhtım ${clockText(shift.start)}–${clockText(shift.end)}` };
+    }
     if (p.seat && SPOTS[p.seat].t === "fish") return {}; // at the rail already: wait for a bite
     // Kaptan's tea break is no reason to send anybody away from the water: he is back before the bucket is full
     return kaptan || (!full && todOf(minuteOf(w)) >= hm(6) && todOf(minuteOf(w)) < hm(16)) ? spot(w, "fish") : null;
@@ -167,6 +198,21 @@ const WHERE: Record<string, (w: World) => Place | null> = {
   home: (w) => counter(w, "pasaj"),
   plev: (w) => counter(w, "emlak"),
   pldil: () => ({ app: "lehce" }),
+  plpas: (w) => {
+    const desk = counter(w, "daire");
+    if (desk.at && desk.at[0] >= 0 && ulkesi(burasi(w)) === "pl") return desk;
+    const road = firstLeg(w, "srodmiescie");
+    return road && { ...road, svc: "daire", text: "Pasaport için Śródmieście’ye git · Yabancılar Dairesi" };
+  },
+  plucus: (w) => {
+    const k = ucakKapisi(w);
+    return k && ulkesi(burasi(w)) === "pl" ? { at: [k.x, k.y], svc: "ucak", sayfa: "kapi:ucak:istanbul", text: "İstanbul’a uç · " + k.ad } : null;
+  },
+  plcay: (w) => {
+    if (disarida(w)) return firstLeg(w, FIRST);
+    const [x, y] = buildingById("cay").door!.out;
+    return nearest(w, (n) => atWork(n) && tillOf(n) === "cay", ["buy:cay"]) ?? { at: [x + 0.5, y + 0.5] };
+  },
 };
 
 const place = (w: World, g: Goal): Place | null => WHERE[g.id]?.(w) ?? null;
@@ -187,12 +233,19 @@ export function leadOf(w: World, held = ""): Lead | null {
   const amac = !TELDEN.has(lead.id), evde = amac ? EVDE.has(lead.id) : lead.id === "bulusma" && !!w.player.phone.meets.find((q) => q.m - minuteOf(w) < 60)?.home;
   // what an aim asks for is looked for on the map of this quarter, and what is not on it lies nowhere (world/map.ts: lay)
   if (evde ? !evdenUzak(w) : amac && lead.at[0] >= 0) return lead;
-  // over a border nobody is sent for it: it is said, and that is all
   const nerede = evde ? evSemti(w) : FIRST;
-  if (ulkesi(nerede) !== ulkesi(burasi(w))) return { id: lead.id, chapter: lead.chapter, text: lead.text };
-  // it is about something in Daramcık, or at home: the way there begins at the gate
-  const k = kapilarOf(burasi(w)).filter((q) => seferVar(burasi(w), q.x, q.y)).sort((a, b) => far(w, a.x, a.y) - far(w, b.x, b.y))[0];
-  return { ...lead, chapter: `${lead.chapter} · ${nerede === FIRST ? "Daramcık" : kayitOf(nerede)?.ad ?? ""}`, at: k && [k.x, k.y], npc: undefined, svc: k && "kapi" };
+  const chapter = `${lead.chapter} · ${kayitOf(nerede)?.ad ?? "Daramcık"}`;
+  const route = firstLeg(w, nerede);
+  return route ? { ...lead, chapter, ...route, npc: undefined } : { id: lead.id, chapter, text: lead.text };
+}
+
+/** A nearby gate may run the other way. Take the same first leg and transfer page as the map. */
+function firstLeg(w: World, to: string): Place | null {
+  if (ulkesi(to) !== ulkesi(burasi(w))) return null;
+  const trip = tarifler(w).flatMap((city) => city.semtler).find((t) => t.to === to);
+  if (!trip) return null;
+  const k = trip.yol[0];
+  return { at: [k.x, k.y], svc: "kapi", sayfa: trip.sayfa };
 }
 /** Those that come over the telephone or from a neighbour rather than from the list of aims; and the aims that are met at home. */
 const TELDEN = new Set(["baskin", "gig", "bulusma", "elden", "is", "sabah"]), EVDE = new Set(["out", "slept", "cook"]);
@@ -251,7 +304,7 @@ function needAt(w: World): Need | null {
   if (p.energy <= 15) {
     const bed = at(homeSpots(homeId(w)).bed),
       bench = p.seat ? {} : spot(w, "bench");
-    return { id: "yorgun", text: p.energy <= 5 ? "Ayakta duramıyorsun" : "Yoruldun", ...(isNight(w) || !bench ? bed : bench) };
+    return { id: "yorgun", text: p.energy <= 5 ? "Ayakta duramıyorsun" : "Yoruldun", ...((isNight(w) && !evdenUzak(w)) || !bench ? bed : bench) };
   }
   if (p.stats.saglik < 25) return { id: "hasta", text: "Sağlığın kötü", ...counter(w, "eczane") };
   if (p.stats.moral < 20) return { id: "moral", text: "Moralin dipte", ...(seller(w, "tea") ?? {}) };

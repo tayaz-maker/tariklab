@@ -375,7 +375,7 @@ export const EK: Record<string, string[]> = {
   "SABAH.yagmur": ["Cam ıslak, ışık gri. Şemsiye kapının arkasında olacaktı.", "Yağmur gece başlamış, hâlâ bitirememiş."],
   "SABAH.kar": ["Dışarıda ses yok; bu, kar demek.", "Pervazda bir parmak kar. Parmağını bastın, ölçtün."],
   "SABAH.pazar": ["Pazar. Saat çaldı ama kimse ciddiye almadı.", "Pazar sabahı: mahalle pijamasını geç çıkarıyor."],
-  KESTIRME: ["Yarım saat gözünü kapattın, dünya yerinde duruyor.", "Uyandın; bir an hangi gün olduğunu bilemedin. Güzel bir andı.", "Şekerleme bitti, ağzında tadı yok ama gözlerin açıldı.", "Biraz kestirdin. Koltuğun izi kolunda."],
+  KESTIRME: ["Bir buçuk saat kestirdin, dünya yerinde duruyor.", "Uyandın; bir an hangi gün olduğunu bilemedin. Güzel bir andı.", "Şekerleme bitti, ağzında tadı yok ama gözlerin açıldı.", "Biraz kestirdin. Koltuğun izi kolunda."],
   OKEY: ["Masadan kalktın. Istakada bir taş kaldı, kimseye söylemedin.", "Kalktın; arkandan \"bir el daha\" dediler, duymazdan geldin.", "Taşları karıştırıp kalktın. Bir sonraki eli onlar düşünsün.", "Masadan kalktın. Belin, oturduğun saati biliyor."],
   MAMA: ["{t} mama kabını doldurdu; kap boşaldı bile.", "{t} kedileri tek tek saydı, biri eksik çıktı, o da ağaçtaymış.", "{t} mamayı döktü; sokağın bütün kuyrukları havada.", "{t} bir kediye \"Sen yedin,\" dedi. Kedi inkâr etti.", "{t} su kaplarını da tazeledi."],
   MIR: ["{n} gözlerini yumdu; motor çalışıyor.", "{n} kafasını avucuna dayadı, işin bitene kadar bırakmadı.", "{n} mırlıyor. Bir süre başka bir şey yapma.", "{n} sırtını kabarttı, bir tur attı, geri geldi.", "{n} patisini eline koydu: devam."],

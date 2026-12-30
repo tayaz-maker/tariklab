@@ -4,7 +4,8 @@ import { emptyTalk } from "./people/gossip.ts";
 import { moveIn } from "./work/shop.ts";
 import { settleIn } from "./money/estate.ts";
 import { SALES } from "./family/life.ts";
-import { yerles } from "./yer.ts";
+import { afterMap, yerles } from "./yer.ts";
+import { restoreStreet } from "./save-map.ts";
 import { giveAims } from "./people/aims.ts";
 import type { World } from "../core/types.ts";
 import { hashStr } from "../core/rng.ts";
@@ -47,7 +48,7 @@ function bodyOf(outer: Envelope): World {
   return w;
 }
 
-export function decodeSave(text: string): World {
+function savedWorld(text: string): World {
   const outer = envelope(text);
   // Versions 1 and 2 were priced in 2026 lira on an undated calendar; the game now runs on
   // the 2017 calendar and its prices, and a life cannot be carried across that change.
@@ -68,7 +69,10 @@ export function decodeSave(text: string): World {
       for (const o of w.npcs) if (o !== n) o.rel[n.id] ??= 0;
     }
   }
-  return bringForward(w);
+  return w;
+}
+export function decodeSave(text: string): World {
+  return bringForward(savedWorld(text));
 }
 /** The versions this one can open: 9 (before the stories), 10 (before the telephone) and its own. */
 const OPENS = [9, 10, 11];
@@ -76,7 +80,7 @@ const OPENS = [9, 10, 11];
  * saved between two updates of the same version is completed too. */
 export function bringForward(w: World): World {
   const p = w.player;
-  yerles(w, true);
+  const ready = yerles(w, true);
   w.rng2 ??= (w.seed ^ 0x5ee0d1a) >>> 0;
   fitPhone(w);
   p.cars ??= [];
@@ -111,6 +115,8 @@ export function bringForward(w: World): World {
   settleIn(w);
   delete w.player.brake;
   w.v = SAVE_VERSION;
+  if (ready) restoreStreet(w);
+  else afterMap.set(w, restoreStreet);
   return w;
 }
 export const OLD_SAVE = "Bu kayıt karakter güncellemesinden önceki bir hayata ait; o hayat bu sürümde açılmaz. Yeni bir hayat başlat.";
@@ -192,7 +198,7 @@ function plain(q: unknown): unknown {
 }
 export function decodeFile(text: string): World {
   if (text.length > 6e6) throw new Error("Bu dosya bir hayat için fazla büyük.");
-  return plain(decodeSave(text.replace(/^\uFEFF/, "").trim())) as World;
+  return bringForward(plain(savedWorld(text.replace(/^\uFEFF/, "").trim())) as World);
 }
 
 export function readSlot(store: Storage, slot: string): World | null {

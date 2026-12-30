@@ -1,5 +1,7 @@
 // What people walk on: the pavement and the tram street, the square's warm stone, the tea garden's brick, the quay, the
 // planks of the pier, grass, and the sea. It is painted cell by cell in whole pixels, a block of the map at a time.
+import { kayitOf } from "../world/areas/index.ts";
+import { ilceOf } from "../world/turkiye.ts";
 import { sokakta } from "./doku.ts";
 import { hash } from "../core/rng.ts";
 import { BUILDINGS, CANAL, H, HERE, PROPS, T, TRAM_XS, W, inMap, tileAt } from "../world/district.ts";
@@ -293,6 +295,7 @@ export function paintBlock(gx: number, gy: number, s: readonly number[]): HTMLCa
       const here = inMap(cx, cy) ? tileAt(cx, cy) : T.SOLID,
         t = here === T.SOLID && HERE.look ? (sokakta(cx, cy) ? T.COBBLE : cx < 2 || cx >= W - 2 ? onward(cx, cy) : plot(cx, cy)) : here,
         road = t === T.COBBLE && (cy === 10 || cy === 11);
+      const patch = hash(cx, cy, 106);
       for (let j = 0; j < CH; j++)
         for (let i = 0; i < CW; i++) {
           const px = ox + u * CW + i,
@@ -304,11 +307,25 @@ export function paintBlock(gx: number, gy: number, s: readonly number[]): HTMLCa
               track = road && (y === 8 || y === 9 || y === 21 || y === 22),
               rose = t === T.PLAZA && K.rose.includes(k),
               lies = hash(px >> 3, py >> 2, 22) * 0.55 + hash(px >> 1, py >> 1, 23) * 0.45;
-            if (!track && lies < snow * (road || rose ? 0.5 : 0.93)) k = hash(px >> 1, py, 24) > 0.88 ? K.snowD : K.snow;
+            // Two tyre ruts and broken ridges of ploughed snow, not a white road with a random scatter of holes.
+            const rut = road && j > 3 && j < 9;
+            if (!track && lies < snow * (road ? rut ? 0.17 : j < 2 || j > 12 ? 0.82 : 0.53 : rose ? 0.5 : 0.93)) k = hash(px >> 1, py, 24) > 0.88 ? K.snowD : K.snow;
             else if (road || rose) k = blend(k, K.snowD, snow * (rose ? 0.42 : 0.25));
           }
           g.p(u * CW + i, v * CH + j, k);
         }
+      // Grates sit against the kerb. A few repairs and scraps are set once in the pavement.
+      if (snow > 0.55 || !inMap(cx, cy)) continue;
+      const x = u * CW + 10, y = v * CH + 7;
+      if (road && (cx + cy * 4) % 11 === 2 && !TRAM_XS.some((stop) => Math.abs(stop - cx) < 2)) {
+        const edge = y + (cy === 10 ? -4 : 4);
+        g.r(x - 6, edge - 2, 12, 5, K.roadD).r(x - 5, edge - 2, 10, 1, lt(K.road));
+        for (let n = -4; n < 5; n += 2) g.r(x + n, edge - 1, 1, 3, dk(K.roadD, 2));
+      } else if (t === T.COBBLE && !road && patch < 0.058) {
+        g.l(x - 4, y - 3, x, y, K.walkJ).l(x, y, x - 1, y + 2, K.walkJ).l(x, y, x + 4, y - 2, K.walkJ);
+      } else if ((t === T.QUAY || t === T.ALLEY) && patch < 0.06) {
+        g.r(x - 1, y + 3, 4, 1, K.quayJ).r(x - 1, y + 2, 3, 1, 0xf7e5bf).p(x + 2, y + 2, 0xa65a37);
+      }
     }
   // fallen petals and leaves lie round the trees
   const litter = s[0] > 0.3 ? ["#ff8fc0", "#ffd0e4", "#ff6fae"] : s[1] > 0.3 ? ["#e8862a", "#ffc03f", "#c9502a"] : null;
@@ -342,31 +359,51 @@ export function paintBlock(gx: number, gy: number, s: readonly number[]): HTMLCa
 }
 
 // ---- water -------------------------------------------------------------------------------------
-const water: HTMLCanvasElement[] = [];
-export const WAVE = 80;
-/** One of eight pictures of open water, tiling every WAVE by WAVE pixels. */
-export function sea(frame: number): HTMLCanvasElement {
-  if (!water.length)
-    for (let f = 0; f < 8; f++) {
-      const g = new Pix(WAVE, WAVE),
-        base = hex("#2380d8");
-      for (let y = 0; y < WAVE; y++)
-        for (let x = 0; x < WAVE; x++) {
-          const v = Math.sin((x + y * 0.6) * ((Math.PI * 2) / WAVE) * 2) + Math.sin((y * 3 - x) * ((Math.PI * 2) / WAVE));
-          g.p(x, y, v > 0.9 ? lt(base, 0.35) : v < -1 ? dk(base, 0.4) : base);
-        }
-      for (let i = 0; i < 26; i++) {
-        const x = Math.floor(hash(i, 1, 40) * WAVE),
-          y = Math.floor(hash(i, 2, 40) * WAVE),
-          p = (f / 8 + hash(i, 3, 40)) % 1,
-          n = Math.round(Math.sin(p * Math.PI) * 9),
-          c = p < 0.5 ? hex("#6fc4f4") : hex("#4aa4ea");
-        for (let k = 0; k < n; k++) g.p((x + k + f) % WAVE, (y + (k > n / 3 && k < (n * 2) / 3 ? 0 : 1)) % WAVE, c);
-        if (n > 7) g.p((x + (n >> 1) + f) % WAVE, y, hex("#d8f4ff"));
-      }
-      water.push(g.canvas());
+// A short chop on the strait, long swells on the gulf, a slow green lake
+// and a silt-coloured river. Only the frame on screen needs to exist.
+export const WAVE = 160;
+const WATER = {
+  istanbul: [0x1663ae, 0x154985, 0x298ad0, 0x80e7ff, 14, 2],
+  izmir: [0x168daa, 0x146e97, 0x22b5bd, 0xb0fff2, 29, 1],
+  ankara: [0x377f84, 0x24596a, 0x52a296, 0xb6e4bc, 9, 0],
+  varsova: [0x496e94, 0x2c527c, 0x638fa6, 0xbcd4db, 24, -1],
+};
+export function waterOf(id: string): keyof typeof WATER {
+  const il = ilceOf(kayitOf(id)?.ilce ?? "")?.il;
+  return il === "varsova" || il === "ankara" || il === "izmir" ? il : "istanbul";
+}
+
+export function ripples(place: keyof typeof WATER, frame: number): Pix {
+  const [base, deep, crest, foam, length, flow] = WATER[place],
+    g = new Pix(WAVE, WAVE, base);
+  for (let i = 0; i < 300; i++) {
+    const phase = (frame + Math.floor(hash(i, 1, 21) * 8)) % 8,
+      // Crests drift with the current and die away before starting again.
+      size = Math.min(phase, 8 - phase),
+      span = Math.round((length + 8) * (0.26 + hash(i, 3, 16)) * size / 4),
+      x = Math.floor(hash(i, 3, 40) * WAVE) + phase * flow,
+      y = Math.floor(hash(i, 2, 40) * WAVE),
+      light = i % 3 === 1;
+    for (let j = 0; j < span; j++) {
+      const u = (x + j + WAVE) % WAVE, v = (y + (j < span / 4 || j > span * 0.8 ? 1 : 0)) % WAVE;
+      g.p(u, v, light ? crest : deep);
+      if (!light && j > 3 && j < span - 4) g.p(u, (v + 1) % WAVE, deep);
+      if (light && size > 1 && j > span / 3 && j < span * 0.55) g.p(u, v, foam);
     }
-  return water[frame % 8];
+    if (!flow && !(i % 19) && size) {
+      const r = size * 2;
+      g.r(x - r, y + 2, r, 1, crest).r(x - 3, y + 3, 6, 1, crest).r(x + 1, y + 1, r, 1, foam);
+    }
+  }
+  return g;
+}
+
+const water = new Map<string, HTMLCanvasElement>();
+export function sea(frame: number): HTMLCanvasElement {
+  const place = waterOf(HERE.id), key = place + (frame % 8);
+  let cv = water.get(key);
+  if (!cv) water.set(key, (cv = ripples(place, frame % 8).canvas()));
+  return cv;
 }
 
 /** The face of the quay wall above the water, `len` cells of it along the south shore. */

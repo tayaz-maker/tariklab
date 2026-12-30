@@ -122,7 +122,7 @@ export const semt: Semt = {
       { id: "saglik", label: "Sera Sağlık Ocağı · Muayene ol", x: 106.5, y: 9.5 },
       { id: "terzi", label: "Yüksük Terzi · Ölçü ver", x: 112.5, y: 9.5 },
       { id: "muhtar", label: "Mecidiyeköy Muhtarlığı · Muhtara uğra", x: 107.5, y: 20.5 },
-      { id: "atm", label: "Bankamatik · İzzetpaşa", x: 28.5, y: 9.5 },
+      { id: "atm", label: "Bankamatik · İzzetpaşa", x: 34.5, y: 9.5 },
       { id: "atm", label: "Bankamatik · Fulya", x: 90.5, y: 20.5 },
     ],
     homes: ["mcd.zip", "mcd.zip", "mcd.kaset", "mcd.kaset", "mcd.zip"],

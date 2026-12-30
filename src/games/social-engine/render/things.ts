@@ -9,7 +9,8 @@ import { block, c, planks } from "./kit.ts";
 import { FURNITURE } from "./furniture.ts";
 import { SHOPFIT } from "./shopfit.ts";
 import { YER } from "./yer.ts";
-import { HERE } from "../world/district.ts";
+import { HERE, type Building } from "../world/district.ts";
+import { roomCity } from "./buildings.ts";
 import { resim } from "./resim.ts";
 import type { Resim } from "../world/plan.ts";
 
@@ -24,6 +25,12 @@ const bottle = (g: Pix, x: number, y: number, ink: Ink): void => {
 };
 
 type Make = (a: number) => Omit<Thing, "cv" | "lit"> & { lit?: Pix };
+/** A bar and a grocery share their counter cells, never their merchandise. */
+export function roomProp(k: string, room?: Building | null): string {
+  if (k === "chair") return "stool";
+  if (room && (k === "counter" || k === "shelf") && /\.(bar|votka)$/.test(room.id) && roomCity() === "varsova") return k === "shelf" ? "barShelf" : "barCounter";
+  return k;
+}
 const MAKE: Record<string, Make> = {
   ...FURNITURE,
   ...SHOPFIT,
@@ -134,6 +141,12 @@ const MAKE: Record<string, Make> = {
   },
   ttable: () => {
     const g = new Pix(20, 21);
+    if (roomCity() === "varsova") {
+      g.r(9, 12, 2, 6, c.iron).r(6, 17, 8, 2, c.iron).e(10, 9, 9, 5, c.woodD).e(10, 7, 9, 5, lt(c.wood));
+      g.e(7, 8, 4, 2, c.cream).r(5, 4, 4, 4, c.white).r(5, 4, 4, 1, c.woodD).r(9, 5, 1, 2, c.white);
+      g.e(14, 6, 3, 2, c.white).e(14, 5, 2, 1.5, c.orange).p(13, 4, c.cream);
+      return { g: g.line(), ox: 0, oy: -5, sh: [11, 13, 8, 3] };
+    }
     g.e(10, 7, 8.5, 5.5, c.red);
     for (let y = 2; y < 13; y++) for (let x = 2; x < 18; x++) if (g.at(x, y) !== CLEAR && ((x >> 1) + (y >> 1)) % 2) g.p(x, y, c.white);
     g.over(0, 11, 20, 3, (k) => dk(k, 1.2)).r(9, 13, 2, 5, c.iron).r(6, 17, 8, 2, c.iron);
@@ -145,14 +158,38 @@ const MAKE: Record<string, Make> = {
     g.r(2, 2, 10, 5, c.gold).r(2, 2, 10, 1, lt(c.gold, 2)).r(2, 6, 10, 1, dk(c.gold)).l(3, 3, 10, 5, dk(c.gold)).l(10, 3, 3, 5, dk(c.gold)).r(3, 7, 2, 5, c.wood).r(9, 7, 2, 5, c.woodD);
     return { g: g.line(), ox: 3, oy: 0, sh: [11, 13, 6, 2] };
   },
+  barShelf: (a) => {
+    const g = new Pix(22, 32, hex("#281b38"));
+    for (const y of [2, 12, 22]) {
+      g.r(0, y - 1, 22, 1, hex("#df6788")).r(1, y, 20, 8, hex("#582a4a"));
+      for (let i = 0; i < 4; i++) {
+        const x = 2 + i * 5, ink = [c.gold, c.teal, c.steel, c.clay, c.green][(i + a + y) % 5];
+        g.r(x, y + 3, 3, 5, dk(ink)).r(x + 1, y, 1, 4, ink).r(x, y + 5, 3, 2, c.cream).p(x, y + 3, lt(ink, 2));
+      }
+    }
+    return { g, ox: -1, oy: -17 };
+  },
+  barCounter: () => {
+    const g = new Pix(22, 28);
+    block(g, 0, 7, 22, 11, 9, hex("#672d42"));
+    g.r(0, 17, 22, 2, hex("#fe82aa")).r(0, 24, 22, 1, c.gold);
+    for (const x of [5, 15]) g.e(x, 12, 3, 1.5, c.cream).r(x - 1, 8, 2, 4, c.steel).e(x, 7, 3, 2.5, c.glass).r(x - 2, 6, 4, 1, c.white);
+    return { g: g.line(), ox: -1, oy: -12 };
+  },
   counter: (a) => {
     const g = new Pix(22, 28),
-      ink = [c.woodD, hex("#2f7d54"), hex("#a8482f")][a % 3];
+      coffee = !a && roomCity() === "varsova",
+      ink = coffee ? hex("#33555c") : [c.woodD, hex("#2f7d54"), hex("#a8482f")][a % 3];
     block(g, 0, 7, 22, 11, 9, ink);
     g.r(2, 9, 18, 7, lt(ink, 1.8)).r(2, 15, 18, 1, lt(ink, 0.8)).r(3, 21, 16, 4, dk(ink)).r(3, 21, 16, 1, lt(ink));
     if (a === 1) g.r(3, 4, 9, 9, c.steel).r(4, 5, 7, 4, hex("#7dffb0")).r(3, 12, 9, 1, dk(c.steel)).r(5, 10, 5, 1, c.dark).r(14, 10, 5, 4, c.gold).r(14, 10, 5, 1, lt(c.gold, 2));
     else if (a === 2) g.r(1, 5, 20, 10, hex("#c9f1f6")).r(1, 5, 20, 1, c.white).r(3, 8, 5, 5, c.orange).r(3, 8, 5, 1, lt(c.orange, 2)).r(9, 8, 5, 5, c.gold).r(9, 8, 5, 1, lt(c.gold, 2)).r(15, 8, 4, 5, c.green).r(15, 8, 4, 1, lt(c.green, 2));
-    else for (const x of [4, 9, 14]) g.e(x + 1, 13, 2.6, 1.8, c.white).r(x, 9, 3, 4, c.red).r(x, 8, 3, 1, c.cream).p(x, 10, lt(c.red, 2));
+    else if (coffee) {
+      // Curved glass pastry case, cream cakes on the upper shelf.
+      g.r(1, 5, 20, 12, c.glass).r(2, 6, 18, 10, hex("#533441")).r(1, 10, 20, 1, c.white).r(0, 17, 22, 2, c.gold);
+      for (const x of [3, 9, 15]) g.r(x, 7, 4, 3, c.cream).p(x + 1, 6, c.red).e(x + 2, 14, 2.3, 1.7, c.clay).r(x + 1, 13, 2, 1, c.cream);
+      g.l(3, 9, 6, 6, c.white).l(14, 15, 17, 12, c.white);
+    } else for (const x of [4, 9, 14]) g.e(x + 1, 13, 2.6, 1.8, c.white).r(x, 9, 3, 4, c.red).r(x, 8, 3, 1, c.cream).p(x, 10, lt(c.red, 2));
     return { g: g.line(OUT), ox: -1, oy: -12 };
   },
   shelf: (a) => {
@@ -200,15 +237,19 @@ const MAKE: Record<string, Make> = {
     block(g, 0, 1, 42, 26, 5, c.woodD);
     g.r(2, 3, 38, 22, hex("#f4ecff")).r(2, 24, 38, 1, dk(hex("#f4ecff")));
     g.r(3, 6, 11, 15, c.white).r(3, 6, 11, 1, hex("#ffffff")).r(3, 20, 11, 1, dk(c.white)).r(13, 7, 1, 13, dk(c.white, 0.6));
-    const b = hex("#3f74d8");
+    const city = roomCity(), b = hex(city === "varsova" ? "#216964" : city === "izmir" ? "#238da8" : city === "ankara" ? "#986253" : "#3f74d8");
     g.r(17, 3, 23, 23, b).r(17, 3, 3, 23, lt(b, 2)).r(38, 3, 2, 23, dk(b)).r(17, 25, 23, 1, dk(b, 1.6));
-    for (let y = 6; y < 24; y += 6) for (let x = 23; x < 38; x += 6) g.r(x, y, 2, 2, c.gold);
+    if (city === "varsova") {
+      for (let y = 5; y < 24; y += 6) g.r(20, y, 18, 1, lt(b, 1.7));
+      for (let x = 21; x < 38; x += 6) g.r(x, 3, 1, 22, lt(b, 1.7));
+      g.r(30, 2, 8, 23, hex("#8e3759")).r(31, 2, 1, 23, c.cream).r(36, 2, 1, 23, c.cream);
+    } else for (let y = 6; y < 24; y += 6) for (let x = 23; x < 38; x += 6) g.r(x, y, 2, 2, c.gold);
     g.r(0, 0, 3, 29, lt(c.wood)).r(0, 0, 3, 1, lt(c.wood, 2));
     return { g: g.line(OUT), ox: -1, oy: -10 };
   },
   sofa: () => {
     const g = new Pix(24, 42),
-      k = hex("#d8534a");
+      k = hex(roomCity() === "varsova" ? "#31658a" : "#d8534a");
     g.r(1, 1, 21, 38, k).r(1, 1, 6, 38, lt(k, 0.9)).r(1, 1, 1, 38, lt(k, 2)).r(1, 1, 21, 5, lt(k)).r(1, 33, 21, 6, dk(k)).r(7, 7, 14, 12, lt(k, 1.6)).r(7, 20, 14, 12, lt(k, 1.6)).r(7, 18, 14, 1, dk(k)).r(7, 31, 14, 1, dk(k)).r(20, 7, 1, 25, dk(k));
     g.r(9, 9, 6, 6, c.gold).r(9, 14, 6, 1, dk(c.gold)).r(2, 39, 3, 2, c.woodD).r(18, 39, 3, 2, c.woodD);
     return { g: g.line(OUT), ox: -1, oy: -12 };
@@ -241,6 +282,15 @@ const MAKE: Record<string, Make> = {
   samovar: () => {
     const g = new Pix(20, 34),
       k = hex("#e8903a");
+    if (roomCity() === "varsova") {
+      // Espresso machine, two groups, pressure gauge and cups warming on top.
+      block(g, 1, 20, 18, 4, 9, hex("#244854"));
+      block(g, 1, 5, 18, 5, 13, c.steel);
+      g.r(2, 11, 16, 3, c.red).r(3, 15, 14, 7, c.dark).e(10, 12, 2, 2, c.cream).p(10, 11, c.iron);
+      for (const x of [4, 11]) g.r(x, 2, 5, 4, c.white).r(x + 1, 2, 3, 1, c.steel).r(x, 14, 5, 2, c.iron).r(x, 18, 5, 3, c.white).p(x + 2, 16, c.wood);
+      g.r(2, 21, 16, 1, c.white).r(2, 25, 16, 1, c.gold);
+      return { g: g.line(), ox: 0, oy: -18 };
+    }
     block(g, 1, 20, 18, 4, 9, c.woodD);
     g.e(10, 14, 6, 7, k).r(6, 9, 3, 9, lt(k, 1.8)).r(14, 9, 2, 10, dk(k)).r(8, 4, 5, 4, k).r(7, 2, 7, 2, lt(k)).r(9, 0, 3, 2, c.white).r(9, 18, 3, 2, c.gold).r(3, 12, 2, 1, c.gold).r(16, 12, 2, 1, c.gold);
     return { g: g.line(OUT), ox: 0, oy: -18 };
@@ -391,6 +441,16 @@ const MAKE: Record<string, Make> = {
   rug: () => {
     const g = new Pix(56, 38),
       k = hex("#d23f52");
+    if (roomCity() === "varsova") {
+      const ink = [hex("#92314d"), hex("#db7467"), hex("#f6c889"), hex("#2a4757"), hex("#69a899")];
+      for (let x = 1; x < 55; x++) {
+        const band = Math.abs(27 - x) % 13;
+        g.r(x, 2, 1, 34, ink[band < 3 ? 3 : band < 7 ? 0 : band < 9 ? 1 : band < 12 ? 4 : 2]);
+        if (x % 2) g.r(x, 0, 1, 2, c.cream).r(x, 36, 1, 2, c.cream);
+      }
+      for (const y of [5, 30]) for (let x = 1; x < 55; x += 4) g.r(x, y, 2, 1, c.cream).r(x + 2, y + 1, 2, 1, c.cream);
+      return { g, ox: -8, oy: -2 };
+    }
     g.r(1, 1, 54, 36, k).r(3, 3, 50, 32, c.gold).r(4, 4, 48, 30, k).r(8, 7, 40, 24, hex("#ff8a5c")).r(9, 8, 38, 22, dk(k, 0.6));
     for (let j = 0; j < 9; j++) g.r(28 - j, 10 + j, j * 2, 1, c.blue).r(28 - j, 27 - j, j * 2, 1, c.blue);
     g.r(24, 17, 8, 4, c.gold);

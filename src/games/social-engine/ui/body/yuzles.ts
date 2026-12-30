@@ -2,6 +2,7 @@
 // finger above or below oneself, a swipe, two big buttons or the keys. What goes on is decided in sim/body/yuzles.ts; this only shows it. Whoever would
 // rather not see things move finds the same evening answered with dice, one button further down. It comes after the first screen (core/late.ts).
 import type { World } from "../../core/types.ts";
+import { impactAlpha } from "../../render/motion.ts";
 import { hash } from "../../core/rng.ts";
 import { minuteOf } from "../../core/time.ts";
 import { Pix, blend, hex } from "../../render/pix.ts";
@@ -121,7 +122,7 @@ export function yuzles(w: World, done: (score: number | null) => void): void {
       const mouth = s.gelen.filter((q) => q.k === "soz").at(-1);
       if (mouth && on) its += Math.max(-0.7, Math.min(0.7, serit(mouth.l) - its));
       lc.drawImage(shade[!still && on && Math.floor(s.t * 4) % 2 ? 1 : 0], EN - 34, Math.round(its) - 33);
-      lc.globalAlpha = s.sersem > 0 && Math.floor(s.t * 12) % 2 ? 0.45 : 1;
+      lc.globalAlpha = impactAlpha(s.sersem, still);
       lc.drawImage(me[!still && on && Math.floor(s.t * 5) % 2 ? 1 : 0], SOKAK.ben - 20, Math.round(s.y) - 33);
       lc.globalAlpha = 1;
       c.imageSmoothingEnabled = false;

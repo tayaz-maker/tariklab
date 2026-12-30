@@ -8,7 +8,7 @@ export const HALK: Halk = {
   on: "mok.",
   binalar: {
     blok: ["Puławska Bloğu", "geniş caddede on katlı blok"], tugla: ["Tuğla Kamienica", "savaş öncesinden kalma, balkonlu"], villa: ["Bahçeli Villa", "sarmaşıklı, iki katlı, alçak çitli"],
-    levha: ["Büyük Levha Blok", "1970’lerin hazır duvarlı bloğu, girişleri numaralı"], yeni: ["Yeni Site", "kapısında güvenlik kulübesi, cam balkon"], yurt: ["Öğrenci Evi Sabah", "akademik; girilir, mutfağı ortak"],
+    levha: ["Büyük Levha Blok", "1970’lerin hazır duvarlı bloğu, girişleri numaralı"], yeni: ["Yeni Site", "kapısında güvenlik kulübesi, cam balkon"], yurt: ["Sabinki Öğrenci Yurdu", "akademik; girilir, mutfağı ortak"],
     sgh: ["SGH Varşova Ekonomi Okulu", "Al. Niepodległości 162; ana bina ve piramit camlı aula"], kutuphane: ["SGH Kütüphanesi", "okulun yanında, uzun pencereli"], sutbari: ["Süt Barı Kepçe", "öğrencinin mutfağı; girilir"],
     kahve: ["Kafe Virgül", "ders çalışılan kahve; girilir"], bisiklet: ["Bisikletçi Jant", "atölye; girilir"], market: ["Market Kavanoz", "küçük, her şey var; girilir"], eczane: ["Kestane Eczanesi", "yeşil haç"],
     firin: ["Fırın Altı Buçuk", "sabah kuyruğu; girilir"], ofis: ["Domaniewska Ofisleri", "cam ofisler, öğlen kuyruğu"], kres: ["Anaokulu Kirpi", "renkli çit"], klinik: ["Mokotów Polikliniği", "sıra numarası"],
