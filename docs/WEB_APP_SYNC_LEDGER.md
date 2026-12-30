@@ -3815,3 +3815,8 @@ and saves are untouched. What was found and repaired:
 - The opening screen and phone keep the main actions within reach. An appointment leaves all 22 apps accessible in portrait and landscape.
 - Neighbours have distinct faces. The four waterfronts, Warsaw rooms and airport arrivals reflect the city. Reduced motion keeps feedback visible without flashing the screen.
 - Refresh the generated web bundle. This visual pass keeps save version 11, keys, rules, permissions and native interfaces unchanged.
+
+## 2026-12-30 — SOCIAL ENGINE final review
+
+- The summary of passed days keeps its exact figures and ends with a line from the street. An answered event keeps its own title above the outcome. Shelters and kiosks turn see-through in front of the player. A life that begins in Warsaw starts on its feet, so the first button leads to the door instead of the bed.
+- Refresh the generated web bundle. Save version 11, keys, rules, permissions and native interfaces are unchanged.

@@ -24,7 +24,7 @@ type How = keyof typeof PASSES;
 /** Where the page was left: which leaf, what it last said, and whose promise is being put off. */
 export const zaman = { tab: "gec" as "gec" | "duzen" | "ajanda", said: "", put: "", /** Where the last pass was broken off, to go on to. */ left: null as { to: number; how: How } | null };
 /** A pass under way: until when, what has stopped it, and what was said to that. */
-export type Run = { pass: Pass; how: How; stops: Stop[] | null; end: "" | "bitti" | "dur"; said: string; /** When the card that waits for an answer came up (ms). */ since: number };
+export type Run = { pass: Pass; how: How; stops: Stop[] | null; end: "" | "bitti" | "dur"; said: string; /** The title of the moment that has just been answered. */ ad?: string; /** When the card that waits for an answer came up (ms). */ since: number };
 
 const SHORT = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 const day = (m: number): string => `${dateText(m, false)} ${DAY_NAMES[dowOf(m)]}`;
@@ -256,7 +256,7 @@ export function passPage(w: World, run: Run): string {
       quiet = s.ask && !["an", "dukkan", "kiraci", "kapi", "aile"].includes(w.player.career.at?.k ?? "") ? null : calm(r, s.k),
       due = s.ask ? momentView(w) : null;
     return `<div class="sheet card gecis dur"><p class="eyebrow">Zaman durdu · ${esc(cap(day(m)))} ${clockText(m)}</p>
-      <div class="olay">${icon(PIC[s.k], 2)}<div><h2>${due ? esc(due.title) : HEAD[s.k]}</h2>${s.ask && !due ? "" : `<p>${esc(due ? due.text : s.text)}</p>`}</div></div>
+      <div class="olay">${icon(PIC[s.k], 2)}<div><h2>${due ? esc(due.title) : s.ask && run.ad ? esc(run.ad) : HEAD[s.k]}</h2>${s.ask && !due ? "" : `<p>${esc(due ? due.text : s.text)}</p>`}</div></div>
       ${q && !s.text.includes("“") && q.text.length > 12 ? `<q>${esc(q.text)}</q>` : ""}
       ${rest.slice(0, 3).map((x) => `<p class="ayrica">${icon(PIC[x.k], 1)} ${esc(x.text)}</p>`).join("")}
       ${asks.length && q!.kind === "davet" && clash(w, q!.n!, q!.from) ? `<p class="ayrica">${icon("takvim", 1)} ${esc(clash(w, q!.n!, q!.from))}</p>` : ""}
@@ -311,7 +311,10 @@ export function runPress(w: World, run: Run, code: string): RunAsk {
   if (verb === "devral" || verb === "canli") return verb;
   if (verb === "tekrar") return run.how === "yil" && yearWhy(w) ? null : { to: passTo(w, run.how, true) };
   if (verb === "yerine") return run.stops?.[0].go ? { go: run.stops[0].go } : null;
-  if (verb === "is") run.said = momentAct(w, a);
+  if (verb === "is") {
+    run.ad = momentView(w)?.title ?? run.ad;
+    run.said = momentAct(w, a);
+  }
   if (verb === "cevap") run.said = answer(w, Number(a), b) || "Yazdın.";
   if (verb === "bak") {
     if (a === "davet") {

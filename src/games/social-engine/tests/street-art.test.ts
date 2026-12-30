@@ -6,6 +6,7 @@ import { createFx } from "../render/fx.ts";
 import { footfall, impactAlpha } from "../render/motion.ts";
 import { daylight } from "../render/palette.ts";
 import { ripples, waterOf } from "../render/ground.ts";
+import { hidesWalker } from "../render/outdoors.ts";
 
 test("four shores keep their own colour and current, including after returning to the first", () => {
   const shores = ["uskudar", "konak", "golbasi", "staremiasto"].map(waterOf);
@@ -81,4 +82,16 @@ test("reduced motion keeps one short completion mark without a flash, flying par
   assert.deepEqual(fx.shake(50), [0, 0]);
   fx.tick(1000);
   assert.equal(fx.count(), 0);
+});
+
+test("a shelter right in front of the walker lets them be seen; one beside, behind or far below does not change", () => {
+  // the shelter at the Centrum stop: 66 by 42, its foot at 500, its left edge at 100
+  const hides = (x: number, y: number, kind = "sundurma", width = 66, height = 42): boolean => hidesWalker(kind, 500, 100, width, height, [x, y]);
+  assert.equal(hides(133, 480), true);
+  assert.equal(hides(133, 505), false, "in front of it");
+  assert.equal(hides(180, 480), false, "beside it");
+  assert.equal(hides(133, 440), false, "well behind it");
+  assert.equal(hides(133, 480, "levha"), false, "a street plate steps behind instead");
+  assert.equal(hides(133, 480, "tramvay", 160), false, "a whole tram stays whole");
+  assert.equal(hidesWalker("sundurma", 500, 100, 66, 42), false, "nobody is there");
 });

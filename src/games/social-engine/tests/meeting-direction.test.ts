@@ -5,8 +5,9 @@ import { Pix } from "../render/pix.ts";
 import { createWorld } from "../sim/create.ts";
 import { answer, text } from "../sim/phone.ts";
 import { beginPass } from "../sim/time/pass.ts";
+import { momentView } from "../sim/work/career.ts";
 import { phonePage, tel } from "../ui/phone.ts";
-import { passPage } from "../ui/time/time.ts";
+import { passPage, runPress, type Run } from "../ui/time/time.ts";
 
 for (const home of [false, true]) {
   test(`the invitation names the booked ${home ? "home" : "café"} before the player commits in either view`, (t) => {
@@ -47,4 +48,17 @@ test("a partner's current relationship takes precedence over a high friendship s
   }
   w.player.love.who = "other";
   assert.match(phonePage(w), /dost/);
+});
+
+test("what was answered keeps its own title while its outcome is read", (t) => {
+  t.mock.method(Pix.prototype, "canvas", () => ({ width: 1, height: 1, toDataURL: () => "" }));
+  const w = createWorld(41), m = minuteOf(w);
+  w.player.career.at = { k: "takvim", id: "dost", m, what: "t1:riza" };
+  const due = momentView(w)!,
+    run: Run = { pass: beginPass(w, m + DAY), how: "yarin", end: "", said: "", since: 0, stops: [{ k: "davet", m, text: due.text, ask: true }] };
+  assert.ok(passPage(w, run).includes(`<h2>${due.title}</h2>`));
+  runPress(w, run, `is:${due.ways[0].id}`);
+  assert.equal(momentView(w), null);
+  assert.ok(run.said);
+  assert.ok(passPage(w, run).includes(`<h2>${due.title}</h2>`), "not the heading of an invitation");
 });

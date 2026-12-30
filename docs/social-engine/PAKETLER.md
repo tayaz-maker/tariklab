@@ -1660,6 +1660,20 @@ Her yerin **yalnız kendinde olan** bir mekaniği olur; komşusunun boyanmışı
 - **Semtlerin kendi planı** (Astra, iş 11–14): dört şehrin kırk altı semti gerçek sokak düzenine göre yeniden kuruldu, otuz iki yerel ev tipi çizildi, Varşova'nın levhaları Lehçe oldu. Kaynak tabloları PR #608–#611'de.
 - **Harita adları:** kilise, saray, kale ve oturulan evler dükkân sayılmaz (`world/street/neresi.ts`).
 
+## H2 Son denetim ve görsel cila
+
+> "eksik ve hata kalmasın artık … oynanış mekaniklerini de ekle bu plana … en son görsel cila atsın" (sahibi, 29 Aralık 2026)
+
+**Tek yayında: Astra'nın üç PR'ı (#612 harita, #613 oynanış, #614 görsel cila) ve Claude'un son denetimi.** Astra'nın yaptıkları belgenin başındaki üç maddede ve PR'ların metninde.
+
+Claude'un denetiminde bulunup düzeltilenler:
+
+- **Geçen günün özeti:** para hesabı kuruşu kuruşuna kaldı, sokağın son sözü geri geldi ("Kimse çalmadı; yıl çaldı.", "Kenarda duruyor; biraz nefes demek."). `sim/time/diary.ts: moneyStory`.
+- **Zaman dururken verilen cevap:** sonuç penceresi olayın kendi başlığını taşır; dilekçenin, kedinin, gitarın sonucu artık "Davet" diye başlamaz. `ui/time/time.ts: runPress`.
+- **Durak camı, büfe, ilan sütunu:** oyuncunun önüne düşünce ağaç gibi saydamlaşır. Śródmieście'de otobüsten inen kendini görür. `render/outdoors.ts: hidesWalker`.
+- **Varşova'nın ilk düğmesi:** oyuncu yatağın dibinde doğduğu için ilk büyük düğme "Uzan" oluyor, dokunan altı saat uyuyup ilk işi kaçırıyordu. Artık birkaç adım ötede, ayakta başlar; ilk düğme hedefe götürür. `sim/time/dogum.ts: kalkti`.
+- **Sınav:** `tests/street-art.test.ts`, `tests/meeting-direction.test.ts`, `tests/dogum.test.ts`.
+
 ## W4 Açık hava
 
 **Bitti, canlıda.** Yedi oyunun listesinde "Yok" yazan son iki satır. Yeni harita yok; her iş, yeri zaten olan bir mekâna kondu.

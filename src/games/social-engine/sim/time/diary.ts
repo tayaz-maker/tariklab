@@ -49,8 +49,9 @@ function moneyStory(w: World, pass: Pass, m: number): string[] {
     balance = `Cep ${tl(p.money)}, banka ${tl(p.fin.bank)}, toplam ${tl(now)}.`,
     lines = flow.length + balance.length < 259 ? [`${flow} ${balance}`] : [flow, balance],
     paid = r2(rent - (purse.kira ?? 0)),
-    details: string[] = [];
-  if (melted < 0) details.push(`Enflasyonla ${tl(-melted)} eridi.`);
+    details: string[] = [],
+    pick = (k: number, list: string[]): string => list[Math.floor(hash(dayOf(m), k, w.seed & 0xffff) * list.length)];
+  if (melted < 0) details.push(`Enflasyonla ${tl(-melted)} eridi.${melted <= -Math.max(150, now * 0.08) ? pick(8, [" Kimse çalmadı; yıl çaldı.", " Vadeli hesap, altın, dolar bunun için var."]) : ""}`);
   if (melted > 0) details.push(`Alım gücün ${tl(melted)} arttı.`);
   if (paid > 0) details.push(`${tl(paid)} kiraya gitti.`);
   if (p.rent.owed) details.push(`Kira borcun ${tl(p.rent.owed)}.`);
@@ -59,6 +60,9 @@ function moneyStory(w: World, pass: Pass, m: number): string[] {
     [cost, expense] = heads.at(-1) ?? ["", 0];
   if (FROM[income] && amount > came / 2) details.push(`Paranın çoğu ${FROM[income]} geldi.`);
   if (TO[cost] && cost !== "kira" && expense < -went / 2) details.push(`En çok ${TO[cost]} harcadın.`);
+  // the account is settled; the last word is the street's
+  if (net <= -20) details.push(now * level() > s.money * (s.lev ?? 1) ? "Rakam büyüdü, para küçüldü." : pick(2, ["Cüzdan inceldi.", "Para gitti, tecrübe kaldı.", "Bozuklukları da saydın; sonuç değişmedi."]));
+  else if (net >= 20 && now >= p.rent.owed) details.push(pick(1, ["Başladığından iyisin.", "Masadan kalkarken cebin ağırdı.", "Kenarda duruyor; biraz nefes demek."]));
   if (details.length) lines.push(details.join(" "));
   return lines;
 }

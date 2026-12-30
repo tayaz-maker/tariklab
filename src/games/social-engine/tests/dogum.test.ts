@@ -8,6 +8,8 @@ import { zlotyde } from "../core/para.ts";
 import { createWorld, DEFAULT_LOOK, type Start } from "../sim/create.ts";
 import { stepMany } from "../sim/engine.ts";
 import { gec } from "../sim/gecis.ts";
+import { canStandAt } from "../sim/movement.ts";
+import { findTarget } from "../sim/reach.ts";
 import { decodeSave, encodeSave } from "../sim/save.ts";
 import { talkChoose, talkStart } from "../sim/player.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
@@ -32,7 +34,7 @@ import { calisabilir, kontratEngeli, plEvde } from "../sim/money/varsova.ts";
 import { basvur, basvurular, belgeler, hizmetAdi } from "../sim/money/evatandas.ts";
 import { evSemti, ulkesi } from "../sim/yer.ts";
 import { kayitOf, semtiGetir } from "../world/areas/index.ts";
-import { buildingById, homeOfTier, isOpen, venueAt } from "../world/district.ts";
+import { SPOTS, buildingById, homeOfTier, homeSpots, isOpen, roomAt, venueAt } from "../world/district.ts";
 import { AKRABA, ADLAR, KOKLER, RINGS_PL, TOWNS_PL, YERLI_ARAMA } from "../world/family/pl.ts";
 import { RINGS } from "../world/family/kin.ts";
 import { ORIGINS } from "../world/people.ts";
@@ -376,4 +378,15 @@ test("whoever takes over takes the country with it, and wakes at home", () => {
   for (const x of q.family!.kin) assert.ok(x.name);
   assert.ok(TOWNS_PL.some((t) => t.id === q.family!.town));
   assert.ok(decodeSave(encodeSave(w)));
+});
+
+test("the first button of a life in Warsaw is never the bed", () => {
+  for (const kok of KOKLER) {
+    const w = dogdu(kok.id), p = w.player, bed = SPOTS[homeSpots(homeOfTier(0)).bed];
+    assert.equal(findTarget(w), null, `${kok.id}: ${findTarget(w)?.label}`);
+    assert.ok(canStandAt(p.x, p.y), kok.id);
+    assert.equal(venueAt(p.x, p.y)?.id, homeOfTier(0), "at home");
+    assert.equal(roomAt(Math.floor(p.x), Math.floor(p.y)), roomAt(Math.floor(bed.x), Math.floor(bed.y)), "in the room with the bed");
+    assert.ok(Math.hypot(p.x - bed.x, p.y - bed.y) < 4, "still within a few steps of it");
+  }
 });

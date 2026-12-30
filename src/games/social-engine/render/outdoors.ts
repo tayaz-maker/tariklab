@@ -108,6 +108,16 @@ export function signDepth(kind: string, depth: number, x: number, width: number,
   return py <= depth && py >= depth - 42 && px > x - 8 && px < x + width + 8 ? py - 1 : depth;
 }
 
+/** Whether a shelter, a kiosk or a poster column stands right in front of the walker. The plates step behind instead; a long
+ * thing on the ground (a tram, a coach) hides nobody for long and stays whole. */
+export function hidesWalker(kind: string, depth: number, x: number, width: number, height: number, player?: [number, number]): boolean {
+  if (!player || kind === "levha" || /^msi\d+$/.test(kind) || width > 110 || height < 20) return false;
+  const [px, py] = player;
+  return depth > py && depth - height < py - 6 && depth - 48 < py && px > x - 3 && px < x + width + 3;
+}
+/** How see-through each of them is by now. */
+const veil = new WeakMap<object, number>();
+
 export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof createDecorations>, laid: Piece[]): void {
   const t = scene.still ? 0 : scene.t;
   const { w, f, dt, tod, now, day, season, dark, kesik, raining, pv, ix, iy, X, Y, c, seen, nodes, bright, glows } = scene;
@@ -138,7 +148,15 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
       dy = Y(d.y) + th.oy,
       on = dark > 0.2 && !!th.lit && !(kesik && th.parlak);
     if (!seen(dx, dy, th.cv.width, th.cv.height)) continue;
-    nodes.push({ d: signDepth(d.k, d.y * CH, dx, th.cv.width, walker), draw: () => c.drawImage(on ? th.lit! : th.cv, dx, dy) });
+    const goal = hidesWalker(d.k, d.y * CH, dx, th.cv.width, th.cv.height, walker) ? 1 : 0,
+      was = veil.get(d) ?? 0,
+      thin = was + Math.max(-dt / 200, Math.min(dt / 200, goal - was));
+    if (thin || was) veil.set(d, thin);
+    nodes.push({ d: signDepth(d.k, d.y * CH, dx, th.cv.width, walker), draw: () => {
+      if (thin) c.globalAlpha = 1 - 0.62 * thin;
+      c.drawImage(on ? th.lit! : th.cv, dx, dy);
+      if (thin) c.globalAlpha = 1;
+    } });
     // The letters of an enamel plate still catch ambient light at night.
     if ((d.k === "levha" || /^msi\d+$/.test(d.k)) && dark > 0.18) {
       glows.push([dx + th.cv.width / 2, dy + 9, Math.max(36, th.cv.width * 0.85), "#b2d3ff", dark * 0.75]);

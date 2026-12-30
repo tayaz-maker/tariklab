@@ -5,10 +5,11 @@ import type { World } from "../../core/types.ts";
 import { DAY, minuteOf } from "../../core/time.ts";
 import { zlotyde } from "../../core/para.ts";
 import { KOKLER, kokOf } from "../../world/family/pl.ts";
-import { SPOTS, homeOfTier, homeSpots } from "../../world/district.ts";
+import { SPOTS, homeOfTier, homeSpots, roomAt } from "../../world/district.ts";
 import { YURT } from "../../world/money/varsova.ts";
 import { KELIMELER } from "../../world/street/lehce.ts";
 import { gec } from "../gecis.ts";
+import { canStandAt } from "../movement.ts";
 import { makeFamily } from "../family/family.ts";
 import { plKira } from "../money/varsova.ts";
 import { emptyPhone } from "../phone.ts";
@@ -22,6 +23,21 @@ import { yerles } from "../yer.ts";
 export const dogumSemti = (kok: string | undefined): string => (kokOf(kok)?.sgh ? YURT.semt : "srodmiescie");
 /** Which past chance gives: any but the one that has to be chosen. */
 export const plKader = (r: number): string => ((l) => l[Math.floor(r * l.length)].id)(KOKLER.filter((q) => !q.sgh));
+/** The free cell of the room nearest to the bed from where neither it nor any other piece of furniture is within reach. */
+function kalkti(bed: { x: number; y: number }): [number, number] {
+  const room = roomAt(Math.floor(bed.x), Math.floor(bed.y)),
+    near = Object.values(SPOTS).filter((q) => Math.hypot(q.x - bed.x, q.y - bed.y) < 12);
+  let best: [number, number] = [bed.x, bed.y], bestD = 99;
+  for (let j = -6; j <= 6; j++) for (let i = -8; i <= 8; i++) {
+    const x = Math.floor(bed.x) + i + 0.5, y = Math.floor(bed.y) + j + 0.5, d = Math.hypot(x - bed.x, y - bed.y);
+    if (d < 1.75 || d >= bestD || roomAt(Math.floor(x), Math.floor(y)) !== room || !canStandAt(x, y)) continue;
+    if (near.some((q) => Math.hypot(q.x - x, q.y - y) < 1.2)) continue;
+    best = [x, y];
+    bestD = d;
+  }
+  return best;
+}
+
 export function polonyaliDogdu(w: World, kok: string): void {
   const p = w.player, k = kokOf(kok) ?? KOKLER[0], semt = dogumSemti(k.id), m = minuteOf(w);
   p.ucus = { yurt: "pl" };
@@ -44,9 +60,12 @@ export function polonyaliDogdu(w: World, kok: string): void {
   p.phone = { ...emptyPhone(m), who: [evSahibi(w)] };
   p.money = Math.round((k.money * (p.rpg.traits.includes("comert") ? 0.7 : 1)) / zlotyde(m));
   p.fin.bank = 0;
-  // beside the bed, as everybody wakes
+  // up and dressed, a few steps from the bed: the first button of a life must not put one back into it
   const s = SPOTS[homeSpots(homeOfTier(0)).bed];
-  if (s) Object.assign(p, { x: s.x, y: s.y, fx: 0, fy: 1, mx: 0, my: 0, seat: null });
+  if (s) {
+    const [x, y] = kalkti(s);
+    Object.assign(p, { x, y, fx: 0, fy: 1, mx: 0, my: 0, seat: null });
+  }
   p.done = { [`semt:${semt}`]: 1 };
   w.feed = [{ m, text: `18 Nisan 2017, Salı. Varşova'da ilk sabahın; ${k.sgh ? "yurttaki odandasın" : "avlunun dibindeki odandasın"}.` }];
 }
