@@ -84,5 +84,5 @@ export const TEZGAHTA: Record<string, Tezgahta> = {
 };
 /** Houses whose own name is not what the counter in them is called. */
 export const TABELA: Record<string, string> = {
-  "ulus:hamam": "Hamamönü Hamamı", "mokotow:berber": "Yeni Site Berberi", "mokotow:terzi": "Puławska Terzisi", "etimesgut:salon": "Çiğdem Spor Salonu", "yenimahalle:salon": "Yedek Anahtar Spor Salonu",
+  "kadikoy:saglik": "Leylak Sağlık Ocağı", "ulus:hamam": "Hamamönü Hamamı", "mokotow:berber": "Yeni Site Berberi", "mokotow:terzi": "Puławska Terzisi", "etimesgut:salon": "Çiğdem Spor Salonu", "yenimahalle:salon": "Yedek Anahtar Spor Salonu",
 };

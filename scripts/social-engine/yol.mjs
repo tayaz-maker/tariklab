@@ -288,8 +288,20 @@ export async function yolChecks(browser, base, out) {
   await page.locator('#panel [data-w="kapat"]').tap();
   await page.waitForFunction(() => !document.querySelector("#sleep-pic").hidden, null, { timeout: 9000 });
   assert.match(await page.textContent("#sleep-label"), /Ağva/);
+  // (hours go by while one looks, and in a quiet life the first moment would go by with them: it waits until the looking is done)
+  const ilk = await se(() => {
+    const a = window.__se.world().player.yol.at,
+      kept = [a.adim, a.next, a.sira];
+    a.next = 1e9;
+    delete a.sira;
+    return kept;
+  });
+  assert.equal(ilk[0], 0, "nothing has been met yet");
   await look("while one is there", "uzakta");
-  await se(() => window.__se.sakin(false)); // what is met on the road is met by itself
+  await se(([, next]) => {
+    window.__se.sakin(false); // what is met on the road is met by itself
+    window.__se.world().player.yol.at.next = next;
+  }, ilk);
   let asked = 0;
   for (let end = Date.now() + 240000; Date.now() < end && (await se(() => !!window.__se.world().player.yol.at || !!window.__se.world().player.career.at)); ) {
     const way = page.locator("#panel .an-yol [data-w^='yol:']").first(),

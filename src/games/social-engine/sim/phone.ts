@@ -770,7 +770,7 @@ export function gigDo(w: World): string {
     m = minuteOf(w);
   if (!g) return "";
   const s = g.stops[g.at];
-  if (Math.hypot(p.x - s.x, p.y - s.y) > 2.2) return `${s.name} burası değil.`;
+  if (Math.hypot(p.x - s.x, p.y - s.y) > 2.7) return `${s.name} burası değil.`;
   if (g.kind === "gazete") return gazeteBirak(w);
   if (g.kind === "vardiya") {
     if (m < g.start! - 25) return `Erken geldin; ${atTime(clockText(g.start!))} başlıyor.`;

@@ -169,6 +169,20 @@ export async function roadChecks(browser, base, out) {
     await look("a message arriving");
     await page.waitForSelector("#ping:not([hidden])", { timeout: 5000 });
     assert.equal(await page.textContent("#tel-badge"), "1");
+    // a long word in a message is broken where the card ends, and not cut off by it: on the narrowest telephone too
+    const before = page.viewportSize();
+    for (const text of ["15:30'da çay bahçesindeyim. Yanımdaki tabureye çanta koydum", "Kardeşim karşılaşıyorsunuzdur, çerçeveleteceğim", "Bu numara kullanılmamaktadır."]) {
+      await page.setViewportSize({ width: 320, height: 568 });
+      const wide = await page.evaluate((text) => {
+        const e = document.querySelector("#ping span"), was = e.innerHTML;
+        e.lastChild.data = text;
+        const r = [e.scrollWidth, e.clientWidth];
+        e.innerHTML = was;
+        return r;
+      }, text);
+      assert.ok(wide[0] <= wide[1] + 1, `“${text}” is ${wide[0]} wide in a card of ${wide[1]}`);
+    }
+    await page.setViewportSize(before);
     await page.tap("#ping");
     await page.waitForSelector(".phone .ph-act.reply");
     await look("telephone: a conversation");

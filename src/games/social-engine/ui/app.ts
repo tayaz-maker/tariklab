@@ -320,8 +320,9 @@ function onArrival(w: World): void {
   }
   // whoever said where they want to be is not asked again at the stop
   if (a.sayfa && kapiAt(w)) return openService(a.sayfa);
-  const t = findTarget(w);
-  if (t && Math.hypot(t.x - a.x, t.y - a.y) < 0.9) press(w, "KeyE");
+  // what the walk was to, and not the door beside it
+  const t = findTarget(w, (q) => Math.hypot(q.x - a.x, q.y - a.y) < 0.05);
+  if (t && Math.hypot(t.x - a.x, t.y - a.y) < 0.9) press(w, "KeyE", t);
 }
 
 /** The open ground nearest a spot, on the same side of the walls as `room`. */
@@ -689,6 +690,7 @@ function frame(now: number): void {
       lastHud = now;
       if (!run || w.fight) hud(w, now); // while days go by the page says it all; the cards wait behind it
     }
+    if (!run || w.fight) dugme(w);
     feel.watch(w, now);
     talkUi(w, now);
     if (panel === "phone" && w.player.phone.call) {
@@ -709,6 +711,26 @@ function frame(now: number): void {
 // ---- HUD -----------------------------------------------------------------------------------
 const WEATHER = { clear: "Açık", cloudy: "Parçalı bulutlu", rain: "Yağmurlu" };
 const cap = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
+/** The button under the thumb. It is written anew on every frame, unlike the rest of the cards: what stands on it is what a press does. */
+function dugme(w: World): void {
+  const p = w.player,
+    pr = $("prompt"),
+    busy = !!w.convo || !!panel || p.sleepUntil > 0;
+  // under a thumb the button keeps its place and only dims when there is nothing to do; with a mouse it comes and goes
+  pr.hidden = busy || (!target && !p.routine.on && !document.body.hasAttribute("data-touch"));
+  if (w.convo) spoke = { id: w.convo.npc, x: p.x, y: p.y };
+  const near = inHand(w, target),
+    does = p.routine.on ? { icon: "el", verb: "Devral", of: "direksiyon sende" } : near ? deed(near, touching(), w) : touching() && auto ? { icon: "kapat", verb: "Dur", of: "" } : touching() && lead?.at ? { icon: "git", verb: "Git", of: goWhere(w, lead) } : null,
+    face = does ? `<img class="ico" alt="" src="${iconUrl(does.icon)}" /><b>${esc(does.verb)}</b><span>${esc(does.of)}</span><kbd>E</kbd>` : `<img class="ico" alt="" src="${iconUrl("el")}" />`;
+  yazan = { t: p.routine.on ? null : near, dur: !p.routine.on && !near && touching() && !!auto };
+  if (pr.dataset.h !== face) {
+    pr.dataset.h = face;
+    pr.innerHTML = face;
+    pr.classList.toggle("idle", !does);
+    pr.classList.toggle("way-on", !near && !!does && !p.routine.on);
+    pr.setAttribute("aria-label", p.routine.on ? "Direksiyonu devral" : near ? near.label : does ? `${does.verb} ${does.of}`.trim() : "Yakında bir şey yok");
+  }
+}
 function hud(w: World, now: number): void {
   const m = minuteOf(w),
     p = w.player,
@@ -923,21 +945,6 @@ function hud(w: World, now: number): void {
   $("coach-text").textContent = touching() ? "Çubuğu it, yürü" : "Yürü";
   if (allHere()) sozCiz(w, $("soz"), now, teach || !!c || p.routine.on || !!w.convo || !!panel || !!w.fight || p.sleepUntil > 0 || !!w.over);
   $("stick").classList.toggle("teach", teach);
-  const pr = $("prompt"),
-    busy = !!w.convo || !!panel || p.sleepUntil > 0;
-  // under a thumb the button keeps its place and only dims when there is nothing to do; with a mouse it comes and goes
-  pr.hidden = busy || (!target && !p.routine.on && !document.body.hasAttribute("data-touch"));
-  if (w.convo) spoke = { id: w.convo.npc, x: p.x, y: p.y };
-  const near = inHand(w, target),
-    does = p.routine.on ? { icon: "el", verb: "Devral", of: "direksiyon sende" } : near ? deed(near, touching(), w) : touching() && auto ? { icon: "kapat", verb: "Dur", of: "" } : touching() && lead?.at ? { icon: "git", verb: "Git", of: goWhere(w, lead) } : null,
-    face = does ? `<img class="ico" alt="" src="${iconUrl(does.icon)}" /><b>${esc(does.verb)}</b><span>${esc(does.of)}</span><kbd>E</kbd>` : `<img class="ico" alt="" src="${iconUrl("el")}" />`;
-  if (pr.dataset.h !== face) {
-    pr.dataset.h = face;
-    pr.innerHTML = face;
-    pr.classList.toggle("idle", !does);
-    pr.classList.toggle("way-on", !near && !!does && !p.routine.on);
-    pr.setAttribute("aria-label", p.routine.on ? "Direksiyonu devral" : near ? near.label : does ? `${does.verb} ${does.of}`.trim() : "Yakında bir şey yok");
-  }
   if (w.toast && w.toast.tick !== toastTick) {
     toastTick = w.toast.tick;
     toastUntil = now + MOTION.toast;
@@ -1042,6 +1049,10 @@ const leftToThem = (quiet: string[], at: NonNullable<World["player"]["career"]["
 /** Whoever has just been spoken to, and where the player stood. While there is somewhere to go, the button under the thumb does
  *  not offer them a second time until a step has been taken: a thumb that only presses the button would never get away. */
 let spoke: { id: string; x: number; y: number } | null = null;
+/** What is written on the button, and what was written on it when the finger came down: somebody walks by, or the player does, and it says another thing by the
+ *  time the finger is lifted. What was pressed is what happens. */
+let yazan: { t: Target | null; dur: boolean } = { t: null, dur: false },
+  basilan: typeof yazan | null = null;
 const inHand = (w: World, t: Target | null): Target | null => {
   if (touching() && auto) return null; // on one's way: what is walked past does not take the button over
   if (!t || !touching() || !lead?.at || lead.npc === t.id) return t;
@@ -1974,7 +1985,7 @@ function ownWork(w: World, id: string): string {
   return !i ? "" : w.player.ev?.boz.some((q) => q.id === i.id) ? "tamirat" : ["saz", "boya", "saksi"].includes(i.k) ? "hobi" : ["daktilo", "orgu", "foto", "durbun"].includes(i.k) ? "zanaat" : i.k === "konsol" ? "konsol" : "";
 }
 /** The game's own actions, by the key that does them: the keyboard, the bar's buttons and the prompt all come here. */
-function press(w: World, code: string): boolean {
+function press(w: World, code: string, meant?: Target): boolean {
   if (code === "KeyB") {
     kol.said = "";
     openPanel("kol");
@@ -1989,7 +2000,7 @@ function press(w: World, code: string): boolean {
       handOver(w, false);
       return true;
     }
-    const t = findTarget(w);
+    const t = meant ?? findTarget(w);
     // beside the swings there is nothing to look up first
     if (t?.kind === "svc" && t.label.startsWith("Salıncak")) w.toast = { text: serviceAct(w, t.id, "salincak", 0), tick: w.tick };
     else if (t?.kind === "svc") openService(t.id);
@@ -2001,7 +2012,7 @@ function press(w: World, code: string): boolean {
     else if (t?.kind === "cook" && allHere()) openService("mutfak");
     else if (t?.kind === "use" && allHere() && ownWork(w, t.id)) openService(ownWork(w, t.id));
     else if (t?.kind === "job" && allHere() && t.label.startsWith(HAL_LABELS[1])) onStage(w);
-    else interact(w);
+    else interact(w, t);
     return true;
   }
   if (code === "KeyT") {
@@ -2093,12 +2104,19 @@ $("ping").addEventListener("click", () => {
   openPanel("phone");
 });
 const ready = (): World | null => (mode === "play" && world && !camera.current && !decor.on && !panel && !world.convo ? world : null);
+$("prompt").addEventListener("pointerdown", () => void (basilan = yazan));
+$("prompt").addEventListener("pointercancel", () => void (basilan = null));
 $("prompt").addEventListener("click", (e) => {
   (e.currentTarget as HTMLElement).blur(); // so that Enter afterwards is the game's, not the button's
-  const w = ready();
+  const w = ready(),
+    dedi = basilan;
+  basilan = null;
   if (!w) return;
+  // "Dur" was pressed as the walk ended: one stands there, and nothing is opened
+  if (dedi?.dur) return void (auto = null);
+  const t = findTarget(w, dedi?.t ? (q) => q.kind === dedi.t!.kind && q.id === dedi.t!.id : undefined);
   // with nothing in reach the button is the way to the next goal, and the brake once walking there
-  if (w.player.routine.on || inHand(w, findTarget(w)) || !touching()) press(w, "KeyE");
+  if (w.player.routine.on || inHand(w, t) || !touching()) press(w, "KeyE", t ?? undefined);
   else if (auto) auto = null;
   else press(w, "KeyG");
 });
@@ -2356,6 +2374,7 @@ if (qa) {
       target: () => (world ? findTarget(world) : null),
       /** Where a place of the quarter one is in stands: maps are redrawn, and a check asks rather than knows. */
       yeri: (id: string) => (SPOTS[id] ? [SPOTS[id].x, SPOTS[id].y] : null),
+      kapi: (id: string) => SERVICES.filter((q) => q.id === id).map((q) => [q.x, q.y])[0] ?? null,
       venue: () => (world ? (venueAt(world.player.x, world.player.y)?.id ?? null) : null),
       goto: (x: number, y: number) => {
         if (world) walk(world, x, y);

@@ -7,6 +7,7 @@ import { mbYolu } from "../metrobus.ts";
 import { ilOf, ilceOf } from "../turkiye.ts";
 import { ulkeOf, yurtdisi } from "../ulke.ts";
 import { dative, dativeOf, locative, locativeOf } from "../../core/suffix.ts";
+import type { Job } from "../../core/types.ts";
 import type { Post } from "../work/jobs.ts";
 import type { Moment } from "../work/moments.ts";
 import { type RayYolu, ilkGun, rayla } from "../ulasim.ts";
@@ -212,9 +213,37 @@ export function bufesi(q: AreaMap, l: Service[], pl = false): Service[] {
 }
 /** Whoever may be courted outside Daramcık. */
 export const BEKAR = new Set<string>();
+/** The trades that work behind a closed door where the house is narrow, and at a counter where it has a room (world/oda.ts: dukkan), with whoever may keep it. */
+const TEZGAHLI: Record<string, RegExp> = { berber: /berber|kuaför/, saglik: /hekim|doktor|hemşire|sağlık|fizyo/, eczane: /eczac/, terzi: /terzi/ };
+/** Whoever worked out of sight in a house that has since been given a room stands at its counter by day; the others who work there go in by its door, wherever
+ *  the map has put it. And a counter that is inside is not outside as well: one goes in. */
+export function tezgahaGecir(s: Semt, harita: AreaMap): Semt {
+  const icinde = (b: AreaMap["buildings"][number], x: number, y: number): boolean => x >= b.x0 && x < b.x1 && y >= b.y0 && y < b.y1;
+  const yeni = new Map<string, Job>(), odalar = new Map<string, AreaMap["buildings"][number]>();
+  for (const [t, kim] of Object.entries(TEZGAHLI)) {
+    const q = harita.spots[`w.${t}`], b = q && harita.buildings.find((e) => e.venue && icinde(e, q.x, q.y));
+    if (!b) continue;
+    odalar.set(t, b);
+    if (s.kisiler.some((n) => n.job?.spot === q.id)) continue;
+    const usta = s.kisiler.filter((n) => n.job?.kind === "hidden" && n.job.place === b.id && kim.test(n.job.label) && n.job.start < n.job.end).sort((a, c) => c.job!.end - c.job!.start - (a.job!.end - a.job!.start))[0];
+    if (usta) yeni.set(usta.id, { kind: "vendor", label: usta.job!.label, spot: q.id, start: usta.job!.start, end: usta.job!.end, days: usta.job!.days });
+  }
+  const kisiler = s.kisiler.map((n) => {
+    if (yeni.has(n.id)) return { ...n, job: yeni.get(n.id)! };
+    const b = n.job?.kind === "hidden" ? harita.buildings.find((e) => e.id === n.job!.place && e.venue && e.door) : undefined;
+    return b && icinde(b, n.job!.door![0], n.job!.door![1]) ? { ...n, job: { ...n.job!, door: b.door!.out } } : n;
+  });
+  const disarida = (v: Service): boolean => {
+    const b = odalar.get(v.id);
+    return !!b && !icinde(b, v.x, v.y) && Math.max(b.x0 - v.x, 0, v.x - b.x1) + Math.max(b.y0 - v.y, 0, v.y - b.y1) < 1.6 && harita.services.some((o) => o.id === v.id && icinde(b, o.x, o.y));
+  };
+  harita.services = harita.services.filter((v) => !disarida(v));
+  return { ...s, kisiler };
+}
 /** Take a quarter in: from here on one can go there. */
-export function ekle(id: string, s: Semt): void {
+export function ekle(id: string, yazili: Semt): void {
   openUp();
+  const harita = mapOf(yazili.plan), s = tezgahaGecir(yazili, harita);
   gelen[id] = s;
   Object.assign(BIOLAR, s.bio);
   Object.assign(OWNLAR, s.own);
@@ -227,7 +256,6 @@ export function ekle(id: string, s: Semt): void {
   for (const h of s.hikayeler ?? []) HIKAYELER[h.kim] = h;
   for (const k of s.kadinlar) (WOMEN as Set<string>).add(k);
   for (const k of s.bekar ?? []) BEKAR.add(k);
-  const harita = mapOf(s.plan);
   know(id, harita);
   // a paper on the door of the cheapest house: rooms to let
   const ev = s.plan.buildings.find((b) => b.id === s.plan.homes[0])?.res;

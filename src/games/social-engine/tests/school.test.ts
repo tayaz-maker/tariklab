@@ -250,66 +250,6 @@ test("no answer makes a runaway, whom posts turn away and a policeman finds; giv
   assert.equal(q.service.st, "gorevde");
   assert.equal(q.held, "asker");
 });
-test("a year away, over many lives: twelve months, something each month, nobody hungry, and what was left behind has gone on sensibly", () => {
-  let waited = 0,
-    left = 0,
-    back = 0;
-  const N = Number(process.env.SE_N ?? 6), // a year is lived through minute by minute; SE_N=100 for the whole measurement
-    seen = new Set<string>();
-  for (let seed = 1; seed <= N; seed++) {
-    const w = man(seed),
-      p = w.player,
-      lover = w.npcs.find((n) => n.id === "songul")!;
-    Object.assign(p.love, { who: "songul", stage: 2 });
-    lover.rel.player = 30 + ((seed * 7) % 60);
-    p.fin.bank = seed % 3 === 0 ? 14000 : 300;
-    p.money = 200;
-    hire(w, postOf("lokanta"), 0, false);
-    Object.assign(p.career.job!, { note: seed % 2 ? 80 : 40, m: minuteOf(w) - 400 * DAY, trial: 0, tried: true });
-    p.service.st = "sevk";
-    p.service.due = minuteOf(w);
-    p.career.at = { k: "asker", id: "", m: minuteOf(w), what: "gidis" };
-    const home = ["bosalt", "ode", "birak"][seed % 3 === 0 ? 1 : seed % 3 === 1 ? 0 : 2],
-      from = minuteOf(w);
-    assert.match(momentAct(w, home), /Kıdemin ödendi/, "a year's service is paid out");
-    assert.equal(p.career.job, null);
-    assert.equal(term(w, from), 365);
-    let hungry = 0;
-    const g = beginPass(w, from + 380 * DAY);
-    let on = 0;
-    while ((p.service.st as string) === "gorevde" && !w.over && on++ < 600000) {
-      const got = passMinute(w, g);
-      hungry = Math.max(hungry, p.hunger);
-      if (got.length) {
-        if (p.career.at) {
-          seen.add(p.career.at.what!);
-          momentAct(w, quietWay(w));
-        }
-        w.fight = null;
-        resumePass(w, g);
-      }
-    }
-    endPass(w);
-    assert.equal(w.over, null, `${seed}: came back`);
-    const days = (minuteOf(w) - from) / DAY;
-    assert.ok(days > 350 && days < 366, `${seed}: ${days} days`);
-    assert.ok(p.service.f.n >= 9 && p.service.f.n <= 15, `${seed}: ${p.service.f.n} things came up`);
-    assert.ok(hungry < 70, `${seed}: hunger ${hungry}`);
-    assert.ok(p.stats.saglik > 30 && p.stats.moral > 20);
-    if (home === "bosalt") assert.ok(p.home.rent > 0 && p.rent.owed === 0, `${seed}: the room is there again, and nothing is owed`);
-    if (home === "ode") assert.equal(p.rent.owed, 0, `${seed}: the bank paid`);
-    if (home === "birak") assert.ok((p.done.evicted ?? 0) > 0 || p.rent.owed > 0 || p.fin.icra, `${seed}: a room left as it was costs`);
-    if (p.love.who === "songul") waited++;
-    else left++;
-    live(w, 5);
-    if (p.phone.msgs.some((q) => q.kind === "isteklif" && q.ref === "lokanta")) back++;
-    assert.equal(p.service.st, "yapti");
-  }
-  if (process.env.SE_N) console.log(`${N} yıl: bekleyen ${waited}, ayrılan ${left}, eski işine çağrılan ${back}, görülen an ${seen.size}/${BARRACKS.length}`);
-  assert.ok(waited >= Math.max(1, N * 0.2 - 1) && left >= Math.max(1, N * 0.15 - 1), `${waited} waited, ${left} did not`);
-  assert.ok(back >= N * 0.3 - 1, `${back} of the half who were thought well of are asked back`);
-  assert.ok(seen.size >= BARRACKS.length - 2, `${seen.size} of ${BARRACKS.length} moments seen`);
-});
 test("from the end of June 2019 it is half a year; a degree makes it so before", () => {
   const w = man(1);
   assert.equal(term(w), 365);

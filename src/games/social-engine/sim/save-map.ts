@@ -3,7 +3,7 @@
 // that moved; Mokotów's moved once more when the campus was put where it stands
 // (#617). Their interiors kept the same dimensions and furniture layout.
 import type { World } from "../core/types.ts";
-import { kapilarOf } from "../world/areas/index.ts";
+import { kapilarOf, semtOf } from "../world/areas/index.ts";
 import { H, HERE, SPOTS, W, buildingById, evYeri, homeOfTier, homeSpots, isHome, isOpen, roomAt, venueAt } from "../world/district.ts";
 import { canPut, furnish } from "./family/house.ts";
 import { canStandAt } from "./movement.ts";
@@ -60,10 +60,22 @@ function restoreHome(w: World, returning: boolean): void {
   furnish(w);
 }
 
+/** A neighbour is saved with the work they had. Where the map has since moved the door or given the house a counter, the same work is done there; whoever has
+ * been given another job in this life (a hand in the player's shop, a friend found one) keeps that. */
+export function isleriTazele(w: World): void {
+  for (const d of semtOf(HERE.id)?.kisiler ?? []) {
+    const n = d.job ? w.npcs.find((q) => q.id === d.id) : undefined, j = n?.job;
+    if (!n || !j || j.label !== d.job!.label || (j.kind === d.job!.kind && j.spot === d.job!.spot && j.place === d.job!.place && j.door?.join() === d.job!.door?.join())) continue;
+    if (!["hidden", "vendor"].includes(j.kind) || j.spot === "w.dk") continue;
+    n.job = structuredClone(d.job);
+  }
+}
+
 /** A save in another quarter carries only a parking ticket. Check it after the street and
  * the cars have been put back together. An intact vehicle keeps even its angle and speed. */
 export function restoreStreet(w: World, returning = false): void {
   const p = w.player;
+  isleriTazele(w);
   restoreHome(w, returning);
   // A second life can open on the same map. Clear the last shop even when this one has none.
   fitShop(w);

@@ -42,7 +42,7 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | 14 | [Türkiye'nin kalan semtleri](#14-türkiyenin-kalan-semtleri) | **Bitti** (PR #609–#611, `social-engine-k0` içinde) |
 | 15 | [Mokotów ve SGH çevresi, gerçeği gibi](#15-mokotów-ve-sgh-çevresi-gerçeği-gibi) | **Bitti** (PR #617, denetlendi, `social-engine-yemek` içinde) |
 | 16 | [Her mekânın içi kendi işine benzesin](#16-her-mekânın-içi-kendi-işine-benzesin) | **Bitti** (PR #618, denetlendi, `social-engine-yemek` içinde) |
-| 17 | [Berberin, eczanenin, terzinin ve sağlık ocağının odası](#17-berberin-eczanenin-terzinin-ve-sağlık-ocağının-odası) | **Bekliyor** |
+| 17 | [Berberin, eczanenin, terzinin ve sağlık ocağının odası](#17-berberin-eczanenin-terzinin-ve-sağlık-ocağının-odası) | **Bitti** (PR #621, denetlendi, `social-engine-oda` içinde) |
 
 ## 1. Durakların binası
 

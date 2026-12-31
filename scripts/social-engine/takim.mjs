@@ -2,7 +2,7 @@
 // keeps three cores waiting for it. Each file runs in a process of its own, as under `node --test`.
 //   node scripts/social-engine/takim.mjs            all of them; the exit code is 1 if a test failed, was skipped or never ran
 //   node scripts/social-engine/takim.mjs heir save  those two
-//   SE_YARI=0/2 node scripts/social-engine/takim.mjs  the first half of them (bol.mjs); the two halves together are one whole run
+//   SE_PAY=0/3 node scripts/social-engine/takim.mjs  the first third of them (bol.mjs); the three together are one whole run
 import { spawn } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { availableParallelism } from "node:os";
@@ -11,7 +11,7 @@ import { testParcasi } from "./bol.mjs";
 const dir = "src/games/social-engine/tests",
   all = readdirSync(dir).filter((f) => f.endsWith(".test.ts")).sort(),
   only = process.argv.slice(2),
-  mine = testParcasi(all, process.env.SE_YARI ?? ""),
+  mine = testParcasi(all, process.env.SE_PAY ?? ""),
   files = only.length ? all.filter((f) => only.includes(f.replace(".test.ts", ""))) : mine.files;
 if (only.length !== 0 && files.length !== only.length) throw new Error(`no such test: ${only.filter((f) => !all.includes(`${f}.test.ts`)).join(", ")}`);
 const long = mine.long,

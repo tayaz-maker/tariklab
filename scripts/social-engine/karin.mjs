@@ -107,13 +107,32 @@ export async function karinChecks(browser, base, out) {
   await hit('#panel [data-svc="lehim"]');
   await page.waitForFunction(() => window.__se.world().player.sleepUntil > 0 || window.__se.world().player.done["tz:mok.tamir:lehim"] !== undefined, null, { timeout: 8000 });
 
-  // ---- a barber elsewhere is not Berber Cemil: the page has the name of the house and a look inside ----
+  // ---- a barber elsewhere is not Berber Cemil, and he has a shop of his own to walk into: he is at his chair and the page is his ----
   await git("konak", 12 * 60);
-  await se(() => window.__se.open("svc:berber"));
-  await page.waitForSelector("#panel img.masa");
+  const usta = await se(() => {
+    const w = window.__se.world(), n = w.npcs.find((q) => q.job?.spot === "w.berber" && q.area === w.place), [x, y] = window.__se.yeri("w.berber"), [mx, my] = window.__se.yeri("c.berber");
+    Object.assign(n, { x, y, hidden: null, path: [], pi: 0, goal: null, act: { type: "work", until: window.__se.minute() + 600, spot: "w.berber" } });
+    Object.assign(w.player, { x: mx, y: my, hunger: 20 });
+    w.convo = null;
+    return n.name;
+  });
+  assert.doesNotMatch(usta, /Cemil/);
+  await page.waitForFunction(() => window.__se.target()?.id === "berber", null, { timeout: 8000 });
+  await look("a barber's shop in another quarter", "berber-oda");
+  await hit("#prompt");
+  await page.waitForSelector("#panel [data-svc]");
   assert.equal(await page.textContent("#panel h2"), "Keser Saç");
   assert.doesNotMatch(await page.textContent("#panel"), /Cemil/);
-  await look("a barber in another quarter", "berber");
+  assert.equal(await page.locator("#panel img.masa").count(), 0, "who stands in the room needs no picture of it");
+  await look("his page", "berber");
+
+  // ---- where the house is too narrow for a room, the page has the name of the house and a look inside ----
+  await git("besiktas", 12 * 60);
+  await se(() => window.__se.open("svc:terzi"));
+  await page.waitForSelector("#panel img.masa");
+  assert.equal(await page.textContent("#panel h2"), "Pens Terzisi");
+  assert.doesNotMatch(await page.textContent("#panel"), /Arif/);
+  await look("a tailor in a narrow house", "terzi");
 
   // ---- and at home the cupboard is empty ----
   await se(() => window.__se.git("daramcik"));
