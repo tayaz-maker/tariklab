@@ -1701,7 +1701,7 @@ Claude'un denetiminde bulunup düzeltilenler:
 
 **Müzik:** [BALANCE.md](BALANCE.md), "Sokak müziği". Kazanç tek sayıyla kesilmedi; aynı köşe, saat, hava, yorgunluk, ustalık ve zabıta belirler, sebebi her seferinde söylenir.
 
-**Denetim süresi:** 66–71 dakika süren tarayıcı işi beş makineye, on parçada ikişer dönen tekrar yirmi tura, her tur iki yarıya bölündü. Hiçbir denetim silinmedi, tekrar 20/20. İş 660 makine dakikasından yaklaşık 400'e indi; ölçülen süre PR'da. Ayrıntı [HANDOFF.md](HANDOFF.md) 3. bölümde.
+**Denetim süresi:** 66–71 dakika süren tarayıcı işi beş makineye, on parçada ikişer dönen tekrar yirmi tura, her tur üç parçaya bölündü. Hiçbir denetim silinmedi, tekrar 20/20. Yirmi makine boşken 23–25 dakika (ölçülen parçalardan hesap); gerçek koşu PR'da. Ayrıntı [HANDOFF.md](HANDOFF.md) 3. bölümde.
 
 - **Rastgele düşen denetimlerin kökü:** denetim bir düğmeye uzanırken oyun kendi kendine bir pencere açıyordu (maskeli hırsız, mesai, bir komşunun sorusu). Tarayıcı denetiminde sokak artık kendiliğinden pencere açmaz (`__se.sakin`); kendiliğinden gelmesi **sınanan** sahneler bunu kapatır. Bilinen iki tohum, 1057239795 ve 1062757710, yeniden yaşandı ve geçti.
 - **Büyük harita** yarım boyanıp kışın yeniden açılınca yaz ile kar yan yana durmaz (`ui/citymap.ts`).
