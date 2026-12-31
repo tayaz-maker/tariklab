@@ -218,11 +218,12 @@ const other: Record<string, string> = {
   "kec.file": "giyim", "mam.dikis": "dikis", "sin.forma": "forma",
   "ksk.tel": "bisiklet", "kad.cizgi": "sube", "eti.kuru": "terzi", "blt.cerceve": "elisi",
   "adl.dondurma": "dondurma", "ats.kahve": "cay", "srd.kebap": "kebap", "srd.terzi": "terzi",
-  "wol.spor": "pota", "srd.eczane": "eczane",
+  "wol.spor": "pota", "mok.klinik": "saglik", "mok.yeni": "berber", "mok.blok": "terzi", "kad.leylak": "saglik",
 };
 const common: Record<string, string> = {
   bakkal: "bakkal", bufe: "bakkal", market: "bakkal", sutbari: "lokanta", lokanta: "lokanta",
   kahve: "cay", cay: "cay", sube: "sube", firin: "firin", spor: "kort", bisiklet: "bisiklet", tamir: "tamir",
+  berber: "berber", saglik: "saglik", eczane: "eczane", terzi: "terzi",
 };
 export function shopTrade(id: string): string | undefined {
   return other[id] ?? DUKKAN?.[id]?.[0] ?? common[id.slice(id.lastIndexOf(".") + 1)];
@@ -236,10 +237,12 @@ function assemble(k: string, city: string): Fit {
   const back = new Pix(62, 32), desk = new Pix(42, 25), side = new Pix(22, 28), pl = city === "varsova";
   const accent = cityTrim[city] ?? c.teal;
   const fit = { k, back, desk, side, accent, pl };
-  block(desk, 1, 9, 40, 7, 8, accent);
-  planks(desk, 2, 10, 38, 5, pl ? c.wood : c.cream, 6, false);
-  desk.r(2, 17, 37, 1, lt(accent)).r(2, 22, 37, 1, dk(accent));
-  for (const x of [4, 21, 36]) desk.r(x, 18, 1, 4, dk(accent));
+  if (k !== "berber" && k !== "saglik") {
+    block(desk, 1, 9, 40, 7, 8, accent);
+    planks(desk, 2, 10, 38, 5, pl ? c.wood : c.cream, 6, false);
+    desk.r(2, 17, 37, 1, lt(accent)).r(2, 22, 37, 1, dk(accent));
+    for (const x of [4, 21, 36]) desk.r(x, 18, 1, 4, dk(accent));
+  }
   if (["firin", "bakkal", "lokanta", "cay", "baharat", "seker", "tursu"].includes(k)) foodFit(fit);
   else if (["kitap", "okuma", "plak", "calgi", "kagit", "baski", "buro", "hirdavat", "tamir", "saat", "sanayi", "bisiklet", "sube"].includes(k)) toolsFit(fit);
   else if (["kort", "pota", "sahne", "saglik", "eczane", "terzi", "berber", "dondurma", "kebap"].includes(k)) serviceFit(fit);
@@ -253,6 +256,8 @@ function assemble(k: string, city: string): Fit {
 export const donanim = (k: string, city: string): { back: Pix; desk: Pix; side: Pix; accent: Ink } => assemble(k, city);
 export function fitting(k: string, a: number, city: string): Made {
   const { back, desk, side } = assemble(k, city);
+  // 203–204 form the counter, 205 is the side fixture, 206 uses aisle(), 207 is a freestanding tool.
+  if (a === 207) return serviceTools(k, cityTrim[city] ?? c.teal);
   if (a === FIT.side) return { g: side, ox: -1, oy: 15 - side.h };
   const till = a >= FIT.till, src = till ? desk : back, i = a - (till ? FIT.till : FIT.wall);
   // Keep the two outline pixels only at the outer edges of the joined cells.
@@ -906,6 +911,51 @@ function craftFit({ k, back, desk, side, accent }: Fit): void {
   }
 }
 
+/** A moulded seat with vent slots. Several share one beam in the waiting room. */
+function waitingSeat(g: Pix, x: number, y: number, hue: Ink): void {
+  g.r(x + 1, y, 10, 10, dk(hue)).r(x + 2, y, 8, 8, hue).r(x + 2, y, 8, 1, lt(hue, 2));
+  for (const i of [3, 5, 7]) g.r(x + i, y + 2, 1, 3, dk(hue));
+  block(g, x, y + 8, 12, 5, 2, hue);
+}
+
+/** A single bay beside the main fittings. It blocks only the tile it stands on. */
+function serviceTools(k: string, trim: Ink): Made {
+  const g = new Pix(22, 29);
+  const { white, cream, steel, iron, wood, woodD, dark, gold } = c;
+  if (k === "eczane") {
+    // A brass balance in a glass case above a shallow wooden drawer.
+    block(g, 1, 19, 20, 4, 5, wood);
+    g.r(2, 2, 18, 19, woodD).r(3, 4, 16, 16, dk(c.glass))
+      .l(3, 9, 8, 4, white).r(10, 6, 2, 13, gold).r(5, 8, 12, 1, gold)
+      .r(8, 18, 6, 2, woodD).r(9, 24, 4, 1, gold);
+    for (const x of [6, 16]) g.l(x, 9, x - 2, 15, cream).l(x, 9, x + 2, 15, cream)
+      .e(x, 16, 3, 1, steel).r(x - 2, 15, 5, 1, white);
+  } else if (k === "saglik") {
+    // Diagnostic panel with a pressure dial, cuff and hanging leads.
+    block(g, 1, 5, 19, 3, 18, cream);
+    g.e(7, 13, 4, 4, iron).e(7, 13, 3, 3, white).l(7, 13, 9, 11, dark)
+      .r(12, 10, 6, 9, trim).r(13, 11, 4, 4, dark).p(15, 16, white)
+      .l(7, 17, 7, 23, dark).l(7, 23, 12, 25, dark).l(12, 25, 15, 19, dark);
+  } else if (k === "terzi") {
+    // Upright bolts of cloth and a tape dangling over the front of the bin.
+    for (const [i, ink] of [trim, gold, c.violet, c.teal].entries()) {
+      const x = 2 + i * 5, top = 2 + (i % 3) * 3;
+      g.r(x, top, 4, 21 - top, ink).r(x, top, 4, 1, cream).r(x + 3, top + 1, 1, 16, dk(ink));
+    }
+    block(g, 1, 19, 20, 2, 6, wood);
+    g.r(14, 17, 3, 11, gold);
+    for (let y = 18; y < 28; y += 2) g.p(15, y, dark);
+  } else {
+    // Wheeled trolley with a spray bottle, combs and a fresh towel.
+    for (const x of [4, 16]) g.e(x, 26, 2, 2, iron).r(x, 10, 2, 15, steel);
+    for (const y of [10, 20]) block(g, 1, y, 20, 2, 2, trim);
+    g.r(3, 4, 5, 7, c.glass).r(4, 2, 3, 3, steel).r(4, 1, 6, 2, iron)
+      .r(12, 6, 6, 5, iron).r(13, 2, 1, 5, c.red).l(16, 6, 18, 2, white)
+      .r(6, 16, 10, 4, white).r(7, 18, 9, 1, c.pink);
+  }
+  return stand(g);
+}
+
 function serviceFit({ k, back: b, desk: d, side: s, accent }: Fit): void {
   const { white, dark, cream, green, gold, red, glass, steel, iron, wood, woodD } = c;
   const lime = hex("#d7f553");
@@ -957,7 +1007,29 @@ function serviceFit({ k, back: b, desk: d, side: s, accent }: Fit): void {
       block(s, x, y + 4, 8, 4, 4, dk(red, 2));
       s.r(x, y, 8, 5, red).r(x + 1, y, 6, 1, c.pink);
     }
-  } else if (k === "eczane" || k === "saglik") {
+  } else if (k === "saglik") {
+    // The curtain parts above the exam couch. A wheeled lamp reaches over the pillow.
+    const mint = blend(c.teal, accent, 0.33), sheet = lt(mint, 3);
+    b.r(1, 2, 59, 2, steel).r(2, 2, 57, 1, white);
+    for (let x = 2; x < 59; x += 5) {
+      if (x > 23 && x < 46) continue;
+      b.r(x + 1, 2, 1, 4, iron).r(x, 5, 5, 21, mint).r(x, 5, 1, 21, dk(mint))
+        .r(x + 2, 5, 2, 21, sheet).r(x, 9, 5, 1, white).r(x, 23, 5, 1, cream);
+    }
+    for (const x of [12, 44]) b.r(x, 23, 3, 6, iron).r(x, 23, 1, 5, steel).r(x - 1, 28, 5, 2, dark);
+    block(b, 8, 16, 43, 6, 3, iron);
+    b.r(8, 15, 43, 7, white).r(9, 21, 41, 1, steel).r(12, 14, 11, 7, steel).r(11, 13, 11, 7, cream)
+      .r(12, 13, 9, 2, white).r(37, 15, 10, 9, sheet).r(39, 15, 1, 9, mint);
+    b.r(54, 8, 2, 20, iron).r(54, 9, 1, 18, steel).r(49, 27, 11, 2, iron)
+      .l(55, 9, 44, 5, iron).l(44, 5, 36, 10, iron).e(44, 6, 2, 2, steel)
+      .e(35, 10, 6, 3, iron).e(35, 11, 5, 2, gold).e(35, 11, 4, 1, white);
+    block(s, 1, 2, 20, 3, 21, mint);
+    s.r(9, 6, 4, 11, white).r(5, 10, 12, 4, white).r(2, 18, 16, 1, iron).r(8, 20, 6, 1, cream);
+    // Keep the seats low enough that a person behind them is visible.
+    d.r(2, 18, 38, 2, iron);
+    for (const x of [6, 33]) d.r(x, 18, 2, 5, iron).r(x - 2, 22, 6, 1, steel);
+    for (const x of [2, 15, 28]) waitingSeat(d, x, 4, accent);
+  } else if (k === "eczane") {
     const teal = hex("#288c86");
     b.r(1, 2, 60, 28, teal);
     for (let y = 5; y < 28; y += 6) for (let x = 3; x < 40; x += 9)
@@ -965,32 +1037,52 @@ function serviceFit({ k, back: b, desk: d, side: s, accent }: Fit): void {
     b.r(48, 5, 5, 15, white).r(43, 10, 15, 5, white).r(44, 23, 13, 4, glass);
     d.r(2, 10, 36, 11, glass).l(4, 19, 11, 11, white).l(9, 19, 16, 11, white)
       .r(27, 9, 2, 6, iron).e(28, 7, 6, 6, teal).e(28, 7, 5, 5, white).l(28, 8, 25, 5, red).r(22, 14, 13, 2, steel);
-    if (k === "saglik") {
-      s.r(1, 1, 20, 15, glass);
-      for (let x = 2; x < 20; x += 3) s.r(x, 2, 1, 13, teal);
-      block(s, 2, 14, 18, 7, 4, cream);
-      s.r(3, 13, 5, 7, white);
-    } else {
-      block(s, 2, 15, 18, 6, 5, teal);
-      s.r(3, 7, 16, 9, lt(teal)).r(2, 15, 18, 1, steel).r(10, 8, 2, 12, iron);
+    block(s, 2, 15, 18, 6, 5, teal);
+    s.r(3, 7, 16, 9, lt(teal)).r(2, 15, 18, 1, steel).r(10, 8, 2, 12, iron);
+  } else if (k === "berber") {
+    // Hair wash basin, hose and folded towels under the mirrors.
+    b.r(1, 1, 60, 27, woodD);
+    for (const x of [3, 32]) {
+      b.r(x, 3, 27, 15, glass).l(x + 2, 12, x + 10, 4, white).l(x + 2, 16, x + 14, 4, white);
+      for (const i of [1, 6, 11, 16, 21]) b.r(x + i, 1, 2, 2, cream);
     }
-  } else if (k === "terzi" || k === "berber") {
-    const barber = k === "berber";
+    block(b, 1, 18, 60, 4, 7, accent);
+    for (const x of [7, 51]) b.r(x, 24, 4, 1, gold);
+    for (let i = 0; i < 4; i++) {
+      const x = 3 + i * 5, y = i % 2 ? 14 : 12;
+      b.r(x, y, 4, 21 - y, [green, cream, red, c.violet][i]).r(x + 1, y - 2, 2, 2, steel).r(x + 1, y + 1, 1, 3, white);
+    }
+    b.r(29, 11, 2, 9, iron).r(29, 10, 7, 2, steel).r(34, 11, 2, 4, iron)
+      .e(33, 21, 11, 6, steel).e(33, 20, 11, 5, white).e(33, 19, 8, 3, glass).r(31, 22, 5, 3, white);
+    for (let i = 0; i < 3; i++) b.r(46 + i % 2, 18 - 3 * i, 12, 3, i === 1 ? accent : cream).r(47, 18 - 3 * i, 10, 1, white);
+    // Glass barber pole, a powered clipper and its coiled lead.
+    s.r(2, 3, 8, 20, white).r(1, 1, 10, 3, steel).r(1, 22, 10, 3, iron);
+    for (let y = 4; y < 22; y++) for (let x = 2; x < 10; x++) {
+      const v = (x + y) % 12;
+      if (v % 6 < 3) s.p(x, y, v < 6 ? red : c.blue);
+    }
+    s.r(3, 4, 1, 17, white).r(14, 8, 5, 12, iron).r(15, 10, 1, 6, steel).p(17, 12, red)
+      .r(13, 6, 7, 3, steel).l(16, 20, 13, 25, dark).l(13, 25, 19, 24, dark);
+    for (const x of [13, 15, 17, 19]) s.p(x, 5, iron);
+    // Keep the tall mirror beside the worker. The chair stands on a chrome pedestal.
+    d.r(23, 1, 17, 22, woodD).r(25, 3, 13, 16, glass).l(26, 11, 33, 4, white).l(26, 14, 36, 4, white)
+      .r(22, 17, 19, 2, wood).r(29, 20, 5, 1, gold).r(24, 12, 4, 5, accent).r(25, 10, 2, 2, steel);
+    const leather = blend(red, accent, 0.2);
+    d.e(11, 21, 9, 2, iron).e(11, 20, 8, 2, steel).r(9, 15, 4, 6, iron).r(10, 16, 1, 4, white)
+      .r(5, 5, 12, 10, dk(leather)).r(6, 5, 10, 8, leather).r(8, 2, 6, 4, cream)
+      .r(4, 11, 14, 6, dk(leather)).r(5, 11, 12, 4, lt(leather)).r(8, 17, 6, 1, steel);
+    for (const x of [2, 17]) d.r(x, 10, 3, 7, steel).r(x, 9, 3, 5, cream);
+  } else if (k === "terzi") {
     b.r(2, 1, 58, 28, dk(woodD));
     for (const x of [4, 33]) {
       b.r(x, 3, 25, 19, glass).l(x + 1, 15, x + 12, 4, white).l(x + 1, 18, x + 15, 4, white);
       b.r(x, 23, 25, 2, wood);
       for (let i = 0; i < 5; i++) b.r(x + i * 5, 18, 4, 5, [steel, green, cream, red, gold][i]).r(x + 1 + i * 5, 16, 2, 2, white);
     }
-    if (barber) {
-      s.r(9, 17, 4, 8, iron).e(11, 24, 8, 2, steel).r(4, 5, 14, 14, red).r(8, 1, 6, 5, cream).r(2, 13, 18, 5, cream);
-      d.r(24, 7, 6, 8, iron).r(25, 4, 4, 5, steel).r(31, 12, 8, 2, red);
-    } else {
-      b.l(10, 10, 18, 5, iron).l(18, 5, 26, 10, iron).r(10, 10, 13, 17, accent).r(6, 11, 6, 13, dk(accent))
-        .l(10, 10, 17, 17, cream).l(23, 10, 17, 17, cream).r(16, 18, 1, 8, dark);
-      d.r(19, 14, 20, 2, woodD).r(32, 6, 5, 8, iron).r(21, 4, 16, 5, dark).r(22, 7, 1, 7, steel).e(36, 7, 3, 3, gold).r(30, 1, 3, 3, red);
-      s.e(11, 25, 9, 2, iron).r(10, 4, 2, 21, woodD).r(9, 1, 4, 6, cream).r(4, 5, 14, 6, accent).r(6, 10, 10, 9, accent).l(6, 6, 12, 15, gold);
-    }
+    b.l(10, 10, 18, 5, iron).l(18, 5, 26, 10, iron).r(10, 10, 13, 17, accent).r(6, 11, 6, 13, dk(accent))
+      .l(10, 10, 17, 17, cream).l(23, 10, 17, 17, cream).r(16, 18, 1, 8, dark);
+    d.r(19, 14, 20, 2, woodD).r(32, 6, 5, 8, iron).r(21, 4, 16, 5, dark).r(22, 7, 1, 7, steel).e(36, 7, 3, 3, gold).r(30, 1, 3, 3, red);
+    s.e(11, 25, 9, 2, iron).r(10, 4, 2, 21, woodD).r(9, 1, 4, 6, cream).r(4, 5, 14, 6, accent).r(6, 10, 10, 9, accent).l(6, 6, 12, 15, gold);
   } else {
     foodFit({ k: k === "kebap" ? "lokanta" : "cay", back: b, desk: d, side: s, pl: true, accent });
     if (k === "kebap") {
@@ -1090,6 +1182,9 @@ export function aisle(k: string, part: string, city: string): Made {
       g.r(2, y, 18, 1, steel);
       for (const x of [6, 15]) g.e(x, y - 3, 4, 2, c.orange).l(x - 2, y - 3, x, y - 5, cream).p(x + 1, y - 3, cream);
     }
+  } else if (k === "saglik" || k === "berber" || k === "eczane") {
+    g.r(4, 25, 14, 2, iron).r(6, 27, 2, 4, steel).r(14, 27, 2, 4, steel);
+    waitingSeat(g, 5, 11, k === "berber" ? blend(red, col, 0.2) : col);
   } else if (part === "planter") {
     // A matching basket by the door, or a little stool for waiting customers.
     if (["hirdavat", "tamir", "saat", "sanayi", "baski", "bisiklet", "kagit"].includes(k)) {
