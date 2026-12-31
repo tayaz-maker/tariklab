@@ -1059,6 +1059,14 @@
   text-align: left;
 }
 
+.v2-divan-makam > * {
+  grid-area: 1 / 2;
+}
+
+.v2-divan-makam > .v2-is-metin {
+  grid-area: 1 / 1;
+}
+
 .v2-divan-makam:hover {
   background: var(--zemin-girdi);
 }
