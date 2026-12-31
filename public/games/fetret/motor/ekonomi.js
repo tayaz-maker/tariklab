@@ -1,7 +1,7 @@
 import { haracGeliri } from "./diplomasi.js";
 import { ileti, kalemAdi } from "./ileti.js";
 import { etkenCarpani } from "./olay.js";
-import { tumAsker, bolgeleri, ulkeBuyuklugu, gucPayi, gunlugeYaz, hamGelir, ittifakli, makamBecerisi, mesruiyetEkle, ozellikVar, siyasetCarpani, yasayanlar } from "./durum.js";
+import { tumAsker, ulkeBuyuklugu, gucPayi, gunlugeYaz, hamGelir, ittifakli, makamBecerisi, mesruiyetEkle, ozellikVar, siyasetCarpani, yasayanlar } from "./durum.js";
 
 /** Ekonominin sabitleri tek yerde durur; denge ayarı buradan yapılır. */
 export const EKONOMI = {
