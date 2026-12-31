@@ -71,7 +71,7 @@ const clashes = (page) =>
 const press = async (page, district) => {
   const [x, y] = await page.evaluate((id) => {
     const s = window.__ceteSahne;
-    return s.motor.yansit(...s.adres.yerXZ(id));
+    return s.motor.yansit(...s.motor.sayfa.yer(id));
   }, district);
   await page.mouse.click(x, y);
 };

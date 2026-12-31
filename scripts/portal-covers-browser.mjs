@@ -33,6 +33,12 @@ for (const engine of [chromium, webkit, firefox]) {
         await page.waitForFunction((el) => el.complete && el.naturalWidth === 480, await image.elementHandle());
       }
     }
+    // a cover on this page opens its game, and that game then lies ready on the shelf
+    await page.locator("a.face-link[href='/oyna/son-koy-manager']").tap();
+    await page.waitForURL("**/oyna/son-koy-manager");
+    await page.locator("iframe").waitFor();
+    await page.goto(origin);
+    await page.waitForSelector('[data-slug="son-kasaba"] .book-ribbon', { state: "attached" });
     assert.deepEqual(errors, []);
     console.log(engine.name(), "two covers, first tap selects, second enters, all catalogue images load in three languages");
   } finally {

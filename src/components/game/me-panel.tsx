@@ -26,20 +26,15 @@ import {
 import { energyMax, lakap, staminaMax, xpToNext } from "@/game/formulas";
 import { ACHIEVEMENTS } from "@/game/meta";
 import { useGame } from "@/game/store";
-import type { NeighborhoodId, Player } from "@/game/types";
+import type { Player } from "@/game/types";
 import { track } from "@/lib/analytics";
 import { PL_CORNERS, PL_CREW_NAMES, PL_ESTATES, PL_ITEMS } from "@/game/cete-pl";
+import { SEMT_GUCU, sehirOf, unvanDili } from "@/game/ulke";
 
-const plAchievements: Record<string, string> = { ilk_milyon: "Pierwszy milion", is_100: "100 zleceń", semt_hepsi: "Cztery dzielnice", sezon_baba: "Ojciec Stambułu", seri_7: "Seria 7 dni" };
+const plAchievements: Record<string, string> = { ilk_milyon: "Pierwszy milion", is_100: "100 zleceń", semt_hepsi: "Cztery dzielnice", sehir_uc: "Trzy miasta", ulke: "Dwanaście miast", sezon_baba: "Ojciec sezonu", seri_7: "Seria 7 dni" };
 
-const enAchievements: Record<string, string> = { ilk_milyon: "First million", is_100: "100 jobs", semt_hepsi: "Four districts", sezon_baba: "Father of Istanbul", seri_7: "7-day streak" };
+const enAchievements: Record<string, string> = { ilk_milyon: "First million", is_100: "100 jobs", semt_hepsi: "Four districts", sehir_uc: "Three cities", ulke: "Twelve cities", sezon_baba: "Father of the season", seri_7: "7-day streak" };
 
-const HOOD: Record<NeighborhoodId, string> = {
-  eyup: "Eyüp",
-  tarlabasi: "Tarlabaşı",
-  kadikoy: "Kadıköy",
-  sultangazi: "Sultangazi",
-};
 
 type BoardRow = { name: string; score: number; hood: string };
 
@@ -53,7 +48,7 @@ const BOARD: BoardRow[] = [
 ];
 
 export function MePanel({ player }: { player: Player }) {
-  const { d, pl, t, para, phrase } = useDil();
+  const { d, lang, pl, t, para, phrase } = useDil();
   const { boya } = useSahne();
   const itemName = (id: string) => pl ? PL_ITEMS[id]?.name ?? ITEM_MAP[id]?.name : phrase(ITEM_MAP[id]?.name ?? "");
   const market = useGame((s) => s.market) ?? MARKET_START;
@@ -100,6 +95,7 @@ export function MePanel({ player }: { player: Player }) {
     typeof window !== "undefined"
       ? `${window.location.origin}/cete-savaslari?ref=${encodeURIComponent(player.name)}`
       : "";
+  const unvan = unvanDili(sehirOf(player.neighborhood).unvan, lang);
   const yok = d("yok", "none", "brak");
   const bos = d("boş", "empty", "brak");
   const dk = d("dk", "min", "min");
@@ -130,7 +126,7 @@ export function MePanel({ player }: { player: Player }) {
             <div>
               <h3 lang="tr">{player.name}</h3>
               <p>
-                <b>{t(`cete.rank.${lakap(player.level)}`, lakap(player.level))}</b> · {HOOD[player.neighborhood]}
+                <b>{t(`cete.rank.${lakap(player.level)}`, lakap(player.level))}</b> · {hoodName(player.neighborhood)}, {sehirOf(player.neighborhood).name}
               </p>
               <p className="kucuk">
                 {d("Kıdem", "Level", "Poziom")} {player.level} · {player.xp}/{xpToNext(player.level)} XP
@@ -177,9 +173,9 @@ export function MePanel({ player }: { player: Player }) {
           <h2>{adlar.sira}</h2>
           <p className="kucuk">
             {d(
-              "Sezon skoru. Birinci unvanı: İstanbul'un babası.",
-              "Season score. First place's title: father of Istanbul.",
-              "Wynik sezonu. Tytuł za pierwsze miejsce: ojciec Stambułu.",
+              `Sezon skoru. Birinci unvanı: ${unvan}.`,
+              `Season score. First place's title: ${unvan}.`,
+              `Wynik sezonu. Tytuł za pierwsze miejsce: ${unvan}.`,
             )}
             {rank ? ` ${d("Sen:", "You:", "Ty:")} ${rank}.` : ""}
           </p>
@@ -188,7 +184,7 @@ export function MePanel({ player }: { player: Player }) {
               <li key={`${r.name}-${i}`} className={r.name === player.name ? "ben" : undefined}>
                 <span>
                   {i + 1}. <span lang="tr">{r.name}</span>
-                  {i === 0 ? d(" · İstanbul'un babası", " · father of Istanbul", " · ojciec Stambułu") : ""}
+                  {i === 0 ? ` · ${unvan}` : ""}
                 </span>
                 <b>{Math.round(r.score)}</b>
               </li>
@@ -238,7 +234,7 @@ export function MePanel({ player }: { player: Player }) {
           {player.kose ? (
             <p className="kucuk">
               {pl ? PL_CORNERS[player.kose]?.name ?? KOSE_TIERS[player.kose - 1].name : phrase(KOSE_TIERS[player.kose - 1].name)}
-              {player.neighborhood === "tarlabasi" ? " · Tarlabaşı +20%" : ""}
+              {SEMT_GUCU[player.neighborhood].kose ? ` · ${hoodName(player.neighborhood)} +20%` : ""}
             </p>
           ) : null}
         </Kart>
@@ -313,9 +309,9 @@ export function MePanel({ player }: { player: Player }) {
               : d("yalnız çalışıyorsun", "you work alone", "pracujesz samotnie")}
           </Kalem>
           <Kalem ad={d("Semt", "Districts", "Dzielnice")}>
-            {HOOD_IDS.map(
-              (id) => `${hoodName(id)} ${Math.round(player.turf[id] ?? 0)}%`,
-            ).join(" · ")}
+            {HOOD_IDS.filter((id) => id === player.neighborhood || (player.turf[id] ?? 0) > 0)
+              .map((id) => `${hoodName(id)} ${Math.round(player.turf[id] ?? 0)}%`)
+              .join(" · ")}
           </Kalem>
           {player.senet ? (
             <p className="uyari">

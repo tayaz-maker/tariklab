@@ -1,6 +1,7 @@
-import { ALL_ITEMS, ALL_MISSIONS, CONTRACTS, CREW, ESTATES, JOB_FLAVOR } from "./data";
+import { ALL_ITEMS, ALL_MISSIONS, CONTRACTS, CREW, ESTATES, JOB_FLAVOR, NEIGHBORHOODS } from "./data";
 import { EN_JOB_FLAVOR } from "./cete-en-job-flavor";
 import { baglantiGunluk } from "./baglantilar";
+import { unvanDili } from "./ulke";
 import { EXTRA_PHRASE } from "../lib/i18n-phrases";
 
 /** The ledger in English, put into words as it is shown; the stored Turkish lines stay as they are. */
@@ -42,7 +43,7 @@ const ad = (name: string) => (bilinen.has(name) ? (EXTRA_PHRASE[name] ?? name) :
 const birim = (label: string) => (({ "gram altın": "g of gold", dolar: "dollars" }) as Record<string, string>)[label] ?? label;
 /** "Deli Tarık Kadıköy": who presses, and where. */
 const sahip = (name: string) => {
- const hood = ["Eyüp", "Tarlabaşı", "Kadıköy", "Sultangazi"].find((h) => name.endsWith(` ${h}`));
+ const hood = NEIGHBORHOODS.map((n) => n.name).find((h) => name.endsWith(` ${h}`));
  return hood ? `${hood}: ${name.slice(0, -hood.length - 1)}` : name;
 };
 const patterns: Array<[RegExp, (...parts: string[]) => string]> = [
@@ -115,9 +116,10 @@ const patterns: Array<[RegExp, (...parts: string[]) => string]> = [
  [/^(.+) senin\. Veliefendi defterine yazıldı\.$/, name=>`${name} is yours. Entered in the Veliefendi book.`],
  [/^(.+) birinci\. Kupa ve (.+) ₺\.$/, (name,n)=>`${name} came first. A cup and ${n} ₺.`],
  [/^(.+) geride kaldı\. Form düştü\.$/, name=>`${name} fell behind. Form dropped.`],
- [/^Yeni sezon\. Unvan: (.+)\. \+(.+) ₺$/, (title,n)=>`New season. Title: ${title === "İstanbul'un babası"?'father of Istanbul':title === 'Sezon bitti'?'season over':title}. +${n} ₺`],
+ [/^Yeni sezon\. Unvan: (.+)\. \+(.+) ₺$/, (title,n)=>`New season. Title: ${unvanDili(title,"en")}. +${n} ₺`],
+ [/^(.+) yolu açıldı\. (.+): haraç bekleyen semt çok\.$/, (city,hoods)=>`The road to ${city} is open. ${hoods}: plenty of ground waiting for its cut.`],
  [/^Kıdem yükseldi: (.+)$/, rank=>`Promoted: ${({'Çaylak':'Rookie','Köşe Başı':'Corner boss','Mahalle Kabadayısı':'Neighbourhood tough','Tetikçi':'Gunman','Kabadayı':'Tough','Ağabey':'Big brother','Bölge Patronu':'District boss','Baron':'Baron','Baba':'Godfather'} as Record<string,string>)[rank] ?? rank}`],
- [/^Başarım: (.+)$/, achievement=>`Achievement: ${({'İlk milyon':'First million','100 iş':'100 jobs','Dört semt':'Four districts',"İstanbul'un babası":'Father of Istanbul','7 günlük seri':'7-day streak'} as Record<string,string>)[achievement] ?? achievement}`],
+ [/^Başarım: (.+)$/, achievement=>`Achievement: ${({'İlk milyon':'First million','100 iş':'100 jobs','Dört semt':'Four districts','Üç şehir':'Three cities','On iki şehir':'Twelve cities','Sezonun babası':'Father of the season',"İstanbul'un babası":'Father of Istanbul','7 günlük seri':'7-day streak'} as Record<string,string>)[achievement] ?? achievement}`],
  [/^(.+), Çaylak olarak (.+) sokaklarına indi\. Elinde kırık bir Efes şişesi, cebin bomboş\. İş yapmadan ₺ basmaz\.$/, (name,hood)=>`${name} came down to the streets of ${hood} as a rookie. A broken Efes bottle in hand, pockets empty. No jobs, no ₺.`],
  [/^(.+)'e (.+) ₺ senet\. İki güne (.+) ₺ döner\.$/, (name,principal,due)=>`A note to ${name}: ${principal} ₺. ${due} ₺ comes back in two days.`],
  [/^(\d+(?:[.,]\d+)?) (gram altın|dolar|USDT) alındı\. (.+) ₺\.$/, (qty,label,price)=>`Bought ${qty} ${birim(label)}. ${price} ₺.`],

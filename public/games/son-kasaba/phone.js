@@ -2,7 +2,7 @@
 // and offers the same commands the desk offers; the rules stay in sim.js.
 import { BUILDINGS, EVENTS, NPCS } from "./data.js";
 import { economy, population, VEHICLES, RESALE, TICKET } from "./sim.js";
-import { T, askerOf, budget, button, civic, effects, lira, openRequests, personCard, portrait, tr } from "./presentation.js";
+import { T, askerOf, budget, button, civic, effects, lira, neighbourCard, neighbourFaces, neighbours, openRequests, personCard, portrait, tr } from "./presentation.js";
 import { escapeHtml as h } from "../next-wave/shared/runtime.js";
 import { PLACE_ICONS } from "./village/icons.js";
 import { monthName, say } from "./village/words.js";
@@ -63,10 +63,13 @@ const messages = (s) =>
 function contacts(s, who) {
   const one = NPCS.find((d) => d.id === who);
   if (one) return personCard(s, one);
+  const later = neighbours(s),
+    guest = later.find((x) => x.p.id === who);
+  if (guest) return neighbourCard(s, guest);
   return `<ul class="phone-people">${NPCS.map((d) => {
     const n = s.npcs.find((n) => n.id === d.id);
     return `<li><button type="button" data-app="contacts:${d.id}">${portrait(s, d.id)}<span><strong>${h(tr(d.name))}</strong><small>${n.present ? h(tr(d.goal)) : T("Köyden ayrıldı", "Left the village", "Wyjazd ze wsi")}</small></span><em class="${n.trust < 35 ? "is-bad" : n.trust >= 60 ? "is-good" : ""}" title="${T("Sana güveni", "Trust in you", "Zaufanie do ciebie")}">${Math.round(n.trust)}</em>${NEXT}</button></li>`;
-  }).join("")}</ul><p class="hint">${T("Sayı, kişinin sana güvenidir (100 üzerinden).", "The number is how far they trust you, out of 100.", "Liczba to zaufanie do ciebie, na 100.")}</p>`;
+  }).join("")}${later.map((x) => `<li><button type="button" data-app="contacts:${x.p.id}">${neighbourFaces(x)}<span><strong>${h(T(...x.p.name))}</strong><small>${h(x.is.line)}</small></span><em></em>${NEXT}</button></li>`).join("")}</ul><p class="hint">${T("Sayı, kişinin sana güvenidir (100 üzerinden).", "The number is how far they trust you, out of 100.", "Liczba to zaufanie do ciebie, na 100.")}</p>`;
 }
 
 /* ---- the ground plan of the village, seen from above: the same places, ways and water ---- */

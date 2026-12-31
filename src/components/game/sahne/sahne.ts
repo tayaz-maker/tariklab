@@ -3,15 +3,16 @@
  * (a district, a job, a building); it remembers what they said, so the map may arrive late or be missing
  * altogether, and no screen has to care.
  */
-import type { NeighborhoodId } from "@/game/types";
-import type * as Adres from "../sehir/adres";
+import { SEHIRLER, istanbulda, sehirOf } from "@/game/ulke";
+import type { CityId, NeighborhoodId } from "@/game/types";
+import type { Yer as AdresYeri } from "../sehir/adres";
 import type { Adlar } from "../sehir/adlar";
 import type { Atlas } from "../sehir/atlas";
-import type { Bakis, Pay, Renk, SehirDurum } from "../sehir/ortak";
+import type { Bakis, Pay, Renk, Sayfa, SehirDurum } from "../sehir/ortak";
 
-export type Yer = Adres.Yer;
-/** The whole city, a district, a place with the width of the view in map units, or the way of a job. */
-export type Nereye = "sehir" | { semt: NeighborhoodId } | { yer: Yer; yakin: number } | { yol: string };
+export type Yer = AdresYeri;
+/** The home city, the country, a city, a quarter, a place with the width of the view in map units, or the way of a job. */
+export type Nereye = "sehir" | "ulke" | { il: CityId } | { semt: NeighborhoodId } | { yer: Yer; yakin: number } | { yol: string };
 
 interface Igne {
   el: HTMLElement;
@@ -20,9 +21,15 @@ interface Igne {
   dz: number;
 }
 
+const SEMTTE: ReadonlySet<string> = new Set(SEHIRLER.flatMap((c) => c.semtler));
+
 class Sahne {
   private motor: Atlas | null = null;
-  private adres: typeof Adres | null = null;
+  private sayfalar: Partial<Record<Sayfa["ad"], Sayfa>> = {};
+  private getir: (() => Promise<{ sayfa: Sayfa; ilKutusu: (id: CityId) => Exclude<Bakis, "sehir"> }>) | null = null;
+  private ilKutusu: ((id: CityId) => Bakis) | null = null;
+  private yolda = false;
+  private evi: NeighborhoodId = "eyup";
   private d: Partial<SehirDurum> = {};
   private p: Pay = { ust: 0, alt: 0, sol: 0, sag: 0 };
   private b: Nereye = "sehir";
@@ -51,15 +58,81 @@ class Sahne {
     this.dinleyen.forEach((f) => f());
   }
 
-  tak(m: Atlas, adres: typeof Adres, adlar: Adlar) {
+  /** Where the player lives: "the city" is his, and so are the places without a name of their own. */
+  ev(semt: NeighborhoodId) {
+    if (semt === this.evi) return;
+    this.evi = semt;
+    for (const [id, n] of this.igneler) this.igneTak(id, n);
+    if (this.motor && !this.gezildi) this.git(0);
+  }
+
+  /** The sheet a view or a place belongs to. */
+  private hangi(n: Nereye): Sayfa["ad"] {
+    const ist = (s: NeighborhoodId) => (istanbulda(s) ? "istanbul" : "turkiye");
+    if (n === "ulke") return "turkiye";
+    if (n === "sehir") return ist(this.evi);
+    if ("il" in n) return n.il === "istanbul" ? "istanbul" : "turkiye";
+    if ("semt" in n) return ist(n.semt);
+    if ("yol" in n) return ist(n.yol.split(">")[0] as NeighborhoodId);
+    return this.yeri(n.yer).sayfa;
+  }
+  /** A place and its sheet: a job, the clinic, the cell and the pavilion are where the player lives; what is built in İstanbul stays there. */
+  private yeri(yer: Yer): { sayfa: Sayfa["ad"]; id: string } {
+    if (SEMTTE.has(yer)) return { sayfa: istanbulda(yer as NeighborhoodId) ? "istanbul" : "turkiye", id: yer };
+    if (!istanbulda(this.evi) && /^(j\d|klinik|nezaret|pavyon)/.test(yer)) return { sayfa: "turkiye", id: `${sehirOf(this.evi).id}:${yer}` };
+    return { sayfa: "istanbul", id: yer };
+  }
+  /** Where a place lies on the sheet that is open now; nothing when it is on the other one. */
+  private xz(yer: Yer): readonly [number, number] | undefined {
+    const { sayfa, id } = this.yeri(yer);
+    return this.motor?.sayfa.ad === sayfa ? this.motor.sayfa.yer(id) : undefined;
+  }
+  /** Looks where the screen last asked to look; the other sheet is fetched and laid out first when that is on it. */
+  private git(sure: number) {
+    const m = this.motor;
+    if (!m) return;
+    const ad = this.hangi(this.b);
+    const s = this.sayfalar[ad];
+    if (!s) {
+      if (this.yolda || !this.getir) return;
+      this.yolda = true;
+      void this.getir()
+        .then((v) => {
+          this.sayfalar.turkiye = v.sayfa;
+          this.ilKutusu = v.ilKutusu;
+        })
+        // without the country the city stays on the table
+        .catch(() => (this.getir = null))
+        .finally(() => {
+          this.yolda = false;
+          this.git(0);
+        });
+      return;
+    }
+    if (m.sayfa !== s) {
+      m.sayfaTak(s);
+      sure = 0;
+      if (this.yol) m.goster(this.yol.ad, this.yol.renk);
+      for (const [id, n] of this.igneler) this.igneTak(id, n);
+      this.haber();
+    }
+    m.bak(this.coz(this.b), sure);
+  }
+  /** The sheet on the table. */
+  get sayfa(): Sayfa["ad"] {
+    return this.motor?.sayfa.ad ?? this.hangi(this.b);
+  }
+
+  tak(m: Atlas, istanbul: Sayfa, adlar: Adlar, getir: NonNullable<Sahne["getir"]>) {
     this.motor = m;
-    this.adres = adres;
+    this.sayfalar.istanbul = istanbul;
+    this.getir = getir;
     this.adlar = adlar;
     adlar.dil = this.dilNo;
     m.adlar = adlar;
     m.pay(this.p);
     m.durum(this.d);
-    m.bak(this.coz(this.b), 0);
+    this.git(0);
     if (this.yol) m.goster(this.yol.ad, this.yol.renk);
     for (const [id, n] of this.igneler) this.igneTak(id, n);
     this.hazir = true;
@@ -142,11 +215,13 @@ class Sahne {
   }
 
   private coz(n: Nereye): Bakis {
-    if (n === "sehir") return n;
-    if ("semt" in n) return this.adres!.semtKutusu(n.semt);
-    if ("yol" in n) return this.adres!.yolKutusu(n.yol) ?? "sehir";
-    const [x, z] = this.adres!.yerXZ(n.yer);
-    return { x, z, yakin: n.yakin };
+    const s = this.motor!.sayfa;
+    if (n === "ulke") return "sehir";
+    if (n === "sehir" || "il" in n) return s.ad === "istanbul" ? "sehir" : (this.ilKutusu?.(n === "sehir" ? sehirOf(this.evi).id : n.il) ?? "sehir");
+    if ("semt" in n) return s.semtKutusu(n.semt);
+    if ("yol" in n) return s.yolKutusu(n.yol) ?? "sehir";
+    const p = this.xz(n.yer);
+    return p ? { x: p[0], z: p[1], yakin: n.yakin } : "sehir";
   }
 
   durum(d: Partial<SehirDurum>) {
@@ -163,7 +238,7 @@ class Sahne {
     // the frame may still be moving: fly once it stands
     window.clearTimeout(this.sonraBak);
     this.sonraBak = window.setTimeout(() => {
-      if (!this.gezildi) this.motor?.bak(this.coz(this.b), 320);
+      if (!this.gezildi) this.git(320);
     }, 70);
     this.ort(390);
   }
@@ -174,7 +249,7 @@ class Sahne {
   }
   bak(b: Nereye, sure = 700) {
     this.b = b;
-    this.motor?.bak(this.coz(b), sure);
+    this.git(sure);
     this.ort(sure);
     if (this.gezildi) {
       this.gezildi = false;
@@ -224,7 +299,7 @@ class Sahne {
   }
   bas(px: number, py: number) {
     const no = this.dokunan && this.motor ? this.motor.semtNo(...this.motor.yere(px, py)) : 0;
-    if (no) this.dokunan!(this.adres!.SEMT_SIRA[no - 1]!);
+    if (no) this.dokunan!(this.motor!.sayfa.semtler[no - 1]!);
   }
 
   goster(ad: string | null, renk: Renk) {
@@ -233,19 +308,18 @@ class Sahne {
   }
   /** Drives a job. False when there is no moving picture to watch. */
   sur(ad: string, renk: Renk, sure: number, bitti: () => void): boolean {
-    return this.canli && this.motor!.sur(ad, renk, sure, bitti);
+    return this.canli && !!this.motor!.sayfa.yolu(ad) && this.motor!.sur(ad, renk, sure, bitti);
   }
   dalga(yer: Yer, r: number, renk: Renk) {
-    if (!this.motor) return;
-    const [x, z] = this.adres!.yerXZ(yer);
-    this.motor.dalga(x, z, r, renk);
+    const p = this.xz(yer);
+    if (p) this.motor!.dalga(p[0], p[1], r, renk);
   }
 
   /** Where words about a place have room: under it in the upper half, inwards near an edge, beside it on a low stage. */
   bosYan(yer: Yer): "ust" | "ust-sol" | "ust-sag" | "alt" | "alt-sol" | "alt-sag" | "sol" | "sag" {
-    if (!this.motor) return "ust";
-    const [x, z] = this.adres!.yerXZ(yer);
-    const [px, py] = this.motor.yansit(x, z);
+    const p = this.xz(yer);
+    if (!p) return "ust";
+    const [px, py] = this.motor!.yansit(p[0], p[1]);
     const { ust, alt, sol, sag } = this.p;
     const dip = window.innerHeight - alt;
     const bas = window.innerWidth - sag;
@@ -256,8 +330,14 @@ class Sahne {
 
   private igneTak(id: string, n: Igne) {
     if (!this.motor) return;
-    const [x, z] = this.adres!.yerXZ(n.yer);
-    this.motor.igne(id, n.el, x + n.dx, z + n.dz);
+    const p = this.xz(n.yer);
+    if (!p) {
+      // on the other sheet: it waits out of sight
+      this.motor.igneSil(id);
+      delete n.el.dataset.yerinde;
+      return;
+    }
+    this.motor.igne(id, n.el, p[0] + n.dx, p[1] + n.dz);
     n.el.dataset.yerinde = "";
     this.ort(0);
   }

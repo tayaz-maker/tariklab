@@ -231,18 +231,28 @@
         padding: 1rem 0;
       }
       li.has-face .face {
-        grid-row: 1 / span 9;
+        display: block;
         width: 104px;
         height: 153px;
-        margin: -4px 0;
       }
       li.has-face > * {
         grid-column: 2;
       }
-      li.has-face > .face {
+      li.has-face > .face-link {
         grid-column: 1;
+        grid-row: 1 / span 9;
+        margin: -4px 0;
+        transition: transform 0.18s ease-out;
       }
-      li.has-face > a:first-of-type {
+      li.has-face > .face-link:active {
+        transform: scale(0.97);
+      }
+      @media (hover: hover) {
+        li.has-face > .face-link:hover {
+          transform: translateY(-3px);
+        }
+      }
+      li.has-face > .face-link + a {
         justify-self: start;
         font: 400 1.4375rem/1.25 var(--display);
         color: var(--bone);
@@ -345,7 +355,8 @@
           <a href="/cete-savaslari">Çete Savaşları</a>
           <p>Ekip kur, görev yönet, mahalle tut; emniyet baskısı ve rakip tepkileriyle uğraş.
             İstanbul haritası: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıcıları</a>;
-            bu veriden sadeleştirilen harita dosyası da ODbL 1.0 ile sunulur.</p>
+            bu veriden sadeleştirilen harita dosyası da ODbL 1.0 ile sunulur. Türkiye haritası:
+            Natural Earth ve <a href="https://www.geonames.org">GeoNames</a> (CC BY 4.0).</p>
         </li>
         <li data-game="hanedanian" data-status="live" data-route="/oyna/hanedanian">
           <a href="/oyna/hanedanian">HANEDANIAN</a>
@@ -357,7 +368,8 @@
         <li data-game="racon" data-status="live" data-route="/oyna/racon">
           <a href="/oyna/racon">Racon Manager</a>
           <p>
-            İlişkileri, kararları ve gecikmiş sonuçları yöneten anlatı tabanlı menajerlik oyunu.
+            İlişkileri, kararları ve gecikmiş sonuçları yöneten anlatı tabanlı menajerlik oyunu. Türkiye
+            haritası: Natural Earth ve <a href="https://www.geonames.org">GeoNames</a> (CC BY 4.0).
           </p>
         </li>
         <li data-game="fetret" data-status="live" data-route="/oyna/fetret">
@@ -370,7 +382,7 @@
         <li data-game="addicted" data-status="live" data-route="/oyna/addicted">
           <a href="/oyna/addicted">ADDICTED</a>
           <p>
-            18+. Otuz günlük, piksel sanatlı bir bağımlılık RPG'si: her akşam diren ya da işlevsel maskeni taşı; on bir bağımlılık,
+            18+. Otuz günlük, piksel sanatlı bir bağımlılık RPG'si: her akşam diren ya da işlevsel maskeni taşı; on iki bağımlılık,
             karakter nitelikleri, hikâye zincirleri, iç mekânlar. Doz, kullanım ya da tedarik bilgisi içermez.
           </p>
         </li>
@@ -456,7 +468,7 @@
         <li>Kodla çizilmiş görseller (oyun amblemleri, T monogramı, ikonlar, tohumdan üretilen haritalar): TarikLab, tüm hakları saklıdır.</li>
         <li>Ses dosyası kullanılmaz. Font dosyası ana sayfada ve on oyunda vardır, hepsi SIL Open Font License 1.1 ile: ana sayfa (Marcellus, EB Garamond, Ysabeau), TC SIM (Archivo, Besley), TC SIM: Boardworld (Archivo), FETRET 1402-1413 (Alegreya, Alegreya Sans, Spectral, Cormorant Garamond), HANEDANIAN (Alegreya, Alegreya Sans; tasarım Juan Pablo del Peral, Huerta Tipográfica), Racon Manager (League Gothic, Courier Prime), SON KÖY MANAGER (Overpass), Apartman (Bodoni Moda, Hanken Grotesk), Irrevocable (Jersey 20), CLOCKED (Jersey 10, VT323) ve Çete Savaşları (Mona Sans, Kolker Brush).</li>
         <li>TC SIM'in simgeleri Phosphor Icons çizimleridir (MIT). Oyunun odaları, insanları ve resimleri TarikLab'ın kendi kodundan çıkar.</li>
-        <li>Üçüncü taraf harita verisi üç oyunda vardır: TC SIM: Boardworld'ün şehir haritaları ile Çete Savaşları'nın İstanbul haritası (© OpenStreetMap katkıcıları, ODbL 1.0) ve FETRET 1402-1413'ün haritası (Natural Earth, AWS Terrain Tiles, ESA WorldCover 2021; atıflar oyunun harita notundadır).</li>
+        <li>Üçüncü taraf harita verisi dört oyunda vardır: TC SIM: Boardworld'ün şehir haritaları ile Çete Savaşları'nın İstanbul haritası (© OpenStreetMap katkıcıları, ODbL 1.0), Çete Savaşları ile Racon Manager'ın Türkiye haritası (Natural Earth, kamu malı; ilçe yerleri GeoNames, CC BY 4.0) ve FETRET 1402-1413'ün haritası (Natural Earth, AWS Terrain Tiles, ESA WorldCover 2021; atıflar oyunun harita notundadır).</li>
       </ul>
       <ul data-chain="review">
         <li>Ana sayfadaki dolap ve on üç deri cilt TarikLab'ın kendi kodundan çıkar: <code>scripts/kapak-studyo</code> içinde kuruldu ve Blender ile fotoğraflandı.</li>
@@ -505,7 +517,7 @@
         var BOOKS = { "son-koy-manager": "son-kasaba" };
         // Keep the layout from the start, even when the browser loads lazy images several screens ahead.
         function loadFace(face) {
-          var slug = face.nextElementSibling.getAttribute("href").split("/").pop();
+          var slug = face.parentNode.getAttribute("href").split("/").pop();
           face.src = "/brand/kitap/" + (BOOKS[slug] || slug) + "-480.webp";
         }
         var observer = "IntersectionObserver" in window && new IntersectionObserver(function (entries) {
@@ -517,7 +529,7 @@
         }, { rootMargin: "480px 0px" });
         function faces() {
           if (observer) observer.disconnect();
-          main.querySelectorAll('li > a:first-child[href^="/oyna/"], li > a:first-child[href="/cete-savaslari"]').forEach(function (link) {
+          main.querySelectorAll('li:not(.has-face) > a:first-child[href^="/oyna/"], li:not(.has-face) > a:first-child[href="/cete-savaslari"]').forEach(function (link) {
             var face = document.createElement("img");
             face.alt = "";
             face.width = 480;
@@ -525,7 +537,14 @@
             face.decoding = "async";
             face.className = "face";
             face.loading = "lazy";
-            link.parentNode.insertBefore(face, link);
+            // The cover opens the game as its name does; a reader and the Tab key meet the game once, by its name.
+            var door = document.createElement("a");
+            door.href = link.getAttribute("href");
+            door.className = "face-link";
+            door.tabIndex = -1;
+            door.setAttribute("aria-hidden", "true");
+            door.appendChild(face);
+            link.parentNode.insertBefore(door, link);
             link.parentNode.className = "has-face";
             if (observer) observer.observe(face);
             else loadFace(face);

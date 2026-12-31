@@ -5,7 +5,7 @@ import test from "node:test";
 import { digest, pinned } from "./pinned-files.mjs";
 
 test("files of the living games change only on purpose", () => {
-  assert.equal(Object.keys(pinned).length, 189);
+  assert.equal(Object.keys(pinned).length, 191);
   for (const [path, sha256] of Object.entries(pinned)) assert.equal(digest(path), sha256, `${path}: node scripts/pinned-files.mjs --write`);
 });
 

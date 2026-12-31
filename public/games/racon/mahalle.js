@@ -58,6 +58,7 @@ export const EKRAN_DURAK = {
   kasa: "sarraf",
   siralama: "tepe",
   mahalleler: "genel",
+  ulke: "tepe",
   ekip: "kahve",
   masa: "lokal",
 };

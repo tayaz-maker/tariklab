@@ -63,10 +63,12 @@ import {
   jobEnergyCost,
   makeRivals,
   migrateHood,
+  eksikRakipler,
   tefeciLoanTerms,
   upgradeCost,
   turfPressCash,
 } from "./data";
+import { SEMT_GUCU, semtAcik, yeniAcilan } from "./ulke";
 import {
   applyXp,
   assignCrewTicks,
@@ -193,6 +195,10 @@ function knockOut(
 function maybeLevelNotes(player: Player, notes: string[], logs: LogEntry[]) {
   let next = logs;
   for (const n of notes) next = pushLog(next, player, "system", n);
+  // every note is one level; the cities they opened are the news
+  if (notes.length)
+    for (const c of yeniAcilan(player.neighborhood, player.level - notes.length, player.level))
+      next = pushLog(next, player, "system", `${c.name} yolu açıldı. ${c.semtler.map(hoodName).join(", ")}: haraç bekleyen semt çok.`);
   return next;
 }
 
@@ -240,6 +246,7 @@ function normalizeSlice(s: Record<string, unknown>) {
         hood: migrateHood(r.hood),
       }))
     : [];
+  if (player && rivals.length) rivals.push(...eksikRakipler(rivals, player.neighborhood));
   const logs = Array.isArray(s.logs) ? (s.logs as LogEntry[]).slice(0, 40) : [];
   const market =
     s.market && typeof s.market === "object"
@@ -327,10 +334,10 @@ export const useGame = create<GameState>()(
           health: HEALTH_MAX,
           cash: 0,
           rusvet: 0,
-          itibar: neighborhood === "eyup" ? 5 : 0,
+          itibar: SEMT_GUCU[neighborhood].itibar ?? 0,
           inventory: ["w101"],
           equippedWeapon: "w101",
-          incomeMult: neighborhood === "kadikoy" ? 1.15 : 1,
+          incomeMult: SEMT_GUCU[neighborhood].gelir ?? 1,
           contractId: "c101",
           contractGun: 1,
           refFrom,
@@ -338,7 +345,7 @@ export const useGame = create<GameState>()(
         track("karakter_olusturuldu", { hood: neighborhood });
         set({
           player,
-          rivals: makeRivals(),
+          rivals: makeRivals(neighborhood),
           logs: pushLog(
             [],
             player,
@@ -646,7 +653,7 @@ export const useGame = create<GameState>()(
         if (!canAct(player)) return;
         if (player.stamina < PVP_STAMINA_COST) return;
         const rival = s.rivals.find((r) => r.id === rivalId);
-        if (!rival || !rival.alive || rival.hospitalTicks > 0) return;
+        if (!rival || !rival.alive || rival.hospitalTicks > 0 || !semtAcik(player, rival.hood)) return;
 
         let next = { ...player, stamina: player.stamina - PVP_STAMINA_COST };
         const you = playerCombat(next);
@@ -718,7 +725,7 @@ export const useGame = create<GameState>()(
         const s = get();
         const player = s.player;
         if (!player) return;
-        if (!s.rivals.some((r) => r.id === rivalId && r.alive && r.hospitalTicks === 0)) return;
+        if (!s.rivals.some((r) => r.id === rivalId && r.alive && r.hospitalTicks === 0 && semtAcik(player, r.hood))) return;
         const cash = Math.round(amount);
         if (!Number.isFinite(cash) || cash < 500) return;
         if (player.cash < cash) return;
@@ -897,6 +904,7 @@ export const useGame = create<GameState>()(
         const player = s.player;
         if (!player) return;
         if (!canAct(player)) return;
+        if (!semtAcik(player, hood)) return;
         if (player.stamina < TURF_STAMINA) return;
         const cur = player.turf[hood] ?? 0;
         if (cur >= 100) return;
@@ -953,6 +961,7 @@ export const useGame = create<GameState>()(
         const player = s.player;
         if (!player) return;
         if (!canAct(player)) return;
+        if (!semtAcik(player, hood)) return;
         if (player.stamina < IHBAR_STAMINA) return;
         const targets = s.rivals.filter(
           (r) => r.hood === hood && r.hospitalTicks === 0 && r.alive,
@@ -1013,6 +1022,7 @@ export const useGame = create<GameState>()(
         const player = s.player;
         if (!player) return;
         if (!canAct(player)) return;
+        if (!semtAcik(player, hood)) return;
         if (player.stamina < ESNAF_STAMINA) return;
         if (player.cash < ESNAF_COST) return;
         const home = hood === player.neighborhood;

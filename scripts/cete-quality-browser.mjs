@@ -19,7 +19,7 @@ try{
   await context.addInitScript(({fixture,lang})=>{if(!sessionStorage.getItem('quality-seed')){localStorage.setItem('cete-savaslari-save-v1',JSON.stringify(fixture));localStorage.setItem('cete-age-ok','1');localStorage.setItem('tariklab.language',lang);sessionStorage.setItem('quality-seed','1');}},{fixture,lang});
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`${base}/cete-savaslari?sekme=sokak`,{waitUntil:'networkidle'});
-  await page.getByRole('heading',{name:lang==='tr'?'Semt hâkimiyeti':'District control',exact:true}).waitFor();
+  await page.getByRole('heading',{name:lang==='tr'?'İstanbul: semt hâkimiyeti':'İstanbul: district control',exact:true}).waitFor();
   const clipped=await page.locator('.hud-header .truncate').evaluateAll(els=>els.filter(el=>el.scrollWidth>el.clientWidth).map(el=>el.textContent));
   assert.deepEqual(clipped,[], 'resource labels remain readable');
   const before=await save(page);

@@ -1101,6 +1101,10 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
 /* taksi */
 .gecis{position:fixed;inset:0;z-index:47;display:grid;place-items:center;background:#07050f;animation:gecis .18s ease-out}.gecis canvas{width:min(640px,96vw);height:auto;image-rendering:pixelated}
 @keyframes gecis{from{opacity:0}to{opacity:1}}
+/* kayıt yazılamadı uyarısı: her pencerenin üstünde, okunana kadar durur */
+.kayityok{position:fixed;z-index:65;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);width:min(520px,calc(100vw - 16px));display:flex;gap:10px;align-items:center;padding:10px 12px;background:#2a0f1c;border:2px solid #ff5d7a;box-shadow:0 0 0 2px #07040e,0 10px 26px #000a;color:#ffe3e9}
+.kayityok[hidden]{display:none}.kayityok p{margin:0;font-size:14px;line-height:1.45}.kayityok b{color:#fff}
+.kayityok button{flex:none;min-height:44px;min-width:72px;background:#ff5d7a;color:#1a0610;border:0;font-weight:800;font-size:14px}
 </style>
 </head>
 <body class="oyun">
@@ -1174,6 +1178,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
 <canvas id="sahne" aria-hidden="true"></canvas>
 <div class="ov" id="ov"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="kayityok" id="kayityok" role="alert" hidden><p><b>Oyun kaydedilemiyor.</b> Tarayıcının deposu dolu ya da kapalı; gizli pencerede de böyle olur. Oynayabilirsin, ama sayfayı kapatırsan bu ay kaybolur.</p><button type="button">Tamam</button></div>
 <script>/* ADDICTED — argo, sokak dili ve karakter replikleri.
    Kaynak: gündelik İstanbul konuşma dili, gece hayatı, emniyet/adliye dili, AA/NA ve tedavi dili.
    Doz, kullanım yöntemi ya da tedarik bilgisi içermez. [[kelime]] Sözlük'e bağlanır. */
@@ -1241,6 +1246,11 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     'tilt': 'Oyunda ya da kumarda kaybettikçe sinirlenip mantığı kaybetme hâli. "Tilt oldum, hepsini bastım."',
     'yatmak': '"Kupon yattı": kaybetti. "Maaş yattı": hesaba geçti. Aynı kelime, iki ayrı kader.',
     'hesap kiralamak': 'Kendi banka hesabını kaçak bahis paralarının geçmesi için başkasına vermek. Ağır suçtur; "kolay para" sanan sanık olur.',
+    // --- ekran ---
+    'gizli sekme': 'Tarayıcının geçmişi kaydetmeyen penceresi. Geçmişi siler, alışkanlığı silmez.',
+    'kaydırmak': 'Bitmeyen bir listede parmakla aşağı inmek. Durma noktası bilerek konmamıştır.',
+    'jeton': 'Canlı yayınlarda ve oyunlarda gerçek paranın yerine geçen puan. Ne harcadığını unutturmak için var.',
+    'tırmanış': 'Aynı etki için hep daha uzun ve daha yenisini arama döngüsü. Davranış bağımlılıklarında toleransın karşılığı.',
     // --- yeni maddeler ---
     'hap': 'Sokakta genelde ekstaziye denir. İçinde gerçekte ne olduğu çoğu zaman belli değildir.',
     'parti malı': 'Kulüp ve partilerde dolaşan uyarıcı ve "keyif" maddeleri için genel ad.',
@@ -1421,6 +1431,13 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
       gece: ['[[Kaçak site]]ye yatırım yaptın', 'Bir [[vip grup]]tan "kesin maç" aldın', 'Yeni bir sitenin [[deneme bonusu]]nu açtın'],
       kaanTeklif: ['derbi var, [[kupon]] yapalım mı ⚽💸', '[[vip grup]]tan [[banko]] geldi, gel bakalım', 'gel bizde izleyelim, [[canlı bahis]] açarız'],
       kaanMal: ['Abi bu hafta [[sürpriz]] tuttu, 40 bin çektim 🤑', 'Bende [[şike]] bilgisi var [[kanka]] 🤫 kimseye söyleme', 'Lan dün [[kombine]] son maçta yattı, intikam lazım 😤'],
+    },
+    porno: {
+      kulU: ['[[Gizli sekme]], sonra bir tane daha, sonra bir tane daha. Aradığını bulamadın; saat dört oldu.', 'Dün yeten bugün yetmedi. Kapattın, açtın; [[tırmanış]] böyle başlar. Pencerede hava ağarıyordu.', 'Kulaklık takılı, ışık kapalı, kapı kilitli. Bittiğinde oda aynı odaydı; sen biraz daha azdın.', 'Bir saat sonra ne aradığını unuttun, ama durmadın. [[Kaydırmak]] kararı parmağa bırakır.'],
+      kulK: ['On dakika. Sonra telefonu ters çevirdin. "Bak, bırakabiliyorum."', 'Kısa tuttun. Ama yatakta gözün hâlâ telefondaydı.', 'Saat on ikide kapattın. Kendinle gurur mu duysan, utansan mı, bilemedin.'],
+      gece: ['Bir siteye üye oldun, faturada adı "dijital hizmet"', 'Deneme üyeliği ücretliye dönmüş; iptal düğmesini bulamadın', 'Bir yayına gece yarısı [[jeton]] attın'],
+      kaanTeklif: ['evde tek kalma [[moruk]], gel bizde takılalım 🥱', 'dün gece dörtte çevrimiçiydin lan, gel anlat', 'o ekranla kafayı yersin [[kanka]], gel iki laflayalım'],
+      kaanMal: ['Bizim grupta ne ararsan var [[kanka]], ekleyim mi 👀', 'Abi ben o gruptan çıktım, uykum kalmadı valla', 'Lan telefonu amcaya verdim, galeri açık kalmış 💀'],
     },
   };
 
@@ -1693,6 +1710,34 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
         ozelAd: 'Kayıp kovalama', ozelAc: 'Kaybettiğin her gece ertesi akşam isteği büyütür. Para eksiye düşerse kart faizi ve icra başlar.',
       },
     },
+    // Sorun izlemek değil, bırakamamak: hiçbir sahne anlatılmaz, yalnız uykuya, dikkate ve yakınlığa ne yaptığı görünür.
+    // Dayanak: DSÖ ICD-11 6C72, zorlantılı cinsel davranış bozukluğu (dürtü denetimi başlığı altında; yalnız ahlaki rahatsızlık tanı için yetmez).
+    porno: {
+      sinif: 'davranis', bagim: 0.85, kat: 'davranis', yasal: true,
+      ad: 'Porno', kisa: 'ekran', zor: 3,
+      ac: 'Bedava, gizli, bir dokunuş ötede. "Sadece on dakika." Sorun izlemek değil; bırakamamak. Uykuyu, dikkati, yanındaki insanı yavaş yavaş siler.',
+      ozellik: ['Kimse fark etmez', 'Uykuyu yer', 'Yakınlığı soğutur'],
+      yoks: [0.5, 0.75, 0.65, 0.5, 0.4, 0.25, 0.15], seyir: 'Bedende nöbet yapmaz, herkeste aynı görülmez. İlk hafta huzursuzluk, sinir, uykusuzluk ve can sıkıntısı öne çıkabilir; sonra seyrekleşen dalgalarla gelir.',
+      p: { fiyat: 0.25, tol: 1.3, yok: 0.55, sag: 0.2, gor: 0.5, tick: 1, kontrolluGor: 0.35, asiriDoz: 0 },
+      dil: {
+        sabahK: 'Gözünü açmadan elin telefona gitti. On dakika dedin; servise yetişemedin.',
+        ysg: ['Huzursuzluk. Elin sürekli cebinde, telefon cebinde değil.', 'Sinirlisin; uykuya dalamıyorsun, sessizlik fazla sesli.', 'Can sıkıntısı duvar gibi. Boş kalan her dakika oraya çağırıyor.', 'Aklın dağınık, ama bir cümleyi sonuna kadar okudun.', 'Bir dalga geldi, yirmi dakika sürdü, geçti.', 'Altı saat uyudun. Rüyanı hatırlıyorsun.', 'Biri seninle konuşurken gözünün içine baktın.'],
+        mal: 'eski telefon', stokEylem: 'Üyelik al', stokAc: 'Üç gecelik üyelik.',
+        stokAl: 'Üyelik açıldı.', gece: 'Bir siteye üye oldun, faturada adı "dijital hizmet"',
+        kulU: '[[Gizli sekme]], sonra bir tane daha, sonra bir tane daha. Aradığını bulamadın; saat dört oldu.', kulK: 'On dakika. Sonra telefonu ters çevirdin. "Bak, bırakabiliyorum."',
+        hang: 'Üç saat uyku. Gözlerin kum dolu, kafan pamuk. Aynada kendine uzun bakamadın.', yoksun: 'Telefon masada, ekranı kapalı. Yine de ona bakıyorsun.',
+        kaanTeklif: 'evde tek kalma [[moruk]], gel bizde takılalım 🥱', kaanMal: 'Bizim grupta ne ararsan var [[kanka]], ekleyim mi 👀',
+        satici: '"Geri döndün! Senin için seçtiklerimiz hazır."', saticiAd: 'Öneri algoritması',
+        yerAlt: 'Telefon, gece, kapalı kapı', fis: ['Sadece on dakika.', 'Kimseye zararın yok ki.', 'Uykun kaçtı zaten; bari kafan dağılsın.'],
+        ozelAd: 'Tırmanış', ozelAc: 'Dün yeten bugün yetmez: her uzun gece bir öncekinden uykusuz geçer, yanındakiyle arana mesafe girer. Üç temiz gece tırmanışı sıfırlar.',
+        hekimSoru: '"Sizi bu kadar yoran bir şey var mı? Gece kaçta uyuyorsunuz, ekranı kaçta kapatıyorsunuz?"',
+        poliAc: 'Davranışsal bağımlılık polikliniği: psikiyatrist, haftalık terapi ve uyku planı. Bütün günü alır: güne bununla başlamalısın. 5 gün yoksunluk çok hafifler. 10 günde bir.',
+        poli: 'Polikliniğe gittin. Cümleyi üç kere kurdun, dördüncüde çıktı. Doktor şaşırmadı: "Zorlantılı cinsel davranış; Dünya Sağlık Örgütü\'nün listesinde yeri var. Ahlak meselesi değil, denetim meselesi. Utanılacak bir şey değil." Haftalık terapi yazdı, işe uykudan başladı.',
+        sabahUyari: 'Güne ekranla başlamak, denetimin elden gittiğinin en net işaretlerinden biri.',
+        dipMetin: ['Gözlerini hastane tavanına açtın. Kaç gece uyumadığını sordular, sayamadın; metroda ayakta uyuyup düşmüşsün.', 'Ekran bedeni değil, bedeni ayakta tutan her şeyi yedi: uykuyu, yemeği, insanları.', 'Burası dip. İnsanlar dipten de dönüyor.'],
+        maskeMetin: ['Otuz gün. İş yerinde parlıyorsun; göz altların için "ekran işi" diyorsun, yalan da sayılmaz.', 'Sadece sen biliyorsun: aynı şey için her hafta bir saat daha gidiyor, bir insan daha uzaklaşıyor.', 'Maske kusursuz. Yüzü olan herkes senden biraz uzakta.'],
+      },
+    },
   };
 
   /* ---------- Karışım etkileşimleri (sınıf bazlı, nitel; doz bilgisi yok) ---------- */
@@ -1701,6 +1746,8 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     const A = MADDELER[a].sinif, B = MADDELER[b].sinif;
     const has = (x) => A === x || B === x;
     const bask = (x) => BASKILAYICI.includes(x);
+    if ((a === 'porno' && b === 'bahis') || (a === 'bahis' && b === 'porno')) return { ad: 'İki ekran', uyari: 'Bir sekmede kupon, öbüründe kaçış. Gece ikisine de yetmez, uykuya hiç kalmaz.', saglik: -1, mood: -3 };
+    if (a === 'porno' || b === 'porno') return { ad: 'Kafayla ekran', uyari: 'Madde muhakemeyi düşürür: gece uzar, sabah ağırlaşır, utanç büyür.', saglik: -1, mood: -3 };
     if (has('davranis')) return { ad: 'Kafayla kupon', uyari: 'Madde muhakemeyi düşürür: kupon büyür, kayıp derinleşir.', saglik: -1, mood: -2 };
     if (has('dissosiyatif') && (bask(A) || bask(B))) return { ad: 'Bilinç kaybı', uyari: 'Ketamin baskılayıcılarla birleşince bilinç kapanır; kusma ve nefes durması riski.', saglik: -7, mood: -2, asiriDoz: 0.12 };
     if (has('dissosiyatif') && has('uyarici')) return { ad: 'Kafa karışıklığı ve kalp yükü', uyari: 'Uyarıcı kopukluğu maskeler, kalp zorlanır.', saglik: -6, mood: -3, kalp: 0.06 };
@@ -2079,6 +2126,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
   const MP = (m) => IC.MADDELER[m].p;
   const madAd = (m) => IC.MADDELER[m].ad;
   // Türkçe ek: 'a' yönelme, 'dan' ayrılma, 'dı' geçmiş (ses uyumu, sertleşme, istisnalar)
+  const DAVRANIS = (m) => IC.MADDELER[m].sinif === 'davranis';
   const EK_ISTISNA = { alkol: { a: 'alkole', dan: 'alkolden', dı: 'alkoldü' }, bahis: { a: 'bahse', dan: 'bahisten', dı: 'bahisti' } };
   function ek(w, tur) {
     const lw = w.toLocaleLowerCase('tr'), ist = EK_ISTISNA[lw];
@@ -2311,7 +2359,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     if (s.faz !== 'gun') return null;
     s.bolgeGun = s.bolgeGun || {};
     if (s.bolgeGun[yer] === s.gun) return null;
-    const md = s.madde, kimyasal = !['alkol', 'bahis'].includes(md), b = (s.bag[md] || 0);
+    const md = s.madde, kimyasal = md !== 'alkol' && !DAVRANIS(md), b = (s.bag[md] || 0);
     const sid = Math.min(3, Math.round(b / 30));
     let r = null;
     if (yer === 'sosyal') {
@@ -2357,7 +2405,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     21: { taban: 62, bahane: 'kontrol', ad: 'Üçüncü hafta', soz: 'Üç hafta. İyileştin, bitti. Artık bana ihtiyacın yok; o yüzden bir kere görüşsek ne olur?' },
   };
   // [metin, koşul]: gidenler, ölenler ve bitmiş işler tetik olarak dönmez; yokluklarının kendisi tetik olur
-  const TETIK = [['Radyoda o şarkı çaldı.'], ['Rüyanda kullandın. Uyandığında ağzında tadı vardı.', (s) => s.madde !== 'bahis'], ['Rüyanda kupon tuttu. Uyandığında elin telefondaydı.', (s) => s.madde === 'bahis'], ['Otobüste biri o kokuyu sürmüştü.'],
+  const TETIK = [['Radyoda o şarkı çaldı.'], ['Rüyanda kullandın. Uyandığında ağzında tadı vardı.', (s) => !DAVRANIS(s.madde)], ['Rüyanda kupon tuttu. Uyandığında elin telefondaydı.', (s) => s.madde === 'bahis'], ['Rüyanda bir ekran sonsuza kadar aşağı aktı. Uyandığında elin yastığın altında telefonu arıyordu.', (s) => s.madde === 'porno'], ['Otobüste biri o kokuyu sürmüştü.'],
     ['Kaan bir hikâye paylaştı: eski ekip, eski masa.', (s) => !s.kaanOldu && !s.kaanAyik], ['Kaan\'ın numarası hâlâ rehberde. Silemedin.', (s) => s.kaanOldu],
     ['Bankadan maaş bildirimi: para orada, duruyor.', (s) => s.isVar && dow(s) === 5], ['Selin Hanım sabah sabah sert bir e-posta attı.', (s) => s.isVar && !haftaSonu(s)], ['Bir iş başvurusu daha: "Değerlendirmemiz olumsuz sonuçlanmıştır."', (s) => !s.isVar && !s.muzisyen && !s.kuryeci && !haftaSonu(s)],
     ['Deniz\'le küçük bir tartışma.', (s) => !s.partnerGitti], ['Yatağın öbür yarısı soğuktu.', (s) => s.partnerGitti]];
@@ -2520,13 +2568,13 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
         if (!L.length) return degis(s, 'tahlil', ['Tahliller temiz çıktı. Doktor "Şimdilik" dedi, "şimdilik".', 'Tansiyon, kan, akciğer: temiz. Doktor gözünün içine baktı: "Böyle kalsın."']);
         let kontrolGun = s.gun + 5; while (!isGunu(kontrolGun)) kontrolGun++;
         if (!gorevAktif(s, 'hekim_kontrol') && !s.gorevler.some((g) => g.id === 'hekim_kontrol' && g.bas === s.gun)) gorevEkle(s, 'hekim_kontrol', kontrolGun);
-        return `Doktor tahlillere baktı: ${L.map((k) => IC.DURUMLAR[k].ad).join(', ')}. ${IC.MADDELER[s.madde].sinif === 'davranis' ? '"Sizi bu kadar yoran bir şey var mı? Borç, kumar, uykusuzluk?"' : '"Bunlar kendiliğinden olmaz. Kullandığınız bir şey var mı?"'} AMATEM\'e sevk yazdı, ${GUNLER[(kontrolGun - 1) % 7].toLocaleLowerCase('tr')} günü kontrole çağırdı.${bl ? ' ' + bl : ''}`; } },
-    { id: 'amatem', yer: 'destek', ad: '[[AMATEM]]\'e başvur', ac: (s) => (IC.MADDELER[s.madde].sinif === 'davranis' ? 'Kumar bağımlılığı polikliniği: psikiyatrist, terapi ve borç planı. Bütün günü alır: güne bununla başlamalısın. 5 gün yoksunluk çok hafifler. 10 günde bir.' : 'Tıbbi destekli arınma ([[detoks]]). Bütün günü alır: güne bununla başlamalısın. 5 gün yoksunluk çok hafifler. 10 günde bir.'), mini: null,
+        return `Doktor tahlillere baktı: ${L.map((k) => IC.DURUMLAR[k].ad).join(', ')}. ${mdil(s).hekimSoru ? mdil(s).hekimSoru : DAVRANIS(s.madde) ? '"Sizi bu kadar yoran bir şey var mı? Borç, kumar, uykusuzluk?"' : '"Bunlar kendiliğinden olmaz. Kullandığınız bir şey var mı?"'} AMATEM\'e sevk yazdı, ${GUNLER[(kontrolGun - 1) % 7].toLocaleLowerCase('tr')} günü kontrole çağırdı.${bl ? ' ' + bl : ''}`; } },
+    { id: 'amatem', yer: 'destek', ad: '[[AMATEM]]\'e başvur', ac: (s) => (mdil(s).poliAc ? mdil(s).poliAc : DAVRANIS(s.madde) ? 'Kumar bağımlılığı polikliniği: psikiyatrist, terapi ve borç planı. Bütün günü alır: güne bununla başlamalısın. 5 gün yoksunluk çok hafifler. 10 günde bir.' : 'Tıbbi destekli arınma ([[detoks]]). Bütün günü alır: güne bununla başlamalısın. 5 gün yoksunluk çok hafifler. 10 günde bir.'), mini: null,
       kosul: (s) => !haftaSonu(s) && s.bugun.length === 0 && s.gun - s.sonAmatem >= 10,
       f(s) {
         s.detoks = 5; s.sonAmatem = s.gun; s.haftaDestek++; if (s.ds) s.ds.tedavi = true;
         d(s, 'istek', -12); d(s, 'mood', 2);
-        let t = IC.MADDELER[s.madde].sinif === 'davranis' ? 'Polikliniğe gittin. Doktor dinledi, haftalık terapi planı yaptı, borçların için sosyal hizmet uzmanına yönlendirdi. "Kumar da bir bağımlılık. Utanılacak bir şey değil."' : 'Polikliniğe gittin. Doktor dinledi, ilaç planı yaptı, bir sonraki randevuyu verdi. "Bu bir hastalık. Utanılacak bir şey değil. İsterseniz yatış sırasına da yazayım; üç hafta kadar sürer."';
+        let t = mdil(s).poli ? mdil(s).poli : DAVRANIS(s.madde) ? 'Polikliniğe gittin. Doktor dinledi, haftalık terapi planı yaptı, borçların için sosyal hizmet uzmanına yönlendirdi. "Kumar da bir bağımlılık. Utanılacak bir şey değil."' : 'Polikliniğe gittin. Doktor dinledi, ilaç planı yaptı, bir sonraki randevuyu verdi. "Bu bir hastalık. Utanılacak bir şey değil. İsterseniz yatış sırasına da yazayım; üç hafta kadar sürer."';
         if (!yasal(s.madde) && !s.ds && !s.yasaNot) { s.yasaNot = true; t += ' Kapıda durup sordun: "Başıma iş açılır mı?" Hemşire başını salladı: "Soruşturma başlamadan kendisi tedaviye gelene ceza verilmez. Yasada yazıyor."'; }
         if (s.isVar && !haftaSonu(s)) { if (s.kisiler.is.biliyor) { s.isGitti = true; t += ' İşe sağlık raporu gönderdin.'; } else t += ' İşe gidemedin.'; }
         if (rnd(s) < 0.1) { const c = sec(s, gizlenenler(s).filter((x) => !x.biliyor)); if (c) { dc(s, c.id, 'suphe', 12); t += ' Bekleme salonunda tanıdık bir yüz vardı.'; } }
@@ -2538,7 +2586,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
         if (rnd(s) < (s.ds ? 0.35 : 0.22)) { gorevBitir(s, g, false, ''); s.bitti = sonHesapla(s, 'cezaevi'); s.faz = 'son'; return 'Köşeyi dönerken iki sivil kolundan tuttu. "Narkotik. Paketi yere bırak." Sonrası hep aynı soruların sorulduğu bir oda.'; }
         d(s, 'para', 1500); s.borc.satici = 0; s.borcGun.satici = 0; d(s, 'mood', -6); dc(s, 'satici', 'bag', 10); gorevBitir(s, g, true, '');
         return 'Paketi çöp konteynerinin arkasına bıraktın. Telefonuna bir mesaj: "Tamam." Cebinde 15.000₺, midende bir taş.'; } },
-    { id: 'stok', yer: 'riskli', ad: '{stokEylem}', ac: '{stokAc}', mini: null, kosul: (s) => s.madde !== 'bahis' && s.para >= stokFiyat(s),
+    { id: 'stok', yer: 'riskli', ad: '{stokEylem}', ac: '{stokAc}', mini: null, kosul: (s) => !DAVRANIS(s.madde) && s.para >= stokFiyat(s),
       f(s) { const f = stokFiyat(s); d(s, 'para', -f); d(s, 'stok', 3); d(s, 'istek', 10); dc(s, 'partner', 'suphe', r1(3 * mp(s).gor)); return `{stokAl} −${TL(f)}`; } },
     { id: 'sokak', yer: 'riskli', ad: 'Eski sokakta dolaş', ac: 'Hiçbir şey almadan yürü. İstek fırlar ama dayanırsan ses zayıflar.', mini: 'dalga',
       f(s, m) { d(s, 'istek', 12); if (m >= 1) { const b = enGucluBahane(s); s.ses[b].guc = Math.max(4, s.ses[b].guc - 5); d(s, 'mood', 4); return 'Eski köşeden geçtin ve durmadın. Ses bir an sustu.'; } d(s, 'mood', -4); return 'Eski köşede uzun süre durdun. Zor bir yürüyüştü.'; } },
@@ -2940,7 +2988,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
       ], yoksay: (s) => { dc(s, 'kaan', 'bag', -1); return 'Kaan\'ın mesajına bakmadın.'; } },
     { id: 'k_mal', kim: 'kaan', w: (s) => (s.kisiler.kaan.bag >= 35 && !s.kaanHastane && !s.kaanAyik && !s.kaanOldu ? 1.5 : 0), metin: '{kaanMal}',
       cev: [
-        { ad: (s) => ((s.kaanMadde || s.madde) === 'bahis' ? 'Beni de yaz' : 'Bana da ayır'), f: (s) => { s.kaanSoz = true; d(s, 'istek', 8); dc(s, 'kaan', 'bag', 3); return (s.kaanMadde || s.madde) === 'bahis' ? 'Kaan: "Yazdım bile 😎"' : 'Kaan: "Ayırdım bile 😎"'; } },
+        { ad: (s) => (s.madde === 'porno' ? 'Beni de ekle' : (s.kaanMadde || s.madde) === 'bahis' ? 'Beni de yaz' : 'Bana da ayır'), f: (s) => { if (s.madde === 'porno') { d(s, 'istek', 8); bagEkle(s, 'porno', 2); dc(s, 'kaan', 'bag', 3); return 'Eklendin. On dakikada yüz kırk bildirim; hiçbiri bir insan değildi.'; } s.kaanSoz = true; d(s, 'istek', 8); dc(s, 'kaan', 'bag', 3); return (s.kaanMadde || s.madde) === 'bahis' ? 'Kaan: "Yazdım bile 😎"' : 'Kaan: "Ayırdım bile 😎"'; } },
         { ad: 'Ben yokum bu ara', f: (s) => { dc(s, 'kaan', 'bag', -3); d(s, 'istek', -2); return 'Kaan: "Sen kaybedersin [[moruk]]."'; } },
       ] },
     { id: 'k_foto', kim: 'kaan', w: (s) => (s.kisiler.kaan.bag >= 30 && !s.kaanAyik && !s.kaanOldu ? 1.2 : 0), metin: ['📷 Hatırladın mı bu geceyi? Efsaneydik 😂', '📷 Lan şu fotoya bak, saçına ne yapmışız senin 😂', '📷 Sahilde sabahladığımız gece. Hatırladın mı?', '📷 Bak Serkan da var bu fotoda. Adam evlendi lan 😅', '📷 Kadıköy vapuru, sabah altı. Hatırlıyor musun o sabahı?'],
@@ -2968,7 +3016,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     { id: 'x_satici', kim: 'x', adF: (s) => mdil(s).saticiAd, w: (s) => (s.seri < 5 && s.tolerans > 40 ? 1.3 : 0.3), metin: '{satici}',
       cev: [
         { ad: 'Engelle', f: (s) => { d(s, 'istek', -3); return 'Numarayı engelledin. Ses: "Ne gerek vardı?"'; } },
-        { ad: 'Ne kadar?', kosul: (s) => s.para >= r1(180 * mp(s).fiyat), f: (s) => { const f = r1(180 * mp(s).fiyat); d(s, 'para', -f); d(s, 'stok', 2); d(s, 'istek', 9); dc(s, 'partner', 'suphe', 3); return `İki gecelik {mal}, ${TL(f)}. Çok kolay oldu.`; } },
+        { ad: 'Ne kadar?', kosul: (s) => s.para >= r1(180 * mp(s).fiyat), f: (s) => { const f = r1(180 * mp(s).fiyat); d(s, 'para', -f); d(s, 'stok', 2); d(s, 'istek', 9); dc(s, 'partner', 'suphe', 3); return s.madde === 'porno' ? `İki gecelik üyelik, ${TL(f)}. Bir dokunuş sürdü.` : `İki gecelik {mal}, ${TL(f)}. Çok kolay oldu.`; } },
       ] },
     { id: 'h_sabah', kim: 'sponsor', w: (s) => (s.sponsor ? 2 : 0), metin: (s) => (s.saat < 12 ? ['Günaydın. Bugün de sadece bugün. Bir şey olursa ara.', 'Günaydın evlat. Önce kahvaltı et, dünyayı sonra kurtarırsın.', 'Kalktın mı? Bugünün işi bugün: akşama kadar ayık kal, yeter.'] : ['Nasıl gidiyor? Sadece bugün. Bir şey olursa ara.', 'Öğleden sonraları zordur. Elini meşgul et, beni de ara.', 'Aç mısın, öfkeli misin, yalnız mısın, yorgun musun? Bir bak kendine.']),
       cev: [
@@ -3163,7 +3211,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     const m = modlar(s);
     if (s.detoks > 0) s.detoks--;
     // Kaan bugün ne kullanıyor (o da çoklu kullanıcı)
-    { const r = rnd(s), diger = ['esrar', 'bonzai', 'kokain', 'buz', 'ekstazi', 'ketamin'].filter((x) => x !== s.madde); s.kaanMadde = s.kaanAyik || s.kaanOldu ? null : r < 0.55 && s.madde !== 'bahis' ? s.madde : r < 0.8 ? 'alkol' : sec(s, diger); }
+    { const r = rnd(s), diger = ['esrar', 'bonzai', 'kokain', 'buz', 'ekstazi', 'ketamin'].filter((x) => x !== s.madde); s.kaanMadde = s.kaanAyik || s.kaanOldu ? null : r < 0.55 && !DAVRANIS(s.madde) ? s.madde : r < 0.8 ? 'alkol' : sec(s, diger); }
     s.sozGecesi = s.sozVar === s.gun && !!s.kaanMadde; s.sozVar = null;
     if (s.sozGecesi) { s.kaanSoz = true; s.sabahNot.push('Bu akşam Kaan\'a sözün var: eski ekip, eski masa.'); }
     // yoksunluk: maddenin kendi takvimi (yoks), ana maddeden uzak kalınan geceler ve bağımlılık düzeyi
@@ -3260,7 +3308,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     if (s.isVar && !haftaSonu(s) && !s.kisiler.is.biliyor) dc(s, 'is', 'suphe', 6);
     if (!s.partnerGitti && !s.kisiler.partner.biliyor) dc(s, 'partner', 'suphe', r1(4 * MP(s.madde).gor));
     t.unshift(mdil(s).sabahK);
-    t.push(s.madde === 'bahis' ? 'Güne kuponla başlamak, kumar bağımlılığının en net işaretlerinden biri.' : 'Güne kullanarak başlamak, bağımlılığın en net işaretlerinden biri.');
+    t.push(mdil(s).sabahUyari ? mdil(s).sabahUyari : s.madde === 'bahis' ? 'Güne kuponla başlamak, kumar bağımlılığının en net işaretlerinden biri.' : 'Güne kullanarak başlamak, bağımlılığın en net işaretlerinden biri.');
     const metin = t.join(' ');
     log(s, metin, 'kotu');
     return metin;
@@ -3305,11 +3353,11 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     const P = MP(M), tl = tolM(s, M);
     const kay = liste.find((x) => x.id === M);
     if (kay && kay.kaynak === 'kaan') satirlar.push(`${s.ikramci || 'Kaan'} ikram etti: ${madAd(M)}.`);
-    else if (stokVar(s, M) > 0) { stokDus(s, M); satirlar.push(coz(s, 'Sakladığın {mal} vardı.', M)); }
+    else if (stokVar(s, M) > 0) { stokDus(s, M); satirlar.push(M === 'porno' ? 'Üyeliğin zaten açıktı. Şifreyi bile sormadı.' : coz(s, 'Sakladığın {mal} vardı.', M)); }
     else {
       const f = geceFiyat(s, agir ? 'u' : 'k', M);
       if (!yasal(M) && s.para < f) { const b = r1(f * 1.3); s.borc.satici += b; if (!s.borcGun.satici) s.borcGun.satici = s.gun; satirlar.push(`Paran yetmedi; ${s.kisiler.satici.ad} [[veresiye]] verdi. Borç: ${TL(s.borc.satici)}. "${gunJeton(s, 'CumaK')} kadar."`); }
-      else { etiketli(s, M === 'bahis' ? 'Bahis sitesi' : 'ATM, nakit çekim', () => d(s, 'para', -f)); satirlar.push(coz(s, `{gece}. −${TL(f)}`, M)); }
+      else { etiketli(s, M === 'bahis' ? 'Bahis sitesi' : M === 'porno' ? 'Dijital hizmet' : 'ATM, nakit çekim', () => d(s, 'para', -f)); satirlar.push(coz(s, `{gece}. −${TL(f)}`, M)); }
     }
     s.kumul[M] = (s.kumul[M] || 0) + (agir ? 1 : 0.5);
     ozelKullanim(s, M, agir, satirlar);
@@ -3350,7 +3398,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
         tur = 'u';
         s.kayma++; s.sonKayma = s.gun + 1; s.kaymaOncesiSeri = s.seri;
         s.kaymaNeden = { istek: Math.round(s.istek), risk: Math.round(p * 100), halt: Object.keys(s.halt || {}).filter((k) => s.halt[k]), cevap: !!b.cevap, dalga: m < 0.95, sinav: !!(s.sinav && s.sinav.aktif), bahane: s.bugunBahane };
-        { const kk = (aksamMaddeleri(s).find((x) => x.id === s.madde) || {}).kaynak; satirlar.push(`Direnmeye çalıştın. ${s.madde === 'bahis' ? 'Saat ikide telefon yine elindeydi.' : kk === 'stok' ? 'Saat ikide çekmecenin önündeydin.' : kk === 'kaan' ? 'Gece yarısı telefon çaldı, açtın.' : 'Saat ikide kapıdan çıktın.'} Kaydın.`); }
+        { const kk = (aksamMaddeleri(s).find((x) => x.id === s.madde) || {}).kaynak; satirlar.push(`Direnmeye çalıştın. ${DAVRANIS(s.madde) ? 'Saat ikide telefon yine elindeydi.' : kk === 'stok' ? 'Saat ikide çekmecenin önündeydin.' : kk === 'kaan' ? 'Gece yarısı telefon çaldı, açtın.' : 'Saat ikide kapıdan çıktın.'} Kaydın.`); }
       } else {
         const v = r1(6 * m) + cevapBonus + (perk(s, 'sadeceBugun') ? 4 : 0);
         xpVer(s, 'irade', 5);
@@ -3427,7 +3475,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     gunlukEkonomi(s, satirlar);
     if (dow(s) === 6) { etiketli(s, 'Kira ve faturalar', () => d(s, 'para', -s.kira)); satirlar.push(`Kira ve faturaların bu haftaki payı: −${TL(s.kira)}`); if (s.para < 0) { const f = Math.min(-1, r1(s.para * 0.011)); etiketli(s, 'Kart faizi', () => d(s, 'para', f)); satirlar.push(`Kredi kartı faizi: ${TL(f)}`); } }
     // beden takibi
-    const uyusuz = s.dunMaddeler.includes('buz') || (s.hangover && s.dunMaddeler.some((x) => x === 'kokain' || x === 'alkol')) || s.yoksunluk >= 0.6;
+    const uyusuz = s.dunMaddeler.includes('buz') || (s.hangover && s.dunMaddeler.some((x) => x === 'kokain' || x === 'alkol' || x === 'porno')) || s.yoksunluk >= 0.6;
     s.uykusuzGece = uyusuz ? s.uykusuzGece + 1 : Math.max(0, s.uykusuzGece - 1);
     s.dusukMoodGun = s.mood < 32 ? s.dusukMoodGun + 1 : Math.max(0, s.dusukMoodGun - 1);
     amhaneSabah(s, satirlar);
@@ -3668,8 +3716,8 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     const m = Object.assign({}, SON_METIN[id]);
     if (id === 'dip' && s.partnerGitti) m.metin = ['Gözlerini hastane tavanına açtın. Koridorda annenin sesi; biriyle konuşuyor.'].concat(m.metin.slice(1));
     if (id === 'olum') { const ad = [D(s, 'Deniz', ''), 'annen', s.isVar ? 'Selin Hanım' : ''].filter(Boolean); m.metin = m.metin.slice(); m.metin[1] = `Telefonunda okunmamış mesajlar birikti: ${ad.join(', ')}, bir kurye uygulamasının indirim bildirimi. Dünya bir süre daha sana yazmaya devam etti.`; }
-    if (id === 'dip' && IC.MADDELER[s.madde].sinif === 'davranis') m.metin = ['Gözlerini hastane tavanına açtın. Üç gece uykusuz, aç, telefonda maç saydın; bedenin bir yerde durdu.', 'Kupon bedeni değil, bedeni taşıyan her şeyi yedi: uykuyu, yemeği, insanları.', 'Burası dip. İnsanlar dipten de dönüyor.'];
-    if (id === 'maske' && IC.MADDELER[s.madde].sinif === 'davranis') m.metin = ['Otuz gün. İş yerinde parlıyorsun, kimse bir şey bilmiyor; banka ekstresini de kimse görmüyor.', 'Sadece sen biliyorsun: aynı heyecan için her hafta kupon biraz daha büyüyor.', 'Maske kusursuz. Ama kasa her zaman kazanır.'];
+    if (id === 'dip' && DAVRANIS(s.madde)) m.metin = mdil(s).dipMetin ? mdil(s).dipMetin.slice() : ['Gözlerini hastane tavanına açtın. Üç gece uykusuz, aç, telefonda maç saydın; bedenin bir yerde durdu.', 'Kupon bedeni değil, bedeni taşıyan her şeyi yedi: uykuyu, yemeği, insanları.', 'Burası dip. İnsanlar dipten de dönüyor.'];
+    if (id === 'maske' && DAVRANIS(s.madde)) m.metin = mdil(s).maskeMetin ? mdil(s).maskeMetin.slice() : ['Otuz gün. İş yerinde parlıyorsun, kimse bir şey bilmiyor; banka ekstresini de kimse görmüyor.', 'Sadece sen biliyorsun: aynı heyecan için her hafta kupon biraz daha büyüyor.', 'Maske kusursuz. Ama kasa her zaman kazanır.'];
     if (id === 'degisen') {
       const son = s.gecelerMadde.slice(-7).filter(Boolean).join('+').split('+').filter(Boolean);
       const simdi = madAd(son.sort((a, c) => son.filter((x) => x === c).length - son.filter((x) => x === a).length)[0] || s.madde);
@@ -3800,6 +3848,15 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
       if (((s.bahisNet || 0) < -1500 || s.para < 0) && !s.kisiler.partner.biliyor && !s.partnerGitti) dc(s, 'partner', 'suphe', 4);
       if (agir) { d(s, 'saglik', -1); s.uykusuzGece++; }
     }
+    if (M === 'porno') {
+      // tırmanış: aynı etki için hep daha uzun, daha yeni; bedeli uyku, dikkat ve yanındaki insan
+      const n = s.tirman = Math.min(6, (s.tirman || 0) + (agir ? 1 : 0.5));
+      if (agir) d(s, 'mood', -r1(0.5 + n / 3));
+      if (n >= 2) { tolEkle(s, 'porno', n * 0.5); satirlar.push(sec(s, ['[[Tırmanış]]: dün yeten bugün yetmedi. Bir saat daha gitti.', '[[Tırmanış]]: aradığın şey artık o değil, bir sonraki. Bir sonraki de o değil.', '[[Tırmanış]]: hız ikiye çıktı, sabır sıfıra indi. Hiçbirini sonuna kadar açmadın.'])); }
+      if (n >= 3 && !s.partnerGitti) { dc(s, 'partner', 'bag', -r1(1 + n / 2)); if (rnd(s) < 0.5) satirlar.push(sec(s, ['Deniz elini uzattı, sen uyuyor gibi yaptın.', 'Yatağa döndüğünde Deniz duvara dönmüştü. Uyumuyordu.', 'Deniz sabah sordu: "Benden mi kaçıyorsun?" Cevap vermedin.'])); }
+      else if (n >= 3 && s.partnerGitti) satirlar.push('Ekran kapanınca odada bir tek sen kaldın. En sessiz an bu.');
+      if (s._karisimVar) satirlar.push('Kafan iyiyken gece uzadı. Ayık olsan çoktan kapatmıştın.');
+    }
     if (M === 'ketamin' && agir && rnd(s) < 0.15) {
       const r = rnd(s);
       if (r < 0.4) { d(s, 'saglik', -7); satirlar.push('[[K-deliği]]: saatlerce yerde, bedeninin dışında. Kalktığında dizin morarmıştı.'); }
@@ -3821,6 +3878,10 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
       s.sabahNot.push(t); }
     if (dun.includes('lirika') && rnd(s) < 0.3) { enerji(-1); s.sabahNot.push('Baş dönmesi ve bulanık görme; merdivende tırabzana tutundun. (enerji −1)'); }
     if (dun.includes('xanax')) { d(s, 'mood', -2); s.sabahNot.push('Kafanda pamuk var; sana söylenenler geçip gidiyor.'); if (s.isVar && !haftaSonu(s)) d(s, 'perf', -2); }
+    if (s.tirman) {
+      if (dun.includes('porno')) { if (s.tirman >= 2 && s.isVar && !haftaSonu(s)) { d(s, 'perf', -2); s.sabahNot.push('Aynı satırı dört kez okudun. Kafan hâlâ [[kaydırmak]] istiyor. (performans −2)'); } }
+      else if (s.seri >= 3) { s.tirman = 0; d(s, 'mood', 3); s.sabahNot.push('Üç gecedir ekran kapalı. [[Tırmanış]] sıfırlandı: küçük şeyler yeniden yetmeye başladı.'); }
+    }
     if (s.madde === 'bahis') {
       if (dun.includes('bahis') && s.gun > 1) s.sabahNot.push(`Gözünü açar açmaz sonuçlara baktın. Bahis hesabı: ${(s.bahisNet || 0) >= 0 ? '+' : ''}${TL(r1(s.bahisNet || 0))} (ay başından beri).`);
       if (s.kovala >= 2) s.sabahNot.push('[[Kayıp kovalamak]]: "Bir büyük kupon her şeyi düzeltir." Ses bunu çok seviyor.');
@@ -3855,6 +3916,12 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
         return sec(s, [`Dört saat, on yedi paket, bir sürü "kapıya bırakın". +${TL(g)}`, `${s.hava === 'yagmur' ? 'Yağmur' : s.hava === 'kar' ? 'Kar, buz' : 'Korna'}, trafik, asansörsüz beşinci kat. +${TL(g)} ve sırtında bir ağrı.`, `Bir müşteri bahşiş bıraktı, biri yıldız kırdı. +${TL(g)}`]); } },
     { id: 'bakiye', yer: 'tel', enerji: 0, ad: 'Bahis hesabına bakiye yükle', ac: 'Üç kuponluk bakiye. Gece kartı kullanmana gerek kalmaz; ama bakiye seni çağırır.', mini: null, kosul: (s) => s.madde === 'bahis' && s.para >= stokFiyat(s),
       f(s) { const f = stokFiyat(s); d(s, 'para', -f); d(s, 'stok', 3); d(s, 'istek', 8); return `Hesaba ${TL(f)} yükledin. "Hoş geldiniz! Yatırımınıza %100 [[bonus]]!" −${TL(f)}`; } },
+    { id: 'ekranmola', yer: 'tel', ad: 'Öğle arasında ekrana kaç', ac: 'İstek düşer; ama bir saat gider ve [[tırmanış]] sürer. İş yerinde yapıldığında fark edilebilir.', mini: null, kosul: (s) => s.madde === 'porno' && !s.filtre,
+      f(s) { d(s, 'istek', -8); bagEkle(s, 'porno', 2); d(s, 'mood', -2); s.tirman = Math.min(6, (s.tirman || 0) + 0.5); const is = s.isVar && !haftaSonu(s) && s.saat < 18; if (is) { d(s, 'perf', -2); if (!s.kisiler.is.biliyor && rnd(s) < 0.35) { dc(s, 'is', 'suphe', 6); return 'Tuvalette kırk dakika. Çıktığında Emre kapıda bekliyordu: "İyi misin sen?" Telefonu cebine soktun; elin titremiyordu, ama saklıyordu.'; } } return degis(s, 'ekranmola', ['On dakika dedin, bir saat oldu. Çayın soğumuş, çatının altındaki ışık değişmişti.', 'Kapıyı kilitledin, sesi kapattın. Bitince pencereyi açtın; hava aynı havaydı.', 'Kulaklığın bir teki takılıydı, öbürüyle dünyayı dinledin. İkisini de duymadın.']); } },
+    { id: 'uyelik', yer: 'tel', enerji: 0, ad: 'Üç gecelik üyelik al', ac: 'Gece ayrıca para çıkmaz; ama açık duran üyelik seni çağırır. Ekstrede "dijital hizmet" yazar.', mini: null, kosul: (s) => s.madde === 'porno' && !s.filtre && s.para >= stokFiyat(s),
+      f(s) { const f = stokFiyat(s); etiketli(s, 'Dijital hizmet', () => d(s, 'para', -f)); d(s, 'stok', 3); d(s, 'istek', 8); if (!s.partnerGitti && !s.kisiler.partner.biliyor) dc(s, 'partner', 'suphe', 4); return `−${TL(f)}. "Aramıza hoş geldin! İptal etmek için bizi arayabilirsin." Aranacak bir numara yazmıyordu.`; } },
+    { id: 'filtre', yer: 'tel', enerji: 0, ad: 'Ekrana kilit koy', ac: (s) => `Filtreyi kur, şifresini ${s.partnerGitti ? 'annen' : 'Deniz'} belirlesin. Kalıcı: gece kayma riski düşer, istek artışı −1. Neden istediğini soracak.`, mini: null, kosul: (s) => s.madde === 'porno' && !s.filtre && (s.partnerGitti ? s.kisiler.aile.bag >= 30 : s.kisiler.partner.bag >= 35),
+      f(s) { s.filtre = true; s.kalici.istekTick -= 1; d(s, 'istek', -6); d(s, 'stok', -s.stok); const k = s.partnerGitti ? 'aile' : 'partner'; dc(s, k, 'bag', 3); if (!s.kisiler[k].biliyor) dc(s, k, 'suphe', 5); return k === 'partner' ? 'Deniz telefonu aldı, bir şifre yazdı, geri verdi. "Ne için?" "Geceleri uyuyabilmek için." Yalan değildi. Ses: "Bir yolunu buluruz." Belki. Ama artık bir kapı var.' : 'Annen gözlüğünü taktı, dört rakam yazdı, elini ekrana siper etti. "Ne bu oğlum?" "Geceleri uyuyamıyorum anne." "Babanın radyosunu da böyle saklardım." Ses sustu.'; } },
     { id: 'kredi', yer: 'tel', enerji: 0, ad: 'İhtiyaç kredisi çek', ac: '+30.000₺ hemen; 8 hafta boyunca her pazar 4.000₺ taksit.', mini: null, kosul: (s) => !s.kredi && !s.krediAlindi && s.gun <= 22,
       f(s) { d(s, 'para', 3000); s.kredi = { kalan: 8, taksit: 400 }; s.krediAlindi = true; return 'Banka uygulaması üç dokunuşta onayladı: "Krediniz hesabınızda." Bu kadar kolay olmamalıydı.'; } },
     { id: 'kilitD', yer: 'tel', enerji: 0, ad: 'Kartını Deniz\'e ver (3 gün)', ac: 'Para kilidi: gece satın almak %35 pahalı, akşam istek −4. Deniz biraz merak eder.', mini: null, kosul: (s) => !s.partnerGitti && s.kisiler.partner.bag >= 35 && !(s.paraKilit >= s.gun),
@@ -3886,6 +3953,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     { id: 'spor', ad: 'Mahalle spor salonu', ac: (s) => `${TL(r1(35 * enf(s)))} · enerji −1 · mood +8 · sağlık +4 · istek −6`, kosul: (s) => s.para >= 35, f(s) { const f = r1(35 * enf(s)); d(s, 'para', -f); s.enerji = Math.max(1, s.enerji - 1); d(s, 'mood', 8); d(s, 'saglik', 4); d(s, 'istek', -6); return `Kırk dakika ağırlık, on dakika koşu bandı. Ter, nefes, sessizlik. −${TL(f)}`; } },
     { id: 'nefes', ad: 'Beş dakika nefes', ac: 'Bedava · istek −3 · mood +2', f(s) { d(s, 'istek', -3); d(s, 'mood', 2); return 'Dörde kadar say, tut, dörde kadar ver. Ses biraz uzaklaştı.'; } },
     { id: 'uygulama', ad: 'Bahis uygulamasını sil', ac: 'Bu gece kupon %40 pahalı · şimdi istek +4', kosul: (s) => s.madde === 'bahis', f(s) { d(s, 'istek', 4); return 'Uygulamayı sildin. Parmağın üç kez boşluğa dokundu.'; } },
+    { id: 'salon', ad: 'Telefonu bu gece salonda şarj et', ac: 'Bu gece kayma riski düşer · şimdi istek +3', kosul: (s) => s.madde === 'porno', f(s) { d(s, 'istek', 3); return 'Bir çalar saat buldun, eski usul, tik tak. Telefonun yeri artık salondaki priz.'; } },
     { id: 'anne', ad: 'Annene sesli mesaj at', ac: 'Aile bağı +3 · yalnızlık azalır', f(s) { dc(s, 'aile', 'bag', 3); s.sosyalTemas = true; return '"Günaydın anne, iyiyim." Kırk saniye sonra: "Allah razı olsun oğlum, sesini duydum ya."'; } },
   ];
   function niyetHazirla(s) {
@@ -4030,7 +4098,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     return v;
   }
   const fiyatK = (s) => clamp(1 - 0.03 * (att(s, 'sokak') - 3), 0.8, 1.06) * (perk(s, 'sokakAkli') ? 0.9 : 1);
-  const kaymaK = (s) => clamp(1 - 0.06 * (att(s, 'irade') - 3), 0.55, 1.15) * (perk(s, 'dalgaSorfcu') ? 0.7 : 1) * (huy(s, 'durtusel') ? 1.25 : 1);
+  const kaymaK = (s) => clamp(1 - 0.06 * (att(s, 'irade') - 3), 0.55, 1.15) * (perk(s, 'dalgaSorfcu') ? 0.7 : 1) * (huy(s, 'durtusel') ? 1.25 : 1) * (s.madde === 'porno' && s.filtre ? 0.75 : 1) * (s.niyet === 'salon' ? 0.7 : 1);
   function sans(s, k, zor, kavga) {
     let p = 0.5 + (att(s, k) - zor) * 0.12;
     if (k === 'maske' && perk(s, 'hikayeci')) p += 0.15;
@@ -4152,7 +4220,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
     d(s, 'istek', -8); d(s, 'saglik', -3 * IC.MADDELER[m].p.sag); d(s, 'mood', 2);
   }
   function olumZar(s) {
-    if (IC.MADDELER[s.madde].sinif === 'davranis') return false;
+    if (DAVRANIS(s.madde)) return false;
     const yalniz = s.partnerGitti || s.kisiler.partner.bag < 25;
     const p = (yalniz ? 0.3 : 0.07) * clamp(1 - 0.05 * (att(s, 'beden') - 3), 0.6, 1.2);
     return rnd(s) < p;
@@ -4265,7 +4333,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
       kosul: (s) => (!s.partnerGitti && s.gun >= 7 && dow(s) === 4 && s.kisiler.partner.bag >= 50 && !s.hik.sergi ? 6 : 0),
       sec: [
         { ad: 'Ayık git, yanında dur', ac: 'Her yerde şarap. Her yerde.', kontrol: ['irade', 4], f: (s, ok) => { s.hik.sergi = 1; if (ok) { s.hik.sergiOk = true; dc(s, 'partner', 'bag', 12); dc(s, 'partner', 'suphe', -6); d(s, 'mood', 8); d(s, 'istek', -4); return 'Biri kadeh uzattı: "Teşekkürler, su alayım." Bütün gece Deniz\'in yanındaydın. Bir tablo satıldı. Deniz kalabalığın ortasında sana baktı ve sadece dudaklarıyla "teşekkürler" dedi.'; } olayKullanim(s, 'alkol'); dc(s, 'partner', 'bag', 4); dc(s, 'partner', 'suphe', 8); return 'İlk kadeh "kutlama" içindi. Üçüncüden sonra saymadın. Deniz\'in hocasına aynı fıkrayı iki kez anlattın. Eve dönerken Deniz hiç konuşmadı.'; } },
-        { ad: 'Önce "hazırlan", sonra git', ac: 'Kalabalığa kafan iyi girmek.', f: (s) => { s.hik.sergi = 2; if (s.madde === 'bahis') { dc(s, 'partner', 'suphe', 10); dc(s, 'partner', 'bag', -3); return 'Galeride telefon elinde, Kore liginde son dakikaları saydın. Deniz konuşmasını yaparken ekrandan başını kaldırmadın. Gözlerinin içine bakan tek kişi kendi annesiydi.'; } olayKullanim(s, s.madde); dc(s, 'partner', 'suphe', 12); dc(s, 'partner', 'bag', -2); return 'Gözlerin parlıyordu; çok konuştun, çok güldün. Deniz\'in bir arkadaşı kulağına bir şey fısıldadı. Deniz sana baktı. O bakışı tanıyorsun.'; } },
+        { ad: 'Önce "hazırlan", sonra git', ac: 'Kalabalığa kafan iyi girmek.', f: (s) => { s.hik.sergi = 2; if (s.madde === 'bahis') { dc(s, 'partner', 'suphe', 10); dc(s, 'partner', 'bag', -3); return 'Galeride telefon elinde, Kore liginde son dakikaları saydın. Deniz konuşmasını yaparken ekrandan başını kaldırmadın. Gözlerinin içine bakan tek kişi kendi annesiydi.'; } if (s.madde === 'porno') { olayKullanim(s, 'porno'); dc(s, 'partner', 'suphe', 8); dc(s, 'partner', 'bag', -4); return 'Bir saat geç kaldın; "trafik" dedin. Deniz konuşmasını yaparken uykusuz gözlerin tablolardan kayıyordu. Birini bile sonuna kadar göremedin. O fark etti.'; } olayKullanim(s, s.madde); dc(s, 'partner', 'suphe', 12); dc(s, 'partner', 'bag', -2); return 'Gözlerin parlıyordu; çok konuştun, çok güldün. Deniz\'in bir arkadaşı kulağına bir şey fısıldadı. Deniz sana baktı. O bakışı tanıyorsun.'; } },
         { ad: '"İşim çıktı…"', ac: 'Gitmezsin.', f: (s) => { s.hik.sergi = -1; dc(s, 'partner', 'bag', -15); dc(s, 'partner', 'suphe', 6); d(s, 'mood', -6); return 'Gece Deniz\'in story\'sine baktın: kalabalık, alkış, sergi. Sen yoktun. Mesaj yok.'; } },
       ] },
     { id: 'deniz_gece', baslik: 'Kısık ışık', metin: '{geceHava} Deniz ışığı kıstı, plağı değiştirdi, alnını alnına dayadı: "Bu gece hiçbir şey konuşmayalım. Ne iş, ne para, ne sen, ne ben. Sadece biz."', tekSefer: true,
@@ -4747,7 +4815,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
       ] },
     // Aynı paketten dört sahne daha; koşulları ve bedelleri oyunun kurallarına göre yeniden yazıldı
     { id: 'selin_eller', baslik: '"Ellerin."', tekSefer: true, metin: 'Sabah. Selin Hanım masanın yanında durdu, uzattığın dosyayı almadı. Kâğıdın ucu titriyordu. Tek kelime etti: "Ellerin."',
-      kosul: (s) => (s.isVar && !s.kisiler.is.biliyor && s.madde !== 'bahis' && dow(s) < 4 && s.gun >= 3 && (s.hangover || s.yoksunluk >= 0.6) ? 1.6 : 0),
+      kosul: (s) => (s.isVar && !s.kisiler.is.biliyor && !DAVRANIS(s.madde) && dow(s) < 4 && s.gun >= 3 && (s.hangover || s.yoksunluk >= 0.6) ? 1.6 : 0),
       sec: [
         { ad: '"Uykusuzum."', ac: 'Şüphe biraz düşer, bir yalan daha birikir.', f: (s) => { yalan(s, 'is', 8); return 'Selin Hanım dosyayı masaya bıraktırdı. "Uyuyun o zaman," dedi. Bir daha sormadı; ama gün boyu iki kez ellerine baktı.'; } },
         { ad: '"Bırakmaya çalışıyorum."', ac: 'İşyeri bilir.', f: (s) => { itiraf(s, 'is'); return 'Selin Hanım kapıyı itip kapattı. Uzun bir sessizlik. "Bunu bana söylemeniz kolay olmadı," dedi. "Dosya öğleden sonraya kalsın." Kimseye anlatmadı.'; } },
@@ -7589,7 +7657,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
   };
 
   /* ================= ortak parçalar ================= */
-  const AURA = { alkol: '#ffb347', esrar: '#a8d870', bonzai: '#c4f53a', kokain: '#dfe8ff', eroin: '#e0804a', buz: '#5fe3ff', ekstazi: '#ff74d4', ketamin: '#8a94ff', xanax: '#a9d8ea', lirika: '#ffdd55', bahis: '#62f08e' };
+  const AURA = { alkol: '#ffb347', esrar: '#a8d870', bonzai: '#c4f53a', kokain: '#dfe8ff', eroin: '#e0804a', buz: '#5fe3ff', ekstazi: '#ff74d4', ketamin: '#8a94ff', xanax: '#a9d8ea', lirika: '#ffdd55', bahis: '#62f08e', porno: '#ff6f8f' };
   SH.aura = (md) => AURA[md] || '#a678ff';
   // Ses'in rengi: menekşe öz + maddenin tonu
   SH.sesRenk = (md) => PX.rgb(PX.kar('#a678ff', AURA[md] || '#a678ff', 0.55));
@@ -7648,6 +7716,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
     ketamin(g2, w, h, t, a) { const c = kopyala(g2.canvas, w, h); renkle(g2, w, h, '#0c0a2a', 0.8 * a); for (let i = 0; i < 5; i++) { const k = (1 - i * 0.17 + Math.sin(t * 0.8) * 0.02) * (1 - 0.12 * a) + (1 - a) * i * 0.17, x = w / 2 - (w * k) / 2 + Math.sin(t * 0.7 + i * 0.6) * i * 4 * a, y = h * 0.34 - h * 0.34 * k + Math.cos(t * 0.6 + i * 0.6) * i * 3 * a; g2.globalAlpha = 1 - i * 0.1; g2.drawImage(c, x, y, w * k, h * k); g2.globalAlpha = 1; } renkle(g2, w, h, '#4a4ae0', 0.2 * a); },
     xanax(g2, w, h, t, a) { const c = kopyala(g2.canvas, w, h), k = 1 + Math.round(2 * a), u = tuval(w / k, h / k), q = u.getContext('2d'); q.drawImage(c, 0, 0, u.width, u.height); g2.save(); g2.imageSmoothingEnabled = true; g2.globalAlpha = 0.75 * a; g2.drawImage(u, 0, 0, w, h); g2.restore(); renkle(g2, w, h, '#8aa8b4', 0.5 * a, 'saturation'); renkle(g2, w, h, '#a9d8ea', 0.1 * a); const kap = Math.max(0, Math.sin(t * 0.9)) ** 5 * h * 0.3 * a; g2.fillStyle = '#05030a'; g2.fillRect(0, 0, w, kap); },
     lirika(g2, w, h, t, a) { const c = kopyala(g2.canvas, w, h); g2.save(); g2.translate(w / 2, h * 0.4); g2.rotate(Math.sin(t * 0.8) * 0.055 * a); g2.translate(-w / 2, -h * 0.4); g2.drawImage(c, 0, 0); g2.globalAlpha = 0.36 * a; g2.drawImage(c, 0, Math.round(-6 * a + Math.sin(t) * 2)); g2.restore(); renkle(g2, w, h, '#ffdd55', 0.13 * a); },
+    porno(g2, w, h, t, a) { const c = kopyala(g2.canvas, w, h), k = Math.round((t * 26 * a) % h); g2.drawImage(c, 0, -k); g2.drawImage(c, 0, h - k); renkle(g2, w, h, '#12040c', 0.42 * a); parla(g2, w / 2, h * 1.02, w * 0.75, '#7aa0ff', 0.5 * a); for (let i = 0; i < 12; i++) { const kw = Math.round(w / 3 - 8), kh = 26, x = 5 + (i % 3) * Math.round(w / 3), y = (((Math.floor(i / 3) * 34 - t * (30 + (i % 3) * 9)) % (h + 40)) + h + 40) % (h + 40) - 30; g2.globalAlpha = 0.42 * a; g2.fillStyle = i % 4 ? '#3a1830' : '#5a2444'; g2.fillRect(x, y | 0, kw, kh); g2.fillStyle = '#ff6f8f'; g2.fillRect(x, (y | 0) + kh - 2, Math.round(kw * R(i * 5)), 2); g2.globalAlpha = 0.7 * a; g2.fillStyle = '#ffd6de'; const ox = x + (kw >> 1) - 2, oy = (y | 0) + 9; for (let j = 0; j < 4; j++) g2.fillRect(ox + j, oy + j, 1, 7 - j * 2); } g2.globalAlpha = 1; },
     bahis(g2, w, h, t, a) { renkle(g2, w, h, '#02140a', 0.5 * a); for (let i = 0; i < 26; i++) { const y = (R(i) * h + t * (22 + R(i + 4) * 40)) % (h + 10) - 8, art = R(i + Math.floor(t / 2)) > 0.72; g2.globalAlpha = 0.75 * a; PX.yaz(g2, art ? '+' + (1 + ((R(i * 3) * 9) | 0)) + '00' : '-' + (1 + ((R(i * 7) * 9) | 0)) + '00', (R(i + 9) * w - 8) | 0, y | 0, art ? '#62f08e' : '#ff4a6a', i % 3 > 0); } g2.globalAlpha = 1; },
   };
   SH.ETKI = ETKI;
@@ -7875,6 +7944,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
     xanax(D, y) { soz(D, 'HH', 6 + D.r() * (AW - 24), -5, 0, 18 * y, { gor: 'bar', w: 13, h: 5 }); },
     lirika(D, y) { const s = D.r() < 0.5, q = 8 + D.r() * (AH - 32); for (const e of [0, 15]) tane(D, s ? -4 : AW + 4, q + e, (s ? 1 : -1) * 33 * y, 0, 2.1); },
     bahis(D, y) { const s = D.r() < 0.5; tane(D, s ? 2 : AW - 2, 8, (s ? 1 : -1) * 30 * y, 0, 2.8, { sek: 1, yer: 80, omur: 5 }); },
+    porno(D, y) { const s = 8 + D.r() * (AW - 32); for (const e of [0, 15]) tane(D, s + e, AH + 4 + e * 0.6, 0, -27 * y, 2.4); }, // bitmeyen liste: aşağıdan yukarı, ikişer ikişer
   };
 
   /* ---------- kurulum ve adım ---------- */
@@ -8039,6 +8109,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
     ketamin(P, q, t) { P.daire(q.x, q.y, 3, '#3a3f9a'); P.daire(q.x, q.y, 2, '#8a94ff'); P.daire(q.x, q.y, 1, '#12102a'); P.p(q.x + Math.cos(t * 6) * 5, q.y + Math.sin(t * 6) * 5, '#c8ccff'); },
     lirika(P, q, t) { P.r(q.x - 3, q.y - 1, 3, 3, '#ffdd55'); P.r(q.x, q.y - 1, 3, 3, '#f4f0e0'); P.r(q.x - 3, q.y - 2, 6, 1, '#7a5a10'); P.r(q.x - 3, q.y + 2, 6, 1, '#7a5a10'); P.p(q.x - 2, q.y - 1, '#fff6c0'); },
     bahis(P, q, t) { const y = Math.abs(Math.sin(t * 5 + q.t)) * 3; P.daire(q.x, q.y, 3, '#1c6a3c'); P.r(q.x - Math.round(y), q.y - 2, Math.round(y) * 2 + 1, 5, '#62f08e'); P.p(q.x, q.y, '#f4fff4'); },
+    porno(P, q) { P.r(q.x - 3, q.y - 4, 7, 8, '#5a2444'); P.r(q.x - 3, q.y - 4, 7, 1, '#ff6f8f'); P.r(q.x - 1, q.y - 2, 1, 5, '#ffd6de'); P.r(q.x, q.y - 1, 1, 3, '#ffd6de'); P.p(q.x + 1, q.y, '#ffd6de'); },
   };
   const GOR = {
     damla(P, q) { P.r(q.x, q.y - 3, 1, 3, '#5a6ab4'); P.r(q.x - 0.5, q.y, 2, 2, '#b8c8ff'); },
@@ -8651,6 +8722,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
     esrar: { poz: 'omuz', kirp: 0.56, gul: 1, hiz: 0.45 }, bonzai: { poz: 'yuksel', kizgin: 1, agiz: 0.7, titre: 1.2 }, kokain: { poz: 'kucak', kizgin: 0.7, gul: 1, agiz: 0.28, titre: 0.4, hiz: 1.5 },
     eroin: { poz: 'tut', kirp: 0.64, hiz: 0.35 }, buz: { poz: 'kucak', kizgin: 1, agiz: 0.42, titre: 0.9, hiz: 1.8 }, ekstazi: { poz: 'yuksel', gul: 1, agiz: 0.45, hiz: 1.4 },
     ketamin: { poz: 'fisilda', kirp: 0.3, hiz: 0.5 }, bahis: { poz: 'cagir', gul: 1, kizgin: 0.4, agiz: 0.2 },
+    porno: { poz: 'fisilda', kirp: 0.42, gul: 1, hiz: 0.55 },
   };
   const SIRA = Object.keys(YUZ);
   // kadro karesi: yakın plan yüz
@@ -8931,7 +9003,18 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
   const sgn = (n) => (n > 0 ? '+' : '') + fmt(n);
 
   /* ---------- kayıt ---------- */
-  function kaydet() { try { localStorage.setItem(KAYIT, JSON.stringify(S)); } catch (e) { /* depolama yok */ } }
+  // Kayıt yazılamazsa (gizli pencere, dolu ya da kapalı depolama) oyuncu bunu otuzuncu günde değil, o an öğrenir.
+  let kayitYok = false, kayitGun = 0; // kayitGun: "Tamam" denen gün; ertesi sabah hâlâ yazılamıyorsa bir kez daha söylenir
+  function kaydet() {
+    try { localStorage.setItem(KAYIT, JSON.stringify(S)); if (kayitYok) { kayitYok = false; kayitGun = 0; kayitUyar(); toast('Kayıt yeniden çalışıyor.'); } }
+    catch (e) { kayitYok = true; kayitUyar(); }
+  }
+  function kayitUyar() {
+    const el = $('#kayityok'), goster = kayitYok && !(S && kayitGun === S.gun);
+    if (!goster) { el.hidden = true; return; }
+    if (!el.hidden) return;
+    el.hidden = false; el.querySelector('button').onclick = () => { kayitGun = S ? S.gun : 0; el.hidden = true; };
+  }
   // bekleyen bildirimler kayda da yazılır: sayfa yenilenince bir kez daha çıkmasın
   function yukle() { try { const t = localStorage.getItem(KAYIT), s = t ? JSON.parse(t) : null; if (s) s.bildirim = []; return s; } catch (e) { return null; } }
   function sil() { try { localStorage.removeItem(KAYIT); } catch (e) { /* yok */ } }
@@ -9045,7 +9128,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
   const eylemBul = (id) => A.EYLEMLER.find((e) => e.id === id);
   const eylemAcik = (id) => { const e = eylemBul(id); return S.faz === 'gun' && !!e && A.eylemler(S, e.yer).some((x) => x.id === id); };
   // telefondan yapılan işler: hangi uygulamada hangi eylem
-  const TEL_EYLEM = { banka: ['kaanode', 'kredi', 'kilitD', 'kilitA'], bahis: ['kupon', 'bakiye', 'engel'], is: ['kurye'], saglik: ['mhrs'], vatandas: ['mhrs', 'engel'], akis: ['sosyalm'] };
+  const TEL_EYLEM = { banka: ['kaanode', 'kredi', 'kilitD', 'kilitA'], bahis: ['kupon', 'bakiye', 'engel'], is: ['kurye'], saglik: ['mhrs', 'filtre'], vatandas: ['mhrs', 'engel'], akis: ['sosyalm', 'ekranmola', 'uyelik'] };
   // binaların listesinden telefona taşınanlar (odadaki eşyaya dokununca yine çalışırlar)
   const TELEFONDA = { sat: 'ilan', yedam: 'rehber', aileara: 'rehber' };
   const telefonda = (id) => !!TELEFONDA[id] && !(id === 'aileara' && A.evdeAnne(S));
@@ -9068,7 +9151,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
   const kimKey = (m) => (m.kim === 'x' ? 'x:' + m.ad : m.kim);
   // rehberde kim var: gidenler ve henüz tanışılmayanlar yoktur
   function rehberKim() {
-    return ['partner', 'aile', 'kaan'].concat(S.isVar ? ['is', 'emre'] : []).concat(S.sponsor ? ['sponsor'] : []).concat(S.hik && S.hik.ece ? ['ece'] : []).concat(S.atlas && S.atlas.bakkal && !S.bakkalKapali ? ['nuri'] : []).concat(S.madde !== 'alkol' || (S.borc && S.borc.satici > 0) ? ['satici'] : []);
+    return ['partner', 'aile', 'kaan'].concat(S.isVar ? ['is', 'emre'] : []).concat(S.sponsor ? ['sponsor'] : []).concat(S.hik && S.hik.ece ? ['ece'] : []).concat(S.atlas && S.atlas.bakkal && !S.bakkalKapali ? ['nuri'] : []).concat(!['alkol', 'porno'].includes(S.madde) || (S.borc && S.borc.satici > 0) ? ['satici'] : []);
   }
   function kisiDurum(id) {
     const c = S.kisiler[id];
@@ -9266,7 +9349,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
         ${cub('Sağlık', S.saglik, '#6fe0a0', tv < 100 ? `<i class="tavan" style="left:${tv}%"></i>` : '')}${tv < 100 ? `<p class="sacik">Beden tavanı ${tv}: bu haftaki kullanım toparlanmayı sınırlıyor.</p>` : ''}
         ${cub('Mood', S.mood, '#ffd36a')}${cub('Tolerans', S.tolerans, '#a678ff')}${S.isVar ? cub('İş', S.perf, '#7ad3f0') : ''}
         <div class="halt">${[['ac', 'Aç'], ['ofke', 'Öfkeli'], ['yalniz', 'Yalnız'], ['yorgun', 'Yorgun']].map(([k, a]) => `<span class="${H[k] ? 'on' : ''}">${a}</span>`).join('')}</div>
-        ${S.stok > 0 || yan ? `<div class="bsat"><span>${S.madde === 'bahis' ? 'Bakiye · kupon' : 'Stok · ' + md().ad}</span><b>${S.stok}${yan ? ' + ' + yan : ''}</b></div>` : ''}${uy}<button class="ghost" data-tel="saglik">Telefonda ayrıntılar</button>`;
+        ${S.stok > 0 || yan ? `<div class="bsat"><span>${S.madde === 'bahis' ? 'Bakiye · kupon' : S.madde === 'porno' ? 'Üyelik · gece' : 'Stok · ' + md().ad}</span><b>${S.stok}${yan ? ' + ' + yan : ''}</b></div>` : ''}${uy}<button class="ghost" data-tel="saglik">Telefonda ayrıntılar</button>`;
     } else {
       const ok = eylemAcik('saatnefes'), yap = S.bugun.includes('saatnefes');
       el.innerHTML = `<div class="snef"><i id="nefh"></i><b id="nefy">${yap ? 'Bugünlük tamam' : 'Hazır mısın?'}</b></div><p class="sacik">${yap ? 'Bugün bir kez saydı. İstersen yine de nefes al; o hep bedava.' : 'Halka büyürken al, küçülürken ver. Üç nefes. İstek −2.'}</p><button class="primary" data-nef="1" ${ok ? '' : 'disabled'}>${yap ? '✓ Yaptın' : 'Başla'}</button>`;
@@ -9334,7 +9417,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
     if (!S.partnerGitti && (hs || saat >= 16)) ek('partner', { x: 3.6, y: 10.6, rol: k.partner.biliyor ? 'sevgilin · biliyor' : k.partner.suphe >= 50 ? 'sevgilin · şüpheleniyor' : 'sevgilin' });
     if (S.sponsor) ek('sponsor', { x: 4, y: 16, rol: 'sponsorun' });
     if (!S.hik || !S.hik.eceSon) if (saat >= 12 && k.ece) ek('ece', { x: 43.1, y: 11.1, rol: S.hik && S.hik.eceKarar === 'arkadas' ? 'barmen · arkadaşın' : 'barmen' });
-    if (S.madde !== 'alkol' || (S.borc && S.borc.satici > 0)) ek('satici', { x: 42, y: 21, rol: S.borc && S.borc.satici > 0 ? `torbacı · ${A.TL(S.borc.satici)} borcun var` : 'torbacı' });
+    if (!['alkol', 'porno'].includes(S.madde) || (S.borc && S.borc.satici > 0)) ek('satici', { x: 42, y: 21, rol: S.borc && S.borc.satici > 0 ? `torbacı · ${A.TL(S.borc.satici)} borcun var` : 'torbacı' });
     for (const q of A.komListe(S)) { const xy = KOM_XY[q.kom][q.yer]; L.push({ id: q.id, kom: q.kom, yer: q.yer, ad: q.ad, bag: q.bag, not: false, x: xy[0], y: xy[1], rol: q.rol }); }
     return L;
   }
@@ -9673,12 +9756,13 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
     ['yetenek', '✦', 'Yetenek Ağacı', 'Bir oyunda 6 yetenek aç.', (S) => S.perkler && S.perkler.length >= 6],
     ['borcsuz', '💳', 'Sıfır Borç', 'Oyunu artıda ve borçsuz bitir.', (S) => S.bitti && S.para >= 0 && !S.kredi && !(S.borc.satici > 0) && !(S.borc.kaan > 0) && !(S.borc.nuri > 0)],
     ['bahis', '⚽', 'Kasa Kaybetti', 'Bahis bağımlılığıyla temiz bitir.', (S) => S.bitti && S.bitti.id === 'temiz' && S.madde === 'bahis'],
+    ['ekran', '🌙', 'Işık Kapandı', 'Porno bağımlılığıyla temiz bitir.', (S) => S.bitti && S.bitti.id === 'temiz' && S.madde === 'porno'],
     ['sinav3', '🔥', 'Üç Sınav', '7., 14. ve 21. temiz gecenin üçünü de geç.', (S) => [7, 14, 21].every((n) => (S.sinavlar || []).some((x) => x.n === n && x.ok))],
     ['hazir', '💬', 'Hazırcevap', 'Tek düelloda Ses\'e iki cevap ver.', (S) => S.duello && S.duello.enCevap >= 2],
     ['sonmez', '✨', 'Sönmeyen Işık', 'Bir düelloyu hiç söz değmeden, x1.40 ile bitir.', (S) => S.duello && S.duello.kusursuz > 0],
     ['dalga10', '🌊', 'Onuncu Dalga', 'Sonsuz gecede 10. dalgaya ulaş.', () => rekorOku().dalga >= 10],
     ['alti', '🗝', 'Altı Kapı', 'Altı farklı son yaşa.', () => (basarimVeri().sonlar || []).length >= 6],
-    ['hepsi', '🧪', 'Hepsini Gördün', 'On bir bağımlılığın hepsiyle en az bir oyun oyna.', () => Object.keys(A.IC.MADDELER).every((m) => basarimVeri().maddeler.includes(m))],
+    ['hepsi', '🧪', 'Hepsini Gördün', 'On iki bağımlılığın hepsiyle en az bir oyun oyna.', () => Object.keys(A.IC.MADDELER).every((m) => basarimVeri().maddeler.includes(m))],
   ];
   function basarimVeri() { try { return Object.assign({ acik: [], maddeler: [] }, JSON.parse(localStorage.getItem('addicted_basarim') || '{}')); } catch (e) { return { acik: [], maddeler: [] }; } }
   function basarimKontrol() {
@@ -9791,8 +9875,8 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
       ${S.gun === 1 ? `<div class="ilk"><b>İlk gün</b><ol><li><b>Gündüz:</b> mahallede yürü, binalara gir. Her iş 1 enerji. Ye, çalış, birileriyle konuş.</li><li><b>Telefon ve saat:</b> harita, banka, mesaj telefonda; nabzın ve bedenin kolundaki saatte.</li><li><b>Akşam:</b> içindeki Ses bir bahaneyle gelir. Direnir, kontrollü kullanır ya da kullanırsın.</li><li><b>30 gün:</b> ya temiz kalırsın ya maskeni ayakta tutarsın. İkisinin de bedeli var.</li></ol></div>` : ''}
       <ul class="notes">${notlar}<li>Bugün <b>${S.enerji}</b> enerjin var. İstek <b>${S.istek}</b>, mood <b>${S.mood}</b>.</li></ul>
       ${niyetHtml()}
-      ${A.sabahSecenek(S) ? `<div class="uyari"><b>Yoksunluk ağır.</b> ${S.madde === 'bahis' ? 'Sabahtan küçük bir kupon yaparsan geçer' : `Biraz ${A.madAd(S.madde).toLocaleLowerCase('tr')} kullanırsan geçer`}: enerji +1, istek düşer. Ama bugün temiz sayılmaz, bağımlılık derinleşir ve gün içinde ${S.madde === 'bahis' ? 'telefona gömülmen' : 'kullanmak'} fark edilir.</div>
-        <button class="ghost" data-a="sabahkul" style="border-color:#7a2d48;color:#ffc2d0">${S.madde === 'bahis' ? 'Küçük bir kupon yap (' : 'Biraz kullan, ayıl ('}${A.sabahSecenek(S).kaynak === 'stok' ? 'sakladığından' : A.TL(A.sabahSecenek(S).fiyat)})</button>` : ''}
+      ${A.sabahSecenek(S) ? `<div class="uyari"><b>Yoksunluk ağır.</b> ${S.madde === 'bahis' ? 'Sabahtan küçük bir kupon yaparsan geçer' : S.madde === 'porno' ? 'Güne ekranla başlarsan geçer' : `Biraz ${A.madAd(S.madde).toLocaleLowerCase('tr')} kullanırsan geçer`}: enerji +1, istek düşer. Ama bugün temiz sayılmaz, bağımlılık derinleşir ve gün içinde ${['bahis', 'porno'].includes(S.madde) ? 'telefona gömülmen' : 'kullanmak'} fark edilir.</div>
+        <button class="ghost" data-a="sabahkul" style="border-color:#7a2d48;color:#ffc2d0">${S.madde === 'bahis' ? 'Küçük bir kupon yap (' : S.madde === 'porno' ? 'On dakika ekran (' : 'Biraz kullan, ayıl ('}${A.sabahSecenek(S).kaynak === 'stok' ? (S.madde === 'porno' ? 'üyelikten' : 'sakladığından') : A.TL(A.sabahSecenek(S).fiyat)})</button>` : ''}
       <button class="primary" data-a="gunbasla">${A.sabahSecenek(S) ? 'Dayan ve güne başla' : 'Güne başla'}</button>`, false, sahDurum({ ad: 'sabah', anahtar: 'sabah' + S.gun, saat: 8, dagik: S.dunKullandi || S.hangover, kedi: S.gun % 3 === 1, ruya: S.sabahNot.some((x) => /^Rüya/.test(x)), bolum: blmYeni ? blm : null, gecik: blmYeni ? 2.5 : 0 }));
     m.querySelectorAll('[data-ny]').forEach((b) => (b.onclick = () => { const t = A.niyetUygula(S, b.dataset.ny); if (t) { LV.titres('niyet'); S._niyetMetin = t; ciz(); kaydet(); sabahGoster(); } }));
     const sk = m.querySelector('[data-a=sabahkul]');
@@ -9847,7 +9931,8 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
   }
   let sohbet = [];
   let aksamSec = { gun: 0, madde: null, karisim: null };
-  const KAYNAK = (x, tur) => (x.kaynak === 'kaan' ? (S.ikramci || 'Kaan') + ' ikramı' : x.kaynak === 'stok' ? (x.id === 'bahis' ? 'bakiyeden' : 'sakladığın') : `${A.TL(tur === 'u' ? x.fiyatU : x.fiyatK)}`);
+  const GECE_AD = { bahis: ['Küçük oynadın', 'Büyük oynadın'], porno: ['Kısa tuttun', 'Sabahı buldun'] };
+  const KAYNAK = (x, tur) => (x.kaynak === 'kaan' ? (S.ikramci || 'Kaan') + ' ikramı' : x.kaynak === 'stok' ? (x.id === 'bahis' ? 'bakiyeden' : x.id === 'porno' ? 'üyelikten' : 'sakladığın') : `${A.TL(tur === 'u' ? x.fiyatU : x.fiyatK)}`);
   // karar ekranında konuşmanın yalnız sonu kalır: Ses'in son sözü ve son cevabının sonucu
   function sohbetOzet() { const n = sohbet.map((q) => q.k).lastIndexOf('sen'), L = sohbet.slice(n + 1), son = (f) => L.filter(f).slice(-1)[0], a = son((q) => q.k === 'ses'), c = son((q) => q.k === 'not' || q.k === 'anlat'); return L.filter((q) => q === a || q === c); }
   function aksamGoster() {
@@ -9868,7 +9953,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
     const E = p2 ? A.IC.etkilesim(p1.id, p2.id) : null;
     const araM = S.sonKul[p1.id] == null ? 99 : S.gun - S.sonKul[p1.id];
     const dozRisk = A.IC.MADDELER[p1.id].p.asiriDoz > 0 && p1.id !== 'bonzai' && araM >= 5 && (S.bag[p1.id] || 0) >= 30;
-    const sec = `<div class="msec"><div class="lbl">${S.madde === 'bahis' ? 'Bu gece ne?' : 'Ne kullanacaksın?'}</div><div class="mcs">${liste.map((z) => `<button class="mc ${z.id === aksamSec.madde ? 'on' : ''}" data-mm="${z.id}"><b>${z.ad}</b><small>${z.id === S.madde ? 'ana · ' : ''}${KAYNAK(z, 'k')}</small></button>`).join('')}</div>
+    const sec = `<div class="msec"><div class="lbl">${['bahis', 'porno'].includes(S.madde) ? 'Bu gece ne?' : 'Ne kullanacaksın?'}</div><div class="mcs">${liste.map((z) => `<button class="mc ${z.id === aksamSec.madde ? 'on' : ''}" data-mm="${z.id}"><b>${z.ad}</b><small>${z.id === S.madde ? 'ana · ' : ''}${KAYNAK(z, 'k')}</small></button>`).join('')}</div>
       <div class="lbl">Karıştır?</div><div class="mcs"><button class="mc ${!aksamSec.karisim ? 'on' : ''}" data-mk=""><b>Hayır</b></button>${liste.filter((z) => z.id !== aksamSec.madde).map((z) => `<button class="mc warn ${z.id === aksamSec.karisim ? 'on' : ''}" data-mk="${z.id}"><b>+ ${z.ad}</b><small>${KAYNAK(z, 'k')}</small></button>`).join('')}</div>
       ${E ? `<div class="uyari"><b>${dil('[[Karışım]]')}: ${E.ad}.</b> ${E.uyari}</div>` : ''}
       ${p1.id !== S.madde ? `<div class="uyari sari">${dil('[[İkame]]')}: asıl isteğin (${md().ad}) bununla ancak kısmen bastırılır. Her gece böyle olursa bağımlılık yer değiştirebilir.</div>` : ''}</div>`;
@@ -9885,9 +9970,10 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
       <div class="choices karar">
         <button class="ch diren" data-c="d"><b>Diren</b><span>Ses'le düello. Temiz gece sayacı +1, bahanenin gücü düşer. İlk geceler yoksunluk getirir.${A.nobetRiski(S) ? '<em class="uyr">Bedenin alışmış: birden kesmek nöbet yaptırabilir. AMATEM\'de bu risk kontrol altındadır.</em>' : ''}</span></button>
         ${p1.id === 'bahis' ? `<button class="ch kon" data-c="k"><b>Küçük kupon${p2 ? ' (kafayla)' : ''}</b><span>${fiyat('k')} · Tek maç, az heyecan. Kaybedersen az kaybedersin; kazanırsan "büyütseydim" sesi gelir.</span></button>
-        <button class="ch kul" data-c="u"><b>Büyük oyna${p2 ? ' (kafayla)' : ''}</b><span>${fiyat('u')} · ${dil('[[Kombine]], [[canlı bahis]], gece yarısı. Kaybedersen yarın [[kayıp kovalama]] başlar.')}</span></button>` : `<button class="ch kon" data-c="k"><b>Kontrollü kullan${p2 ? ' (karışık)' : ''}</b><span>${fiyat('k')} · Az rahatlama, az hasar. Yakınların şüphesi biraz artar.</span></button>
+        <button class="ch kul" data-c="u"><b>Büyük oyna${p2 ? ' (kafayla)' : ''}</b><span>${fiyat('u')} · ${dil('[[Kombine]], [[canlı bahis]], gece yarısı. Kaybedersen yarın [[kayıp kovalama]] başlar.')}</span></button>` : p1.id === 'porno' ? `<button class="ch kon" data-c="k"><b>Kısa tut${p2 ? ' (kafayla)' : ''}</b><span>${fiyat('k')} · On dakika, sonra kapat. Az rahatlama; ${dil('[[tırmanış]]')} yavaş sürer.</span></button>
+        <button class="ch kul" data-c="u"><b>Sabaha kadar${p2 ? ' (kafayla)' : ''}</b><span>${fiyat('u')} · Büyük kaçış, uykusuz gece. Yarın dikkatin dağınık, yanındakiyle arana mesafe girer.</span></button>` : `<button class="ch kon" data-c="k"><b>Kontrollü kullan${p2 ? ' (karışık)' : ''}</b><span>${fiyat('k')} · Az rahatlama, az hasar. Yakınların şüphesi biraz artar.</span></button>
         <button class="ch kul" data-c="u"><b>Kullan${p2 ? ' (karışık)' : ''}</b><span>${fiyat('u')} · Büyük rahatlama, sağlık kaybı, tolerans hızla artar, ertesi sabah ağır.${dozRisk ? ` <b class="dn">${A.IC.MADDELER[p1.id].sinif === 'uyarici' ? 'Uzun aradan sonra kalp riski var.' : 'Ara verdin: tolerans düştü, aşırı doz riski var.'}</b>` : ''}</span></button>`}
-      </div>${liste.length > 1 ? `<button class="nekul" data-x="ne" aria-expanded="${!!aksamSec.acik}"><span>${S.madde === 'bahis' ? 'Bu gece' : 'Kullanırsan'}: <b>${p1.ad}${p2 ? ' + ' + p2.ad : ''}</b></span><i>${aksamSec.acik ? 'kapat ▴' : 'değiştir ▾'}</i></button>${aksamSec.acik ? sec : ''}` : ''}`}`, false, sahDurum({ ad: 'aksam', saat: 20 + tur * 0.25, sinav: SV ? S.sinav.n : 0, q: S.sesQ || 0, partnerYanda: S.kisiler.partner.biliyor && !S.partnerGitti && S.kisiler.partner.bag >= 50 }));
+      </div>${liste.length > 1 ? `<button class="nekul" data-x="ne" aria-expanded="${!!aksamSec.acik}"><span>${['bahis', 'porno'].includes(S.madde) ? 'Bu gece' : 'Kullanırsan'}: <b>${p1.ad}${p2 ? ' + ' + p2.ad : ''}</b></span><i>${aksamSec.acik ? 'kapat ▴' : 'değiştir ▾'}</i></button>${aksamSec.acik ? sec : ''}` : ''}`}`, false, sahDurum({ ad: 'aksam', saat: 20 + tur * 0.25, sinav: SV ? S.sinav.n : 0, q: S.sesQ || 0, partnerYanda: S.kisiler.partner.biliyor && !S.partnerGitti && S.kisiler.partner.bag >= 50 }));
     if (!SH || !SH.acikMi('aksam')) $('#ov').insertAdjacentHTML('afterbegin', `<div class="ses-fig pxs" style="--g:${Math.min(1, S.istek / 100)}"><img src="${WD.sesFigur()}" alt=""></div>`);
     // daktilo (yalnız ilk Ses cümlesi)
     const yz = m.querySelector('[data-yaz]');
@@ -9937,7 +10023,7 @@ window.ADX_GIFENC=function(){"use strict";var X={signature:"GIF",version:"89a",t
         ${KN.dalga ? '<li>Düelloda çok söz değdi ya da az nefes topladın; iyi geçen bir düello riski sıfıra yaklaştırır.</li>' : ''}
         ${KN.sinav ? '<li>Sınav gecesiydi: Ses en güçlü kozunu oynadı.</li>' : ''}
       </ul><small>Kayma oyun sonu değil. Sayaç sıfırlanır; öğrendiğin cevaplar kalır.</small></div>` : '';
-    const md2 = modal(`<h2>${r.tur === 'd' ? 'Direndin' : c === 'd' ? dil('[[Kaydın]]') : (c === 'k' ? 'Kontrollü' : 'Kullandın') + (S.dunMaddeler.length > 1 ? ' · karışık' : '')}</h2><div class="sub">Gece</div>
+    const md2 = modal(`<h2>${r.tur === 'd' ? 'Direndin' : c === 'd' ? dil('[[Kaydın]]') : (GECE_AD[S.dunMaddeler[0]] || ['Kontrollü', 'Kullandın'])[c === 'k' ? 0 : 1] + (S.dunMaddeler.length > 1 ? ' · karışık' : '')}</h2><div class="sub">Gece</div>
       <ul class="notes">${r.satirlar.map((t) => `<li class="${kotu ? 'dn' : 'up'}">${dil(t)}</li>`).join('')}</ul>${neden}<button class="primary">Uyu</button>`, false, sahDurum({ ad: 'aksam', anahtar: 'sonuc' + S.gun, saat: 22, sonuc: r.tur === 'd' ? 'd' : c === 'd' ? 'kaydi' : c, icilen: (S.dunMaddeler && S.dunMaddeler[0]) || aksamSec.madde, karisim: S.dunMaddeler && S.dunMaddeler[1], istek: r.tur === 'd' ? 30 : Math.max(60, S.istek), partnerYanda: r.tur === 'd' && S.kisiler.partner.biliyor && !S.partnerGitti }));
     if (c !== 'd' || r.tur !== 'd') { SH.sars(4); SH.flas(r.tur !== 'd' && c === 'd' ? '#ff1f4a' : SH.aura(S.madde), 0.5, 0.34); }
     md2.querySelector('.primary').onclick = geceIsle;

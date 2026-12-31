@@ -6,6 +6,7 @@ import { useDil } from "@/components/game/dil";
 import { Dugme } from "@/components/game/dugme";
 import { BAGLANTI_MAP, type BaglantiId } from "@/game/baglantilar";
 import { PL_CONTRACTS, PL_JOBS } from "@/game/cete-pl";
+import { yerel } from "@/game/ulke";
 import { ALL_MISSIONS, CONTRACT_MAP } from "@/game/data";
 import { useGame } from "@/game/store";
 import type { Player } from "@/game/types";
@@ -99,7 +100,7 @@ export default function Mesajlar({
               tur="kisi"
               ayak={
                 <Dugme onClick={() => ise(contract.missionId)}>
-                  {pl ? PL_JOBS[contract.missionId]?.name ?? phrase(is?.name ?? "") : phrase(is?.name ?? "")}
+                  {yerel(pl ? PL_JOBS[contract.missionId]?.name ?? phrase(is?.name ?? "") : phrase(is?.name ?? ""), player.neighborhood)}
                 </Dugme>
               }
             >
@@ -112,7 +113,7 @@ export default function Mesajlar({
                   <p className="kucuk soluk">{t("cete.jobs.contract", "Sözleşme")}</p>
                 </div>
               </div>
-              <p className="cete-tel-balon">{pl ? PL_CONTRACTS[contract.id] ?? phrase(contract.text) : phrase(contract.text)}</p>
+              <p className="cete-tel-balon">{yerel(pl ? PL_CONTRACTS[contract.id] ?? phrase(contract.text) : phrase(contract.text), player.neighborhood)}</p>
               <p className="kucuk soluk">
                 {t("cete.jobs.bonusDeadline", "İcraatı bitir, +{bonus} bonus. Yarın biter.", { bonus: para(contract.bonus) })}
               </p>

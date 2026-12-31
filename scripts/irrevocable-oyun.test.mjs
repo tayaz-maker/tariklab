@@ -40,6 +40,24 @@ test("everything the page asks for is there, from this site, and nothing lies ab
   assert.ok(existsSync(at(PAGE + "THREE-LICENSE.txt")) && existsSync(at(PAGE + "JERSEY-OFL.txt")), "both licences travel with the files");
 });
 
+test("photographs stay with the journey they were taken on, for numbered and for older saves", async () => {
+  const S = await import("../src/games/irrevocable/sim.js");
+  const copy = (save, change = {}) => ({ ...structuredClone(save), ...change });
+  const one = S.newGame({ ad: "Tarık", seed: 7 }), other = S.newGame({ ad: "Tarık", seed: 8 });
+  assert.ok(S.ayniYol(one, copy(one, { gun: 40 })), "the same journey later on");
+  assert.ok(!S.ayniYol(one, other), "two journeys under one name");
+  assert.ok(!S.ayniYol(null, one) && !S.ayniYol(one, null), "an empty slot is no journey");
+  // saves from before the number: the diaries tell
+  for (const save of [one, other]) { delete save.no; Object.assign(save, { gun: 3, slot: 1, durak: 2 }); }
+  S.yaz(one, "Köpek ilk kez güldü.");
+  S.yaz(other, "Yağmur dindi.");
+  const later = copy(one, { gun: 9 });
+  S.yaz(later, "Akşam oldu.");
+  assert.ok(S.ayniYol(one, later) && S.ayniYol(later, one), "one shared line is enough");
+  assert.ok(!S.ayniYol(one, other), "other days, other journey");
+  assert.match(read(SOURCE + "main.js"), /if\(kaydet\(\)\)fotoYaz\(\);devam\(s\)/, "photographs are written only after the save itself");
+});
+
 test("the first screen asks for the age, dark content can stay shut", () => {
   const main = read(SOURCE + "main.js");
   assert.match(main, /18/);

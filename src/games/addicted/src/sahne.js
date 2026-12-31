@@ -174,7 +174,7 @@
   };
 
   /* ================= ortak parçalar ================= */
-  const AURA = { alkol: '#ffb347', esrar: '#a8d870', bonzai: '#c4f53a', kokain: '#dfe8ff', eroin: '#e0804a', buz: '#5fe3ff', ekstazi: '#ff74d4', ketamin: '#8a94ff', xanax: '#a9d8ea', lirika: '#ffdd55', bahis: '#62f08e' };
+  const AURA = { alkol: '#ffb347', esrar: '#a8d870', bonzai: '#c4f53a', kokain: '#dfe8ff', eroin: '#e0804a', buz: '#5fe3ff', ekstazi: '#ff74d4', ketamin: '#8a94ff', xanax: '#a9d8ea', lirika: '#ffdd55', bahis: '#62f08e', porno: '#ff6f8f' };
   SH.aura = (md) => AURA[md] || '#a678ff';
   // Ses'in rengi: menekşe öz + maddenin tonu
   SH.sesRenk = (md) => PX.rgb(PX.kar('#a678ff', AURA[md] || '#a678ff', 0.55));
@@ -233,6 +233,7 @@
     ketamin(g2, w, h, t, a) { const c = kopyala(g2.canvas, w, h); renkle(g2, w, h, '#0c0a2a', 0.8 * a); for (let i = 0; i < 5; i++) { const k = (1 - i * 0.17 + Math.sin(t * 0.8) * 0.02) * (1 - 0.12 * a) + (1 - a) * i * 0.17, x = w / 2 - (w * k) / 2 + Math.sin(t * 0.7 + i * 0.6) * i * 4 * a, y = h * 0.34 - h * 0.34 * k + Math.cos(t * 0.6 + i * 0.6) * i * 3 * a; g2.globalAlpha = 1 - i * 0.1; g2.drawImage(c, x, y, w * k, h * k); g2.globalAlpha = 1; } renkle(g2, w, h, '#4a4ae0', 0.2 * a); },
     xanax(g2, w, h, t, a) { const c = kopyala(g2.canvas, w, h), k = 1 + Math.round(2 * a), u = tuval(w / k, h / k), q = u.getContext('2d'); q.drawImage(c, 0, 0, u.width, u.height); g2.save(); g2.imageSmoothingEnabled = true; g2.globalAlpha = 0.75 * a; g2.drawImage(u, 0, 0, w, h); g2.restore(); renkle(g2, w, h, '#8aa8b4', 0.5 * a, 'saturation'); renkle(g2, w, h, '#a9d8ea', 0.1 * a); const kap = Math.max(0, Math.sin(t * 0.9)) ** 5 * h * 0.3 * a; g2.fillStyle = '#05030a'; g2.fillRect(0, 0, w, kap); },
     lirika(g2, w, h, t, a) { const c = kopyala(g2.canvas, w, h); g2.save(); g2.translate(w / 2, h * 0.4); g2.rotate(Math.sin(t * 0.8) * 0.055 * a); g2.translate(-w / 2, -h * 0.4); g2.drawImage(c, 0, 0); g2.globalAlpha = 0.36 * a; g2.drawImage(c, 0, Math.round(-6 * a + Math.sin(t) * 2)); g2.restore(); renkle(g2, w, h, '#ffdd55', 0.13 * a); },
+    porno(g2, w, h, t, a) { const c = kopyala(g2.canvas, w, h), k = Math.round((t * 26 * a) % h); g2.drawImage(c, 0, -k); g2.drawImage(c, 0, h - k); renkle(g2, w, h, '#12040c', 0.42 * a); parla(g2, w / 2, h * 1.02, w * 0.75, '#7aa0ff', 0.5 * a); for (let i = 0; i < 12; i++) { const kw = Math.round(w / 3 - 8), kh = 26, x = 5 + (i % 3) * Math.round(w / 3), y = (((Math.floor(i / 3) * 34 - t * (30 + (i % 3) * 9)) % (h + 40)) + h + 40) % (h + 40) - 30; g2.globalAlpha = 0.42 * a; g2.fillStyle = i % 4 ? '#3a1830' : '#5a2444'; g2.fillRect(x, y | 0, kw, kh); g2.fillStyle = '#ff6f8f'; g2.fillRect(x, (y | 0) + kh - 2, Math.round(kw * R(i * 5)), 2); g2.globalAlpha = 0.7 * a; g2.fillStyle = '#ffd6de'; const ox = x + (kw >> 1) - 2, oy = (y | 0) + 9; for (let j = 0; j < 4; j++) g2.fillRect(ox + j, oy + j, 1, 7 - j * 2); } g2.globalAlpha = 1; },
     bahis(g2, w, h, t, a) { renkle(g2, w, h, '#02140a', 0.5 * a); for (let i = 0; i < 26; i++) { const y = (R(i) * h + t * (22 + R(i + 4) * 40)) % (h + 10) - 8, art = R(i + Math.floor(t / 2)) > 0.72; g2.globalAlpha = 0.75 * a; PX.yaz(g2, art ? '+' + (1 + ((R(i * 3) * 9) | 0)) + '00' : '-' + (1 + ((R(i * 7) * 9) | 0)) + '00', (R(i + 9) * w - 8) | 0, y | 0, art ? '#62f08e' : '#ff4a6a', i % 3 > 0); } g2.globalAlpha = 1; },
   };
   SH.ETKI = ETKI;

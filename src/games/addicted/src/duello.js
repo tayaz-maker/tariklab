@@ -120,6 +120,7 @@
     xanax(D, y) { soz(D, 'HH', 6 + D.r() * (AW - 24), -5, 0, 18 * y, { gor: 'bar', w: 13, h: 5 }); },
     lirika(D, y) { const s = D.r() < 0.5, q = 8 + D.r() * (AH - 32); for (const e of [0, 15]) tane(D, s ? -4 : AW + 4, q + e, (s ? 1 : -1) * 33 * y, 0, 2.1); },
     bahis(D, y) { const s = D.r() < 0.5; tane(D, s ? 2 : AW - 2, 8, (s ? 1 : -1) * 30 * y, 0, 2.8, { sek: 1, yer: 80, omur: 5 }); },
+    porno(D, y) { const s = 8 + D.r() * (AW - 32); for (const e of [0, 15]) tane(D, s + e, AH + 4 + e * 0.6, 0, -27 * y, 2.4); }, // bitmeyen liste: aşağıdan yukarı, ikişer ikişer
   };
 
   /* ---------- kurulum ve adım ---------- */

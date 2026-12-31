@@ -2,9 +2,8 @@
  * Has the still parts of the map drawn. The work is done in a worker, so a press or a glide never waits for it; in a
  * browser whose workers have no canvas, or when the worker does not start, the page draws itself.
  */
-import { SEHIR } from "@/game/sehir-veri";
 import { Cizer, PX, SAYFA, type Gorus } from "./harita-cizim";
-import type { SehirDurum } from "./ortak";
+import type { HaritaVeri, SehirDurum } from "./ortak";
 
 /** A view for exactly the pixels of the screen, or the whole sheet. */
 export type Tur = "gorus" | "sayfa";
@@ -19,8 +18,8 @@ export interface Is {
 }
 export type Resim = ImageBitmap | HTMLCanvasElement;
 
-const { kara, ilce, orman, yol, kopru, vapur, semt, mahalle } = SEHIR;
-const VERI = { kara, ilce, orman, yol, kopru, vapur, semt, mahalle };
+/** Only what the painter needs travels to the worker. */
+const sade = ({ kara, ilce, orman, yol, kopru, vapur, semt, mahalle }: HaritaVeri): HaritaVeri => ({ kara, ilce, orman, yol, kopru, vapur, semt, mahalle });
 
 function isciAc(): Worker | null {
   try {
@@ -38,7 +37,7 @@ export class Ressam {
   /** The newest wish of each kind that is still on its way. */
   private yolda = new Map<Tur, { is: Is; an: string; al: (r: Resim) => void }>();
 
-  constructor() {
+  constructor(private veri: HaritaVeri) {
     this.isci = isciAc();
     if (!this.isci) return;
     this.isci.onmessage = ({ data }: MessageEvent<{ no: number; resim: ImageBitmap }>) => {
@@ -55,7 +54,14 @@ export class Ressam {
       this.yolda.clear();
       for (const { is, al } of l) al(this.kendin(is));
     };
-    this.isci.postMessage({ veri: VERI });
+    this.isci.postMessage({ veri: sade(veri) });
+  }
+  /** Another sheet lies on the table. */
+  sayfa(veri: HaritaVeri) {
+    this.veri = veri;
+    this.cizer = null;
+    this.yolda.clear();
+    this.isci?.postMessage({ veri: sade(veri) });
   }
 
   /** Whether this picture is being drawn. */
@@ -72,7 +78,7 @@ export class Ressam {
   }
   private kendin(is: Is): Resim {
     const c = Object.assign(document.createElement("canvas"), { width: is.w, height: is.h });
-    (this.cizer ??= new Cizer(VERI)).ciz(c.getContext("2d", { alpha: false })!, is);
+    (this.cizer ??= new Cizer(this.veri)).ciz(c.getContext("2d", { alpha: false })!, is);
     return c;
   }
   kapat() {

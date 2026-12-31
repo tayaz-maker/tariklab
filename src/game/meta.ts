@@ -1,10 +1,13 @@
 import type { Player } from "./types";
+import { SEHIRLER, tutulanSehir } from "./ulke.ts";
 
 export const ACHIEVEMENTS: { id: string; label: string }[] = [
   { id: "ilk_milyon", label: "İlk milyon" },
   { id: "is_100", label: "100 iş" },
   { id: "semt_hepsi", label: "Dört semt" },
-  { id: "sezon_baba", label: "İstanbul'un babası" },
+  { id: "sehir_uc", label: "Üç şehir" },
+  { id: "ulke", label: "On iki şehir" },
+  { id: "sezon_baba", label: "Sezonun babası" },
   { id: "seri_7", label: "7 günlük seri" },
 ];
 
@@ -20,9 +23,12 @@ export function unlockAchievements(p: Player): { player: Player; unlocked: strin
   const nakit = p.cash + p.bank;
   if (nakit >= 1_000_000) mark("ilk_milyon");
   if ((p.jobsDone ?? 0) >= 100) mark("is_100");
-  const turf = p.turf ?? { eyup: 0, tarlabasi: 0, kadikoy: 0, sultangazi: 0 };
-  if (Object.values(turf).every((v) => v > 0)) mark("semt_hepsi");
-  if (p.pendingSeasonCeremony?.title === "İstanbul'un babası") mark("sezon_baba");
+  const turf = p.turf ?? {};
+  if (Object.values(turf).filter((v) => v > 0).length >= 4) mark("semt_hepsi");
+  const sehir = tutulanSehir(turf);
+  if (sehir >= 3) mark("sehir_uc");
+  if (sehir >= SEHIRLER.length) mark("ulke");
+  if (SEHIRLER.some((c) => c.unvan === p.pendingSeasonCeremony?.title)) mark("sezon_baba");
   if ((p.streak ?? 0) >= 7) mark("seri_7");
   if (!unlocked.length) return { player: p, unlocked };
   return { player: { ...p, achievements: [...have] }, unlocked };

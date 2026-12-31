@@ -1,7 +1,8 @@
 /** The vocabulary of the atlas and a few small tools; carries no map data. */
 import type { NeighborhoodId } from "@/game/types";
 
-export const SEMT_SIRA: readonly NeighborhoodId[] = ["eyup", "tarlabasi", "kadikoy", "sultangazi"];
+/** The four districts of the sheet of İstanbul, in the order in which shares are handed over. */
+export const SEMT_SIRA = ["eyup", "tarlabasi", "kadikoy", "sultangazi"] as const satisfies readonly NeighborhoodId[];
 export type Cizgi = Float32Array;
 /** Red, green, blue, each 0–1. */
 export type Renk = readonly [number, number, number];
@@ -16,11 +17,13 @@ export interface Kutu {
 export type Bakis = { x: number; z: number; yakin: number } | Kutu | "sehir";
 
 export interface SehirDurum {
-  /** Share of each district in the player's hands, 0–1, SEMT_SIRA order. */
+  /** Share of each quarter in the player's hands, 0–1, in the order of HOOD_IDS; every sheet begins with the same ones. */
   kontrol: readonly number[];
+  /** The level that opens the city of a quarter, 0 where it is open; none given: all are open. */
+  kilit?: readonly number[];
   benim: Renk;
   patron: readonly Renk[];
-  /** 1–4: the district in focus, 0: none. */
+  /** The quarter in focus, counted from 1; 0: none. */
   secili: number;
 }
 
@@ -51,6 +54,55 @@ export function paylas(paylar: readonly number[], kontrol: number) {
   let dolu = 0;
   while (dolu < paylar.length && kalan >= paylar[dolu]! - 0.004) kalan -= paylar[dolu++]!;
   return { dolu, cekisen: dolu < paylar.length && kalan > 0.004 };
+}
+
+type Halka = readonly number[];
+/** What the painter draws; both sheets of the atlas come in this shape. */
+export interface HaritaVeri {
+  kara: readonly (readonly Halka[])[];
+  ilce: readonly (readonly [ad: string, ton: number, parcalar: readonly (readonly Halka[])[], yazi: readonly number[]])[];
+  orman: readonly Halka[];
+  yol: readonly Halka[];
+  kopru: readonly (readonly [string, number, number, number, number])[];
+  vapur: readonly Halka[];
+  semt: Readonly<Record<string, Halka>>;
+  mahalle: Readonly<Record<string, readonly (readonly [ad: string, pay: number, halkalar: readonly Halka[], yer: readonly number[]])[]>>;
+}
+/** One sheet of the atlas: İstanbul, or the country. */
+export interface Sayfa {
+  ad: "istanbul" | "turkiye";
+  veri: HaritaVeri;
+  /** The quarters on it, in the order of HOOD_IDS. */
+  semtler: readonly NeighborhoodId[];
+  /** Where a place lies; undefined when it is on the other sheet. */
+  yer(id: string): readonly [number, number] | undefined;
+  /** The way of a job, `home>job`. */
+  yolu(ad: string): Cizgi | null;
+  semtKutusu(id: NeighborhoodId): Kutu;
+  yolKutusu(ad: string): Kutu | null;
+  /** All of it, in a free space of so many pixels. */
+  hepsi(g: number, y: number): Kutu;
+  /** Everything that is written on it. */
+  yazilar(): readonly HamYazi[];
+}
+export interface HamYazi {
+  id: string;
+  tur: "oyun" | "sehir" | "ilce" | "mahalle" | "yer" | "deniz" | "kopru";
+  ad: readonly [tr: string, en: string, pl: string];
+  x: number;
+  z: number;
+  sira: number;
+  aci?: number;
+  boy?: number;
+  kat?: number;
+  yakin?: number;
+  /** Not seen any more from here on. */
+  uzak?: number;
+  k?: number;
+  /** The quarters a city has, counted like `k`. */
+  semtler?: readonly number[];
+  isaret?: string;
+  parcalar?: readonly (readonly Halka[])[];
 }
 
 /** Delta-coded tenths to map units: [x0, y0, x1, y1, …]. */

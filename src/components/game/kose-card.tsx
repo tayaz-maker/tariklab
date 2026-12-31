@@ -36,9 +36,9 @@ export function KoseCard({ player }: { player: Player }) {
       <h2>{d("Torbacı köşesi", "Dealer's corner", "Punkt dilerski")}</h2>
       <p className="kucuk">
         {d(
-          "Kirli işletme. Gelir haftalık işler, nakit gelir. Gasp edilmez ama baskında haftalık yanar. Tarlabaşı'nda +20%.",
-          "A dirty business. Income lands weekly, in cash. Can't be robbed but burns down weekly during a raid. +20% in Tarlabaşı.",
-          "Brudny interes. Dochód przychodzi co tydzień w gotówce. Nie można go zrabować, ale podczas nalotu tygodniowy przychód przepada. W Tarlabaşı +20%.",
+          "Kirli işletme. Gelir haftalık işler, nakit gelir. Gasp edilmez ama baskında haftalık yanar. Yokuşlu, dar sokaklı semtlerde +20%.",
+          "A dirty business. Income lands weekly, in cash. Can't be robbed but burns down weekly during a raid. +20% in the steep, narrow districts.",
+          "Brudny interes. Dochód przychodzi co tydzień w gotówce. Nie można go zrabować, ale podczas nalotu tygodniowy przychód przepada. W stromych, ciasnych dzielnicach +20%.",
         )}
       </p>
       <p>

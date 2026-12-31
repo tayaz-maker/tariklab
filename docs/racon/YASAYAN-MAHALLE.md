@@ -13,6 +13,8 @@ How the current version is put together, for whoever changes it next. The origin
 | `mahalle.js` | Conductor: camera stands, street plates, time of day, job scenes, ceremony. |
 | `mahalle-yapi.js`, `mahalle-isci.js` | The block's geometry, built from code in a worker. |
 | `mahalle-malzeme.js`, `mahalle-sahne.js`, `mahalle-canli.js` | Shaders, renderer, people, traffic, boats, weather, fireworks. |
+| `ulke.js` | The country (`window.RaconUlke`): cities and quarters, which are open at a rank, the three ways to hold one, loyalty, pay, texts in three languages, the SVG map. See below. |
+| `ulke-veri.js` | The map's shapes, written by `scripts/cete/ulke-bake.py` from Natural Earth and GeoNames. |
 | `portre.js`, `cizim.js` | Vector portraits; icons, shop items, properties, badges. |
 | `content.js` | Story chains and choices. |
 | `network.js`, `map-model.js`, `map-view.js` | Street orders and the plain map (PixiJS or SVG). |
@@ -37,6 +39,16 @@ people, and the camera arrives in one step. Browser checks run in this state too
 `transform` and `opacity`, and `prefers-reduced-motion` stops camera flights, fireworks and card motion.
 
 The block lies *under* the page body. On the map screen `.body` has `pointer-events:none`, so the pointer falls through to the canvas and the street plates, and each panel switches it back on (`.nav`, `.side`, `.harita-sag`, `.harita-arac`). A new panel on that screen must do the same, or it cannot be clicked; test it with a real click, not with `element.click()`.
+
+## The country (`S.screen = "ulke"`)
+
+A new game chooses its home quarter; a save from before 31 December 2026 is asked once, on the country page. State:
+`S.ulke = { v: 1, yurt, tut: { <quarter>: { week, sadakat, gidis } }, yol }`, carried by `canonical()` and `migrate()`.
+
+- Rank opens cities, nearest to home first: a kabadayı has home and two more, every rank after that three more, an aile reisi all twelve.
+- A quarter is held in one of three ways: money (always works), a word at the table (needs respect) or a show of force (needs fear). One trip a week.
+- Loyalty falls by 3 a week (by 1 with the street desk open) and rises by 12 on a visit; at zero the quarter is lost. Its weekly pay is about 1/32 of its price, nothing below a loyalty of 20, and stands in the till's forecast.
+- The old "Mahalleler" place is the lower half of this page. `scripts/racon-ulke.test.mjs` holds the rules, `scripts/racon-dil/11-ulke.tsv` the texts.
 
 ## Text sizes and screens
 

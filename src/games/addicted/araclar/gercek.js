@@ -7,7 +7,7 @@ const kaynak = Object.fromEntries(['engine', 'icerik', 'argo', 'ui'].map((f) => 
 kaynak.html = fs.readFileSync(path.join(__dirname, '../src/index.html'), 'utf8');
 
 // 1) yoksunluk: her maddenin kendi takvimi; zirve günü ve süresi bilinen aralıkta
-const ARALIK = { alkol: [1, 3, 5, 7], esrar: [2, 6, 7, 21], bonzai: [1, 3, 5, 10], kokain: [1, 3, 5, 10], eroin: [2, 3, 5, 10], buz: [1, 3, 7, 14], ekstazi: [2, 4, 5, 10], ketamin: [1, 3, 5, 14], xanax: [1, 14, 8, 28], lirika: [1, 4, 5, 10], bahis: [1, 4, 5, 21] };
+const ARALIK = { alkol: [1, 3, 5, 7], esrar: [2, 6, 7, 21], bonzai: [1, 3, 5, 10], kokain: [1, 3, 5, 10], eroin: [2, 3, 5, 10], buz: [1, 3, 7, 14], ekstazi: [2, 4, 5, 10], ketamin: [1, 3, 5, 14], xanax: [1, 14, 8, 28], lirika: [1, 4, 5, 10], bahis: [1, 4, 5, 21], porno: [1, 3, 5, 14] };
 for (const [id, m] of Object.entries(M)) {
   const y = m.yoks, g = m.dil.ysg, r = ARALIK[id];
   bak(r, `${id}: aralık tanımlı değil`); if (!r) continue;
