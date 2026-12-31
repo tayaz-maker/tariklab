@@ -2,7 +2,10 @@
 // Kullanım: node scripts/fetret-denge.mjs [--oyun 1000] [--zorluk sehzade] [--sehzade musa] [--tohum denge] [--cikti rapor.json]
 //          node scripts/fetret-denge.mjs --gozlemci [--oyun 1200]   (Gözlemci kipi: dört şehzadeyi de yapay zekâ oynatır)
 // Oyunlar Tarihi Akış kiplerine (Sıkı, Esnek, Serbest) eşit bölünür: her (şehzade, kip) çifti için --oyun/kip sayısı oyun. Aynı tohum aynı sonucu verir.
-import { writeFileSync } from "node:fs";
+// --tam-adet distributes the exact total across flows, keeping the legacy
+// sampling plan by default. --kayit-dizini DIR --ornek N saves the first
+// N full results per flow and prince for byte comparisons across revisions.
+import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { M, veri } from "./fetret-veri.mjs";
@@ -23,10 +26,11 @@ const sehzadeler = veri.sehzadeSirasi.filter((p) => !yalniz || p === yalniz);
 const yuzde = (n, t) => (t ? Math.round((1000 * n) / t) / 10 : 0);
 const medyan = (liste) => (liste.length ? [...liste].sort((a, b) => a - b)[liste.length >> 1] : null);
 
-export function olc({ sehzade, mod, adet, zorluk: z = "sehzade", tohum: t = "denge", senaryo = null, veri: v = veri }) {
+export function olc({ sehzade, mod, adet, zorluk: z = "sehzade", tohum: t = "denge", senaryo = null, veri: v = veri, oyunSonu }) {
   const r = { sehzade, mod, oyun: 0, zafer: 0, olum: 0, fetret: 0, yenilgi: 0, hedefZaferi: 0, bitis: [], olumYili: {}, katil: {}, olumSebebi: {}, topraksizOlum: 0, enCokIl: [], sonIl: [], hayattaKalan: [], zaferMevsimi: [] };
   for (let i = 0; i < adet; i++) {
     const d = M.botOyunu(v, { sehzade, mod, zorluk: z, tohum: `${t}-${i}`, senaryo });
+    oyunSonu?.(d, i);
     const s = d.sehzadeler[sehzade];
     r.oyun += 1;
     r[d.sonuc.durum] += 1;
@@ -94,13 +98,28 @@ if (calisan && process.argv.includes("--gozlemci")) {
   if (arg("cikti", null)) writeFileSync(arg("cikti"), JSON.stringify({ tohum, gozlemci: satirlar }, null, 2));
 } else if (calisan) {
   const bas = Date.now();
-  const satirlar = [];
-  for (const sehzade of sehzadeler) for (const mod of kipler) satirlar.push(ozetle(olc({ sehzade, mod, adet: Math.ceil(oyunSayisi / kipler.length), zorluk, tohum, senaryo })));
+  const tamAdet = process.argv.includes("--tam-adet");
+  const dizin = arg("kayit-dizini", null);
+  const ornek = Number(arg("ornek", "1"));
+  if (dizin) mkdirSync(dizin, { recursive: true });
+  const olcumler = [];
+  for (const sehzade of sehzadeler) for (const [j, mod] of kipler.entries()) {
+    const adet = tamAdet
+      ? Math.floor(oyunSayisi / kipler.length) + Number(j < oyunSayisi % kipler.length)
+      : Math.ceil(oyunSayisi / kipler.length);
+    if (!adet) continue;
+    const oyunSonu = dizin ? (d, i) => {
+      if (i < ornek) writeFileSync(resolve(dizin, `${sehzade}-${mod}-${i}.json`), JSON.stringify(d));
+    } : null;
+    olcumler.push(olc({ sehzade, mod, adet, zorluk, tohum, senaryo, oyunSonu }));
+  }
+  const satirlar = olcumler.map(ozetle);
   const toplam = {};
   for (const p of sehzadeler) {
-    const iki = satirlar.filter((x) => x.sehzade === p);
-    const n = iki.reduce((a, x) => a + x.oyun, 0);
-    toplam[p] = { oyun: n, zafer: Math.round(iki.reduce((a, x) => a + x.zafer * x.oyun, 0) / n * 10) / 10, olum: Math.round(iki.reduce((a, x) => a + x.olum * x.oyun, 0) / n * 10) / 10, fetret: Math.round(iki.reduce((a, x) => a + x.fetret * x.oyun, 0) / n * 10) / 10 };
+    const satir = olcumler.filter((x) => x.sehzade === p);
+    const say = (alan) => satir.reduce((a, x) => a + x[alan], 0);
+    const n = say("oyun");
+    toplam[p] = { oyun: n, zafer: yuzde(say("zafer"), n), olum: yuzde(say("olum"), n), fetret: yuzde(say("fetret"), n) };
   }
   console.log(`FETRET denge ölçümü · zorluk ${zorluk} · tohum ${tohum} · ${satirlar.reduce((a, x) => a + x.oyun, 0)} oyun · ${Math.round((Date.now() - bas) / 1000)} sn`);
   console.log("şehzade/kip          oyun  zafer%  ölüm%  fetret%  medyan bitiş  medyan en çok il  ort. hayatta");
