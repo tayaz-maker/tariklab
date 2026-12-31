@@ -4,7 +4,7 @@ import { sinirla, zarTam } from "./rng.js";
 import { MEVSIMLER } from "./takvim.js";
 import { metindenGune } from "./cekirdek/gun.js";
 import {
-  ahitBul, bolgeleri, doluMakamSayisi, gucPayi, icerde, ittifakli, kinEkle, kusatmasi, makamSahibi, mesruiyetEkle, serbestler, taraftarlar, yasayanlar, sarayaYerles,
+  ahitBul, bolgeleri, doluMakamSayisi, gucPaylari, icerde, ittifakli, kinEkle, kusatmasi, makamSahibi, mesruiyetEkle, serbestler, taraftarlar, yasayanlar, sarayaYerles,
 } from "./durum.js";
 import { ESIK, gemiDostu, hafizaEkle, lutufEkle, makamdanDusur } from "./sadakat.js";
 import { konumlariDuzelt, tahtSehri } from "./savas.js";
@@ -197,11 +197,15 @@ function kinCoz(durum, veri, p, anahtar) {
   return [anahtar];
 }
 
-export function enGucluRakip(durum, veri, p) {
+export function enGucluRakip(durum, veri, p, paylar = null) {
   let en = null;
   for (const q of serbestler(durum)) {
     if (q === p) continue;
-    if (en === null || gucPayi(durum, veri, q) > gucPayi(durum, veri, en)) en = q;
+    if (en === null) en = q;
+    else {
+      paylar ??= gucPaylari(durum, veri);
+      if (paylar[q] > paylar[en]) en = q;
+    }
   }
   return en;
 }

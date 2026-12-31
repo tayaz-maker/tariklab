@@ -63,7 +63,7 @@ function sinirda(durum, veri, p, gucId) {
  * Şehzade bu komşudan haraç isteyebilir mi? Dönen `neden` arayüzde gösterilir.
  * Şartlar: hükümdar, sınır komşusu, güç payı yeterli, komşuyla ahit ya da evlilik bağı yok, komşu başkasına ödemiyor.
  */
-export function haracIstenebilir(durum, veri, p, gucId) {
+export function haracIstenebilir(durum, veri, p, gucId, pay = null) {
   const s = durum.sehzadeler[p];
   if (!haracVerebilir(veri, gucId) || !durum.aktorler[gucId].hayatta)
     return { olur: false, neden: "uygun_degil" };
@@ -73,7 +73,7 @@ export function haracIstenebilir(durum, veri, p, gucId) {
     return { olur: false, neden: "bagli" };
   if (rehineleri(durum, p, gucId).length) return { olur: false, neden: "rehine" }; // rehinesini tutandan haraç istenmez
   if (!sinirda(durum, veri, p, gucId)) return { olur: false, neden: "sinir_yok" };
-  if (gucPayi(durum, veri, p) < HARAC.enAzGuc) return { olur: false, neden: "zayif" };
+  if ((pay ?? gucPayi(durum, veri, p)) < HARAC.enAzGuc) return { olur: false, neden: "zayif" };
   return { olur: true, neden: null };
 }
 

@@ -1,17 +1,17 @@
 import { zarAralik } from "./rng.js";
 import { ILK_YIL_AMANI } from "./kardes.js";
 import {
-  ahitBul, bolgeleri, ulkeBuyuklugu, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda, akis, KOL } from "./durum.js";
-import { askerKotasi, bedel, gecerliEylemler, orduTavani } from "./eylemler.js";
+  ahitBul, bolgeleri, ulkeBuyuklugu, gucPayi, gucPaylari, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda, akis, KOL } from "./durum.js";
+import { askerKotasi, divanFiyatlari, gecerliEylemler, orduTavani } from "./eylemler.js";
 import { bogazAcik } from "./sadakat.js";
-import { garnizonGucu, intikalHedefleri, kaleArdinda, konakIcinde, muharebeGucu, seferHedefleri, seferTahmini, tahtSehri, teslimOlacaklar } from "./savas.js";
+import { garnizonToplami, kaleArdinda, konakIcinde, muharebeToplami, seferHedefleri, seferTahmini, tahtSehri, teslimOlacaklar } from "./savas.js";
 import { sucOrtaklari, tertipBasariOlasiligi } from "./tertip.js";
 import { AHIT_KURALI, ahitCikariBitti, ahitDegerlendir } from "./ahit.js";
 import { enGucluRakip } from "./kosul.js";
 import { disGucTehditleri, ilFetihTehdidi, ilinEskiSahibi } from "./disguc.js";
 import { talepPrimi } from "./hizip.js";
 import { HEDEF, etkinHedef, hedefIli } from "./hedef.js";
-import { UCRETLI, gelirDokumu, giderDokumu, ucretliBedeli, ucretliSayisi } from "./ekonomi.js";
+import { UCRETLI, gelirToplami, giderToplami, ucretliBedeli, ucretliSayisi } from "./ekonomi.js";
 
 /**
  * Rakip şehzadelerin (ve oyuncu yerine oynayan botun) karar kuralları. Dil modeli değil, düz puanlama:
@@ -136,13 +136,12 @@ export function seferEsigi(durum, veri, p, bolgeId, tahmin, ayar) {
 /** Kendi illeri üzerinden (boğaz açıksa boğazdan) iki il arasındaki konak sayısı. */
 function yolUzakligi(durum, veri, p, baslangic, hedefler) {
   if (hedefler.has(baslangic)) return 0;
-  const benim = new Set(bolgeleri(durum, p));
   const gorulen = new Map([[baslangic, 0]]);
   const kuyruk = [baslangic];
-  while (kuyruk.length) {
-    const simdi = kuyruk.shift();
+  for (let i = 0; i < kuyruk.length; i++) {
+    const simdi = kuyruk[i];
     for (const k of veri.komsu[simdi]) {
-      if (!benim.has(k.id) || gorulen.has(k.id)) continue;
+      if (durum.bolgeler[k.id].sahip !== p || gorulen.has(k.id)) continue;
       if (k.bogaz && !bogazAcik(durum, veri, p, k.bogaz)) continue;
       gorulen.set(k.id, gorulen.get(simdi) + 1);
       if (hedefler.has(k.id)) return gorulen.get(k.id);
@@ -183,12 +182,13 @@ function komsuMu(durum, veri, p, a, b, yalnizKendi = false) {
 /** Merkezi, ordu başında değilken düşürebilecek kadar yakın ve güçlü rakip ordular. */
 function merkezTehditleri(durum, veri, p, merkez) {
   const liste = [];
-  const garnizon = garnizonGucu(durum, veri, merkez).toplam;
+  let garnizon;
   for (const q of serbestler(durum)) {
     if (q === p || ahitBul(durum, p, q)) continue;
     const r = durum.sehzadeler[q];
     if (r.durum !== "hukumdar" || !r.konum || r.asker < 6 || !komsuMu(durum, veri, q, r.konum, merkez) || r.konum === merkez) continue;
-    if (muharebeGucu(durum, veri, q, merkez, "saldiran").toplam >= garnizon * 0.9) liste.push(q);
+    garnizon ??= garnizonToplami(durum, veri, merkez);
+    if (muharebeToplami(durum, veri, q, merkez, "saldiran") >= garnizon * 0.9) liste.push(q);
   }
   return liste;
 }
@@ -202,14 +202,14 @@ export function tarihiBekleyis(durum, p) {
 export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
   const s = durum.sehzadeler[p];
   const k = veri.sehzade[p].kisilik;
-  const eylemler = gecerliEylemler(durum, veri, p).filter((e) => veri.karar[e.tip].sinif === "ordu");
+  const eylemler = gecerliEylemler(durum, veri, p, { sinif: "ordu" });
   if (!eylemler.length) return null;
   if (tarihiBekleyis(durum, p)) return null;
   const seferler = seferHedefleri(durum, veri, p);
 
   const ice = icerde(durum, p);
   if (ice) {
-    const t = seferTahmini(durum, veri, p, ice, "huruc");
+    const t = seferTahmini(durum, veri, p, ice, "huruc", false);
     return t.oran >= 0.9 && eylemler.some((e) => e.tip === "sefer") ? { tip: "sefer", hedef: ice } : null;
   }
 
@@ -228,15 +228,15 @@ export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
   // Kuşatılan ile yardım.
   for (const h of seferler) {
     if (h.tur !== "yardim") continue;
-    const t = seferTahmini(durum, veri, p, h.bolge, "yardim");
+    const t = seferTahmini(durum, veri, p, h.bolge, "yardim", false);
     if (t.oran >= 0.95) dene({ tip: "sefer", hedef: h.bolge }, 60 + veri.bolge[h.bolge].gelir + (h.bolge === merkez ? 20 : 0) + (t.oran - 0.95) * 20);
   }
 
   // Yürüyen kuşatma: bitirebiliyorsan hücum et, tehlike yoksa sürdür; ev tehlikedeyse bırakıp dön.
   const kusatilan = kusatmasi(durum, p);
   if (kusatilan) {
-    const S = muharebeGucu(durum, veri, p, kusatilan, "saldiran").toplam;
-    const G = garnizonGucu(durum, veri, kusatilan).toplam;
+    const S = muharebeToplami(durum, veri, p, kusatilan, "saldiran");
+    const G = garnizonToplami(durum, veri, kusatilan);
     const evTehlikede = !guvenli(kusatilan) || bolgeleri(durum, p).some((b) => durum.kusatmalar[b] && (b === merkez || veri.sehzade[p].yurt.includes(b)));
     const hucumOlur = eylemler.some((e) => e.tip === "hucum");
     if (hucumOlur && S >= G * 1.35 * (evTehlikede ? 1.1 : 1.3)) return { tip: "hucum" };
@@ -246,7 +246,7 @@ export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
   // Sefer hedefleri.
   for (const h of seferler) {
     if (h.tur !== "saldiri") continue;
-    const t = seferTahmini(durum, veri, p, h.bolge, "saldiri");
+    const t = seferTahmini(durum, veri, p, h.bolge, "saldiri", false);
     const esik = seferEsigi(durum, veri, p, h.bolge, t, ayar);
     if (t.oran < esik) continue;
     let puan = 22 + (Math.min(t.oran, 2.2) - esik) * 25 * (0.5 + k.saldirganlik) + hedefDegeri(durum, veri, p, h.bolge, ayar) - (t.kusatmaGerekir ? 3 : 0);
@@ -265,7 +265,7 @@ export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
   if (akinci && durum.tur % 4 === 2 && !tehditler.length) return akinlar[0];
 
   // Yürüyüş: tehlikedeki ile, tehdit altındaki merkeze ya da cepheye.
-  const adaylar = intikalHedefleri(durum, veri, p);
+  const adaylar = eylemler.filter((e) => e.tip === "intikal").map((e) => e.hedef);
   if (adaylar.length && hukumdar) {
     const benim = bolgeleri(durum, p);
     // 1) Kuşatılan ilimin yanına git.
@@ -305,7 +305,7 @@ export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
       if (durum.bolgeler[bolgeId].sahip === p || durum.kusatmalar[bolgeId]) continue;
       const sinir = sinirdakiIllerim(durum, veri, p, bolgeId);
       if (!sinir.size || sinir.has(s.konum)) continue;
-      const t = seferTahmini(durum, veri, p, bolgeId, "saldiri");
+      const t = seferTahmini(durum, veri, p, bolgeId, "saldiri", false);
       const esik = seferEsigi(durum, veri, p, bolgeId, t, ayar);
       if (t.oran < esik) continue;
       const puan = hedefDegeri(durum, veri, p, bolgeId, ayar) + (Math.min(t.oran, 2) - esik) * 20;
@@ -339,11 +339,16 @@ function enGucluKomsuTehdidi(durum, veri, p) {
 }
 
 function karsiYakadaRakip(durum, veri, p) {
-  const benim = new Set(bolgeleri(durum, p).map((b) => veri.bolge[b].yaka));
-  if (benim.size !== 1) return false;
-  const yaka = [...benim][0];
-  if (bolgeleri(durum, p).some((b) => veri.bolge[b].donanma)) return false;
-  return serbestler(durum).some((q) => q !== p && bolgeleri(durum, q).length > 0 && bolgeleri(durum, q).every((b) => veri.bolge[b].yaka !== yaka));
+  const benim = bolgeleri(durum, p);
+  if (!benim.length) return false;
+  const yaka = veri.bolge[benim[0]].yaka;
+  if (benim.some((b) => veri.bolge[b].yaka !== yaka || veri.bolge[b].donanma)) return false;
+  for (const q of serbestler(durum)) {
+    if (q === p) continue;
+    const iller = bolgeleri(durum, q);
+    if (iller.length && iller.every((b) => veri.bolge[b].yaka !== yaka)) return true;
+  }
+  return false;
 }
 
 /**
@@ -374,28 +379,33 @@ function kapiyaUzaklik(durum, veri, p, bas, kapilar) {
 export function divanBaglami(durum, veri, p) {
   const s = durum.sehzadeler[p];
   const gelir = hamGelir(durum, veri, p);
-  const kapi = (saray) =>
-    veri.aktorSirasi.some((id) => {
-      const a = veri.aktor[id];
-      return a.bolge && veri.saray[saray].komsu.includes(a.bolge) && durum.aktorler[id].hayatta && durum.aktorler[id].sadakat[p] >= 54 && durum.bolgeler[a.bolge].sahip !== p;
-    });
+  const paylar = gucPaylari(durum, veri);
+  const mevsimlik = gelirToplami(durum, veri, p, null, paylar[p]);
+  // One pass over the actors serves every court bordering a friendly lord.
+  const yakin = new Set();
+  for (const id of veri.aktorSirasi) {
+    const il = veri.aktor[id].bolge;
+    if (il && durum.aktorler[id].hayatta && durum.aktorler[id].sadakat[p] >= 54 && durum.bolgeler[il].sahip !== p) yakin.add(il);
+  }
   const kapilar = {};
-  for (const id of Object.keys(veri.saray)) kapilar[id] = kapi(id);
+  for (const id of Object.keys(veri.saray)) kapilar[id] = veri.saray[id].komsu.some((il) => yakin.has(il));
+  const yasayan = yasayanlar(durum);
   return {
     gelir,
     bakim: s.asker * 0.12,
-    ucretli: s.durum === "hukumdar" ? { fiyat: ucretliBedeli(durum, veri, p), net: gelirDokumu(durum, veri, p).toplam - giderDokumu(durum, veri, p).toplam, sayi: ucretliSayisi(s) } : null,
+    ucretli: s.durum === "hukumdar" ? { fiyat: ucretliBedeli(durum, veri, p, mevsimlik), net: mevsimlik - giderToplami(durum, veri, p), sayi: ucretliSayisi(s) } : null,
     tehdit: enGucluKomsuTehdidi(durum, veri, p),
     gecOyun: durum.tur >= 30,
     kilit: s.durum === "hukumdar" && durum.tur >= 16 && durum.tur - (s.sonSefer ?? -99) >= 4,
-    enGuclu: enGucluRakip(durum, veri, p),
+    paylar,
+    enGuclu: enGucluRakip(durum, veri, p, paylar),
     karsiYaka: karsiYakadaRakip(durum, veri, p),
     tavan: orduTavani(durum, veri, p),
     kota: s.durum === "hukumdar" ? askerKotasi(durum, veri, p) : 0,
-    fiyat: { lutuf: bedel(durum, veri, p, "lutuf"), hediye: bedel(durum, veri, p, "hediye"), evlilik: bedel(durum, veri, p, "evlilik"), iade: bedel(durum, veri, p, "iade") },
+    fiyat: divanFiyatlari(durum, veri, p, mevsimlik),
     kuskulu: serbestler(durum).some((q) => q !== p && (durum.sehzadeler[q].kin[p] ?? 0) >= 30 && veri.sehzade[q].beceri.entrika >= 5),
-    yasayan: yasayanlar(durum).length,
-    kinli: yasayanlar(durum).some((q) => q !== p && (s.kin[q] ?? 0) >= KIN_ESIGI),
+    yasayan: yasayan.length,
+    kinli: yasayan.some((q) => q !== p && (s.kin[q] ?? 0) >= KIN_ESIGI),
     kapilar,
     hedef: etkinHedef(durum, veri, p),
   };
@@ -469,7 +479,7 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
     case "ahit": {
       const q = e.kardes;
       // Kendisi de aynı teklifi kabul edecek durumdaysa önerir.
-      const istek = ahitDegerlendir(durum, veri, p, q, e.tur);
+      const istek = ahitDegerlendir(durum, veri, p, q, e.tur, c.paylar);
       if (!istek.kabul || istek.neden !== "ortak") return 0;
       return e.tur === "ittifak" ? 13 * k.diplomasi : 11 * k.diplomasi;
     }
@@ -590,9 +600,8 @@ export function yzDivanEylemi(durum, veri, p, haric = null) {
   let en = null;
   let enPuan = 4;
   const baglam = divanBaglami(durum, veri, p);
-  for (const e of gecerliEylemler(durum, veri, p)) {
-    if (veri.karar[e.tip].sinif !== "divan") continue;
-    if (haric?.has(eylemAnahtari(e))) continue;
+  for (const e of gecerliEylemler(durum, veri, p, { sinif: "divan", baglam })) {
+    if (haric && haric.size !== 0 && haric.has(eylemAnahtari(e))) continue;
     const puan = divanPuani(durum, veri, p, e, baglam) + talepPrimi(durum, veri, p, e) + zarAralik(durum, 0, 4);
     if (puan > enPuan) {
       enPuan = puan;
@@ -611,19 +620,20 @@ export function yzKolKarari(durum, veri, p, hamle) {
   const s = durum.sehzadeler[p];
   if (s.durum !== "hukumdar" || !s.konum || durum.bolgeler[s.konum].sahip !== p || durum.kusatmalar[s.konum]) return null;
   const il = s.konum;
-  const liste = gecerliEylemler(durum, veri, p);
+  const liste = gecerliEylemler(durum, veri, p, { sinif: "serbest" });
   const ayir = liste.find((e) => e.tip === "kolAyir" && e.hedef === il);
   const topla = liste.find((e) => e.tip === "kolTopla" && e.hedef === il);
+  const ayriliyor = hamle && ["sefer", "intikal"].includes(hamle.tip) && hamle.hedef !== il;
+  if (!topla && !(ayriliyor && ayir)) return null;
   const merkez = merkezIl(durum, veri, p);
   const kardesTehdidi = il === merkez && merkezTehditleri(durum, veri, p, merkez).length > 0;
   const komsuTehdidi = ilFetihTehdidi(durum, veri, p, il);
   const tehdit = kardesTehdidi || komsuTehdidi;
-  const ayriliyor = hamle && ["sefer", "intikal"].includes(hamle.tip) && hamle.hedef !== il;
   if (ayriliyor && tehdit && ayir && !topla && Object.keys(s.kollar ?? {}).length < 2 && s.asker >= KOL.enAzOrdu + KOL.birim * 2) {
     if (hamle.tip !== "sefer") return ayir;
     // Sefer kolsuz ordu ile de tutuyor mu? (Geçici olarak askeri düşür, tahmini al, geri koy.)
     s.asker -= KOL.birim;
-    const t = seferTahmini(durum, veri, p, hamle.hedef, "saldiri");
+    const t = seferTahmini(durum, veri, p, hamle.hedef, "saldiri", false);
     s.asker += KOL.birim;
     return t.oran >= 1.15 ? ayir : null;
   }
@@ -636,7 +646,7 @@ export function yzSerbestEylemler(durum, veri, p) {
   const secilen = [];
   const s = durum.sehzadeler[p];
   if (s.durum === "tutsak") return secilen;
-  const liste = gecerliEylemler(durum, veri, p);
+  const liste = gecerliEylemler(durum, veri, p, { sinif: "serbest" });
   const atanacak = new Set();
   for (const m of veri.makamSirasi) {
     const beceri = veri.makam[m].beceri;
@@ -682,8 +692,8 @@ export function siyasetPuanlari(durum, veri, p) {
   const k = veri.sehzade[p].kisilik;
   const m = s.mesruiyet;
   const benim = bolgeleri(durum, p);
-  const gelir = gelirDokumu(durum, veri, p).toplam;
-  const gider = giderDokumu(durum, veri, p).toplam;
+  const gelir = gelirToplami(durum, veri, p);
+  const gider = giderToplami(durum, veri, p);
   const darlik = gelir < gider || s.akce < gider * 2;
   const bolluk = gelir > gider * 1.2 && s.akce > gider * 8;
   const beyler = taraftarlar(durum, p).filter((id) => ["bey", "ucbeyi"].includes(veri.aktor[id].tur));

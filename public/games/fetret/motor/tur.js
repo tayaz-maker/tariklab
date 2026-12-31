@@ -806,9 +806,10 @@ export function turSonu(durum, veri, ayar = {}) {
   let guvenlik = 0;
   while (!durum.sonuc && durum.tur < hedef && guvenlik++ < 120) {
     if (ayar.kararBekle && durum.bekleyen.length) return;
-    const once = ayar.kararBekle ? mevsimIzi(durum) : null;
+    const bas = durum.gunluk.length;
+    const once = ayar.kararBekle ? mevsimIzi(durum, bas) : null;
     gunIsleIc(durum, veri, ayar);
     // Oyuncunun taraf olduğu bir çarpışma ya da üstüne yürüyen ordu: o gün durulur, oyuncu karşılık verebilsin.
-    if (once && durum.tur < hedef && gunNedenleri(once, mevsimIzi(durum)).some((n) => n === "muharebe" || n === "dusman_sinirda")) return;
+    if (once && durum.tur < hedef && gunNedenleri(once, mevsimIzi(durum, bas)).some((n) => n === "muharebe" || n === "dusman_sinirda")) return;
   }
 }

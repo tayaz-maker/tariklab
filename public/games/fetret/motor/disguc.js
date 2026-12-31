@@ -1,7 +1,7 @@
 import { bolgeleri, gunlugeYaz, ilOlcegi, ittifakli, mesruiyetEkle } from "./durum.js";
 import { ileti } from "./ileti.js";
 import { sans, sinirla, zarTam } from "./rng.js";
-import { garnizonGucu, ilDustu, konakIcinde, konumlariDuzelt } from "./savas.js";
+import { garnizonToplami, ilDustu, konakIcinde, konumlariDuzelt } from "./savas.js";
 
 /**
  * DIŞ GÜÇLERİN KENDİ KARARLARI (oyun kuralı; Paradox tarzı "yaşayan komşular").
@@ -84,7 +84,7 @@ function hedefIller(durum, veri, id, esik) {
 
 /** Fetih olur mu: oran (güç ordusu / il savunması) ve ordunun yakınlığı. */
 export function fetihOrani(durum, veri, id, il) {
-  return disGucOrdusu(veri, id) / Math.max(1, garnizonGucu(durum, veri, il).toplam);
+  return disGucOrdusu(veri, id) / Math.max(1, garnizonToplami(durum, veri, il));
 }
 
 /** Komşunun aldığı ilin eski sahibi (geri verme ve yapay zekânın geri alma isteği için). */
