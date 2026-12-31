@@ -18,7 +18,7 @@ import { turAdi, turBilgisi } from "./takvim.js";
 import { sadakatBaslat } from "./sadakat.js";
 import { sonucKontrol } from "./kardes.js";
 import { konumlariDuzelt, kusatmaSuresi } from "./savas.js";
-import { DIVAN, divanArtisi, kararBedeli, eylemAyni, eylemMetni, eylemUygulaIc, gecerliEylemler, kalanEp, orduHakki, orduHarcanan, orduTavani } from "./eylemler.js";
+import { DIVAN, divanArtisi, kararBedeli, eylemAyni, eylemMetni, eylemUygulaIc, gecerliEylemler, kalanEp, orduHakki, orduTavani } from "./eylemler.js";
 import { bekleyenleriAyikla, dunyaTakvimi, gunIsleIc, kararUygulaIc, turBasi, turSonu, yzOyna } from "./tur.js";
 import { acilisOlaylari } from "./kartlar.js";
 import { gelirDokumu, giderDokumu, ucretliSayisi } from "./ekonomi.js";
