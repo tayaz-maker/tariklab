@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { M, veri } from "./fetret-veri.mjs";
+import { sadakatBaslat } from "../public/games/fetret/motor/sadakat.js";
 import { garnizonToplami, muharebeToplami } from "../public/games/fetret/motor/savas.js";
 
 test("Savaş ve kuşatma tahminleri dökümsüz de aynı, hesap duruma ve zara dokunmaz", () => {
@@ -24,4 +25,27 @@ test("Savaş ve kuşatma tahminleri dökümsüz de aynı, hesap duruma ve zara d
     }
   }
   assert.equal(JSON.stringify(d), once);
+});
+
+test("Sadakat hesabı kalemleri tek tek yuvarlar, tutsağın payını yuvarlamadan yarıya indirir", () => {
+  const d = M.yeniOyun(veri, { sehzade: "isa", mod: "alternatif", tohum: "sadakat" });
+  Object.assign(d.sehzadeler.isa, { durum: "tutsak", tutan: "mehmed", asker: 0 });
+  d.sehzadeler.suleyman.akce = -4;
+  d.sehzadeler.musa.kan = 2;
+  const toplu = structuredClone(d);
+  sadakatBaslat(toplu, veri);
+  assert.equal(toplu.rng, d.rng);
+  let kesir = false;
+  for (const p of veri.sehzadeSirasi) {
+    for (const id of veri.aktorSirasi) {
+      const { toplam, kalemler } = M.sadakatDokumu(d, veri, id, p);
+      assert.equal(M.sadakatHedefi(d, veri, id, p), toplam);
+      assert.equal(toplu.aktorler[id].sadakat[p], Math.round(toplam));
+      if (p !== "isa") continue;
+      const ilk = kalemler.filter((k) => k.m.k !== "d.sadakat.zincirdeBirSehzade").reduce((t, k) => t + k.deger, 0);
+      assert.equal(toplam, Math.max(0, Math.min(100, ilk / 2)));
+      if (Math.abs(Math.round(toplam * 10) - toplam * 10) > 0.49) kesir = true;
+    }
+  }
+  assert.ok(kesir);
 });
