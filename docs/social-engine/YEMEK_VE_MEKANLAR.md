@@ -4,7 +4,7 @@ Bu dosyayı elle değiştirme. Haritalardan ve komşuların işlerinden okunur:
 `node --experimental-strip-types --no-warnings src/games/social-engine/tests/mekan-denetim.ts --yaz`.
 `tests/karin.test.ts` aynı denetimi kural olarak tutar: işe yaramayan kapı, yemeksiz semt, uzak bakkal yazılamaz.
 
-**Özet.** 47 yer, girilen 397 kapı: 144 yemek ve erzak, 84 dükkân, 99 hizmet, 19 keyif, 48 ev, 3 kiralık dükkân.
+**Özet.** 47 yer, girilen 433 kapı: 144 yemek ve erzak, 84 dükkân, 135 hizmet, 19 keyif, 48 ev, 3 kiralık dükkân.
 İşlevsiz kapı: **0**. Bu denetimin başında (31 Aralık 2026) 85 dükkânda müşteri yalnız konuşabiliyordu, bir oda bomboştu.
 
 **Kural.** Her semtte en az bir sıcak yemek yeri, her gün açık bir bakkal, sabaha kadar açık bir pencere. İki caddenin en uzak ucundan yürüyerek kaç dakika tuttuğu tabloda.
@@ -14,7 +14,7 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 |---|---|---|---|---|
 | Daramcık | en çok 9 dk | 07:30–23:00, en çok 25 dk | 24 saat, en çok 16 dk | Tulumba Büfe (24 saat); Çarşı Bakkalı (07:30–23:00); Balıkçı (08:00–18:30); Karabatak Çay Ocağı (07:00–23:30); Has Fırın (05:30–13:30); Rıhtım Lokantası (10:30–22:00); Gözlemeci (08:00–17:30); Simitçi (06:30–11:00) |
 | Kadıköy | en çok 13 dk | 08:00–23:50, en çok 26 dk | 24 saat, en çok 28 dk | Gece büfesi (24 saat); Nimet Turşuları (09:30–20:30); Küpeşte (18:00–01:30); Balık Pazarı mezadı (05:00–20:00); Gececi Büfe (08:00–23:50); Fikret'in Çay Bahçesi (07:00–23:30); Öğrenci Lokantası (10:00–22:30); Simitçi (06:30–11:00) |
-| Çankaya | en çok 12 dk | 07:00–23:00, en çok 26 dk | 24 saat, en çok 27 dk | Gece büfesi (24 saat); İkramcı Yaşar (11:00–02:30); Dut Bakkalı (07:00–23:00); İki Şeker Çay Evi (07:00–23:00); İkinci Tabak (10:00–22:00); Simitçi (06:00–17:00) |
+| Çankaya | en çok 19 dk | 07:00–23:00, en çok 26 dk | 24 saat, en çok 27 dk | Gece büfesi (24 saat); İkramcı Yaşar (11:00–02:30); Dut Bakkalı (07:00–23:00); İki Şeker Çay Evi (07:00–23:00); İkinci Tabak (10:00–22:00); Simitçi (06:00–17:00) |
 | Ulus | en çok 19 dk | 07:00–23:00, en çok 26 dk | 24 saat, en çok 23 dk | Gece büfesi (24 saat); Peron Bakkalı (07:00–23:00); Semaveraltı (07:00–23:00); Sulu Tencere (10:00–22:00); Simitçi (06:00–18:00) |
 | Keçiören | en çok 18 dk | 07:00–23:00, en çok 27 dk | 24 saat, en çok 25 dk | Gece büfesi (24 saat); Altı Tabak Gece Çorbacısı (22:00–06:00); Kestirme Bakkalı (07:00–23:00); Kıtlama Çay Evi (07:00–23:00); Altı Tabak (10:00–22:00); Simitçi (06:00–17:00) |
 | Yenimahalle | en çok 12 dk | 07:00–23:00, en çok 17 dk | 24 saat, en çok 30 dk | Gece büfesi (24 saat); Atatürk Orman Çiftliği (08:00–22:00); Ostim Küçük Sanayi (07:30–19:00); Ankara Toptancı Hali (03:00–14:00); Sepetsiz Bakkal (07:00–23:00); Dem Payı (07:00–23:00); Kepçelik (10:00–22:00); Simitçi (06:00–17:00) |
@@ -22,8 +22,8 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Etimesgut | en çok 18 dk | 07:00–23:00, en çok 25 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Bir Ekmek Bakkalı (07:00–23:00); Mavi Kaşık (07:00–23:00); Açık Tencere (10:00–22:00); Simitçi (06:00–17:00) |
 | Sincan | en çok 19 dk | 07:00–23:00, en çok 26 dk | 24 saat, en çok 27 dk | Gece büfesi (24 saat); Paydos’un Gece Çorbacısı (22:00–08:00); Organize Sanayi Yemekhanesi (05:30–23:30); Öteki Bakkal (07:00–23:00); Son Dem (07:00–23:00); Paydos Sofrası (10:00–22:00); Simitçi (06:00–17:00) |
 | Gölbaşı | en çok 20 dk | 07:00–23:00, en çok 17 dk | 24 saat, en çok 24 dk | Gece büfesi (24 saat); İki Kılçık’ın göl sofrası (17:00–00:00); İnce Misina’nın olta başı (06:00–21:00); Saz Bakkal (07:00–23:00); Rüzgârlık Çay Evi (07:00–23:00); Tava Tava (10:00–22:00); Simitçi (06:00–17:00) |
-| Konak | en çok 13 dk | 07:00–23:00, en çok 24 dk | 24 saat, en çok 28 dk | Gece büfesi (24 saat); Ayvalı Kadeh (17:00–01:00); Kızlarağası avlusu (07:00–20:00); Kulplu Sepet (07:00–23:00); İki Kıyı Çay Ocağı (07:00–23:00); Enginar Sapı (10:00–22:00); Gevrekçi (06:00–17:00) |
-| Karşıyaka | en çok 28 dk | 07:00–23:00, en çok 26 dk | 24 saat, en çok 27 dk | Gece büfesi (24 saat); Kılçık Meyhanesi (17:00–01:00); İskelede gevrek (06:00–21:00); Zeytin Dalı Bakkalı (07:00–23:00); Kuğu Çay Evi (07:00–23:00); Sakızlı Kabak (10:00–22:00); Gevrekçi (06:00–17:00) |
+| Konak | en çok 13 dk | 07:00–23:00, en çok 25 dk | 24 saat, en çok 28 dk | Gece büfesi (24 saat); Ayvalı Kadeh (17:00–01:00); Kızlarağası avlusu (07:00–20:00); Kulplu Sepet (07:00–23:00); İki Kıyı Çay Ocağı (07:00–23:00); Enginar Sapı (10:00–22:00); Gevrekçi (06:00–17:00) |
+| Karşıyaka | en çok 28 dk | 07:00–23:00, en çok 26 dk | 24 saat, en çok 22 dk | Gece büfesi (24 saat); Kılçık Meyhanesi (17:00–01:00); İskelede gevrek (06:00–21:00); Zeytin Dalı Bakkalı (07:00–23:00); Kuğu Çay Evi (07:00–23:00); Sakızlı Kabak (10:00–22:00); Gevrekçi (06:00–17:00) |
 | Bornova | en çok 20 dk | 07:00–23:00, en çok 21 dk | 24 saat, en çok 25 dk | Gece büfesi (24 saat); Isırık Kumru (10:00–01:00); Aralık Bakkalı (07:00–23:00); İnce Çay (07:00–23:00); Taban Kaldı Ev Yemekleri (10:00–22:00); Gevrekçi (06:00–17:00) |
 | Buca | en çok 17 dk | 07:00–23:00, en çok 22 dk | 24 saat, en çok 20 dk | Gece büfesi (24 saat); Keskin Söğüş (11:00–01:00); Yaren Bakkal (07:00–23:00); Çit Çay Ocağı (07:00–23:00); Bir Tas Ev Yemekleri (10:00–22:00); Gevrekçi (06:00–17:00) |
 | Bayraklı | en çok 11 dk | 07:00–23:00, en çok 24 dk | 24 saat, en çok 28 dk | Gece büfesi (24 saat); Çekirdek Bakkal (07:00–23:00); İkindi Çayı (07:00–23:00); Tencere Kapağı (10:00–22:00); Gevrekçi (06:00–17:00) |
@@ -32,9 +32,9 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Gaziemir | en çok 24 dk | 07:00–23:00, en çok 21 dk | 24 saat, en çok 23 dk | Gece büfesi (24 saat); Çitlembik Bakkal (07:00–23:00); Paydos Çay Ocağı (07:00–23:00); Sabah Sofrası (10:00–22:00); Gevrekçi (06:00–17:00) |
 | Eminönü | en çok 28 dk | 07:00–23:00, en çok 29 dk | 24 saat, en çok 26 dk | Gece büfesi (24 saat); Balık ekmek tekneleri (11:00–22:00); Kiler Bakkalı (07:00–23:00); Demlik Çay Ocağı (07:00–23:00); Kepçe Lokantası (10:00–22:00); Simitçi (06:00–16:00) |
 | Sultanahmet | en çok 29 dk | 07:00–23:00, en çok 28 dk | 24 saat, en çok 26 dk | Gece büfesi (24 saat); Kaşık Köfte’nin önü (10:00–22:00); Kese Bakkalı (07:00–23:00); Kulplu Çay Ocağı (07:00–23:00); Kaşık Köfte (10:00–22:00); Simitçi (05:30–15:00) |
-| Beyoğlu | en çok 14 dk | 07:00–23:00, en çok 23 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Pasajın içi (10:00–23:00); Kırık Nar (17:00–01:00); Kileraltı Bakkalı (07:00–23:00); Madlen Çay Ocağı (07:00–23:00); Muhabbet Lokantası (10:00–22:00); Simitçi (06:00–16:00) |
+| Beyoğlu | en çok 16 dk | 07:00–23:00, en çok 23 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Pasajın içi (10:00–23:00); Kırık Nar (17:00–01:00); Kileraltı Bakkalı (07:00–23:00); Madlen Çay Ocağı (07:00–23:00); Muhabbet Lokantası (10:00–22:00); Simitçi (06:00–16:00) |
 | Galata | en çok 16 dk | 07:00–23:00, en çok 28 dk | 24 saat, en çok 18 dk | Gece büfesi (24 saat); Ağ Meyhanesi (17:00–01:00); İskelede poğaça (06:00–16:00); Karaköy Balık Pazarı (07:00–19:00); Çark Bakkalı (07:00–23:00); Paslı Demlik (07:00–23:00); Burgulu Lokanta (10:00–22:00); Simitçi (05:30–15:00) |
-| Beşiktaş | en çok 25 dk | 07:00–23:00, en çok 25 dk | 24 saat, en çok 25 dk | Gece büfesi (24 saat); Son Dem (17:00–01:00); İki Yumurta (06:00–15:00); Turnike Bakkalı (07:00–23:00); Köşe Demliği (07:00–23:00); Düz Tabak Lokantası (10:00–22:00); Simitçi (05:30–16:00) |
+| Beşiktaş | en çok 25 dk | 07:00–23:00, en çok 25 dk | 24 saat, en çok 24 dk | Gece büfesi (24 saat); Son Dem (17:00–01:00); İki Yumurta (06:00–15:00); Turnike Bakkalı (07:00–23:00); Köşe Demliği (07:00–23:00); Düz Tabak Lokantası (10:00–22:00); Simitçi (05:30–16:00) |
 | Ortaköy | en çok 16 dk | 07:00–23:00, en çok 19 dk | 24 saat, en çok 23 dk | Gece büfesi (24 saat); Köz Patates (11:00–01:00); Maşa Bakkalı (07:00–23:00); Parmak Çay Ocağı (07:00–23:00); Bakla Lokantası (10:00–22:00); Simitçi (06:00–16:00) |
 | Bebek | en çok 14 dk | 07:00–23:00, en çok 16 dk | 24 saat, en çok 27 dk | Gece büfesi (24 saat); Çağla Ezmesi (08:00–20:00); Bir Dilim (17:00–01:00); Cebi Bakkal (07:00–23:00); Nöbet Çay Ocağı (07:00–23:00); Misket Lokantası (10:00–22:00); Simitçi (06:00–16:00) |
 | Üsküdar | en çok 29 dk | 07:00–23:00, en çok 27 dk | 24 saat, en çok 28 dk | Gece büfesi (24 saat); Çinekop Tava (10:00–22:00); File Bakkalı (07:00–23:00); Vardiya Çay Ocağı (07:00–23:00); Nöbetçi Lokanta (10:00–22:00); Simitçi (05:30–16:00) |
@@ -89,6 +89,9 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Ihlamur Apartmanı | ev | yatak, ocak, dolap |  |
 | Plak Pasajı | dükkân | zemindeki ucuz kutuyu eşele; kulaklığı tak, dinle; ikinci el plak al; bu haftayı sor · burada işe girilir |  |
 | Yeğenin Yeri | dükkân | dayının not defterini oku; roman al; rafların önünde oku; ne okuyacağını sor |  |
+| Aydın Eczanesi | hizmet | ilaç |  |
+| Leylak Apartmanı | hizmet | muayene |  |
+| Kuaför İbo | hizmet | saç, sakal |  |
 | Köpük Çamaşırhane | keyif | gizli yayın: bilmeyene çamaşırhane |  |
 | Fikret'in Çay Bahçesi | yemek | bir çay, kaşarlı tost, tarçınlı salep · semaver söyle; huriye hanım’a fincanını uzat; tavlada talihini dene | var |
 
@@ -100,9 +103,13 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Hiza Cilt | dükkân | meclis tutanağı cildini tut; bir afiş bastır; makinenin başında dur; eski bir kitabı ciltlet · burada işe girilir |  |
 | Dut Bakkalı | yemek | su, peynirli sandviç, mevsim meyvesi · haftalık erzak | var |
 | İkinci Tabak | yemek | günün yemeği, mercimek çorbası | var |
+| Makas Payı | hizmet | saç, sakal |  |
 | Funda Apartmanı | ev | yatak, ocak, dolap |  |
 | İlik Han | hizmet | kendi şuben |  |
+| Kırkikindi Eczanesi | hizmet | ilaç |  |
 | İki Şeker Çay Evi | yemek | bir çay, kaşarlı tost, tarçınlı salep | var |
+| Duble Paça | hizmet | ölçü, temizleme |  |
+| Akşam Polikliniği | hizmet | muayene |  |
 | Kenar Sahaf | dükkân | sobanın yanında şiir oku; roman al; rafların önünde oku; ne okuyacağını sor |  |
 
 ### Ulus
@@ -115,7 +122,10 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | İnce Mil Saat | dükkân | kurmalı bir masa saati al; saatini ayarlat; büyütecin altına bak; duvar saatlerini kur · burada işe girilir |  |
 | Turna Apartmanı | ev | yatak, ocak, dolap |  |
 | İki Kulp Bakırcısı | dükkân | tencereni kalaylat; elinin altını izle; bir parça da sen yap; tezgâhtan küçük bir şey al · reyhan’la bakıra gül işle; ustayla çatlak tası bul; eski bir tepsiyi parlat · burada işe girilir |  |
+| Hisar Polikliniği | hizmet | muayene · burada işe girilir |  |
+| Ustura Payı | hizmet | saç, sakal |  |
 | Sulu Tencere | yemek | mercimek çorbası, günün yemeği | var |
+| Tela Terzi | hizmet | ölçü, temizleme |  |
 | Semaveraltı | yemek | bir çay, kaşarlı tost, tarçınlı salep | var |
 
 ### Keçiören
@@ -201,11 +211,14 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Kapı | Ne | Orada ne yapılır | Yemek |
 |---|---|---|---|
 | Yasemin Apartmanı | hizmet | ev |  |
+| Keser Saç | hizmet | saç, sakal |  |
 | Kulplu Sepet | yemek | su, peynirli sandviç, mevsim meyvesi · haftalık erzak | var |
 | İki Dirhem | dükkân | dibek kahvesi çektir; pul biber ve kekik al; kış çayı kaynattır; çuvalları kokla, öğren · burada işe girilir |  |
 | İğne İzi Cilt | dükkân | ilkokul karneni kaplat; bir afiş bastır; makinenin başında dur; eski bir kitabı ciltlet · burada işe girilir |  |
 | Kıyı Yeli Apartmanı | ev | yatak, ocak, dolap |  |
 | İki Kıyı Çay Ocağı | yemek | bir çay, kaşarlı tost, tarçınlı salep | var |
+| Salkım Polikliniği | hizmet | muayene |  |
+| Tüzün Eczanesi | hizmet | ilaç |  |
 | Bademli Han | hizmet | kendi şuben |  |
 | Enginar Sapı | yemek | günün yemeği, mercimek çorbası | var |
 
@@ -215,12 +228,16 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 |---|---|---|---|
 | Gümüş Çapa Apartmanı | hizmet | ev |  |
 | İnce Tel Bisiklet | keyif | bisiklet kirala, kıyıyı dolaş; aysu’yla jantı düzelt · burada işe girilir |  |
+| Ahenk Eczanesi | hizmet | ilaç |  |
 | Zeytin Dalı Bakkalı | yemek | su, peynirli sandviç, mevsim meyvesi · haftalık erzak | var |
 | Görkem Han | hizmet | kendi şuben |  |
 | Çizgi Nota Evi | dükkân | vapur düdüğünü notaya döktür; duvardakini dene; nota defteri al; akort yapılışını izle · burada işe girilir |  |
+| Kıyı Polikliniği | hizmet | muayene |  |
 | Gonca Apartmanı | ev | yatak, ocak, dolap |  |
+| Kıl Payı | hizmet | saç, sakal |  |
 | Sakızlı Kabak | yemek | günün yemeği, mercimek çorbası · para | var |
 | Kuğu Çay Evi | yemek | bir çay, kaşarlı tost, tarçınlı salep | var |
+| İlik İplik | hizmet | ölçü, temizleme |  |
 
 ### Bornova
 
@@ -230,9 +247,13 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Paydos Fotokopi | dükkân | kaybolan ders notunu bul; defter ve kalem al; dilekçeni temize çek; raf saymasına yardım et · burada işe girilir |  |
 | Aralık Bakkalı | yemek | su, peynirli sandviç, mevsim meyvesi · haftalık erzak | var |
 | Zambak Han | hizmet | kendi şuben |  |
+| Yonca Eczanesi | hizmet | ilaç |  |
 | Dar Raf Kitap | dükkân | dar raftan ince bir kitap çek; roman al; rafların önünde oku; ne okuyacağını sor · burada işe girilir |  |
+| Biçki Evi | hizmet | ölçü, temizleme |  |
 | Taban Kaldı Ev Yemekleri | yemek | günün yemeği, mercimek çorbası | var |
 | İnce Çay | yemek | bir çay, kaşarlı tost, tarçınlı salep | var |
+| Fönlü Berber | hizmet | saç, sakal |  |
+| Kampüs Polikliniği | hizmet | muayene |  |
 | Kiraz Apartmanı | ev | yatak, ocak, dolap |  |
 
 ### Buca
@@ -337,6 +358,8 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Nota Apartmanı | hizmet | ev |  |
 | Beste Apartmanı | ev | yatak, ocak, dolap |  |
 | Madlen Çay Ocağı | yemek | bir çay, kaşarlı tost, tarçınlı salep | var |
+| Perçem Berberi | hizmet | saç, sakal |  |
+| Pera Sağlık Ocağı | hizmet | muayene |  |
 | Vitray İş Hanı | hizmet | kendi şuben |  |
 
 ### Galata
@@ -363,7 +386,10 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Yelken Apartmanı | ev | yatak, ocak, dolap |  |
 | Köşe Demliği | yemek | bir çay, kaşarlı tost, tarçınlı salep | var |
 | Düz Tabak Lokantası | yemek | günün yemeği, mercimek çorbası | var |
+| Perde Berber | hizmet | saç, sakal |  |
 | Basamak İş Hanı | hizmet | kendi şuben |  |
+| Nar Eczanesi | hizmet | ilaç |  |
+| Yel Sağlık Ocağı | hizmet | muayene |  |
 
 ### Ortaköy
 
@@ -395,7 +421,10 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 
 | Kapı | Ne | Orada ne yapılır | Yemek |
 |---|---|---|---|
+| Tomurcuk Eczanesi | hizmet | ilaç |  |
+| Bahçe Sağlık Ocağı | hizmet | muayene |  |
 | Sedef Apartmanı | hizmet | ev |  |
+| Kalıp Terzi | hizmet | ölçü, temizleme |  |
 | Sarkaç Saat | dükkân | vapur saatini tuttur; saatini ayarlat; büyütecin altına bak; duvar saatlerini kur · burada işe girilir |  |
 | Verev Kumaş | dükkân | ceketine astar seç; kumaş pantolon kestir; düğmeni diktir; topları yerine kaldır · para · burada işe girilir |  |
 | File Bakkalı | yemek | su, peynirli sandviç, mevsim meyvesi · haftalık erzak | var |
@@ -403,6 +432,7 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Vardiya Çay Ocağı | yemek | bir çay, kaşarlı tost, tarçınlı salep | var |
 | Nöbetçi Lokanta | yemek | günün yemeği, mercimek çorbası | var |
 | Erguvan Apartmanı | ev | yatak, ocak, dolap |  |
+| Ustura Berber | hizmet | saç, sakal |  |
 
 ### Kuzguncuk
 
@@ -669,6 +699,7 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Döner Kulesi | yemek | ekmek arası döner, ayran | var |
 | Avlulu Kamienica | hizmet | ev |  |
 | Votka Barı Son Tramvay | keyif | çavdar ekmeğiyle turşu al; jacek’le kadeh kaldır · burada işe girilir |  |
+| Merkez Polikliniği | hizmet | muayene |  |
 | Sahaf Sayfa Kırk | dükkân | kırkıncı sayfadan başla; roman al; rafların önünde oku; ne okuyacağını sor |  |
 | Gececi Market | yemek | su, peynirli sandviç, mevsim meyvesi · haftalık erzak | var |
 | Kafe Kadife | yemek | bir çay, kaşarlı tost | var |
@@ -676,6 +707,7 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Marszałkowska Bloğu | ev | yatak, ocak, dolap |  |
 | Süt Barı Papatya | yemek | günün yemeği, mercimek çorbası · soğanlı pierogi söyle; halina’ya siparişi lehçe ver · burada işe girilir | var |
 | Saray Eczanesi | hizmet | ilaç |  |
+| Yandan Ayır | hizmet | saç, sakal |  |
 
 ### Mokotów
 
@@ -689,7 +721,11 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | SGH Kütüphanesi | keyif | eski yıllıkları karıştır; ders notlarını temize çek |  |
 | Tenis Kulübü Toprak | dükkân | emekli çiftle bir oyun oyna; duvara karşı oyna; toprağı tırmıkla; maçı kenardan izle |  |
 | Yeşil Merdiven İş Hanı | hizmet | kendi şuben · para |  |
+| Kestane Eczanesi | hizmet | ilaç |  |
+| Mokotów Polikliniği | hizmet | muayene |  |
+| Puławska Bloğu | hizmet | ölçü, temizleme |  |
 | Market Kavanoz | yemek | su, peynirli sandviç, mevsim meyvesi · haftalık erzak | var |
 | Süt Barı Kepçe | yemek | günün yemeği, mercimek çorbası · ekşi çavdar çorbası al; wiesia’yla fişleri ayır · burada işe girilir | var |
 | Bisikletçi Jant | dükkân | kampüs turu için sepet taktır; bisikletini baktır; lastik yamamayı öğren; dükkânın bisikletiyle bir tur · burada işe girilir |  |
 | Kafe Virgül | yemek | bir çay, kaşarlı tost | var |
+| Yeni Site | hizmet | saç, sakal |  |
