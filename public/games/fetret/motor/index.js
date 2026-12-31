@@ -83,6 +83,15 @@ export function eylemler(durum, veri) {
   return gecerliEylemler(durum, veri, durum.oyuncu).map((e) => ({ ...e, sinif: veri.karar[e.tip].sinif, ad: veri.karar[e.tip].ad, divanGucu: kararBedeli(veri, e.tip, e, durum, durum.oyuncu), metin: eylemMetni(durum, veri, e) }));
 }
 
+// Journal entries are historical snapshots. The engine only appends records,
+// as in the day worker. Keep the array and every mutable field independent.
+// The placeholder preserves the position of gunluk in serialized saves.
+function adimKopyasi(durum) {
+  const yeni = D.klon({ ...durum, gunluk: null });
+  yeni.gunluk = durum.gunluk.slice();
+  return yeni;
+}
+
 function eylemiAyikla(eylem) {
   const { sinif: _s, ad: _a, metin: _m, divanGucu: _d, ...cekirdek } = eylem ?? {};
   return cekirdek;
@@ -92,7 +101,7 @@ function eylemiAyikla(eylem) {
 export function oyna(durum, veri, eylem) {
   if (durum.sonuc) return { durum, sonuc: red("h.oyunBitti") };
   if (durum.bekleyen.length) return { durum, sonuc: red("h.bekleyenKarar") };
-  const yeni = D.klon(durum);
+  const yeni = adimKopyasi(durum);
   const sonuc = eylemUygulaIc(yeni, veri, yeni.oyuncu, eylemiAyikla(eylem));
   if (!sonuc.tamam) return { durum, sonuc };
   konumlariDuzelt(yeni, veri);
@@ -104,34 +113,34 @@ export function oyna(durum, veri, eylem) {
 /** Bekleyen karara (olay kartı, esir kardeş, ahit teklifi) yanıt verir. */
 export function kararVer(durum, veri, secim) {
   if (durum.sonuc) return { durum, sonuc: red("h.oyunBitti") };
-  const yeni = D.klon(durum);
+  const yeni = adimKopyasi(durum);
   const sonuc = kararUygulaIc(yeni, veri, secim);
   return sonuc.tamam ? { durum: yeni, sonuc } : { durum, sonuc };
 }
 
 /** Oyuncu bir kişiye yapılandırılmış söz verir (tür, hedef, değer). Yalnız `sozSecenekleri` listesindeki sözler geçerlidir. */
 export function sozVer(durum, veri, aktorId, soz) {
-  const yeni = D.klon(durum);
+  const yeni = adimKopyasi(durum);
   const sonuc = sozVerIc(yeni, veri, aktorId, soz);
   return sonuc.tamam ? { durum: yeni, sonuc } : { durum, sonuc };
 }
 
 /** Yapay zekâya bir çağrı yapılacağını sayaca işler. Hak yoksa durum aynen döner ve `tamam` false olur. */
 export function anlatiSay(durum) {
-  const yeni = D.klon(durum);
+  const yeni = adimKopyasi(durum);
   return anlatiSayIc(yeni) ? { durum: yeni, tamam: true } : { durum, tamam: false };
 }
 
 /** Denetimden geçmiş anlatı metnini (yıl bölümü, kapanış, sapma) oyun durumuna yazar. Oyun kurallarına dokunmaz. */
 export function anlatiYaz(durum, alan, deger, kaynak) {
-  const yeni = D.klon(durum);
+  const yeni = adimKopyasi(durum);
   anlatiYazIc(yeni, alan, deger, kaynak);
   return yeni;
 }
 
 /** Oyuncu verdiği akçe sözünü yerine getirir. */
 export function sozTut(durum, veri, id) {
-  const yeni = D.klon(durum);
+  const yeni = adimKopyasi(durum);
   const sonuc = sozTutIc(yeni, veri, id);
   return sonuc.tamam ? { durum: yeni, sonuc } : { durum, sonuc };
 }
@@ -144,7 +153,7 @@ export function sozTut(durum, veri, id) {
 export function turuBitir(durum, veri) {
   if (durum.sonuc) return { durum, sonuc: red("h.oyunBitti") };
   if (durum.bekleyen.length) return { durum, sonuc: red("h.bekleyenKarar") };
-  const yeni = D.klon(durum);
+  const yeni = adimKopyasi(durum);
   turSonu(yeni, veri, { kararBekle: true });
   return { durum: yeni, sonuc: { tamam: true, mevsimBitti: yeni.tur !== durum.tur || Boolean(yeni.sonuc) } };
 }
@@ -153,7 +162,7 @@ export function turuBitir(durum, veri) {
 export function gunuIlerlet(durum, veri) {
   if (durum.sonuc) return { durum, sonuc: red("h.oyunBitti") };
   if (durum.bekleyen.length) return { durum, sonuc: red("h.bekleyenKarar") };
-  const yeni = D.klon(durum);
+  const yeni = adimKopyasi(durum);
   gunIsleIc(yeni, veri);
   return { durum: yeni, sonuc: { tamam: true, mevsimBitti: yeni.tur !== durum.tur || Boolean(yeni.sonuc) } };
 }
@@ -170,7 +179,7 @@ export function botAdimiIc(durum, veri) {
 
 /** Saf sürüm: bir mevsimi bot oynar, yeni durumu döndürür. */
 export function botAdimi(durum, veri) {
-  return botAdimiIc(D.klon(durum), veri);
+  return botAdimiIc(adimKopyasi(durum), veri);
 }
 
 /** Baştan sona bot oyunu: denge testleri ve terminaldeki --bot kipi bunu kullanır. */
