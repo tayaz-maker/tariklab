@@ -443,9 +443,14 @@ html[data-ekran="oyun"] body {
 }
 
 /* ---------- Taht yolu şeridi: haritanın üstünde tek satır; solda nerede olduğun, sağda sıradaki iş ---------- */
+.v2-yol-kap {
+  container: yol / inline-size;
+  flex: none;
+}
+
 .v2-yol-serit {
   display: grid;
-  grid-template-columns: clamp(8.25rem, 26%, 15rem) minmax(0, 1fr);
+  grid-template-columns: minmax(max-content, min(26%, 15rem)) minmax(0, 1fr);
   flex: none;
   border-bottom: var(--cizgi-ince) solid var(--cizgi-varak);
   background: var(--zemin-koyu);
@@ -568,6 +573,22 @@ html[data-ekran="oyun"] body {
 
 .v2-yol-is[data-hal="uyari"] .v2-yol-ust {
   color: var(--etki-eksi);
+}
+
+/* Uzun ad: "Sırada" çekilir, iş iki satıra yazılır (yol-seridi.js, sigdir). Duruş nedeni hiç çekilmez. */
+.v2-yol-is[data-uzun="1"]:not([data-hal="uyari"]) > .v2-yol-ust {
+  display: none;
+}
+
+.v2-yol-is[data-uzun="1"]:not([data-hal="uyari"]) {
+  grid-template: "simge metin ok" auto / auto minmax(0, 1fr) auto;
+}
+
+.v2-yol-is[data-uzun="1"]:not([data-hal="uyari"]) > .v2-yol-metin {
+  font-size: 0.9375rem;
+  line-height: 1.15;
+  white-space: normal;
+  overflow: visible;
 }
 
 .v2-harita-sahne {
@@ -2050,8 +2071,15 @@ html[data-ekran="oyun"] body {
   }
 }
 
-/* Dar telefon: Taht yolu şeridinde simgenin yeri de yazıya kalır. */
-@media (max-width: 374.98px) {
+/* Telefon: İngilizce ve Lehçede uzun birim ("provinces") düşer; Türkçedeki "il" kalır. */
+@container yol (max-width: 26rem) {
+  .v2-yol-hedef[data-tutan="0"] .v2-yol-birim:not(:lang(tr)) {
+    display: none;
+  }
+}
+
+/* Dar şerit (dar telefon, yatay telefon): simgenin yeri de yazıya kalır. */
+@container yol (max-width: 23.4rem) {
   .v2-yol-simge {
     display: none;
   }
@@ -2060,15 +2088,20 @@ html[data-ekran="oyun"] body {
     grid-template: "ust ok" auto "metin ok" auto / minmax(0, 1fr) auto;
   }
 
+  .v2-yol-is[data-uzun="1"]:not([data-hal="uyari"]) {
+    grid-template: "metin ok" auto / minmax(0, 1fr) auto;
+  }
+
   .v2-yol-metin {
     font-size: 1rem;
   }
 }
 
-/* Dar yatay telefon: harita bölmesi 190 px'e iner; şeritte yalnız il sayısı ve iki satıra inebilen iş kalır. */
-@media (max-width: 639.98px) and (max-height: 480px) and (orientation: landscape) {
+/* En dar şerit (paneli yanda duran 600-660 px tablet, 568 ve 480 px yatay telefon; harita 190-300 px): yalnız il sayısı ve
+   iki satıra inebilen iş kalır. */
+@container yol (max-width: 18.75rem) {
   .v2-yol-serit {
-    grid-template-columns: 5.25rem minmax(0, 1fr);
+    grid-template-columns: fit-content(46cqi) minmax(0, 1fr);
   }
 
   .v2-yol-serit > button {
@@ -2083,14 +2116,38 @@ html[data-ekran="oyun"] body {
     grid-template: "metin" auto / minmax(0, 1fr);
   }
 
-  :is(.v2-yol-simge, .v2-yol-ok, .v2-yol-fark, .v2-yol-is > .v2-yol-ust) {
+  :is(.v2-yol-ok, .v2-yol-fark, .v2-yol-ust) {
     display: none;
   }
 
-  .v2-yol-metin {
-    font-size: 0.9375rem;
-    line-height: 1.15;
+  .v2-yol-hedef[data-tutan="0"] .v2-yol-birim:not(:lang(tr)) {
+    display: inline;
+  }
+
+  .v2-yol-sayi {
+    font-size: var(--boy-kucuk);
+    line-height: 1.1;
     white-space: normal;
+  }
+
+  .v2-yol-metin {
+    font-size: 0.875rem;
+    line-height: 1.08;
+    white-space: normal;
+    overflow: visible;
+  }
+}
+
+/* 480 px yatay telefon: uzun adlı iş üç satıra inebilir. */
+@container yol (max-width: 13rem) {
+  .v2-yol-hedef > .v2-yol-sayi {
+    font-size: var(--boy-etiket);
+    line-height: 1.05;
+  }
+
+  .v2-yol-is > .v2-yol-metin.v2-yol-metin {
+    font-size: var(--boy-etiket);
+    line-height: 1.1;
   }
 }
 
@@ -2318,12 +2375,13 @@ html[data-ekran="oyun"] body {
   top: 24%;
   left: 50%;
   z-index: var(--katman-panel);
+  container: mujde / inline-size;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: var(--bosluk-3);
   width: min(27rem, calc(100% - 1.5rem));
-  padding: var(--bosluk-3) var(--bosluk-5);
+  padding: var(--bosluk-3) clamp(var(--bosluk-3), 6%, var(--bosluk-5));
   color: var(--renk-murekkep);
   cursor: pointer;
   transform: translate(-50%, -50%);
@@ -2364,6 +2422,30 @@ html[data-ekran="oyun"] body {
 
 .v2-mujde-yazi > strong {
   font: var(--kalinlik-kalin) 1.375rem / 1.15 var(--yazi-baslik);
+}
+
+/* Yatay telefon: harita alçaktır, şerit üst kenarına yaslanır. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .v2-mujde {
+    top: 0.5rem;
+    transform: translateX(-50%);
+  }
+}
+
+/* Dar harita (yatay telefon, paneli yanda duran dar tablet): simge düşer, yazı küçülür; şerit haritayı örtmez. */
+@container mujde (max-width: 17rem) {
+  .v2-mujde > .pikon {
+    display: none;
+  }
+
+  .v2-mujde-yazi {
+    font-size: var(--boy-etiket);
+    line-height: 1.2;
+  }
+
+  .v2-mujde-yazi > strong {
+    font-size: 1.0625rem;
+  }
 }
 
 @keyframes v2-mujde-ac {

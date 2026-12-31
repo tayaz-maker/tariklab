@@ -1813,7 +1813,7 @@
   "v2.panel.divan.makamNot": "The vizier helps revenue, the beylerbey battle strength, the kadiasker the ulema, the subashi your plots.",
   "v2.yol.serit": "Road to the throne",
   "v2.yol.il": "{n}/{gereken} provinces",
-  "v2.yol.seritTutan": "held {n}/{gereken} seasons",
+  "v2.yol.seritTutan": "{n}/{gereken} seasons",
   "v2.yol.seritEtiket": "Road to the throne: {n}/{gereken} provinces. Open the details",
   "v2.yol.basla": "Since you began",
   "v2.yol.ilerleme": "Provinces at the start: {bas}. Now: {n}. The throne takes {gereken}.",
@@ -1895,7 +1895,7 @@
   "v2.simdi.kisa.kacis": "Try to escape",
   "v2.simdi.kisa.bekle": "Let time run",
   "v2.simdi.kisa.bekleYuruyus": {
-    "one": "Army marching: {n} day",
-    "other": "Army marching: {n} days"
+    "one": "Marching: {n} day",
+    "other": "Marching: {n} days"
   }
 }

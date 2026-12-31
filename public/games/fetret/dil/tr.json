@@ -1691,7 +1691,7 @@
   "v2.panel.divan.makamNot": "Vezir geliri, beylerbeyi savaş gücünü, kazasker ulemayı, subaşı entrikalarını güçlendirir.",
   "v2.yol.serit": "Taht yolu",
   "v2.yol.il": "{n}/{gereken} il",
-  "v2.yol.seritTutan": "{n}/{gereken} mevsim tuttun",
+  "v2.yol.seritTutan": "{n}/{gereken} mevsim",
   "v2.yol.seritEtiket": "Taht yolu: {n}/{gereken} il. Ayrıntısını aç",
   "v2.yol.basla": "Başladığından beri",
   "v2.yol.ilerleme": "Başta {bas} ilin vardı, şimdi {n}. Taht için {gereken} il gerekir.",

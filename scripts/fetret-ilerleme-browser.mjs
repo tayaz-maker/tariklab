@@ -7,10 +7,11 @@
 //   4) mevsim kapanınca özet açılır, "Zamanı akıt" saati yürütür; Ayarlar'dan kapatılınca saat durmadan akar;
 //   5) az hareket tercihinde sahne oynamaz, rapor doğrudan açılır;
 //   6) kabartma haritada alınan ilin boyası rapor kapandıktan sonra, görünür yerde yayılır ve sonunda durur;
-//   7) hiçbir boyda yatay taşma, ekrandan çıkan düğme ya da kesilen yazı yoktur (TR, EN, PL).
+//   7) şeride yazılabilecek her söz (en uzun il adıyla) her boyda ve üç dilde sığar, şeridin boyu değişmez;
+//   8) hiçbir boyda yatay taşma, ekrandan çıkan düğme ya da kesilen yazı yoktur (TR, EN, PL).
 // Kullanım: node scripts/fetret-ilerleme-browser.mjs [--serve public] [--shots <klasör>]
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { createStaticGameServer } from "./static-game-server.mjs";
@@ -62,6 +63,8 @@ const boylar = [
   { en: 390, boy: 632, dil: "en" },
   { en: 320, boy: 568, dil: "pl" },
   { en: 844, boy: 390, dil: "tr" },
+  { en: 600, boy: 900, dil: "en" },
+  { en: 568, boy: 320, dil: "pl" },
   { en: 1440, boy: 900, dil: "en" },
 ];
 
@@ -162,6 +165,8 @@ for (const b of boylar) {
   await p.waitForTimeout(700);
   assert.match(await p.locator('[data-is="mujde"]').innerText(), /Ankara/, `${ad}: şerit ili söyler`);
   assert.deepEqual(await tasanlar(p, '[data-is="mujde"]'), [], `${ad}: şerit`);
+  const [sahneK, mujdeK] = await p.evaluate(() => [document.querySelector(".v2-harita-sahne"), document.querySelector('[data-is="mujde"]')].map((x) => (({ top, bottom, height }) => ({ top, bottom, height }))(x.getBoundingClientRect())));
+  assert.ok(mujdeK.top >= sahneK.top - 1 && mujdeK.bottom <= sahneK.bottom && mujdeK.height < sahneK.height * 0.62, `${ad}: şerit haritanın içinde kalır ve onu örtmez (${JSON.stringify([sahneK, mujdeK])})`);
   await cek("fetih");
   await p.locator('[data-is="mujde"]').click();
   await kapali(p, '[data-is="mujde"]');
@@ -233,6 +238,59 @@ for (const b of boylar) {
   assert.deepEqual(hatalar, []);
   await baglam.close();
   console.log("Az hareket ve kapalı özet: sahne yok, rapor doğrudan, saat mevsim sonunda durmuyor.");
+}
+// 7) Şeridin bütün sözleri: sözlükteki her kısa öneri ve duruş nedeni, o dildeki en uzun il adıyla.
+for (const dil of ["tr", "en", "pl"]) {
+  const oku = (yol) => JSON.parse(readFileSync(resolve(arg("serve", "public"), "games/fetret", yol), "utf8"));
+  const [sozluk, oyun] = [oku(`dil/${dil}.json`), oku("veri/oyun_verisi.json")];
+  const ceviri = dil === "tr" ? {} : oku(`veri/ceviri/${dil}.json`).oyun.bolgeler;
+  const enUzun = oyun.bolgeler.map((b) => ceviri[b.id]?.kisa ?? b.kisa ?? b.ad).sort((x, y) => y.length - x.length)[0];
+  const sozler = (kalip) => Object.entries(sozluk).flatMap(([k, v]) => (kalip.test(k) ? (typeof v === "string" ? [v] : Object.values(v)) : [])).map((x) => x.replace("{il}", enUzun).replace("{n}", "88"));
+  const [isler, ustler] = [sozler(/^v2\.simdi\.(kisa\.|karar$)/), sozler(/^v2\.(durdu\.|simdi\.(sirada|akiyor)$)/)];
+  assert.ok(isler.length >= 12 && ustler.length >= 6, `${dil}: şeridin sözleri okunur (${isler.length}, ${ustler.length})`);
+  const { baglam, p, hatalar } = await oyunAc({ en: 390, boy: 844, dil });
+  for (const [en, boy] of [[320, 568], [360, 640], [375, 667], [390, 844], [412, 915], [600, 900], [700, 900], [768, 1024], [1024, 768], [1440, 900], [844, 390], [667, 375], [640, 360], [568, 320], [480, 320]]) {
+    await p.setViewportSize({ width: en, height: boy });
+    await p.waitForTimeout(150);
+    const sorun = await p.evaluate(async ({ isler, ustler }) => {
+      const serit = document.querySelector('[data-is="yol-seridi"]');
+      const bul = (s) => serit.querySelector(s);
+      const [metin, ust, sayi, fark] = [bul(".v2-yol-metin"), bul(".v2-yol-is .v2-yol-ust"), bul(".v2-yol-sayi strong > span"), bul(".v2-yol-fark")];
+      const l = [];
+      const ilkBoy = serit.getBoundingClientRect().height;
+      const bak = (el) => {
+        if (!el.getClientRects().length) return;
+        const [r, d] = [el.getBoundingClientRect(), el.closest("button").getBoundingClientRect()];
+        if (el.scrollWidth > el.clientWidth && getComputedStyle(el).display !== "inline") l.push(`kesik: ${el.textContent} (${el.scrollWidth} > ${el.clientWidth})`);
+        if (getComputedStyle(el).overflowY === "hidden" && el.scrollHeight > el.clientHeight + 1) l.push(`alttan kesik: ${el.textContent} (${el.scrollHeight} > ${el.clientHeight})`);
+        if (r.right > d.right - 6 || r.top < d.top - 1 || r.bottom > d.bottom + 1) l.push(`düğmeden taşıyor: ${el.textContent}`);
+        if (serit.getBoundingClientRect().height !== ilkBoy) l.push(`şeridin boyu değişti: ${el.textContent} (${ilkBoy} → ${serit.getBoundingClientRect().height})`);
+      };
+      sayi.textContent = sayi.textContent.replace("5/", "36/");
+      fark.textContent = "+31";
+      for (const el of [sayi.parentElement, fark, bul(".v2-yol-hedef .v2-yol-ust")]) bak(el);
+      for (const [i, x] of isler.entries()) {
+        metin.textContent = x;
+        serit.style.width = `${serit.parentElement.clientWidth - (i % 2)}px`; // en değişince şerit sözü yeniden ölçer
+        for (let k = 0; k < 2; k++) await new Promise((t) => requestAnimationFrame(() => setTimeout(t, 0)));
+        bak(metin);
+      }
+      metin.textContent = isler.at(-1);
+      serit.style.width = "";
+      for (let k = 0; k < 2; k++) await new Promise((t) => requestAnimationFrame(() => setTimeout(t, 0)));
+      for (const x of ustler) {
+        ust.textContent = x;
+        bak(ust);
+      }
+      fark.textContent = "";
+      sayi.textContent = sayi.textContent.replace("36/", "5/");
+      return l;
+    }, { isler, ustler });
+    assert.deepEqual(sorun, [], `${en}x${boy} ${dil}: şeridin sözleri`);
+  }
+  assert.deepEqual(hatalar, []);
+  await baglam.close();
+  console.log(`Şerit (${dil}): ${isler.length} iş ve ${ustler.length} üst söz, en uzun adla ("${enUzun}"), on beş boyda sığıyor.`);
 }
 await tarayici.close();
 

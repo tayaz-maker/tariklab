@@ -30,7 +30,7 @@ Bu belgede tarih iddiası yoktur. Kabuktaki tarih metinlerinin hepsi motordan ve
 | `ipucu.js` | İpucu sistemi (üzerine gelme, tık, basılı tutma, klavye odağı; telefonda alt sayfa) |
 | `sekme.js` | Beş bölüm (`BOLUMLER`), on panel (`SEKMELER`): masaüstünde ray, telefonda alt gezinti, bölümün içinde alt sekmeler (K-149); "Nasıl kazanırsın" kutusu, Hedefler ve süzgeçli Günlük |
 | `rehber.js` | İlk adımlar rehberi: harita ile kardeş şeridi arasında bir satır; adımlar oyuncunun gerçek işiyle ilerler (K-150) |
-| `yol-seridi.js` | Taht yolu şeridi (K-155): haritanın üstünde tek satır; solda tuttuğun il / tahtın istediği il ve başından beri fark, sağda sıradaki iş (karar, duruş nedeni ya da ilk öneri) |
+| `yol-seridi.js` | Taht yolu şeridi (K-155): haritanın üstünde tek satır; solda tuttuğun il / tahtın istediği il ve başından beri fark, sağda sıradaki iş (karar, duruş nedeni ya da ilk öneri). Ekrana değil kendi enine göre sadeleşir (`@container yol`); uzun ad iki satıra iner, şeridin boyu değişmez |
 | `oneri.js` | Bir önerinin (`A.oneriler`) tam ve kısa yazısı; şerit, sonuç sayfası ve mevsim özeti aynı cümleyi kullanır |
 | `kalemler.js` | "Ne değişti" listesi: kalemin öncesi, sonrası, farkı ve ne işe yaradığı (`KALEMLER`); zümre isteğinin yazısı |
 | `gecis.js` | Geçiş sahneleri (savaş, ölüm, varis; en çok 3,2 sn, dokununca ya da tuşla geçilir) ve haritanın üstünde açılan sancak şeridi (il alındı, yitti, hedef tamam) |

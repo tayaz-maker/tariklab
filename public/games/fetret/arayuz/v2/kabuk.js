@@ -594,7 +594,13 @@ export async function baslat(kok = document.getElementById("v2-kok")) {
       if (!ozet) for (const x of o.hedef) sira.push({ tur: "hedef", veri: x });
       if (e.mevsimOzeti) sira.push({ tur: "mevsim", veri: { ...e.mevsimOzeti, hedefler: ozet ? o.hedef : [] } });
     }
-    const haritaGorunur = () => harita.sahne.getBoundingClientRect().height > 0 && !(cekmece.gorunurMu() && window.matchMedia("(max-width: 599.98px)").matches);
+    /** Harita ortada mı: dik telefonda açık çekmece onu örter, yatay telefonda ve geniş ekranda panel yanında durur. */
+    const haritaGorunur = () => {
+      const kutu = harita.sahne.getBoundingClientRect();
+      if (!kutu.height || !cekmece.gorunurMu()) return kutu.height > 0;
+      const p = cekmece.kok.getBoundingClientRect();
+      return p.left >= kutu.right - 1 || p.right <= kutu.left + 1 || p.top >= kutu.top + kutu.height / 2;
+    };
     /** Haritanın üstünde şerit; harita çekmecenin altındaysa aynı söz balon olur. */
     const seritGoster = (x) => {
       if (haritaGorunur()) return gecis.serit(x);

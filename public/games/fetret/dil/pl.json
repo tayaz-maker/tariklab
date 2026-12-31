@@ -2041,9 +2041,9 @@
   "v2.simdi.kisa.kacis": "Spróbuj uciec",
   "v2.simdi.kisa.bekle": "Puść czas",
   "v2.simdi.kisa.bekleYuruyus": {
-    "one": "Wojsko w drodze: {n} dzień",
-    "few": "Wojsko w drodze: {n} dni",
-    "many": "Wojsko w drodze: {n} dni",
-    "other": "Wojsko w drodze: {n} dnia"
+    "one": "W marszu: {n} dzień",
+    "few": "W marszu: {n} dni",
+    "many": "W marszu: {n} dni",
+    "other": "W marszu: {n} dnia"
   }
 }
