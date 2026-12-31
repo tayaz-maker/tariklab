@@ -412,12 +412,19 @@ export function maketleriKur(gl, tampon) {
         t.sayi = l.length;
       }
     },
-    ciz() {
+    ciz(liste, golge) {
       for (const t of Object.values(tur)) {
-        if (!t.sayi) continue;
+        if (!t.sayi || t === tur.duman) continue;
         gl.bindVertexArray(t.v);
         gl.drawArraysInstanced(gl.TRIANGLES, 0, t.n, t.sayi);
       }
+      // Draw translucent smoke last so it never hides an opaque model.
+      const d = tur.duman;
+      if (golge || !d?.sayi) return;
+      gl.depthMask(false);
+      gl.bindVertexArray(d.v);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, d.n, d.sayi);
+      gl.depthMask(true);
     },
   };
 }

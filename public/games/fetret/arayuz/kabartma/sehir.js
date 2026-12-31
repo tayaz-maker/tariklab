@@ -33,14 +33,18 @@ function avlu(g, han) {
   }
 }
 
-function sur(g) {
+function sur(g, hasar = false) {
   // Low curtain with a south-facing entry. The keep is a separate model.
   g.kutu(0, -0.89, 0, 1.34, 0.08, 0.16, TAS_KOYU);
   for (const yan of [-1, 1]) {
     g.kutu(yan * 0.89, -0.65, 0, 0.7, 0.08, 0.16, TAS_KOYU, { a: yan * 0.8 });
     g.kutu(yan * 1.12, 0, 0, 0.08, 0.86, 0.16, TAS);
     g.sur(yan * 1.12, 0.41, yan * 0.68, 0.94, 0.16);
-    g.sur(yan * 0.68, 0.94, yan * 0.13, 0.94, 0.16);
+    if (!hasar || yan < 0) g.sur(yan * 0.68, 0.94, yan * 0.13, 0.94, 0.16);
+    else {
+      g.sur(0.68, 0.94, 0.53, 0.94, 0.09, { renk: TAS_KOYU });
+      for (let i = 0; i < 7; i++) g.kutu(0.25 + i * 0.045, i % 2 ? 0.91 : 1, 0, 0.12, 0.105, i % 3 ? 0.054 : 0.084, i % 2 ? TAS_KOYU : TAS, { a: i });
+    }
   }
 }
 
@@ -77,6 +81,20 @@ export const SEHIR_MODELLERI = {
     }
   },
   sur,
+  gedik: (g) => sur(g, true),
+  kusatmaCadiri(g) {
+    g.cadir(-0.15, 0, 0.27, 0.5, MERMER);
+    g.cadir(0.32, 0.1, 0.2, 0.34, MERMER, 128);
+    g.kutu(-0.15, 0.25, 0, 0.1, 0.04, 0.2, GOLGE);
+  },
+  duman(g) {
+    // A tapered rising ribbon. Opacity fades with height in the model shader.
+    const sira = (i, yan) => {
+      const t = i / 10;
+      return [t * 0.41 + 0.055 * Math.sin(t * 9) + yan * (0.036 + t * 0.12), -t * 0.38, 0.06 + t * 1.34];
+    };
+    for (let i = 0; i < 10; i++) g.dort(sira(i, -1), sira(i, 1), sira(i + 1, 1), sira(i + 1, -1), [207, 198, 189], 64, [0, 0.25, 1]);
+  },
   burc(g) {
     kapi(g, 0.94, 0.26);
     for (const yan of [-1, 1]) {
@@ -86,10 +104,10 @@ export const SEHIR_MODELLERI = {
   },
 };
 
-export function sehirKur(maket, id, b, { x, y, maket: boy, payitaht, kasaba }) {
+export function sehirKur(maket, id, b, { x, y, maket: boy, payitaht, kasaba }, kusatma) {
   const cap = boy * (payitaht ? 1.16 : kasaba ? 0.87 : 1);
-  const ekle = (tur, dx, dy, oran, don = 0) => {
-    maket(tur, x, y, boy * oran, b.sahip, { yakin: true, yan: [dx, dy, cap], don, yapi: `${id}|${tur}` });
+  const ekle = (tur, dx, dy, oran, don = 0, anahtar = tur) => {
+    maket(tur, x, y, boy * oran, b.sahip, { yakin: true, yan: [dx, dy, cap], don, yapi: `${id}|${anahtar}` });
   };
   const { vakif, han } = b.eser ?? {};
   if (vakif >= 1) {
@@ -100,6 +118,14 @@ export function sehirKur(maket, id, b, { x, y, maket: boy, payitaht, kasaba }) {
   if (han >= 1) ekle("kervansaray", -1.32, 0.74, 0.66, 0.18);
   if (han >= 2) ekle("bedesten", -0.66, 1.13, 0.53, 0.24);
   const kale = Math.round(b.kale);
-  if (kale >= 1) ekle("sur", 0, 0, cap / boy);
-  if (kale >= 2) ekle("burc", 0, 0, cap / boy);
+  const oran = kusatma?.oran ?? 0;
+  if (kale >= 1) ekle(oran >= 0.33 ? "gedik" : "sur", 0, 0, cap / boy, 0, "sur");
+  if (kale >= 2 && oran < 0.66) ekle("burc", 0, 0, cap / boy);
+  if (kusatma) {
+    // The army and the two catapults already occupy the east and both flanks.
+    for (const [dx, dy, don] of [[-2.64, 0.04, -1.1], [-1.4, -1.57, -0.48], [0, -1.74, 0.07], [1.29, -1.39, 0.62], [0.83, 1.45, 2.4], [-0.77, 1.61, -2.55]]) {
+      maket("kusatmaCadiri", x, y, boy * 0.75, kusatma.kim, { yakin: true, yan: [dx, dy, cap], don });
+    }
+    maket("duman", x, y, boy * (0.5 + 0.6 * oran), null, { yakin: true, yan: [0.52, 0.89, cap] });
+  }
 }

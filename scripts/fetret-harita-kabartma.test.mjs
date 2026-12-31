@@ -207,7 +207,7 @@ test("tabelalar: yazılar birbirine, işaretlere ve sayfadaki kutulara binmez; �
 
 // ---------------------------------------------------------------- maketler
 test("maketler: geometri sağlam, yere oturur, üçgen bütçesinde; güç rengi ve bayrak kumaşı işaretli", () => {
-  assert.deepEqual([...MAKETLER].sort(), ["asker", "bayrak", "bedesten", "burc", "cami", "imaret", "istanbul", "kale", "kasaba", "kervansaray", "kilise", "mancinik", "medrese", "otag", "payitaht", "sehir", "sur"]);
+  assert.deepEqual([...MAKETLER].sort(), ["asker", "bayrak", "bedesten", "burc", "cami", "duman", "gedik", "imaret", "istanbul", "kale", "kasaba", "kervansaray", "kilise", "kusatmaCadiri", "mancinik", "medrese", "otag", "payitaht", "sehir", "sur"]);
   for (const ad of MAKETLER) {
     const k = maketKoseleri(ad);
     assert.equal(k.length % 3, 0, ad);
@@ -217,7 +217,7 @@ test("maketler: geometri sağlam, yere oturur, üçgen bütçesinde; güç rengi
       assert.ok(v.every(Number.isFinite), `${ad}: sayı olmayan köşe`);
       assert.ok(Math.hypot(v[0], v[1]) < 1.75 && v[2] > -0.35 && v[2] < 1.6, `${ad}: köşe maketin dışında (${v.slice(0, 3).map((x) => x.toFixed(2))})`);
       yakin(Math.hypot(v[3], v[4], v[5]), 1, 0.02, `${ad}: normal`);
-      assert.ok([0, 128, 200, 255].includes(v[9]), `${ad}: renk işareti ${v[9]}`);
+      assert.ok(ad === "duman" ? v[9] === 64 : [0, 128, 200, 255].includes(v[9]), `${ad}: renk işareti ${v[9]}`);
     }
   }
   for (const ad of ["bayrak", "otag", "asker", "mancinik"])
