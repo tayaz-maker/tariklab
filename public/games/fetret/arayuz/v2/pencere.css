@@ -1716,7 +1716,7 @@ html:not([data-tarih-rozeti="goster"]) .v2-secenek .v2-secenek-etiket.guven {
   color: var(--metin-ikincil);
 }
 
-.v2-olay-sonuc .v2-olay-muhur {
+.v2-olay-muhur:where(.v2-olay-sonuc *) {
   animation: v2-muhur-bas 420ms 160ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 

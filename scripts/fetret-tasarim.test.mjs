@@ -725,5 +725,5 @@ test("mum mühür: resim ölçüsünde, süs olarak bağlı, künye ona yer ayı
   }
   const olay = oku(join(OYUN, "arayuz/v2/olay.js"));
   assert.match(olay, /h\("span", \{ class: "v2-olay-muhur", "aria-hidden": "true" \}\)/);
-  assert.equal([...olay.matchAll(/\bkunye\(h\("p", \{ class: "v2-olay-ust" \}/g)].length, 2, "künye karar ve oyun sonu penceresinde kullanılmalı");
+  assert.equal([...olay.matchAll(/\bkunye\(h\("p", \{ class: "v2-olay-ust" \}/g)].length, 3, "künye karar, kararın sonucu ve oyun sonu penceresinde kullanılmalı");
 });
