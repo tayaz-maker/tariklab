@@ -342,11 +342,16 @@ export async function disChecks(browser, base, out) {
     const w = window.__se.world();
     w.tick = (m - 34 - 300) * 20;
     w.weather = { kind: "clear", from: 0, to: 0 };
-    Object.assign(w.npcs.find((q) => q.id === "elif"), { hidden: null, x: 54.6, y: 23, path: [], pi: 0, goal: null, act: { type: "idle", until: m - 33 } });
+    Object.assign(w.npcs.find((q) => q.id === "elif"), { hidden: null, x: 54.6, y: 23, path: [], pi: 0, goal: null, act: { type: "idle", until: m + 20 } });
   }, plan.m);
+  // (she waits at the gate; whoever comes when she has gone in goes in alone, and that is another picnic)
+  const label = () => se(() => window.__se.target()?.label ?? ""),
+    girer = /İçeri girin|Örtüyü ser/;
   await page.waitForFunction(() => /İçeri girin|Örtüyü ser/.test(window.__se.target()?.label ?? ""), null, { timeout: 60000 }).catch(() => undefined);
-  const label = await se(() => window.__se.target()?.label ?? "");
-  assert.ok(label && !/konuş/i.test(label), JSON.stringify([label, plan]));
+  assert.match(await label(), girer, await se(() => {
+    const w = window.__se.world(), p = w.player;
+    return JSON.stringify([p.gezi.plan, window.__se.minute(), p.career.at, w.convo?.npc, p.held, p.sleepUntil, w.toast?.text]);
+  }));
   await page.locator("#prompt").tap();
   await se(() => window.__se.sakin(false)); // what comes up on the blanket comes by itself
   let asked = 0;
