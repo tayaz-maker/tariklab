@@ -9,15 +9,18 @@
 //   3) Ülke adları, maketler (gölgeleriyle), en üstte tabelalar (yer adları, ordu kalkanları).
 // Veri ve resimler: scripts/fetret-arazi-uret.py. Kamera hesabı kamera.js, ad yeri ad-yerlestir.js.
 import earcut from "/vendor/earcut/earcut-3.2.3.min.mjs";
+import { mevsimGecisi, mevsimGunu, mevsimTonu } from "./mevsim.js";
+import { murekkep } from "./fetih.js";
 import * as GL from "./golgelendirici.js";
 import { araziye, capali, egimAcisi, ekrana, gorunenKutu, kameraKur, KM_BIRIM } from "./kamera.js";
-import { MAKETLER, maketleriKur } from "./maket.js";
+import { maketleriKur } from "./maket.js";
 import { resimAl } from "./resim-al.js";
 
 const EN_COK_DOSEME = 64; // bellekte tutulan ışık döşemesi (512x512 gri, küçülmeleriyle 350 KB)
 const EN_COK_ISTEK = 6; // aynı anda inen döşeme
 const GECIS_MS = 220; // yeni inen döşeme bu sürede belirir
-const BOYA_GECIS_MS = 480; // el değiştiren ilin (ya da değişen kipin) boyası bu sürede eskisinden yenisine geçer
+const BOYA_GECIS_MS = 480;
+const FETIH_MS = 1250;
 const IZGARA = 48; // arazi yaması: kenar başına dörtgen
 const KENAR_YARICAP = 15; // sınırdan içeri koyulaşan boyanın genişliği (birim)
 const YAZILIM = /swiftshader|llvmpipe|softpipe|software|basic render/i;
@@ -321,7 +324,12 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   const bolgeHalkalari = {};
   const dolgu = (liste) => {
     const [kose, ucgen] = [[], []];
-    for (const [n, hs] of liste) ucgenle(hs, n, kose, ucgen);
+    const aralik = [];
+    for (const [n, hs] of liste) {
+      const ilk = ucgen.length;
+      ucgenle(hs, n, kose, ucgen);
+      aralik[n] ??= [ilk, ucgen.length - ilk];
+    }
     const n = kose.length / 3;
     const b = new DataView(new ArrayBuffer(n * 6));
     for (let i = 0; i < n; i++) {
@@ -338,7 +346,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     gl.vertexAttribIPointer(1, 1, gl.UNSIGNED_BYTE, 6, 4);
     tampon(n > 65535 ? new Uint32Array(ucgen) : new Uint16Array(ucgen), gl.ELEMENT_ARRAY_BUFFER);
     gl.bindVertexArray(null);
-    return { v, n: ucgen.length, tip: n > 65535 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
+    return { v, aralik, n: ucgen.length, tip: n > 65535 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
   };
   const cizDolgu = (d) => {
     gl.bindVertexArray(d.v);
@@ -489,12 +497,26 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   let cerceveKirli = true;
   let bolge = null; // boya dokusunun örttüğü harita kutusu ve yoğunluğu
   let kam = null;
-  let kar = 0;
+  let kar = 0, ton = 0;
+  const mevsim = mevsimGecisi();
   let adListesi = [];
   let tabelaListesi = [];
   let maketListesi = [];
   let kirli = true;
   const KARE = { cizim: 0, boya: 0 };
+
+  const fetihler = new Map();
+  const cepheVer = (u, f, yon = 1) => gl.uniform4f(u.uFetih, f.cx, f.cy, f.yaricap, yon);
+  const cepheSil = (u) => gl.uniform4f(u.uFetih, 0, 0, 0, 0);
+  function fetihAdimi(t) {
+    if (!fetihler.size) return;
+    boyaKirli = true;
+    for (const [id, f] of fetihler) {
+      const pay = Math.max(0, (t - f.bas) / FETIH_MS);
+      if (!ayar.gecis || pay >= 1) fetihler.delete(id);
+      else f.yaricap = f.r * pay * (1.35 - 0.35 * pay);
+    }
+  }
 
   let gecis = null; // süren boya geçişi: { bas, son, t0 }
   function paletYukle() {
@@ -506,7 +528,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   /** Boya geçişinin bir adımı: renk ve güç yumuşar, desen yarı yolda değişir. */
   function paletAdimi(t) {
     if (!gecis) return;
-    const u = Math.min(1, Math.max(0, (t - gecis.t0) / BOYA_GECIS_MS));
+    const u = !ayar.gecis ? 1 : Math.min(1, Math.max(0, (t - gecis.t0) / BOYA_GECIS_MS));
     const e = u * u * (3 - 2 * u);
     const { bas, son } = gecis;
     for (let i = 0; i < 1024; i += 4) {
@@ -524,12 +546,30 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   function siyasi(m) {
     const oncekiKenar = JSON.stringify(M.sinirlar.map((s) => s.tur));
     const ilk = !Object.keys(M.boyalar).length;
+    if (m.mod !== "siyasi" || M.mod !== "siyasi" || !ayar.gecis) fetihler.clear();
+    else for (const [id, gelis] of Object.entries(m.fetih)) {
+      const eski = M.boyalar[id] ?? { r: [0, 0, 0], g: 0 };
+      fetihler.set(id, {
+        ...murekkep(gelis, id, H.sinirlar, sinirNoktalari, bolgeHalkalari[id]),
+        bas: performance.now(), eski, sinirlar: M.sinirlar,
+      });
+    }
     M = m;
     const yeni = new Uint8Array(palet.length);
     for (const [k, b] of Object.entries(m.boyalar)) {
       const i = no[k] * 4;
       yeni.set([b.r[0], b.r[1], b.r[2], Math.round(b.g * 255)], i);
       if (b.desen) yeni.set([b.r2[0], b.r2[1], b.r2[2], b.desen], 256 * 4 + i);
+    }
+    // Captures use a spatial reveal. Never fade their target colour as well.
+    if (fetihler.size) {
+      for (const id of fetihler.keys()) {
+        for (const i of [no[id] * 4, 1024 + no[id] * 4]) {
+          palet.set(yeni.subarray(i, i + 4), i);
+          gecis?.bas.set(yeni.subarray(i, i + 4), i);
+        }
+      }
+      paletYukle();
     }
     const son = gecis?.son ?? palet;
     if (ilk || !ayar.gecis) {
@@ -606,6 +646,15 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     gl.uniform1f(u.uOlc, kam.olc);
     bagla(0, tPalet, u.uPalet);
     cizDolgu(bolgeDolgu);
+    for (const [id, f] of fetihler) {
+      const { r, g, r2 = [0, 0, 0], desen = 0 } = f.eski;
+      gl.uniform4f(u.uEskiRenk, r[0] / 255, r[1] / 255, r[2] / 255, g);
+      gl.uniform4f(u.uEskiDesen, r2[0] / 255, r2[1] / 255, r2[2] / 255, desen / 255);
+      cepheVer(u, f);
+      const [ilk, sayi] = bolgeDolgu.aralik[no[id]];
+      gl.drawElements(gl.TRIANGLES, sayi, bolgeDolgu.tip, ilk * (bolgeDolgu.tip === gl.UNSIGNED_INT ? 4 : 2));
+    }
+    if (fetihler.size) cepheSil(u);
     hedefKapat(boyaHedef);
 
     hedefBoyu(cizgiHedef, pw, ph);
@@ -637,29 +686,34 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     const kal = (n) => Math.max(0.5, n * px);
     cizgiAyari(u, { kanal: [0, uzak ? 0.5 : 0.62, 0, 0], kalin: kal(uzak ? 0.42 : 0.6) });
     cizCizgi(kiyiCizgi, 0, kiyiCizgi.toplam);
-    M.sinirlar.forEach((s, i) => {
-      if (s.tur !== "ic") return;
-      cizgiAyari(u, { kanal: [0, 0, 0, uzak ? 0.55 : 0.9], kalin: kal(uzak ? 0.45 : 0.62) });
+    const sinirCiz = (s, i) => {
+      if (s.tur === "ic") cizgiAyari(u, { kanal: [0, 0, 0, uzak ? 0.55 : 0.9], kalin: kal(uzak ? 0.45 : 0.62) });
+      else {
+        const iddia = s.tur === "iddia";
+        cizgiAyari(u, { kanal: [0, iddia ? 0.86 : 1, 0, 0], kalin: kal(iddia ? 0.8 : uzak ? 1.0 : 1.35), kesik: iddia ? [6 * px, 4 * px] : s.yaklasik ? [11 * px, 3.2 * px] : null });
+      }
       cizCizgi(sinirCizgi, ...sinirCizgi.aralik[i]);
-    });
+      if (s.altin) {
+        const yan = s.altin * sinirYani[i];
+        cizgiAyari(u, { kanal: [0, 0, 1, 0], kalin: kal(uzak ? 0.75 : 0.95), kayma: yan * kal(uzak ? 1.9 : 2.5) });
+        cizCizgi(sinirCizgi, ...sinirCizgi.aralik[i]);
+      }
+    };
     M.sinirlar.forEach((s, i) => {
-      if (s.tur === "ic") return;
-      const iddia = s.tur === "iddia";
-      cizgiAyari(u, { kanal: [0, iddia ? 0.86 : 1, 0, 0], kalin: kal(iddia ? 0.8 : uzak ? 1.0 : 1.35), kesik: iddia ? [6 * px, 4 * px] : s.yaklasik ? [11 * px, 3.2 * px] : null });
-      cizCizgi(sinirCizgi, ...sinirCizgi.aralik[i]);
+      const { a, b } = H.sinirlar[i];
+      const f = fetihler.get(a) ?? fetihler.get(b);
+      if (!f) return sinirCiz(s, i);
+      cepheVer(u, f, -1);
+      sinirCiz(f.sinirlar[i], i);
+      cepheVer(u, f);
+      sinirCiz(s, i);
+      cepheSil(u);
     });
     // Konuk ağırlayan saray: noktalı yaldız çizgi.
     for (const b of M.konuklar ?? []) {
       cizgiAyari(u, { kanal: [0, 0, 0.92, 0], kalin: kal(0.85), kesik: [2.2 * px, 3.4 * px] });
       cizCizgi(bolgeCizgi, ...bolgeCizgi.aralik[no[b]]);
     }
-    // Oyuncunun altın çizgisi: sınırın iç yanında.
-    M.sinirlar.forEach((s, i) => {
-      if (!s.altin) return;
-      const yan = s.altin * sinirYani[i];
-      cizgiAyari(u, { kanal: [0, 0, 1, 0], kalin: kal(uzak ? 0.75 : 0.95), kayma: yan * kal(uzak ? 1.9 : 2.5) });
-      cizCizgi(sinirCizgi, ...sinirCizgi.aralik[i]);
-    });
     gl.blendEquation(gl.FUNC_ADD);
     gl.disable(gl.BLEND);
     hedefKapat(cizgiHedef);
@@ -717,7 +771,8 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     d.son = t;
     return d;
   }
-  /** Karede bir döşeme yazılır: aynı anda inen altı döşemenin hepsi bir kareye binmesin. */
+  // Keep input responsive with one upload per moving frame. Once stationary,
+  // drain ready tiles in pairs to avoid redrawing the entire map for every tile.
   function dosemeYukle(t) {
     const sira = yuklenecek.shift();
     if (!sira) return;
@@ -761,7 +816,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
           if (l2 === L && !d?.t && !d?.bozuk) eksik++;
           if (!d?.t) continue;
           d.son = t;
-          Object.assign(y, { doku: d.t, dokuKare: dosemeKutusu(l2, a, b), gecis: l2 === L ? Math.min(1, Math.max(0.01, (t - d.dogum) / GECIS_MS)) : 1 }); // ilk karede de sürüyor sayılır (0: döşeme yok)
+          Object.assign(y, { doku: d.t, dokuKare: dosemeKutusu(l2, a, b), gecis: ayar.gecis && l2 === L ? Math.min(1, Math.max(0.01, (t - d.dogum) / GECIS_MS)) : 1 }); // ilk karede de sürüyor sayılır (0: döşeme yok)
           break;
         }
         l.push(y);
@@ -1125,13 +1180,18 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     maketler.ciz(maketListesi, true);
     gl.disable(gl.STENCIL_TEST);
     gl.depthMask(true);
+    // A tabletop town has one level foundation. Retain terrain depth for its
+    // shadow, then let the miniatures occlude each other above the relief.
+    gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(u.uGolge, 0);
     maketler.ciz(maketListesi, false);
   }
 
   // İlk çizimde sürücü programı derler, maketin köşeleri kurulur (20-40 ms). Açılışta her karede biri, görünmeyen sıfır
   // boylu bir örnekle hazırlanır: yakınlaştırırken kare atlanmaz.
-  const isinma = [...MAKETLER, "yol"];
+  // Warm both shader paths once. Generating the geometry of rare buildings
+  // must not require another full terrain pass for every possible mesh.
+  const isinma = ["sehir", "yol"];
   function isitAdimi(t) {
     const ne = isinma.shift();
     if (ne === "yol") {
@@ -1168,8 +1228,12 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   function ciz(v, t, { durgun = true } = {}) {
     if (olu) return { surer: false };
     kam = kameraOf(v);
+    const ortamT = ayar.gecis ? t : 0;
+    const yil = mevsim(t, kar, ton, ayar.gecis && ayar.mevsim);
     dosemeYukle(t);
+    if (durgun && yuklenecek.length) dosemeYukle(t);
     paletAdimi(t);
+    fetihAdimi(t);
     if (kenarKirli) kenarCiz();
     boyaCiz(durgun);
     if (cerceveKirli) cerceveCiz();
@@ -1196,8 +1260,9 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     const duzey = (birimPiksel) => Math.max(0, Math.log2(birimPiksel / (kam.olc * dpr)));
     // Dalga dokusu ekranda sabit boydadır (256 pikselin karosu ~96-192 CSS pikseli).
     gl.uniform4f(u.uDuzey, duzey(rRenkW / SAYFA[2]), duzey(256 * 0.031), duzey(rDenizW / SAYFA[2]), Math.max(0, Math.log2((256 * 0.0052 * 2 ** Math.floor(Math.log2(Math.max(0.05, kam.olc))) * 1.5) / (kam.olc * dpr))));
-    gl.uniform1f(u.uZaman, ((t / 1000) % 3600) * 1);
-    gl.uniform1f(u.uKar, ayar.mevsim ? kar : 0);
+    gl.uniform1f(u.uZaman, ayar.su ? (ortamT / 1000) % 3600 : 0);
+    gl.uniform1f(u.uKar, ayar.mevsim ? yil.kar : 0);
+    gl.uniform1f(u.uTon, ayar.mevsim ? yil.ton : 0);
     gl.uniform1f(u.uSuOynar, ayar.su ? 1 : 0.35);
     gl.uniform3f(u.uMasa, dogrusal(MASA[0]), dogrusal(MASA[1]), dogrusal(MASA[2]));
     bagla(1, tGenel, u.uIsikGenel);
@@ -1226,9 +1291,9 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.disable(gl.DEPTH_TEST);
     adlariCiz();
-    yollariCiz(t);
+    yollariCiz(ortamT);
     gl.enable(gl.DEPTH_TEST);
-    maketleriCiz(t);
+    maketleriCiz(ortamT);
     if (isinma.length) isitAdimi(t);
     gl.disable(gl.DEPTH_TEST);
     tabelalariCiz();
@@ -1236,7 +1301,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     gl.bindVertexArray(null);
     KARE.cizim++;
     kirli = false;
-    return { surer: gecisVar || Boolean(gecis) || inen > 0 || eksik > 0 || isinma.length > 0 };
+    return { surer: yil.surer || gecisVar || fetihler.size > 0 || Boolean(gecis) || yuklenecek.length > 0 || isinma.length > 0 };
   }
 
   return {
@@ -1265,6 +1330,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     ciz,
     kirli: () => kirli,
     kirlet: () => (kirli = true),
+    mevsimVer: (gun) => (ton = mevsimTonu(mevsimGunu(gun))),
     karVer: (k) => {
       if (Math.abs(k - kar) > 0.002) kirli = true;
       kar = k;
@@ -1298,12 +1364,15 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     dokum: () => ({
       surucu,
       kare: { ...KARE },
+      fetih: [...fetihler].map(([id, f]) => ({ id, x: f.cx, y: f.cy, pay: f.yaricap / f.r })),
       kamera: kam && { olc: kam.olc, egim: kam.egim },
       doseme: { bellek: dosemeler.size, inen, eksik },
       boya: bolge && { ...bolge, pikseller: [boyaHedef.w, boyaHedef.h] },
       adlar: adListesi.map((a) => ({ metin: a.metin, boy: a.boy * (kam?.olc ?? 1), gorunen: a.gorunen ?? 0, noktalar: a.noktalar })),
       tabela: tabelaListesi.length,
       maket: maketListesi.length,
+      turler: [...new Set(maketListesi.map((m) => m.tur))],
+      yukselen: maketListesi.filter((m) => m.yukselme < 1).map((m) => m.yapi),
       hata: gl.getError(),
       sayfa: [GX, GY, GW, GH],
     }),

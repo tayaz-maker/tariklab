@@ -11,6 +11,8 @@ import * as KAMERA from "../public/games/fetret/arayuz/kabartma/kamera.js";
 import { adYeri, parcalar, uzaklikHaritasi } from "../public/games/fetret/arayuz/kabartma/ad-yerlestir.js";
 import { ADAYLAR, UZAK_ADAYLAR, adayYeri, yerlestir } from "../public/games/fetret/arayuz/kabartma/tabela-yerlestir.js";
 import { MAKETLER, maketKoseleri } from "../public/games/fetret/arayuz/kabartma/maket.js";
+import { karPayi } from "../public/games/fetret/arayuz/kabartma/model.js";
+import { SON_GUN, tarihtenGune } from "../public/games/fetret/motor/cekirdek/gun.js";
 import * as GL from "../public/games/fetret/arayuz/kabartma/golgelendirici.js";
 
 const KOK = fileURLToPath(new URL("..", import.meta.url));
@@ -207,7 +209,7 @@ test("tabelalar: yazılar birbirine, işaretlere ve sayfadaki kutulara binmez; �
 
 // ---------------------------------------------------------------- maketler
 test("maketler: geometri sağlam, yere oturur, üçgen bütçesinde; güç rengi ve bayrak kumaşı işaretli", () => {
-  assert.deepEqual([...MAKETLER].sort(), ["asker", "bayrak", "istanbul", "kale", "kasaba", "kilise", "mancinik", "otag", "payitaht", "sehir"]);
+  assert.deepEqual([...MAKETLER].sort(), ["asker", "askerDev", "askerKucuk", "askerOrta", "bayrak", "bedesten", "burc", "cami", "duman", "gedik", "imaret", "istanbul", "kale", "kasaba", "kervansaray", "kilise", "kusatmaCadiri", "mancinik", "medrese", "mesale", "otag", "otagDev", "otagKucuk", "otagOrta", "payitaht", "saf", "sehir", "sur", "yanikTarla"]);
   for (const ad of MAKETLER) {
     const k = maketKoseleri(ad);
     assert.equal(k.length % 3, 0, ad);
@@ -217,7 +219,7 @@ test("maketler: geometri sağlam, yere oturur, üçgen bütçesinde; güç rengi
       assert.ok(v.every(Number.isFinite), `${ad}: sayı olmayan köşe`);
       assert.ok(Math.hypot(v[0], v[1]) < 1.75 && v[2] > -0.35 && v[2] < 1.6, `${ad}: köşe maketin dışında (${v.slice(0, 3).map((x) => x.toFixed(2))})`);
       yakin(Math.hypot(v[3], v[4], v[5]), 1, 0.02, `${ad}: normal`);
-      assert.ok([0, 128, 200, 255].includes(v[9]), `${ad}: renk işareti ${v[9]}`);
+      assert.ok(ad === "duman" ? v[9] === 64 : [0, 128, 200, 255].includes(v[9]), `${ad}: renk işareti ${v[9]}`);
     }
   }
   for (const ad of ["bayrak", "otag", "asker", "mancinik"])
@@ -231,13 +233,12 @@ test("maketler: geometri sağlam, yere oturur, üçgen bütçesinde; güç rengi
 });
 
 test("mevsim: kar kışın iner, yazın yoktur; adım adım değişir", async () => {
-  const govde = /export function karPayi\(gun\) (\{[\s\S]*?\n\})/.exec(kaynak("model"))[1];
-  const karPayi = new Function("gun", govde.slice(1, -1));
-  assert.equal(karPayi(0), 0, "1 Eylül");
-  assert.equal(karPayi(300), 0, "temmuz");
-  assert.equal(karPayi(140), 1, "ocak");
-  assert.equal(karPayi(140 + 360 * 7), 1, "yedi yıl sonra ocak");
-  for (let g = 0; g < 360; g++) {
+  for (let yil = 1402; yil <= 1413; yil++) {
+    assert.equal(karPayi(tarihtenGune(yil, 9, 1)), 0, "1 Eylül");
+    assert.equal(karPayi(tarihtenGune(yil, 7, 1)), 0, "temmuz");
+    assert.equal(karPayi(tarihtenGune(yil, 1, 15)), 1, "ocak");
+  }
+  for (let g = 0; g <= SON_GUN; g++) {
     const k = karPayi(g);
     assert.ok(k >= 0 && k <= 1);
     assert.ok(Math.abs(karPayi(g + 1) - k) <= 0.09, `${g}. gün: kar sıçramamalı`);
