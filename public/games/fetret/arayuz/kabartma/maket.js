@@ -4,6 +4,7 @@
 // Köşe: konum (3 kayan), normal (3 kayan), renk (4 bayt). Rengin alfası: 0 kendi rengi; 128 güç rengi (çadır);
 // 200 kendi renginde, 255 güç renginde rüzgârda dalgalanan kumaş (bayrağın kenarı ve gövdesi).
 
+import { ORDU_MODELLERI } from "./ordu.js";
 import { SEHIR_MODELLERI } from "./sehir.js";
 
 const TAS = [206, 194, 168];
@@ -304,40 +305,7 @@ const MODELLER = {
     g2.sur(-0.09, -0.11, 0.13, -0.11, 0.5, { kalin: 0.03 });
     for (const v of g2.k) g.k.push([v[0], v[1], v[2] + 0.2, ...v.slice(3)]);
   },
-  /** Ordugâh: güç renginde otağ, bez çadırlar, tuğlar ve sancak. */
-  otag(g) {
-    g.cadir(0, 0, 0.4, 0.66, [255, 255, 255], 128);
-    g.boru(0, 0, 0.2, 0.42, 0.42, 0.05, YALDIZ, { n: 12, ust: false });
-    for (const [x, y, r] of [
-      [-0.72, 0.18, 0.2],
-      [0.7, 0.3, 0.2],
-      [-0.5, -0.56, 0.18],
-      [0.52, -0.5, 0.18],
-      [0.02, 0.76, 0.18],
-      [-0.42, 0.68, 0.16],
-      [0.92, -0.14, 0.16],
-    ])
-      g.cadir(x, y, r, r * 1.6, BEZ);
-    for (const x of [-0.42, 0.44]) {
-      g.boru(x, 0.42, 0, 0.018, 0.014, 0.72, AHSAP, { n: 5 });
-      g.boru(x, 0.42, 0.5, 0.075, 0.03, 0.2, TUG, { n: 6 });
-      g.kubbe(x, 0.42, 0.72, 0.045, YALDIZ, { n: 6, kat: 2, basik: 1 });
-    }
-    g.bayrak(0.08, 0.52, 1.18, 0.6, 0.36);
-  },
-  /** Yürüyen kol: mızraklı askerler, önde sancak. x yönünde yürür. */
-  asker(g) {
-    const er = (x, y) => {
-      g.boru(x, y, 0, 0.058, 0.05, 0.2, [255, 255, 255], { n: 6, al: 128 });
-      g.kubbe(x, y, 0.2, 0.048, [214, 176, 142], { n: 6, kat: 2, basik: 1 });
-      g.boru(x, y, 0.235, 0.05, 0, 0.12, SIVA, { n: 6 });
-      g.boru(x + 0.055, y + 0.05, 0, 0.009, 0.009, 0.5, AHSAP, { n: 4 });
-      g.boru(x + 0.055, y + 0.05, 0.5, 0.018, 0, 0.07, [200, 206, 212], { n: 4 });
-    };
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) er(-0.62 + i * 0.22, -0.36 + j * 0.24);
-    er(0.42, 0);
-    g.bayrak(0.5, 0.02, 1.0, 0.52, 0.32);
-  },
+  ...ORDU_MODELLERI,
   /** Kuşatma: mancınık ve birkaç çadır. */
   mancinik(g) {
     g.kutu(0, 0, 0.05, 0.62, 0.3, 0.06, AHSAP);
