@@ -3861,3 +3861,8 @@ and saves are untouched. What was found and repaired:
 - "Son oynadığın" follows every way into a game (a shared link, a typed address, the way back), not only the shelf. Key `tariklab.portal.son` is unchanged.
 - A cover on Sources opens its game. The credits name Natural Earth and GeoNames for the two new maps.
 - Native follow-up: no.
+
+## 2026-12-31 — Build tools: two security patches
+
+- ws 8.23.1→8.23.4 (override) and js-yaml 4.3.2→4.3.3, for advisories published this month. Both are build tools; nothing of them reaches the browser.
+- Native follow-up: no.
