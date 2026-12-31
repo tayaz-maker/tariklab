@@ -4,6 +4,7 @@
 import type { Career, ConvoOpt, Hobiler, Npc, Player, World } from "../../core/types.ts";
 import { DAY, clockText, dateOf, dateText, dayOf, dowOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { priced, r2, tl } from "../../core/money.ts";
+import { isWinter } from "../../core/season.ts";
 import { hash, hashStr, rnd2 } from "../../core/rng.ts";
 import { areaName } from "../../world/district.ts";
 import { BITKILER, HOBILER, KURSLAR, MIKROFON, RAF1, RESIM_AD, SAKSI, SARKI, SOKAKTA, VERDI, type Bitki, type HobiId, type Kurs } from "../../world/play/hobi.ts";
@@ -111,6 +112,36 @@ export function calis(w: World, id: HobiId, el: number | null): string {
 
 // ---- in the street -----------------------------------------------------------------------------------------------------------------------------------------
 export const yakindakiler = (w: World, r = 7): Npc[] => w.npcs.filter((n) => visible(n) && Math.hypot(n.x - w.player.x, n.y - w.player.y) < r);
+/** The spot one stands at, a dozen steps wide: whoever passes there has heard this tune already. */
+const koseId = (w: World, x: number, y: number): string => `kose:${hashStr(`${w.place ?? ""}:${Math.floor(x / 12)}:${Math.floor(y / 12)}`)}`;
+/** How often this corner has heard it of late: each time counts one, and half of it is forgotten every night. */
+export function koseYuku(w: World, x: number, y: number): number {
+  const f = w.player.hobi?.f,
+    id = koseId(w, x, y);
+  return f?.[id] ? f[id] * 0.5 ** Math.max(0, dayOf(minuteOf(w)) - (f[`${id}:g`] ?? 0)) : 0;
+}
+/** What the street gives here and now, before a note is played, and why. Nought to one and a bit; the reasons are what the page says. */
+export function sokakHali(w: World, x = w.player.x, y = w.player.y): { taze: number; saat: number; hava: number; yorgun: number; neden: string[] } {
+  const p = w.player,
+    m = minuteOf(w),
+    tod = todOf(m),
+    load = koseYuku(w, x, y),
+    hafta = dowOf(m) >= 5,
+    today = p.hobi?.f.sokakGun === dayOf(m) ? (p.hobi.f.sokakN ?? 0) : 0,
+    taze = 1 / (1 + 0.55 * load),
+    saat = tod < hm(11, 30) ? 0.65 : tod < hm(14) ? 0.95 : tod < hm(16, 30) ? (hafta ? 1 : 0.75) : tod < hm(20, 30) ? 1.1 : 0.85,
+    islak = w.weather.kind === "rain" && m >= w.weather.to && m - w.weather.to < 90,
+    hava = islak ? 0.7 : isWinter(m) ? 0.75 : 1,
+    // two sets a day are a pleasure; after that the fingers count them
+    yorgun = Math.max(0, today - 1) * 0.07 + (p.energy < 45 ? 0.1 : 0);
+  const neden = [
+    load < 0.3 ? "köşe taze" : load < 1 ? "bu köşe seni biliyor" : "bu köşe seni ezberledi, başka köşe dene",
+    saat < 0.7 ? "herkes işine koşuyor" : saat < 0.8 ? "ölü saat" : saat > 1.05 ? "iş çıkışı kalabalığı" : "",
+    islak ? "yağmur yeni dindi" : hava < 1 ? "soğukta az duran olur" : "",
+    yorgun >= 0.14 ? "parmakların yoruldu" : yorgun ? "yorgunsun" : "",
+  ].filter(Boolean);
+  return { taze, saat, hava, yorgun, neden };
+}
 export function sokakWhy(w: World): string {
   const p = w.player,
     m = minuteOf(w);
@@ -120,7 +151,8 @@ export function sokakWhy(w: World): string {
   if (p.held || p.sleepUntil || w.convo) return "şimdi olmaz";
   if (todOf(m) < hm(10) || todOf(m) > hm(22, 30)) return "bu saatte dinleyen yok";
   if (isRaining(w, m)) return "saz ıslanır, sen de";
-  if (m - (hobiOf(w).f.sokakta ?? -1e9) < 180) return "parmakların dinlensin";
+  if (p.energy < 14) return "yorgunsun";
+  if (m - (hobiOf(w).f.sokakta ?? -1e9) < 120) return "parmakların dinlensin";
   return yakindakiler(w).length < 2 ? "burada kimse yok" : "";
 }
 export function sokakCal(w: World, el: number | null): string {
@@ -130,31 +162,53 @@ export function sokakCal(w: World, el: number | null): string {
     m = minuteOf(w),
     lv = kac(p, "muzik"),
     near = yakindakiler(w),
-    s = clamp(0.2 + lv * 0.115 + ((el ?? rnd2(w)) - 0.5) * 0.5 + (halOf(p) === "nese" ? 0.06 : halOf(p) === "utanc" ? -0.12 : 0), 0, 1),
-    n = Math.max(1, Math.round(near.length * (0.4 + s) + lv * 1.6 * s + Math.min(8, (p.un?.bakan ?? 0) / 400))),
-    got = r2(Math.round(n * (0.4 + s * 1.9) * 4) / 4),
-    how = s >= 0.62 ? "iyi" : s >= 0.34 ? "orta" : "kotu";
+    hal = sokakHali(w),
+    s = clamp(0.2 + lv * 0.115 + ((el ?? rnd2(w)) - 0.5) * 0.5 + (halOf(p) === "nese" ? 0.06 : halOf(p) === "utanc" ? -0.12 : 0) - hal.yorgun, 0, 1),
+    // who stops: whoever is about, less those who heard it here already, at this hour, in this weather
+    n = Math.max(1, Math.round((near.length * (0.55 + s * 0.8) + lv * 1.6 * s + Math.min(8, (p.un?.bakan ?? 0) / 400)) * hal.taze * hal.saat * hal.hava)),
+    // …and who puts a hand in a pocket: most listen for nothing
+    veren = Math.max(1, Math.round(n * (0.5 + s * 0.3))),
+    got = r2(Math.round(veren * (1.2 + s * 1.1) * 4) / 4),
+    how = s >= 0.62 ? "iyi" : s >= 0.34 ? "orta" : "kotu",
+    kose = koseId(w, p.x, p.y),
+    load = koseYuku(w, p.x, p.y),
+    day = dayOf(m);
   h.f.sokakta = m;
   h.f.sokak = (h.f.sokak ?? 0) + 1;
+  h.f.sokakN = (h.f.sokakGun === day ? (h.f.sokakN ?? 0) : 0) + 1;
+  h.f.sokakGun = day;
+  // a corner that has forgotten one is no longer kept in mind either
+  for (const k of Object.keys(h.f)) if (k.startsWith("kose:") && k.endsWith(":g") && day - h.f[k] > 6) {
+    delete h.f[k];
+    delete h.f[k.slice(0, -2)];
+  }
+  h.f[kose] = Math.round((load + 1) * 100) / 100;
+  h.f[`${kose}:g`] = day;
   p.done.sokakCal = h.f.sokak;
+  p.energy = Math.max(6, p.energy - 8);
   bump(p, "taninirlik", 0.3 + s);
   bump(p, "sosyallik", 0.5);
   bump(p, "moral", how === "iyi" ? 6 : how === "orta" ? 3 : -1);
-  p.done.restDay = dayOf(m);
+  p.done.restDay = day;
   for (const q of near.slice(0, 5)) q.rel.player = clamp((q.rel.player ?? 0) + (how === "kotu" ? 0.2 : 1.2), -100, 100);
   if (how === "iyi") duy(w, "eserin", "sokakta bir alkış");
   if (how === "kotu" && lv >= 2) duy(w, "rezil", "", 0.5);
-  const up = ilerle(w, "muzik", 8 + s * 8);
+  // an evening's third set teaches the fingers no more than the third hour at home does (calis above)
+  const oturus = h.f["g:muzik"] === day ? (h.f["n:muzik"] ?? 0) + 1 : 1,
+    up = ilerle(w, "muzik", (8 + s * 8) * (oturus === 1 ? 1 : oturus === 2 ? 0.55 : 0.25));
+  h.f["g:muzik"] = day;
+  h.f["n:muzik"] = oturus;
   hold(w, "hobi", 45);
-  // nobody has asked anybody for a paper, until somebody does
-  if (hash(w.seed, m, 9987) < 0.09 && near.length >= 4) {
+  // nobody has asked anybody for a paper, until somebody does; and somebody does where the same tune is heard every day
+  if (hash(w.seed, m, 9987) < Math.min(0.2, 0.05 + load * 0.03) && near.length >= 4) {
     p.money = Math.max(0, r2(p.money + got - 38));
     duy(w, "ceza");
     p.house.laf = priced(SOKAKTA.zabita[Math.floor(hash(w.seed, m, 9989) * 2)]) + up;
     return "Çalıyorsun…";
   }
   p.money = r2(p.money + got);
-  p.house.laf = SOKAKTA[how][Math.floor(hash(w.seed, m, 9991) * SOKAKTA[how].length)].replaceAll("{n}", String(n)).replaceAll("{p}", tl(got)) + up;
+  const why = hal.taze < 0.65 ? "kose" : hal.yorgun >= 0.14 ? "yorgun" : hal.hava < 1 ? "hava" : hal.saat < 0.8 ? "saat" : "";
+  p.house.laf = `${SOKAKTA[how][Math.floor(hash(w.seed, m, 9991) * SOKAKTA[how].length)].replaceAll("{n}", String(n)).replaceAll("{p}", tl(got))}${n > veren && how !== "kotu" ? ` ${SOKAKTA.veren.replace("{v}", String(veren))}` : ""}${why ? ` ${SOKAKTA.neden[why]}` : ""}${up}`;
   return "Çalıyorsun…";
 }
 
@@ -567,6 +621,7 @@ export function hobiDates(w: World): { id: string; m: number; title: string; not
   return out;
 }
 
+const buyuk = (t: string): string => t.charAt(0).toLocaleUpperCase("tr") + t.slice(1);
 // ---- the page ------------------------------------------------------------------------------------------------------------------------------------------------
 const pct = (v: number): string => `sonraki adım yüzde ${Math.round(v * 20) * 5}`;
 export function hobiSheet(w: World): Sheet {
@@ -594,7 +649,7 @@ export function hobiSheet(w: World): Sheet {
           }
           return [{ id: `sec:${i}`, label: `${i + 1}. saksı boş · bir şey ek`, ...(off ? { off } : {}) }];
         })] };
-        const extra = id === "muzik" ? [{ id: "elle:sokak", label: "Burada çal · 45 dk", ...((q) => (q ? { off: q } : {}))(sokakWhy(w)) }] : id === "resim" ? [{ id: "tuval", label: atHome(w) ? "Odayı çiz · 70 dk" : "Buranın resmini yap · 70 dk", ...((q) => (q ? { off: q } : {}))(resimWhy(w)) }] : [];
+        const extra = id === "muzik" ? [{ id: "elle:sokak", label: "Burada çal · 45 dk", ...((q) => (q ? { off: q } : { not: `${buyuk(sokakHali(w).neden.join(", "))}.` }))(sokakWhy(w)) }] : id === "resim" ? [{ id: "tuval", label: atHome(w) ? "Odayı çiz · 70 dk" : "Buranın resmini yap · 70 dk", ...((q) => (q ? { off: q } : {}))(resimWhy(w)) }] : [];
         return { title: d.ad, ...(id === "muzik" && h.sarki.length ? { note: `Şarkıların: ${h.sarki.map((s) => `“${s}”`).join(", ")}.` } : {}), actions: [...(id === "resim" ? [] : [{ id: `elle:${id}`, label: `${d.is} · 55 dk`, ...(off ? { off } : {}) }]), ...extra] };
       }),
       ...(h.f.sec !== undefined && !h.saksi[h.f.sec] ? [{ title: `${h.f.sec + 1}. saksıya ne ekilsin?`, actions: BITKILER.map((b) => ({ id: `ek:${h.f.sec}:${b.id}`, label: `${b.ad} · ${tl(b.tl)}`, not: b.not, ...(ayinda(b, m) ? {} : { off: "bu ay ekilmez" }) })) }] : []),

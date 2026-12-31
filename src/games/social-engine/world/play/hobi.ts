@@ -57,6 +57,14 @@ export const SOKAKTA = {
   iyi: ["{n} kişi durdu; biri çocuğunu omzuna aldı. Kutuda {p}.", "Bir teyze sözleri bildi, senden yüksek söyledi. {n} kişi ikinizi de dinledi. {p}.", "{n} kişi. Biri video çekti, biri ağladı; aynı kişi olabilir. Kutuda {p}."],
   orta: ["{n} kişi yavaşladı, yavaşlamak da bir şeydir. Kutuda {p}.", "Bir çocuk kutuya şeker attı. {p} ve bir şeker.", "Çaldın. Martılar kendi bildiğini söyledi. {p}."],
   kotu: ["Bir adam {p} bıraktı: \"Al evladım, bir şey ye, biraz dur.\"", "Akort kaçtı, bir kedi de kaçtı. {p}.", "Karşı pencere kapandı. Sıcakta. {p}."],
+  /** How many of them put a hand in a pocket, and why there were no more. */
+  veren: "{v} kişi elini cebine attı; gerisi başını salladı, o da bahşiş sayılıyor.",
+  neden: {
+    kose: "Aynı yüzler geçti; aynı türküye iki kere para vermezler. Yarın başka bir köşe.",
+    yorgun: "Son türküde parmakların senden önce eve gitti.",
+    hava: "Kaldırım ıslak, hava soğuk; duran az, geçen çok.",
+    saat: "Herkes bir yere yetişiyordu, türkü yetişemedi.",
+  },
   zabita: ["Zabıta geldi. \"İznin var mı?\" Saz sustu; saz izin bilmiyordu. ₺38 ceza yazıldı.", "İki zabıta bir türkü boyu bekledi, sonra makbuzu çıkardı. Kibar bir ₺38."],
 };
 /** What a picture of the street is called, by where the easel stood. */

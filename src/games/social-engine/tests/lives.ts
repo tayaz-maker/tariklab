@@ -27,6 +27,9 @@ import { TURFS } from "../world/crime/turf.ts";
 import { handValue, racesOf, RACE_TIMES } from "../sim/play/gamble.ts";
 import { BIO } from "../world/lines.ts";
 import { SERVICES, SPOTS, VENUES, buildingById, homeSpots, isHome, isOpenAt } from "../world/map.ts";
+import { visible } from "../sim/people/npc.ts";
+import { FURN, unpackAll } from "../sim/family/house.ts";
+import { aletVar, calisWhy, hobiOf, hobiPress, kac, sokakHali, sokakWhy } from "../sim/play/hobi.ts";
 import { subeYeri } from "../sim/work/subeyeri.ts";
 import { subeEngeli, subeOf } from "../sim/work/sube.ts";
 import { advertise, buyFix, freeRoom, placeFor, setUpCost, shelfRoom, shopWhy } from "../sim/work/shop.ts";
@@ -40,11 +43,13 @@ import { ITEMS, ORIGINS } from "../world/people.ts";
 import { learnPerk, perkBlock } from "../sim/rpg.ts";
 import { beginPass, passMinute, passTo, resumePass } from "../sim/time/pass.ts";
 
-export type Path = "durust" | "ticaret" | "suc" | "kumar" | "karisik" | "duzen" | "kariyer" | "diploma" | "esnaf" | "bagimli" | "birakan";
+export type Path = "durust" | "ticaret" | "suc" | "kumar" | "karisik" | "duzen" | "kariyer" | "diploma" | "esnaf" | "bagimli" | "birakan" | "muzik" | "calgici" | "aksam";
 export const PATHS: Path[] = ["durust", "ticaret", "suc", "kumar", "karisik"];
 /** Beside the five that are balanced against each other: a life in which nothing is done but to let time go by, three with a post, a school or a
- *  shop, and two with a post by day and a bottle in the evening: one goes on with it, one puts it down after two months. */
-export const EXTRA: Path[] = ["duzen", "kariyer", "diploma", "esnaf", "bagimli", "birakan"];
+ *  shop, two with a post by day and a bottle in the evening: one goes on with it, one puts it down after two months; and three with a saz: one plays
+ *  whenever the street will listen and does odd jobs between, one lives by nothing else once the first tune holds, one lets the working day go by
+ *  as "duzen" does and plays in the evenings. */
+export const EXTRA: Path[] = ["duzen", "kariyer", "diploma", "esnaf", "bagimli", "birakan", "muzik", "calgici", "aksam"];
 
 export type Result = {
   path: Path;
@@ -89,6 +94,9 @@ const TRAITS: Record<Path, [string[], Record<string, number>]> = {
   esnaf: [["dilbaz", "tutumlu"], { karizma: 2, zihin: 1 }],
   bagimli: [["sabirli", "tutumlu"], { karizma: 1, zihin: 2 }],
   birakan: [["sabirli", "tutumlu"], { karizma: 1, zihin: 2 }],
+  muzik: [["sabirli", "tutumlu"], { beden: 1, karizma: 1, maske: 1 }],
+  calgici: [["sabirli", "tutumlu"], { beden: 1, karizma: 1, maske: 1 }],
+  aksam: [["sabirli", "tutumlu"], { beden: 1, karizma: 1, maske: 1 }],
 };
 /** Which steps of the skill tree each path takes first. */
 const WANTS: Record<Path, string[]> = {
@@ -103,6 +111,9 @@ const WANTS: Record<Path, string[]> = {
   birakan: ["akil", "nefes", "pazarlik", "tatlidil", "hesap", "inat"],
   esnaf: ["nefes", "hesap", "pazarlik", "akil", "tatlidil", "inat"],
   duzen: ["nefes", "hesap", "pazarlik", "akil", "tatlidil", "inat"],
+  muzik: ["nefes", "hesap", "pazarlik", "akil", "tatlidil", "inat"],
+  calgici: ["nefes", "hesap", "pazarlik", "akil", "tatlidil", "inat"],
+  aksam: ["nefes", "hesap", "pazarlik", "akil", "tatlidil", "inat"],
 };
 
 export class Life {
@@ -1139,28 +1150,100 @@ export function esnaf(l: Keeper): void {
   }
 }
 
-/** Sets the day once, for as much work as fits into it, and lets the months go by; whatever stops them is waved on. */
-export function duzen(l: Life): void {
-  const { w, p } = l;
+/** The day set once, for as much work as fits into it. */
+function kur(p: Player): void {
   Object.assign(p.routine, { work: { k: "cikar", from: hm(8), to: hm(18), days: 127 }, food: "ucuz", sport: { k: "yok", days: 0 }, free: "ev", invite: "git", pays: true, quiet: ["selam", "mesaj", "para", "saglik"] });
+}
+/** Days go by by themselves until then; whatever stops them is waved on. */
+function gecsin(l: Life, to: number): void {
+  const { w, p } = l,
+    pass = beginPass(w, Math.min(l.end, to));
+  while (minuteOf(w) < pass.to && !w.over) {
+    const stops = passMinute(w, pass);
+    l.minute();
+    if (!stops.length) continue;
+    for (const s of stops) {
+      const q = p.phone.msgs.find((x) => x.id === s.msg);
+      if (q?.kind === "borc") answer(w, q.id, "yok");
+    }
+    if (p.rpg.points) for (const k of WANTS.duzen) if (!perkBlock(p, k)) learnPerk(w, k);
+    resumePass(w, pass);
+  }
+}
+/** Sets the day once and lets the months go by. */
+export function duzen(l: Life): void {
+  kur(l.p);
+  while (!l.done) gecsin(l, passTo(l.w, "ay"));
+}
+/** The same working day, but the evenings are one's own: a saz, and wherever people stand. */
+export function aksam(l: Calan): void {
+  kur(l.p);
   while (!l.done) {
-    const pass = beginPass(w, Math.min(l.end, passTo(w, "ay")));
-    while (minuteOf(w) < pass.to && !w.over) {
-      const stops = passMinute(w, pass);
-      l.minute();
-      if (!stops.length) continue;
-      for (const s of stops) {
-        const q = p.phone.msgs.find((x) => x.id === s.msg);
-        if (q?.kind === "borc") answer(w, q.id, "yok");
-      }
-      if (p.rpg.points) for (const k of WANTS.duzen) if (!perkBlock(p, k)) learnPerk(w, k);
-      resumePass(w, pass);
+    gecsin(l, dayOf(l.m) * DAY + (l.tod < hm(18, 5) ? 0 : DAY) + hm(18, 5));
+    while (!l.done && l.tod >= hm(18) && l.tod < hm(22, 30)) if (!l.needs() && !l.get() && !l.play() && !l.practise()) for (let i = 0; i < 10 && !l.away; i++) l.tick();
+  }
+}
+
+/** Buys a saz with the first money to spare, learns behind a closed door, then plays where people stand. */
+export class Calan extends Life {
+  /** How well the little game in the street goes under this hand (ui/play/el.ts); nothing: as it comes. */
+  el: number | null = null;
+  /** The instrument, from the shop's page to its place in the room. */
+  get(): boolean {
+    const { w, p } = this;
+    if (aletVar(p, "muzik")) return false;
+    if (p.house.box.includes("saz")) {
+      const d = VENUES.find((v) => v.id === homeId(w))!.door!.in;
+      if (this.travel(d[0] + 0.5, d[1] + 0.5, 120)) this.getOff(), unpackAll(w);
+      return true;
+    }
+    if (!p.house.orders.some((o) => o.k === "saz") && p.money + p.fin.bank > FURN.saz.price + 160) this.book("saz", () => hobiPress(w, "getir:saz"));
+    return false;
+  }
+  /** Two hours a day at most: the third teaches next to nothing. */
+  practise(): boolean {
+    const { w, p } = this,
+      h = hobiOf(w);
+    if (!aletVar(p, "muzik") || kac(p, "muzik") >= 5 || p.energy < 40 || (h.f["g:muzik"] === dayOf(this.m) && (h.f["n:muzik"] ?? 0) >= (kac(p, "muzik") ? 1 : 2))) return false;
+    if (this.tod < hm(8) || this.tod >= hm(22)) return false;
+    const d = VENUES.find((v) => v.id === homeId(w))!.door!.in;
+    if (!this.travel(d[0] + 0.5, d[1] + 0.5, 90)) return false;
+    this.getOff();
+    if (!this.goTo(d[0] + 0.5, d[1] + 0.5, 20) || calisWhy(w, "muzik")) return false;
+    hobiPress(w, "elle:muzik");
+    while (p.held === "hobi" && !this.done) this.tick();
+    return true;
+  }
+  /** To where most people stand, and the box open on the ground. */
+  play(): boolean {
+    const { w, p } = this,
+      quick = sokakWhy(w);
+    if (/sazın|önce evde|dinleyen|ıslanır|dinlensin|yorgun/.test(quick)) return false;
+    const out = w.npcs.filter((n) => visible(n) && Math.hypot(n.x - p.x, n.y - p.y) < 60),
+      crowd = (n: Npc): number => out.filter((q) => Math.hypot(q.x - n.x, q.y - n.y) < 7).length * sokakHali(w, n.x, n.y).taze,
+      to = out.map((n) => ({ n, v: crowd(n) - Math.hypot(n.x - p.x, n.y - p.y) / 30 })).sort((a, b) => b.v - a.v)[0];
+    if (!to || to.v < 2 || !this.travel(to.n.x, to.n.y, 60)) return false;
+    this.getOff();
+    if (sokakWhy(w)) return false;
+    this.book("sokakta müzik", () => hobiPress(w, `elle:sokak${this.el === null ? "" : `:${this.el}`}`));
+    while (p.held === "hobi" && !this.done) this.tick();
+    return true;
+  }
+}
+export function muzik(l: Calan): void {
+  while (!l.done) {
+    if (l.needs()) continue;
+    if (l.p.phone.gig || !(l.get() || l.play() || l.practise())) {
+      const only = l.path === "calgici" && kac(l.p, "muzik") >= 1;
+      // between two sets: where people are, not behind a door
+      if (only) l.goTo(20.5, 16.5, 30), [...Array(10)].forEach(() => l.away || l.tick());
+      else if (!l.wheels()) l.honestHour();
     }
   }
 }
 
 export function live(path: Path, seed: number, days: number): { l: Life; res: Result } {
-  const l = path === "ticaret" ? new Dealer(path, seed, days) : path === "suc" || path === "karisik" ? new Shady(path, seed, days) : path === "kumar" ? new Gambler(path, seed, days) : path === "esnaf" ? new Keeper(path, seed, days) : path === "bagimli" || path === "birakan" ? new Hooked(path, seed, days) : path === "kariyer" || path === "diploma" ? new Clerk(path, seed, days) : new Life(path, seed, days);
+  const l = path === "ticaret" ? new Dealer(path, seed, days) : path === "suc" || path === "karisik" ? new Shady(path, seed, days) : path === "kumar" ? new Gambler(path, seed, days) : path === "esnaf" ? new Keeper(path, seed, days) : path === "muzik" || path === "calgici" || path === "aksam" ? new Calan(path, seed, days) : path === "bagimli" || path === "birakan" ? new Hooked(path, seed, days) : path === "kariyer" || path === "diploma" ? new Clerk(path, seed, days) : new Life(path, seed, days);
   if (path === "durust") durust(l);
   else if (path === "ticaret") ticaret(l as Dealer);
   else if (path === "suc") suc(l as Shady);
@@ -1168,6 +1251,8 @@ export function live(path: Path, seed: number, days: number): { l: Life; res: Re
   else if (path === "duzen") duzen(l);
   else if (path === "kariyer" || path === "diploma" || path === "bagimli" || path === "birakan") kariyer(l as Clerk);
   else if (path === "esnaf") esnaf(l as Keeper);
+  else if (path === "aksam") aksam(l as Calan);
+  else if (path === "muzik" || path === "calgici") muzik(l as Calan);
   else karisik(l as Shady);
   return { l, res: l.finish() };
 }
