@@ -37,3 +37,14 @@ test("kuşatma: renkli çadırlar kenti sarar, gedik açılır ve burçlar düş
   assert.ok(son.find((m) => m.tur === "duman").boy > bas.find((m) => m.tur === "duman").boy);
   assert.deepEqual(ekler({ kale: 3 }).map((m) => m.tur), ["sur", "burc"]);
 });
+
+test("yıkım ve huzursuzluk: yaralar sarılınca duman ve meşaleler çekilir", () => {
+  for (const tur of ["yanikTarla", "duman"]) {
+    const boy = (yikim) => ekler({ yikim }).find((m) => m.tur === tur)?.boy;
+    assert.ok(boy(5) > boy(1) && boy(1) > boy(0.25));
+    assert.equal(boy(0), undefined);
+  }
+  const mesale = (huzursuzluk, asi = null) => ekler({ huzursuzluk, asi }).filter((m) => m.tur === "mesale").length;
+  assert.deepEqual([10, 7, 4, 1, 0].map((n) => mesale(n)), [3, 2, 1, 0, 0]);
+  assert.equal(mesale(3, { guc: 12 }), 4);
+});

@@ -95,6 +95,23 @@ export const SEHIR_MODELLERI = {
     };
     for (let i = 0; i < 10; i++) g.dort(sira(i, -1), sira(i, 1), sira(i + 1, 1), sira(i + 1, -1), [207, 198, 189], 64, [0, 0.25, 1]);
   },
+  yanikTarla(g) {
+    // Scorched furrows and charred fence posts, with a few embers along
+    // the edge. Raised slightly above ground to clear the relief.
+    g.kutu(0, 0, 0, 1.39, 0.89, 0.04, [69, 48, 35]);
+    for (let i = -2; i <= 2; i++) {
+      g.kutu(0, i * 0.17, 0.04, 1.37 - Math.abs(i) * 0.1, 0.09, 0.04, i % 2 ? [111, 79, 56] : [43, 37, 32]);
+      g.kutu(i * 0.22, 0.4, 0, 0.049, 0.05, i % 2 ? 0.19 : 0.12, GOLGE);
+      g.kutu(0.16 * i, 0.17 * (i % 3), 0.08, 0.1, 0.055, 0.019, [230, 83, 34]);
+    }
+    g.boru(-0.48, -0.24, 0, 0.059, 0.036, 0.43, GOLGE, { n: 5 });
+  },
+  mesale(g) {
+    g.boru(0, 0, 0, 0.036, 0.046, 0.51, GOLGE, { n: 6 });
+    g.boru(0, 0, 0.49, 0.068, 0.125, 0.13, TAS_KOYU, { n: 6 });
+    g.boru(0, 0, 0.62, 0.141, 0, 0.46, [255, 68, 9], { n: 6 });
+    g.boru(0, 0.079, 0.62, 0.075, 0, 0.29, [255, 210, 53], { n: 5 });
+  },
   burc(g) {
     kapi(g, 0.94, 0.26);
     for (const yan of [-1, 1]) {
@@ -103,6 +120,8 @@ export const SEHIR_MODELLERI = {
     }
   },
 };
+
+const MESALELER = [[0.72, 0.95], [-0.78, 0.86], [1.12, -0.08], [-0.88, -0.42]];
 
 export function sehirKur(maket, id, b, { x, y, maket: boy, payitaht, kasaba }, kusatma) {
   const cap = boy * (payitaht ? 1.16 : kasaba ? 0.87 : 1);
@@ -127,5 +146,16 @@ export function sehirKur(maket, id, b, { x, y, maket: boy, payitaht, kasaba }, k
       maket("kusatmaCadiri", x, y, boy * 0.75, kusatma.kim, { yakin: true, yan: [dx, dy, cap], don });
     }
     maket("duman", x, y, boy * (0.5 + 0.6 * oran), null, { yakin: true, yan: [0.52, 0.89, cap] });
+  }
+  if (b.yikim > 0) {
+    const hasar = Math.min(1, b.yikim / 5);
+    const yan = [-2.1, -1.06, cap];
+    maket("yanikTarla", x, y, boy * (0.45 + hasar * 0.56), null, { yakin: true, yan, don: -0.21 });
+    maket("duman", x, y, boy * (0.36 + hasar * 0.78), null, { yakin: true, yan });
+  }
+  const mesale = b.asi ? 4 : b.huzursuzluk >= 8 ? 3 : b.huzursuzluk >= 6 ? 2 : b.huzursuzluk >= 3 ? 1 : 0;
+  for (let i = 0; i < mesale; i++) {
+    const [dx, dy] = MESALELER[i];
+    maket("mesale", x, y, boy * 0.83, null, { yakin: true, yan: [dx, dy, cap] });
   }
 }

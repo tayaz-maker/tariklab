@@ -207,7 +207,7 @@ test("tabelalar: yazılar birbirine, işaretlere ve sayfadaki kutulara binmez; �
 
 // ---------------------------------------------------------------- maketler
 test("maketler: geometri sağlam, yere oturur, üçgen bütçesinde; güç rengi ve bayrak kumaşı işaretli", () => {
-  assert.deepEqual([...MAKETLER].sort(), ["asker", "bayrak", "bedesten", "burc", "cami", "duman", "gedik", "imaret", "istanbul", "kale", "kasaba", "kervansaray", "kilise", "kusatmaCadiri", "mancinik", "medrese", "otag", "payitaht", "sehir", "sur"]);
+  assert.deepEqual([...MAKETLER].sort(), ["asker", "bayrak", "bedesten", "burc", "cami", "duman", "gedik", "imaret", "istanbul", "kale", "kasaba", "kervansaray", "kilise", "kusatmaCadiri", "mancinik", "medrese", "mesale", "otag", "payitaht", "sehir", "sur", "yanikTarla"]);
   for (const ad of MAKETLER) {
     const k = maketKoseleri(ad);
     assert.equal(k.length % 3, 0, ad);
