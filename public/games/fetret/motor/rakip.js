@@ -136,13 +136,12 @@ export function seferEsigi(durum, veri, p, bolgeId, tahmin, ayar) {
 /** Kendi illeri üzerinden (boğaz açıksa boğazdan) iki il arasındaki konak sayısı. */
 function yolUzakligi(durum, veri, p, baslangic, hedefler) {
   if (hedefler.has(baslangic)) return 0;
-  const benim = new Set(bolgeleri(durum, p));
   const gorulen = new Map([[baslangic, 0]]);
   const kuyruk = [baslangic];
-  while (kuyruk.length) {
-    const simdi = kuyruk.shift();
+  for (let i = 0; i < kuyruk.length; i++) {
+    const simdi = kuyruk[i];
     for (const k of veri.komsu[simdi]) {
-      if (!benim.has(k.id) || gorulen.has(k.id)) continue;
+      if (durum.bolgeler[k.id].sahip !== p || gorulen.has(k.id)) continue;
       if (k.bogaz && !bogazAcik(durum, veri, p, k.bogaz)) continue;
       gorulen.set(k.id, gorulen.get(simdi) + 1);
       if (hedefler.has(k.id)) return gorulen.get(k.id);
@@ -340,11 +339,16 @@ function enGucluKomsuTehdidi(durum, veri, p) {
 }
 
 function karsiYakadaRakip(durum, veri, p) {
-  const benim = new Set(bolgeleri(durum, p).map((b) => veri.bolge[b].yaka));
-  if (benim.size !== 1) return false;
-  const yaka = [...benim][0];
-  if (bolgeleri(durum, p).some((b) => veri.bolge[b].donanma)) return false;
-  return serbestler(durum).some((q) => q !== p && bolgeleri(durum, q).length > 0 && bolgeleri(durum, q).every((b) => veri.bolge[b].yaka !== yaka));
+  const benim = bolgeleri(durum, p);
+  if (!benim.length) return false;
+  const yaka = veri.bolge[benim[0]].yaka;
+  if (benim.some((b) => veri.bolge[b].yaka !== yaka || veri.bolge[b].donanma)) return false;
+  for (const q of serbestler(durum)) {
+    if (q === p) continue;
+    const iller = bolgeleri(durum, q);
+    if (iller.length && iller.every((b) => veri.bolge[b].yaka !== yaka)) return true;
+  }
+  return false;
 }
 
 /**
@@ -376,13 +380,15 @@ export function divanBaglami(durum, veri, p) {
   const s = durum.sehzadeler[p];
   const gelir = hamGelir(durum, veri, p);
   const mevsimlik = gelirToplami(durum, veri, p);
-  const kapi = (saray) =>
-    veri.aktorSirasi.some((id) => {
-      const a = veri.aktor[id];
-      return a.bolge && veri.saray[saray].komsu.includes(a.bolge) && durum.aktorler[id].hayatta && durum.aktorler[id].sadakat[p] >= 54 && durum.bolgeler[a.bolge].sahip !== p;
-    });
+  // One pass over the actors serves every court bordering a friendly lord.
+  const yakin = new Set();
+  for (const id of veri.aktorSirasi) {
+    const il = veri.aktor[id].bolge;
+    if (il && durum.aktorler[id].hayatta && durum.aktorler[id].sadakat[p] >= 54 && durum.bolgeler[il].sahip !== p) yakin.add(il);
+  }
   const kapilar = {};
-  for (const id of Object.keys(veri.saray)) kapilar[id] = kapi(id);
+  for (const id of Object.keys(veri.saray)) kapilar[id] = veri.saray[id].komsu.some((il) => yakin.has(il));
+  const yasayan = yasayanlar(durum);
   return {
     gelir,
     bakim: s.asker * 0.12,
@@ -396,8 +402,8 @@ export function divanBaglami(durum, veri, p) {
     kota: s.durum === "hukumdar" ? askerKotasi(durum, veri, p) : 0,
     fiyat: divanFiyatlari(durum, veri, p, mevsimlik),
     kuskulu: serbestler(durum).some((q) => q !== p && (durum.sehzadeler[q].kin[p] ?? 0) >= 30 && veri.sehzade[q].beceri.entrika >= 5),
-    yasayan: yasayanlar(durum).length,
-    kinli: yasayanlar(durum).some((q) => q !== p && (s.kin[q] ?? 0) >= KIN_ESIGI),
+    yasayan: yasayan.length,
+    kinli: yasayan.some((q) => q !== p && (s.kin[q] ?? 0) >= KIN_ESIGI),
     kapilar,
     hedef: etkinHedef(durum, veri, p),
   };
@@ -593,7 +599,7 @@ export function yzDivanEylemi(durum, veri, p, haric = null) {
   let enPuan = 4;
   const baglam = divanBaglami(durum, veri, p);
   for (const e of gecerliEylemler(durum, veri, p, { sinif: "divan", baglam })) {
-    if (haric?.has(eylemAnahtari(e))) continue;
+    if (haric && haric.size !== 0 && haric.has(eylemAnahtari(e))) continue;
     const puan = divanPuani(durum, veri, p, e, baglam) + talepPrimi(durum, veri, p, e) + zarAralik(durum, 0, 4);
     if (puan > enPuan) {
       enPuan = puan;
@@ -615,11 +621,12 @@ export function yzKolKarari(durum, veri, p, hamle) {
   const liste = gecerliEylemler(durum, veri, p, { sinif: "serbest" });
   const ayir = liste.find((e) => e.tip === "kolAyir" && e.hedef === il);
   const topla = liste.find((e) => e.tip === "kolTopla" && e.hedef === il);
+  const ayriliyor = hamle && ["sefer", "intikal"].includes(hamle.tip) && hamle.hedef !== il;
+  if (!topla && !(ayriliyor && ayir)) return null;
   const merkez = merkezIl(durum, veri, p);
   const kardesTehdidi = il === merkez && merkezTehditleri(durum, veri, p, merkez).length > 0;
   const komsuTehdidi = ilFetihTehdidi(durum, veri, p, il);
   const tehdit = kardesTehdidi || komsuTehdidi;
-  const ayriliyor = hamle && ["sefer", "intikal"].includes(hamle.tip) && hamle.hedef !== il;
   if (ayriliyor && tehdit && ayir && !topla && Object.keys(s.kollar ?? {}).length < 2 && s.asker >= KOL.enAzOrdu + KOL.birim * 2) {
     if (hamle.tip !== "sefer") return ayir;
     // Sefer kolsuz ordu ile de tutuyor mu? (Geçici olarak askeri düşür, tahmini al, geri koy.)
