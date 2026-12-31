@@ -2,7 +2,23 @@ export type Risk = "Düşük" | "Orta" | "Yüksek" | "Çok Yüksek" | "Kritik";
 
 export type ItemKind = "weapon" | "armor" | "vehicle" | "luxury";
 
-export type NeighborhoodId = "eyup" | "tarlabasi" | "kadikoy" | "sultangazi";
+export type CityId =
+  | "istanbul" | "ankara" | "izmir" | "adana" | "bursa" | "kocaeli"
+  | "antalya" | "mersin" | "gaziantep" | "samsun" | "trabzon" | "diyarbakir";
+/** The quarters one can hold; the first four are İstanbul's, the rest stand in the order of src/game/ulke.ts. */
+export type NeighborhoodId =
+  | "eyup" | "tarlabasi" | "kadikoy" | "sultangazi"
+  | "cincin" | "siteler" | "mamak"
+  | "tepecik" | "kadifekale" | "karabaglar"
+  | "daglioglu" | "sakirpasa" | "gulbahcesi"
+  | "arabayatagi" | "duacinari"
+  | "gebze" | "derince"
+  | "zeytinkoy" | "kepez"
+  | "demirtas" | "sevketsumer"
+  | "duztepe" | "unaldi"
+  | "canik" | "bafra"
+  | "comlekci" | "moloz"
+  | "baglar" | "benusen";
 
 export type TabId =
   | "ben"

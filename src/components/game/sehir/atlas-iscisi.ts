@@ -2,8 +2,9 @@
  * The worker that draws the still parts of the map of Çete Savaşları. Only the newest wish of each kind counts: a view
  * somebody has already left is not drawn any more.
  */
-import { Cizer, type HaritaVeri } from "./harita-cizim";
+import { Cizer } from "./harita-cizim";
 import type { Is, Tur } from "./harita-ressam";
+import type { HaritaVeri } from "./ortak";
 
 interface Posta {
   veri?: HaritaVeri;
@@ -30,7 +31,11 @@ function ciz() {
   if (bekleyen.size) saat = self.setTimeout(ciz);
 }
 yol.onmessage = ({ data }) => {
-  if (data.veri) cizer = new Cizer(data.veri);
+  if (data.veri) {
+    // another sheet: what was wished for on the last one is not wanted any more
+    bekleyen.clear();
+    cizer = new Cizer(data.veri);
+  }
   if (!data.is) return;
   bekleyen.set(data.is.tur, data.is);
   saat ||= self.setTimeout(ciz);

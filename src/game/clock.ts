@@ -35,6 +35,7 @@ import { aramaSatiri, gunlukArama } from "./baglantilar";
 import { pickWorldEvent } from "./events";
 import { energyMax, staminaMax, rivalPressure, turfDefense } from "./formulas";
 import type { LogEntry, Market, Player, Rival } from "./types";
+import { sehirOf, semtAcik } from "./ulke";
 
 export function clockStamp(p: Player) {
   return ((p.gun - 1) * 24 + p.saat) * 60 + p.dakika;
@@ -120,7 +121,7 @@ export function applyTick(s: WorldSlice): WorldSlice {
     if (elapsed >= SEASON_DAYS) {
       const oldScore = Math.round(p.seasonScore);
       const bonus = Math.min(25000, 500 + oldScore);
-      const title = oldScore >= 80 ? "İstanbul'un babası" : "Sezon bitti";
+      const title = oldScore >= 80 ? sehirOf(p.neighborhood).unvan : "Sezon bitti";
       p.pendingSeasonCeremony = { score: oldScore, title, bonus };
       logs = pushLog(
         logs,
@@ -369,7 +370,8 @@ export function applyTick(s: WorldSlice): WorldSlice {
     hood: migrateHood(r.hood),
   }));
   for (const r of rivals) {
-    if (!r.alive) continue;
+    // whoever sits in a city that is still closed has not heard of the player
+    if (!r.alive || !semtAcik(p, r.hood)) continue;
     if (r.hospitalTicks > 0) {
       r.hospitalTicks -= 1;
       if (r.hospitalTicks <= 0) {
@@ -467,7 +469,7 @@ export function applyTick(s: WorldSlice): WorldSlice {
     p.cash > 400 &&
     Math.random() < (p.crew.includes("gozcu") ? 0.04 : 0.1)
   ) {
-    const live = rivals.filter((r) => r.hospitalTicks === 0);
+    const live = rivals.filter((r) => r.hospitalTicks === 0 && semtAcik(p, r.hood));
     if (live.length) {
       const r = pick(live);
       const take = Math.min(p.cash, Math.round(p.cash * 0.08) + randInt(200, 900));

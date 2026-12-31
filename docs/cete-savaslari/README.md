@@ -15,7 +15,8 @@ districts, police and rivals on a real clock. Turkish, English and Polish. 18+ a
 | The telephone | `telefon/`: ten apps (`uygulamalar.ts` lists them), opened with `?tel=<id>`. Bank, market, shop, cars, property, betting, contacts, messages, map, ledger |
 | The watch | `saat/`, reads `src/game/saat-olcum.ts`: pulse, blood pressure, oxygen, stress, tiredness, drink, smoke. It only measures; no rule reads it and nothing is saved |
 | The city | `sahne/` (camera, sky, light), `sehir/` (atlas; it is painted in a worker, leaf by leaf) |
-| Map data | `src/game/sehir-veri.ts`, simplified from OpenStreetMap by `scripts/cete/sehir-bake.py` (ODbL 1.0) |
+| Map data | `src/game/sehir-veri.ts`, simplified from OpenStreetMap by `scripts/cete/sehir-bake.py` (ODbL 1.0); `src/game/ulke-veri.ts`, from Natural Earth and GeoNames by `scripts/cete/ulke-bake.py`, loaded only when the Türkiye sheet is opened |
+| The country | `src/game/ulke.ts`: twelve cities, 29 quarters, what each quarter gives, who sits there. The city chosen at the start is open at once; from level 3 every level opens one more, the nearest to home first, the last at 13. A closed city has no jobs, no rivals' moves and no attacks. `yerel()` exchanges İstanbul's place words in shared texts. State: `turf` may lack quarters in an older save, `eksikRakipler` seats their owners |
 | Portraits, items, signs | `cizim/`, drawn in code; typefaces cut by `scripts/cete/yazi.py` |
 
 ## Look

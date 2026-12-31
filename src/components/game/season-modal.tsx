@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useDil } from "@/components/game/dil";
 import { Dugme } from "@/components/game/dugme";
+import { unvanDili } from "@/game/ulke";
 import { useGame } from "@/game/store";
 
 export function SeasonModal() {
@@ -24,8 +25,8 @@ export function SeasonModal() {
         <p>
           {d(
             `Skor ${skor}. Unvan: ${c.title}.`,
-            `Score ${skor}. Title: ${c.title === "İstanbul'un babası" ? "Father of Istanbul" : c.title === "Sezon bitti" ? "Season over" : c.title}.`,
-            `Wynik ${skor}. Tytuł: ${c.title === "İstanbul'un babası" ? "Ojciec Stambułu" : c.title === "Sezon bitti" ? "Koniec sezonu" : c.title}.`,
+            `Score ${skor}. Title: ${unvanDili(c.title, "en")}.`,
+            `Wynik ${skor}. Tytuł: ${unvanDili(c.title, "pl")}.`,
           )}
         </p>
         <p>

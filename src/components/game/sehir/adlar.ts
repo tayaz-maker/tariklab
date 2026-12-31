@@ -3,11 +3,10 @@
  * what the neighbours are called; coming closer it adds the quarters and the few places everybody knows.
  * Nothing that is written may cover something else: what matters more keeps its place, the rest waits.
  */
-import { SEHIR } from "@/game/sehir-veri";
 import type { Gorunum } from "./atlas";
 import { murekkep } from "./harita-cizim";
-import { coz, icinde, kutusu, SEMT_SIRA, type Renk } from "./ortak";
-import { ISARET, MAHALLE_ADI, SULAR, YERLER, type Isaret, type Uclu } from "./yerler";
+import { coz, icinde, kutusu, type Renk, type Sayfa } from "./ortak";
+import { ISARET, type Isaret, type Uclu } from "./yerler";
 
 export interface Harita extends Gorunum {
   readonly ucuyor: boolean;
@@ -21,7 +20,7 @@ export interface Kutucuk {
   y1: number;
 }
 
-type Tur = "oyun" | "ilce" | "mahalle" | "yer" | "deniz" | "kopru";
+type Tur = "oyun" | "sehir" | "ilce" | "mahalle" | "yer" | "deniz" | "kopru";
 const GENIS = '"Kara Genis"';
 const METIN = '"Kara Metin", system-ui, sans-serif';
 const arasi = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -36,6 +35,7 @@ interface Bicim {
 }
 const BICIM: Record<Tur, Bicim> = {
   oyun: { px: (s) => arasi(10.5 + 2 * s, 14, 19), yazi: (p) => `780 ${p}px ${GENIS}, ${METIN}`, renk: "#ffffff", ara: 0.07, buyuk: true },
+  sehir: { px: (s) => arasi(8 + 6 * s, 11, 16), yazi: (p) => `740 ${p}px ${GENIS}, ${METIN}`, renk: "#ffffff", ara: 0.03 },
   ilce: { px: (s) => arasi(9 + 1.4 * s, 12, 14), yazi: (p) => `620 ${p}px ${METIN}`, renk: "#a6a7ab", ara: 0.12, buyuk: true },
   mahalle: { px: (s) => arasi(9 + 1.1 * s, 12.5, 14), yazi: (p) => `620 ${p}px ${METIN}`, renk: "#ffffff", ara: 0 },
   yer: { px: (s) => arasi(9 + 1.1 * s, 12.5, 14), yazi: (p) => `640 ${p}px ${METIN}`, renk: "#dccba9", ara: 0 },
@@ -43,7 +43,7 @@ const BICIM: Record<Tur, Bicim> = {
   kopru: { px: () => 12.5, yazi: (p) => `620 ${p}px ${METIN}`, renk: "#b9b1a2", ara: 0 },
 };
 /** These stay with the map while it glides; the small ones wait until it stands. */
-const KALICI: ReadonlySet<Tur> = new Set(["oyun", "ilce", "deniz"]);
+const KALICI: ReadonlySet<Tur> = new Set(["oyun", "sehir", "ilce", "deniz"]);
 /** The console throws its shadow on the foot of the city; nothing is written there. */
 const DIP = 26;
 /** A sign: a round token this wide. */
@@ -52,13 +52,7 @@ const PUL = 24;
 const SENDE: Uclu = ["Sende", "Yours", "Twoje"];
 const HEPSI: Uclu = ["Tamamı sende", "All yours", "Całe twoje"];
 const RAKIPTE: Uclu = ["Rakipte", "Rival hands", "U rywali"];
-const SEMT_ADI: Record<string, { ad: Uclu; x: number; z: number }> = {
-  eyup: { ad: ["Eyüp", "Eyüp", "Eyüp"], x: 385.5, z: 377 },
-  tarlabasi: { ad: ["Tarlabaşı", "Tarlabaşı", "Tarlabaşı"], x: 420.5, z: 418.5 },
-  kadikoy: { ad: ["Kadıköy", "Kadıköy", "Kadıköy"], x: 507, z: 494 },
-  sultangazi: { ad: ["Sultangazi", "Sultangazi", "Sultangazi"], x: 331, z: 325 },
-};
-
+const KIDEM: Uclu = ["Kıdem", "Level", "Poziom"];
 interface Yazi {
   id: string;
   tur: Tur;
@@ -70,11 +64,14 @@ interface Yazi {
   /** How long a line fits on its ground and how much room is above and under it, in map units. */
   boy: number;
   kat: number;
-  /** Seen from here on, in pixels a map unit has. */
+  /** Seen from here on, in pixels a map unit has, and up to there. */
   yakin: number;
+  uzak: number;
   sira: number;
-  /** 1–4 for the districts of the game. */
+  /** Counted from 1 for the quarters of the game. */
   k: number;
+  /** The quarters a city has, counted like `k`. */
+  semtler: readonly number[];
   isaret?: Isaret;
   /** Other places on the same ground, for when its own is out of sight: x, z, room to each side. */
   baska?: { ev: { x: number; z: number; aci: number; boy: number; kat: number }; halka: Float32Array; nokta: readonly (readonly [number, number, number])[]; son: number };
@@ -127,6 +124,18 @@ const css = (r: readonly number[]) => `rgb(${r.map((v) => Math.round(v)).join(",
 const acilt = (r: readonly number[], k: number) => r.map((v) => v + (255 - v) * k);
 const yarim = (v: number) => Math.round(v * 2) / 2;
 
+/** Everything that is written on a sheet, what matters most first. */
+const yaz = (sayfa: Sayfa): Yazi[] =>
+  sayfa
+    .yazilar()
+    .map(({ parcalar, isaret, ...h }): Yazi => {
+      const y: Yazi = { aci: 0, boy: 0, kat: 0, yakin: 0, uzak: Infinity, k: 0, semtler: [], yer: 0, a: 0, hedef: 0, dx: 0, dy: 0, px: 0, ara: 0, ...h };
+      if (isaret) y.isaret = isaret as Isaret;
+      if (parcalar) y.baska = { ev: { x: y.x, z: y.z, aci: y.aci, boy: y.boy, kat: y.kat }, ...baskaYerler(parcalar, y.x, y.z), son: -1 };
+      return y;
+    })
+    .sort((a, b) => a.sira - b.sira);
+
 export class Adlar {
   dil: 0 | 1 | 2 = 0;
   sakin = false;
@@ -141,7 +150,8 @@ export class Adlar {
   private h = 0;
   private dpr = 1;
   private ctx: CanvasRenderingContext2D;
-  private kontrol: readonly number[] = [0, 0, 0, 0];
+  private kontrol: readonly number[] = [];
+  private kilit: readonly number[] = [];
   private benim: Renk = [1, 1, 1];
   private patron: readonly Renk[] = [];
   private imza = "";
@@ -149,23 +159,12 @@ export class Adlar {
   /** Pixels a map unit has in the view the names were set for. */
   private s = 1;
 
-  constructor(private canvas: HTMLCanvasElement) {
+  constructor(
+    private canvas: HTMLCanvasElement,
+    sayfa: Sayfa,
+  ) {
     this.ctx = canvas.getContext("2d")!;
-    const yap = (y: Partial<Yazi> & Pick<Yazi, "id" | "tur" | "ad" | "x" | "z" | "sira">): Yazi => ({
-      aci: 0, boy: 0, kat: 0, yakin: 0, k: 0, yer: 0, a: 0, hedef: 0, dx: 0, dy: 0, px: 0, ara: 0, ...y,
-    });
-    const ayni = (s: string): Uclu => [s, s, s];
-    this.yazilar = [
-      ...SEMT_SIRA.map((id, i) => yap({ id: `oyun:${id}`, tur: "oyun", sira: 0, k: i + 1, ...SEMT_ADI[id]! })),
-      ...YERLER.map((y) => yap({ id: `yer:${y.id}`, tur: "yer", ad: y.ad, x: y.x, z: y.z, isaret: y.isaret, yakin: y.sira === 1 ? 2.3 : 3.4, sira: y.sira === 1 ? 1 : 4 })),
-      ...SEHIR.ilce.map(([ad, , parcalar, [x, z, aci, boy, kat]]) =>
-        yap({ id: `ilce:${ad}`, tur: "ilce", ad: ayni(ad), x, z, aci, boy, kat, sira: 2, baska: { ev: { x, z, aci, boy, kat }, ...baskaYerler(parcalar as readonly (readonly (readonly number[])[])[], x, z), son: -1 } }),
-      ),
-      ...SEMT_SIRA.flatMap((id) =>
-        SEHIR.mahalle[id].map(([ad, pay, , [x, z]]) => yap({ id: `mahalle:${id}:${ad}`, tur: "mahalle", ad: MAHALLE_ADI[ad] ?? ayni(ad), x, z, yakin: 2.7, sira: 3 - (pay as number) })),
-      ),
-      ...SULAR.map((q, i) => yap({ id: `su:${i}`, tur: q.tur, ad: q.ad, x: q.x, z: q.z, aci: q.aci, yakin: q.yakin, sira: q.tur === "deniz" ? 5 : 6 })),
-    ].sort((a, b) => a.sira - b.sira);
+    this.yazilar = yaz(sayfa);
     // a canvas does not ask for the letters of the game by itself, and they may arrive after the map
     const harfler = "Aşk Ğİıłż";
     void Promise.all([`780 17px ${GENIS}`, `620 13px "Kara Metin"`].map((f) => document.fonts?.load(f, harfler)))
@@ -173,6 +172,11 @@ export class Adlar {
       .then(() => this.yenile());
   }
 
+  /** The names of another sheet. */
+  sayfaTak(sayfa: Sayfa) {
+    this.yazilar = yaz(sayfa);
+    this.yenile();
+  }
   /** Everything is written anew: other letters, another language. */
   yenile() {
     this.resimler.clear();
@@ -202,14 +206,15 @@ export class Adlar {
     this.kirli = true;
   }
 
-  durum(kontrol: readonly number[], benim: Renk, patron: readonly Renk[]) {
-    const imza = `${kontrol.map((k) => Math.round(k * 100))}|${benim}|${patron.flat()}`;
+  durum(kontrol: readonly number[], benim: Renk, patron: readonly Renk[], kilit: readonly number[] = []) {
+    const imza = `${kontrol.map((k) => Math.round(k * 100))}|${kilit}|${benim}|${patron.flat()}`;
     if (imza === this.imza) return;
     this.imza = imza;
     this.kontrol = kontrol;
+    this.kilit = kilit;
     this.benim = benim;
     this.patron = patron;
-    for (const k of [...this.resimler.keys()]) if (k.startsWith("oyun")) this.resimler.delete(k);
+    for (const k of [...this.resimler.keys()]) if (/^(oyun|sehir)/.test(k)) this.resimler.delete(k);
     this.kirli = true;
   }
 
@@ -246,7 +251,7 @@ export class Adlar {
   }
 
   private resim(y: Yazi): Resim {
-    const anahtar = `${y.id}|${this.dil}|${y.px}|${y.ara}|${y.aci}`;
+    const anahtar = `${y.id}|${this.dil}|${y.px}|${y.ara}|${y.aci}|${y.tur === "sehir" && this.s < 0.8}`;
     let r = this.resimler.get(anahtar);
     if (r) return r;
     if (this.resimler.size > 260) this.resimler.clear();
@@ -257,7 +262,7 @@ export class Adlar {
     x.font = b.yazi(y.px);
     const w1 = this.en(x, soz, y.ara);
     const alt = this.altYazi(y);
-    const px2 = yarim(arasi(y.px * 0.72, 12.5, 16));
+    const px2 = yarim(arasi(y.px * 0.72, y.tur === "sehir" ? 11 : 12.5, 16));
     const ALT = `660 ${px2}px ${METIN}`;
     x.font = ALT;
     const w2 = alt ? x.measureText(alt).width + px2 + 6 : 0;
@@ -294,13 +299,15 @@ export class Adlar {
       git((h, at) => x.fillText(h, at, taban));
     };
     x.font = b.yazi(y.px);
-    yaz(soz, (gw - w1) / 2, y.px * 0.86, b.renk, y.tur === "oyun" ? 5 : y.ara ? 3 : 3.6, y.ara);
+    yaz(soz, (gw - w1) / 2, y.px * 0.86, y.tur === "sehir" && this.kilit[y.semtler[0]! - 1] ? "#a99c84" : b.renk, y.tur === "oyun" || y.tur === "sehir" ? 5 : y.ara ? 3 : 3.6, y.ara);
     if (alt) {
       x.font = ALT;
       const sol = (gw - w2) / 2;
       const taban = y.px * 1.02 + px2 * 1.22;
       yaz(alt, sol + px2 + 6, taban, "#ffffff", 4);
-      this.kutuCiz(x, sol, taban - px2 * 0.96, px2, this.kontrol[y.k - 1] ?? 0, y.k - 1);
+      const no = y.tur === "sehir" ? y.semtler : [y.k];
+      if (this.kilit[no[0]! - 1]) this.kilitCiz(x, sol, taban - px2 * 0.96, px2);
+      else this.kutuCiz(x, sol, taban - px2 * 0.96, px2, no.reduce((n, k) => n + (this.kontrol[k - 1] ?? 0), 0) / no.length, no[0]! - 1);
     }
     // a leaning name covers a row of small boxes, not the big one around them
     const govde: Kutucuk[] = [];
@@ -320,7 +327,17 @@ export class Adlar {
 
   /** Who holds a district, in words. */
   private altYazi(y: Yazi) {
-    if (y.tur !== "oyun" || !this.kontrol.some((k) => k > 0)) return "";
+    if (y.tur === "sehir") {
+      const kilit = this.kilit[y.semtler[0]! - 1];
+      // from far away twelve names have to share the width of a hand
+      if (this.s < 0.8) return "";
+      if (kilit) return `${KIDEM[this.dil]} ${kilit}`;
+      const bende = y.semtler.filter((k) => (this.kontrol[k - 1] ?? 0) > 0.5).length;
+      return `${bende}/${y.semtler.length}`;
+    }
+    if (y.tur !== "oyun") return "";
+    if (this.kilit[y.k - 1]) return `${KIDEM[this.dil]} ${this.kilit[y.k - 1]}`;
+    if (!this.kontrol.some((k) => k > 0)) return "";
     const yuzde = Math.round((this.kontrol[y.k - 1] ?? 0) * 100);
     if (yuzde < 1) return RAKIPTE[this.dil];
     if (yuzde > 99) return HEPSI[this.dil];
@@ -367,6 +384,21 @@ export class Adlar {
     x.strokeStyle = k > 0.5 ? benim : rakip;
     x.lineWidth = 1.4;
     x.stroke();
+  }
+
+  /** A padlock instead of the arms: nobody is let in there yet. */
+  private kilitCiz(x: CanvasRenderingContext2D, sol: number, ust: number, b: number) {
+    const [m, g] = [sol + b / 2, b * 0.36];
+    x.lineWidth = 1.7;
+    x.strokeStyle = "#c9b389";
+    x.beginPath();
+    x.arc(m, ust + b * 0.42, b * 0.25, Math.PI, 0);
+    x.lineTo(m + b * 0.25, ust + b * 0.6);
+    x.moveTo(m - b * 0.25, ust + b * 0.42);
+    x.lineTo(m - b * 0.25, ust + b * 0.6);
+    x.stroke();
+    x.fillStyle = "#c9b389";
+    x.fillRect(m - g, ust + b * 0.52, g * 2, b * 0.52);
   }
 
   /** The token of a well known place. */
@@ -422,7 +454,7 @@ export class Adlar {
       k.x0 > A.x0 + 3 && k.x1 < A.x1 - 3 && k.y0 > A.y0 + 3 && k.y1 < A.y1 - dip && !dolu.some((q) => q !== haric && degiyor(k, q, 3));
 
     const koy = (y: Yazi) => {
-      if (s < y.yakin || !this.dizgi(y, s)) return false;
+      if (s < y.yakin || s >= y.uzak || !this.dizgi(y, s)) return false;
       const [px, py] = m.yansit(y.x, y.z);
       if (px < A.x0 - 60 || px > A.x1 + 60 || py < A.y0 - 60 || py > A.y1 + 60) return false;
       const r = this.resim(y);
@@ -494,6 +526,10 @@ export class Adlar {
       const k = y.boy * s;
       const dik = Math.max(0, y.kat * s - y.px) * 0.6;
       return [0, 0.12, -0.12, 0.2, -0.2].flatMap((u) => [0, dik, -dik].map((v) => [u * k * Math.cos(a) - v * Math.sin(a), u * k * Math.sin(a) + v * Math.cos(a)] as const));
+    }
+    if (y.tur === "sehir") {
+      const yan = gw / 2 + 5;
+      return [[0, 0], [0, -9], [0, 9], [yan, 0], [-yan, 0], [yan, -9], [-yan, -9], [yan, 9], [-yan, 9], [0, -18], [0, 18]];
     }
     if (y.tur === "oyun") return [[0, 0], [0, -8], [0, 8], [0, -16], [0, 16], [-22, 0], [22, 0], [-22, -16], [22, 16], [22, -16], [-22, 16], [0, -30], [0, 30], [-44, 0], [44, 0], [44, 24], [-44, -24], [0, -52], [0, 52], [70, 0], [-70, 0]];
     return [[0, 0], [0, -11], [0, 11], [-14, 0], [14, 0], [0, -20], [0, 20]];

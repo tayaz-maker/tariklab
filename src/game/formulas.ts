@@ -1,5 +1,6 @@
 import { clamp } from "@/lib/utils";
 import { CREW_MAP, HEALTH_MAX, ITEM_MAP } from "./data";
+import { SEMT_GUCU } from "./ulke";
 import type { CrewId, NeighborhoodId, Player, Rival, Risk, ShopItem } from "./types";
 
 
@@ -8,7 +9,7 @@ export function xpToNext(level: number) {
 }
 
 export function energyMax(level: number, neighborhood: NeighborhoodId) {
-  return 20 + level * 4 + (neighborhood === "tarlabasi" ? 4 : 0);
+  return 20 + level * 4 + (SEMT_GUCU[neighborhood]?.enerji ?? 0);
 }
 
 export function staminaMax(level: number) {
@@ -69,7 +70,7 @@ export function jobSuccessChance(player: Player, risk: Risk, missionId: string) 
   p += clamp(player.level * 0.012, 0, 0.12);
   const loadout = equippedBonuses(player);
   p += clamp((loadout.atk + loadout.def) / 900, 0, 0.08);
-  if (player.neighborhood === "eyup" && (missionId === "j101" || missionId === "j102")) {
+  if (SEMT_GUCU[player.neighborhood]?.is?.includes(missionId)) {
     p += 0.06;
   }
   const isi = player.isi ?? 0;
@@ -152,7 +153,7 @@ export function playerCombat(player: Player) {
     atk -= gun.attackBonus;
     jammed = true;
   }
-  if (player.neighborhood === "sultangazi") atk += 5;
+  atk += SEMT_GUCU[player.neighborhood]?.saldiri ?? 0;
   if (player.crew?.includes("tetik")) atk += 10;
   const homeTurf = player.turf?.[player.neighborhood] ?? 0;
   if (homeTurf >= 100) atk += 4;
@@ -160,7 +161,7 @@ export function playerCombat(player: Player) {
   else if (homeTurf >= 50) atk += 2;
   else if (homeTurf >= 25) atk += 1;
   const def =
-    4 + Math.floor(player.health * 0.12) + bonus.def + Math.floor(player.level * 1.5);
+    4 + Math.floor(player.health * 0.12) + bonus.def + Math.floor(player.level * 1.5) + (SEMT_GUCU[player.neighborhood]?.savunma ?? 0);
   return { atk, def, jammed };
 }
 

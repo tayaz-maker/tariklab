@@ -1,3 +1,4 @@
+import { semtAcik } from "./ulke";
 import { clamp, pick, randInt } from "@/lib/utils";
 import { CREW_MAP, EVENT_CHANCE, ESTATE_MAP, HEALTH_MAX } from "./data";
 import { energyMax, staminaMax } from "./formulas";
@@ -215,9 +216,9 @@ const TABLE: Ev[] = [
   },
   {
     weight: 2,
-    ok: (s) => s.rivals.some((r) => r.hospitalTicks === 0),
+    ok: (s) => s.rivals.some((r) => r.hospitalTicks === 0 && semtAcik(s.player, r.hood)),
     build: (s) => {
-      const live = s.rivals.filter((r) => r.hospitalTicks === 0);
+      const live = s.rivals.filter((r) => r.hospitalTicks === 0 && semtAcik(s.player, r.hood));
       const r = pick(live);
       return {
         rivals: s.rivals.map((x) =>

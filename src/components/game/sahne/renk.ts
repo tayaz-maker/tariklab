@@ -3,6 +3,7 @@
  * so an old save opens exactly as before and a new one stays readable by every earlier version.
  */
 import { useSyncExternalStore } from "react";
+import { SEHIRLER } from "@/game/ulke";
 import type { Renk } from "../sehir/ortak";
 
 export interface Boya {
@@ -34,8 +35,12 @@ const LACIVERT: Renk = [0.22, 0.52, 1];
 const FISTIK: Renk = [0.6, 0.86, 0.2];
 const TURKUAZ: Renk = [0.1, 0.85, 0.75];
 
-/** The four who hold the districts now; nobody wears the player's colour. */
+/** Whoever holds the quarters now, in the order of HOOD_IDS: neighbours differ, and nobody wears the player's colour. */
 export function patronRenkleri(boya: Boya): readonly Renk[] {
+  const dort = dortRenk(boya);
+  return SEHIRLER.flatMap((c, n) => c.semtler.map((_, i) => dort[(i + (n ? n : 0)) % 4]!));
+}
+function dortRenk(boya: Boya): readonly Renk[] {
   return [
     MOR,
     boya.id === "pembe" || boya.id === "kirmizi" ? TURKUAZ : GUL,

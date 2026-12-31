@@ -3,7 +3,9 @@ import { useLang, type Lang } from "@/lib/i18n";
 import { englishLog } from "@/game/cete-en-log";
 import { polishLog } from "@/game/cete-pl-log";
 import { formatStamp } from "@/game/clock";
+import { useGame } from "@/game/store";
 import type { LogEntry } from "@/game/types";
+import { yerel } from "@/game/ulke";
 import { formatCeteMoney, formatPolishLogMoney } from "@/game/cete-format";
 
 /** Rivals lean on the districts every few minutes; that belongs in the ledger, not over the screen each time. */
@@ -11,7 +13,7 @@ export const SIRADAN = / baskı kurdu\./;
 
 /** One line of the ledger in the reader's language. */
 export const logYazisi = (l: LogEntry, lang: Lang) =>
-  lang === "pl" ? formatPolishLogMoney(polishLog(l.text)) : lang === "en" ? englishLog(l.text) : l.text;
+  yerel(lang === "pl" ? formatPolishLogMoney(polishLog(l.text)) : lang === "en" ? englishLog(l.text) : l.text, useGame.getState().player?.neighborhood);
 
 export function LogPara({ l }: { l: LogEntry }) {
   const { lang } = useLang();

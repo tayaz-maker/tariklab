@@ -24,19 +24,15 @@ import {
   SEASON_DAYS,
   jobEnergyCost,
   portfolioTRY,
+  hoodName,
 } from "@/game/data";
+import { sehirOf } from "@/game/ulke";
 import { energyMax, lakap, staminaMax, xpToNext } from "@/game/formulas";
 import { useGame } from "@/game/store";
 import type { Player } from "@/game/types";
 import { useDil } from "@/components/game/dil";
 import { useLang } from "@/lib/i18n";
 
-const HOOD: Record<Player["neighborhood"], string> = {
-  eyup: "Eyüp",
-  tarlabasi: "Tarlabaşı",
-  kadikoy: "Kadıköy",
-  sultangazi: "Sultangazi",
-};
 const EN_AZ_MERMI = Math.min(...ALL_MISSIONS.map((m) => m.energyCost));
 
 /** A warning that folds away has been read by then. */
@@ -238,7 +234,7 @@ export function Hud({ player: gercek, klinige }: { player: Player; klinige: () =
         <div ref={kutu} className="cete-detay cete-kaydir">
           <p>{loadout}</p>
           <dl>
-            <Satir k={t("cete.hud.district", "Semt")} v={HOOD[player.neighborhood]} />
+            <Satir k={t("cete.hud.district", "Semt")} v={`${hoodName(player.neighborhood)}, ${sehirOf(player.neighborhood).name}`} />
             <Satir
               k={t("cete.hud.rank", "Kıdem")}
               v={`${player.level} · ${player.xp}/${xpToNext(player.level)} XP`}

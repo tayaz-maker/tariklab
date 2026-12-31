@@ -18,6 +18,7 @@ import {
 } from "@/game/baglantilar";
 import { canAct } from "@/game/clock";
 import { CREW, LIFE_KID_MAX, NEIGHBORHOODS, PARTNERS, ihanetSeviye } from "@/game/data";
+import { semtAcik } from "@/game/ulke";
 import { freeCrew } from "@/game/formulas";
 import { useGame } from "@/game/store";
 import type { Player } from "@/game/types";
@@ -251,7 +252,7 @@ function Rakipler({ player }: { player: Player }) {
   return (
     <>
       {rivals
-        .filter((r) => r.alive)
+        .filter((r) => r.alive && semtAcik(player, r.hood))
         .map((r) => {
           const hood = NEIGHBORHOODS.find((n) => n.id === r.hood)?.name ?? "";
           return (

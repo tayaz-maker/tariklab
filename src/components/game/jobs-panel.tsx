@@ -13,6 +13,7 @@ import { CONTRACT_MAP, ITEM_MAP, JOB_TIERS, jobEnergyCost } from "@/game/data";
 import { jobSuccessChance, missionCrewBlock, missionCrewNeed } from "@/game/formulas";
 import { buildOutcomeMoment, createMomentGate, type OutcomeMoment } from "@/game/outcome-moment";
 import { useGame } from "@/game/store";
+import { yerel } from "@/game/ulke";
 import type { Player, Risk } from "@/game/types";
 import { PL_CONTRACTS, PL_ITEMS, PL_JOBS, PL_JOB_TIERS } from "@/game/cete-pl";
 import { OutcomeMomentCard } from "./outcome-moment";
@@ -114,7 +115,7 @@ export function JobsPanel({ player, telefonda }: { player: Player; telefonda?: b
 
   const blocked = !canAct(player);
   const contract = player.contractId ? CONTRACT_MAP[player.contractId] : null;
-  const isAdi = (id: string, ad: string) => (pl ? PL_JOBS[id]?.name ?? phrase(ad) : phrase(ad));
+  const isAdi = (id: string, ad: string) => yerel(pl ? PL_JOBS[id]?.name ?? phrase(ad) : phrase(ad), ev);
   const esyaAdi = (id: string) =>
     pl ? PL_ITEMS[id]?.name ?? phrase(ITEM_MAP[id]?.name ?? id) : phrase(ITEM_MAP[id]?.name ?? id);
 
@@ -191,7 +192,7 @@ export function JobsPanel({ player, telefonda }: { player: Player; telefonda?: b
                 </div>
               </div>
               <p className="aciklama">
-                {pl ? PL_CONTRACTS[contract.id] ?? phrase(contract.text) : phrase(contract.text)}
+                {yerel(pl ? PL_CONTRACTS[contract.id] ?? phrase(contract.text) : phrase(contract.text), ev)}
               </p>
               <p className="soluk">
                 {t("cete.jobs.bonusDeadline", "İcraatı bitir, +{bonus} bonus. Yarın biter.", {
@@ -249,7 +250,7 @@ export function JobsPanel({ player, telefonda }: { player: Player; telefonda?: b
                         ) : null}
                       </div>
                     </div>
-                    <p className="aciklama">{pl ? PL_JOBS[m.id]?.desc ?? phrase(m.desc) : phrase(m.desc)}</p>
+                    <p className="aciklama">{yerel(pl ? PL_JOBS[m.id]?.desc ?? phrase(m.desc) : phrase(m.desc), ev)}</p>
                     {tier.tier === 1 && i === 0 && player.jobsDone < 3 ? (
                       <p className="cete-ilave">
                         {t("cete.jobs.starterHelp", "Çaylak defteri: önce pavyon çıkışı, sonra tombala. Mermi yetmezse saati geçir.")}
