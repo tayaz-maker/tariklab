@@ -1,5 +1,6 @@
 // FETRET kabartma haritası: oyunun durumundan sahne modeli (sahne.js `durum` girdisi). Hesap harita-tuval.js'in düz harita
 // için kurduğu modellerden çıkar (sınır türleri, ekler, işaretler): iki harita aynı şeyi söyler, yalnız çizimleri ayrıdır.
+import { mevsimGunu } from "./mevsim.js";
 import { sehirKur } from "./sehir.js";
 import { carpismaKur, orduMaket, yuruyenOrdular } from "./ordu.js";
 import { gelisleriIzle } from "./fetih.js";
@@ -11,9 +12,8 @@ const KILISELI = new Set(["bizans", "sirbistan", "eflak", "bogdan", "macaristan"
 const BOY = { payitaht: 8.6, sehir: 6.8, kasaba: 5.2, istanbul: 10.5, baskent: 6.5, otag: 6.6 };
 const KIZIL = [168, 48, 38];
 
-/** Yılın gününden kar payı (0-1). Gün 0 = 1 Eylül; yıl 360 gün. Kar kasım ortasında yükseklere düşer, mayısta çekilir. */
 export function karPayi(gun) {
-  const g = ((gun % 360) + 360) % 360;
+  const g = mevsimGunu(gun);
   const yumusak = (a, b) => {
     const t = Math.min(1, Math.max(0, (g - a) / (b - a)));
     return t * t * (3 - 2 * t);

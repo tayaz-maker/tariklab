@@ -1,3 +1,17 @@
+import { aydakiGunSayisi, gundenTarihe } from "../../motor/cekirdek/gun.js";
+
+// Map the game's Julian months onto the existing 30-day colour ramp.
+// Sample once per game day even while the camera is moving.
+let sonGun, sonDeger;
+export function mevsimGunu(gun) {
+  if (sonGun !== gun) {
+    const d = gundenTarihe(Math.floor(gun));
+    sonDeger = ((d.ay + 3) % 12 + (d.gun - 1) / aydakiGunSayisi(d.yil, d.ay)) * 30;
+    sonGun = gun;
+  }
+  return sonDeger;
+}
+
 // September is day zero. The colour is warm in autumn and cool green
 // after the thaw. Both ends of the year meet at the same summer colour.
 export function mevsimTonu(gun) {

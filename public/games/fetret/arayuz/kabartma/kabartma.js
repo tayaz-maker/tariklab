@@ -9,7 +9,7 @@
 //   3) Ülke adları, maketler (gölgeleriyle), en üstte tabelalar (yer adları, ordu kalkanları).
 // Veri ve resimler: scripts/fetret-arazi-uret.py. Kamera hesabı kamera.js, ad yeri ad-yerlestir.js.
 import earcut from "/vendor/earcut/earcut-3.2.3.min.mjs";
-import { mevsimGecisi, mevsimTonu } from "./mevsim.js";
+import { mevsimGecisi, mevsimGunu, mevsimTonu } from "./mevsim.js";
 import { murekkep } from "./fetih.js";
 import * as GL from "./golgelendirici.js";
 import { araziye, capali, egimAcisi, ekrana, gorunenKutu, kameraKur, KM_BIRIM } from "./kamera.js";
@@ -1325,7 +1325,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     ciz,
     kirli: () => kirli,
     kirlet: () => (kirli = true),
-    mevsimVer: (gun) => (ton = mevsimTonu(gun)),
+    mevsimVer: (gun) => (ton = mevsimTonu(mevsimGunu(gun))),
     karVer: (k) => {
       if (Math.abs(k - kar) > 0.002) kirli = true;
       kar = k;
