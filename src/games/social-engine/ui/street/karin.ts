@@ -10,7 +10,7 @@ import type { Mark } from "../citymap.ts";
 import { esc } from "../esc.ts";
 import { iconCanvas, iconUrl } from "../icons.ts";
 
-const satir = (q: Yemek): string => `<button type="button" data-yemek="${esc(q.id)}" class="${q.acik ? "acik" : ""}"><img class="ico" alt="" src="${iconUrl(q.gece ? "ay" : q.sicak ? "pisir" : "tokluk")}" /><span><b>${esc(q.ad)}</b><small>${esc(q.ne)} · ${q.tl ? tl(q.tl) : "bedava"} · tokluk +${q.doy}</small></span><em>${q.acik ? "Açık" : "Kapalı"}<small>${esc(q.saat)}</small></em></button>`;
+const satir = (q: Yemek): string => `<button type="button" data-yemek="${esc(q.id)}" class="${q.acik ? "acik" : q.birazdan ? "az" : ""}"><img class="ico" alt="" src="${iconUrl(q.gece ? "ay" : q.sicak ? "pisir" : "tokluk")}" /><span><b>${esc(q.ad)}</b><small>${esc(q.ne)} · ${q.tl ? tl(q.tl) : "bedava"} · tokluk +${q.doy}</small></span><em>${q.acik ? "Açık" : q.birazdan ? "Az sonra" : "Kapalı"}<small>${esc(q.saat)}</small></em></button>`;
 export function yemekListe(w: World): string {
   if (!allHere()) return "";
   const n = w.player.inv.erzak ?? 0, uzak = evdenUzak(w), b = erzakci(w).slice(0, 2);

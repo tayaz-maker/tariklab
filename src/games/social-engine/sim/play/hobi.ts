@@ -159,6 +159,7 @@ export function sokakWhy(w: World): string {
   if (m - (hobiOf(w).f.sokakta ?? -1e9) < 120) return "parmakların dinlensin";
   return yakindakiler(w).length < 2 ? "burada kimse yok" : "";
 }
+const CESARET = [0, 4, 4, 3.5, 1.5, 0];
 export function sokakCal(w: World, el: number | null): string {
   if (sokakWhy(w)) return "Olmaz.";
   const p = w.player,
@@ -172,7 +173,9 @@ export function sokakCal(w: World, el: number | null): string {
     n = Math.max(1, Math.round((near.length * (0.6 + s) + lv * 1.8 * s + Math.min(8, (p.un?.bakan ?? 0) / 400)) * hal.taze * hal.saat * hal.hava)),
     // …and who puts a hand in a pocket: most listen for nothing
     veren = Math.max(1, Math.round(n * (0.5 + s * 0.3))),
-    got = r2(Math.round(veren * (1.2 + s * 1.1) * 4) / 4),
+    // a beginner is given something for the courage of it, by whoever remembers being one; a master is not
+    cesaret = Math.round((CESARET[lv] ?? 0) * hal.taze * hal.hava * 4) / 4,
+    got = r2(Math.round(veren * (1.2 + s * 1.05) * 4) / 4 + cesaret),
     how = s >= 0.62 ? "iyi" : s >= 0.34 ? "orta" : "kotu",
     kose = koseId(w, p.x, p.y),
     load = koseYuku(w, p.x, p.y),
@@ -211,7 +214,7 @@ export function sokakCal(w: World, el: number | null): string {
     return "Çalıyorsun…";
   }
   p.money = r2(p.money + got);
-  const why = hal.taze < 0.65 ? "kose" : hal.yorgun >= 0.14 ? "yorgun" : hal.hava < 1 ? "hava" : hal.saat < 0.8 ? "saat" : "";
+  const why = hal.taze < 0.65 ? "kose" : hal.yorgun >= 0.14 ? "yorgun" : hal.hava < 1 ? "hava" : hal.saat < 0.8 ? "saat" : cesaret >= 3 ? "acemi" : "";
   p.house.laf = `${SOKAKTA[how][Math.floor(hash(w.seed, m, 9991) * SOKAKTA[how].length)].replaceAll("{n}", String(n)).replaceAll("{p}", tl(got))}${n > veren && how !== "kotu" ? ` ${SOKAKTA.veren.replace("{v}", String(veren))}` : ""}${why ? ` ${SOKAKTA.neden[why]}` : ""}${up}`;
   return "Çalıyorsun…";
 }

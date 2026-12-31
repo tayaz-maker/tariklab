@@ -8,7 +8,7 @@ import { ITEMS } from "../../world/people.ts";
 import { BUILDINGS, SERVICES, SPOTS, homeSpots, isHere } from "../../world/district.ts";
 import { semtOf } from "../../world/areas/index.ts";
 import { BUFE, BUFE_ZAM, DOLAP_BOS, PENCERE } from "../../world/street/karin.ts";
-import type { Action, View } from "../money/finance.ts";
+import type { Action, Group, View } from "../money/finance.ts";
 import { fromPurse } from "../money/estate.ts";
 import { kapali, yenir } from "../play/mekan.ts";
 import { clamp } from "../people/told.ts";
@@ -21,6 +21,7 @@ import { KIND_OF, atWork, priceFor, tillOf } from "../work/errands.ts";
 import { street } from "../work/shop.ts";
 import { burasi, evdenUzak, ulkesi } from "../yer.ts";
 import { groceryPrice } from "./selvili.ts";
+import { nobette } from "./tezgah.ts";
 
 export type Yemek = {
   id: string; ad: string; x: number; y: number;
@@ -28,6 +29,8 @@ export type Yemek = {
   ne: string; tl: number; doy: number; sicak: boolean;
   /** "10:00–22:00", and whether somebody serves one this minute. */
   saat: string; acik: boolean;
+  /** Within its hours, though whoever serves has just gone for a tea: one calls out (sim/street/tezgah.ts). */
+  birazdan?: true;
   npc?: string; svc?: string; opts?: string[]; gece?: true;
 };
 /** Fewer points than this are a bite, not a meal. */
@@ -66,7 +69,7 @@ export function yemekler(w: World): Yemek[] {
       t = tabak(n.job!.sells!.filter((i) => ITEMS[i].done === "ate" && (!ITEMS[i].cold || heatingSeason(m))).map((id) => ({ id, tl: priceFor(n, id, p, w) })), p.money)!, acik = atWork(n);
     out.push({
       id: `t:${till}`, ad: b?.name ?? buyuk(n.job!.label), x: acik ? n.x : s.x, y: acik ? n.y : s.y, ne: ITEMS[t.id].label, tl: t.tl, doy: -ITEMS[t.id].hunger, sicak: !!ITEMS[t.id].warm,
-      saat: saatleri(l.map((q) => [q.job!.start, q.job!.end])), acik, npc: n.id, opts: [`buy:${t.id}`],
+      saat: saatleri(l.map((q) => [q.job!.start, q.job!.end])), acik, ...(!acik && l.some((q) => nobette(q, m)) ? { birazdan: true as const } : {}), npc: n.id, opts: [`buy:${t.id}`],
     });
   }
   for (const q of semtOf(burasi(w))?.mekanlar ?? []) {
@@ -79,7 +82,8 @@ export function yemekler(w: World): Yemek[] {
     const t = tabak(bufeMali(w).filter((id) => ITEMS[id].done === "ate").map((id) => ({ id, tl: bufeTl(w, id) })), p.money)!;
     out.push({ id: "bufe", ad: bufe.label.split(" · ")[0], x: bufe.x, y: bufe.y, ne: ITEMS[t.id].label, tl: t.tl, doy: -ITEMS[t.id].hunger, sicak: !!ITEMS[t.id].warm, saat: "24 saat", acik: true, svc: "bufe", gece: true });
   }
-  return out.sort((a, b) => Number(b.acik) - Number(a.acik) || uzak(w, a.x, a.y) - uzak(w, b.x, b.y));
+  const sira = (q: Yemek): number => (q.acik ? 2 : q.birazdan ? 1 : 0);
+  return out.sort((a, b) => sira(b) - sira(a) || uzak(w, a.x, a.y) - uzak(w, b.x, b.y));
 }
 /** Whether there is something to eat at home, and home is in this quarter. */
 export const evdeYemek = (w: World): boolean => !evdenUzak(w) && ((w.player.inv.erzak ?? 0) > 0 || !!w.player.mutfak?.dolap.some((d) => d.m >= minuteOf(w)));
@@ -104,7 +108,7 @@ export function erzakci(w: World): { ad: string; tl: number; saat: string; acik:
   for (const n of w.npcs) if ((n.area ?? "") === (w.place ?? "") && groceryPrice(n) && SPOTS[n.job!.spot!]) l.set(tillOf(n).replace(/\d$/, ""), [...(l.get(tillOf(n).replace(/\d$/, "")) ?? []), n]);
   return [...l.values()].map((q) => {
     const n = q.find(atWork) ?? q[0], s = SPOTS[n.job!.spot!], b = BUILDINGS.find((x) => s.x >= x.x0 && s.x < x.x1 && s.y >= x.y0 && s.y < x.y1), gun = q[0].job!.days;
-    return { ad: b?.name ?? "Pazaryeri", tl: r2(groceryPrice(n) * payRate(w.player) * street(w, "gida")), saat: `${gun === 2 ? "salı " : ""}${saatleri(q.map((x) => [x.job!.start, x.job!.end]))}`, acik: atWork(n), x: s.x, y: s.y, npc: n.id };
+    return { ad: b?.name ?? "Pazaryeri", tl: r2(groceryPrice(n) * payRate(w.player) * street(w, "gida")), saat: `${gun === 2 ? "salı " : ""}${saatleri(q.map((x) => [x.job!.start, x.job!.end]))}`, acik: atWork(n) || q.some((x) => nobette(x, minuteOf(w))), x: s.x, y: s.y, npc: n.id };
   }).sort((a, b) => Number(b.acik) - Number(a.acik) || a.tl - b.tl);
 }
 export const erzakGrup = (w: World): { title: string; note: string; lines: [string, string][]; actions: [] } => ({
@@ -140,15 +144,15 @@ export function askidan(w: World): string {
 export function bufeView(w: World): View {
   const p = w.player, m = minuteOf(w), yok = SERVICES.find((s) => s.id === "bufe" && isHere(s)), var_ = pl(w), ekmek = bufeTl(w, "simit"), why = askidaWhy(w);
   if (!yok) return { title: "Gece büfesi", sub: "", closed: "Bu semtte büfe yok.", lines: [], groups: [] };
+  const pencere: Group = { title: "Pencereden", actions: bufeMali(w).map((id): Action => ({ id: `al:${id}`, label: `${ITEMS[id].label} · ${tl(bufeTl(w, id))}`, not: ITEMS[id].hunger <= -DOYURAN ? `tokluk +${-ITEMS[id].hunger}${ITEMS[id].warm ? " · sıcak" : ""}` : ITEMS[id].warm ? "içini ısıtır, doyurmaz" : "susuzluğunu alır", ...(p.money < bufeTl(w, id) ? { off: "para yetmiyor" } : {}) })) },
+    askida: Group = { title: var_ ? "Ortak buzdolabı" : "Askıda ekmek", note: var_ ? "Yanı başında duruyor. Bırakan bırakır, alan alır." : "Parası olan bir fazlasını öder, olmayan alır.", actions: [
+      { id: "askidan", label: var_ ? "Dolaptan ye" : "Askıdan bir ekmek al", ...(why ? { off: why } : {}) },
+      { id: "as", label: `${var_ ? "Dolaba ekmek bırak" : "Askıya ekmek as"} · ${tl(ekmek)}`, ...(p.done.asti === dayOf(m) ? { off: "bugün astın" } : p.money < ekmek ? { off: "para yetmiyor" } : {}) },
+    ] };
   return {
     title: yok.label.split(" · ")[0], sub: PENCERE.sub[Math.floor(hash(w.seed, dayOf(m), 7732) * PENCERE.sub.length)], lines: [["Cebinde", tl(p.money)], ["Tokluk", `${Math.round(100 - p.hunger)}/100`]],
-    groups: [
-      { title: "Pencereden", actions: bufeMali(w).map((id): Action => ({ id: `al:${id}`, label: `${ITEMS[id].label} · ${tl(bufeTl(w, id))}`, not: ITEMS[id].hunger <= -DOYURAN ? `tokluk +${-ITEMS[id].hunger}${ITEMS[id].warm ? " · sıcak" : ""}` : "içini ısıtır, doyurmaz", ...(p.money < bufeTl(w, id) ? { off: "para yetmiyor" } : {}) })) },
-      { title: var_ ? "Ortak buzdolabı" : "Askıda ekmek", note: var_ ? "Yanı başında duruyor. Bırakan bırakır, alan alır." : "Parası olan bir fazlasını öder, olmayan alır.", actions: [
-        { id: "askidan", label: var_ ? "Dolaptan ye" : "Askıdan bir ekmek al", ...(why ? { off: why } : {}) },
-        { id: "as", label: `${var_ ? "Dolaba ekmek bırak" : "Askıya ekmek as"} · ${tl(ekmek)}`, ...(p.done.asti === dayOf(m) ? { off: "bugün astın" } : p.money < ekmek ? { off: "para yetmiyor" } : {}) },
-      ] },
-    ],
+    // whoever has nothing sees first what is there for them
+    groups: why ? [pencere, askida] : [askida, pencere],
   };
 }
 export function bufeAct(w: World, action: string): string {

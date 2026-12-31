@@ -64,6 +64,7 @@ export const SOKAKTA = {
     yorgun: "Son türküde parmakların senden önce eve gitti.",
     hava: "Kaldırım ıslak, hava soğuk; duran az, geçen çok.",
     saat: "Herkes bir yere yetişiyordu, türkü yetişemedi.",
+    acemi: "Yarısı türküye, yarısı cesaretine.",
   },
   zabita: ["Zabıta geldi. \"İznin var mı?\" Saz sustu; saz izin bilmiyordu. ₺38 ceza yazıldı.", "İki zabıta bir türkü boyu bekledi, sonra makbuzu çıkardı. Kibar bir ₺38."],
 };

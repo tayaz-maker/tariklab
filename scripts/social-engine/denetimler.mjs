@@ -53,6 +53,7 @@ import { tasinmaChecks } from "./tasinma.mjs";
 import { kayipChecks } from "./kayip.mjs";
 import { uzakChecks } from "./uzak.mjs";
 import { karakolChecks } from "./karakol.mjs";
+import { karinChecks } from "./karin.mjs";
 import { subeChecks } from "./sube.mjs";
 import { worstMust } from "./worst.mjs";
 import { dokunmaChecks, eskiGorunumChecks, eskiKayitChecks, hikayeChecks, masaustuChecks, oturumChecks } from "./oturum.mjs";
@@ -147,6 +148,8 @@ export const DENETIMLER = [
   ["kayip", 40, kayipChecks],
   ["uzak", 22, uzakChecks],
   ["karakol", 8, karakolChecks],
+  // hungry at noon, at three in the morning and without a kuruş; the list on the map, a counter, an empty cupboard (karin.mjs)
+  ["karin", 18, karinChecks],
   ["sube", 40, subeChecks],
   ["interruptions", 16, interruptionChecks],
   ["worst", 580, worstMust],

@@ -9,7 +9,7 @@ import { hash, hashStr } from "../../core/rng.ts";
 type Bos = { n: Npc; x: number; y: number; /** Due now; otherwise the hour at which they come. */ simdi: boolean; saat: number };
 const gunu = (n: Npc, gun: number): boolean => ((n.job!.days >> (((gun % 7) + 7) % 7)) & 1) === 1;
 /** Whose turn it is at this hour of this day; a night's work began the day before. */
-const nobette = (n: Npc, m: number): boolean => {
+export const nobette = (n: Npc, m: number): boolean => {
   const { start, end } = n.job!, tod = todOf(m), gun = dowOf(m);
   return start < end ? gunu(n, gun) && tod >= start && tod < end : (gunu(n, gun) && tod >= start) || (gunu(n, gun - 1) && tod < end);
 };

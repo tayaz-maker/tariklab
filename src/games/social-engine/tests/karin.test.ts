@@ -171,6 +171,11 @@ test("the warning comes in three steps, says where, and prefers one's own stove;
   assert.equal(askidaWhy(w), "");
   const yol = acikana(w);
   assert.deepEqual([yol.svc, yol.yer], ["bufe", "Askıda ekmek var"]);
+  // within its hours a shop is never called shut because somebody has gone for a tea
+  const n = w.npcs.find((q) => q.job?.spot === "w.lokanta")!;
+  Object.assign(n, { hidden: "away", act: { type: "idle", until: minuteOf(w) + 60 } });
+  const lokanta = yemekler(w).find((q) => q.id === "t:lokanta")!;
+  assert.ok(lokanta.acik || lokanta.birazdan, JSON.stringify(lokanta));
   const was = p.hunger;
   assert.match(serviceAct(w, "bufe", "askidan", 0), /\S/);
   assert.ok(p.hunger <= was - 40);
@@ -249,7 +254,7 @@ test("the counter is offered to whoever stands before it, and is shut with nobod
 });
 test("the window: what it sells, its price, how far it fills one; a save from before it knows nothing of it and opens as it was", async () => {
   for (const id of [FIRST, "adalar", "wola"]) {
-    const w = await there(id), p = w.player, l = serviceView(w, "bufe").groups[0].actions;
+    const w = await there(id), p = w.player, l = serviceView(w, "bufe").groups.find((g) => g.title === "Pencereden")!.actions;
     p.money = 100;
     assert.ok(l.length >= 5);
     for (const a of l) {

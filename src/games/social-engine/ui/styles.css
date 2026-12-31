@@ -464,6 +464,8 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .yemek small { display: block; font-size: 12.5px; font-weight: 600; color: #cfc4ec; }
 .yemek em { font-style: normal; font-weight: 800; text-align: right; }
 .yemek .acik em { color: #8fe8a4; }
+.yemek button.az { border-left-color: #ffc93f; color: #fff; }
+.yemek .az em { color: #ffd98a; }
 .place-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(166px, 1fr)); gap: 4px; }
 .place-row button { display: flex; align-items: center; gap: 6px; padding: 0 4px; text-align: left; font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
 .place-row .ico { width: 24px; height: 24px; }
