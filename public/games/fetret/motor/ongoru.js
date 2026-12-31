@@ -37,7 +37,7 @@ export function seferOngorusu(durum, veri, p, bolgeId) {
     if (q === p || !r.hayatta || r.durum === "tutsak" || r.emanet || r.asker < EN_AZ_SEFER_ASKERI) continue;
     if (ahitBul(sonrasi, p, q)) continue;
     if (!seferHedefleri(sonrasi, veri, q).some((h) => h.bolge === bolgeId && h.tur === "saldiri")) continue;
-    const t = seferTahmini(sonrasi, veri, q, bolgeId);
+    const t = seferTahmini(sonrasi, veri, q, bolgeId, null, false);
     if (t.oran >= SEFER_ONGORU.cevapOrani) cevap.push({ kim: q, oran: Math.round(t.oran * 100) / 100 });
   }
   cevap.sort((x, y) => y.oran - x.oran);
@@ -85,7 +85,7 @@ export function kardesNiyeti(durum, veri, p, kime = durum.oyuncu) {
   let enIyi = null;
   for (const h of seferHedefleri(durum, veri, p)) {
     if (h.tur !== "saldiri") continue;
-    const t = seferTahmini(durum, veri, p, h.bolge, "saldiri");
+    const t = seferTahmini(durum, veri, p, h.bolge, "saldiri", false);
     const esik = seferEsigi(durum, veri, p, h.bolge, t, {});
     if (t.oran < esik) continue;
     const puan = 22 + (Math.min(t.oran, 2.2) - esik) * 25 * (0.5 + k.saldirganlik) + hedefDegeri(durum, veri, p, h.bolge, {}) - (t.kusatmaGerekir ? 3 : 0) + (t.tip === "meydan" ? 8 + (durum.tur >= 24 ? 6 : 0) : 0);
