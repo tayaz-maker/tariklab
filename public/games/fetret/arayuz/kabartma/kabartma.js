@@ -9,6 +9,7 @@
 //   3) Ülke adları, maketler (gölgeleriyle), en üstte tabelalar (yer adları, ordu kalkanları).
 // Veri ve resimler: scripts/fetret-arazi-uret.py. Kamera hesabı kamera.js, ad yeri ad-yerlestir.js.
 import earcut from "/vendor/earcut/earcut-3.2.3.min.mjs";
+import { mevsimGecisi, mevsimTonu } from "./mevsim.js";
 import { murekkep } from "./fetih.js";
 import * as GL from "./golgelendirici.js";
 import { araziye, capali, egimAcisi, ekrana, gorunenKutu, kameraKur, KM_BIRIM } from "./kamera.js";
@@ -496,7 +497,8 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   let cerceveKirli = true;
   let bolge = null; // boya dokusunun örttüğü harita kutusu ve yoğunluğu
   let kam = null;
-  let kar = 0;
+  let kar = 0, ton = 0;
+  const mevsim = mevsimGecisi();
   let adListesi = [];
   let tabelaListesi = [];
   let maketListesi = [];
@@ -813,7 +815,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
           if (l2 === L && !d?.t && !d?.bozuk) eksik++;
           if (!d?.t) continue;
           d.son = t;
-          Object.assign(y, { doku: d.t, dokuKare: dosemeKutusu(l2, a, b), gecis: l2 === L ? Math.min(1, Math.max(0.01, (t - d.dogum) / GECIS_MS)) : 1 }); // ilk karede de sürüyor sayılır (0: döşeme yok)
+          Object.assign(y, { doku: d.t, dokuKare: dosemeKutusu(l2, a, b), gecis: ayar.gecis && l2 === L ? Math.min(1, Math.max(0.01, (t - d.dogum) / GECIS_MS)) : 1 }); // ilk karede de sürüyor sayılır (0: döşeme yok)
           break;
         }
         l.push(y);
@@ -1220,6 +1222,8 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   function ciz(v, t, { durgun = true } = {}) {
     if (olu) return { surer: false };
     kam = kameraOf(v);
+    const ortamT = ayar.gecis ? t : 0;
+    const yil = mevsim(t, kar, ton, ayar.gecis && ayar.mevsim);
     dosemeYukle(t);
     paletAdimi(t);
     fetihAdimi(t);
@@ -1249,8 +1253,9 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     const duzey = (birimPiksel) => Math.max(0, Math.log2(birimPiksel / (kam.olc * dpr)));
     // Dalga dokusu ekranda sabit boydadır (256 pikselin karosu ~96-192 CSS pikseli).
     gl.uniform4f(u.uDuzey, duzey(rRenkW / SAYFA[2]), duzey(256 * 0.031), duzey(rDenizW / SAYFA[2]), Math.max(0, Math.log2((256 * 0.0052 * 2 ** Math.floor(Math.log2(Math.max(0.05, kam.olc))) * 1.5) / (kam.olc * dpr))));
-    gl.uniform1f(u.uZaman, ((t / 1000) % 3600) * 1);
-    gl.uniform1f(u.uKar, ayar.mevsim ? kar : 0);
+    gl.uniform1f(u.uZaman, ayar.su ? (ortamT / 1000) % 3600 : 0);
+    gl.uniform1f(u.uKar, ayar.mevsim ? yil.kar : 0);
+    gl.uniform1f(u.uTon, ayar.mevsim ? yil.ton : 0);
     gl.uniform1f(u.uSuOynar, ayar.su ? 1 : 0.35);
     gl.uniform3f(u.uMasa, dogrusal(MASA[0]), dogrusal(MASA[1]), dogrusal(MASA[2]));
     bagla(1, tGenel, u.uIsikGenel);
@@ -1279,9 +1284,9 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.disable(gl.DEPTH_TEST);
     adlariCiz();
-    yollariCiz(t);
+    yollariCiz(ortamT);
     gl.enable(gl.DEPTH_TEST);
-    maketleriCiz(t);
+    maketleriCiz(ortamT);
     if (isinma.length) isitAdimi(t);
     gl.disable(gl.DEPTH_TEST);
     tabelalariCiz();
@@ -1289,7 +1294,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     gl.bindVertexArray(null);
     KARE.cizim++;
     kirli = false;
-    return { surer: gecisVar || fetihler.size > 0 || Boolean(gecis) || inen > 0 || eksik > 0 || isinma.length > 0 };
+    return { surer: yil.surer || gecisVar || fetihler.size > 0 || Boolean(gecis) || inen > 0 || eksik > 0 || isinma.length > 0 };
   }
 
   return {
@@ -1318,6 +1323,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     ciz,
     kirli: () => kirli,
     kirlet: () => (kirli = true),
+    mevsimVer: (gun) => (ton = mevsimTonu(gun)),
     karVer: (k) => {
       if (Math.abs(k - kar) > 0.002) kirli = true;
       kar = k;

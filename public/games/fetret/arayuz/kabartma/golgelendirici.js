@@ -69,6 +69,7 @@ uniform sampler2D uDalga;
 uniform float uGecis;
 uniform float uZaman;
 uniform float uKar;
+uniform float uTon;
 uniform float uSuOynar;
 uniform vec3 uMasa;
 
@@ -107,6 +108,8 @@ void main() {
       kar = smoothstep(karSiniri - 0.10, karSiniri + 0.34, km + (pur.b - 0.5) * 0.42 + (pur.r - 0.5) * 0.16 - (L - 1.0) * 0.16);
       kar *= smoothstep(0.0, 6.0, kiyi) * smoothstep(0.0, 0.12, uKar);
     }
+    vec3 mevsim = max(uTon, 0.0) * vec3(0.31, -0.09, -0.23) + max(-uTon, 0.0) * vec3(-0.14, 0.27, -0.06);
+    zemin *= 1.0 + mevsim;
     zemin = mix(zemin, vec3(0.86, 0.88, 0.92), kar * 0.90);
     r = isikla(zemin, L);
     // Siyasi boya: rengin üstüne yalnız ışık biner; sınıra yakın yer koyulaşır ve doygunlaşır.
@@ -118,6 +121,7 @@ void main() {
       float Lb = 1.0 + (L - 1.0) * 0.92;
       vec3 siyasi = isikla(P, Lb) + clamp(Lb - 1.0, 0.0, 1.0) * vec3(0.05, 0.044, 0.03);
       // Sahibin rengi karın altından da okunur.
+      siyasi *= 1.0 + mevsim * 0.24;
       siyasi = mix(siyasi, vec3(0.80, 0.82, 0.86) * mix(0.42, 1.05, clamp(L, 0.0, 1.0)), kar * 0.34);
       r = mix(r, siyasi, boya.a * mix(uGorunum.x, uGorunum.y, ic) * (1.0 - uGorunum.w));
     }

@@ -347,6 +347,7 @@ export function sahneKur(KB, B) {
     }
     maketTemel = temel.slice();
     yuruyen = a.yuruyen;
+    KB.mevsimVer(a.gun);
     for (const m of a.ekler) {
       if (!m.carpisma) maketTemel.push(m);
       else if (devam && KB.ayar.gecis) savaslar.push({ m, bas: t });
@@ -565,7 +566,7 @@ export function sahneKur(KB, B) {
     }
     // Belirme ve kaybolma 150 ms'de tamamlanır.
     const gecen = Math.min(0.1, Math.max(0, (t - sonT) / 1000));
-    const adim = gecen / 0.15;
+    const adim = KB.ayar.gecis ? gecen / 0.15 : 1;
     const suzul = 1 - Math.exp(-gecen / 0.055);
     sonT = t;
     let surer = false;
@@ -580,7 +581,7 @@ export function sahneKur(KB, B) {
       let g = gorunurluk.get(y.k.anahtar);
       if (!g) gorunurluk.set(y.k.anahtar, (g = { alfa: 0, dx: y.dx, dy: y.dy }));
       const uz = Math.hypot(y.dx - g.dx, y.dy - g.dy);
-      if (uz < 0.6 || g.alfa <= 0) [g.dx, g.dy] = [y.dx, y.dy];
+      if (!KB.ayar.gecis || uz < 0.6 || g.alfa <= 0) [g.dx, g.dy] = [y.dx, y.dy];
       else {
         g.dx += (y.dx - g.dx) * suzul;
         g.dy += (y.dy - g.dy) * suzul;
