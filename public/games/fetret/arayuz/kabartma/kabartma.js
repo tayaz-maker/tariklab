@@ -771,7 +771,8 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     d.son = t;
     return d;
   }
-  /** Karede bir döşeme yazılır: aynı anda inen altı döşemenin hepsi bir kareye binmesin. */
+  // Keep input responsive with one upload per moving frame. Once stationary,
+  // drain ready tiles in pairs to avoid redrawing the entire map for every tile.
   function dosemeYukle(t) {
     const sira = yuklenecek.shift();
     if (!sira) return;
@@ -1230,6 +1231,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     const ortamT = ayar.gecis ? t : 0;
     const yil = mevsim(t, kar, ton, ayar.gecis && ayar.mevsim);
     dosemeYukle(t);
+    if (durgun && yuklenecek.length) dosemeYukle(t);
     paletAdimi(t);
     fetihAdimi(t);
     if (kenarKirli) kenarCiz();
