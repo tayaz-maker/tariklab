@@ -9,7 +9,7 @@ import { maskeli } from "../core/genelge.ts";
 import { stillAt } from "../core/season.ts";
 import { SPOTS, isSheltered, venueAt, homeOfTier, homeSpots } from "../world/district.ts";
 import { PEOPLE } from "../world/people.ts";
-import { isGiysisi } from "./isgiysi.ts";
+import { isGiysisi, yabanciUsta } from "./isgiysi.ts";
 import { TOPS } from "./palette.ts";
 import { CH } from "./buildings.ts";
 import { bedroll, cot, sizeOf, type Dir, FEET, FH, FW, type Figure, type Pose, cat, dog, fallen, flare, halo, person, sleeper } from "./folk.ts";
@@ -65,7 +65,7 @@ export function brawlPose(w: World, x: number, y: number, t: number): Brawl | nu
 
 /** Queue neighbours, the player and animals in the room or on the street, and return the player's feet for the light and the iris. */
 export function queueActors(scene: Scene, fx: Fx, on: Cues, sealed: boolean): [number, number] {
-  const { w, f, t, m, season, day, openRoom, dark, raining, X, Y, seen, c, within, nodes, late, bright, glows } = scene;
+  const { w, f, t, m, tod, season, day, openRoom, dark, raining, X, Y, seen, c, within, nodes, late, bright, glows } = scene;
   const mine = (x: number, y: number): boolean => !!openRoom && venueAt(x, y) === openRoom;
   const fight = w.fight,
     [ppx, ppy] = f.at("player", w.player.x, w.player.y),
@@ -167,6 +167,8 @@ export function queueActors(scene: Scene, fx: Fx, on: Cues, sealed: boolean): [n
     if (day?.walk && spot?.t === "alay" && !moving) carried(ax, ay, Math.round(ph * 40));
     stand(n.id, look, ax, ay, n.fx, n.fy, { pose, step, elder: n.age >= 62, mark: f.marks?.[n.id], umb: raining && !isSheltered(ax, ay) && !sit && pose !== "fish", blink: (t / 3300 + ph * 9) % 1 < 0.045, low: sit ? 8 : 0 });
   }
+  const usta = openRoom && allHere() && !f.posed ? yabanciUsta(w, openRoom, tod) : null;
+  if (usta) stand(usta.id, usta.look, usta.x, usta.y, usta.fx, usta.fy, { pose: "work", step: [0, 2, 1, 2, 0, 0][Math.floor(t / 260) % 6], blink: (t / 3300) % 1 < 0.045 });
   // whoever shares the flat, or has come to stay in it
   if (openRoom?.id === homeOfTier(w.player.home.tier)) for (const q of w.player.house.folk ?? []) {
     const who = soulOf(w, q.id);

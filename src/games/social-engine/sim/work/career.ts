@@ -315,7 +315,7 @@ export function workDo(w: World): string {
     m = minuteOf(w),
     stop = workStop(w);
   if (!stop) return "";
-  if (Math.hypot(p.x - stop.x, p.y - stop.y) > 2.2) return `${stop.name} burası değil.`;
+  if (Math.hypot(p.x - stop.x, p.y - stop.y) > 2.7) return `${stop.name} burası değil.`;
   const own = !disarida(w);
   if (own && serviceCall(w)) return serviceDo(w);
   if (own && callNow(w)) return attend(w);

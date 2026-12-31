@@ -126,7 +126,12 @@ export async function damaChecks(browser, base, out) {
   // ---- by the minute ----
   await se(() => delete window.__se.world().taksi);
   await put(63.5, 25.6, { on: null, licence: { st: 3, at: 0 } }); // (it stands in front of the police station: with a licence, then)
-  await page.waitForTimeout(400);
+  // (whoever happens to stand on that very spot is spoken to first, as in any street: they have walked on)
+  await se(() => {
+    const w = window.__se.world(), p = w.player;
+    for (const n of w.npcs) if (!n.hidden && Math.hypot(n.x - p.x, n.y - p.y) < 3) Object.assign(n, { x: p.x + 9, path: [], pi: 0, goal: null });
+  });
+  await page.waitForFunction(() => window.__se.target()?.id.startsWith("kareli:"), null, { timeout: 5000 });
   await page.tap("#prompt");
   await page.waitForFunction(() => window.__se.world().player.on !== null, null, { timeout: 5000 });
   // about the helmet

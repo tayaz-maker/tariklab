@@ -26,6 +26,7 @@ import { bakkal, cayOcagi, daire, dukkan, lokanta } from "../../../oda.ts";
 import type { Semt } from "../../semt.ts";
 import { MEKANLAR } from "./besiktas.mekanlar.ts";
 import { MULK } from "./besiktas.mulk.ts";
+import { ev } from "../evler.yapilar.ts";
 import { YAPILAR } from "./besiktas.yapilar.ts";
 
 const uzakta = (label: string, s: number, e: number, days = WEEK) => hiddenJob(label, [75, 23], "bes.disarida", s, e, days);
@@ -66,19 +67,22 @@ export const semt: Semt = {
       { id: "bes.cay", name: "Köşe Demliği", x0: 16, y0: 3, x1: 22, y1: 9, floors: 2, res: [17, 9], venue: true, door: { out: [19, 9], in: [19, 8] } },
       { id: "bes.lokanta", name: "Düz Tabak Lokantası", x0: 22, y0: 3, x1: 29, y1: 9, floors: 2, res: [23, 9], venue: true, door: { out: [25, 9], in: [25, 8] } },
       { id: "bes.terzi", name: "Pens Terzisi", x0: 72, y0: 5, x1: 76, y1: 9, floors: 2, res: [74, 9] },
-      { id: "bes.berber", name: "Perde Berber", x0: 1, y0: 16, x1: 5, y1: 20, floors: 3, res: [3, 20] },
+      { id: "bes.berber", name: "Perde Berber", x0: 0, y0: 14, x1: 6, y1: 20, floors: 3, res: [3, 20], venue: true, door: { out: [3, 20], in: [3, 19] } },
       { id: "bes.sube", name: "Basamak İş Hanı", x0: 32, y0: 14, x1: 38, y1: 20, floors: 4, res: [33, 20], venue: true, door: { out: [35, 20], in: [35, 19] } },
-      { id: "bes.eczane", name: "Nar Eczanesi", x0: 38, y0: 16, x1: 42, y1: 20, floors: 3, res: [40, 20] },
-      { id: "bes.saglik", name: "Yel Sağlık Ocağı", x0: 102, y0: 15, x1: 106, y1: 20, floors: 2, res: [104, 20] },
+      { id: "bes.eczane", name: "Nar Eczanesi", x0: 38, y0: 14, x1: 44, y1: 20, floors: 3, res: [40, 20], venue: true, door: { out: [40, 20], in: [40, 19] } },
+      { id: "bes.saglik", name: "Yel Sağlık Ocağı", x0: 101, y0: 14, x1: 107, y1: 20, floors: 2, res: [104, 20], venue: true, door: { out: [104, 20], in: [104, 19] } },
       { id: "bes.bar", name: "Uzatma Bar", x0: 65, y0: 15, x1: 69, y1: 20, floors: 3, res: [67, 20] },
       { id: "bes.meyhane", name: "Son Dem Meyhanesi", x0: 69, y0: 16, x1: 73, y1: 20, floors: 3, res: [71, 20] },
       { id: "bes.karakol", name: "Beşiktaş Polis Merkezi", x0: 87, y0: 4, x1: 91, y1: 9, floors: 2 },
-      { id: "bes.lokma", name: "Katlı Lokma", x0: 5, y0: 16, x1: 9, y1: 20, floors: 2, res: [7, 20] },
-      { id: "bes.kahve", name: "İkinci Kahve", x0: 106, y0: 16, x1: 110, y1: 20, floors: 3, res: [108, 20] },
+      { id: "bes.lokma", name: "Katlı Lokma", x0: 6, y0: 16, x1: 9, y1: 20, floors: 2, res: [7, 20] },
+      { id: "bes.kahve", name: "İkinci Kahve", x0: 107, y0: 16, x1: 110, y1: 20, floors: 3, res: [108, 20] },
       { id: "bes.balik", name: "Tava Balık", x0: 110, y0: 15, x1: 114, y1: 20, floors: 3, res: [112, 20] },
       { id: "bes.butik", name: "İki Renk", x0: 114, y0: 16, x1: 118, y1: 20, floors: 3, res: [116, 20] },
     ],
     odalar: [
+      dukkan("berber", 0, 14, 6),
+      dukkan("saglik", 101, 14, 6),
+      dukkan("eczane", 38, 14, 6),
       dukkan("fanila", 38, 3, 6, "giysi"),
       dukkan("kitap", 50, 3, 6, "books"),
       bakkal(95, 3),
@@ -89,13 +93,16 @@ export const semt: Semt = {
       dukkan("sube", 32, 14, 6, "kutu"),
     ],
     props: [
+      ["mal", 0, 18, 206], ["mal", 0, 16, 207],
+      ["mal", 101, 19, 203], ["mal", 102, 19, 204], ["mal", 106, 14, 207],
+      ["mal", 38, 18, 206], ["mal", 42, 14, 207],
       ["pump", 118, 19], ["cart", 98, 17], ["bikes", 10, 24], ["crate", 14, 24, 1], ["cicekci", 63, 18],
-      ["tree", 2, 14, 0], ["tree", 5, 14, 1], ["tree", 10, 6, 2], ["tree", 15, 4, 3], ["tree", 30, 14, 0],
-      ["tree", 44, 13, 1], ["tree", 43, 19, 2], ["tree", 54, 19, 3], ["tree", 64, 14, 0], ["tree", 83, 17, 1],
+      ["tree", 6, 14, 0], ["tree", 9, 15, 1], ["tree", 10, 6, 2], ["tree", 15, 4, 3], ["tree", 30, 14, 0],
+      ["tree", 44, 13, 1], ["tree", 44, 19, 2], ["tree", 54, 19, 3], ["tree", 64, 14, 0], ["tree", 83, 17, 1],
       ["tree", 86, 13, 2], ["tree", 87, 19, 3], ["planter", 38, 9, 0], ["planter", 50, 9, 1], ["planter", 60, 19, 2],
       ["planter", 100, 18, 0], ["rug", 40, 6], ["crate", 38, 7, 0], ["planter", 43, 8, 0], ["rug", 52, 6],
       ["books", 50, 7, 1], ["planter", 55, 8, 1], ["rug", 34, 17], ["crate", 32, 18, 2], ["planter", 37, 19, 2],
-      ["tree", 101, 14, 0], ["tree", 101, 19, 1], ["tree", 110, 13, 2], ["tree", 116, 13, 3],
+      ["tree", 100, 14, 0], ["tree", 99, 19, 1], ["tree", 110, 13, 2], ["tree", 116, 13, 3],
     ],
     benches: [
       ["b0", 6, 25, "y"], ["b1", 18, 24, "y"], ["b2", 28, 25, "y"], ["b3", 51, 19, "y"], ["b4", 68, 25, "y"],
@@ -132,6 +139,9 @@ export const semt: Semt = {
       { id: "terzi", label: "Pens Terzisi · Ölçü ver", x: 74.5, y: 9.5 },
       { id: "atm", label: "Bankamatik · Stat", x: 7.5, y: 9.5 },
       { id: "atm", label: "Bankamatik · İskele", x: 96.5, y: 9.5 },
+      { id: "berber", label: "Perde Berber · Berber koltuğu", x: 4.5, y: 17.5 },
+      { id: "saglik", label: "Yel Sağlık Ocağı · Muayene sırası", x: 105.5, y: 17.5 },
+      { id: "eczane", label: "Nar Eczanesi · İlaç tezgâhı", x: 42.5, y: 17.5 },
     ],
     homes: ["bes.yil", "bes.yil", "bes.yelken", "bes.yelken", "bes.yil"],
     bins: [[14, 12], [32, 12], [62, 12], [93, 12], [16, 24], [59, 24], [110, 24]],
@@ -148,6 +158,7 @@ export const semt: Semt = {
     },
     naps: [[46.5, 15.5], [52.5, 15.5], [57.5, 18.5], [94.5, 15.5], [96.5, 19.5]],
     hours: {
+      "bes.berber": [540, 1170], "bes.saglik": [540, 1170], "bes.eczane": [540, 1140],
       cay: [420, 1380], bakkal: [420, 1380], lokanta: [600, 1320],
       "bes.fanila": [540, 1140], "bes.kitap": [600, 1200], "bes.bakkal": [420, 1380], "bes.cay": [420, 1380], "bes.lokanta": [600, 1320], "bes.sube": [480, 1200],
     },
@@ -201,6 +212,9 @@ export const semt: Semt = {
         "bes.butik": { wall: "#b56565", trim: "#ffefd5", roof: "flat", top: "#ae5438", sign: ["İKİ RENK", "#7d3827", "#fff29c"], anit: "evButik" },
       },
       floors: {
+        "bes.berber": ["#3a6479", "#668489"],
+        "bes.saglik": ["#98bbbc", "#cfdbcb"],
+        "bes.eczane": ["#ab8e72", "#ded3a6"],
         "bes.fanila": ["#78474e", "#915960"],
         "bes.kitap": ["#edb562", "#ab4431"],
         "bes.bakkal": ["#80a398", "#d7e6b6"],
@@ -217,6 +231,11 @@ export const semt: Semt = {
       },
       resimler: {
         ...YAPILAR,
+        evBerber: ev("kat", 6, 3, 0, "PERDE", "hair"),
+        evLokma: ev("yali", 3, 1, 1, "KATLI", "food"),
+        evSaglik: ev("altmis", 6, 3, 1, "SAĞLIK", "plain"),
+        evKahve: ev("yali", 3, 1, 0, "İKİNCİ", "tea"),
+        evEczane: ev("altmis", 6, 2, 2, "ECZANE", "drug"),
         sundurma: {
           w: 66, h: 42, ox: 0, oy: -42, sh: [33, 39, 32, 3],
           ciz: [
@@ -250,7 +269,7 @@ export const semt: Semt = {
         { k: "flowers", x: 5, y: 25, a: 0 }, { k: "flowers", x: 38, y: 25, a: 1 }, { k: "flowers", x: 90, y: 25, a: 2 },
         { k: "flowers", x: 112, y: 25, a: 0 }, { k: "pot", x: 91.24, y: 9.64, a: 0 }, { k: "notice", x: 101.24, y: 9.64, a: 1 },
         { k: "board", x: 115.24, y: 9.64, a: 0 }, { k: "pot", x: 22.24, y: 9.64, a: 1 }, { k: "pot", x: 1.24, y: 20.64, a: 0 },
-        { k: "notice", x: 38.24, y: 20.64, a: 1 }, { k: "board", x: 65.24, y: 20.64, a: 0 }, { k: "pot", x: 106.24, y: 20.64, a: 1 },
+        { k: "notice", x: 38.24, y: 20.64, a: 1 }, { k: "board", x: 65.24, y: 20.64, a: 0 }, { k: "pot", x: 107.24, y: 20.64, a: 1 },
         { k: "pot", x: 114.24, y: 20.64, a: 0 },
       ],
       flags: [[6, 26, 10, "isik"], [42, 26, 13, "isik"], [97, 26, 9, "isik"]],

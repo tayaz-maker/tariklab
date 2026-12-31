@@ -16,6 +16,7 @@ import { daysMinute } from "../sim/time/days.ts";
 import { handOver } from "../sim/time/routine.ts";
 import { momentAct, momentView } from "../sim/work/career.ts";
 import { BUILDINGS, SPOTS } from "../world/map.ts";
+import { yabanciUsta } from "../render/isgiysi.ts";
 import { ITEMS } from "../world/people.ts";
 import { SEMTLER, semtOf, semtiGetir } from "../world/areas/index.ts";
 
@@ -39,10 +40,11 @@ test("no shop of Warsaw stands open with nobody behind the counter", () => {
     const w = createWorld(3);
     gec(w, id);
     const dolu = new Set(semtOf(id)!.kisiler.map((n) => n.job?.spot));
-    // (a branch to let waits for whoever rents it, and a baker stands before the door of his own oven)
+    // (a branch to let waits for whoever rents it, and a baker stands before the door of his own oven. A barber or a doctor who is no neighbour comes from
+    // elsewhere, and is seen at the counter for as long as the door is open: render/isgiysi.ts)
     for (const spot of Object.keys(SPOTS)) if (/^w\.[a-z]+$/.test(spot)) {
       const q = SPOTS[spot], b = BUILDINGS.find((h) => q.x >= h.x0 && q.x < h.x1 && q.y >= h.y0 && q.y < h.y1);
-      if (b && !/sube/.test(spot)) assert.ok(dolu.has(spot), `${id}: ${b.name} (${spot}) boş`);
+      if (b && !/sube/.test(spot)) assert.ok(dolu.has(spot) || (b.venue && yabanciUsta(w, b, hm(12))?.x === q.x), `${id}: ${b.name} (${spot}) boş`);
     }
   }
 });

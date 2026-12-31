@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { testParcasi } from "./bol.mjs";
+import { PAY, testParcasi } from "./bol.mjs";
 import { DENETIMLER, YALNIZ_TUR, bol, payim } from "./denetimler.mjs";
 
 /** What the one machine played on 30 December 2026, scene by scene. Nothing leaves this list. */
@@ -38,21 +38,24 @@ test("the workflow starts exactly the machines the list is cut for, and they are
   assert.match(flow, new RegExp(`browser \\(\\$\\{\\{ matrix\\.part \\}\\} of ${of}\\)`));
   const busy = bol(of).map((q) => q.sn);
   assert.ok(Math.max(...busy) <= Math.max(1.15 * (busy.reduce((a, b) => a + b) / of), ...DENETIMLER.map(([, sn]) => sn)), busy.join(", "));
-  // twenty runs of the suite, as before, and each of them is all of it: two halves that share nothing and leave nothing out
-  assert.equal(JSON.parse(/shard: (\[[\d, ]+\])/.exec(flow)[1]).length, 20);
-  assert.match(flow, /run: node scripts\/social-engine\/takim\.mjs\n/);
-  const halves = JSON.parse(/half: (\[[\d, ]+\])/.exec(flow)[1]),
-    n = Number(/SE_YARI: \$\{\{ matrix\.half \}\}\/(\d+)/.exec(flow)[1]),
+  // twenty runs of the suite, as before, and each of them is all of it: three parts that share nothing and leave nothing out
+  const shards = [...flow.matchAll(/shard: (\[[\d, ]+\])/g)].map((m) => JSON.parse(m[1])),
+    pays = [...flow.matchAll(/pay: (\[[\d, ]+\])/g)].map((m) => JSON.parse(m[1])),
+    of3 = [...flow.matchAll(/SE_PAY: \$\{\{ matrix\.pay \}\}\/(\d+)/g)].map((m) => Number(m[1])),
     files = readdirSync(new URL("../../src/games/social-engine/tests/", import.meta.url)).filter((f) => f.endsWith(".test.ts")).sort();
+  for (const l of shards) assert.deepEqual(l, Array.from({ length: 20 }, (_, i) => i + 1));
+  assert.equal(shards.length, pays.length);
+  assert.equal(flow.match(/run: node scripts\/social-engine\/takim\.mjs\n/g).length, pays.length);
   assert.ok(files.length > 160);
-  assert.deepEqual(halves, Array.from({ length: n }, (_, i) => i));
-  assert.deepEqual(halves.flatMap((i) => testParcasi(files, `${i}/${n}`).files).sort(), files);
+  assert.deepEqual(of3, pays.map(() => PAY.length));
+  assert.deepEqual(pays.flat().sort(), PAY.map((_, i) => i));
+  assert.deepEqual(pays.flat().flatMap((i) => testParcasi(files, `${i}/${PAY.length}`).files).sort(), files);
   assert.deepEqual(testParcasi(files, "").files, files);
-  const weigh = halves.map((i) => testParcasi(files, `${i}/${n}`)).map((q) => q.files.reduce((t, f) => t + q.long(f), 0));
+  const weigh = PAY.map((_, i) => testParcasi(files, `${i}/${PAY.length}`)).map((q, i) => q.files.reduce((t, f) => t + q.long(f), 0) / PAY[i]);
   assert.ok(Math.max(...weigh) < 1.1 * Math.min(...weigh), weigh.join(", "));
-  for (const wrong of ["2/2", "x", "1"]) assert.throws(() => testParcasi(files, wrong), /SE_YARI/);
+  for (const wrong of ["3/3", "x", "1"]) assert.throws(() => testParcasi(files, wrong), /SE_PAY/);
   // and the names that others wait for still wait for everything
-  assert.match(flow, /needs: \[repeat, static, acceptance\]/);
+  assert.match(flow, /needs: \[repeat, repeat-rest, static, acceptance\]/);
   assert.match(flow, /\n {2}browser:\n(?:.*\n){2} {4}needs: look\n/);
 });
 

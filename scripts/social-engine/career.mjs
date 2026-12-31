@@ -213,6 +213,32 @@ export async function careerChecks(browser, base, out) {
   await look("my post, given up", "isim-biten");
   await shut();
 
+  // ---- two doors in one: the book-keeper's and the travel agent's ----
+  const buro = POSTS.find((q) => q.id === "buro"),
+    bekle = async (x) => {
+      await at(11 * 60, x, buro.y);
+      await se((post) => {
+        const w = window.__se.world(), p = w.player;
+        p.career.seek = { post, m: window.__se.minute() + 10, ref: "" };
+        p.career.at = w.convo = null;
+        // the pavement is empty: this is about the doors
+        for (const n of w.npcs) if (!n.hidden && Math.hypot(n.x - p.x, n.y - p.y) < 5) Object.assign(n, { x: n.x + 12, path: [], pi: 0, goal: null });
+      }, buro.id);
+    };
+  // right before the travel agent's counter, at the hour of the interview: whoever is expected is let in
+  const [ax] = await se(() => [window.__se.kapi("acente")[0]]);
+  await bekle(ax);
+  await page.waitForFunction(() => /Görüşme/.test(document.querySelector("#prompt").textContent), null, { timeout: 5000 });
+  // the finger comes down on "Görüşme", one is carried two steps on, and it is lifted: it is still the interview
+  await page.locator("#prompt").dispatchEvent("pointerdown");
+  await se((x) => (window.__se.world().player.x = x), buro.x + 2.2);
+  await page.waitForFunction(() => !/Görüşme/.test(document.querySelector("#prompt").textContent), null, { timeout: 5000 });
+  await page.locator("#prompt").dispatchEvent("click");
+  await page.waitForSelector("#panel .an", { timeout: 5000 });
+  await look("the interview, pressed in passing", "gorusme-gecerken", SMALL);
+  await se(() => (window.__se.world().player.career.at = window.__se.world().player.career.seek = null));
+  await shut();
+
   Object.assign(report, { looked, problems: [...new Set(problems)], errors: errs });
   assert.deepEqual(report.problems, []);
   assert.deepEqual(errs, []);

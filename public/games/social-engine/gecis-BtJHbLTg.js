@@ -1,0 +1,1 @@
+export{mt as gec}from"./world-Ce2W9FSB.js";
