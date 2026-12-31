@@ -929,7 +929,7 @@ function hud(w: World, now: number): void {
   pr.hidden = busy || (!target && !p.routine.on && !document.body.hasAttribute("data-touch"));
   if (w.convo) spoke = { id: w.convo.npc, x: p.x, y: p.y };
   const near = inHand(w, target),
-    does = p.routine.on ? { icon: "el", verb: "Devral", of: "direksiyon sende" } : near ? deed(near, touching()) : touching() && auto ? { icon: "kapat", verb: "Dur", of: "" } : touching() && lead?.at ? { icon: "git", verb: "Git", of: goWhere(w, lead) } : null,
+    does = p.routine.on ? { icon: "el", verb: "Devral", of: "direksiyon sende" } : near ? deed(near, touching(), w) : touching() && auto ? { icon: "kapat", verb: "Dur", of: "" } : touching() && lead?.at ? { icon: "git", verb: "Git", of: goWhere(w, lead) } : null,
     face = does ? `<img class="ico" alt="" src="${iconUrl(does.icon)}" /><b>${esc(does.verb)}</b><span>${esc(does.of)}</span><kbd>E</kbd>` : `<img class="ico" alt="" src="${iconUrl("el")}" />`;
   if (pr.dataset.h !== face) {
     pr.dataset.h = face;
@@ -2354,6 +2354,8 @@ if (qa) {
         return d && [d[0] + 0.5, d[1] + 0.5];
       },
       target: () => (world ? findTarget(world) : null),
+      /** Where a place of the quarter one is in stands: maps are redrawn, and a check asks rather than knows. */
+      yeri: (id: string) => (SPOTS[id] ? [SPOTS[id].x, SPOTS[id].y] : null),
       venue: () => (world ? (venueAt(world.player.x, world.player.y)?.id ?? null) : null),
       goto: (x: number, y: number) => {
         if (world) walk(world, x, y);
@@ -2423,6 +2425,7 @@ if (qa) {
       git: async (id: string) => {
         await semtiGetir(id);
         const { gec } = await import("../sim/gecis.ts");
+        auto = null; // a walk begun in the other quarter ends there
         if (world) gec(world, id);
         if (world) world.player.done[`semt:${id}`] = 1;
       },

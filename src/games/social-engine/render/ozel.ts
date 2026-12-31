@@ -4,6 +4,8 @@ import type { World } from "../core/types.ts";
 import type { Resim } from "../world/plan.ts";
 import { SERVICES, isHere } from "../world/district.ts";
 import { resim } from "./resim.ts";
+import { geceBufesi } from "./shopfit.ts";
+import { roomCity } from "./buildings.ts";
 import type { Thing } from "./things.ts";
 
 const wood = "#8a5a3a", dark = "#4a3040", gold = "#ffd86a", red = "#c23a5a", milk = "#fff6e4", cone = "#ff8a3a", steel = "#c8ccd4", teal = "#2f9a94", leaf = "#4f9a4a";
@@ -41,4 +43,16 @@ export function ozelIsaret(w: World): { k: string; x: number; y: number; th: Thi
   const q = w.player.ozel?.find((o) => o.id === v.id.slice(5)), i = !q ? 0 : q.is ? 1 : q.usta ? 2 : 1;
   const m = resim(HALLER[i]);
   return { k: `ozel${i}`, x: v.x + 0.85, y: v.y - 0.2, th: (hazir[i] ??= { ...m, cv: m.g.canvas(), lit: m.lit?.canvas() } as Thing) };
+}
+const bufeler: Record<string, Thing> = {};
+/** The night window (world/areas/index.ts: bufesi), a step behind whoever stands before it. */
+export function bufeIsaret(): { k: string; x: number; y: number; th: Thing } | null {
+  const s = SERVICES.find((q) => q.id === "bufe" && isHere(q));
+  if (!s) return null;
+  const pl = roomCity() === "varsova", k = pl ? "geceBufe1" : "geceBufe0";
+  if (!bufeler[k]) {
+    const m = resim(geceBufesi(pl));
+    bufeler[k] = { ...m, cv: m.g.canvas(), lit: m.lit?.canvas() } as Thing;
+  }
+  return { k, x: s.x, y: s.y - 0.42, th: bufeler[k] };
 }

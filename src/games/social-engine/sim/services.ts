@@ -41,6 +41,7 @@ import { mekanAct, mekanMi, mekanView } from "./play/mekan.ts";
 import { ozelAct, ozelMi, ozelView } from "./money/ozel.ts";
 import { bufeAct, bufeView } from "./street/karin.ts";
 import { meslekAct, meslekMi, meslekView } from "./street/meslek.ts";
+import { burada, buradaSoz } from "./street/burada.ts";
 import { DIS, disEk, disEkPress, disPress, disSheets } from "./play/dis.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
@@ -58,7 +59,7 @@ export const PARENT: Record<string, string> = { huy: "canta", sir: "canta", hal:
 export const parentOf = (id: string): string | undefined => (id.startsWith("semtev:") ? "emlak" : id.startsWith("kapi:") ? "kapi" : id.startsWith("sube:") ? "sube" : PARENT[id]);
 
 /** A counter as it is, and what has come to stand on it since (sim/play/dis.ts). */
-export const serviceView = (w: World, id: string): View => (allHere() ? disEk(w, id, sheetOf(w, id)) : sheetOf(w, id));
+export const serviceView = (w: World, id: string): View => (allHere() ? burada(w, id, disEk(w, id, sheetOf(w, id))) : sheetOf(w, id));
 function sheetOf(w: World, id: string): View {
   if (id === "sube" || id.startsWith("sube:")) return subeView(w, id.slice(5));
   if (id === "tramvay") return tramView(w);
@@ -114,9 +115,13 @@ function withKit(w: World, id: string, v: View): View {
 /** Do one thing at a counter; whatever came of it trains the attribute it used. */
 export function serviceAct(w: World, id: string, action: string, amount: number): string {
   const before = snap(w.player),
+    laf = w.player.house.laf,
     said = act(w, id, action, amount);
   trainService(w, id, before);
-  return said;
+  if (!allHere()) return said;
+  // what is said again when one has got up from the chair is said by the same person
+  if (w.player.house.laf !== laf) w.player.house.laf = buradaSoz(w, id, w.player.house.laf ?? "") || undefined;
+  return buradaSoz(w, id, said);
 }
 function act(w: World, id: string, action: string, amount: number): string {
   if (w.over) return "Artık yapılacak bir şey yok.";

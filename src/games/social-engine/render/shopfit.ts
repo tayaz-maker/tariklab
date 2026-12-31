@@ -249,6 +249,8 @@ function assemble(k: string, city: string): Fit {
   return fit;
 }
 
+/** The three pieces of a trade as they are drawn, for a picture of a room one does not walk into (ui/street/iceri.ts). */
+export const donanim = (k: string, city: string): { back: Pix; desk: Pix; side: Pix; accent: Ink } => assemble(k, city);
 export function fitting(k: string, a: number, city: string): Made {
   const { back, desk, side } = assemble(k, city);
   if (a === FIT.side) return { g: side, ox: -1, oy: 15 - side.h };

@@ -93,10 +93,10 @@ export async function karinChecks(browser, base, out) {
   // ---- a counter with more to it than talk ----
   await git("mokotow", 12 * 60);
   await se(() => {
-    const w = window.__se.world(), n = w.npcs.find((q) => q.job?.spot === "w.tamir" && q.area === w.place);
+    const w = window.__se.world(), n = w.npcs.find((q) => q.job?.spot === "w.tamir" && q.area === w.place), [x, y] = window.__se.yeri("w.tamir"), [mx, my] = window.__se.yeri("c.tamir");
     // the mender at his bench, and somebody before it
-    Object.assign(n, { x: 28.5, y: 15.5, hidden: null, path: [], pi: 0, goal: null, act: { type: "work", until: window.__se.minute() + 600, spot: "w.tamir" } });
-    Object.assign(w.player, { x: 28.5, y: 17.5, hunger: 20 });
+    Object.assign(n, { x, y, hidden: null, path: [], pi: 0, goal: null, act: { type: "work", until: window.__se.minute() + 600, spot: "w.tamir" } });
+    Object.assign(w.player, { x: mx, y: my, hunger: 20 });
     w.convo = null;
   });
   await page.waitForFunction(() => window.__se.target()?.id === "tezgah:mok.tamir", null, { timeout: 8000 });
@@ -106,6 +106,14 @@ export async function karinChecks(browser, base, out) {
   await look("a mender's counter", "tezgah");
   await hit('#panel [data-svc="lehim"]');
   await page.waitForFunction(() => window.__se.world().player.sleepUntil > 0 || window.__se.world().player.done["tz:mok.tamir:lehim"] !== undefined, null, { timeout: 8000 });
+
+  // ---- a barber elsewhere is not Berber Cemil: the page has the name of the house and a look inside ----
+  await git("konak", 12 * 60);
+  await se(() => window.__se.open("svc:berber"));
+  await page.waitForSelector("#panel img.masa");
+  assert.equal(await page.textContent("#panel h2"), "Keser Saç");
+  assert.doesNotMatch(await page.textContent("#panel"), /Cemil/);
+  await look("a barber in another quarter", "berber");
 
   // ---- and at home the cupboard is empty ----
   await se(() => window.__se.git("daramcik"));

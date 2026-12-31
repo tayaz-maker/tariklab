@@ -14,26 +14,7 @@ concurrency:
   group: social-engine-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  # Twenty runs of the whole suite, as ever. Each run is two jobs (scripts/social-engine/bol.mjs), because GitHub gives this repository twenty machines at a
-  # time: forty short jobs fill them to the end, twenty long ones leave most of them idle while the last few finish. The machines are ARM, four real cores;
-  # takim.mjs starts the longest file first. "acceptance" below plays the same suite through its old wrapper, and ci.yml ("isolated-unit") once more on Intel.
-  repeat:
-    name: repeat (${{ matrix.shard }} of 20, half ${{ matrix.half }})
-    runs-on: ubuntu-24.04-arm
-    # the limit is there to stop a run that hangs, not to fail one on a slow machine
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
-        half: [0, 1]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/ci-node
-      - name: Half of one of twenty runs that must all pass (no flaky tests)
-        env:
-          SE_YARI: ${{ matrix.half }}/2
-        run: node scripts/social-engine/takim.mjs
+  # The longest jobs stand first: the machines are given out in this order, and a job of twenty minutes that begins last is waited for by everybody.
   static:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -58,16 +39,6 @@ jobs:
         run: node --test scripts/social-engine-core.test.mjs
   # Keeps its name, so anything that waits on "simulation" still waits on all of the above: it passes only
   # when the static checks and every one of the twenty runs passed, and fails (never skips) otherwise.
-  simulation:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    needs: [repeat, static, acceptance]
-    if: always()
-    steps:
-      - name: Static checks and 20/20 runs passed
-        run: |
-          echo "repeat: ${{ needs.repeat.result }}, static: ${{ needs.static.result }}, acceptance: ${{ needs.acceptance.result }}"
-          test "${{ needs.repeat.result }}" = "success" && test "${{ needs.static.result }}" = "success" && test "${{ needs.acceptance.result }}" = "success"
   # The page itself, looked at and played. scripts/social-engine/denetimler.mjs lists every check with the seconds it takes and shares them out evenly;
   # parts.test.mjs keeps the number here and the matrix the same.
   look:
@@ -101,6 +72,36 @@ jobs:
           retention-days: 7
           overwrite: true
   # Keeps its name as well: every part passed, or it fails.
+  # Twenty runs of the whole suite, as ever. Each run is two jobs (scripts/social-engine/bol.mjs), because GitHub gives this repository twenty machines at a
+  # time: forty short jobs fill them to the end, twenty long ones leave most of them idle while the last few finish. The machines are ARM, four real cores;
+  # takim.mjs starts the longest file first. "acceptance" below plays the same suite through its old wrapper, and ci.yml ("isolated-unit") once more on Intel.
+  repeat:
+    name: repeat (${{ matrix.shard }} of 20, half ${{ matrix.half }})
+    runs-on: ubuntu-24.04-arm
+    # the limit is there to stop a run that hangs, not to fail one on a slow machine
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        half: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ci-node
+      - name: Half of one of twenty runs that must all pass (no flaky tests)
+        env:
+          SE_YARI: ${{ matrix.half }}/2
+        run: node scripts/social-engine/takim.mjs
+  simulation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [repeat, static, acceptance]
+    if: always()
+    steps:
+      - name: Static checks and 20/20 runs passed
+        run: |
+          echo "repeat: ${{ needs.repeat.result }}, static: ${{ needs.static.result }}, acceptance: ${{ needs.acceptance.result }}"
+          test "${{ needs.repeat.result }}" = "success" && test "${{ needs.static.result }}" = "success" && test "${{ needs.acceptance.result }}" = "success"
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 5

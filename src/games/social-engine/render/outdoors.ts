@@ -14,7 +14,7 @@ import { CH, CW } from "./buildings.ts";
 import { pigeon } from "./folk.ts";
 import { bunting, ferry, thing, tram } from "./things.ts";
 import { DIKILI } from "./yer.ts";
-import { ozelIsaret } from "./ozel.ts";
+import { bufeIsaret, ozelIsaret } from "./ozel.ts";
 import type { Frame, Scene } from "./frame.ts";
 
 const BOATS: [number, number, number][] = [[45.95, 20.5, 0], [46.1, 23.2, 1], [20.2, 28.6, 2], [8.4, 28.5, 3], [46.2, 7.2, 4], [60.5, 28.5, 5], [74.2, 28.6, 0], [46.6, 15.4, 2], [96.5, 28.5, 1], [109.4, 28.6, 6]];
@@ -138,11 +138,11 @@ export function queueOutdoors(scene: Scene, decorations: ReturnType<typeof creat
   }
   // snow lies on the landmarks across the water as it does on the roofs
   const kar = season[3] > 0.35 ? Math.round(season[3] * 10) / 10 : 0;
-  // (a board at the door of what is for sale, a lantern once it is somebody's)
-  const isaret = allHere() && !f.posed ? ozelIsaret(w) : null;
+  // (a board at the door of what is for sale, a lantern once it is somebody's; and the window that is open all night)
+  const isaretler = allHere() && !f.posed ? [ozelIsaret(w), bufeIsaret()].filter((q) => q !== null) : [];
   const foot = f.showPlayer && !pv && !f.posed ? f.at("player", w.player.x, w.player.y) : null;
   const walker: [number, number] | undefined = foot ? [X(foot[0]), foot[1] * CH] : undefined;
-  for (const d of isaret ? [...decorations, isaret] : decorations) {
+  for (const d of isaretler.length ? [...decorations, ...isaretler] : decorations) {
     const th = kar && (HERE.look?.resimler?.[d.k]?.w ?? 0) >= 100 ? thing(d.k, 0, kar) : d.th,
       dx = X(d.x) + th.ox,
       dy = Y(d.y) + th.oy,

@@ -399,7 +399,7 @@ const SERVICES: Service[] = [
   { id: "halisaha", label: "Halı sahaya git", x: 111.5, y: 13.5 },
   { id: "kiralik", label: "Scooter kirala", x: 34.9, y: 25.45 },
   { id: "benzin", label: "Pompaya yanaş", x: 66.7, y: 9.6 },
-  { id: "bufe", label: "Tulumba Büfe · 24 saat", x: 68.1, y: 9.6 },
+  { id: "bufe", label: "Tulumba Büfe · 24 saat", x: 64.5, y: 20.5 },
   { id: "galeri", label: "Yokuş Oto Galeri'ye gir", x: 117.5, y: 9.6 },
   { id: "kaporta", label: "Kaportacıya gir", x: 67.5, y: 5.5 },
   { id: "garaj", label: "Garaj kapısını aç", x: 84.5, y: 5.5 },
