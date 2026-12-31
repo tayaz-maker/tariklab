@@ -4,7 +4,7 @@ import {
   ahitBul, bolgeleri, ulkeBuyuklugu, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda, akis, KOL } from "./durum.js";
 import { askerKotasi, divanFiyatlari, gecerliEylemler, orduTavani } from "./eylemler.js";
 import { bogazAcik } from "./sadakat.js";
-import { garnizonGucu, intikalHedefleri, kaleArdinda, konakIcinde, muharebeGucu, seferHedefleri, seferTahmini, tahtSehri, teslimOlacaklar } from "./savas.js";
+import { garnizonGucu, kaleArdinda, konakIcinde, muharebeGucu, seferHedefleri, seferTahmini, tahtSehri, teslimOlacaklar } from "./savas.js";
 import { sucOrtaklari, tertipBasariOlasiligi } from "./tertip.js";
 import { AHIT_KURALI, ahitCikariBitti, ahitDegerlendir } from "./ahit.js";
 import { enGucluRakip } from "./kosul.js";
@@ -202,7 +202,7 @@ export function tarihiBekleyis(durum, p) {
 export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
   const s = durum.sehzadeler[p];
   const k = veri.sehzade[p].kisilik;
-  const eylemler = gecerliEylemler(durum, veri, p).filter((e) => veri.karar[e.tip].sinif === "ordu");
+  const eylemler = gecerliEylemler(durum, veri, p, { sinif: "ordu" });
   if (!eylemler.length) return null;
   if (tarihiBekleyis(durum, p)) return null;
   const seferler = seferHedefleri(durum, veri, p);
@@ -265,7 +265,7 @@ export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
   if (akinci && durum.tur % 4 === 2 && !tehditler.length) return akinlar[0];
 
   // Yürüyüş: tehlikedeki ile, tehdit altındaki merkeze ya da cepheye.
-  const adaylar = intikalHedefleri(durum, veri, p);
+  const adaylar = eylemler.filter((e) => e.tip === "intikal").map((e) => e.hedef);
   if (adaylar.length && hukumdar) {
     const benim = bolgeleri(durum, p);
     // 1) Kuşatılan ilimin yanına git.
@@ -591,8 +591,7 @@ export function yzDivanEylemi(durum, veri, p, haric = null) {
   let en = null;
   let enPuan = 4;
   const baglam = divanBaglami(durum, veri, p);
-  for (const e of gecerliEylemler(durum, veri, p)) {
-    if (veri.karar[e.tip].sinif !== "divan") continue;
+  for (const e of gecerliEylemler(durum, veri, p, { sinif: "divan", baglam })) {
     if (haric?.has(eylemAnahtari(e))) continue;
     const puan = divanPuani(durum, veri, p, e, baglam) + talepPrimi(durum, veri, p, e) + zarAralik(durum, 0, 4);
     if (puan > enPuan) {
@@ -612,7 +611,7 @@ export function yzKolKarari(durum, veri, p, hamle) {
   const s = durum.sehzadeler[p];
   if (s.durum !== "hukumdar" || !s.konum || durum.bolgeler[s.konum].sahip !== p || durum.kusatmalar[s.konum]) return null;
   const il = s.konum;
-  const liste = gecerliEylemler(durum, veri, p);
+  const liste = gecerliEylemler(durum, veri, p, { sinif: "serbest" });
   const ayir = liste.find((e) => e.tip === "kolAyir" && e.hedef === il);
   const topla = liste.find((e) => e.tip === "kolTopla" && e.hedef === il);
   const merkez = merkezIl(durum, veri, p);
@@ -637,7 +636,7 @@ export function yzSerbestEylemler(durum, veri, p) {
   const secilen = [];
   const s = durum.sehzadeler[p];
   if (s.durum === "tutsak") return secilen;
-  const liste = gecerliEylemler(durum, veri, p);
+  const liste = gecerliEylemler(durum, veri, p, { sinif: "serbest" });
   const atanacak = new Set();
   for (const m of veri.makamSirasi) {
     const beceri = veri.makam[m].beceri;

@@ -219,21 +219,25 @@ function siyasetDegisebilir(durum, veri, p, id, ac) {
  * Karar tablosunun genel kuralları burada uygulanır: Divan Gücü bedeli yetmeyen ve "mevsimde bir" hakkı
  * kullanılmış divan kararları listeden düşer.
  */
-export function gecerliEylemler(durum, veri, p) {
+export function gecerliEylemler(durum, veri, p, { sinif = null, baglam = null, aranan = null } = {}) {
   const kayit = durum.turKaydi[p] ?? {};
-  return hamEylemler(durum, veri, p).filter((e) => {
+  // The UI needs the complete list. AI phases ask for one class in the same
+  // order, and validation still checks the exact fields against the current state.
+  return hamEylemler(durum, veri, p, sinif, baglam, aranan).filter((e) => {
+    if (aranan && e.tip !== aranan.tip) return false;
     const karar = veri.karar[e.tip];
+    if (sinif && karar.sinif !== sinif) return false;
     if (karar.sinif !== "divan") return true;
     if (karar.mevsimdeBir && kayit[e.tip] === true) return false;
     return divanYeter(durum, veri, p, e.tip, e);
   });
 }
 
-function hamEylemler(durum, veri, p) {
+function hamEylemler(durum, veri, p, sinif, baglam, aranan) {
   const s = durum.sehzadeler[p];
   if (!s.hayatta || durum.sonuc) return [];
   const kayit = durum.turKaydi[p] ?? {};
-  const epVar = kalanEp(durum, veri, p) > 0;
+  const epVar = (!sinif || sinif === "divan") && kalanEp(durum, veri, p) > 0;
   if (s.durum === "tutsak") return epVar && !kayit.kacis ? [{ tip: "kacis" }, { tip: "bekle" }] : [{ tip: "bekle" }];
   // Rehine (emanet): Timur'un otağında elinden pek az şey gelir. Gizlice adam toplar, ihsanla haber salar, tedbir alır.
   if (s.emanet) {
@@ -241,7 +245,7 @@ function hamEylemler(durum, veri, p) {
     if (epVar) {
       // Rehinenin tek büyük işi: gizlice taraftar toplamak. Akçe istemez; mevsimde bir kez.
       if (!kayit.taraftar && s.asker + REHINE_TARAFTARI <= orduTavani(durum, veri, p)) liste.push({ tip: "taraftar" });
-      const fiyat = bedel(durum, veri, p, "lutuf");
+      const fiyat = baglam?.fiyat.lutuf ?? bedel(durum, veri, p, "lutuf");
       for (const id of veri.aktorSirasi) {
         if (veri.aktor[id].tur === "disguc" || !durum.aktorler[id].hayatta) continue;
         if (s.akce >= fiyat && !kayit.lutuf?.includes(id)) liste.push({ tip: "lutuf", aktor: id });
@@ -254,7 +258,7 @@ function hamEylemler(durum, veri, p) {
   const liste = [];
   const hukumdar = s.durum === "hukumdar";
 
-  if (orduHakki(durum, p)) {
+  if ((!sinif || sinif === "ordu") && orduHakki(durum, p)) {
     for (const hedef of intikalHedefleri(durum, veri, p)) liste.push({ tip: "intikal", hedef });
     if (s.asker >= EN_AZ_SEFER_ASKERI) for (const h of seferHedefleri(durum, veri, p)) liste.push({ tip: "sefer", hedef: h.bolge });
     if (kusatmasi(durum, p) && s.asker >= EN_AZ_SEFER_ASKERI) liste.push({ tip: "hucum" });
@@ -262,8 +266,8 @@ function hamEylemler(durum, veri, p) {
   }
 
   if (epVar) {
-    const gelir = gelirToplami(durum, veri, p);
-    const fiyat = divanFiyatlari(durum, veri, p, gelir);
+    const gelir = baglam ? null : gelirToplami(durum, veri, p);
+    const fiyat = baglam?.fiyat ?? divanFiyatlari(durum, veri, p, gelir);
     const rakipler = yasayanlar(durum).filter((q) => q !== p);
     if (hukumdar) {
       const benim = bolgeleri(durum, p);
@@ -271,10 +275,10 @@ function hamEylemler(durum, veri, p) {
         liste.push({ tip: "vergi", agir: false });
         liste.push({ tip: "vergi", agir: true });
       }
-      if (askerKotasi(durum, veri, p) >= 2) liste.push({ tip: "asker" });
+      if ((baglam?.kota ?? askerKotasi(durum, veri, p)) >= 2) liste.push({ tip: "asker" });
       if (benim.length && !beklemeKalan(durum, veri, p, { tip: "cagri" }) && cagriBeyleri(durum, veri, p).length) liste.push({ tip: "cagri" });
       // Ücretli asker: mevsimde bir kez, eldeki sayı üst sınırı aşmadıkça, bedeli hazinede varsa.
-      if (benim.length && !kayit.ucretli && ucretliSayisi(s) + UCRETLI.boluk <= UCRETLI.enCok && s.akce >= ucretliBedeli(durum, veri, p, gelir)) liste.push({ tip: "ucretli" });
+      if (benim.length && !kayit.ucretli && ucretliSayisi(s) + UCRETLI.boluk <= UCRETLI.enCok && s.akce >= (baglam?.ucretli.fiyat ?? ucretliBedeli(durum, veri, p, gelir))) liste.push({ tip: "ucretli" });
       for (const b of benim) {
         if (durum.kusatmalar[b]) continue;
         const kayitB = durum.bolgeler[b];
@@ -306,6 +310,7 @@ function hamEylemler(durum, veri, p) {
       const k = durum.aktorler[id];
       if (!k.hayatta) continue;
       if (a.tur === "disguc") {
+        if (aranan && (aranan.tip !== "elci" || aranan.guc !== id)) continue;
         if (s.akce >= fiyat.hediye) liste.push({ tip: "elci", guc: id, tur: "hediye" });
         const rehin = rehineleri(durum, p, id);
         // Rehine ahdin güvencesidir: rehinesi olan komşu daha kolay ahit bağlar.
@@ -329,7 +334,7 @@ function hamEylemler(durum, veri, p) {
         if (!(AHIT_KURALI.tekIttifak && (ittifakOrtagi(durum, p, q) || ittifakOrtagi(durum, q, p)))) liste.push({ tip: "ahit", kardes: q, tur: "ittifak" });
       }
     }
-    for (const t of tertipSecenekleri(durum, veri, p)) liste.push({ tip: "tertip", ...t });
+    if (!aranan || aranan.tip === "tertip") for (const t of tertipSecenekleri(durum, veri, p)) liste.push({ tip: "tertip", ...t });
     for (const t of durum.tertipler) if (t.kim === p && t.guc >= 100 && !veri.tertipTuru[t.tur].kendiliginden && tertipGecerli(durum, t)) liste.push({ tip: "tertipUygula", id: t.id });
     if (s.akce >= MALIYET.tedbir && s.tedbir < 4) liste.push({ tip: "tedbir" });
     for (const q of rakipler) {
@@ -340,12 +345,15 @@ function hamEylemler(durum, veri, p) {
     }
   }
 
+  if (sinif && sinif !== "serbest") return liste;
+
   // Bedelsiz eylemler: atama, siyaset, tertipten vazgeçme.
+  const adaylar = taraftarlar(durum, p);
   for (const m of veri.makamSirasi) {
     if (kayit.ata?.includes(m)) continue;
     const oturan = makamSahibi(durum, p, m);
     if (oturan) liste.push({ tip: "ata", makam: m, aktor: null });
-    for (const id of taraftarlar(durum, p)) if (id !== oturan && veri.aktor[id].tur !== "disguc" && makamaUygun(veri, m, id)) liste.push({ tip: "ata", makam: m, aktor: id });
+    for (const id of adaylar) if (id !== oturan && veri.aktor[id].tur !== "disguc" && makamaUygun(veri, m, id)) liste.push({ tip: "ata", makam: m, aktor: id });
   }
   for (const id of veri.siyasetSirasi) {
     // Siyaset devlet işidir: ancak toprak tutan hükümdar yürürlüğe koyar (kaldırmak her zaman serbesttir).
@@ -365,9 +373,9 @@ function hamEylemler(durum, veri, p) {
 }
 
 export function eylemAyni(a, b) {
-  const ka = Object.keys(a).sort();
-  const kb = Object.keys(b).sort();
-  return ka.length === kb.length && ka.every((k, i) => k === kb[i] && a[k] === b[k]);
+  const ka = Object.keys(a);
+  const kb = Object.keys(b);
+  return ka.length === kb.length && ka.every((k) => kb.includes(k) && a[k] === b[k]);
 }
 
 /** Eylemi oyuncuya gösterilecek kısa Türkçe cümleye çevirir. */
@@ -437,7 +445,7 @@ export function eylemMetni(durum, veri, e) {
 
 /** Eylemi uygular (durumu değiştirir). Geçersiz eylemde {tamam:false, hata} döner ve durum değişmez. */
 export function eylemUygulaIc(durum, veri, p, eylem) {
-  const gecerli = gecerliEylemler(durum, veri, p).find((e) => eylemAyni(e, eylem));
+  const gecerli = gecerliEylemler(durum, veri, p, { sinif: veri.karar[eylem.tip]?.sinif, aranan: eylem }).some((e) => eylemAyni(e, eylem));
   if (!gecerli) return red("h.eylemYapilamaz");
   const s = durum.sehzadeler[p];
   const kayit = (durum.turKaydi[p] ||= {});
