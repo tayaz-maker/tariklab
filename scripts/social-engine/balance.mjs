@@ -1,4 +1,4 @@
-// How the eight ways of living in Daramcık pay, and beside them one that only lets time go by and two that drink on a clerk's wage, over many lives: plays src/games/social-engine/tests/lives.ts on every core
+// How the eight ways of living in Daramcık pay, and beside them one that only lets time go by, two that drink on a clerk's wage and three with a saz, over many lives: plays src/games/social-engine/tests/lives.ts on every core
 // and draws the table that docs/social-engine/BALANCE.md shows.
 //
 //   node scripts/social-engine/balance.mjs [paths=all] [seeds=200] [days=180] [out=/tmp/social-engine-lives.jsonl] [table.md]
@@ -15,8 +15,8 @@ import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ALL = ["durust", "ticaret", "suc", "kumar", "karisik", "kariyer", "diploma", "esnaf", "duzen", "bagimli", "birakan"],
-  NAMES = { durust: "Dürüst iş", ticaret: "Ticaret", suc: "Suç", kumar: "Kumar", karisik: "Karışık", kariyer: "Kadrolu iş", diploma: "Kurs, sonra iş", esnaf: "Esnaf", duzen: "Yalnız zaman geçirme", bagimli: "Kadrolu iş, her akşam içki", birakan: "Aynısı, iki ay sonra bırakan" },
+const ALL = ["durust", "ticaret", "suc", "kumar", "karisik", "kariyer", "diploma", "esnaf", "duzen", "bagimli", "birakan", "muzik", "calgici", "aksam"],
+  NAMES = { durust: "Dürüst iş", ticaret: "Ticaret", suc: "Suç", kumar: "Kumar", karisik: "Karışık", kariyer: "Kadrolu iş", diploma: "Kurs, sonra iş", esnaf: "Esnaf", duzen: "Yalnız zaman geçirme", bagimli: "Kadrolu iş, her akşam içki", birakan: "Aynısı, iki ay sonra bırakan", muzik: "Müzik ve gündelik iş", calgici: "Yalnız müzik", aksam: "Düzenli iş, akşam müzik" },
   [which = "all", seeds = "200", days = "180", out = join(tmpdir(), "social-engine-lives.jsonl"), table] = process.argv.slice(2),
   paths = which === "all" ? ALL : which.split(","),
   lives = fileURLToPath(new URL("../../src/games/social-engine/tests/lives.ts", import.meta.url));
@@ -104,6 +104,10 @@ if (of("bagimli").length && of("kariyer").length && span === 30) {
   const end = (p) => quantile(of(p).map((r) => at(r, marks.length - 1)), 0.5) / Math.max(1, quantile(of("kariyer").map((r) => at(r, marks.length - 1)), 0.5)),
     mood = (p) => Math.round(mean(of(p).map((r) => r.moral)));
   verdict.push(`Aynı işte çalışıp her akşam içen ${days}. günde içmeyenin ${end("bagimli").toFixed(2).replace(".", ",")} katında, morali ${mood("bagimli")}${of("birakan").length ? `; iki ay sonra bırakan ${end("birakan").toFixed(2).replace(".", ",")} katında, morali ${mood("birakan")}` : ""} (içmeyenin morali ${mood("kariyer")}; istenen: içen ikisinden de geride).`);
+}
+if (of("muzik").length && of("durust").length && span === 30) {
+  const end = (p) => quantile(of(p).map((r) => at(r, marks.length - 1)), 0.5);
+  verdict.push(`Gündelik işin arasına sokak müziği koyan ${days}. günde yalnız gündelik iş yapanın ${(end("muzik") / Math.max(1, end("durust"))).toFixed(2).replace(".", ",")} katında (istenen 0,8–1,3)${of("calgici").length ? `; yalnız çalan ${lira(end("calgici"))}, kirasını ödeyen ${share(of("calgici"), (r) => r.first)}` : ""}.`);
 }
 if (last.length > 1 && span === 30) verdict.push(`${days}. günde en çok kazandıran yol ${NAMES[last[0].p]}, ikinci ${NAMES[last[1].p]}: ${(last[0].v / Math.max(1, last[1].v)).toFixed(2).replace(".", ",")} kat (istenen en çok 2).`);
 if (span === 7 && honest.length && of("suc").length) {
