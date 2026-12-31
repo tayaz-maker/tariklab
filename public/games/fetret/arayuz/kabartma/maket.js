@@ -4,6 +4,8 @@
 // Köşe: konum (3 kayan), normal (3 kayan), renk (4 bayt). Rengin alfası: 0 kendi rengi; 128 güç rengi (çadır);
 // 200 kendi renginde, 255 güç renginde rüzgârda dalgalanan kumaş (bayrağın kenarı ve gövdesi).
 
+import { SEHIR_MODELLERI } from "./sehir.js";
+
 const TAS = [206, 194, 168];
 const TAS_KOYU = [170, 156, 130];
 const SIVA = [238, 229, 208];
@@ -193,6 +195,7 @@ function mahalle(g, n, r0, r1, tohum, { bos = () => false, renkler = [KIREMIT, K
 }
 
 const MODELLER = {
+  ...SEHIR_MODELLERI,
   /** Payitaht: kubbeli ulu cami, iki minare, mahalle ve arkada iç kale. */
   payitaht(g) {
     g.kutu(0, 0, 0, 0.86, 0.66, 0.26, TAS);
@@ -385,25 +388,25 @@ export function maketleriKur(gl, tampon) {
     gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 12);
     gl.enableVertexAttribArray(2);
     gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 28, 24);
-    const o = tampon(new Float32Array(8), gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);
-    for (const i of [3, 4]) {
+    const o = tampon(new Float32Array(9), gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);
+    for (const i of [3, 4, 5]) {
       gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, (i - 3) * 16);
+      gl.vertexAttribPointer(i, i === 5 ? 1 : 4, gl.FLOAT, false, 36, (i - 3) * 16);
       gl.vertexAttribDivisor(i, 1);
     }
     gl.bindVertexArray(null);
     return { v, n: k.length, o, sayi: 0 };
   };
   return {
-    /** liste: [{ tur, x, y, don, olcek, renk: [0-1 x3], evre }] */
+    /** Nine floats per instance: position (2), angle, scale, colour (3), phase, height fraction. */
     kur(liste) {
       for (const t of Object.values(tur)) t.sayi = 0;
       const grup = {};
       for (const m of liste) (grup[m.tur] ??= []).push(m);
       for (const [ad, l] of Object.entries(grup)) {
         const t = (tur[ad] ??= kurTur(ad));
-        const v = new Float32Array(l.length * 8);
-        l.forEach((m, i) => v.set([m.x, m.y, m.don ?? 0, m.olcek, ...(m.renk ?? [1, 1, 1]), m.evre ?? 0], i * 8));
+        const v = new Float32Array(l.length * 9);
+        l.forEach((m, i) => v.set([m.x, m.y, m.don ?? 0, m.olcek, ...(m.renk ?? [1, 1, 1]), m.evre ?? 0, m.yukselme ?? 1], i * 9));
         gl.bindBuffer(gl.ARRAY_BUFFER, t.o);
         gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW);
         t.sayi = l.length;
