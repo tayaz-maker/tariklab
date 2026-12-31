@@ -1,4 +1,4 @@
-import { gucPayi, gunlugeYaz, kinEkle, ozellikVar, serbestler, yasayanlar, ahitBul } from "./durum.js";
+import { gucPaylari, gunlugeYaz, kinEkle, ozellikVar, serbestler, yasayanlar, ahitBul } from "./durum.js";
 import { ileti } from "./ileti.js";
 import { kusatmayiKaldir } from "./savas.js";
 
@@ -36,10 +36,11 @@ export function ittifakOrtagi(durum, p, haric = null) {
 export function ahitCikariBitti(durum, veri, p, q) {
   const ahit = ahitBul(durum, p, q);
   if (!ahit || durum.tur - ahit.baslangic < AHIT_KURALI.enAzMevsim) return false;
-  const payP = gucPayi(durum, veri, p);
-  const payQ = gucPayi(durum, veri, q);
+  const paylar = gucPaylari(durum, veri);
+  const payP = paylar[p];
+  const payQ = paylar[q];
   let ucuncu = 0;
-  for (const r of serbestler(durum)) if (r !== p && r !== q) ucuncu = Math.max(ucuncu, gucPayi(durum, veri, r));
+  for (const r of serbestler(durum)) if (r !== p && r !== q) ucuncu = Math.max(ucuncu, paylar[r]);
   if (ucuncu > Math.max(payP, payQ) + 0.03) return false;
   return payP > payQ + AHIT_KURALI.ustunluk;
 }
@@ -50,7 +51,7 @@ export const AHIT_ADI = { saldirmazlik: "Saldırmazlık ahdi", ittifak: "İttifa
  * Düz kural: ortak ve ikisinden de güçlü bir üçüncü kardeş varsa ya da teklif eden açıkça daha güçlüyse kabul;
  * kin büyükse, teklif eden daha önce ahit bozduysa ya da sahada yalnız ikisi kaldıysa ret.
  */
-export function ahitDegerlendir(durum, veri, hedef, teklifEden, tur) {
+export function ahitDegerlendir(durum, veri, hedef, teklifEden, tur, paylar = null) {
   const h = durum.sehzadeler[hedef];
   if (h.emanet || durum.sehzadeler[teklifEden].emanet) return { kabul: false, neden: "emanet" };
   if (aralarindaKusatma(durum, hedef, teklifEden).length) return { kabul: false, neden: "kusatma" };
@@ -60,10 +61,11 @@ export function ahitDegerlendir(durum, veri, hedef, teklifEden, tur) {
   if (yasayanlar(durum).length <= 2) return { kabul: false, neden: "son" };
   // Bir ittifak ötekini dışlar: iki taraftan biri başka kardeşle ittifaklıysa ikinci ittifak kurulmaz.
   if (tur === "ittifak" && AHIT_KURALI.tekIttifak && (ittifakOrtagi(durum, hedef, teklifEden) || ittifakOrtagi(durum, teklifEden, hedef))) return { kabul: false, neden: "tekIttifak" };
-  const payT = gucPayi(durum, veri, teklifEden);
-  const payH = gucPayi(durum, veri, hedef);
+  paylar ??= gucPaylari(durum, veri);
+  const payT = paylar[teklifEden];
+  const payH = paylar[hedef];
   let ucuncu = 0;
-  for (const q of serbestler(durum)) if (q !== hedef && q !== teklifEden) ucuncu = Math.max(ucuncu, gucPayi(durum, veri, q));
+  for (const q of serbestler(durum)) if (q !== hedef && q !== teklifEden) ucuncu = Math.max(ucuncu, paylar[q]);
   const ortakTehdit = ucuncu > Math.max(payT, payH) + 0.03;
   const cekiniyor = payH < payT - 0.1;
   // Öncelik: güçlü kardeş, daha büyük bir rakibi varken küçüğün baş eğmesini kabul eder (önce büyük hesap görülür).

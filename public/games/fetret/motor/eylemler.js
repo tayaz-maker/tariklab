@@ -266,7 +266,8 @@ function hamEylemler(durum, veri, p, sinif, baglam, aranan) {
   }
 
   if (epVar) {
-    const gelir = baglam ? null : gelirToplami(durum, veri, p);
+    const pay = baglam?.paylar[p] ?? gucPayi(durum, veri, p);
+    const gelir = baglam ? null : gelirToplami(durum, veri, p, null, pay);
     const fiyat = baglam?.fiyat ?? divanFiyatlari(durum, veri, p, gelir);
     const rakipler = yasayanlar(durum).filter((q) => q !== p);
     if (hukumdar) {
@@ -317,7 +318,7 @@ function hamEylemler(durum, veri, p, sinif, baglam, aranan) {
         if (!durum.ittifak[p][id] && k.sadakat[p] >= 55 - (rehin.length ? AILE.ahitIndirimi : 0) && durum.harac[p][id] === undefined) liste.push({ tip: "elci", guc: id, tur: "ittifak" });
         if (durum.harac[p][id] === undefined && (a.guc > 0 || a.gemi)) for (const uye of rehineAdaylari(durum, veri, p, id)) liste.push({ tip: "elci", guc: id, tur: "rehineVer", uye });
         for (const uye of rehin) if (rehineGeriVerir(durum, p, uye)) liste.push({ tip: "elci", guc: id, tur: "rehineGeriAl", uye });
-        if (haracIstenebilir(durum, veri, p, id).olur) liste.push({ tip: "elci", guc: id, tur: "haracIste" });
+        if (haracIstenebilir(durum, veri, p, id, pay).olur) liste.push({ tip: "elci", guc: id, tur: "haracIste" });
         if (durum.harac[p][id] !== undefined) liste.push({ tip: "elci", guc: id, tur: "haracBirak" });
         if (a.evlilik && !durum.evlilik[p][id] && s.akce >= fiyat.evlilik && k.sadakat[p] >= 40) liste.push({ tip: "elci", guc: id, tur: "evlilik" });
       } else if (s.akce >= fiyat.lutuf && !kayit.lutuf?.includes(id)) {

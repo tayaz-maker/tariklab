@@ -1,7 +1,7 @@
 import { zarAralik } from "./rng.js";
 import { ILK_YIL_AMANI } from "./kardes.js";
 import {
-  ahitBul, bolgeleri, ulkeBuyuklugu, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda, akis, KOL } from "./durum.js";
+  ahitBul, bolgeleri, ulkeBuyuklugu, gucPayi, gucPaylari, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda, akis, KOL } from "./durum.js";
 import { askerKotasi, divanFiyatlari, gecerliEylemler, orduTavani } from "./eylemler.js";
 import { bogazAcik } from "./sadakat.js";
 import { garnizonToplami, kaleArdinda, konakIcinde, muharebeToplami, seferHedefleri, seferTahmini, tahtSehri, teslimOlacaklar } from "./savas.js";
@@ -379,7 +379,8 @@ function kapiyaUzaklik(durum, veri, p, bas, kapilar) {
 export function divanBaglami(durum, veri, p) {
   const s = durum.sehzadeler[p];
   const gelir = hamGelir(durum, veri, p);
-  const mevsimlik = gelirToplami(durum, veri, p);
+  const paylar = gucPaylari(durum, veri);
+  const mevsimlik = gelirToplami(durum, veri, p, null, paylar[p]);
   // One pass over the actors serves every court bordering a friendly lord.
   const yakin = new Set();
   for (const id of veri.aktorSirasi) {
@@ -396,7 +397,8 @@ export function divanBaglami(durum, veri, p) {
     tehdit: enGucluKomsuTehdidi(durum, veri, p),
     gecOyun: durum.tur >= 30,
     kilit: s.durum === "hukumdar" && durum.tur >= 16 && durum.tur - (s.sonSefer ?? -99) >= 4,
-    enGuclu: enGucluRakip(durum, veri, p),
+    paylar,
+    enGuclu: enGucluRakip(durum, veri, p, paylar),
     karsiYaka: karsiYakadaRakip(durum, veri, p),
     tavan: orduTavani(durum, veri, p),
     kota: s.durum === "hukumdar" ? askerKotasi(durum, veri, p) : 0,
@@ -477,7 +479,7 @@ export function divanPuani(durum, veri, p, e, baglam = null) {
     case "ahit": {
       const q = e.kardes;
       // Kendisi de aynı teklifi kabul edecek durumdaysa önerir.
-      const istek = ahitDegerlendir(durum, veri, p, q, e.tur);
+      const istek = ahitDegerlendir(durum, veri, p, q, e.tur, c.paylar);
       if (!istek.kabul || istek.neden !== "ortak") return 0;
       return e.tur === "ittifak" ? 13 * k.diplomasi : 11 * k.diplomasi;
     }

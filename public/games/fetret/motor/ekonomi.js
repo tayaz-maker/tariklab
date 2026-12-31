@@ -55,11 +55,11 @@ export function ucretliBedeli(durum, veri, p, gelir = gelirToplami(durum, veri, 
  * safında duran ya da onu misafir eden "zayıfı tutan" güçler (agirlik.guc < 0) akçe ve asker yollar.
  * Döndürdüğü sayı destek veren güç sayısıdır.
  */
-export function dengeDestegi(durum, veri, p) {
+export function dengeDestegi(durum, veri, p, pay = null) {
   const s = durum.sehzadeler[p];
   const n = yasayanlar(durum).length;
   if (!s.hayatta || s.durum === "tutsak" || n < 2) return 0;
-  if (gucPayi(durum, veri, p) >= (1 / n) * EKONOMI.dengeEsigi) return 0;
+  if ((pay ?? gucPayi(durum, veri, p)) >= (1 / n) * EKONOMI.dengeEsigi) return 0;
   let destek = 0;
   for (const id of veri.aktorSirasi) {
     const a = veri.aktor[id];
@@ -78,14 +78,14 @@ export function gelirDokumu(durum, veri, p) {
 }
 
 // Only the UI requests itemized statements. Both paths use the same factors and rounding.
-export function gelirToplami(durum, veri, p, kalemler = null) {
+export function gelirToplami(durum, veri, p, kalemler = null, pay = null) {
   const s = durum.sehzadeler[p];
   if (!s.hayatta || s.durum === "tutsak") return 0;
   if (s.durum === "surgun") {
     const ev = durum.aktorler[s.saray];
     const harclik = EKONOMI.harclik + (ev?.hayatta ? ev.sadakat[p] / 25 : 0);
     kalemler?.push({ ...kalemAdi(veri.aktor[s.saray] ? ileti("d.ekonomi.harclik", { ev: veri.aktor[s.saray].ad }) : ileti("d.ekonomi.harclikEvSahibi")), deger: yuvarla(harclik) });
-    const yardim = dengeDestegi(durum, veri, p) * EKONOMI.dengeAkce;
+    const yardim = dengeDestegi(durum, veri, p, pay) * EKONOMI.dengeAkce;
     if (yardim) kalemler?.push({ ...kalemAdi(ileti("d.ekonomi.zayifiAyaktaTutanDostlarin")), deger: yardim });
     return yuvarla(harclik + yardim);
   }
@@ -113,7 +113,7 @@ export function gelirToplami(durum, veri, p, kalemler = null) {
   if (ticaret) kalemler?.push({ ...kalemAdi(ileti("d.ekonomi.ticaretTuccarlarAhitliDenizci")), deger: ticaret });
   const harac = haracGeliri(durum, veri, p);
   if (kalemler) for (const k of harac.kalemler) kalemler.push({ ...kalemAdi(ileti("d.ekonomi.harac", { guc: veri.aktor[k.guc].ad })), deger: k.deger });
-  const yardim = dengeDestegi(durum, veri, p) * EKONOMI.dengeAkce;
+  const yardim = dengeDestegi(durum, veri, p, pay) * EKONOMI.dengeAkce;
   if (yardim) kalemler?.push({ ...kalemAdi(ileti("d.ekonomi.zayifiAyaktaTutanDostlarin")), deger: yardim });
   return yuvarla(gelir + ticaret + harac.toplam + yardim);
 }

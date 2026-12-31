@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { M, SEHZADELER, veri } from "./fetret-veri.mjs";
+import { gucPaylari, gucPuani, yasayanlar } from "../public/games/fetret/motor/durum.js";
 import { gelirToplami, giderToplami } from "../public/games/fetret/motor/ekonomi.js";
 import { eylemAyni, eylemUygulaIc, gecerliEylemler } from "../public/games/fetret/motor/eylemler.js";
 import { talepPrimi } from "../public/games/fetret/motor/hizip.js";
@@ -78,4 +79,25 @@ test("eylem doğrulaması anahtar sırasından bağımsızdır, eksik ve fazla a
     assert.deepEqual(d, once);
   }
   assert.ok(eylemUygulaIc(d, veri, d.oyuncu, sirali).tamam);
+});
+
+test("güç payı her hamlede yeniden hesaplanır, tutsak ve ölü şehzade pay almaz", () => {
+  const d = M.yeniOyun(veri, { sehzade: "mehmed" });
+  const denetle = () => {
+    const toplam = yasayanlar(d).reduce((t, q) => t + gucPuani(d, veri, q), 0);
+    const paylar = gucPaylari(d, veri);
+    for (const p of SEHZADELER) {
+      const beklenen = toplam > 0 ? gucPuani(d, veri, p) / toplam : 0;
+      assert.equal(paylar[p], beklenen);
+      assert.equal(divanBaglami(d, veri, p).paylar[p], beklenen);
+    }
+  };
+  denetle();
+  d.sehzadeler.mehmed.asker += 15;
+  d.bolgeler.bursa.sahip = "mehmed";
+  d.sehzadeler.isa.durum = "tutsak";
+  d.sehzadeler.musa.hayatta = false;
+  denetle();
+  for (const p of SEHZADELER) d.sehzadeler[p].hayatta = false;
+  denetle();
 });
