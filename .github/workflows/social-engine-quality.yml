@@ -92,6 +92,7 @@ jobs:
           node scripts/social-engine/bot.mjs
       - uses: actions/upload-artifact@v4
         if: always()
+        with:
           name: social-engine-bot-${{ github.sha }}-${{ matrix.part }}
           path: ${{ runner.temp }}/se-bot
           retention-days: 7
