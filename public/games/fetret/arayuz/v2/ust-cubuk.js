@@ -11,6 +11,7 @@ import { boyaliIkon } from "../../tasarim/boyali-ikon.js";
 import { ipucu } from "./ipucu.js";
 import { desenAdi, portreCercevesi, portreDosyasiAta } from "./portre.js";
 import { m } from "./metin.js";
+import { istekYazisi } from "./kalemler.js";
 
 /** Meşruiyet dayanağı ve mevsim → boyalı simge. */
 const MESRUIYET_SIMGESI = { hanedan: "hanedan", ulema: "din", gazi: "meshruiyet", halk: "halk" };
@@ -117,12 +118,15 @@ export function ustCubukKur(A, eylem) {
   }
   function divanIpucu() {
     const d = A.ustCubuk().divan;
+    const makamlar = A.makamlar();
     return [
       h("strong", { class: "v2-ipucu-baslik" }, `${m("ust.divan")}: ${d.ep}/${d.epToplam}`),
+      h("p", {}, m("ust.divanIpucu")),
       // "Her ay birikir" yalnız gün saatli motorda doğru: eski motorda Divan Gücü mevsim başında dolar.
-      d.divanArtisi !== null ? h("p", {}, m("ust.divanIpucu")) : null,
       d.divanArtisi !== null ? satir(m("ust.divanArtisi", { n: d.divanArtisi }), "") : null,
-      h("p", {}, d.orduHakki ? m("ust.orduHakkiVar") : m("ust.orduHakkiYok")),
+      h("p", {}, m("ust.divanTavan", { n: d.epToplam })),
+      h("p", {}, m("ust.divanMakam", { n: makamlar.filter((x) => x.sahip).length, toplam: makamlar.length })),
+      h("p", { class: "v2-ipucu-not" }, d.orduHakki ? m("ust.orduHakkiVar") : m("ust.orduHakkiYok")),
     ];
   }
   function tehditIpucu() {
@@ -130,11 +134,23 @@ export function ustCubukKur(A, eylem) {
     if (!t.liste.length) return m("ust.tehditYok");
     return [h("strong", { class: "v2-ipucu-baslik" }, m("ust.tehdit", { n: t.sayi })), h("ul", { class: "v2-ipucu-liste" }, t.liste.map((x) => h("li", {}, m("ust.tehditSatir", { kim: x.kimAd ?? "", il: x.bolgeAd ?? "" }))))];
   }
+  /** Desteğin kartı: kaç, hangi hâlde, ne işe yarar (bugünkü sayısıyla), düşerse ne olur, nasıl artar, neden değişti. */
   function mesruiyetIpucu(id) {
     const x = A.ustCubuk().mesruiyet.find((q) => q.id === id);
+    const s = A.destek(id);
     const dokum = A.mesruiyetDokumu(id);
+    const yuzdeli = (n) => `${n > 0 && id === "gazi" ? "+" : n < 0 ? "−" : ""}${m("bicim.yuzde", { n: sayi(Math.abs(n)) })}`;
+    const madde = (baslik, metin) => h("p", { class: "v2-destek-madde" }, h("strong", {}, baslik), " ", metin);
     return [
-      h("strong", { class: "v2-ipucu-baslik" }, `${x.ad}: ${sayi(Math.round(x.deger))}/100`),
+      h("strong", { class: "v2-ipucu-baslik" }, `${x.ad}: ${sayi(s.deger)}/100 · ${s.tavirAd}`),
+      h("span", { class: "v2-destek-olcek", "data-tavir": s.tavir, "aria-hidden": "true" }, h("span", { style: { width: `${s.deger}%` } })),
+      h("p", { class: "v2-ipucu-not" }, m("destek.olcek")),
+      madde(m("destek.ne"), m(`destek.ne.${id}`)),
+      s.etki === null ? null : satir(m(id === "gazi" || id === "halk" ? `destek.etki.${id}` : "destek.etki.sadakat"), id === "gazi" || id === "halk" ? yuzdeli(s.etki) : isaretli(s.etki)),
+      s.fetva === null ? null : satir(m("destek.fetva"), sayi(s.fetva)),
+      madde(m("destek.duserse"), m(`destek.duserse.${id}`)),
+      madde(m("destek.artar"), m(`destek.artar.${id}`)),
+      s.talep ? h("p", { class: "v2-destek-madde v2-destek-istek" }, h("strong", {}, m("mevsimOzeti.istek")), " ", istekYazisi(s)) : null,
       dokum?.length ? h("p", { class: "v2-ipucu-alt" }, m("ust.sonDegisim")) : null,
       dokum?.length ? h("ul", { class: "v2-ipucu-liste" }, dokum.slice(0, 7).map((d) => h("li", {}, h("span", { class: "sayi" }, isaretli(d.n)), " ", d.neden))) : null,
     ];

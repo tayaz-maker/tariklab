@@ -172,6 +172,9 @@ test("arayüz metinleri oyunun sözlüğünde (dil/tr.json, v2. önekli); kullan
   const { IL_ENGELLERI, METINSIZ_SECENEKLER, SONUC_DURUMLARI, SAVAS_TIPLERI, SAVAS_ARAZILERI, SON_OZETLERI, SON_SAYILARI, SON_KARDES_HALLERI, SON_FARKLARI } = await import(pathToFileURL(join(V2, ADAPTOR)).href);
   const { SAVAS_ROLLERI } = await import(pathToFileURL(join(V2, "savas-raporu.js")).href);
   const { ARAZI_TURLERI, KISI_TURLERI, HUKUM_TONU, SADE_ISLER, IMAR_ESERLERI } = await import(pathToFileURL(join(V2, "paneller.js")).href);
+  const { KALEMLER, DURUS_NEDENLERI } = await import(pathToFileURL(join(V2, ADAPTOR)).href);
+  const { DESTEKLER } = await import(pathToFileURL(join(V2, "olay.js")).href);
+  const { KISA_ONERILER } = await import(pathToFileURL(join(V2, "oneri.js")).href);
   const { REHBER_ADIMLARI } = await import(pathToFileURL(join(V2, "rehber.js")).href);
   const { NASIL, NASIL_AYRINTI, NASIL_SOZLUK } = await import(pathToFileURL(join(V2, "pencere.js")).href);
   const { SECILEBILIR_DILLER } = await import(pathToFileURL(join(V2, "dil-secici.js")).href);
@@ -185,7 +188,7 @@ test("arayüz metinleri oyunun sözlüğünde (dil/tr.json, v2. önekli); kullan
   const haritaKaynak = readFileSync(new URL("../public/games/fetret/arayuz/harita-tuval.js", import.meta.url), "utf8");
   const kipBlogu = haritaKaynak.slice(haritaKaynak.indexOf("export const HARITA_MODLARI"), haritaKaynak.indexOf("];", haritaKaynak.indexOf("export const HARITA_MODLARI")));
   const HARITA_KIPLERI = [...kipBlogu.matchAll(/\{ id: "(\w+)", ad: "([^"]+)", aciklama: "([^"]+)" \}/g)].map(([, id, ad, aciklama]) => ({ id, ad, aciklama }));
-  assert.equal(HARITA_KIPLERI.length, 5, "harita kipleri okunamadı");
+  assert.equal(HARITA_KIPLERI.length, 6, "harita kipleri okunamadı");
   const ONEK_KAYNAKLARI = {
     "panel.arazi.": [...ARAZI_TURLERI],
     "panel.kisiTur.": [...KISI_TURLERI],
@@ -194,6 +197,15 @@ test("arayüz metinleri oyunun sözlüğünde (dil/tr.json, v2. önekli); kullan
     "nasil.ayrinti.": [...NASIL_AYRINTI],
     "nasil.soz.": [...NASIL_SOZLUK],
     "rehber.adim.": [...REHBER_ADIMLARI],
+    "kalem.ad.": [...KALEMLER],
+    "kalem.ne.": [...KALEMLER],
+    "etkiNe.": [...DESTEKLER],
+    "destek.ne.": [...DESTEKLER],
+    "destek.duserse.": [...DESTEKLER],
+    "destek.artar.": [...DESTEKLER],
+    "destek.etki.": ["sadakat", "gazi", "halk"],
+    "durdu.": [...DURUS_NEDENLERI],
+    "simdi.kisa.": [...KISA_ONERILER],
     "hukum.": Object.keys(HUKUM_TONU),
     "panel.is.ad.": [...SADE_ISLER],
     "panel.is.ne.": [...SADE_ISLER],
@@ -850,7 +862,7 @@ test("canlılık: kabuk, karar ve pencereden sonra saati kendiliğinden sürdür
   assert.match(k, /e\.preventDefault\(\);\s*otoSurdur = false;/);
   assert.match(k, /const gizlenince = \(\) => \{\s*otoSurdur = false;/);
   // Engel kalkınca, pencere ve karar kapalıyken ve sayfa görünürken sürer.
-  assert.match(k, /if \(!s\?\.gunluk \|\| s\.calisiyor \|\| s\.engel \|\| oyun\.olay\.acikMi\(\) \|\| oyun\.pencere\.acikMi\(\)\) return;/);
+  assert.match(k, /if \(!s\?\.gunluk \|\| s\.calisiyor \|\| s\.engel \|\| oyun\.olay\.acikMi\(\) \|\| oyun\.pencere\.acikMi\(\) \|\| oyun\.mesgul\(\)\) return;/);
   // Saat olayında harita yalnız canlı katmanını uyandırır (paneller yenilenmez).
   assert.match(k, /\} else harita\.zaman\(\);/);
   // Duraklamış saatte Oynat parlar.
@@ -1115,7 +1127,8 @@ test("sıradan haber: rakibin gündelik işi balon olmaz; fetih, savaş ve oyunc
   const l = A.gunluk({ sinir: 400 });
   assert.ok(l.some((g) => g.siradan) && l.some((g) => !g.siradan));
   assert.ok(l.every((g) => !g.siradan || (g.kim !== "mehmed" && SIRADAN_HABERLER.has(g.tip))));
-  assert.match(kaynak["kabuk.js"], /const haberler = \(e\.yeniHaberler \?\? \[\]\)\.filter\(\(g\) => !g\.siradan\);/);
+  // Balon olmayan ikinci küme: haritanın üstünde şeridi açılan il ve oyuncunun tamamladığı hedef (aynı söz iki kez yazılmaz).
+  assert.match(kaynak["kabuk.js"], /const haberler = \(e\.yeniHaberler \?\? \[\]\)\.filter\(\(g\) => !g\.siradan && !\(SERITLI_HABERLER\.has\(g\.tip\) && seritli\.has\(g\.il\)\) && !\(g\.tip === "hedef" && g\.kim === ben\)\);/);
 });
 
 test("il kutusu haber balonlarının üstündedir; sahipsiz ilin kartı da sadedir (telefonda çift kart yok)", () => {

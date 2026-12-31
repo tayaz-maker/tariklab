@@ -8,6 +8,8 @@ import { ikon } from "../../tasarim/ikon.js";
 import { ipucu, odagiGeriVer } from "./ipucu.js";
 import { portreResmi } from "./portre.js";
 import { kucukHarf, m } from "./metin.js";
+import { kalemListesi } from "./kalemler.js";
+import { oneriDugmesi } from "./oneri.js";
 
 const OLAY_KOK = new URL("../../varlik/olay/", import.meta.url).href;
 const SON_KOK = new URL("../../varlik/son/", import.meta.url).href;
@@ -28,6 +30,8 @@ export const TEMA_GORSELI = Object.freeze({
 const TEMA_SIMGESI = { savas: "ordu", saray: "saray", diplomasi: "diplomasi", din: "ulema", ekonomi: "hazine", halk: "halk", kisi: "aile", tarih: "defter" };
 
 const EN_COK_SATIR = 3;
+/** Dört destek: seçenek satırında yanına ne işe yaradığı yazılır (`etkiNe.<id>`). */
+export const DESTEKLER = Object.freeze(["hanedan", "ulema", "gazi", "halk"]);
 
 function bant(karar) {
   if (karar.tip === "esir" || karar.tip === "ahit") {
@@ -59,7 +63,7 @@ function resimBandi(kok, ad, simge) {
 function satirOgesi(s, { olasilik = false } = {}) {
   const sinif = olasilik ? "etki-olasilik" : s.ton === "iyi" ? "etki-arti" : s.ton === "kotu" ? "etki-eksi" : "v2-etki-notr";
   const isaret = olasilik ? "◆" : s.yon === "artis" ? "▲" : s.yon === "azalis" ? "▼" : "•";
-  return h("li", { class: ["etki", sinif] }, h("span", { class: "v2-isaret", "aria-hidden": "true" }, isaret), h("span", {}, s.metin));
+  return h("li", { class: ["etki", sinif] }, h("span", { class: "v2-isaret", "aria-hidden": "true" }, isaret), h("span", {}, s.metin, DESTEKLER.includes(s.alan) ? h("span", { class: "v2-etki-ne" }, m(`etkiNe.${s.alan}`)) : null));
 }
 
 /** Bir seçeneğin bütün etki satırları (zar dahil), sırayla. */
@@ -231,6 +235,49 @@ function kararIcerigi(karar, baslikId, metinId, sec, sakla) {
   ];
 }
 
+/**
+ * Kararın sonucu: seçilen hüküm, olan biten, ne değişti ve ne işe yaradığı, sırada ne var. Pencere karardan sonra bu
+ * sayfaya döner; oyuncu "Devam et" deyince kapanır (ya da sıradaki karara geçer).
+ * `sonuc`: { karar, secenek, r }; `akacak`: kapanınca saat kendiliğinden akacak mı.
+ */
+function sonucIcerigi(A, { karar, secenek, r }, baslikId, { devam, git, akacak }) {
+  // Kartın haberi "Başlık: cümle" biçimindedir; başlık pencerenin üstünde zaten yazar.
+  const haberler = r.yeniHaberler.filter((g) => g.tip === "kart" || karar.tip !== "kart").slice(-2);
+  const metinler = haberler.map((g) => {
+    const s = karar.baslik && g.metin.startsWith(`${karar.baslik}: `) ? g.metin.slice(karar.baslik.length + 2) : g.metin;
+    return g.tip === "kart" && g.etiket === "tarihte_olan" ? `${s} ${m("olay.tarihteDe")}` : s;
+  });
+  // Kalem listesinde sayısı olmayan etkiler (sadakat, kin, il, ahit…): seçeneğin kendi satırlarından.
+  const ayrica = (secenek?.etkiSatirlari ?? []).filter((x) => !x.alan);
+  const liste = kalemListesi(r.kalemler);
+  const kuyruk = A.bekleyenKarar()?.kuyruk ?? 0;
+  const oneri = kuyruk ? null : (A.oneriler().find((x) => x.tur !== "bekle" && x.tur !== "bekleYuruyus") ?? null);
+  return [
+    bant(karar),
+    h(
+      "div",
+      { class: "v2-olay-govde" },
+      h(
+        "div",
+        { class: "v2-olay-anlati v2-kagit" },
+        kunye(h("p", { class: "v2-olay-ust" }, m("sonuc.baslik")), h("h2", { class: "v2-olay-baslik", id: baslikId, tabindex: "-1" }, secenek?.metin ?? m(`secenek.${secenek?.id}`))),
+        metinler.map((x) => h("p", { class: "v2-olay-metin" }, x)),
+      ),
+      h(
+        "div",
+        { class: "v2-olay-karar v2-sonuc" },
+        h("h3", { class: "v2-sonuc-baslik" }, m("sonuc.degisen")),
+        liste ?? (ayrica.length ? null : h("p", { class: "v2-sonuc-not" }, m("sonuc.yok"))),
+        ayrica.length ? h("div", { class: "v2-sonuc-ayrica" }, liste ? h("span", { class: "v2-sonuc-not" }, m("sonuc.ayrica")) : null, h("ul", { class: "v2-etkiler", role: "list" }, ayrica.map((x) => satirOgesi(x)))) : null,
+        h("h3", { class: "v2-sonuc-baslik" }, m("sonuc.simdi")),
+        h("p", { class: "v2-sonuc-not" }, kuyruk ? m("sonuc.kuyruk", { n: kuyruk }) : m(akacak ? "sonuc.akar" : "sonuc.durur")),
+        oneri ? h("div", { class: "v2-sonuc-oneri" }, h("p", { class: "v2-sonuc-not" }, m("sonuc.istersen")), oneriDugmesi(oneri, git)) : null,
+        h("div", { class: "v2-olay-alt" }, h("button", { type: "button", class: "dgm dgm-birincil v2-sonuc-devam", "data-is": "sonuc-devam", onclick: devam }, m(kuyruk ? "sonuc.siradaki" : "sonuc.devam"))),
+      ),
+    ),
+  ];
+}
+
 /** Bitiş ekranının dökümü: elde kalan, oyunun sayıları, kardeşlerin sonu (bu oyunda ve tarihte), tarihle karşılaştırma. */
 function sonDokumu(son) {
   const o = son.ozet;
@@ -332,14 +379,17 @@ function sonIcerigi(son, baslikId, yeniOyun) {
 
 /**
  * Olay penceresi yöneticisi. `katman` pencerenin konacağı öğe.
- * `secildi(sonuc)`: karar verildikten sonra kabuğa haber (bildirim için). `yeniOyun()`: oyun sonundan seçime dönüş.
+ * `secildi(sonuc)`: karar verildikten sonra kabuğa haber (hata bildirimi için). `yeniOyun()`: oyun sonundan seçime dönüş.
+ * `oneriyeGit(oneri)`: sonuç sayfasındaki öneri düğmesi; `akacak()`: pencere kapanınca saat kendiliğinden akacak mı.
  * `kapandi()`: pencere kapanınca, odak geri verilmeden önce (kabuk arkadaki `inert`i burada kaldırır).
  * `yedekOdak()`: pencereden önceki öğe artık odak alamıyorsa (gizlendi, kapandı) odağın gideceği öğe.
  */
-export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () => {}, kapandi = () => {}, yedekOdak = () => null } = {}) {
+export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () => {}, kapandi = () => {}, yedekOdak = () => null, oneriyeGit = () => {}, akacak = () => false } = {}) {
   let acikAnahtar = null;
   let pencere = null;
   let oncekiOdak = null;
+  let veriliyor = false; // karar motora veriliyor: pencere bu arada kapanmaz, sonuç sayfasına döner
+  let sonuc = null; // gösterilen sonuç sayfası
 
   function kapat() {
     if (!pencere) return;
@@ -347,6 +397,7 @@ export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () 
     pencere.remove();
     pencere = null;
     acikAnahtar = null;
+    sonuc = null;
     katman.hidden = true;
     document.documentElement.classList.remove("v2-pencere-acik");
     kapandi();
@@ -358,8 +409,37 @@ export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () 
   }
 
   function sec(id) {
-    const r = A.kararVer(id);
+    const karar = A.bekleyenKarar();
+    const secenek = karar?.secenekler.find((x) => x.id === id) ?? null;
+    veriliyor = true;
+    let r;
+    try {
+      r = A.kararVer(id);
+    } finally {
+      veriliyor = false;
+    }
     secildi(r);
+    if (!r.tamam) return;
+    // Oyun bittiyse bitiş ekranı açılır; değilse pencere kararın sonucuna döner.
+    if (!A.oyunSonu()) sonuc = { karar, secenek, r };
+    guncelle();
+  }
+  function devam() {
+    sonuc = null;
+    guncelle();
+  }
+
+  /** Pencereyi verilen içerikle kurar (açıksa yerine geçer). */
+  function kur({ tur, icerik, baslikId, metinId = null, odakla }) {
+    if (!pencere) oncekiOdak = document.activeElement;
+    pencere?.remove();
+    const sahneli = icerik[0].classList.contains("v2-olay-bant-sahne");
+    pencere = h("section", { class: ["v2-olay", `v2-olay-${tur}`, sahneli ? "v2-olay-sahneli" : null], role: "dialog", "aria-modal": "true", "aria-labelledby": baslikId, "aria-describedby": metinId, "data-is": "olay-penceresi", "data-hal": tur }, icerik);
+    if (metinId && !pencere.querySelector(`#${metinId}`)) pencere.removeAttribute("aria-describedby");
+    katman.hidden = false;
+    katman.append(pencere);
+    document.documentElement.classList.add("v2-pencere-acik");
+    odakla();
   }
 
   // Odak tuzağı, pencere açıkken belge düzeyinde: Tab pencerenin içinde döner; başlıktan (tabindex -1) Shift+Tab sona
@@ -384,40 +464,49 @@ export function olayPenceresiKur(A, katman, { secildi = () => {}, yeniOyun = () 
   document.addEventListener("keydown", tusa);
 
   /**
-   * Bekleyen karar ya da oyun sonu varsa pencereyi açar, yoksa kapatır. `odakSonra(odakla)`: saat akarken açılan
-   * pencerenin odağı sonraki kareye bırakılır (odaklanmak tarayıcıya sayfanın düzenini hemen, bir kez daha hesaplatır).
+   * Bekleyen karar ya da oyun sonu varsa pencereyi açar, yoksa kapatır. Karar az önce verildiyse sonucu durur; oyuncu
+   * "Devam et" deyince sıradakine geçer. `odakSonra(odakla)`: saat akarken açılan pencerenin odağı sonraki kareye
+   * bırakılır (odaklanmak tarayıcıya sayfanın düzenini hemen, bir kez daha hesaplatır).
    */
   function guncelle({ odakSonra = null } = {}) {
+    if (veriliyor) return;
+    if (sonuc) {
+      if (acikAnahtar === "sonuc") return;
+      const baslikId = kimlik("olay-baslik");
+      const git = (x) => {
+        devam();
+        oneriyeGit(x);
+      };
+      kur({ tur: "sonuc", icerik: sonucIcerigi(A, sonuc, baslikId, { devam, git, akacak: akacak() }), baslikId, odakla: () => pencere.querySelector(".v2-sonuc-devam").focus({ preventScroll: true }) });
+      acikAnahtar = "sonuc";
+      return;
+    }
     const son = A.oyunSonu();
     const karar = son ? null : A.bekleyenKarar();
     const goster = son ? { tip: "son" } : karar && !karar.sakli ? karar : null;
     if (!goster) return kapat();
     const anahtar = son ? "son" : `${karar.tip}:${karar.id ?? karar.esir ?? karar.kimden}:${karar.kuyruk}`;
     if (anahtar === acikAnahtar) return;
-    const ilkAcilis = !pencere;
-    if (ilkAcilis) oncekiOdak = document.activeElement;
-    pencere?.remove();
     const baslikId = kimlik("olay-baslik");
     const metinId = kimlik("olay-metin");
-    const icerik = son ? sonIcerigi(son, baslikId, yeniOyun) : kararIcerigi(goster, baslikId, metinId, sec, () => A.kararSakla());
-    const sahneli = icerik[0].classList.contains("v2-olay-bant-sahne");
-    pencere = h(
-      "section",
-      { class: ["v2-olay", son ? "v2-olay-son" : `v2-olay-${goster.tip}`, sahneli ? "v2-olay-sahneli" : null], role: "dialog", "aria-modal": "true", "aria-labelledby": baslikId, "aria-describedby": son ? null : metinId, "data-is": "olay-penceresi" },
-      icerik,
-    );
-    if (!pencere.querySelector(`#${metinId}`)) pencere.removeAttribute("aria-describedby");
-    katman.hidden = false;
-    katman.append(pencere);
-    document.documentElement.classList.add("v2-pencere-acik");
-    acikAnahtar = anahtar;
     const odakla = () => pencere?.querySelector(".v2-olay-baslik")?.focus({ preventScroll: true });
-    if (odakSonra) odakSonra(odakla);
-    else odakla();
+    kur({
+      tur: goster.tip,
+      icerik: son ? sonIcerigi(son, baslikId, yeniOyun) : kararIcerigi(goster, baslikId, metinId, sec, () => A.kararSakla()),
+      baslikId,
+      metinId: son ? null : metinId,
+      odakla: () => (odakSonra ? odakSonra(odakla) : odakla()),
+    });
+    acikAnahtar = anahtar;
   }
 
   /** Oyun ekranı kaldırılınca belge dinleyicisini bırakır. */
   const birak = () => document.removeEventListener("keydown", tusa);
 
-  return { guncelle, kapat, birak, acikMi: () => pencere !== null };
+  /** Başka bir oyun yüklendi: eski kararın sonucu kalkar. */
+  const sonucuBirak = () => {
+    sonuc = null;
+  };
+
+  return { guncelle, kapat, birak, sonucuBirak, acikMi: () => pencere !== null };
 }

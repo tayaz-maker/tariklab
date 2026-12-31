@@ -13,8 +13,14 @@ import { kisiPortresi, portreCercevesi, portreDosyasiAta, portreResmi } from "./
 import { dilSecici } from "./dil-secici.js";
 import { savasRaporuIcerigi } from "./savas-raporu.js";
 import { atlasIcerigi } from "./atlas.js";
+import { istekYazisi, kalemListesi } from "./kalemler.js";
+import { oneriDugmesi } from "./oneri.js";
+import { zaferKutusu } from "./sekme.js";
 
 const ARAYUZ_KOK = new URL("../../varlik/arayuz/", import.meta.url).href;
+const OLAY_KOK = new URL("../../varlik/olay/", import.meta.url).href;
+/** Mevsim özetinin başındaki resim: başlayan mevsimden. */
+const MEVSIM_RESMI = { guz: "genel.pazar", kis: "genel.kis", ilkbahar: "genel.yayla", yaz: "genel.hasat" };
 
 /** Nasıl oynanır: kısa, sade anlatım. Sayılar motorun kurallarını özetler; ayrıntı ipuçlarındadır. */
 /** Maddeler: [simge, kimlik]; başlık `nasil.baslik.<kimlik>`, metin `nasil.metin.<kimlik>`. */
@@ -195,6 +201,14 @@ export function pencereKur(A, katman, B) {
       ),
       h("p", { class: "v2-panel-not" }, m("ayar.hareketAygit")),
       h("p", { class: "v2-panel-not", "data-is": "kisayol-notu" }, m("kisayol.not")),
+      s?.gunluk
+        ? h(
+            "label",
+            { class: "v2-tercih v2-onay" },
+            h("input", { type: "checkbox", "data-is": "ayar-mevsim", checked: A.mevsimOzetiAcik(), onchange: (e) => A.mevsimOzetiAyarla(e.target.checked) }),
+            h("span", {}, h("strong", {}, m("ayar.mevsim")), h("span", { class: "v2-panel-ozet-alt" }, m("ayar.mevsimNot"))),
+          )
+        : null,
       B.tarihRozetiAyarla
         ? h(
             "label",
@@ -389,6 +403,81 @@ export function pencereKur(A, katman, B) {
     ];
   }
 
+  /** Taht yolu: nerede olduğun, başladığından beri ne değiştiği, nasıl kazanacağın. */
+  function yol() {
+    const y = A.yol();
+    if (!y) return [];
+    const oran = (n) => `${Math.min(100, (n / y.gereken) * 100)}%`;
+    return [
+      h(
+        "div",
+        { class: "v2-yol-pano", "data-is": "yol-pano" },
+        h("p", { class: "v2-yol-buyuk sayi" }, h("strong", {}, sayi(y.il)), h("span", {}, `/${sayi(y.gereken)}`)),
+        h("span", { class: "v2-yol-ray", "aria-hidden": "true" }, h("span", { class: "v2-yol-ray-dolgu", style: { width: oran(y.il) } }), h("span", { class: "v2-yol-ray-bas", style: { left: oran(y.bas) } })),
+        h("p", {}, m("yol.ilerleme", { bas: sayi(y.bas), n: sayi(y.il), gereken: sayi(y.gereken) })),
+      ),
+      zaferKutusu(A),
+      h("section", { class: "v2-pencere-bolum" }, h("h3", {}, m("yol.basla")), kalemListesi(A.bastanBeri(), { hepsi: true })),
+      h(
+        "div",
+        { class: "v2-pencere-dugmeler" },
+        h("button", { type: "button", class: "dgm", "data-is": "yol-haritada", onclick: () => (kapat(), B.haritaKipi("fetih")) }, ikon("iller"), m("yol.haritada")),
+        h("button", { type: "button", class: "dgm dgm-birincil", "data-is": "yol-hedefler", onclick: () => (kapat(), B.sekmeAc("hedefler")) }, m("yol.hedefler")),
+      ),
+    ];
+  }
+
+  /** Mevsim özeti: mevsim kapanınca saat durur; ne değiştiği, senden ne istendiği ve şimdi ne yapabileceğin. */
+  function mevsim(o) {
+    const resim = MEVSIM_RESMI[o.mevsim];
+    const liste = kalemListesi(o.kalemler);
+    const istekler = A.hizipler().filter((x) => x.talep);
+    const oneriler = A.oneriler().filter((x) => x.tur !== "bekle" && x.tur !== "bekleYuruyus");
+    const git = (x) => {
+      kapat({ odak: false });
+      B.oneriyeGit(x);
+    };
+    const y = A.yol();
+    return [
+      resim ? h("img", { class: "v2-banner v2-mevsim-resmi", src: `${OLAY_KOK}${resim}~sm.webp`, srcset: `${OLAY_KOK}${resim}~sm.webp 640w, ${OLAY_KOK}${resim}.webp 1280w`, sizes: "(max-width: 599px) 100vw, 40rem", width: 640, height: 360, alt: "", decoding: "async" }) : null,
+      h("p", { class: "v2-mevsim-giris" }, m("mevsimOzeti.yeni", { mevsim: o.yeniAd }), y ? h("span", { class: "sayi" }, `${m("yol.serit")}: ${m("yol.il", { n: sayi(y.il), gereken: sayi(y.gereken) })}`) : null),
+      (o.hedefler ?? []).map((x) => h("p", { class: "v2-mevsim-hedef", "data-is": "mevsim-hedef" }, boyaliIkon("meshruiyet", { boy: 1.75 }), h("span", {}, h("strong", {}, m("gecis.hedef", { ad: x.ad })), x.odulSatirlari.length ? h("span", {}, x.odulSatirlari.map((l) => l.metin).join(" · ")) : null))),
+      h("section", { class: "v2-pencere-bolum" }, h("h3", {}, m("mevsimOzeti.degisen")), liste ?? h("p", { class: "v2-panel-not" }, m("mevsimOzeti.ayni"))),
+      oneriler.length ? h("section", { class: "v2-pencere-bolum" }, h("h3", {}, m("oneri.baslik")), h("div", { class: "v2-mevsim-oneriler" }, oneriler.map((x) => oneriDugmesi(x, git)))) : null,
+      istekler.length ? h("section", { class: "v2-pencere-bolum", "data-is": "mevsim-istekler" }, h("h3", {}, m("mevsimOzeti.istek")), h("ul", { class: "v2-satirlar" }, istekler.map((x) => h("li", {}, h("strong", {}, x.ad), " ", istekYazisi(A.destek(x.id)))))) : null,
+      o.haberler.length ? h("section", { class: "v2-pencere-bolum" }, h("h3", {}, m("mevsimOzeti.olan")), h("ul", { class: "v2-satirlar" }, o.haberler.map((x) => h("li", {}, x)))) : null,
+      h(
+        "section",
+        { class: "v2-pencere-bolum" },
+        h("h3", {}, m("mevsimOzeti.kardes")),
+        h(
+          "ul",
+          { class: "v2-mevsim-kardesler" },
+          o.kardesler.map((k) => h("li", { class: k.hayatta ? "" : "v2-zafer-olu" }, h("span", { class: "v2-harita-nokta", style: { "--renk": `var(--sehzade-${k.id})` }, "aria-hidden": "true" }), h("strong", {}, k.ad), h("span", { class: "sayi" }, k.hayatta ? m("panel.ilSayisi", { n: sayi(k.il) }) : m("durum.olu"), k.hayatta && k.fark ? h("span", { class: "v2-kalem-fark" }, isaretli(k.fark)) : null))),
+        ),
+      ),
+      h(
+        "div",
+        { class: "v2-pencere-dugmeler v2-pencere-son" },
+        h("button", { type: "button", class: "dgm", onclick: () => kapat() }, m("mevsimOzeti.bekle")),
+        h("button", { type: "button", class: "dgm dgm-birincil", "data-is": "mevsim-devam", onclick: () => (kapat(), B.akit()) }, m("mevsimOzeti.devam")),
+      ),
+    ];
+  }
+
+  /** Savaş raporu; savaşın hemen ardından açıldıysa (`x.kalemler`) önce neyin değiştiği ve "Devam et". */
+  function savas(x) {
+    const id = x && typeof x === "object" ? x.id : x;
+    const liste = x?.kalemler ? kalemListesi(x.kalemler) : null;
+    const [sonucSatiri, ...gerisi] = savasRaporuIcerigi(A.savasRaporu(id));
+    return [
+      sonucSatiri,
+      liste ? h("section", { class: "v2-pencere-bolum", "data-is": "savas-degisen" }, h("h3", {}, m("sonuc.degisen")), liste) : null,
+      gerisi,
+      x?.kalemler ? h("div", { class: "v2-pencere-dugmeler v2-pencere-son" }, h("button", { type: "button", class: "dgm dgm-birincil", "data-is": "savas-devam", onclick: () => kapat() }, m("sonuc.devam"))) : null,
+    ];
+  }
+
   const TURLER = {
     menu: { baslik: () => m("menu.baslik"), icerik: menu },
     kayit: { baslik: () => m("menu.kayit"), icerik: kayit },
@@ -399,7 +488,9 @@ export function pencereKur(A, katman, B) {
     kisi: { baslik: (id) => A.kisi(id)?.ad ?? m("kisi.baslik"), icerik: kisi },
     soy: { baslik: () => m("soy.baslik"), icerik: soy },
     atlas: { baslik: () => m("atlas.baslik"), icerik: () => atlasIcerigi(A) },
-    savas: { baslik: (id) => m("savas.baslik", { il: A.savasRaporu(id)?.ilAd ?? "" }), icerik: (id) => savasRaporuIcerigi(A.savasRaporu(id)) },
+    savas: { baslik: (x) => m("savas.baslik", { il: A.savasRaporu(x?.id ?? x)?.ilAd ?? "" }), icerik: savas },
+    yol: { baslik: () => m("yol.serit"), icerik: yol },
+    mevsim: { baslik: (o) => m("mevsimOzeti.baslik", { mevsim: o.bitenAd }), icerik: mevsim },
   };
 
   function ciz() {
@@ -433,7 +524,10 @@ export function pencereKur(A, katman, B) {
     // Kişi penceresinin ilk düğmesi ipuçlu bir iştir: odak ona verilirse ipucu pencerenin üstüne açılır. Vakayinamenin tek
     // düğmesi yazının altında, soy ağacının kaydırma kabı notun altındadır: odak onlara verilirse pencere aşağı kayar.
     // Üçünde gövde odaklanır.
-    (["kisi", "vakayiname", "soy"].includes(tur) ? govde : (odaklanabilirler(govde)[0] ?? govde)).focus();
+    // Savaşın ve mevsimin ardından açılan pencerede asıl düğme en alttadır: odak ona kaydırmadan verilir.
+    const asil = govde.querySelector('[data-is="savas-devam"], [data-is="mevsim-devam"]');
+    if (asil) asil.focus({ preventScroll: true });
+    else (["kisi", "vakayiname", "soy", "yol"].includes(tur) ? govde : (odaklanabilirler(govde)[0] ?? govde)).focus();
     // Soy ağacı dar ekrana sığmaz: kök (Bayezid) ortada açılır, iki yana kaydırılır.
     const agac = govde.querySelector(".v2-soy-kap");
     if (agac) agac.scrollLeft = (agac.scrollWidth - agac.clientWidth) / 2;
