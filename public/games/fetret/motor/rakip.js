@@ -2,7 +2,7 @@ import { zarAralik } from "./rng.js";
 import { ILK_YIL_AMANI } from "./kardes.js";
 import {
   ahitBul, bolgeleri, ulkeBuyuklugu, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda, akis, KOL } from "./durum.js";
-import { askerKotasi, bedel, gecerliEylemler, orduTavani } from "./eylemler.js";
+import { askerKotasi, divanFiyatlari, gecerliEylemler, orduTavani } from "./eylemler.js";
 import { bogazAcik } from "./sadakat.js";
 import { garnizonGucu, intikalHedefleri, kaleArdinda, konakIcinde, muharebeGucu, seferHedefleri, seferTahmini, tahtSehri, teslimOlacaklar } from "./savas.js";
 import { sucOrtaklari, tertipBasariOlasiligi } from "./tertip.js";
@@ -11,7 +11,7 @@ import { enGucluRakip } from "./kosul.js";
 import { disGucTehditleri, ilFetihTehdidi, ilinEskiSahibi } from "./disguc.js";
 import { talepPrimi } from "./hizip.js";
 import { HEDEF, etkinHedef, hedefIli } from "./hedef.js";
-import { UCRETLI, gelirDokumu, giderDokumu, ucretliBedeli, ucretliSayisi } from "./ekonomi.js";
+import { UCRETLI, gelirToplami, giderToplami, ucretliBedeli, ucretliSayisi } from "./ekonomi.js";
 
 /**
  * Rakip şehzadelerin (ve oyuncu yerine oynayan botun) karar kuralları. Dil modeli değil, düz puanlama:
@@ -374,6 +374,7 @@ function kapiyaUzaklik(durum, veri, p, bas, kapilar) {
 export function divanBaglami(durum, veri, p) {
   const s = durum.sehzadeler[p];
   const gelir = hamGelir(durum, veri, p);
+  const mevsimlik = gelirToplami(durum, veri, p);
   const kapi = (saray) =>
     veri.aktorSirasi.some((id) => {
       const a = veri.aktor[id];
@@ -384,7 +385,7 @@ export function divanBaglami(durum, veri, p) {
   return {
     gelir,
     bakim: s.asker * 0.12,
-    ucretli: s.durum === "hukumdar" ? { fiyat: ucretliBedeli(durum, veri, p), net: gelirDokumu(durum, veri, p).toplam - giderDokumu(durum, veri, p).toplam, sayi: ucretliSayisi(s) } : null,
+    ucretli: s.durum === "hukumdar" ? { fiyat: ucretliBedeli(durum, veri, p, mevsimlik), net: mevsimlik - giderToplami(durum, veri, p), sayi: ucretliSayisi(s) } : null,
     tehdit: enGucluKomsuTehdidi(durum, veri, p),
     gecOyun: durum.tur >= 30,
     kilit: s.durum === "hukumdar" && durum.tur >= 16 && durum.tur - (s.sonSefer ?? -99) >= 4,
@@ -392,7 +393,7 @@ export function divanBaglami(durum, veri, p) {
     karsiYaka: karsiYakadaRakip(durum, veri, p),
     tavan: orduTavani(durum, veri, p),
     kota: s.durum === "hukumdar" ? askerKotasi(durum, veri, p) : 0,
-    fiyat: { lutuf: bedel(durum, veri, p, "lutuf"), hediye: bedel(durum, veri, p, "hediye"), evlilik: bedel(durum, veri, p, "evlilik"), iade: bedel(durum, veri, p, "iade") },
+    fiyat: divanFiyatlari(durum, veri, p, mevsimlik),
     kuskulu: serbestler(durum).some((q) => q !== p && (durum.sehzadeler[q].kin[p] ?? 0) >= 30 && veri.sehzade[q].beceri.entrika >= 5),
     yasayan: yasayanlar(durum).length,
     kinli: yasayanlar(durum).some((q) => q !== p && (s.kin[q] ?? 0) >= KIN_ESIGI),
@@ -682,8 +683,8 @@ export function siyasetPuanlari(durum, veri, p) {
   const k = veri.sehzade[p].kisilik;
   const m = s.mesruiyet;
   const benim = bolgeleri(durum, p);
-  const gelir = gelirDokumu(durum, veri, p).toplam;
-  const gider = giderDokumu(durum, veri, p).toplam;
+  const gelir = gelirToplami(durum, veri, p);
+  const gider = giderToplami(durum, veri, p);
   const darlik = gelir < gider || s.akce < gider * 2;
   const bolluk = gelir > gider * 1.2 && s.akce > gider * 8;
   const beyler = taraftarlar(durum, p).filter((id) => ["bey", "ucbeyi"].includes(veri.aktor[id].tur));

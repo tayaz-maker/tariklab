@@ -15,18 +15,29 @@ import { tertipBaslat, tertipGecerli, tertipIletisi, tertipMetni, tertipSecenekl
 import { AHIT_ADI, AHIT_KURALI, ahitDegerlendir, ahitKur, ahitleri, aralarindaKusatma, ittifakOrtagi } from "./ahit.js";
 import { eHali, iHali, inHali } from "./dil.js";
 import { turBasiGunu } from "./cekirdek/mevsim-koprusu.js";
-import { UCRETLI, gelirDokumu, ucretliBedeli, ucretliSayisi } from "./ekonomi.js";
+import { UCRETLI, gelirToplami, ucretliBedeli, ucretliSayisi } from "./ekonomi.js";
 
 export const MALIYET = { askerBirim: 1.5, taraftar: 6, lutuf: 6, hediye: 8, evlilik: 12, vakif: 14, han: 12, kale: 10, tedbir: 8, iade: 25 };
 /** Zengin şehzadeden daha büyük ihsan beklenir: bu bedeller mevsimlik gelirin bir oranı kadar artar. */
 const GELIR_PAYI = { lutuf: 0.2, hediye: 0.2, evlilik: 0.3, iade: 0.3 };
 
 /** Bir eylemin o şehzade için akçe bedeli (ihsan, hediye, evlilik ve iade gelirle ölçeklenir). */
-export function bedel(durum, veri, p, tur) {
+export function bedel(durum, veri, p, tur, gelir = null) {
   const taban = MALIYET[tur];
   const pay = GELIR_PAYI[tur];
-  return pay ? taban + Math.round(pay * gelirDokumu(durum, veri, p).toplam) : taban;
+  return pay ? taban + Math.round(pay * (gelir ?? gelirToplami(durum, veri, p))) : taban;
 }
+
+// All prices in one decision use the same rounded seasonal income.
+export function divanFiyatlari(durum, veri, p, gelir) {
+  return {
+    lutuf: bedel(durum, veri, p, "lutuf", gelir),
+    hediye: bedel(durum, veri, p, "hediye", gelir),
+    evlilik: bedel(durum, veri, p, "evlilik", gelir),
+    iade: bedel(durum, veri, p, "iade", gelir),
+  };
+}
+
 /**
  * "Beyleri sancağa çağır": yalnız İsa'nın kararı (`sehzadeler[].ozelEylem`). OYUN KURALI; dayanağı İsa'nın
  * 1403-1404'te Candar, Aydın, Saruhan ve Menteşe beyleriyle kurduğu birliktir. Yakınlığı `esik` ve üstü olan, başka
@@ -242,9 +253,6 @@ function hamEylemler(durum, veri, p) {
   }
   const liste = [];
   const hukumdar = s.durum === "hukumdar";
-  const fiyat = { lutuf: bedel(durum, veri, p, "lutuf"), hediye: bedel(durum, veri, p, "hediye"), evlilik: bedel(durum, veri, p, "evlilik"), iade: bedel(durum, veri, p, "iade") };
-  const rakipler = yasayanlar(durum).filter((q) => q !== p);
-  const benim = bolgeleri(durum, p);
 
   if (orduHakki(durum, p)) {
     for (const hedef of intikalHedefleri(durum, veri, p)) liste.push({ tip: "intikal", hedef });
@@ -254,7 +262,11 @@ function hamEylemler(durum, veri, p) {
   }
 
   if (epVar) {
+    const gelir = gelirToplami(durum, veri, p);
+    const fiyat = divanFiyatlari(durum, veri, p, gelir);
+    const rakipler = yasayanlar(durum).filter((q) => q !== p);
     if (hukumdar) {
+      const benim = bolgeleri(durum, p);
       if (benim.length && !beklemeKalan(durum, veri, p, { tip: "vergi" })) {
         liste.push({ tip: "vergi", agir: false });
         liste.push({ tip: "vergi", agir: true });
@@ -262,7 +274,7 @@ function hamEylemler(durum, veri, p) {
       if (askerKotasi(durum, veri, p) >= 2) liste.push({ tip: "asker" });
       if (benim.length && !beklemeKalan(durum, veri, p, { tip: "cagri" }) && cagriBeyleri(durum, veri, p).length) liste.push({ tip: "cagri" });
       // Ücretli asker: mevsimde bir kez, eldeki sayı üst sınırı aşmadıkça, bedeli hazinede varsa.
-      if (benim.length && !kayit.ucretli && ucretliSayisi(s) + UCRETLI.boluk <= UCRETLI.enCok && s.akce >= ucretliBedeli(durum, veri, p)) liste.push({ tip: "ucretli" });
+      if (benim.length && !kayit.ucretli && ucretliSayisi(s) + UCRETLI.boluk <= UCRETLI.enCok && s.akce >= ucretliBedeli(durum, veri, p, gelir)) liste.push({ tip: "ucretli" });
       for (const b of benim) {
         if (durum.kusatmalar[b]) continue;
         const kayitB = durum.bolgeler[b];
