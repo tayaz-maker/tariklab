@@ -333,7 +333,7 @@ export function sahneKur(KB, B) {
    * bas, son, z, alfa, kat, sec }], maketler: [{ tur, x, y, boy, don, renk }] }
    */
   function durum(m) {
-    KB.siyasi({ boyalar: m.boyalar, sinirlar: m.sinirlar, cerceveler: m.cerceveler, konuklar: m.konuklar, dogal: m.mod === "arazi" ? 1 : 0 });
+    KB.siyasi({ mod: m.mod, fetih: m.fetih, boyalar: m.boyalar, sinirlar: m.sinirlar, cerceveler: m.cerceveler, konuklar: m.konuklar, dogal: m.mod === "arazi" ? 1 : 0 });
     if (m.kar !== sonKar) KB.karVer((sonKar = m.kar));
     // Adların yeri yalnız topraklar, kip ya da vurgu değişince aranır (ordular her gün değişir, adlar değişmez).
     const alfa = m.mod === "siyasi" ? 1 : 0.62;

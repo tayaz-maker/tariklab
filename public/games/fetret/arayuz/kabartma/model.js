@@ -1,5 +1,6 @@
 // FETRET kabartma haritası: oyunun durumundan sahne modeli (sahne.js `durum` girdisi). Hesap harita-tuval.js'in düz harita
 // için kurduğu modellerden çıkar (sınır türleri, ekler, işaretler): iki harita aynı şeyi söyler, yalnız çizimleri ayrıdır.
+import { gelisleriIzle } from "./fetih.js";
 import { DUZEY, MAKET_BAS } from "./sahne.js";
 
 /** Başkentleri kiliseyle çizilen güçler. */
@@ -33,6 +34,7 @@ const sayilas = (s) => {
  */
 export function modelKur(B) {
   const { H, veri, G, ciz } = B;
+  const gelisler = gelisleriIzle();
   const adaSahibi = H.adalar.map((a) => a.sahip ?? null);
 
   return function model({ durum, mod, vurgu, sinirlar, altin, ekler, isaretler, ordular, ahitler, konuklar, istanbul, kasaba, dar }) {
@@ -166,6 +168,7 @@ export function modelKur(B) {
       vurgu: v,
       kar: karPayi(durum.gun ?? (durum.tur ?? 0) * 90),
       sahip,
+      fetih: gelisler(durum, sahip, ilYazi),
       boyalar,
       sinirlar: sinir,
       cerceveler: [],

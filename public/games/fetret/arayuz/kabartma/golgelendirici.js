@@ -194,15 +194,25 @@ void main() {
   vec2 f = (vM - uBolge.xy) / uBolge.zw;
   gl_Position = vec4(f * 2.0 - 1.0, 0.0, 1.0);
 }`;
-export const BOYA_FS = `${BAS}
+// The same signed distance clips both border passes and inks the wet edge.
+const FETIH = `
+uniform vec4 uFetih; // origin, radius, side (+new / -old, 0 outside captures)
+float cephe(vec2 m) {
+  vec2 q = m - uFetih.xy;
+  float iz = sin(dot(q, vec2(0.33, 0.26))) * 1.35 + sin(dot(q, vec2(-0.54, 0.83))) * 0.72
+           + sin(dot(q, vec2(1.9, 1.43))) * 0.30;
+  return length(q) + iz * smoothstep(0.0, 10.0, uFetih.z) - uFetih.z;
+}`;
+
+export const BOYA_FS = `${BAS}${FETIH}
 flat in uint vId;
 in vec2 vM;
 out vec4 o;
 uniform sampler2D uPalet; // satır 0: renk + güç; satır 1: ikinci renk + desen (0 düz, 1 çapraz şerit, 2 isyan taraması)
 uniform float uOlc;
-void main() {
-  vec4 a = texelFetch(uPalet, ivec2(int(vId), 0), 0);
-  vec4 b = texelFetch(uPalet, ivec2(int(vId), 1), 0);
+uniform vec4 uEskiRenk;
+uniform vec4 uEskiDesen;
+vec4 boya(vec4 a, vec4 b) {
   int d = int(b.a * 255.0 + 0.5);
   if (d > 0) {
     vec2 p = vM * uOlc;
@@ -212,7 +222,17 @@ void main() {
     float s = smoothstep(0.42 - e, 0.42 + e, k);
     a = d == 1 ? mix(vec4(b.rgb, a.a), a, s) : vec4(b.rgb, mix(0.92, 0.0, s));
   }
-  o = vec4(a.rgb * a.a, a.a);
+  return vec4(a.rgb * a.a, a.a);
+}
+void main() {
+  o = boya(texelFetch(uPalet, ivec2(int(vId), 0), 0), texelFetch(uPalet, ivec2(int(vId), 1), 0));
+  if (uFetih.w > 0.0) {
+    float d = cephe(vM) * uOlc;
+    float k = smoothstep(-2.8, 2.8, d);
+    o = mix(o, boya(uEskiRenk, uEskiDesen), k);
+    float iz = 1.0 - smoothstep(0.5, 1.9, abs(d));
+    o = mix(o, vec4(0.16, 0.09, 0.07, 1.0), iz * 0.88);
+  }
 }`;
 /** Su örtüsü: kara çokgenleri 0, göller 1 yazar (yalnız kırmızı kanal). */
 export const ORTU_FS = `${BAS}
@@ -230,6 +250,7 @@ uniform float uOlc;   // doku pikseli / birim
 uniform float uKalin; // yarı kalınlık (doku pikseli)
 uniform float uKayma; // enine kayma (doku pikseli): altın çizgi sınırın iç yanındadır
 out vec2 vQ;
+out vec2 vNokta;
 flat out float vBoy;
 out float vYay;
 void main() {
@@ -243,9 +264,11 @@ void main() {
   vBoy = L * uOlc;
   vYay = aYay.x * 0.1 * uOlc + u;
   vec2 m = a + t * (u / uOlc) + n * ((v + uKayma) / uOlc);
+  vNokta = m;
   gl_Position = vec4((m - uBolge.xy) / uBolge.zw * 2.0 - 1.0, 0.0, 1.0);
 }`;
-export const CIZGI_FS = `${BAS}
+export const CIZGI_FS = `${BAS}${FETIH}
+in vec2 vNokta;
 in vec2 vQ;
 in float vYay;
 flat in float vBoy;
@@ -255,6 +278,7 @@ uniform vec4 uKanal;
 uniform vec2 uKesik; // dolu, boş (doku pikseli); 0: düz
 uniform float uYumusak; // 0: çizgi; 1: uzaklık (kenar parlaması)
 void main() {
+  if (uFetih.w != 0.0 && cephe(vNokta) * uFetih.w > 0.0) discard;
   float d = length(vec2(max(max(-vQ.x, vQ.x - vBoy), 0.0), vQ.y));
   float a = uYumusak > 0.5 ? 1.0 - d / uKalin : clamp(uKalin + 0.5 - d, 0.0, 1.0);
   if (uKesik.x > 0.0) {
