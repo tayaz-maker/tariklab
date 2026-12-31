@@ -13,7 +13,7 @@ import { mevsimGecisi, mevsimTonu } from "./mevsim.js";
 import { murekkep } from "./fetih.js";
 import * as GL from "./golgelendirici.js";
 import { araziye, capali, egimAcisi, ekrana, gorunenKutu, kameraKur, KM_BIRIM } from "./kamera.js";
-import { MAKETLER, maketleriKur } from "./maket.js";
+import { maketleriKur } from "./maket.js";
 import { resimAl } from "./resim-al.js";
 
 const EN_COK_DOSEME = 64; // bellekte tutulan ışık döşemesi (512x512 gri, küçülmeleriyle 350 KB)
@@ -1185,7 +1185,9 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
 
   // İlk çizimde sürücü programı derler, maketin köşeleri kurulur (20-40 ms). Açılışta her karede biri, görünmeyen sıfır
   // boylu bir örnekle hazırlanır: yakınlaştırırken kare atlanmaz.
-  const isinma = [...MAKETLER, "yol"];
+  // Warm both shader paths once. Generating the geometry of rare buildings
+  // must not require another full terrain pass for every possible mesh.
+  const isinma = ["sehir", "yol"];
   function isitAdimi(t) {
     const ne = isinma.shift();
     if (ne === "yol") {
@@ -1294,7 +1296,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     gl.bindVertexArray(null);
     KARE.cizim++;
     kirli = false;
-    return { surer: yil.surer || gecisVar || fetihler.size > 0 || Boolean(gecis) || inen > 0 || eksik > 0 || isinma.length > 0 };
+    return { surer: yil.surer || gecisVar || fetihler.size > 0 || Boolean(gecis) || yuklenecek.length > 0 || isinma.length > 0 };
   }
 
   return {
