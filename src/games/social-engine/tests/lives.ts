@@ -1194,7 +1194,10 @@ export class Calan extends Life {
     if (aletVar(p, "muzik")) return false;
     if (p.house.box.includes("saz")) {
       const d = VENUES.find((v) => v.id === homeId(w))!.door!.in;
-      if (this.travel(d[0] + 0.5, d[1] + 0.5, 120)) this.getOff(), unpackAll(w);
+      if (this.travel(d[0] + 0.5, d[1] + 0.5, 120)) {
+        this.getOff();
+        unpackAll(w);
+      }
       return true;
     }
     if (!p.house.orders.some((o) => o.k === "saz") && p.money + p.fin.bank > FURN.saz.price + 160) this.book("saz", () => hobiPress(w, "getir:saz"));
@@ -1236,7 +1239,10 @@ export function muzik(l: Calan): void {
     if (l.p.phone.gig || !(l.get() || l.play() || l.practise())) {
       const only = l.path === "calgici" && kac(l.p, "muzik") >= 1;
       // between two sets: where people are, not behind a door
-      if (only) l.goTo(20.5, 16.5, 30), [...Array(10)].forEach(() => l.away || l.tick());
+      if (only) {
+        l.goTo(20.5, 16.5, 30);
+        for (let i = 0; i < 10 && !l.away; i++) l.tick();
+      }
       else if (!l.wheels()) l.honestHour();
     }
   }

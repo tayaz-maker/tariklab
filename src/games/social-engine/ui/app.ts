@@ -97,6 +97,8 @@ let mode: "title" | "play" = "title";
 let paused = false;
 let panel: string | null = null;
 let speed = 1;
+/** Only for the page checks (window.__se.sakin): nothing begins by itself. */
+let sakin = false;
 let acc = 0;
 let last = performance.now();
 const view: View = { x: 24, y: 17, zoom: 1.4 };
@@ -530,7 +532,13 @@ function frame(now: number): void {
     while (acc >= TICK_MS && n < 240) {
       remember(w);
       if (mode === "play") applyInput(w);
+      const { at } = w.player.career, { fight, convo } = w;
       step(w);
+      if (sakin) {
+        if (!at) w.player.career.at = null;
+        if (!fight) w.fight = null;
+        if (!convo) w.convo = null;
+      }
       acc -= TICK_MS;
       n++;
       // A slow frame can span twelve fast minutes. The ones after waking up or leaving a counter
@@ -2361,6 +2369,10 @@ if (qa) {
       },
       speed: (v: number) => {
         speed = Math.max(0.25, Math.min(16, v));
+      },
+      /** A quiet street: nobody rings, stops one or breaks in of their own accord. What a check puts there itself stays. */
+      sakin: (on: boolean) => {
+        sakin = on;
       },
       minute: () => (world ? minuteOf(world) : 0),
       /** Show the district as on a day of the year (month, day); 0 goes back to the game's own date. */

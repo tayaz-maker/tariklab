@@ -120,6 +120,8 @@ export function koseYuku(w: World, x: number, y: number): number {
     id = koseId(w, x, y);
   return f?.[id] ? f[id] * 0.5 ** Math.max(0, dayOf(minuteOf(w)) - (f[`${id}:g`] ?? 0)) : 0;
 }
+/** Jobs and shifts done so far in this life; a day at a post weighs as much as three parcels. */
+const isGunu = (p: Player): number => (p.done.gig ?? 0) + (p.done.mesai ?? 0) * 3;
 /** What the street gives here and now, before a note is played, and why. Nought to one and a bit; the reasons are what the page says. */
 export function sokakHali(w: World, x = w.player.x, y = w.player.y): { taze: number; saat: number; hava: number; yorgun: number; neden: string[] } {
   const p = w.player,
@@ -133,12 +135,14 @@ export function sokakHali(w: World, x = w.player.x, y = w.player.y): { taze: num
     islak = w.weather.kind === "rain" && m >= w.weather.to && m - w.weather.to < 90,
     hava = islak ? 0.7 : isWinter(m) ? 0.75 : 1,
     // two sets a day are a pleasure; after that the fingers count them
-    yorgun = Math.max(0, today - 1) * 0.07 + (p.energy < 45 ? 0.1 : 0);
+    // …and hands that carried boxes all day hold a neck like the handle of one
+    is = Math.min(0.24, Math.max(0, isGunu(p) - (p.hobi?.f.is0 ?? isGunu(p))) * 0.06),
+    yorgun = Math.max(0, today - 1) * 0.07 + (p.energy < 45 ? 0.1 : 0) + is;
   const neden = [
     load < 0.3 ? "köşe taze" : load < 1 ? "bu köşe seni biliyor" : "bu köşe seni ezberledi, başka köşe dene",
     saat < 0.7 ? "herkes işine koşuyor" : saat < 0.8 ? "ölü saat" : saat > 1.05 ? "iş çıkışı kalabalığı" : "",
     islak ? "yağmur yeni dindi" : hava < 1 ? "soğukta az duran olur" : "",
-    yorgun >= 0.14 ? "parmakların yoruldu" : yorgun ? "yorgunsun" : "",
+    is >= 0.12 ? "bütün gün çalıştın, ellerin ağır" : yorgun >= 0.14 ? "parmakların yoruldu" : yorgun ? "biraz yorgunsun" : "",
   ].filter(Boolean);
   return { taze, saat, hava, yorgun, neden };
 }
@@ -165,7 +169,7 @@ export function sokakCal(w: World, el: number | null): string {
     hal = sokakHali(w),
     s = clamp(0.2 + lv * 0.115 + ((el ?? rnd2(w)) - 0.5) * 0.5 + (halOf(p) === "nese" ? 0.06 : halOf(p) === "utanc" ? -0.12 : 0) - hal.yorgun, 0, 1),
     // who stops: whoever is about, less those who heard it here already, at this hour, in this weather
-    n = Math.max(1, Math.round((near.length * (0.55 + s * 0.8) + lv * 1.6 * s + Math.min(8, (p.un?.bakan ?? 0) / 400)) * hal.taze * hal.saat * hal.hava)),
+    n = Math.max(1, Math.round((near.length * (0.6 + s) + lv * 1.8 * s + Math.min(8, (p.un?.bakan ?? 0) / 400)) * hal.taze * hal.saat * hal.hava)),
     // …and who puts a hand in a pocket: most listen for nothing
     veren = Math.max(1, Math.round(n * (0.5 + s * 0.3))),
     got = r2(Math.round(veren * (1.2 + s * 1.1) * 4) / 4),
@@ -200,7 +204,7 @@ export function sokakCal(w: World, el: number | null): string {
   h.f["n:muzik"] = oturus;
   hold(w, "hobi", 45);
   // nobody has asked anybody for a paper, until somebody does; and somebody does where the same tune is heard every day
-  if (hash(w.seed, m, 9987) < Math.min(0.2, 0.05 + load * 0.03) && near.length >= 4) {
+  if (hash(w.seed, m, 9987) < Math.min(0.2, 0.03 + load * 0.04) && near.length >= 4) {
     p.money = Math.max(0, r2(p.money + got - 38));
     duy(w, "ceza");
     p.house.laf = priced(SOKAKTA.zabita[Math.floor(hash(w.seed, m, 9989) * 2)]) + up;
@@ -602,6 +606,7 @@ export function hobiMinute(w: World, m: number): void {
     ilerle(w, "tamir", p.ev.f.usta);
     delete p.ev.f.usta;
   }
+  if (tod === hm(5)) h.f.is0 = isGunu(p);
   if (tod === hm(6, 5) && h.saksi.some(Boolean)) saksilar(w, m);
   // whoever lives by a routine waters them without being told, and so does whoever is at home when one is away for the army
   if (tod === hm(7, 55) && h.saksi.some(Boolean) && ((p.routine.on && !p.held) || w.paper)) sula(w, true);
