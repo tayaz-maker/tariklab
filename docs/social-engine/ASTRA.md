@@ -396,12 +396,12 @@ Kuralı ve düğmeleri Claude yazdı: 84 dükkânın her biri artık kendi mesle
 - Aynı semtte iki oda birbirine benzemez. 47 yerin hepsi biter; meslek meslek git, bir mesleği bitirince kaydet.
 - Bir odanın resmi 60 hücreyi, bir mesleğin çizimi 6 KB'ı geçmesin; ortak parçayı kopyalama, al.
 
-**Senin dosyaların:** `world/oda.ts`, `render/shopfit.ts`, `render/furniture.ts`, `render/things.ts` (yalnız yeni eşya ve `mal`), `render/interiors.ts` (yalnız duvar ve döşeme), `world/areas/**` içinde yalnız `odalar`, `props`, `look.ic` satırları.
+**Senin dosyaların:** `world/oda.ts`, `render/shopfit.ts`, `render/furniture.ts`, `render/things.ts` (yalnız yeni eşya ve `mal`), `render/interiors.ts` (yalnız duvar ve döşeme), `world/areas/**` içinde yalnız `odalar` ve `props` satırları.
 **Dokunma:** `sim/**`, `ui/**`, `tests/**`, `scripts/**`, `public/**`, `world/street/meslek.ts`, `world/street/karin.ts`, `world/areas/index.ts`, `world/plan.ts`, hiçbir semtin `kisiler`, `isler`, `mekanlar`, `services` satırı. Daramcık'ın kendi odalarını bozma; Has Fırın ve Karabatak örnek olsun.
 
 **Nasıl denetlenir**
 
-1. `semtler`, `karin`, `mekan`, `interiors` sınamaları geçer (herkes tezgâhına yürüyebilir, tezgâhın önünde durulabilir).
+1. `semtler`, `karin`, `mekan` sınamaları geçer (herkes tezgâhına yürüyebilir, tezgâhın önünde durulabilir).
 2. Her meslekten bir odayı 390 × 632, 320 × 568 ve yatık telefonda, gündüz ve gece aç. Oyuncu, satıcı ve kapı eşyanın arkasında kalmaz.
 3. PR'a tek bir toplu resim koy: her meslekten bir oda yan yana, **adını yazmadan**. Bakan biri dükkânın ne olduğunu bilemiyorsa o oda bitmedi.
 

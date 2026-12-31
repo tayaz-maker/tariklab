@@ -61,101 +61,101 @@ import { dokunmaChecks, eskiGorunumChecks, eskiKayitChecks, hikayeChecks, masaus
  *  work out evenly: a wrong one makes a part late, never leaves a check out. */
 export const DENETIMLER = [
   // three desktop widths
-  ["masaustu", 60, masaustuChecks],
+  ["masaustu", 20, masaustuChecks],
   // one long session with real keys
-  ["oturum", 60, oturumChecks],
+  ["oturum", 58, oturumChecks],
   // a phone without a keyboard
-  ["dokunma", 60, dokunmaChecks],
-  ["slow", 60, slowChecks],
-  ["phone", 60, phoneChecks],
-  ["firstDay", 60, eyesOnly],
-  ["moments", 60, momentChecks],
-  ["road", 60, roadChecks],
+  ["dokunma", 9, dokunmaChecks],
+  ["slow", 4, slowChecks],
+  ["phone", 119, phoneChecks],
+  ["firstDay", 10, eyesOnly],
+  ["moments", 37, momentChecks],
+  ["road", 32, roadChecks],
   // a flat made into a home, and the clothes one goes about in
-  ["flat", 60, flatChecks],
+  ["flat", 26, flatChecks],
   // people of one's own, corners to hold, and what is being said
-  ["crew", 60, crewChecks],
+  ["crew", 45, crewChecks],
   // the second-hand trade, from the advertisement to the money
-  ["elden", 60, eldenChecks],
+  ["elden", 33, eldenChecks],
   // a wage: the interview, a day in every post, whatever comes up, and the way out
-  ["career", 60, careerChecks],
+  ["career", 89, careerChecks],
   // the classroom and the barracks (school.mjs)
-  ["school", 60, schoolChecks],
-  ["shop", 60, shopChecks],
-  ["estate", 60, estateChecks],
+  ["school", 76, schoolChecks],
+  ["shop", 80, shopChecks],
+  ["estate", 75, estateChecks],
   // one's own people: the telephone of a Sunday, days under one roof, and a wedding (family.mjs)
-  ["family", 60, familyChecks],
+  ["family", 110, familyChecks],
   // children: the bed, a flat full of them, the swings, two houses and a suitcase in the hall (kids.mjs)
-  ["kids", 60, kidChecks],
+  ["kids", 90, kidChecks],
   // the body over the years, the three floors of Köşe Han, and a year at a time (years.mjs)
-  ["years", 60, yearChecks],
+  ["years", 130, yearChecks],
   // the neighbours' own years, the end of a long life and whoever has the keys after it (heir.mjs)
-  ["heir", 60, heirChecks],
+  ["heir", 46, heirChecks],
   // what a lira is worth: the paper in January, a rent when its year is up, and every page in the dearest of the years (dues.mjs)
-  ["dues", 60, duesChecks],
-  ["bills", 60, billChecks],
-  ["days", 60, dayChecks],
+  ["dues", 83, duesChecks],
+  ["bills", 125, billChecks],
+  ["days", 75, dayChecks],
   // somebody in uniform behind one; the workshop, three doors on the hill, a night on the quay (chase.mjs)
-  ["chase", 60, chaseChecks],
+  ["chase", 36, chaseChecks],
   // a job from the kitchen table to the bag on the shoulder, a till in daylight, whoever saw it (caper.mjs)
-  ["caper", 60, caperChecks],
+  ["caper", 40, caperChecks],
   // the days inside, a biscuit tin, two who lend, and crates on a Thursday night (ward.mjs)
   ["ward", 60, wardChecks],
   // how a life may end, what is on the wrist, twelve names on the ground and a closed envelope (fate.mjs)
-  ["fate", 60, fateChecks],
+  ["fate", 102, fateChecks],
   // a scarf, the boxes over the doors and the ways out of a file; a door behind which somebody waits (tani.mjs)
-  ["tani", 60, taniChecks],
+  ["tani", 39, taniChecks],
   // a name and what comes with it: whoever knocks, four chairs, a table, and somebody who comes along (nizam.mjs)
-  ["nizam", 60, nizamChecks],
+  ["nizam", 40, nizamChecks],
   // what has a hold on one: thirteen evenings, a voice, a desk, a ward, a ring of chairs (habit.mjs)
-  ["habit", 60, habitChecks],
+  ["habit", 100, habitChecks],
   // who looks, what one knows, a match, the paper, and what comes back after months (fame.mjs)
-  ["fame", 60, fameChecks],
+  ["fame", 43, fameChecks],
   // a yellow car and a moped by the minute (dama.mjs)
-  ["dama", 60, damaChecks],
+  ["dama", 21, damaChecks],
   // a cat, six rooms, a seal, a shelf, an evening at home, three chairs on a pavement (quarter.mjs)
-  ["quarter", 60, quarterChecks],
+  ["quarter", 68, quarterChecks],
   // a word across the pavement and everybody running (sokak.mjs); three dogs and one that comes home (kopek.mjs)
-  ["sokak", 60, sokakChecks],
-  ["kopek", 60, kopekChecks],
+  ["sokak", 16, sokakChecks],
+  ["kopek", 15, kopekChecks],
   // Saturdays, a council and what it builds, a pavement (meclis.mjs); a building and a jar (bina.mjs); a card, a parcel, a game (kart.mjs)
-  ["meclis", 60, meclisChecks],
-  ["bina", 60, binaChecks],
-  ["kart", 60, kartChecks],
+  ["meclis", 25, meclisChecks],
+  ["bina", 43, binaChecks],
+  ["kart", 28, kartChecks],
   // what is felt, wanted and feared; a stove, a plug, a saz, an easel, four pots, six evenings; three small games with a finger and with keys (hal.mjs)
-  ["hal", 60, halChecks],
+  ["hal", 187, halChecks],
   // a body and an evening: a cellar, a ring, ink, a poster, a library, a gift, a floor; four more small games (aksam.mjs)
-  ["aksam", 60, aksamChecks],
+  ["aksam", 260, aksamChecks],
   // a cellar, a hoop, a cup, a road, the water, the fair, the snow; seven more of the small games (dis.mjs)
-  ["dis", 60, disChecks],
+  ["dis", 150, disChecks],
   // what happens by itself, small work, fourteen places to go to and a passport (yol.mjs)
-  ["yol", 60, yolChecks],
-  ["donem", 60, donemChecks],
-  ["vefa", 60, vefaChecks],
-  ["zanaat", 60, zanaatChecks],
-  ["edeb", 60, edebChecks],
-  ["cakis", 60, cakisChecks],
+  ["yol", 90, yolChecks],
+  ["donem", 57, donemChecks],
+  ["vefa", 37, vefaChecks],
+  ["zanaat", 72, zanaatChecks],
+  ["edeb", 38, edebChecks],
+  ["cakis", 35, cakisChecks],
   // days set once and let go by, stopped, answered, and lived by hand again
-  ["time", 60, timeChecks],
+  ["time", 80, timeChecks],
   // a life on a card and on a film, and a moment of the street: handed over
-  ["share", 60, shareChecks],
+  ["share", 17, shareChecks],
   // the worst a browser can do to a life, and the worst a life can hold: too much of everything, nothing, one of each
-  ["saves", 60, saveChecks],
-  ["vatandas", 60, vatandasChecks],
-  ["semtler", 60, semtlerChecks],
-  ["tasinma", 60, tasinmaChecks],
-  ["kayip", 60, kayipChecks],
-  ["uzak", 60, uzakChecks],
-  ["karakol", 60, karakolChecks],
-  ["sube", 60, subeChecks],
-  ["interruptions", 60, interruptionChecks],
-  ["worst", 60, worstMust],
+  ["saves", 40, saveChecks],
+  ["vatandas", 19, vatandasChecks],
+  ["semtler", 285, semtlerChecks],
+  ["tasinma", 40, tasinmaChecks],
+  ["kayip", 40, kayipChecks],
+  ["uzak", 22, uzakChecks],
+  ["karakol", 8, karakolChecks],
+  ["sube", 40, subeChecks],
+  ["interruptions", 16, interruptionChecks],
+  ["worst", 580, worstMust],
   // who once chose the old 3D view
-  ["eskiGorunum", 60, eskiGorunumChecks],
+  ["eskiGorunum", 7, eskiGorunumChecks],
   // stories, dice, a fight
-  ["hikaye", 60, hikayeChecks],
+  ["hikaye", 5, hikayeChecks],
   // a life from before the character update
-  ["eskiKayit", 60, eskiKayitChecks],
+  ["eskiKayit", 3, eskiKayitChecks],
 ];
 
 /** What is played by hand before a release (tour.mjs) and not on every pull request: journeys, vehicles and the 371 places, looked at when they change.

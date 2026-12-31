@@ -12,7 +12,7 @@ const dir = "src/games/social-engine/tests",
   files = only.length ? all.filter((f) => only.includes(f.replace(".test.ts", ""))) : all;
 if (only.length !== 0 && files.length !== only.length) throw new Error(`no such test: ${only.filter((f) => !all.includes(`${f}.test.ts`)).join(", ")}`);
 /** Seconds on one core, for those that take more than ten. It only decides who goes first; what is not here goes last. */
-const UZUN = { heir: 330, school: 280, family: 170, fate: 150, shop: 130, career: 110, estate: 90, years: 90, vefa: 60, time: 60, sim: 50, el: 48, crew: 42, gossip: 40, mekan: 36, semtler: 35, crime: 30, balance: 28, buttons: 26, tasinma: 25, mood: 25, hal: 24, prices: 20, legend: 17, gezi: 16, gecis: 15, winter: 15, habit: 14, story: 13, comers: 12 },
+const UZUN = { school: 265, heir: 232, years: 154, family: 139, shop: 126, time: 124, fate: 117, career: 74, estate: 58, semtler: 46, sim: 41, el: 41, mekan: 38, crime: 34, buttons: 30, balance: 28, tasinma: 27, crew: 23, gossip: 21, hal: 18, mood: 13, story: 12, lives: 12 },
   long = (f) => UZUN[f.replace(".test.ts", "")] ?? 0,
   queue = [...files].sort((a, b) => long(b) - long(a) || (a < b ? -1 : 1)),
   took = [],
