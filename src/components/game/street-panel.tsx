@@ -22,7 +22,9 @@ import {
 } from "@/game/data";
 import { useGame } from "@/game/store";
 import { rivalPressure, turfDefense } from "@/game/formulas";
-import type { NeighborhoodId, Player } from "@/game/types";
+import type { CityId, NeighborhoodId, Player } from "@/game/types";
+import { acilisKidemi, acilisSirasi, sehirAcik, sehirOf, semtAcik, SEHIRLER, siradakiSehir } from "@/game/ulke";
+import { Simge } from "@/components/game/simge";
 import { PL_RIVAL_TITLES } from "@/game/cete-pl";
 
 const KIRMIZI = [1, 0.16, 0.14] as const;
@@ -35,8 +37,11 @@ const yelpaze = (i: number, n: number): [number, number] => {
   return [Math.cos(a) * -15, 5 + Math.sin(a) * 10];
 };
 
+/** The quarter the street was left at, for as long as the page is open. */
+const sonSehir: { semt: NeighborhoodId | null } = { semt: null };
+
 export function StreetPanel({ player }: { player: Player }) {
-  const { d, lang, phrase, pl, para, yuzde, dakika: minutes } = useDil();
+  const { d, phrase, pl, para, yuzde, dakika: minutes } = useDil();
   const { boya, renk } = useSahne();
   const rivals = useGame((s) => s.rivals);
   const attackRival = useGame((s) => s.attackRival);
@@ -49,6 +54,14 @@ export function StreetPanel({ player }: { player: Player }) {
   const [amount, setAmount] = useState("5000");
   const [odak, setOdak] = useState("");
   const [grup, setGrup] = useState("semt");
+  // one city lies on the shutter at a time; the page is left with the one it was opened with last
+  const [sehirNo, setSehirNo] = useState<CityId>(() => {
+    const h = sahne.istenen ?? sonSehir.semt;
+    const c = sehirOf(h && semtAcik(player, h) ? h : player.neighborhood);
+    return c.id;
+  });
+  const sehir = SEHIRLER.find((c) => c.id === sehirNo)!;
+  const gidilecek = useRef("");
   const komut = useRef<((kart: string) => void) | null>(null);
   const blocked = !canAct(player) || player.stamina < PVP_STAMINA_COST;
   const turfBlocked = !canAct(player) || player.stamina < TURF_STAMINA;
@@ -65,9 +78,35 @@ export function StreetPanel({ player }: { player: Player }) {
   useEffect(() => {
     const h = sahne.istenen;
     sahne.istenen = null;
-    if (h) komut.current?.(h);
-    return sahne.dokun((x) => komut.current?.(x));
+    const ac = (x: NeighborhoodId) => {
+      const p = useGame.getState().player;
+      if (!p) return;
+      // a closed city says on the page of the country when it opens
+      if (!semtAcik(p, x)) return void komut.current?.("ulke");
+      gidilecek.current = x;
+      sonSehir.semt = x;
+      setSehirNo(sehirOf(x).id);
+      komut.current?.(x);
+    };
+    if (h) ac(h);
+    return sahne.dokun(ac);
   }, []);
+  // the cards of another city are there after this has been drawn
+  useEffect(() => {
+    if (gidilecek.current) komut.current?.(gidilecek.current);
+    gidilecek.current = "";
+  }, [sehirNo]);
+  const sehreGit = (id: CityId) => {
+    const ilk = SEHIRLER.find((c) => c.id === id)!.semtler;
+    const semt = ilk.includes(player.neighborhood) ? player.neighborhood : ilk[0]!;
+    sonSehir.semt = semt;
+    if (id === sehirNo) return void komut.current?.(semt);
+    gidilecek.current = semt;
+    setSehirNo(id);
+  };
+  const semtler = NEIGHBORHOODS.filter((n) => sehir.semtler.includes(n.id));
+  const buradakiler = rivals.filter((r) => sehir.semtler.includes(r.hood));
+  const siradaki = siradakiSehir(player);
 
   const semteBak = (h: NeighborhoodId | null) => {
     sahne.durum({ secili: h ? HOOD_IDS.indexOf(h) + 1 : 0 });
@@ -93,9 +132,10 @@ export function StreetPanel({ player }: { player: Player }) {
     <>
       <Deste
         ad="sokak"
-        ilk={player.neighborhood}
+        ilk={sonSehir.semt && sehir.semtler.includes(sonSehir.semt) ? sonSehir.semt : sehir.semtler.includes(player.neighborhood) ? player.neighborhood : sehir.semtler[0]}
         basliklar={[
-          { id: "semt", ad: d("Semt hâkimiyeti", "District control", "Kontrola dzielnic") },
+          { id: "ulke", ad: d("Türkiye", "Türkiye", "Turcja") },
+          { id: "semt", ad: <span lang="tr">{sehir.name}</span> },
           { id: "kose", ad: d("Torbacı köşesi", "Dealer's corner", "Punkt dilerski") },
           { id: "sokak", ad: d("Sokak", "Street", "Ulica") },
         ]}
@@ -108,13 +148,72 @@ export function StreetPanel({ player }: { player: Player }) {
             sahne.bak({ yer: player.neighborhood, yakin: 90 });
             return;
           }
+          if (g === "ulke") {
+            sahne.durum({ secili: 0 });
+            sahne.bak("ulke");
+            return;
+          }
           const r = rivals.find((x) => x.id === kart);
-          semteBak(g === "semt" && !kart.startsWith("kapak") ? (kart as NeighborhoodId) : (r?.hood ?? null));
+          if (kart.startsWith("kapak")) {
+            sahne.durum({ secili: 0 });
+            sahne.bak({ il: sehir.id });
+            return;
+          }
+          semteBak(g === "semt" ? (kart as NeighborhoodId) : (r?.hood ?? null));
         }}
       >
+        <Grup id="ulke" ad={d("Türkiye", "Türkiye", "Turcja")} gizli={false}>
+          <Kart id="ulke" tur="genis">
+            <div className="cete-sokak-adi">
+              <h2>{d("Türkiye çete savaşları", "The gang wars of Türkiye", "Wojny gangów w Turcji")}</h2>
+            </div>
+            <p className="kucuk">
+              {siradaki
+                ? d(
+                    `Sıradaki şehir ${siradaki.name}: ${acilisKidemi(player.neighborhood, siradaki.id)}. kıdemde açılır. Sen ${player.level}. kıdemdesin.`,
+                    `Next city: ${siradaki.name}, at level ${acilisKidemi(player.neighborhood, siradaki.id)}. You are level ${player.level}.`,
+                    `Następne miasto: ${siradaki.name}, na poziomie ${acilisKidemi(player.neighborhood, siradaki.id)}. Masz poziom ${player.level}.`,
+                  )
+                : d("On iki şehrin yolu da açık.", "The roads to all twelve cities are open.", "Drogi do wszystkich dwunastu miast są otwarte.")}
+            </p>
+            <ul className="cete-ulke">
+              {acilisSirasi(player.neighborhood).map((c) => {
+                const acik = sehirAcik(player, c.id);
+                const bende = c.semtler.filter((h) => (player.turf[h] ?? 0) > 50).length;
+                const kidem = acilisKidemi(player.neighborhood, c.id);
+                return (
+                  <li key={c.id}>
+                    <button
+                      type="button"
+                      aria-pressed={acik && c.id === sehirNo}
+                      aria-label={acik ? undefined : `${c.name}, ${d("açılacağı kıdem:", "opens at level", "od poziomu")} ${kidem}`}
+                      disabled={!acik}
+                      onClick={() => sehreGit(c.id)}
+                    >
+                      <span lang="tr">{c.name}</span>
+                      {acik ? (
+                        <b>
+                          {bende}/{c.semtler.length}
+                        </b>
+                      ) : (
+                        <small>
+                          <Simge ad="kilit" />
+                          {kidem}
+                        </small>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </Kart>
+        </Grup>
+
         <Grup id="semt" ad={d("Semt hâkimiyeti", "District control", "Kontrola dzielnic")} gizli={false}>
           <Kart id="kapak-semt" kapak style={{ "--en": "13.5rem" } as CSSProperties}>
-            <h2>{d("Semt hâkimiyeti", "District control", "Kontrola dzielnic")}</h2>
+            <h2>
+              <span lang="tr">{sehir.name}</span>: {d("semt hâkimiyeti", "district control", "kontrola dzielnic")}
+            </h2>
             <p>
               {d(
                 "Hızlı genişleme ile sakin yerel destek arasında karar ver. Rakipler kontrolünü aşındırır; serbest ekip ve zırh baskıyı azaltır. Semt geliri",
@@ -145,7 +244,7 @@ export function StreetPanel({ player }: { player: Player }) {
               </p>
             </details>
           </Kart>
-          {NEIGHBORHOODS.map((n) => {
+          {semtler.map((n) => {
             const pct = Math.floor((player.turf[n.id] ?? 0) * 10) / 10;
             const hour = turfHourlyOf(player, n.id);
             const home = player.neighborhood === n.id;
@@ -247,7 +346,7 @@ export function StreetPanel({ player }: { player: Player }) {
               )}
             </p>
           </Kart>
-          {rivals.map((r) => {
+          {buradakiler.map((r) => {
             const down = r.hospitalTicks > 0;
             const hood = NEIGHBORHOODS.find((n) => n.id === r.hood)?.name ?? "";
             return (

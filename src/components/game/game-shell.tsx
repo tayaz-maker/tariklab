@@ -17,6 +17,7 @@ import { useOkunmamis } from "@/components/game/telefon/mesaj-durumu";
 import type { TelefonEkrani } from "@/components/game/telefon/uygulamalar";
 import { TELEFON_ADIMI, TutorialTips, useTutorialStep } from "@/components/game/tutorial-tips";
 import { HOOD_IDS } from "@/game/data";
+import { acilisKidemi, sehirOf, semtAcik } from "@/game/ulke";
 import { useSaveSync } from "@/game/save-sync";
 import { useGame } from "@/game/store";
 import { useGameClock } from "@/game/use-game-clock";
@@ -161,6 +162,15 @@ export function GameShell() {
   useEffect(() => {
     sahne.durum({ kontrol: kontrol.split(",").map(Number) });
   }, [kontrol]);
+  // what is closed stays grey on the map of the country until its level comes
+  const kilit = player ? HOOD_IDS.map((id) => (semtAcik(player, id) ? 0 : acilisKidemi(player.neighborhood, sehirOf(id).id))).join() : "";
+  useEffect(() => {
+    sahne.durum({ kilit: kilit ? kilit.split(",").map(Number) : [] });
+  }, [kilit]);
+  const evi = player?.neighborhood;
+  useEffect(() => {
+    if (evi) sahne.ev(evi);
+  }, [evi]);
   useEffect(() => {
     sahne.durum({ benim: sayiRenk(boya.hex), patron: patronRenkleri(boya) });
   }, [boya]);

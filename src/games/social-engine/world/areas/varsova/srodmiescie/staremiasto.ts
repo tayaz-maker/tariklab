@@ -120,7 +120,7 @@ const yer: Omit<Semt, "kisiler" | "kadinlar" | "bekar" | "own" | "bio" | "kedile
       ["b8", 114, 24, "y"]],
     tables: [["sofra0", "teaOut", "ttable", 43, 24, "x"], ["sofra1", "teaOut", "ttable", 50, 12, "x"]],
     spots: [
-      ["w.portre", "work", 57.5, 13.5, 0, 1], ["w.busk", "work", 62.5, 12.5, 0, 1], ["w.piernik", "work", 94.5, 12.5, 0, 1],
+      ["w.portre", "work", 57.5, 13.5, 0, 1], ["w.busk", "work", 62.5, 12.5, 0, 1], ["w.piernik", "work", 94.5, 12.5, 0, 1], ["w.kurabiye", "work", 87.5, 15.5, 0, 1],
       ["meet0", "meet", 4.5, 12.5, 1, 0], ["meet1", "meet", 14.5, 10.5, -1, 0], ["meet2", "meet", 23.5, 12.5, 1, 0],
       ["meet3", "meet", 26.5, 15.5, -1, 0], ["meet4", "meet", 58.5, 11.5, 1, 0], ["meet5", "meet", 64.5, 16.5, -1, 0],
       ["meet6", "meet", 81.5, 12.5, 1, 0], ["meet7", "meet", 89.5, 21.5, -1, 0], ["meet8", "meet", 106.5, 10.5, 1, 0],

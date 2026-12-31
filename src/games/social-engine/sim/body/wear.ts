@@ -257,7 +257,7 @@ export function wearView(w: World, svc: string): View {
 }
 const pay = (p: Player, v: number): boolean => spend(p, v, "giyim", "cash") !== null;
 /** Something new, put on there and then. */
-function buy(w: World, k: string, col: number): void {
+export function buy(w: World, k: string, col: number): void {
   const c = w.player.closet;
   c.has.push({ id: c.next++, k, col });
   c.on[CLOTHES[k].slot] = c.next - 1;

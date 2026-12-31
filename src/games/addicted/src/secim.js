@@ -11,6 +11,7 @@
     esrar: { poz: 'omuz', kirp: 0.56, gul: 1, hiz: 0.45 }, bonzai: { poz: 'yuksel', kizgin: 1, agiz: 0.7, titre: 1.2 }, kokain: { poz: 'kucak', kizgin: 0.7, gul: 1, agiz: 0.28, titre: 0.4, hiz: 1.5 },
     eroin: { poz: 'tut', kirp: 0.64, hiz: 0.35 }, buz: { poz: 'kucak', kizgin: 1, agiz: 0.42, titre: 0.9, hiz: 1.8 }, ekstazi: { poz: 'yuksel', gul: 1, agiz: 0.45, hiz: 1.4 },
     ketamin: { poz: 'fisilda', kirp: 0.3, hiz: 0.5 }, bahis: { poz: 'cagir', gul: 1, kizgin: 0.4, agiz: 0.2 },
+    porno: { poz: 'fisilda', kirp: 0.42, gul: 1, hiz: 0.55 },
   };
   const SIRA = Object.keys(YUZ);
   // kadro karesi: yakın plan yüz

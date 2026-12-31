@@ -2681,6 +2681,7 @@ IpuDlarAnA tekrar gFster
 ~kodu buraya yapACtAr
 ~kodu yBkle
 ~ana ekrana dFn
+~bu kod baCka bir yolculuk. ~yuvadaki kayAt ve fotoEraflar onunla deEiCecek. ~emin misin?
 ~bu yuvadaki kaydA kodla deEiCtirmek istiyor musun?
 {ad}: {baslik}
 {ad}, bedava
@@ -5518,6 +5519,7 @@ R {ad}
 ~paste your code here
 ~load code
 ~main menu
+~this code is a different journey. ~it will replace the save and the photographs in this slot. ~are you sure?
 ~replace the save in this slot with the one in your code?
 {ad}: {baslik}
 {ad}, free

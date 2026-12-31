@@ -9,6 +9,7 @@ import { maskeli } from "../core/genelge.ts";
 import { stillAt } from "../core/season.ts";
 import { SPOTS, isSheltered, venueAt, homeOfTier, homeSpots } from "../world/district.ts";
 import { PEOPLE } from "../world/people.ts";
+import { isGiysisi } from "./isgiysi.ts";
 import { TOPS } from "./palette.ts";
 import { CH } from "./buildings.ts";
 import { bedroll, cot, sizeOf, type Dir, FEET, FH, FW, type Figure, type Pose, cat, dog, fallen, flare, halo, person, sleeper } from "./folk.ts";
@@ -162,7 +163,7 @@ export function queueActors(scene: Scene, fx: Fx, on: Cues, sealed: boolean): [n
       talk = w.convo?.npc === n.id || w.chats.some((q) => q.a === n.id || q.b === n.id),
       [pose, step] = poseOf(n, moving, sit, talk, ph);
     // whoever stands at a corner for the player wears a red scarf, so that they are known from across the square
-    const look = n.act.type === "nobet" && handOf(w.player, n.id) ? { ...n.look, extra: n.look.extra | BIT.atki } : n.look;
+    const look = n.act.type === "nobet" && handOf(w.player, n.id) ? { ...n.look, extra: n.look.extra | BIT.atki } : n.act.type === "work" && allHere() ? isGiysisi(n) : n.look;
     if (day?.walk && spot?.t === "alay" && !moving) carried(ax, ay, Math.round(ph * 40));
     stand(n.id, look, ax, ay, n.fx, n.fy, { pose, step, elder: n.age >= 62, mark: f.marks?.[n.id], umb: raining && !isSheltered(ax, ay) && !sit && pose !== "fish", blink: (t / 3300 + ph * 9) % 1 < 0.045, low: sit ? 8 : 0 });
   }

@@ -1,19 +1,19 @@
 /**
- * The atlas of Çete Savaşları: one political map of İstanbul, drawn with the 2D canvas.
+ * The atlas of Çete Savaşları: a political map of İstanbul and one of Türkiye, drawn with the 2D canvas.
  * It looks the same on every screen and at every distance: flat districts, clear borders, few signs. No game
  * rule lives here. The page tells it who holds how much of which district; it colours that many quarters and
  * hands back where a place is on the screen. A view that stands costs nothing.
  */
-import { SEHIR } from "@/game/sehir-veri";
 import type { Adlar } from "./adlar";
 import { BASIK, css, DENIZ, SAYFA, type Kamera } from "./harita-cizim";
 import { birak, Ressam, type Resim } from "./harita-ressam";
-import { coz, icinde, nokta, sehirKutusu, SEMT_SIRA, uzunluk, type Bakis, type Cizgi, type Kutu, type Pay, type Renk, type SehirDurum } from "./ortak";
+import { coz, icinde, nokta, uzunluk, type Bakis, type Cizgi, type Kutu, type Pay, type Renk, type Sayfa, type SehirDurum } from "./ortak";
 
 const EN_YAKIN = 7;
 /** Where the middle of the view may go. */
 const SINIR = { x0: 100, x1: 760, z0: 150, z1: 640 };
 
+const halkalari = (s: Sayfa) => s.semtler.map((id) => coz(s.veri.semt[id]!));
 const yumusak = (f: number) => (f < 0.5 ? 4 * f * f * f : 1 - (-2 * f + 2) ** 3 / 2);
 
 /** The view as somebody else has to know it: where a place is and how big a map unit is. */
@@ -37,8 +37,8 @@ export class Atlas implements Gorunum {
   sakin = false;
   adlar: Adlar | null = null;
   private ctx: CanvasRenderingContext2D;
-  private ressam = new Ressam();
-  private semtler = SEMT_SIRA.map((id) => coz(SEHIR.semt[id]));
+  private ressam: Ressam;
+  private semtler: readonly Cizgi[];
   private d: SehirDurum = { kontrol: [0, 0, 0, 0], benim: [0.1, 0.88, 0.78], patron: [[0.66, 0.4, 1], [1, 0.24, 0.48], [0.22, 0.52, 1], [0.6, 0.86, 0.2]], secili: 0 };
   private kam: Kamera = { x: 422, z: 405, s: 1.4 };
   private ucus: { a: Kamera; b: Kamera; t0: number; sure: number } | null = null;
@@ -62,12 +62,36 @@ export class Atlas implements Gorunum {
   readonly ilk: Promise<void>;
   private ilkGeldi = () => {};
 
-  constructor(private canvas: HTMLCanvasElement) {
+  constructor(
+    private canvas: HTMLCanvasElement,
+    public sayfa: Sayfa,
+  ) {
+    this.ressam = new Ressam(sayfa.veri);
+    this.semtler = halkalari(sayfa);
     this.ilk = new Promise((tamam) => (this.ilkGeldi = tamam));
     this.ctx = canvas.getContext("2d", { alpha: false })!;
   }
 
   // ------------------------------------------------------------------ what the page says
+
+  /** Turns to the other sheet of the atlas; whoever turns it says where to look. */
+  sayfaTak(s: Sayfa) {
+    if (s === this.sayfa) return;
+    this.vardir();
+    this.yol = null;
+    this.sonra = null;
+    this.ucus = null;
+    this.dalgalar = [];
+    this.sayfa = s;
+    this.semtler = halkalari(s);
+    this.ressam.sayfa(s.veri);
+    this.at();
+    if (this.genel) birak(this.genel.c);
+    this.genel = null;
+    this.adlar?.sayfaTak(s);
+    this.kam = this.sigdir();
+    this.uyandir();
+  }
 
   durum(yeni: Partial<SehirDurum>) {
     this.d = { ...this.d, ...yeni };
@@ -96,7 +120,7 @@ export class Atlas implements Gorunum {
   }
   private sigdir(kutu?: Kutu): Kamera {
     const { g, y } = this.bosluk();
-    const k = kutu ?? sehirKutusu(g, y);
+    const k = kutu ?? this.sayfa.hepsi(g, y);
     const s = Math.min(6, (0.95 * g) / (k.x1 - k.x0), (0.95 * y) / ((k.z1 - k.z0) * BASIK));
     return { x: (k.x0 + k.x1) / 2, z: (k.z0 + k.z1) / 2, s };
   }
@@ -169,13 +193,12 @@ export class Atlas implements Gorunum {
   }
   /** Drives the way of a job; calls `bitti` when the car is there. */
   sur(guzergah: string, renk: Renk, sure: number, bitti?: () => void) {
-    const ham = (SEHIR.guzergah as Record<string, readonly number[]>)[guzergah];
-    if (!ham) {
+    const p = this.sayfa.yolu(guzergah);
+    if (!p) {
       bitti?.();
       return false;
     }
     this.vardir();
-    const p = coz(ham);
     const s = uzunluk(p);
     this.yol = { p, s, boy: s[s.length - 1]!, t0: performance.now(), sure, renk, bitti };
     this.uyandir();
@@ -209,7 +232,7 @@ export class Atlas implements Gorunum {
     const [cx, cy] = this.orta();
     return [this.kam.x + (px - cx) / this.kam.s, this.kam.z + (py - cy) / (this.kam.s * BASIK)];
   }
-  /** 1–4: the district at a place, 0 outside. */
+  /** The quarter at a place, counted from 1; 0 outside. */
   semtNo(x: number, z: number) {
     return this.semtler.findIndex((halka) => icinde(halka, x, z)) + 1;
   }
@@ -281,7 +304,7 @@ export class Atlas implements Gorunum {
     }
     const { d, ctx: c } = this;
     const p = this.payi;
-    const boya = [d.secili, d.benim.join(), d.patron.join(), d.kontrol.map((o) => Math.round(o * 200)).join(), this.w, this.h, this.dpr].join("|");
+    const boya = [d.secili, d.benim.join(), d.patron.join(), d.kontrol.map((o) => Math.round(o * 200)).join(), d.kilit?.join(), this.w, this.h, this.dpr].join("|");
     const imza = (k: Kamera) => `${boya}|${k.x.toFixed(2)},${k.z.toFixed(2)},${k.s.toFixed(3)}|${this.orta()},${p.ortuk}`;
     let sur = !!this.ucus;
     const hedef = this.ucus?.b ?? this.kam;
@@ -340,7 +363,7 @@ export class Atlas implements Gorunum {
     this.yerlestir();
     const { adlar } = this;
     if (adlar) {
-      adlar.durum(d.kontrol, d.benim, d.patron);
+      adlar.durum(d.kontrol, d.benim, d.patron, d.kilit);
       sur = adlar.kare(this, simdi) || sur;
     }
     window.clearTimeout(this.bekle);

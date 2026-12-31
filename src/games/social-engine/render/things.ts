@@ -7,7 +7,8 @@ import { word, wordWidth, write } from "./font.ts";
 import { still } from "./wheels.ts";
 import { block, c, planks } from "./kit.ts";
 import { FURNITURE } from "./furniture.ts";
-import { SHOPFIT } from "./shopfit.ts";
+import { FIT } from "../world/oda.ts";
+import { SHOPFIT, aisle, fitting, shopTrade } from "./shopfit.ts";
 import { YER } from "./yer.ts";
 import { HERE, type Building } from "../world/district.ts";
 import { roomCity } from "./buildings.ts";
@@ -28,6 +29,17 @@ type Make = (a: number) => Omit<Thing, "cv" | "lit"> & { lit?: Pix };
 /** A bar and a grocery share their counter cells, never their merchandise. */
 export function roomProp(k: string, room?: Building | null): string {
   if (k === "chair") return "stool";
+  if (room && (k === "mal" || k === "crate" || k === "planter" || k === "table")) {
+    const trade = shopTrade(room.id);
+    if (trade && (k === "mal" || (room.id.includes(".") && (k !== "table" || trade === "lokanta")))) {
+      const key = "mal." + trade + "." + k;
+      MAKE[key] ??= (a) => {
+        if (k !== "mal" || a === FIT.bread) return aisle(trade, k, roomCity());
+        return a >= FIT.wall ? fitting(trade, a, roomCity()) : MAKE.mal(a);
+      };
+      return key;
+    }
+  }
   if (room && (k === "counter" || k === "shelf") && /\.(bar|votka)$/.test(room.id) && roomCity() === "varsova") return k === "shelf" ? "barShelf" : "barCounter";
   return k;
 }

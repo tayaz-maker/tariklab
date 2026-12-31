@@ -19,6 +19,8 @@ import { NUMBER_AT, canDo, hasNumber, phoneLead, rentPlan } from "../phone.ts";
 import { crewLead } from "../crime/crew.ts";
 import { eldenLead } from "../money/trade.ts";
 import { tramRuns } from "../street/tram.ts";
+import { acikana } from "../street/karin.ts";
+import { allHere } from "../../core/late.ts";
 
 // What to do next, and where. The goals say it in words; this says it as a place on the ground, a neighbour to walk up
 // to or a counter to open, so that the interface can point at it: a ring and a trail on the street, an arrow at the edge
@@ -285,16 +287,19 @@ function leadAt(w: World, held: string): Lead | null {
   return { id: first.id, chapter: first.chapter, text: first.text(w) };
 }
 
-export type Need = { id: "aclik" | "yorgun" | "hasta" | "moral" | "soguk"; text: string; at?: [number, number]; npc?: string; svc?: string; opts?: string[] };
+export type Need = { id: "aclik" | "yorgun" | "hasta" | "moral" | "soguk"; text: string; at?: [number, number]; npc?: string; svc?: string; opts?: string[]; /** Where it is put right, in a word or two. */ yer?: string };
 /** The one thing the body cannot wait for, if there is one: what it is and where it is put right. */
 export function needOf(w: World): Need | null {
   const need = needAt(w);
-  return need?.at && !isHere({ x: need.at[0] }) ? { ...need, at: undefined } : need;
+  return need?.at && !isHere({ x: need.at[0] }) ? { ...need, at: undefined, yer: undefined } : need;
 }
+export const ACIKTI = 62;
 function needAt(w: World): Need | null {
   const p = w.player;
   if (p.held || p.sleepUntil) return null;
-  if (p.hunger >= 75) return { id: "aclik", text: p.hunger >= 92 ? "Açlıktan başın dönüyor" : "Karnın acıktı", ...(seller(w, "ate") ?? {}) };
+  // (before everything has come, whoever is at a counter just now)
+  const aclik = (text: string): Need => ({ id: "aclik", text, ...(allHere() ? acikana(w) : seller(w, "ate")) });
+  if (p.hunger >= 75) return aclik(p.hunger >= 92 ? "Açlıktan başın dönüyor" : "Karnın acıktı");
   if ((p.cold ?? 0) >= 45) {
     // the nearest open door with a stove behind it
     const tod = todOf(minuteOf(w)),
@@ -308,7 +313,8 @@ function needAt(w: World): Need | null {
   }
   if (p.stats.saglik < 25) return { id: "hasta", text: "Sağlığın kötü", ...counter(w, "eczane") };
   if (p.stats.moral < 20) return { id: "moral", text: "Moralin dipte", ...(seller(w, "tea") ?? {}) };
-  return null;
+  // said early enough for whoever is far from a cook, and after everything that is worse
+  return p.hunger >= ACIKTI ? aclik("Acıkıyorsun") : null;
 }
 
 /** Which options in the open conversation move the next goal, or a pressing need, along. */

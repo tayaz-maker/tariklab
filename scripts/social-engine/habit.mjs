@@ -119,6 +119,7 @@ export async function habitChecks(browser, base, out) {
 
   // ---- the voice comes at its own hour, is answered with a finger, and the page has one night more ----
   const q = noon(60);
+  await se(() => window.__se.sakin(false));
   await to(q + 8 * 60 + 35, [24.5, 20.5], { huy: book("alkol", q, { bilen: { ferhat: 1 }, son: -1 }, { birak: q - 1 * DAY }), body: { alkol: 0, high: {}, dep: { alkol: 52 }, last: { alkol: q - 1.5 * DAY }, ill: false } });
   await se(() => window.__se.speed?.(8));
   await page.waitForSelector("#panel .an-yol", { timeout: 60000 });

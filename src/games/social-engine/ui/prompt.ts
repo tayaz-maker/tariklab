@@ -1,4 +1,6 @@
 // The wording and pictures on the action button and the clock that takes its place.
+import { buradaAd } from "../sim/street/burada.ts";
+import { allHere } from "../core/late.ts";
 import { mekanBul, ozelBul } from "../world/areas/index.ts";
 import { KAPIDA, SIMGE } from "../world/areas/kapida.ts";
 import { yoldaSoz } from "../sim/gecis.ts";
@@ -20,7 +22,7 @@ const AWAY: Record<string, string> = {
 };
 
 /** What the action button says about a target: a picture, a verb and whom or what it is about. */
-export function deed(t: Target, touch: boolean): { icon: string; verb: string; of: string } {
+export function deed(t: Target, touch: boolean, w?: World): { icon: string; verb: string; of: string } {
   if (t.kind === "npc") return { icon: "konus", verb: "Konuş", of: touch ? t.label.replace(/ ile konuş$/, "") : t.label };
   if (t.kind === "aile") return / · uyuyor$/.test(t.label) ? { icon: "uyu", verb: "Uyuyor", of: t.label.split(" · ")[0] } : { icon: "konus", verb: "Konuş", of: touch ? t.label.replace(/ ile konuş$/, "") : t.label };
   if (t.kind === "zil") return { icon: "zil", verb: "Zili çal", of: touch ? t.label.split(" · ")[1] : t.label };
@@ -59,18 +61,21 @@ export function deed(t: Target, touch: boolean): { icon: string; verb: string; o
   if (yer) return { icon: SIMGE[yer.tur], verb: KAPIDA[yer.tur].split(" ").at(-1)!.replace(/^./, (c) => c.toLocaleUpperCase("tr")), of: yer.ad };
   const ozel = ozelBul(t.id);
   if (ozel) return { icon: "anahtar", verb: "Bak", of: ozel.kisa };
+  if (t.id.startsWith("tezgah:")) return { icon: "dukkan", verb: "Bak", of: touch ? "tezgâha" : t.label };
   if (t.id === "sube") return { icon: "dukkan", verb: "Şube", of: touch ? "tezgâha bak" : t.label };
   if (t.id === "dukkan") return { icon: "defter", verb: "Defter", of: touch ? "dükkânın" : t.label };
-  const svcDeed: Record<string, [string, string]> = { kayip: ["koltuk", "Masaya geç"], yerkose: ["tayfa", "Köşe"], kapi: ["bin", "Yola çık"], benzin: ["benzin", "Benzin"], kiralik: ["arac", "Kirala"], galeri: ["arac", "Gir"], kaporta: ["arac", "Gir"], garaj: ["kilit", "Garaj"], sandik: ["kilit", "Aç"], bulusma: ["arac", "Karış"], giyim: ["dolap", "Gir"], mobilya: ["koltuk", "Gir"], terzi: ["dolap", "Gir"], berber: ["otur", "Otur"], atm: ["atm", "ATM"], tramvay: ["bin", "Bin"], keten: ["cal", "Çal"], halisaha: ["hedef", "Git"], kose: ["tayfa", "Köşe"], cicekci: ["cicek", "Çiçek"], cesme: ["damla", "İç"], agac: ["otur", "Otur"], sikkale: ["git", "Çık"], kangele: ["otur", "Dur"], motor: ["bin", "Bin"], deniz: ["git", "Yüz"], amivar: ["dukkan", "Bak"], gorus: ["bin", "Bin"], salon: ["demir", "İn"], program: ["afis", "Bak"], kutup: ["kitap", "Çık"], jeton: ["istaka", "İn"], pota: ["top", "Geç"], sandal: ["kurek", "Bak"], luna: ["cark", "Gir"], kar: ["kar", "Oyna"], deste: ["haber", "Al"], hurda: ["cekcek", "Uğra"], acente: ["bavul", "Gir"], nalbur: ["kilit", "Gir"] };
+  const svcDeed: Record<string, [string, string]> = { kayip: ["koltuk", "Masaya geç"], yerkose: ["tayfa", "Köşe"], kapi: ["bin", "Yola çık"], benzin: ["benzin", "Benzin"], bufe: ["tokluk", "Ye"], mutfak: ["pisir", "Dolap"], kiralik: ["arac", "Kirala"], galeri: ["arac", "Gir"], kaporta: ["arac", "Gir"], garaj: ["kilit", "Garaj"], sandik: ["kilit", "Aç"], bulusma: ["arac", "Karış"], giyim: ["dolap", "Gir"], mobilya: ["koltuk", "Gir"], terzi: ["dolap", "Gir"], berber: ["otur", "Otur"], atm: ["atm", "ATM"], tramvay: ["bin", "Bin"], keten: ["cal", "Çal"], halisaha: ["hedef", "Git"], kose: ["tayfa", "Köşe"], cicekci: ["cicek", "Çiçek"], cesme: ["damla", "İç"], agac: ["otur", "Otur"], sikkale: ["git", "Çık"], kangele: ["otur", "Dur"], motor: ["bin", "Bin"], deniz: ["git", "Yüz"], amivar: ["dukkan", "Bak"], gorus: ["bin", "Bin"], salon: ["demir", "İn"], program: ["afis", "Bak"], kutup: ["kitap", "Çık"], jeton: ["istaka", "İn"], pota: ["top", "Geç"], sandal: ["kurek", "Bak"], luna: ["cark", "Gir"], kar: ["kar", "Oyna"], deste: ["haber", "Al"], hurda: ["cekcek", "Uğra"], acente: ["bavul", "Gir"], nalbur: ["kilit", "Gir"] };
   const [ic, verb] = svcDeed[t.id] ?? ["gir", "Gir"];
-  return { icon: ic, verb, of: touch ? (SVC_SHORT[t.id] ?? "") : t.label };
+  return { icon: ic, verb, of: touch ? (yerinAdi(w, t.id) || (SVC_SHORT[t.id] ?? "")) : t.label };
 }
-const SVC_SHORT: Record<string, string> = { kapi: "başka semte", ucak: "uçak bileti", daire: "Yabancılar Dairesi", pasaj: "Sahaf Pasajı", eczane: "Eczane", keten: "arka kapı", gece: "Yıldız Pavyon", kahve: "Kıraathane", karakol: "Karakol", ibadet: "Cami", hamam: "Çifte Hamam", muhtar: "Muhtarlık", halisaha: "halı saha", tramvay: "tramvaya", kiralik: "scooter", galeri: "Oto Galeri", kaporta: "kaportacı", garaj: "kepenk", sandik: "yeşil kapı", bulusma: "buluşmaya", benzin: "pompa", giyim: "Değirmen Giyim", mobilya: "Tepe Mobilya", terzi: "Terzi Arif", berber: "Berber Cemil", kose: "kimin?", "yer:selvi": "boş dükkân", "yer:cinar": "boş dükkân", "yer:kosk": "boş dükkân", dukkan: "dükkânın", sokhane: "Sokhane", amhane: "Amhane", salon: "spor salonu", program: "Köşk'ün afişi", kutup: "kütüphane", jeton: "Jeton'a", pota: "potaya", sandal: "sandala", luna: "lunaparka", kar: "karda", deste: "gazete destesi", hurda: "hurdacıya", acente: "Rüzgâr Turizm", nalbur: "Nalburiye", cicekci: "Amgülü", cesme: "Ampınar'dan", agac: "Amağacı", amivar: "Amıvar Tekel", sikkale: "Sikkale'ye", kangele: "Kangele", motor: "motora", deniz: "merdiven", gorus: "görüşe" };
+/** What a counter is called in the quarter one is in, where that is not Daramcık (sim/street/burada.ts). */
+const yerinAdi = (w: World | undefined, id: string): string => (w && allHere() ? buradaAd(w, id) : "");
+const SVC_SHORT: Record<string, string> = { kapi: "başka semte", ucak: "uçak bileti", daire: "Yabancılar Dairesi", pasaj: "Sahaf Pasajı", eczane: "Eczane", keten: "arka kapı", gece: "Yıldız Pavyon", kahve: "Kıraathane", karakol: "Karakol", ibadet: "Cami", hamam: "Çifte Hamam", muhtar: "Muhtarlık", halisaha: "halı saha", tramvay: "tramvaya", kiralik: "scooter", galeri: "Oto Galeri", kaporta: "kaportacı", garaj: "kepenk", sandik: "yeşil kapı", bulusma: "buluşmaya", benzin: "pompa", bufe: "gece büfesi", mutfak: "boş", giyim: "Değirmen Giyim", mobilya: "Tepe Mobilya", terzi: "Terzi Arif", berber: "Berber Cemil", kose: "kimin?", "yer:selvi": "boş dükkân", "yer:cinar": "boş dükkân", "yer:kosk": "boş dükkân", dukkan: "dükkânın", sokhane: "Sokhane", amhane: "Amhane", salon: "spor salonu", program: "Köşk'ün afişi", kutup: "kütüphane", jeton: "Jeton'a", pota: "potaya", sandal: "sandala", luna: "lunaparka", kar: "karda", deste: "gazete destesi", hurda: "hurdacıya", acente: "Rüzgâr Turizm", nalbur: "Nalburiye", cicekci: "Amgülü", cesme: "Ampınar'dan", agac: "Amağacı", amivar: "Amıvar Tekel", sikkale: "Sikkale'ye", kangele: "Kangele", motor: "motora", deniz: "merdiven", gorus: "görüşe" };
 
 /** Whom or what the card points at, in a word or two, for the big button. */
 export function goWhere(w: World, lead: Lead): string {
   const n = lead.npc ? w.npcs.find((q) => q.id === lead.npc) : undefined;
-  return n ? (w.player.met[n.id] ? n.title : "hedefe") : lead.svc ? (mekanBul(lead.svc)?.ad ?? ozelBul(lead.svc)?.kisa ?? SVC_SHORT[lead.svc] ?? "hedefe") : "hedefe";
+  return n ? (w.player.met[n.id] ? n.title : "hedefe") : lead.svc ? (mekanBul(lead.svc)?.ad ?? ozelBul(lead.svc)?.kisa ?? (yerinAdi(w, lead.svc) || SVC_SHORT[lead.svc] || "hedefe")) : "hedefe";
 }
 
 /** What replaces the prompt during an activity that advances the clock. */

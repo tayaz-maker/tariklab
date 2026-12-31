@@ -159,6 +159,50 @@ export const LIT_EVENTS = [
 /** The door each of them is found at; the request is brought by whoever keeps that door. */
 export const LIT_PLACE = Object.fromEntries(LIT_EVENTS.map((e) => [e.id, { lutfu: "farms", vasfi: "farms", belma: "market", kasif: "hall", cinar: "heritage", bahadir: "clinic" }[e.id.split("-")[1]]]));
 
+/**
+ * Their cards, among the people of the village and in the phone: who they are, what they want and fear. All three
+ * languages stand here. The secret is told only once their matter is settled. Everything else on a card (whether they
+ * have come, what you decided, what is overheard) is read from the save; the cards keep nothing of their own.
+ */
+export const LIT_PEOPLE = [
+  { id: "lutfu", faces: ["lutfu"], name: ["Lütfü Toprak", "Lütfü Toprak", "Lütfü Toprak"],
+    work: ["Çiftçi, 33. Tarlada düşünür.", "Farmer, 33. He thinks in the field.", "Rolnik, 33 lata. Myśli w polu."],
+    wants: ["Emeğinin karşılığı ve bir yuva", "A fair return for his work, and a home", "Uczciwa zapłata za pracę i dom"],
+    fears: ["Şehirde kalıp eline yabancı olmak", "Staying in the city, a stranger to his own hands", "Zostać w mieście i odwyknąć od własnych rąk"],
+    item: ["Bileylenmiş tırpan", "A whetted scythe", "Naostrzona kosa"],
+    secret: ["Defterini nişanlısına okuttu, sonra bir hafta yüzüne bakamadı.", "He let his fiancée read his diary, then could not face her for a week.", "Dał narzeczonej swój dziennik i przez tydzień nie patrzył jej w oczy."] },
+  { id: "vasfi", faces: ["vasfi"], name: ["Vasfi Ağa", "Vasfi Ağa", "Vasfi Aga"],
+    work: ["Çiftlik sahibi, 59. Av meraklısı; bağırarak sever.", "Farm owner, 59. Fond of hunting; he loves out loud.", "Właściciel gospodarstwa, 59 lat. Lubi polowania; kocha na cały głos."],
+    wants: ["Kızı Suna'yı kendi seçtiğine vermek", "His daughter Suna married to the man he picked", "Wydać córkę Sunę za tego, kogo sam wybrał"],
+    fears: ["Suna'nın susması", "Suna's silence", "Milczenie Suny"],
+    item: ["Av borusu", "A hunting horn", "Róg myśliwski"],
+    secret: ["Akşamları ağlıyor. Bunu yalnız köpekleri biliyor sanıyor.", "He cries in the evenings. He believes only his dogs know.", "Wieczorami płacze. Myśli, że wiedzą o tym tylko psy."] },
+  { id: "belma", faces: ["belma"], name: ["Belma Benli", "Belma Benli", "Belma Benli"],
+    work: ["Beş kız annesi, 47. Haberi önce bağırır, sonra gizli olduğunu söyler.", "Mother of five daughters, 47. She shouts the news, then says it is a secret.", "Matka pięciu córek, 47 lat. Najpierw krzyczy nowinę, potem mówi, że to tajemnica."],
+    wants: ["Beş düğün", "Five weddings", "Pięć wesel"],
+    fears: ["Evin elden gitmesi", "Losing the house", "Utrata domu"],
+    item: ["Çeyiz listesi", "The trousseau list", "Lista wyprawy ślubnej"],
+    secret: ["Gülünen o siniri olmasa ev çoktan dağılırdı; bunu biliyor, söylemiyor.", "Without those nerves everyone laughs at, the house would have come apart long ago. She knows, and does not say so.", "Bez tych nerwów, z których się śmieją, dom dawno by się rozsypał. Wie o tym i milczy."] },
+  { id: "kasif", faces: ["kasif"], name: ["Kâşif Efendi", "Kâşif Efendi", "Kâşif Efendi"],
+    work: ["Törenlerin sunucusu, 27. Belma Hanım'ın kuzeni ve evin mirasçısı.", "Master of ceremonies, 27. Belma Hanım's cousin and heir to her house.", "Wodzirej uroczystości, 27 lat. Kuzyn Belmy Hanım i dziedzic jej domu."],
+    wants: ["Kamuran Hanım'ın onu övmesi", "A word of praise from Kamuran Hanım", "Pochwała z ust Kamuran Hanım"],
+    fears: ["Kısa cümle", "Short sentences", "Krótkie zdania"],
+    item: ["İltifat defteri", "A book of compliments", "Zeszyt komplementów"],
+    secret: ["İltifatlarını aynada çalışıyor. En çok beğenen de ayna.", "He practises his compliments in the mirror. The mirror likes them best.", "Ćwiczy komplementy przed lustrem. Lustru podobają się najbardziej."] },
+  { id: "cinar", faces: ["feyzullah", "berguzar"], name: ["Feyzullah Dede ile Bergüzar Nine", "Feyzullah Dede and Bergüzar Nine", "Feyzullah Dede i Bergüzar Nine"],
+    work: ["Çınarın altındaki evde, 79. Cümleyi biri başlatır, öteki bitirir.", "In the house under the plane tree, 79. One begins the sentence, the other ends it.", "W domu pod platanem, 79 lat. Jedno zaczyna zdanie, drugie je kończy."],
+    wants: ["Aynı evde, aynı çınarın altında yaşlanmak", "To grow old in the same house, under the same tree", "Starzeć się w tym samym domu, pod tym samym platanem"],
+    fears: ["Ayrı düşmek", "Being parted", "Rozłąka"],
+    item: ["Çan ipi", "A bell rope", "Sznur od dzwonu"],
+    secret: ["Kapıları elli yıldır kilitlenmedi. Bir kere hırsız girmiş; çay içip gitmiş.", "Their door has not been locked for fifty years. A thief came once; he had tea and left.", "Od pięćdziesięciu lat nie zamykają drzwi. Raz przyszedł złodziej; wypił herbatę i poszedł."] },
+  { id: "bahadir", faces: ["bahadir"], name: ["Bahadır Nihil", "Bahadır Nihil", "Bahadır Nihil"],
+    work: ["Tıp öğrencisi, 25. Tek kelimeyle yıkar.", "Medical student, 25. He tears things down in one word.", "Student medycyny, 25 lat. Burzy jednym słowem."],
+    wants: ["İşe yarar bir şey yapmak", "To do one useful thing", "Zrobić coś pożytecznego"],
+    fears: ["Âşık olmak", "Falling in love", "Zakochać się"],
+    item: ["Kurbağalı kavanoz", "A jar of frogs", "Słoik z żabami"],
+    secret: ["Köylünün onu soytarı sandığını bilmiyor. Kimse de söylemiyor; tansiyonu iyi ölçüyor.", "He does not know the village took him for a clown. Nobody tells him; he is good with blood pressure.", "Nie wie, że wieś miała go za błazna. Nikt mu nie mówi; dobrze mierzy ciśnienie."] },
+];
+
 /** What the village says once they are here: [where, Turkish, English, Polish, when]. "c.arc(flag)" is what you answered. */
 export const LIT_VOICES = [
   ["farms", "Şehirde elim ne işe yarar, bilemedim.", "In the city my hands never knew their use.", "W mieście moje ręce nie wiedziały, po co są.", (c) => c.arc("lit-lutfu") === true && c.season !== "winter"],

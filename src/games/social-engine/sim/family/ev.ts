@@ -2,6 +2,7 @@
 // goes into the fridge or, on a plate, to somebody's door, and a plate does not come home empty. A stove may be left on, a pan may catch fire, and either
 // can be put right. A thing that has stopped working is listened to first; it has a plug, and whoever forgets the plug is reminded by it. Dice (`rnd2`)
 // are thrown only for what one does with one's own hands; what breaks, and when, is settled by the date and the seed.
+import { erzakGrup } from "../street/karin.ts";
 import type { Career, ConvoOpt, Ev, Mutfak, Npc, Player, World } from "../../core/types.ts";
 import { DAY, dateOf, dayOf, hm, minuteOf, todOf } from "../../core/time.ts";
 import { r2, tl } from "../../core/money.ts";
@@ -513,6 +514,7 @@ export function mutfakSheet(w: World): Sheet {
           bad = m > d.m;
         return bad ? [{ id: `at:${i}`, label: `${t.ad} · ekşimiş, at` }] : [{ id: `ye:${i}`, label: `${t.ad} · ${d.n} tabak · ısıt, ye`, ...(home ? {} : { off: "evde" }) }, { id: `ayir:${i}`, label: "Bir tabak ayır, birine götür", ...(k.tabak ? { off: "elinde bir tabak var" } : home ? {} : { off: "evde" }) }];
       }) }] : []),
+      ...((p.inv.erzak ?? 0) ? [] : [erzakGrup(w)]),
       ...kislikGrup(w),
       { title: "Ne pişsin?", note: "Pişince bir tabağını yersin, kalanı dolaba girer; üç gün dayanır.", actions: known.map((t) => {
         const off = pisirWhy(w, t.id);

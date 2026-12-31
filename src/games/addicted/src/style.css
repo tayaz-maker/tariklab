@@ -1093,3 +1093,7 @@ button:not(:disabled):active,a:active,summary:active,.ksw:active,#mini:active{fi
 /* taksi */
 .gecis{position:fixed;inset:0;z-index:47;display:grid;place-items:center;background:#07050f;animation:gecis .18s ease-out}.gecis canvas{width:min(640px,96vw);height:auto;image-rendering:pixelated}
 @keyframes gecis{from{opacity:0}to{opacity:1}}
+/* kayıt yazılamadı uyarısı: her pencerenin üstünde, okunana kadar durur */
+.kayityok{position:fixed;z-index:65;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);width:min(520px,calc(100vw - 16px));display:flex;gap:10px;align-items:center;padding:10px 12px;background:#2a0f1c;border:2px solid #ff5d7a;box-shadow:0 0 0 2px #07040e,0 10px 26px #000a;color:#ffe3e9}
+.kayityok[hidden]{display:none}.kayityok p{margin:0;font-size:14px;line-height:1.45}.kayityok b{color:#fff}
+.kayityok button{flex:none;min-height:44px;min-width:72px;background:#ff5d7a;color:#1a0610;border:0;font-weight:800;font-size:14px}

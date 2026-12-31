@@ -2681,6 +2681,7 @@ IpuDlarAnA tekrar gFster
 ~kodu buraya yapACtAr
 ~kodu yBkle
 ~ana ekrana dFn
+~bu kod baCka bir yolculuk. ~yuvadaki kayAt ve fotoEraflar onunla deEiCecek. ~emin misin?
 ~bu yuvadaki kaydA kodla deEiCtirmek istiyor musun?
 {ad}: {baslik}
 {ad}, bedava
@@ -5518,6 +5519,7 @@ H~pilnujI
 ~tu wklej kod
 ~wczytaj kod
 ~menu gAEwne
+~ten kod to inna podrEF. ~zastDpi zapis i zdjBcia w tym miejscu. ~na pewno?
 ~zastDpiG zapis w tym miejscu zapisem z kodu?
 {ad}: {baslik}
 {ad}, za darmo

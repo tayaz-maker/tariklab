@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Disclaimer } from "@/components/game/disclaimer";
 import { useDil } from "@/components/game/dil";
 import { Dugme } from "@/components/game/dugme";
@@ -6,8 +6,10 @@ import { SaveSlotsPanel } from "@/components/game/save-slots-panel";
 import { BOYALAR, boyaSec, patronRenkleri, sayiRenk, useBoya } from "@/components/game/sahne/renk";
 import { sahne } from "@/components/game/sahne/sahne";
 import { SahneAlani } from "@/components/game/sahne/sehir-katmani";
+import { Simge } from "@/components/game/simge";
 import { UstSerit } from "@/components/game/ust-serit";
 import { HOOD_IDS, NEIGHBORHOODS } from "@/game/data";
+import { acilisSirasi, ILK_KILIT, SEHIRLER, sehirOf } from "@/game/ulke";
 import { useGame } from "@/game/store";
 import type { NeighborhoodId } from "@/game/types";
 import { unlockUi } from "@/lib/utils";
@@ -28,6 +30,7 @@ export function CreateCharacter() {
   const sira = HOOD_IDS.indexOf(hood);
   useEffect(() => {
     sahne.durum({
+      kilit: [],
       kontrol: HOOD_IDS.map((id) => (id === hood ? 1 : 0)),
       benim: sayiRenk(boya.hex),
       patron: patronRenkleri(boya),
@@ -35,22 +38,35 @@ export function CreateCharacter() {
     });
   }, [hood, sira, boya]);
   useEffect(() => {
-    sahne.bak({ semt: hood });
+    sahne.ev(hood);
+    // İstanbul is looked at quarter by quarter, any other city as a whole
+    const c = sehirOf(hood);
+    sahne.bak(c.id === "istanbul" ? { semt: hood } : { il: c.id });
     return () => sahne.durum({ secili: 0 });
   }, [hood]);
+  const sehir = sehirOf(hood);
+  const serit = useRef<HTMLDivElement>(null);
+  // a city chosen on the map comes into sight in the row as well
+  useEffect(() => {
+    const kap = serit.current;
+    const b = kap?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (kap && b) kap.scrollTo({ left: b.offsetLeft - (kap.clientWidth - b.offsetWidth) / 2, behavior: "auto" });
+  }, [sehir]);
   // a district pressed on the map is chosen, just like in the list
   useEffect(() => sahne.dokun(setHood), []);
 
   const semtler = useMemo(
     () =>
-      NEIGHBORHOODS.map((n) => ({
+      NEIGHBORHOODS.filter((n) => sehir.semtler.includes(n.id)).map((n) => ({
         id: n.id,
         ad: n.name,
         blurb: pl ? PL_HOODS[n.id]?.blurb ?? phrase(n.blurb) : phrase(n.blurb),
         perk: pl ? PL_HOODS[n.id]?.perk ?? phrase(n.perk) : phrase(n.perk),
       })),
-    [pl, phrase],
+    [pl, phrase, sehir],
   );
+  const secilen = semtler.find((n) => n.id === hood)!;
+  const komsu = acilisSirasi(hood).slice(1, 3).map((c) => c.name).join(", ");
 
   return (
     <main className="cete-kurulus">
@@ -113,8 +129,21 @@ export function CreateCharacter() {
             </div>
           </div>
           <div>
+            <span className="etiket">{d("Şehir", "City", "Miasto")}</span>
+            <div className="cete-sehirler" ref={serit}>
+              <button type="button" className="harita" onClick={() => sahne.bak("ulke")}>
+                <Simge ad="harita" /> {d("Türkiye", "Türkiye", "Turcja")}
+              </button>
+              {SEHIRLER.map((c) => (
+                <button key={c.id} type="button" lang="tr" aria-pressed={c === sehir} onClick={() => c !== sehir && setHood(c.semtler[0]!)}>
+                  {c.name}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
             <span className="etiket">{t("cete.hood", "Semt")}</span>
-            <div className="cete-semtler">
+            <div className="cete-semtler" style={{ "--kac": semtler.length } as CSSProperties}>
               {semtler.map((n) => (
                 <button
                   key={n.id}
@@ -133,13 +162,18 @@ export function CreateCharacter() {
             </div>
           </div>
           <p className="cete-semt-bilgi" aria-live="polite">
-            {semtler[sira]!.blurb}
-            <b>{semtler[sira]!.perk}</b>
+            {secilen.blurb}
+            <b>{secilen.perk}</b>
           </p>
           <div className="son">
             <Dugme type="submit">{t("cete.street", "Sokağa in")}</Dugme>
             <div>
               <p className="ince">
+                {d(
+                  `${ILK_KILIT}. kıdemden itibaren her kıdemde bir şehir açılır, en yakından başlayarak: ${komsu}…`,
+                  `From level ${ILK_KILIT} on every level opens a city, the nearest first: ${komsu}…`,
+                  `Od poziomu ${ILK_KILIT} każdy poziom otwiera jedno miasto, najpierw najbliższe: ${komsu}…`,
+                )}{" "}
                 {t("cete.createBody", "Hesap gerekmez. Slot {n} bu cihazda tutulur. Cebin boş iner.", { n: activeSlot })}
               </p>
               <Disclaimer />

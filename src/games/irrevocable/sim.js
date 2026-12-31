@@ -32,7 +32,7 @@ export const OAXACA='Mole, kakao, agave tarlaları. Yemek burada din değil ama 
 export const durakMetni=(s,d)=>d.id==='oaxaca'&&s?.ayar?.karanlik===false?OAXACA:d.metin;
 
 export function newGame({ad='Tarık',mod='gercek',seed=Date.now(),bavul=[],gecmis='medya',karanlik=true}={}){
- const s={v:1,rng:seed|0,ad,mod,para:mod==='hayal'?250000:45000,gun:0,slot:0,durak:0,km:0,toplamKm:0,van:null,
+ const s={v:1,no:(seed|0).toString(36),rng:seed|0,ad,mod,para:mod==='hayal'?250000:45000,gun:0,slot:0,durak:0,km:0,toplamKm:0,van:null,
   yakit:0,su:0,tuvalet:0,aku:0,yemek:0,taze:0,mama:0,din:85,moral:70,sosyal:50,isp:0,
   parca:{motor:100,lastik:100,pompa:100,vana:100,aku:100,jen:100},esya:{},kopek:null,insan:{},hayal:[],olaySay:{},bayrak:{},gorulen:{},gunluk:[],notlar:[],olay:null,
   internet:true,keyifGun:-1,yemekGun:-9,egzGun:-9,ispGun:-9,yatti:0,istat:{gez:0,foto:0,is:0,ariza:0,gece:0,harcanan:0,insan:0},hava:'acik',havaYarin:'acik',son:false};
@@ -66,6 +66,14 @@ export const yukMax=s=>van(s).yuk;
 export const asiri=s=>Math.max(0,agirlik(s)/yukMax(s)-1);
 export const tuketim=(s,t='normal')=>van(s).tuketim*(1+asiri(s)*.6+agirlik(s)/yukMax(s)*.12)*AYAR.yakitCarpan[t]*(1+(konum(s).yuksek||0)/16000);
 export const menzil=(s,t='normal')=>Math.floor(s.yakit/tuketim(s,t)*100);
+// İki kayıt aynı yolculuk mu? Yeni kayıtlar numarasından tanınır; numarasız eski kayıtlar günlüklerindeki ortak satırdan.
+export function ayniYol(a,b){
+ if(!a||!b)return false;
+ if(a.no&&b.no)return a.no===b.no;
+ if(a.ad!==b.ad||a.mod!==b.mod)return false;
+ const iz=e=>[e.g,e.s,e.d,JSON.stringify(e.t)].join(),I=new Set(a.gunluk.filter(e=>e.g>0).map(iz));
+ return I.size&&b.gun>0?b.gunluk.some(e=>e.g>0&&I.has(iz(e))):!a.gun&&!b.gun;
+}
 export function yaz(s,t,neden){s.gunluk.unshift({g:s.gun,s:s.slot,d:s.durak,t:M(t),n:neden?M(neden):undefined});if(s.gunluk.length>160)s.gunluk.length=160}
 export const parcaDurum=v=>v>65?M('sağlam'):v>35?M('yıpranmış'):v>12?M('kötü'):M('arızalı');
 

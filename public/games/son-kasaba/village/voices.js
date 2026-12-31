@@ -79,6 +79,13 @@ function around(s) {
     arc: (id) => s.flags?.townArcs?.[id],
   };
 }
+/** What one literary neighbour's own story makes people say this month: [Turkish, English, Polish], or nothing yet. */
+export function wordOf(s, who) {
+  const c = around(s),
+    mine = (id) => id === `lit-${who}` || id.startsWith(`lit-${who}-`),
+    fits = LIT_VOICES.filter((v) => v[4]({ ...c, arc: (id) => (mine(id) ? c.arc(id) : undefined) }));
+  return fits.length ? fits[s.month % fits.length].slice(1, 4) : null;
+}
 /** The next word: { index, at, row }. "heard" keeps the last ones from coming back too soon. */
 export function nextVoice(s, { heard = [], busy = [], random = Math.random } = {}) {
   const c = around(s),

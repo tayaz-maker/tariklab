@@ -3,11 +3,8 @@
  * same strokes come out on the page and in the worker (atlas-iscisi.ts). Drawing a view takes a phone a tenth of a
  * second and more; the page stays free while the worker does it.
  */
-import type { SEHIR } from "@/game/sehir-veri";
-import { coz, kutusu, paylas, SEMT_SIRA, type Cizgi, type Kutu, type Renk, type SehirDurum } from "./ortak";
+import { coz, kutusu, paylas, type Cizgi, type HaritaVeri, type Kutu, type Renk, type SehirDurum } from "./ortak";
 
-/** The map data the drawing needs; the page hands it to the worker, so it is loaded once. */
-export type HaritaVeri = Pick<typeof SEHIR, "kara" | "ilce" | "orman" | "yol" | "kopru" | "vapur" | "semt" | "mahalle">;
 export type Tuval = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
 /** The ground is seen a little from the south, so that it is lower than wide. */
@@ -61,6 +58,9 @@ const SINIR_RENGI = "#050506";
 /** The soft dark hem along a border: width in map units and strength. */
 const KENAR = [[7, 0.17], [3.4, 0.22], [1.6, 0.28]] as const;
 const SECIM = "#fff0c9";
+/** Ground of a city that has not opened yet, and the line around it. */
+const KAPALI = "#3a3835";
+const KILITLI: Renk = [0.3, 0.28, 0.25];
 
 export const css = (r: readonly number[], a = 1) => `rgba(${Math.round(r[0]!)},${Math.round(r[1]!)},${Math.round(r[2]!)},${a})`;
 /** Printing ink instead of neon: the same hue, deeper and a little greyer. */
@@ -114,8 +114,8 @@ const parcala = (l: readonly Halka[], kapali: boolean, aralik = 0) =>
 const birlesik = (l: readonly Kutu[]): Kutu => ({ x0: Math.min(...l.map((k) => k.x0)), x1: Math.max(...l.map((k) => k.x1)), z0: Math.min(...l.map((k) => k.z0)), z1: Math.max(...l.map((k) => k.z1)) });
 
 function sekiller(S: HaritaVeri) {
-  const kara = S.kara.flat() as readonly Halka[];
-  const ilce = S.ilce.map(([, ton, l]) => ({ ton, halkalar: (l as readonly (readonly Halka[])[]).flat() }));
+  const kara = S.kara.flat();
+  const ilce = S.ilce.map(([, ton, l]) => ({ ton, halkalar: l.flat() }));
   return {
     kara: halkalar(kara),
     kiyi: parcala(kara, true),
@@ -126,11 +126,11 @@ function sekiller(S: HaritaVeri) {
     yol: parcala(S.yol, false),
     kopru: S.kopru.map(([, x0, z0, x1, z1]) => [x0, z0, x1, z1]),
     vapur: parcala(S.vapur, false),
-    semt: SEMT_SIRA.map((id) => ({
-      halka: coz(S.semt[id]),
-      k: kutusu(coz(S.semt[id])),
-      yol: halkalar([S.semt[id]]),
-      mahalle: S.mahalle[id].map(([, pay, h]) => ({ pay: pay as number, yol: halkalar(h as readonly Halka[]) })),
+    // the data keeps the quarters in the order in which their shares are handed over
+    semt: Object.keys(S.semt).map((id) => ({
+      k: kutusu(coz(S.semt[id]!)),
+      yol: halkalar([S.semt[id]!]),
+      mahalle: S.mahalle[id]!.map(([, pay, h]) => ({ pay, yol: halkalar(h) })),
     })),
   };
 }
@@ -220,7 +220,8 @@ export class Cizer {
       this.semtCiz(c, d, i, ince, kutu);
     });
 
-    if (d.secili) {
+    // the quarter in focus may lie on the other sheet, for as long as that one is on its way
+    if (S.semt[d.secili - 1]) {
       const p = new Path2D();
       p.rect(kutu.x0 - 9, kutu.z0 - 9, kutu.x1 - kutu.x0 + 18, kutu.z1 - kutu.z0 + 18);
       p.addPath(S.semt[d.secili - 1]!.yol);
@@ -233,7 +234,7 @@ export class Cizer {
       c.strokeStyle = "#050506";
       c.stroke(q.yol);
       c.lineWidth = ince(sec ? 3 : 1.6, sec ? 1.1 : 0.6);
-      const r = (d.kontrol[i] ?? 0) > 0.5 ? d.benim : d.patron[i]!;
+      const r = d.kilit?.[i] ? KILITLI : (d.kontrol[i] ?? 0) > 0.5 ? d.benim : d.patron[i]!;
       c.strokeStyle = sec ? SECIM : css(r.map((v) => (v + (1 - v) * 0.35) * 255));
       c.stroke(q.yol);
     });
@@ -260,9 +261,14 @@ export class Cizer {
     }
   }
 
-  /** One of the four districts: as many quarters in the player's colour as his share, the rest ruled in the rival's. */
+  /** One of the quarters of the game: as many quarters in the player's colour as his share, the rest ruled in the rival's. */
   private semtCiz(c: Tuval, d: SehirDurum, i: number, ince: (px: number, en: number) => number, kutu: Kutu) {
     const q = this.sekil.semt[i]!;
+    if (d.kilit?.[i]) {
+      c.fillStyle = KAPALI;
+      c.fill(q.yol);
+      return;
+    }
     const ben = murekkep(d.benim, 0.58);
     const o = murekkep(d.patron[i]!, 0.4);
     c.translate(1, 1.5);

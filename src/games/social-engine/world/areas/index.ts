@@ -1,8 +1,8 @@
 // The list of quarters: which there are, in which district, and which file each is in. A quarter is one line here and one file beside the others of
 // its district (world/areas/<city>/<district>/<quarter>.ts); the build makes a parcel of its own of each, and it is fetched when somebody goes there.
-import { FIRST, addServices, isKnown, know } from "../district.ts";
+import { FIRST, W, addServices, isKnown, know } from "../district.ts";
 import { WOMEN } from "../people.ts";
-import { mapOf } from "../plan.ts";
+import { type AreaMap, type Service, T, mapOf } from "../plan.ts";
 import { mbYolu } from "../metrobus.ts";
 import { ilOf, ilceOf } from "../turkiye.ts";
 import { ulkeOf, yurtdisi } from "../ulke.ts";
@@ -190,6 +190,26 @@ function openUp(): void {
   open = true;
 }
 if (SEMTLER.length > 1) openUp();
+/** The window that is lit all night, on the pavement near the pump: the nearest stretch as wide as its picture (render/ozel.ts) with no door and no other
+ *  counter behind it, on the pump's own side of the street before the other. In Poland a shared fridge stands on its right. A quarter without cars says
+ *  itself where it stands (a `bufe` among its services). */
+export function bufesi(q: AreaMap, l: Service[], pl = false): Service[] {
+  const pompa = l.find((s) => s.id === "benzin"), SOL = 2.9, SAG = pl ? 6.3 : 2.9;
+  if (!pompa || l.some((s) => s.id === "bufe")) return [];
+  const hucre = (x: number, y: number): number => Math.floor(y) * W + Math.floor(x),
+    onunde = (x: number, y: number, ax: number, ay: number): boolean => Math.abs(ay - y) < 2.5 && ax - x > -SOL && ax - x < SAG,
+    kapilar = q.buildings.flatMap((b) => [b.door?.out, b.res]).filter((d) => d !== undefined).map((d) => [d[0] + 0.5, d[1] + 0.5]),
+    bos = (x: number, y: number): boolean => q.tiles[hucre(x, y)] !== T.SOLID && !q.blocked[hucre(x, y)] && !l.some((s) => onunde(x, y, s.x, s.y)) && !kapilar.some((d) => onunde(x, y, d[0], d[1])) &&
+      !q.props.some((e) => e.y + 0.5 > y - 1.6 && e.y + 0.5 < y + 0.4 && onunde(x, y, e.x + 0.5, e.y + 0.5)),
+    // rather between two houses than before one, and before a landmark only where there is nowhere else
+    yapi = (x: number, y: number): number => q.buildings.reduce((t, b) => {
+      const en = b.y1 <= y + 0.6 && b.y1 > y - 3 ? Math.min(b.x1, x + SAG - 0.4) - Math.max(b.x0, x - SOL + 0.4) : 0;
+      return en > 0 ? t + en * 6 + (b.res || b.door ? 0 : 16) : t;
+    }, 0);
+  const yer = [9.5, 20.5].flatMap((y) => Array.from({ length: 2 * W - 12 }, (_, i) => ({ x: 3 + i / 2, y, d: Math.abs(3 + i / 2 - pompa.x) + (Math.abs(y - pompa.y) < 1 ? 0 : 12) + yapi(3 + i / 2, y) })))
+    .sort((a, b) => a.d - b.d).find((e) => e.d >= 2 && bos(e.x, e.y));
+  return yer ? [{ id: "bufe", label: "Gece büfesi · 24 saat", x: yer.x, y: yer.y }] : [];
+}
 /** Whoever may be courted outside Daramcık. */
 export const BEKAR = new Set<string>();
 /** Take a quarter in: from here on one can go there. */
@@ -207,7 +227,8 @@ export function ekle(id: string, s: Semt): void {
   for (const h of s.hikayeler ?? []) HIKAYELER[h.kim] = h;
   for (const k of s.kadinlar) (WOMEN as Set<string>).add(k);
   for (const k of s.bekar ?? []) BEKAR.add(k);
-  know(id, mapOf(s.plan));
+  const harita = mapOf(s.plan);
+  know(id, harita);
   // a paper on the door of the cheapest house: rooms to let
   const ev = s.plan.buildings.find((b) => b.id === s.plan.homes[0])?.res;
   const mekanlar = (s.mekanlar ?? []).map((q) => ({ id: `mekan:${q.id}`, label: `${KAPIDA[q.tur]} · ${q.ad}`, x: q.x, y: q.y }));
@@ -217,7 +238,8 @@ export function ekle(id: string, s: Semt): void {
     const b = s.plan.buildings.find((q) => q.id === s.on + k), d = b?.door?.out ?? b?.res;
     return d ? [{ id: k, label, x: d[0] + 0.5, y: d[1] + 0.5 }] : [];
   });
-  addServices(id, [...gates(s.kapilar), ...binada, ...mekanlar, ...(s.mulk ? [ozelKapi(s.mulk)] : []), ...(ev && !s.plan.services.some((v) => v.id === "emlak") ? [{ id: "emlak", label: "Camdaki ilanı oku", x: ev[0] + 0.5, y: ev[1] + 0.5 }] : [])]);
+  const kapida: Service[] = [...gates(s.kapilar), ...binada, ...mekanlar, ...(s.mulk ? [ozelKapi(s.mulk)] : []), ...(ev && !s.plan.services.some((v) => v.id === "emlak") ? [{ id: "emlak", label: "Camdaki ilanı oku", x: ev[0] + 0.5, y: ev[1] + 0.5 }] : [])];
+  addServices(id, [...kapida, ...bufesi(harita, [...harita.services, ...kapida], ulkeOf(kayitOf(id)?.ilce ?? "") === "pl")]);
 }
 const yolda: Record<string, Promise<void>> = {};
 /** Fetch it, once; whoever asks again while it is on its way waits for the same one, and a road that was closed is tried again. */

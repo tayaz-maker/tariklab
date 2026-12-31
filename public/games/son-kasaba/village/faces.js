@@ -1,4 +1,4 @@
-// The twelve villagers. Drawn with a handful of shapes; the mouth follows their trust.
+// The twelve villagers and the literary neighbours. Drawn with a handful of shapes; the mouth follows their trust.
 // A portrait is only a picture: names and words stand next to it in the page.
 const SKIN = ["#f0c9a4", "#e6b78e", "#d9a478"];
 const FACES = {
@@ -14,6 +14,14 @@ const FACES = {
   aysel: { skin: 0, hair: "#dfe0df", cut: "bun", glasses: "#8a5a7a", lines: true, coat: "#7a5a8a", shirt: "#f2e7ef", back: "#e4d8e3" },
   zeynep: { skin: 1, hair: "#1f1a1a", cut: "waves", coat: "#c98a2b", shirt: "#f7f2e4", neck: "#3d7f94", back: "#d8e4e4" },
   fikret: { skin: 1, hair: "#f1efea", cut: "bald", moustache: "#f1efea", lines: true, coat: "#e9e4d6", shirt: "#7c3b2c", apron: "#5f3a24", back: "#e6d3b8" },
+  // the literary neighbours (komsular.js); the plane tree's house has two faces
+  lutfu: { skin: 2, hair: "#6b4a2c", cut: "short", stubble: true, coat: "#7b8a4a", shirt: "#efe4c8", back: "#e6dfb2" },
+  vasfi: { skin: 2, hair: "#c9c3b8", cut: "short", cap: "#4a5a34", moustache: "#c9c3b8", lines: true, coat: "#5d6a3a", shirt: "#e6d8b4", back: "#d5dcb8" },
+  belma: { skin: 0, hair: "#7a3b22", cut: "waves", lines: true, coat: "#b8476a", shirt: "#fff0f2", neck: "#e9c46a", back: "#f0d9dc" },
+  kasif: { skin: 0, hair: "#2a221d", cut: "slick", coat: "#3c2f4a", shirt: "#ffffff", tie: "#c9a13b", back: "#dcd3e6" },
+  feyzullah: { skin: 1, hair: "#f1efea", cut: "bald", moustache: "#f1efea", lines: true, coat: "#6f7f86", shirt: "#f2ead8", back: "#dfe6d0" },
+  berguzar: { skin: 1, scarf: "#f3efe6", dots: "#7fa06a", lines: true, coat: "#7d5c78", shirt: "#f2e7ef", back: "#e6e0cf" },
+  bahadir: { skin: 0, hair: "#1d1a19", cut: "curls", glasses: "#2b2b2b", stubble: true, coat: "#e8ecec", shirt: "#4d6a5c", back: "#cfe0d6" },
 };
 const HAIR = {
   bob: (c) => `<path d="M24 50C21 24 33 15 48 15s27 9 24 35c0 6-3 10-6 12V44C60 42 54 38 51 32 45 40 37 43 30 44v18c-3-2-6-6-6-12z" fill="${c}"/>`,

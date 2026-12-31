@@ -2,6 +2,7 @@ import { ALL_ITEMS, ALL_MISSIONS, CONTRACTS, CREW, ESTATES, JOB_FLAVOR } from ".
 import { PL_CONTRACTS, PL_CREW_NAMES, PL_ESTATES, PL_ITEMS, PL_JOBS } from "./cete-pl";
 import { PL_JOB_FLAVOR } from "./cete-pl-job-flavor";
 import { baglantiGunluk } from "./baglantilar";
+import { unvanDili } from "./ulke";
 
 /** Translate known historic Turkish log messages at render time; stored log entries remain untouched. */
 const HASTALIK_ADI: Record<string, string> = {"Klamidya": "chlamydia", "Belsoğukluğu": "rzeżączka", "Uçuk": "opryszczka", "Frengi": "kiła"};
@@ -116,9 +117,10 @@ const patterns: Array<[RegExp, (...parts:string[])=>string]> = [
  [/^(.+) senin\. Veliefendi defterine yazıldı\.$/, name=>`${name} należy do ciebie. Koń wpisany do rejestru Veliefendi.`],
  [/^(.+) birinci\. Kupa ve (.+) ₺\.$/, (name,n)=>`${name} zajmuje pierwsze miejsce. Puchar i ${n} ₺.`],
  [/^(.+) geride kaldı\. Form düştü\.$/, name=>`${name} zostaje w tyle. Forma spada.`],
- [/^Yeni sezon\. Unvan: (.+)\. \+(.+) ₺$/, (title,n)=>`Nowy sezon. Tytuł: ${title === "İstanbul'un babası"?'Ojciec Stambułu':title === 'Sezon bitti'?'Koniec sezonu':title}. +${n} ₺`],
+ [/^Yeni sezon\. Unvan: (.+)\. \+(.+) ₺$/, (title,n)=>`Nowy sezon. Tytuł: ${unvanDili(title,"pl")}. +${n} ₺`],
+ [/^(.+) yolu açıldı\. (.+): haraç bekleyen semt çok\.$/, (city,hoods)=>`Otwarta droga: ${city}. ${hoods} — tam czeka haracz.`],
  [/^Kıdem yükseldi: (.+)$/, rank=>`Awans: ${({"Çaylak":"Nowicjusz","Köşe Başı":"Szef rogu","Mahalle Kabadayısı":"Dzielnicowy osiłek","Tetikçi":"Strzelec","Kabadayı":"Osiłek","Ağabey":"Starszy brat","Bölge Patronu":"Szef dzielnicy","Baron":"Baron","Baba":"Ojciec chrzestny"} as Record<string,string>)[rank] ?? rank}`],
- [/^Başarım: (.+)$/, achievement=>`Osiągnięcie: ${({"İlk milyon":"Pierwszy milion","100 iş":"100 zleceń","Dört semt":"Cztery dzielnice","İstanbul'un babası":"Ojciec Stambułu","7 günlük seri":"Seria 7 dni"} as Record<string,string>)[achievement] ?? achievement}`],
+ [/^Başarım: (.+)$/, achievement=>`Osiągnięcie: ${({"İlk milyon":"Pierwszy milion","100 iş":"100 zleceń","Dört semt":"Cztery dzielnice","Üç şehir":"Trzy miasta","On iki şehir":"Dwanaście miast","Sezonun babası":"Ojciec sezonu","İstanbul'un babası":"Ojciec Stambułu","7 günlük seri":"Seria 7 dni"} as Record<string,string>)[achievement] ?? achievement}`],
  [/^(.+), Çaylak olarak (.+) sokaklarına indi\. Elinde kırık bir Efes şişesi, cebin bomboş\. İş yapmadan ₺ basmaz\.$/, (name,hood)=>`${name} zaczyna jako nowicjusz na ulicach ${hood}. W ręku rozbita butelka Efes, kieszenie puste. Bez zleceń nie ma pieniędzy.`],
  [/^(.+)'e (.+) ₺ senet\. İki güne (.+) ₺ döner\.$/, (name,principal,due)=>`Weksel dla ${name}: ${principal} ₺. Za dwa dni wróci ${due} ₺.`],
  [/^(\d+(?:[.,]\d+)?) (gram altın|dolar|USDT) alındı\. (.+) ₺\.$/, (qty,label,price)=>`Kupiono ${polishDecimal(qty)} ${({"gram altın":"g złota","dolar":"dolarów","USDT":"USDT"} as Record<string,string>)[label] ?? label}. ${price} ₺.`],

@@ -42,111 +42,7 @@ const rower = (x: number, y: number, c: string): Komut[] => [
 ];
 
 export const YAPILAR: Record<string, Resim> = {
-  sgh: {
-    w: 280, h: 138, ox: 0, oy: 0,
-    ciz: [
-      // The aula steps back in layers. Only the top is visible over the high attic.
-      ...her(dizi(6, 0, 1), i => {
-        const x = 132 - i * 8, y = 3 + 5 * i;
-        return [
-          ["blok", x, y, 16 + 16 * i, 6, "#344853"],
-          ...her(dizi(2 * i + 2, x + 1, 8), u => [
-            ["r", u, y + 1, 6, 3, u < 140 ? "#95c3d0" : "#638ea2"],
-            ["r", u, y + 1, 2, 1, u < 140 ? "#eefcff" : "#a6d7df"],
-          ]),
-        ];
-      }),
-      ["blok", 4, 45, 272, 85, "#d6a59d"],
-      ...her([5, 251], x => [
-        ["alinlik", x, 31, 24, 14, "#b28576"], ["alinlik", x + 4, 35, 16, 10, "#f2ccba"],
-        ["blok", x, 45, 24, 22, "#dba998"],
-      ]),
-      ...silme(2, 43, 276, "#9f7869"),
-      ...her([8, 209], x => [
-        ...her(dizi(6, x, 11), u => [
-          ...her([51, 69, 89, 109], y => [
-            ...harc(u, y, 8, y === 51 ? 10 : 16), ["r", u + 3, y, 1, y === 51 ? 10 : 16, "#f2d7c0"],
-          ]),
-          ["blok", u - 2, 64, 2, 65, "#f6d0b9"],
-        ]),
-        ...silme(x - 4, 62, 72, "#bf8876"),
-        ["r", x - 3, 126, 68, 4, "#806661"],
-      ]),
-      // Projecting central arcade with deeper reveals under the three rows of windows.
-      ["blok", 71, 28, 138, 102, "#edbba9"], ...silme(68, 26, 144, "#bd8475"),
-      ...her(dizi(7, 83, 19), x => [
-        ["blok", x - 8, 33, 17, 11, "#d9a390"],
-        ...her([50, 67, 84], y => [
-          ["r", x - 8, y - 1, 16, 15, "#b97e71"], ...harc(x - 7, y, 14, 14),
-          ["r", x - 1, y, 1, 14, "#ffddbf"], ["r", x - 8, y + 14, 16, 1, "#ffdebd"],
-        ]),
-        ["e", x, 108, 8, 9, "#8e554e"], ["e", x, 109, 8, 8, "#4b323b"],
-        ["r", x - 8, 109, 16, 21, "#472c37"], ["r", x - 7, 110, 2, 19, "#975f53"],
-        ["blok", x - 5, 113, 11, 17, "#263646"], ["r", x, 114, 1, 14, "#9d7568"],
-        ["r", x - 4, 115, 3, 6, "#66949e"], ["r", x + 1, 115, 3, 6, "#577588"],
-      ]),
-      ...her(dizi(8, 72, 19), x => [
-        ["r", x, 32, 3, 90, "#ffd0b4"], ["r", x + 2, 33, 1, 90, "#ad7567"], ["blok", x, 121, 3, 9, "#90766d"],
-      ]),
-      ...silme(69, 44, 142, "#c08b76"), ...basamak(140, 130, 134),
-      ["harf", 132, 35, "SGH", "#593c37"],
-      ...her([24, 252], x => kasztan(x, 130)),
-    ],
-    gece: [
-      ...her(dizi(6, 0, 1), i => her(dizi(2 * i + 2, 133 - i * 8, 8), x => [
-        ["r", x, 4 + 5 * i, 6, 2, "#a4f2ef"],
-      ])),
-      ...her(dizi(7, 83, 19), x => [["r", x - 2, 106, 5, 1, BAL], ["r", x - 4, 116, 2, 5, "#edb472"]]),
-      ...her([10, 61, 216, 264], x => [["r", x, 48, 4, 1, AK]]),
-    ],
-    isiyan: true, projektor: [[140, 21, 41, BUZ], [77, 44, 40, BAL], [202, 44, 40, BAL], [140, 114, 34, BAL]],
-  },
-  biblioteka: {
-    w: 200, h: 112, ox: 0, oy: 0,
-    ciz: [
-      // A narrow arch sits below the left bays of the reading rooms. The stacks to the
-      // right have eight close-set levels. The lozenges are linked by smaller tiles.
-      ["blok", 4, 16, 192, 92, "#baa492"],
-      ...her([0, 1, 2, 3], i => her([5 + i * 5, 190 - i * 5], x => [
-        ["blok", x, 3 + i * 3, 5, 15 - i * 3, "#ae9684"],
-      ])),
-      ...silme(2, 14, 196, "#af513a"),
-      ...her(dizi(6, 15, 16), (x) => [
-        ...her(dizi(13, -6, 1), y => [
-          ["r", x - 6 + Math.abs(y), 31 + y, 13 - 2 * Math.abs(y), 1, "#733c32"],
-        ]),
-        ...her(dizi(9, -4, 1), y => [
-          ["r", x - 4 + Math.abs(y), 31 + y, 9 - 2 * Math.abs(y), 1, x === 31 || x === 79 ? "#b48158" : "#99715b"],
-        ]),
-        ["r", x - 3, 31, 7, 1, "#4d392f"], ["p", x, 29, BAL], ["p", x, 33, BAL],
-      ]),
-      ...her(dizi(5, 23, 16), x => [["e", x, 31, 3, 3, "#965541"], ["p", x, 31, BAL]]),
-      ...her(dizi(6, 10, 16), x => [
-        ...harc(x, 46, 12, 11), ["r", x + 5, 46, 1, 11, AK],
-        ...harc(x, 63, 12, 15), ["r", x + 5, 63, 1, 15, AK],
-      ]),
-      ...her(dizi(4, 42, 16), x => [
-        ...harc(x, 80, 12, 23), ["r", x + 5, 80, 1, 23, AK], ["r", x, 91, 12, 1, AK],
-      ]),
-      ...her(dizi(5, 109, 18), x => [
-        ["blok", x - 4, 19, 4, 88, "#cebd9e"],
-        ...her(dizi(8, 20, 11), y => [
-          ["blok", x, y, 14, 9, "#495064"], ["r", x, y + 4, 14, 1, "#d7d3c6"],
-          ...her([x + 3, x + 7, x + 11], a => [["r", a, y, 1, 9, "#ddd2bc"]]),
-        ]),
-      ]),
-      ["e", 25, 94, 11, 11, "#4f3c37"], ["r", 14, 94, 22, 14, "#443036"],
-      ["blok", 18, 93, 14, 15, "#273141"], ["r", 25, 93, 1, 15, "#876555"],
-      ...her([20, 28], x => [["r", x, 95, 4, 6, "#7d8a89"]]),
-      ["r", 13, 107, 24, 2, TAS], ["r", 10, 109, 30, 1, "#685a55"],
-    ],
-    gece: [
-      ...her(dizi(6, 15, 16), x => [["p", x, 31, BAL]]),
-      ...her([22, 44, 88], y => her([110, 146, 182], x => [["r", x, y, 5, 2, "#f3c17b"]])),
-      ["r", 23, 88, 4, 1, BAL],
-    ],
-    isiyan: true, projektor: [[51, 33, 42, BAL], [25, 90, 19, BAL]],
-  },
+
   willa: {
     // Narbutta at Wiśniowa. The blind arches on the west facade and the little
     // fruit relief below the parapet distinguish the villa from the surrounding flats.
@@ -303,40 +199,7 @@ export const YAPILAR: Record<string, Resim> = {
     gece: [["r", 86, 38, 68, 1, BUZ], ...her([82, 108, 133, 159], x => [["r", x - 2, 132, 5, 1, BAL]])],
     isiyan: true, projektor: [[120, 40, 36, BUZ], [96, 119, 28, BAL], [146, 119, 28, BAL]],
   },
-  mordor: {
-    w: 220, h: 155, ox: 0, oy: 0,
-    ciz: [
-      // Layered office slabs, one rounded corner and the footbridge at street level.
-      ...her([8, 103, 155], x => {
-        const y = x === 8 ? 46 : x === 103 ? 57 : 32;
-        return [
-          ["blok", x + 9, y - 6, 31, 8, "#565774"], ["blok", x, y, 59, 146 - y, "#48607c"],
-          ...her(dizi(7, y + 3, 11), u => [
-            ["r", x + 2, u, 55, 7, "#29516c"], ["r", x + 2, u, 55, 2, "#74a8b4"],
-            ["r", x, u + 7, 58, 2, "#9ba8b5"],
-          ]),
-          ...her(dizi(7, x + 3, 8), u => [["r", u, y, 1, 146 - y, "#7f91a0"]]),
-        ];
-      }),
-      ["blok", 48, 11, 80, 125, "#52667d"], ["blok", 57, 6, 60, 7, "#778494"],
-      ["govde", 51, 12, 50, 122, "#31667d"],
-      ...her(dizi(9, 16, 12), y => [
-        ["r", 52, y, 48, 2, "#28435a"], ["r", 53, y + 2, 44, 1, "#77aec1"],
-        ["cam", 105, y, 16, 8, "#8793a0"],
-      ]),
-      ...her(dizi(6, 56, 8), x => [["r", x, 13, 1, 120, "#283850"]]),
-      ...her([4, 203], x => [["blok", x, 126, 9, 22, "#718297"]]),
-      ["blok", 4, 113, 212, 16, "#425472"], ...her(dizi(23, 7, 9), x => [["r", x, 115, 7, 10, "#558899"]]),
-      ["blok", 85, 116, 50, 34, "#273448"], ...silme(79, 113, 62, "#adbdc7"),
-      ...kapi(110, 149, "#458290"), ["blok", 80, 148, 60, 5, "#8d9cae"],
-    ],
-    gece: [
-      ...her([19, 43, 79, 103], y => her([57, 65, 81], x => [["r", x, y, 6, 4, y === 43 ? BAL : BUZ]])),
-      ...her([15, 172], x => her([60, 83, 104], y => [["r", x, y, 6, 4, BAL], ["r", x + 16, y, 5, 4, BUZ]])),
-      ["r", 82, 117, 56, 1, BUZ],
-    ],
-    isiyan: true, projektor: [[78, 79, 29, BUZ], [109, 125, 25, BUZ], [175, 73, 22, BAL]],
-  },
+
   gotyk: {
     w: 160, h: 150, ox: 0, oy: 0,
     ciz: [
@@ -372,25 +235,7 @@ export const YAPILAR: Record<string, Resim> = {
     ],
     gece: [["r", 9, 62, 122, 1, BUZ]], isiyan: true, parlak: [[25, 50, 90, 11]], projektor: [[70, 63, 25, BUZ]],
   },
-  staw: {
-    w: 160, h: 80, ox: 0, oy: -80,
-    ciz: [
-      // The low concrete rim of the old pond and the spit used by the ducks.
-      ["e", 80, 50, 77, 27, "#70974c"], ["e", 78, 49, 72, 25, "#c5b9a3"], ["e", 78, 48, 70, 23, "#407c91"],
-      ["e", 81, 51, 62, 17, "#5ba3bc"], ["e", 110, 48, 40, 10, "#2b7086"],
-      ...her([17, 34, 117, 136], x => [
-        ["r", x - 2, 16, 4, 15, "#72503d"], ["e", x, 18, 10, 11, "#21543f"],
-        ["e", x - 4, 14, 7, 9, "#609145"], ["e", x, 36, 9, 5, "#376e6a"],
-      ]),
-      ...her(dizi(19, 0, 1), i => [["r", 24 + (i * 37) % 99, 37 + (i * 13) % 26, 4 + i % 6, 1, i % 2 ? "#4597a8" : "#aae5de"]]),
-      ["e", 121, 57, 36, 9, "#767477"], ["e", 121, 54, 36, 9, "#d7c5a9"], ["e", 124, 54, 33, 7, "#749e49"],
-      ...her([43, 61, 73], x => {
-        const y = x === 61 ? 54 : 47;
-        return [["r", x - 6, y + 3, 13, 1, AK], ["e", x, y, 5, 2, "#896652"], ["e", x + 3, y - 3, 2, 2, "#154c42"], ["r", x + 5, y - 3, 2, 1, BAL]];
-      }),
-    ],
-    gece: [["r", 40, 55, 8, 1, "#91bdd1"], ["r", 69, 60, 14, 1, "#7ec3d9"]], isiyan: true,
-  },
+
   koc: {
     w: 70, h: 35, ox: 0, oy: -35,
     ciz: [

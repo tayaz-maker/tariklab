@@ -54,7 +54,7 @@ const hush = () => {
 };
 
 /** A life past its first morning, in a page of its own. */
-export async function life(ctx, base, touch) {
+export async function life(ctx, base, touch, byItself = false) {
   const page = turned(await ctx.newPage()),
     errs = [];
   await page.addInitScript(hush);
@@ -89,6 +89,9 @@ export async function life(ctx, base, touch) {
     }
     window.__sokak();
   });
+  // Whoever rings, breaks in or asks something of their own accord came between a check and the button it was about to press, on slow machines and with
+  // some seeds only (1057239795: a masked thief over the notebook, 1062757710: a word at work over a library's door). What a check is about, it brings.
+  if (!byItself) await page.evaluate(() => window.__se.sakin(true));
   await page.waitForTimeout(400);
   return { page, errs, hit, se: (fn, arg) => page.evaluate(fn, arg) };
 }

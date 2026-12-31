@@ -48,6 +48,9 @@ export function loadGame(file = "public/games/racon/index.html") {
 
   new Function("window", fs.readFileSync("public/games/racon/network.js", "utf8"))(win);
 
+  // the map itself is fetched by the page when it is first looked at; the rules do not need it
+  new Function("window", fs.readFileSync("public/games/racon/ulke.js", "utf8"))(win);
+
   new Function("window", fs.readFileSync("public/games/racon/map-model.js", "utf8"))(win);
 
   const contentPath = "public/games/racon/content.js";

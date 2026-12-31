@@ -16,6 +16,7 @@ import type {
 } from "./types";
 import { bulasOku } from "./amhane.ts";
 import { BAGLANTI_MAP, baglantiOku } from "./baglantilar.ts";
+import { SEMT_GUCU, ULKE_SEMTLERI, ulkeRakipleri } from "./ulke.ts";
 
 export const NEIGHBORHOODS: Neighborhood[] = [
 	{
@@ -41,21 +42,18 @@ export const NEIGHBORHOODS: Neighborhood[] = [
 		name: "Sultangazi",
 		blurb: "Mahalle ağı, senet, okey. Para sessiz akar.",
 		perk: "Saldırı +5"
-	}
+	},
+	...ULKE_SEMTLERI.map(({ id, name, blurb, perk }) => ({ id, name, blurb, perk }))
 ];
-export const HOOD_IDS: NeighborhoodId[] = [
-	"eyup",
-	"tarlabasi",
-	"kadikoy",
-	"sultangazi"
-];
+/** Every quarter of the country; İstanbul's four come first. */
+export const HOOD_IDS: NeighborhoodId[] = NEIGHBORHOODS.map((n) => n.id);
 export function hoodName(id: NeighborhoodId) {
 	return NEIGHBORHOODS.find((n) => n.id === id)?.name ?? id;
 }
 export function migrateHood(id: string | undefined | null): NeighborhoodId {
 	if (id === "karakoy") return "eyup";
 	if (id === "zeytinburnu") return "kadikoy";
-	if (id === "eyup" || id === "tarlabasi" || id === "kadikoy" || id === "sultangazi") return id;
+	if (HOOD_IDS.includes(id as NeighborhoodId)) return id as NeighborhoodId;
 	return "eyup";
 }
 export const JOB_TIERS: JobTier[] = [
@@ -732,7 +730,7 @@ export function koseWeekly(player: Player) {
 	const t = KOSE_TIERS[Math.min(3, player.kose) - 1];
 	if (!t) return 0;
 	let n = t.weekly;
-	if (player.neighborhood === "tarlabasi") n *= 1.2;
+	n *= SEMT_GUCU[player.neighborhood]?.kose ?? 1;
 	return Math.round(n);
 }
 export function koseUpgradeCost(player: Player) {
@@ -747,7 +745,7 @@ export function koseDaysLeft(player: Player) {
 	return Math.max(0, 7 - elapsed);
 }
 export function hoodIncomeMult(n: NeighborhoodId) {
-	return n === "kadikoy" ? 1.15 : 1;
+	return SEMT_GUCU[n]?.gelir ?? 1;
 }
 export const RISK_HEAT: Record<string, number> = {
 	Düşük: 4,
@@ -760,7 +758,8 @@ export const HOOD_HARAÇ: Record<NeighborhoodId, number> = {
 	eyup: 720,
 	tarlabasi: 540,
 	kadikoy: 640,
-	sultangazi: 680
+	sultangazi: 680,
+	...(Object.fromEntries(ULKE_SEMTLERI.map((s) => [s.id, s.harac])) as Record<Exclude<NeighborhoodId, "eyup" | "tarlabasi" | "kadikoy" | "sultangazi">, number>)
 };
 export const CREW: CrewDef[] = [
 	{
@@ -916,14 +915,9 @@ export const CONTRACT_MAP: Record<string, ContractDef> = Object.fromEntries(
 	CONTRACTS.map((c) => [c.id, c]),
 );
 export function blankTurf(_home: NeighborhoodId): Record<NeighborhoodId, number> {
-	return {
-		eyup: 0,
-		tarlabasi: 0,
-		kadikoy: 0,
-		sultangazi: 0,
-	};
+	return Object.fromEntries(HOOD_IDS.map((id) => [id, 0])) as Record<NeighborhoodId, number>;
 }
-export function hydratePlayer(raw: Partial<Player> & Pick<Player, "name" | "neighborhood">): Player {
+export function hydratePlayer(raw: Omit<Partial<Player>, "turf"> & { turf?: Partial<Player["turf"]> } & Pick<Player, "name" | "neighborhood">): Player {
 	const finite = (value: unknown, fallback = 0, max = Number.MAX_SAFE_INTEGER) =>
 		typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.min(max, value)) : fallback;
 	const crew = [...new Set(Array.isArray(raw.crew) ? raw.crew.filter(id => Object.hasOwn(CREW_MAP, id)) : [])];
@@ -936,6 +930,7 @@ export function hydratePlayer(raw: Partial<Player> & Pick<Player, "name" | "neig
 	const oldTurf = (raw.turf ?? {}) as Record<string, number>;
 	const turf = blankTurf(neighborhood);
 	{
+		for (const { id } of ULKE_SEMTLERI) turf[id] = oldTurf[id] ?? 0;
 		turf.eyup = oldTurf.eyup ?? oldTurf.karakoy ?? turf.eyup;
 		turf.tarlabasi = oldTurf.tarlabasi ?? turf.tarlabasi;
 		turf.kadikoy = oldTurf.kadikoy ?? oldTurf.zeytinburnu ?? turf.kadikoy;
@@ -1151,7 +1146,8 @@ export function ledger(player: Player, market: Market) {
 		varlik: player.cash + player.bank + port + emlakDeger + koseDeger + atDeger
 	};
 }
-export function makeRivals(): Rival[] {
+/** Everybody who holds a quarter: İstanbul's thirteen as ever, and one for each quarter of the other cities. */
+export function makeRivals(ev: NeighborhoodId = "eyup"): Rival[] {
 	return [
 		{
 			name: "Kör Cevat",
@@ -1282,7 +1278,8 @@ export function makeRivals(): Rival[] {
 			attack: 34,
 			defense: 40,
 			hood: "eyup"
-		}
+		},
+		...ulkeRakipleri(ev)
 	].map((t, i): Rival => ({
 		...t,
 		id: `rv${i + 1}`,
@@ -1293,6 +1290,12 @@ export function makeRivals(): Rival[] {
 		hood: t.hood as NeighborhoodId,
 	}));
 }
+/** A save from before the country opened knows only İstanbul's rivals: the others are added, those it has stay as they are. */
+export function eksikRakipler(var_: readonly Rival[], ev: NeighborhoodId): Rival[] {
+	const adlar = new Set(var_.map((r) => r.id));
+	return makeRivals(ev).filter((r) => r.hood in ULKE_SEMT && !adlar.has(r.id));
+}
+const ULKE_SEMT = Object.fromEntries(ULKE_SEMTLERI.map((s) => [s.id, true]));
 export const JOB_FLAVOR: Record<string, { win: string[]; lose: string[] }> = {
 	j101: {
 		win: [

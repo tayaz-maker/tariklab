@@ -14,32 +14,10 @@ concurrency:
   group: social-engine-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  # Twenty consecutive runs, on ten runners at once instead of one after another. (Five took four each until the suite had
-  # grown so that a slow machine ran out of its quarter of an hour.) The limit is there to stop a run that hangs, not to
-  # fail one on a slow machine: the same two runs of 613 tests took twelve minutes on one of GitHub's machines and twenty-four on another.
-  repeat:
-    name: repeat (${{ matrix.shard }} of 10)
-    runs-on: ubuntu-24.04
-    # the whole suite twice: twenty-one minutes on a quick machine and forty-five on a slow one, where a run that was all well was cut off;
-    # the limit is there to stop one that hangs
-    timeout-minutes: 80
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/ci-node
-      - name: Two consecutive runs must both pass (ten shards make twenty; no flaky tests)
-        run: |
-          for run in 1 2; do
-            node --experimental-strip-types --test --test-concurrency=4 src/games/social-engine/tests/*.test.ts > "$RUNNER_TEMP/repeat.log" 2>&1 || { cat "$RUNNER_TEMP/repeat.log"; echo "shard ${{ matrix.shard }}, run $run failed"; exit 1; }
-          done
-          echo "shard ${{ matrix.shard }}: 2/2 runs passed"
+  # The longest jobs stand first: the machines are given out in this order, and a job of twenty minutes that begins last is waited for by everybody.
   static:
     runs-on: ubuntu-24.04
-    # the whole suite once: fifteen minutes on a quick machine, more than twenty-five on a slow one since Ankara and İzmir came; as above
-    timeout-minutes: 60
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/ci-node
@@ -47,42 +25,90 @@ jobs:
         run: npx tsc --noEmit -p src/games/social-engine/tsconfig.json
       - name: Lint the game
         run: npx eslint src/games/social-engine scripts/social-engine scripts/social-engine-core.test.mjs
+      - name: The committed build is exactly what the source produces
+        run: node scripts/social-engine/build.mjs --check
+      - name: No check is lost between the machines
+        run: node --test scripts/social-engine/parts.test.mjs
+  acceptance:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ci-node
       - name: Simulation, save and player acceptance
         run: node --test scripts/social-engine-core.test.mjs
   # Keeps its name, so anything that waits on "simulation" still waits on all of the above: it passes only
   # when the static checks and every one of the twenty runs passed, and fails (never skips) otherwise.
-  simulation:
+  # The page itself, looked at and played. scripts/social-engine/denetimler.mjs lists every check with the seconds it takes and shares them out evenly;
+  # parts.test.mjs keeps the number here and the matrix the same.
+  look:
+    name: browser (${{ matrix.part }} of 5)
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    needs: [repeat, static]
-    if: always()
-    steps:
-      - name: Static checks and 20/20 runs passed
-        run: |
-          echo "repeat: ${{ needs.repeat.result }}, static: ${{ needs.static.result }}"
-          test "${{ needs.repeat.result }}" = "success" && test "${{ needs.static.result }}" = "success"
-  # Every package adds a page to look at in eight sizes. The last run said "all well" twenty milliseconds before half an hour was over and was
-  # cut off; as above, the limit is there to stop a run that hangs.
-  browser:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/ci-node
-      - name: The committed build is exactly what the source produces
-        run: node scripts/social-engine/build.mjs --check
       - run: npx playwright install --with-deps chromium
-      - name: Automated player on the published build (3 widths, 4 venues, 10 conversations, save and reload)
+      - name: Automated player on the published build
+        env:
+          SE_PART: ${{ matrix.part }}/5
+          SE_OUT: ${{ runner.temp }}/se-bot
         run: |
           node scripts/social-engine/serve.mjs > "$RUNNER_TEMP/se-serve.log" 2>&1 &
           for attempt in {1..30}; do
             if curl --fail --silent http://127.0.0.1:8098/games/social-engine/build.json > /dev/null; then break; fi
             sleep 1
           done
-          SE_OUT="$RUNNER_TEMP/se-bot" node scripts/social-engine/bot.mjs
+          node scripts/social-engine/bot.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: social-engine-bot-${{ github.sha }}
+          name: social-engine-bot-${{ github.sha }}-${{ matrix.part }}
           path: ${{ runner.temp }}/se-bot
           retention-days: 7
+          overwrite: true
+  # Keeps its name as well: every part passed, or it fails.
+  # Twenty runs of the whole suite, as ever. Each run is two jobs (scripts/social-engine/bol.mjs), because GitHub gives this repository twenty machines at a
+  # time: forty short jobs fill them to the end, twenty long ones leave most of them idle while the last few finish. The machines are ARM, four real cores;
+  # takim.mjs starts the longest file first. "acceptance" below plays the same suite through its old wrapper, and ci.yml ("isolated-unit") once more on Intel.
+  repeat:
+    name: repeat (${{ matrix.shard }} of 20, half ${{ matrix.half }})
+    runs-on: ubuntu-24.04-arm
+    # the limit is there to stop a run that hangs, not to fail one on a slow machine
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        half: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ci-node
+      - name: Half of one of twenty runs that must all pass (no flaky tests)
+        env:
+          SE_YARI: ${{ matrix.half }}/2
+        run: node scripts/social-engine/takim.mjs
+  simulation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [repeat, static, acceptance]
+    if: always()
+    steps:
+      - name: Static checks and 20/20 runs passed
+        run: |
+          echo "repeat: ${{ needs.repeat.result }}, static: ${{ needs.static.result }}, acceptance: ${{ needs.acceptance.result }}"
+          test "${{ needs.repeat.result }}" = "success" && test "${{ needs.static.result }}" = "success" && test "${{ needs.acceptance.result }}" = "success"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: look
+    if: always()
+    steps:
+      - name: Every part of the browser checks passed
+        run: |
+          echo "parts: ${{ needs.look.result }}"
+          test "${{ needs.look.result }}" = "success"

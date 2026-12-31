@@ -517,6 +517,49 @@ Eşin ve çocukların payı senden çıkar (tam ücretin onda sekizi); arkadaş 
 
 **Dört küçük oyun** (0 ile 1 arası puan; dikkatli el, orta el, acele el): dans 0,97 / 0,89 / 0,65; nişan 0,93 / 0,87 / 0,76; bilek kolay rakipte 0,98 / 0,95 / 0,88, orta rakipte 0,97 / 0,93 / 0,44, son sandalyede 0,95 / 0,61 / 0,07. Yani bilekte acele eden kaybeder; öteki üçünde yalnız daha az iyi gider.
 
+## Sokak müziği (H3)
+
+> "120 günde müzik yapan yaklaşık ₺17.800 biriktiriyor, normal çalışan ₺7.500." (sahibi, 31 Aralık 2026)
+
+**Önce ölçüldü.** Denge ölçümünde müzik yapan bir hayat yoktu; üç yol eklendi: `muzik` (gündelik iş tutar, arada sokakta çalar), `calgici` (yalnız çalar), `aksam` (gündüzü kendi düzeni geçirir, akşam sokakta çalar). ₺17.800, oynanışı deneyen Astra'nın kendi hayatıydı: ₺7.910'u sokaktan, hepsi beşinci basamakta; kalanı yanında yaptığı işlerden.
+
+**Para nereden geliyordu:** kırk beş dakikalık bir oturum ortalama ₺24 veriyordu. Aynı köşe hiç bıkmıyordu, ölü saat ile iş çıkışı aynıydı, parmak yorulmuyordu, zabıta neredeyse hiç gelmiyordu ve ustalığa on günde varılıyordu.
+
+**Kırk hayat, 120 gün** (kenarda duran para: ortanca, parantezde onda biri ile onda dokuzu):
+
+| Hayat | Önce | Şimdi |
+| --- | ---: | ---: |
+| Müzik ve gündelik iş | ₺13.079 (9.017–16.260) | **₺9.289** (7.046–14.985) |
+| Yalnız müzik | ₺3.998 | **₺1.710** (1.133–4.164); kira hep ödenir, yarısı bir kez gecikir |
+| Düzenli gün, akşam müzik | ₺9.609 | ₺9.570 (8.977–13.122) |
+| Dürüst iş | ₺9.666 (6.141–13.598) | ₺9.666 (aynı) |
+| Kadrolu iş | ₺7.736 | ₺7.736 (aynı) |
+| Yalnız zaman geçirme | ₺10.326 | ₺10.326 (aynı) |
+
+Hedef ₺6.500–10.000 idi. Müzik artık düz işle yan yana durur, onu ezmez; yalnız çalan geçinir, biriktirmez.
+
+**Bir saatin karşılığı** (yol dahil, evde çalışma hariç; altı hayat, altmış gün):
+
+| Kim | Saati |
+| --- | ---: |
+| Gündelik iş (paket, emanet, kurye) | ₺13,1 |
+| Müzik, 1. basamak | ₺9,2 |
+| Müzik, 2. basamak | ₺9,4 |
+| Müzik, 3. basamak | ₺10,3 |
+| Müzik, 4. basamak | ₺13,4 |
+| Müzik, 5. basamak | ₺16,8 |
+
+**Kazanç tek sayıyla kesilmedi.** Altı sebep var; o an hangisi ağır basıyorsa sonuçta o yazar, köşenin hâli çalmadan önce de görünür (`sim/play/hobi.ts: sokakHali`):
+
+- **Köşe:** aynı yerde her oturumun ardından duran azalır; yarısı her gece unutulur. Başka köşe tazedir.
+- **Saat:** sabah herkes koşar (0,65), öğleden sonra hafta içi ölü saattir (0,75), 16.30–20.30 iş çıkışı en iyisidir (1,1), sonrası 0,85.
+- **Hava:** yağmurda çalınmaz, dindikten sonra bir buçuk saat ıslak kaldırım (0,7); kışın duran azdır (0,75).
+- **Yorgunluk:** günde ikinci oturumdan sonra parmak, bütün gün taşınan koliden sonra el ağırlaşır.
+- **Ustalık:** daha yavaş gelir; aynı akşamın üçüncü oturumu az öğretir. Yeni başlayana cesareti için biraz bozuk para bırakılır, ustaya bırakılmaz.
+- **Zabıta:** her gün aynı köşede çalanın yanına daha sık gelir.
+
+Öteki yolların kazancı değişmez: `durust`, `kariyer` ve `duzen` kırk tohumda kuruşu kuruşuna aynı çıktı. Kazanılmış para, saz ve basamak kayıtta olduğu gibi durur (`tests/hobi.test.ts`).
+
 ## Hâl, mutfak ve hobi (D9a)
 
 **Bir hayat neye benziyor** (beşer hayat, altmışar gün; ayakta geçen saatlerin payı):

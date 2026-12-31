@@ -134,6 +134,7 @@ export const semt: Semt = {
       { id: "eczane", label: "Meltem Eczanesi · İlaç al", x: 21.5, y: 9.5 },
       { id: "saglik", label: "Papatya Sağlık Ocağı · Muayene ol", x: 4.5, y: 20.5 },
       { id: "terzi", label: "Oya Terzi · Ölçü ver", x: 46.5, y: 9.5 },
+      { id: "bufe", label: "İskele Büfesi · 24 saat", x: 60.5, y: 28.5 },
       { id: "atm", label: "Bankamatik · Maden", x: 10.5, y: 9.5 },
       { id: "atm", label: "Bankamatik · İskele", x: 79.5, y: 20.5 },
     ],

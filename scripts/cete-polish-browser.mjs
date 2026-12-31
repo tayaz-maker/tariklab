@@ -12,7 +12,7 @@ const out=resolve(process.env.RUNNER_TEMP||'work','screenshots','cete-polish',la
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--no-sandbox']}),rows=[];
 // Three of these are apps of the telephone: what they sell lies on several pages, and all of it is read.
 const APPS={tezgah:['tezgah','oto'],emlak:['emlak'],banka:['banka']};
-const tabs=[['ben','Ja'],['icraat','Drobny handel i rogi ulic'],['tezgah','Sklep'],['emlak','Lokale'],['banka','Kasa'],['sokak','Kontrola dzielnic'],['hayat','Życie'],['klinik','Podziemna klinika']];
+const tabs=[['ben','Ja'],['icraat','Drobny handel i rogi ulic'],['tezgah','Sklep'],['emlak','Lokale'],['banka','Kasa'],['sokak','İstanbul: kontrola dzielnic'],['hayat','Życie'],['klinik','Podziemna klinika']];
 try { for(const width of [390,1280]) {
  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
  const fixture={version:SAVE_VERSION,state:{version:SAVE_VERSION,player:hydratePlayer({name:'PL QA',neighborhood:'eyup',level:10,cash:100000,jobsDone:5,stamina:32,itibar:40,crew:['gozcu','tetik'],properties:['r105'],tutorialStep:4,streakDay:new Date().toISOString().slice(0,10),eventCooldown:9999}),rivals:makeRivals(),logs:[],hiz:1,market:MARKET_START,savedAt:Date.now()}};

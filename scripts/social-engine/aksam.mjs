@@ -361,6 +361,7 @@ export async function aksamChecks(browser, base, out) {
   await page.waitForFunction(() => /İçeri girin/.test(window.__se.target()?.label ?? ""), null, { timeout: 60000 }).catch(() => undefined);
   assert.match(await se(() => window.__se.target()?.label ?? ""), /İçeri girin/, await se(() => JSON.stringify([window.__se.target(), window.__se.minute(), window.__se.world().player.gezi.plan, [window.__se.world().player.x, window.__se.world().player.y], ((n) => [n.x, n.y, n.hidden])(window.__se.world().npcs.find((q) => q.id === "elif"))])));
   await page.locator("#prompt").tap();
+  await se(() => window.__se.sakin(false)); // what comes up in the evening comes by itself
   let asked = 0;
   for (let end = Date.now() + 240000; Date.now() < end && (await se(() => !!window.__se.world().player.gezi.plan || !!window.__se.world().player.career.at)); ) {
     const way = page.locator("#panel .an-yol [data-w^='yol:']").first(),
@@ -377,6 +378,7 @@ export async function aksamChecks(browser, base, out) {
     });
     await page.waitForTimeout(160);
   }
+  await se(() => window.__se.sakin(true));
   const after = await se(() => {
     const p = window.__se.world().player;
     return { plan: p.gezi.plan, gordu: Object.keys(p.gezi.gordu).length, gezi: p.done.gezi, rel: window.__se.world().npcs.find((q) => q.id === "elif").rel.player };

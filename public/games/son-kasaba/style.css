@@ -1794,6 +1794,31 @@ input:not([type="range"], [type="radio"]) {
   gap: 13px;
   align-items: center;
 }
+/* a house with two people shows both: one behind the other's shoulder, in the room of one */
+.faces {
+  display: block;
+  position: relative;
+  width: 60px;
+  height: 60px;
+}
+.faces:has(.face + .face) .face {
+  width: 42px;
+  height: 42px;
+}
+.faces .face + .face {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  box-shadow: 0 0 0 2px var(--night);
+}
+.standing {
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+.standing i {
+  margin: 0 0.45em;
+  font-style: normal;
+}
 .person header p {
   font-size: 0.875rem;
   color: var(--soft);
@@ -3584,7 +3609,9 @@ html:has(.phone) .cl-root .cl-chip { display: none; }
 .chat + .chat { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--hair); }
 .chat header { display: flex; align-items: center; gap: 10px; }
 .chat header h3 { margin: 0; }
-.chat .face, .phone-people .face { flex: none; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; }
+.phone-people .faces { width: 44px; height: 44px; }
+.phone-people .faces:has(.face + .face) .face { width: 31px; height: 31px; border-radius: 50%; overflow: hidden; }
+.chat .face, .phone-people button > .face, .phone-people .faces .face:only-child { flex: none; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; }
 .bubble { width: fit-content; max-width: 92%; margin: 9px 0 12px; padding: 10px 14px 11px; border-radius: 5px 18px 18px; background: #26334f; }
 .bubble p { margin: 3px 0 0; }
 .chat-replies { display: grid; gap: 10px; }

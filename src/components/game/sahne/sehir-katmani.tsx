@@ -21,15 +21,15 @@ export function SehirKatmani() {
     let iptal = false;
     let sok = () => {};
     const kur = async () => {
-      const [adres, { Adlar }, { Atlas }] = await Promise.all([
+      const [{ ISTANBUL }, { Adlar }, { Atlas }] = await Promise.all([
         import("../sehir/adres"),
         import("../sehir/adlar"),
         import("../sehir/atlas"),
       ]);
       if (iptal) return;
       const az = window.matchMedia(AZ);
-      const harita = new Atlas(c);
-      const adlar = new Adlar(y);
+      const harita = new Atlas(c, ISTANBUL);
+      const adlar = new Adlar(y, ISTANBUL);
       const boy = () => {
         adlar.boyut(window.innerWidth, window.innerHeight);
         harita.boyut(window.innerWidth, window.innerHeight);
@@ -39,7 +39,7 @@ export function SehirKatmani() {
       };
       sakinlik();
       boy();
-      sahne.tak(harita, adres, adlar);
+      sahne.tak(harita, ISTANBUL, adlar, () => import("../sehir/turkiye").then((m) => ({ sayfa: m.TURKIYE, ilKutusu: m.ilKutusu })));
       harita.basla();
       window.addEventListener("resize", boy);
       az.addEventListener("change", sakinlik);
@@ -123,6 +123,12 @@ export function SahneAlani({
     sahne.dinle,
     () => sahne.gezildi,
     () => false,
+  );
+
+  const sayfa = useSyncExternalStore(
+    sahne.dinle,
+    () => sahne.sayfa,
+    () => "istanbul" as const,
   );
 
   useEffect(() => {
@@ -258,11 +264,11 @@ export function SahneAlani({
         ) : null}
         <a
           className="cete-osm"
-          href="https://www.openstreetmap.org/copyright"
+          href={sayfa === "istanbul" ? "https://www.openstreetmap.org/copyright" : "https://www.naturalearthdata.com"}
           target="_blank"
           rel="noreferrer"
         >
-          © OpenStreetMap
+          {sayfa === "istanbul" ? "© OpenStreetMap" : "Natural Earth · GeoNames"}
         </a>
       </div>
     </div>

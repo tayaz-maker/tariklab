@@ -166,6 +166,12 @@ function isOff(w: World, q: Mekan, e: Eylem): string {
   if (q.tur === "pavyon" && !masaOf(w, q)) return "önce masa aç";
   return (n ? burada(w, q, n) : "") || yok(w, q.tur === "pavyon" ? 0 : fiyat(w, q, e.tl ?? 0), e.enerji);
 }
+/** What is eaten there, how far it fills one, and why it cannot be had just now (sim/street/karin.ts). */
+export const yenir = (w: World, q: Mekan): { ad: string; tl: number; doy: number; off: string }[] =>
+  q.isler.flatMap((e) => {
+    const doy = Number(/(?:^| )t(\d+)/.exec(e.etki)?.[1] ?? 0);
+    return doy ? [{ ad: e.ad, tl: fiyat(w, q, e.tl ?? 0), doy, off: isOff(w, q, e) }] : [];
+  });
 const isBtn = (w: World, q: Mekan, e: Eylem): Action => ({
   id: `is:${e.id}`, label: `${e.ad}${e.tl && q.tur !== "pavyon" ? ` · ${lira(fiyat(w, q, e.tl))}` : ""}${e.zar ? ` · 🎲 %${Math.round(chanceOf(w.player, { attr: e.zar[0], diff: e.zar[1] }) * 100)}` : ""}`, not: `${e.dk} dk`, ...kapiOff(isOff(w, q, e)),
 });

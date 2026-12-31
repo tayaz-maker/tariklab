@@ -47,6 +47,7 @@
     ketamin(P, q, t) { P.daire(q.x, q.y, 3, '#3a3f9a'); P.daire(q.x, q.y, 2, '#8a94ff'); P.daire(q.x, q.y, 1, '#12102a'); P.p(q.x + Math.cos(t * 6) * 5, q.y + Math.sin(t * 6) * 5, '#c8ccff'); },
     lirika(P, q, t) { P.r(q.x - 3, q.y - 1, 3, 3, '#ffdd55'); P.r(q.x, q.y - 1, 3, 3, '#f4f0e0'); P.r(q.x - 3, q.y - 2, 6, 1, '#7a5a10'); P.r(q.x - 3, q.y + 2, 6, 1, '#7a5a10'); P.p(q.x - 2, q.y - 1, '#fff6c0'); },
     bahis(P, q, t) { const y = Math.abs(Math.sin(t * 5 + q.t)) * 3; P.daire(q.x, q.y, 3, '#1c6a3c'); P.r(q.x - Math.round(y), q.y - 2, Math.round(y) * 2 + 1, 5, '#62f08e'); P.p(q.x, q.y, '#f4fff4'); },
+    porno(P, q) { P.r(q.x - 3, q.y - 4, 7, 8, '#5a2444'); P.r(q.x - 3, q.y - 4, 7, 1, '#ff6f8f'); P.r(q.x - 1, q.y - 2, 1, 5, '#ffd6de'); P.r(q.x, q.y - 1, 1, 3, '#ffd6de'); P.p(q.x + 1, q.y, '#ffd6de'); },
   };
   const GOR = {
     damla(P, q) { P.r(q.x, q.y - 3, 1, 3, '#5a6ab4'); P.r(q.x - 0.5, q.y, 2, 2, '#b8c8ff'); },

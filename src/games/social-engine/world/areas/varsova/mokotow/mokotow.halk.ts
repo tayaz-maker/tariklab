@@ -9,10 +9,10 @@ export const HALK: Halk = {
   binalar: {
     blok: ["Puławska Bloğu", "geniş caddede on katlı blok"], tugla: ["Tuğla Kamienica", "savaş öncesinden kalma, balkonlu"], villa: ["Bahçeli Villa", "sarmaşıklı, iki katlı, alçak çitli"],
     levha: ["Büyük Levha Blok", "1970’lerin hazır duvarlı bloğu, girişleri numaralı"], yeni: ["Yeni Site", "kapısında güvenlik kulübesi, cam balkon"], yurt: ["Sabinki Öğrenci Yurdu", "akademik; girilir, mutfağı ortak"],
-    sgh: ["SGH Varşova Ekonomi Okulu", "Al. Niepodległości 162; ana bina ve piramit camlı aula"], kutuphane: ["SGH Kütüphanesi", "okulun yanında, uzun pencereli"], sutbari: ["Süt Barı Kepçe", "öğrencinin mutfağı; girilir"],
+    sgh: ["SGH Varşova Ekonomi Okulu", "Al. Niepodległości 162; ana bina ve piramit camlı aula"], kutuphane: ["SGH Kütüphanesi", "bahçenin ardında, Batorego tarafında"], sutbari: ["Süt Barı Kepçe", "öğrencinin mutfağı; girilir"],
     kahve: ["Kafe Virgül", "ders çalışılan kahve; girilir"], bisiklet: ["Bisikletçi Jant", "atölye; girilir"], market: ["Market Kavanoz", "küçük, her şey var; girilir"], eczane: ["Kestane Eczanesi", "yeşil haç"],
     firin: ["Fırın Altı Buçuk", "sabah kuyruğu; girilir"], ofis: ["Domaniewska Ofisleri", "cam ofisler, öğlen kuyruğu"], kres: ["Anaokulu Kirpi", "renkli çit"], klinik: ["Mokotów Polikliniği", "sıra numarası"],
-    bar: ["Bar Çim Saat", "parkın kenarında, yazın şezlong"], tamir: ["Radyo Tamiri Lehim", "vitrinde lambalı radyolar; girilir"], tenis: ["Tenis Kulübü Toprak", "kiremit rengi kort"], muze: ["Królikarnia", "yuvarlak salonlu küçük saray, heykel müzesi"],
+    bar: ["Bar Çim Saat", "Puławska köşesinde, yazın dışarıda masa"], tamir: ["Radyo Tamiri Lehim", "vitrinde lambalı radyolar; girilir"], tenis: ["Tenis Kulübü Toprak", "kiremit rengi kort"], muze: ["Królikarnia", "yuvarlak salonlu küçük saray, heykel müzesi"],
   },
   satirlar: [
     { id: "teresa", ad: "Teresa Wójcik", hitap: "Pani Teresa", yas: 57, cins: "k", ev: "yurt", gorunus: [0, 5, 3, 7, 3, 2, 68], kalk: 5.5, yat: 23, sosyal: 0.8, sever: "tea watch home cats", is: ["yurdun kapı görevlisi", "yurt", 7, 19, SIX],
@@ -39,7 +39,7 @@ export const HALK: Halk = {
     { id: "roman", ad: "Roman Cichy", hitap: "Pan Roman", yas: 69, cins: "e", ev: "blok", gorunus: [1, 5, 0, 2, 1, 1, 13], kalk: 6, yat: 21.75, sosyal: 0.6, sever: "tea bench watch cats", is: ["radyo tamircisi", "@tamir", 9, 17, SIX],
       own: ["Bozuk değil, küsmüş. Kondansatörü alıngan.", "Cızırtı radyonun nefesidir, tamamen kesersen ölür.", "Soyadım sessiz demek. Ondan radyocu oldum."],
       bio: ["Gençken geceleri uzak istasyonları dinlerdik, battaniyenin altında.", "Bir gece kendi mahallemizi anlatan bir ses duydum, kapıya kadar tarif etti.", "Ertesi gün radyoyu söktüm, içinden yalnız toz çıktı, tozu da sakladım."] },
-    { id: "basia", ad: "Barbara Głowacka", hitap: "Basia", yas: 44, cins: "k", ev: "tugla", gorunus: [0, 3, 8, 5, 2, 2, 8], kalk: 2.75, yat: 19.75, sosyal: 0.8, sever: "home tea meet shop", is: ["fırıncı", "@firin", 3.5, 12, SIX],
+    { id: "basia", ad: "Barbara Głowacka", hitap: "Basia", yas: 44, cins: "k", ev: "tugla", gorunus: [0, 3, 8, 5, 2, 2, 8], kalk: 2.75, yat: 19.75, sosyal: 0.8, sever: "home tea meet shop", is: ["fırıncı", "@firin", 3.5, 12, SIX, ["halka", "pogaca"]],
       own: ["Yağlı perşembede kişi başı on iki çörek. İkisi mecburi.", "Ekmek altı buçukta çıkar. Sen altı yirmide çıkıyorsun.", "Un yüzümde değilse çalışmıyorumdur."],
       bio: ["Yağlı perşembe günü kuyruk köşeyi döner, geçen yıl otobüs durağına vardı.", "Şoför durağı kuyruğun başına aldı, inenler de sıraya girdi.", "Akşam bana kalan tek çörek kapının altından itilmişti, ısırıktı."] },
     { id: "michal", ad: "Michał Urban", hitap: "Michał", yas: 33, cins: "e", ev: "levha", gorunus: [1, 2, 5, 12, 0, 1, 10], kalk: 7.75, yat: 23.5, sosyal: 0.8, sever: "stroll watch meet tea", is: ["bisikletçi", "@bisiklet", 10, 18, SIX], bekar: true,

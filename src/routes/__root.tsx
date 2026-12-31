@@ -1,4 +1,5 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { LastGame } from "@/components/portal/last-game";
 import { OfflineWorkerRegistration } from "@/components/portal/offline-worker-registration";
 import { OpeningStage } from "@/components/portal/opening";
 import appCss from "../styles.css?url";
@@ -39,6 +40,7 @@ export const Route = createRootRoute({
       </head>
       <body>
         <OfflineWorkerRegistration />
+        <LastGame />
         <Outlet />
         <OpeningStage />
         <Scripts />

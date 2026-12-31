@@ -1,7 +1,7 @@
 // Time in the player's hands, used the way a hand uses it: run by bot.mjs and tour.mjs. The second morning offers it; a
 // routine is put together with the buttons; a promise is put off; days are let go by, stopped, answered and gone on with;
 // the character lives by themselves until a finger takes the wheel back. Every page is measured at every size of phone,
-// and a week is timed on a processor four times slower than this one.
+// and a week is timed on a slow telephone's processor, the same one whatever machine this runs on (PHONE below).
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { SIZES, audit } from "./phone.mjs";
@@ -9,6 +9,30 @@ import { life } from "./road.mjs";
 
 /** A stop that comes up under a finger is not answered by it (ui/app.ts: timeButton). */
 const REST = 320;
+/** What a piece of work that never changes takes the slow telephone, in milliseconds. This machine is timed over the same work and then slowed down until it is
+ * that telephone: "four times slower than this one" was one telephone on a quick machine and another, half as fast, on a busy one, and the week failed or passed by
+ * the machine it was given. The work is nobody's in the game, so that a game grown slower cannot hide behind it. */
+const PHONE = 145;
+const WORK = () => {
+  const round = () => {
+    const from = performance.now(),
+      seen = new Map(),
+      folk = Array.from({ length: 64 }, (_, i) => ({ x: i, y: i * 2, need: 0, way: [i, i + 1, i + 2, i + 3] }));
+    let sum = 0;
+    for (let i = 0; i < 60000; i++) for (const f of folk) {
+      const to = f.way[i & 3],
+        d = Math.sqrt((to - f.x) ** 2 + (i % 40 - f.y) ** 2) || 1;
+      f.x += (to - f.x) / d;
+      f.y += (i % 40 - f.y) / d;
+      f.need = Math.min(100, f.need + 0.075);
+      if ((i & 63) === 0) seen.set((i * 31 + f.way[0]) % 5003, [f.x, f.y]);
+      sum += f.need > 66 ? d : (seen.get(i % 5003)?.[0] ?? 0);
+    }
+    return sum > -1 ? performance.now() - from : 0;
+  };
+  round();
+  return Math.min(round(), round(), round(), round(), round(), round());
+};
 const MORNING = () => {
   // the morning after the first day, before anything has been set
   const w = window.__se.world(),
@@ -217,7 +241,7 @@ export async function timeChecks(browser, base, out) {
   assert.match(await page.textContent("#panel .olay"), /Kavga bitti/);
   await press("devral");
 
-  // ---- a week, on a slower processor ----
+  // ---- a week, on a slow telephone's processor ----
   if (cdp) {
     const week = async (how) => {
       await se(() => {
@@ -226,7 +250,10 @@ export async function timeChecks(browser, base, out) {
         p.routine.quiet = [];
       });
       await clock(); // the landlady may be standing there, about the rent
-      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      const own = await se(WORK),
+        rate = Math.max(1, PHONE / own);
+      (report.phone ??= []).push({ own: Math.round(own * 100) / 100, rate: Math.round(rate * 10) / 10 });
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate });
       const sec = await se(async ([how, rest]) => {
         let flow = 0,
           from = performance.now();
