@@ -3821,3 +3821,10 @@ and saves are untouched. What was found and repaired:
 - The summary of passed days keeps its exact figures and ends with a line from the street. An answered event keeps its own title above the outcome. Shelters and kiosks turn see-through in front of the player. A life that begins in Warsaw starts on its feet, so the first button leads to the door instead of the bed.
 - Refresh the generated web bundle. Save version 11, keys, rules, permissions and native interfaces are unchanged.
 - The purse shows a change only for money earned or spent, not when a life is opened or lira become złoty. The new-day band fits one line on a phone.
+
+## 2026-12-31 — SOCIAL ENGINE food, trades, street music
+
+- Every quarter of every city has a warm meal, a grocer and a window that is open all night. Hunger names the nearest open place and a press walks there; the map lists where one eats, with price, filling value and hours. Whoever has no money can take the bread somebody else has paid for, once a day.
+- Eighty-four shops do their own trade instead of only talking. None of it earns money.
+- Busking pays less at a corner that has just heard one, in the rain, at empty hours and with tired hands, and says why. Money already earned is untouched.
+- Refresh the generated web bundle. Save version 11 and all keys are unchanged; new counters live in the open `done` table, so older saves open as they were. No permissions or native interfaces change.

@@ -2,18 +2,19 @@
 // keeps three cores waiting for it. Each file runs in a process of its own, as under `node --test`.
 //   node scripts/social-engine/takim.mjs            all of them; the exit code is 1 if a test failed, was skipped or never ran
 //   node scripts/social-engine/takim.mjs heir save  those two
+//   SE_YARI=0/2 node scripts/social-engine/takim.mjs  the first half of them (bol.mjs); the two halves together are one whole run
 import { spawn } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { availableParallelism } from "node:os";
+import { testParcasi } from "./bol.mjs";
 
 const dir = "src/games/social-engine/tests",
   all = readdirSync(dir).filter((f) => f.endsWith(".test.ts")).sort(),
   only = process.argv.slice(2),
-  files = only.length ? all.filter((f) => only.includes(f.replace(".test.ts", ""))) : all;
+  mine = testParcasi(all, process.env.SE_YARI ?? ""),
+  files = only.length ? all.filter((f) => only.includes(f.replace(".test.ts", ""))) : mine.files;
 if (only.length !== 0 && files.length !== only.length) throw new Error(`no such test: ${only.filter((f) => !all.includes(`${f}.test.ts`)).join(", ")}`);
-/** Seconds on one core, for those that take more than ten. It only decides who goes first; what is not here goes last. */
-const UZUN = { school: 265, heir: 232, years: 154, family: 139, shop: 126, time: 124, fate: 117, career: 74, estate: 58, semtler: 46, sim: 41, el: 41, mekan: 38, crime: 34, buttons: 30, balance: 28, tasinma: 27, crew: 23, gossip: 21, hal: 18, mood: 13, story: 12, lives: 12 },
-  long = (f) => UZUN[f.replace(".test.ts", "")] ?? 0,
+const long = mine.long,
   queue = [...files].sort((a, b) => long(b) - long(a) || (a < b ? -1 : 1)),
   took = [],
   bad = [];

@@ -14,22 +14,25 @@ concurrency:
   group: social-engine-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  # Twenty runs of the whole suite, one on each of twenty machines. The machines are ARM: four real cores instead of two that pretend to be four, so a run
-  # that took fourteen to thirty minutes takes about half of it; scripts/social-engine/takim.mjs starts the longest file first. "acceptance" below
-  # plays the same suite through its old wrapper, and ci.yml ("isolated-unit") once more on an Intel machine.
+  # Twenty runs of the whole suite, as ever. Each run is two jobs (scripts/social-engine/bol.mjs), because GitHub gives this repository twenty machines at a
+  # time: forty short jobs fill them to the end, twenty long ones leave most of them idle while the last few finish. The machines are ARM, four real cores;
+  # takim.mjs starts the longest file first. "acceptance" below plays the same suite through its old wrapper, and ci.yml ("isolated-unit") once more on Intel.
   repeat:
-    name: repeat (${{ matrix.shard }} of 20)
-    runs-on: ${{ matrix.shard > 15 && 'macos-15' || 'ubuntu-24.04-arm' }}
+    name: repeat (${{ matrix.shard }} of 20, half ${{ matrix.half }})
+    runs-on: ubuntu-24.04-arm
     # the limit is there to stop a run that hangs, not to fail one on a slow machine
-    timeout-minutes: 45
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        half: [0, 1]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/ci-node
-      - name: One of twenty runs that must all pass (no flaky tests)
+      - name: Half of one of twenty runs that must all pass (no flaky tests)
+        env:
+          SE_YARI: ${{ matrix.half }}/2
         run: node scripts/social-engine/takim.mjs
   static:
     runs-on: ubuntu-24.04

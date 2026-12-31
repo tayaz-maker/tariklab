@@ -1676,6 +1676,30 @@ Claude'un denetiminde bulunup düzeltilenler:
 - **Yeni gün bandı** telefonda tek satır; hedef kartının altında kaydırma çubuğu belirmez.
 - **Sınav:** `tests/street-art.test.ts`, `tests/meeting-direction.test.ts`, `tests/dogum.test.ts`, `tests/hud-touch.test.mjs`.
 
+## H3 Yemek, müzik ve bir saatlik denetim
+
+> "yemek nerden alınıyor kardeşim? aç mıyız açıkta mıyız?" · "müzik fazla kazandırıyor" · "her yayın 1 saat sürüyor" (sahibi, 31 Aralık 2026)
+
+**Hazır, yayını SOHBET YÖNETİMİ sohbeti yapacak.**
+
+**Yemek**
+
+- **Kural:** 47 yerin her birinde bir sıcak yemek yeri, her gün açık bir bakkal ve sabaha kadar açık bir **gece büfesi** var. En uzak kaldırımdan en çok 31 dakika yürünür. Denetim tablosu haritalardan okunur: [YEMEK_VE_MEKANLAR.md](YEMEK_VE_MEKANLAR.md).
+- **Gece büfesi** (`bufe` hizmeti) benzin istasyonunun birkaç adım yanındadır, yerini haritadan kendisi bulur (`areas/index.ts: bufesi`); arabasız Adalar'da iskelededir. Fiyatı gündüzün 1,2 katı. Varşova'da zapiekanka ve bardakta pancar çorbası.
+- **Parası olmayan** askıdan ekmek alır, bakkaldan da ister; Varşova'da ortak buzdolabı vardır. Günde bir kere, yalnız gerçekten aç ve parasız olana. Parası olan da bir ekmek asabilir.
+- **Uyarı üç basamaklı:** "Acıkıyorsun" (62), "Karnın acıktı" (75), "Açlıktan başın dönüyor" (92). Altında gidilecek yer yazar; dokununca oraya yürünür. Sıcak tabağı atıştırmalığa, tezgâhtaki insanı pencereye yeğler; evde yemek varsa eve götürür (`sim/street/karin.ts: acikana`).
+- **Harita:** açık olan her yemek yerinde bir tabak işareti; sayfada "Nerede yenir?" listesi: yemek, fiyat, tokluk, saat, açık mı. Aç olana liste en başta gelir. Konuşmada da yemeğin yanında tokluğu yazar.
+- **Evde erzak bitince** bir kez söylenir, en yakın bakkalın saati ve fiyatıyla. Boş dolaba bakınca erzağın nereden alınacağı yazar.
+
+**Her dükkân kendi işini yapar.** Denetimin başında 85 dükkânda müşteri yalnız konuşabiliyordu, bir oda bomboştu. Şimdi 30 meslek var (`world/street/meslek.ts`): her birinin üç işi, 84 dükkânın her birinin **yalnız orada olan** bir işi ve kendi sözü. Hiçbiri para kazandırmaz. Tezgâhın önünde durunca ya da satıcıya "Tezgâha bakayım" deyince açılır. Mokotów'un fırını artık ekmek satıyor, Tarçın Kutusu'nun tezgâhında kurabiye ustası var. Odaların **resmi** Astra'nın işi ([ASTRA.md](ASTRA.md), iş 16).
+
+**Müzik:** [BALANCE.md](BALANCE.md), "Sokak müziği". Kazanç tek sayıyla kesilmedi; aynı köşe, saat, hava, yorgunluk, ustalık ve zabıta belirler, sebebi her seferinde söylenir.
+
+**Denetim süresi:** 66–71 dakika süren tarayıcı işi beş makineye, on parçada ikişer dönen tekrar yirmi parçaya bölündü. Ayrıntı ve ölçülen süre [HANDOFF.md](HANDOFF.md) 3. bölümde.
+
+- **Rastgele düşen denetimlerin kökü:** denetim bir düğmeye uzanırken oyun kendi kendine bir pencere açıyordu (maskeli hırsız, mesai, bir komşunun sorusu). Tarayıcı denetiminde sokak artık kendiliğinden pencere açmaz (`__se.sakin`); kendiliğinden gelmesi **sınanan** sahneler bunu kapatır. Bilinen iki tohum, 1057239795 ve 1062757710, yeniden yaşandı ve geçti.
+- **Sınav:** `tests/karin.test.ts`, `tests/mekan-denetim.ts`, `tests/hobi.test.ts`, `scripts/social-engine/karin.mjs`, `scripts/social-engine/parts.test.mjs`.
+
 ## W4 Açık hava
 
 **Bitti, canlıda.** Yedi oyunun listesinde "Yok" yazan son iki satır. Yeni harita yok; her iş, yeri zaten olan bir mekâna kondu.

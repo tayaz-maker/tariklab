@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { testParcasi } from "./bol.mjs";
 import { DENETIMLER, YALNIZ_TUR, bol, payim } from "./denetimler.mjs";
 
 /** What the one machine played on 30 December 2026, scene by scene. Nothing leaves this list. */
@@ -37,9 +38,19 @@ test("the workflow starts exactly the machines the list is cut for, and they are
   assert.match(flow, new RegExp(`browser \\(\\$\\{\\{ matrix\\.part \\}\\} of ${of}\\)`));
   const busy = bol(of).map((q) => q.sn);
   assert.ok(Math.max(...busy) <= Math.max(1.15 * (busy.reduce((a, b) => a + b) / of), ...DENETIMLER.map(([, sn]) => sn)), busy.join(", "));
-  // twenty runs of the suite, as before, each of all of it
+  // twenty runs of the suite, as before, and each of them is all of it: two halves that share nothing and leave nothing out
   assert.equal(JSON.parse(/shard: (\[[\d, ]+\])/.exec(flow)[1]).length, 20);
   assert.match(flow, /run: node scripts\/social-engine\/takim\.mjs\n/);
+  const halves = JSON.parse(/half: (\[[\d, ]+\])/.exec(flow)[1]),
+    n = Number(/SE_YARI: \$\{\{ matrix\.half \}\}\/(\d+)/.exec(flow)[1]),
+    files = readdirSync(new URL("../../src/games/social-engine/tests/", import.meta.url)).filter((f) => f.endsWith(".test.ts")).sort();
+  assert.ok(files.length > 160);
+  assert.deepEqual(halves, Array.from({ length: n }, (_, i) => i));
+  assert.deepEqual(halves.flatMap((i) => testParcasi(files, `${i}/${n}`).files).sort(), files);
+  assert.deepEqual(testParcasi(files, "").files, files);
+  const weigh = halves.map((i) => testParcasi(files, `${i}/${n}`)).map((q) => q.files.reduce((t, f) => t + q.long(f), 0));
+  assert.ok(Math.max(...weigh) < 1.1 * Math.min(...weigh), weigh.join(", "));
+  for (const wrong of ["2/2", "x", "1"]) assert.throws(() => testParcasi(files, wrong), /SE_YARI/);
   // and the names that others wait for still wait for everything
   assert.match(flow, /needs: \[repeat, static, acceptance\]/);
   assert.match(flow, /\n {2}browser:\n(?:.*\n){2} {4}needs: look\n/);
