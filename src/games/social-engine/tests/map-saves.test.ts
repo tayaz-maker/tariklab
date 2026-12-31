@@ -17,21 +17,25 @@ import { FIRST, HERE, SHOP_ROOMS, SPOTS, homeOfTier, isKnown, isOpen, venueAt } 
 // Coordinates from the last plans before #606 (d64e2a4f). Version 11 stored absolute
 // positions, even for things in a flat. No district code is loaded on a fresh title screen.
 test("a moved dormitory takes its furniture and its occupant with it, even on a cold file import", async () => {
-  const w = createWorld(42, "Ada", undefined, false);
-  w.place = "mokotow";
-  Object.assign(w.player.home, { semt: w.place, tier: 0 });
-  Object.assign(w.player, { x: 25.5, y: 4.5 });
-  Object.assign(w.player.house, { next: 8, items: [{ id: 7, k: "bitki", x: 25, y: 3 }] });
-  assert.ok(!isKnown(w.place));
-  const text = encodeSave(w), worlds = [decodeSave(text), decodeFile(text)];
-  await semtiGetir(w.place);
-  worlds.push(decodeSave(text));
+  // where it stood before #606, and where it stood from then until the campus was redrawn (#617)
+  const saves = [[22, 3], [34, 14]].map(([x, y]) => {
+    const w = createWorld(42, "Ada", undefined, false);
+    w.place = "mokotow";
+    Object.assign(w.player.home, { semt: w.place, tier: 0 });
+    Object.assign(w.player, { x: x + 3.5, y: y + 1.5 });
+    Object.assign(w.player.house, { next: 8, items: [{ id: 7, k: "bitki", x: x + 3, y }] });
+    return w;
+  });
+  assert.ok(!isKnown("mokotow"));
+  const w = saves[0], texts = saves.map((q) => encodeSave(q)), worlds = texts.flatMap((t) => [decodeSave(t), decodeFile(t)]);
+  await semtiGetir("mokotow");
+  worlds.push(...texts.map((t) => decodeSave(t)));
   for (const q of worlds) {
     assert.ok(yerles(q));
     assert.equal(homeOfTier(q.player.home.tier), "mok.yurt");
     assert.deepEqual(q.player.home, w.player.home);
-    assert.deepEqual(q.player.house.items, [{ id: 7, k: "bitki", x: 37, y: 14 }]);
-    assert.ok(isOpen(25, 3) && !isOpen(37, 14));
+    assert.deepEqual(q.player.house.items, [{ id: 7, k: "bitki", x: 21, y: 14 }]);
+    assert.ok(!isOpen(21, 14));
     assert.equal(venueAt(q.player.x, q.player.y)?.id, "mok.yurt");
     assert.ok(canStandAt(q.player.x, q.player.y));
     const once = encodeSave(q);
@@ -40,19 +44,21 @@ test("a moved dormitory takes its furniture and its occupant with it, even on a 
 });
 
 test("a family member's indoor walk follows a moved home on the first visit back", async () => {
-  const w = createWorld(44, "Ada", undefined, false);
   await semtiGetir("mokotow");
-  gec(w, "mokotow");
-  Object.assign(w.player.home, { semt: w.place, tier: 0 });
-  yerles(w);
-  w.player.house.folk = [{ id: "anne", pose: "idle", x: 25.5, y: 4.5, fx: 1, fy: 0, path: [26.5, 4.5], pi: 0, until: 700, to: [0, 1] }];
-  gec(w, FIRST);
-  const q = decodeSave(encodeSave(w));
-  gec(q, "mokotow");
-  const member = q.player.house.folk![0];
-  assert.deepEqual([member.x, member.y, member.path, member.to], [37.5, 15.5, [38.5, 15.5], [0, 1]]);
-  const once = encodeSave(q);
-  assert.equal(encodeSave(decodeSave(once)), once);
+  for (const [x, y] of [[22, 3], [34, 14]]) {
+    const w = createWorld(44, "Ada", undefined, false);
+    gec(w, "mokotow");
+    Object.assign(w.player.home, { semt: w.place, tier: 0 });
+    yerles(w);
+    w.player.house.folk = [{ id: "anne", pose: "idle", x: x + 3.5, y: y + 1.5, fx: 1, fy: 0, path: [x + 4.5, y + 1.5], pi: 0, until: 700, to: [0, 1] }];
+    gec(w, FIRST);
+    const q = decodeSave(encodeSave(w));
+    gec(q, "mokotow");
+    const member = q.player.house.folk![0];
+    assert.deepEqual([member.x, member.y, member.path, member.to], [21.5, 15.5, [22.5, 15.5], [0, 1]]);
+    const once = encodeSave(q);
+    assert.equal(encodeSave(decodeSave(once)), once);
+  }
 });
 
 test("a seat follows its id into the new flat", async () => {

@@ -13,6 +13,12 @@
 - Başka semtin işi, hikâyesi ve günü de veridir (`world/areas/semt.ts`); `areas/index.ts: ekle` onları `ISLER`, `ANLAR`, `HIKAYELER` içine koyar. İşi **her zaman `postOf(id)` ile oku**: bulunduğun semtten görünen kapıyı ve saatleri verir. `POSTS` yalnız Daramcık'ındır. Bir hayatın işi başka semtteyse `ui/app.ts: begin` o dosyayı bekler (`sim/yer.ts: bagliSemtler`).
 - Yeni semt: [SEMT_REHBERI.md](SEMT_REHBERI.md). Dosyaların yeri: [DOSYALAR.md](DOSYALAR.md).
 
+**H3 (31 Aralık 2026).** Yemek, müzik, denetim süresi, Mokotów (#617) ve iç mekânlar (#618) tek dalda: `social-engine-yemek`. Ayrıntı [PAKETLER.md](PAKETLER.md) H3.
+- **Nerede yenir:** `sim/street/karin.ts`; en yakın açık yer `acikana`, evin erzağı `erzakci`. Büfenin yerini `areas/index.ts: bufesi` haritadan bulur, resmi `render/ozel.ts: bufeIsaret`.
+- **Dükkânın işi:** `world/street/meslek.ts` (veri), `sim/street/meslek.ts` (sayfa `tezgah:<bina>`). Yeni dükkân `DUKKAN`a ve `IMZA`ya bir satır ister.
+- **Ortak tezgâhlar** (berber, eczane, sağlık ocağı, hamam, terzi, kahve, muhtar, nalbur, pasaj…): kuralı tek, adı semtin. `sim/street/burada.ts` sayfanın adını binadan, sözünü orada çalışandan alır; Daramcık'ın adları (`world/street/burada.ts: adlar`) başka semtte görünmez. Yeni bir ortak sayfada Daramcıklı bir ad geçiyorsa o listeye eklenir; `burada.test.ts` arar.
+- **İş kıyafeti** yalnız resimdedir (`render/isgiysi.ts`); odaya girilmeyen dar evlerin içi sayfanın başında görünür (`ui/street/iceri.ts`).
+
 **A4 ve M2 bitti (27 Aralık 2026).** İstanbul'un ilk on ikisi ve semtlerin kendi oyunları: [PAKETLER.md](PAKETLER.md) M2. **G0 bitti (28 Aralık):** Varşova’nın altyapısı, plan [KURESEL.md](KURESEL.md). **G1–G8, V4 (uçak), V5 (duraklar) ve W4 (açık hava) bitti, canlıda (28 Aralık, PR #588).** Astra'nın sırası [ASTRA.md](ASTRA.md). **A5 ve U1 de bitti:** Şişli, Mecidiyeköy, Eyüpsultan, Ümraniye, Sarıyer ve Boğaziçi. Ertelenenler (Gaziosmanpaşa, Bakırköy, Ataşehir, Beykoz, Sarıyer'in kalanı) Astra'nın limiti yenilenince: [YERLER.md](YERLER.md#i̇stanbul).
 - **Boğaziçi (U1):** bölümler `world/work/schools.ts` (`BOGAZICI`), sözler `world/work/bogazici.ts`, kulüp, çim ve şenlik `sim/work/bogazici.ts`; başka semtteki okulun yolu `school.ts: okulYolu`. Başka semtte gönül: `Semt.bekar`.
 - **Metrobüs (V3):** hat ve semtlerin durağı `world/metrobus.ts` (`MB`), kuralı `sim/street/metrobus.ts` (bilet `BusTicket.mb`, eylemler `mbSec`), sözleri `world/street/metrobus.ts`, sahnesi `render/yol/metrobus.ts`, durakların arkasındaki yapı `render/yol/duraklar.ts` (`ARKA`; bakmak için `scripts/social-engine/yol-bak.mjs`), sokaktaki merdiven `areas/istanbul/metrobus.yapilar.ts`. `MB`de olan semtin haritasında `metrobus` kapısı olmak zorundadır.
@@ -563,7 +569,13 @@ Bilinmesi gerekenler:
 - **Aynı anda tek yayın.** Yayın iş akışı, commit artık `main`'in başı değilse reddeder. İki işi birlikte çıkarmak için ilkini birleştir, yayınlamadan ikincisini birleştir, sonuncuyu yayınla.
 - Force-push yapılmaz; rebase sonrası yeni dal adı kullanılır.
 - `scripts/social-engine-core.test.mjs` dosyasının özeti `scripts/ci-optimization.test.mjs` içinde sabitlenmiştir; sarmalayıcı değişirse o sabit de güncellenir. Aynı test ortak `unit` parçalarını `[0,1,2,3]` olarak sabitler; bunlar zorunlu kontrol olabilir, adları değiştirilmemelidir.
-@@AKIS@@
+- **Oyunun kendi iş akışı** (`social-engine-quality.yml`), 31 Aralık 2026'da bölündü. GitHub bu depoya aynı anda **20 makine** verir (macOS 5); süreyi belirleyen budur.
+  - *20 tekrar:* yine yirmi, her biri iki yarıda (`takim.mjs`, `SE_YARI=0/2`, paylaşım `bol.mjs`), dört çekirdekli ARM makinede. Yarısı hızlı makinede 4,6, yavaşta 9 dakika.
+  - *Tarayıcı:* elli küsur denetim `denetimler.mjs` listesindedir; saniyelerine göre beşe bölünür (`SE_PART=0/5`), parça 13–15 dakika. Yeni denetim yazan listeye satır ekler ve kaç saniye sürdüğünü yazar.
+  - `parts.test.mjs` parçaların toplamının eski liste, yarıların toplamının bütün dosyalar, tekrarın da 20 olduğunu her PR'da denetler; listeye yazılmayan denetim kırmızı yapar.
+  - Uzun işler dosyada önce durur, makineler o sırayla dağıtılır. `simulation` ve `browser` işleri hepsi geçerse geçer; adları değişmedi. Bütün iş yaklaşık 400 makine dakikasıdır (önce 660); makineler boşken 20–23 dakika, başka PR'larla paylaşılınca daha uzun. Ölçülen süre her PR'ın kendi koşusunda yazar.
+- **Rastgele düşen denetim.** İki kök vardı. *Pencere:* denetim bir düğmeye uzanırken oyun kendiliğinden pencere açıyordu; `road.mjs: life()` artık `__se.sakin(true)` ile başlar, kendiliğinden gelmesi sınanan sahne `sakin(false)` der. *Makine:* "bir hafta beş saniyeden kısa" ölçümü çalıştığı makineye göre geçip kalıyordu; artık her makine önce aynı işle ölçülür ve aynı yavaş telefona indirilir (`time.mjs: PHONE`).
+- **Yeri sayıyla yazan denetim** harita yeniden çizilince düşer: `__se.yeri("w.tamir")` diye sorulur.
 - `npm audit --audit-level=high` CI'de zorunludur; yeni bir uyarı bütün PR'ları düşürür. Çözüm genelde `npm audit fix` (yalnızca kilit dosyası).
 
 ## 4. Sınama anahtarları (yalnızca `?qa=1` ile)

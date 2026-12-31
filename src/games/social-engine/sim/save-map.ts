@@ -1,6 +1,7 @@
 // Version 11 stores positions in street coordinates, even for a lamp in a flat.
 // The pre-#606 plans and the four pilot plans used these origins for the homes
-// that moved. Their interiors kept the same dimensions and furniture layout.
+// that moved; Mokotów's moved once more when the campus was put where it stands
+// (#617). Their interiors kept the same dimensions and furniture layout.
 import type { World } from "../core/types.ts";
 import { kapilarOf } from "../world/areas/index.ts";
 import { H, HERE, SPOTS, W, buildingById, evYeri, homeOfTier, homeSpots, isHome, isOpen, roomAt, venueAt } from "../world/district.ts";
@@ -11,7 +12,7 @@ import { probe, trafficNear } from "./street/body.ts";
 import { park, ridden } from "./street/wheels.ts";
 import { fitShop } from "./work/shop.ts";
 
-const before: Record<string, [number, number]> = {
+const before: Record<string, [number, number] | [number, number][]> = {
   "cnk.funda": [43, 3], "kec.karanfil": [90, 3], "sin.ekin": [36, 3], "sin.yon": [86, 3], "gol.ayaz": [23, 3], "gol.serin": [70, 3],
   "kon.yasemin": [9, 3], "kon.yel": [102, 3], "ksk.gonca": [102, 3], "buc.gunes": [17, 3], "bal.fulya": [42, 3], "bal.beyaz": [95, 3],
   "gaz.ilke": [29, 3], "gaz.sarnic": [88, 3], "sul.cinar": [94, 3], "byg.nota": [90, 3], "gal.palas": [14, 3], "bes.yil": [100, 3],
@@ -19,15 +20,16 @@ const before: Record<string, [number, number]> = {
   "kgm.tas": [44, 3], "kgm.hazan": [38, 14], "adl.yasemin": [34, 3], "eyp.avlu": [79, 3], "eyp.reyhan": [31, 14], "byk.kemer": [7, 14],
   "byk.sepet": [84, 14], "emg.dut": [89, 3], "emg.asma": [87, 14], "stm.avlu": [14, 3], "stm.blok": [17, 14], "prg.blok": [37, 3],
   "prg.avlu": [67, 14], "wol.blok": [69, 3], "wol.avlu": [81, 14], "zol.avlu": [20, 3], "zol.blok": [8, 14], "wil.avlu": [23, 3],
-  "srd.avlu": [45, 14], "srd.mdm": [47, 3], "mok.yurt": [22, 3], "mok.tugla": [36, 3],
+  "srd.avlu": [45, 14], "srd.mdm": [47, 3], "mok.yurt": [[22, 3], [34, 14]], "mok.tugla": [[36, 3], [68, 14]],
 };
 
 /** A valid arrangement always wins. Move the whole set together, preserving item ids and uses.
  * An absent owner's flat is fitted on the first return, when its floor can be checked. */
 function restoreHome(w: World, returning: boolean): void {
   if (evYeri() !== HERE.id) return;
-  const p = w.player, h = p.house, home = homeOfTier(p.home.tier), old = before[home];
-  if (old) {
+  const p = w.player, h = p.house, home = homeOfTier(p.home.tier), eski = before[home] ?? [];
+  // (where a home has stood in two places, the furniture says which of them the save is from: it fits after one of the two journeys only)
+  for (const old of (typeof eski[0] === "number" ? [eski] : eski) as [number, number][]) {
     const b = buildingById(home), dx = b.x0 - old[0], dy = b.y0 - old[1],
       fits = () => h.items.every((i) => canPut(w, i.k, i.x, i.y, i.id));
     let moved = false;

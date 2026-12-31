@@ -1194,9 +1194,9 @@ Sahibinin sözü: "diğer semtlere geçmeden önce fable ile cila atalım istiyo
 | Ne için | Komut |
 | --- | --- |
 | Tipler ve biçim | `npx tsc -p src/games/social-engine/tsconfig.json --noEmit`, `npx eslint src/games/social-engine scripts/social-engine` |
-| Bütün sınama (yaklaşık 50 dakika) | `node --experimental-strip-types --test --test-concurrency=2 src/games/social-engine/tests/*.test.ts` |
+| Bütün sınama (iki çekirdekte 17 dakika) | `node scripts/social-engine/takim.mjs` |
 | Derleme ve denetimi | `node scripts/social-engine/build.mjs`, sonra `--check` (`public/` elle değiştirilmez) |
-| Tarayıcı denetimi | `node scripts/social-engine/bot.mjs` (Chromium, 55 dakika); `node scripts/social-engine/tour.mjs webkit,firefox [ad,ad]` |
+| Tarayıcı denetimi | `node scripts/social-engine/bot.mjs` (Chromium, bir makinede 50 dakika; `SE_PART=0/5` ile beşte biri, `SE_ONLY=karin` ile biri); `node scripts/social-engine/tour.mjs webkit,firefox [ad,ad]` |
 | Yaşanan hayatlar | `node scripts/social-engine/balance.mjs <yol> <tohum> <gün>`; on makinede: Actions, "SOCIAL ENGINE balance" |
 | Geçen günlerde kaçan bir şey | `src/games/social-engine/tests/watcher.ts` |
 
@@ -1685,7 +1685,7 @@ Claude'un denetiminde bulunup düzeltilenler:
 **Yemek**
 
 - **Kural:** 47 yerin her birinde bir sıcak yemek yeri, her gün açık bir bakkal ve sabaha kadar açık bir **gece büfesi** var. En uzak kaldırımdan en çok 31 dakika yürünür. Denetim tablosu haritalardan okunur: [YEMEK_VE_MEKANLAR.md](YEMEK_VE_MEKANLAR.md).
-- **Gece büfesi** (`bufe` hizmeti) benzin istasyonunun birkaç adım yanındadır, yerini haritadan kendisi bulur (`areas/index.ts: bufesi`); arabasız Adalar'da iskelededir. Fiyatı gündüzün 1,2 katı. Varşova'da zapiekanka ve bardakta pancar çorbası.
+- **Gece büfesi** (`bufe` hizmeti) benzin istasyonuna en yakın boş kaldırımdadır: kapının, tezgâhın ve anıtın önünü kapatmaz (`areas/index.ts: bufesi`). Sokakta ışıklı bir büfe olarak durur, Varşova'da yanında ortak buzdolabıyla; arabasız Adalar'da iskelededir. Fiyatı gündüzün 1,2 katı. Varşova'da zapiekanka ve bardakta pancar çorbası.
 - **Parası olmayan** askıdan ekmek alır, bakkaldan da ister; Varşova'da ortak buzdolabı vardır. Günde bir kere, yalnız gerçekten aç ve parasız olana. Parası olan da bir ekmek asabilir.
 - **Uyarı üç basamaklı:** "Acıkıyorsun" (62), "Karnın acıktı" (75), "Açlıktan başın dönüyor" (92). Altında gidilecek yer yazar; dokununca oraya yürünür. Sıcak tabağı atıştırmalığa, tezgâhtaki insanı pencereye yeğler; evde yemek varsa eve götürür (`sim/street/karin.ts: acikana`).
 - **Harita:** açık olan her yemek yerinde bir tabak işareti; sayfada "Nerede yenir?" listesi: yemek, fiyat, tokluk, saat, açık mı. Aç olana liste en başta gelir. Konuşmada da yemeğin yanında tokluğu yazar.
@@ -1693,12 +1693,19 @@ Claude'un denetiminde bulunup düzeltilenler:
 
 **Her dükkân kendi işini yapar.** Denetimin başında 85 dükkânda müşteri yalnız konuşabiliyordu, bir oda bomboştu. Şimdi 30 meslek var (`world/street/meslek.ts`): her birinin üç işi, 84 dükkânın her birinin **yalnız orada olan** bir işi ve kendi sözü. Hiçbiri para kazandırmaz. Tezgâhın önünde durunca ya da satıcıya "Tezgâha bakayım" deyince açılır. Mokotów'un fırını artık ekmek satıyor, Tarçın Kutusu'nun tezgâhında kurabiye ustası var. Odaların **resmi** Astra'nın işi ([ASTRA.md](ASTRA.md), iş 16).
 
+**Aynı berber kırk altı semtte.** Denetimde çıktı: Konak'taki berberin sayfasında "Berber Cemil", Beyoğlu'ndaki sağlık ocağında "Köşe Han" yazıyordu; eczane, terzi, hamam, kahve, muhtar, nalbur, pasaj da öyle. Artık her sayfa kendi binasının adını taşır, karşılayan o semtte çalışan kişidir (Keser Saç'ta Tunahan). `sim/street/burada.ts`.
+
+**İç mekânlar** (çizim Astra, #618): 84 dükkân ve ortak odalar kendi mesleğinin eşyasıyla döşendi. Claude ekledi: tezgâhtaki kişi işine göre giyinir (aşçı ve eczacı beyaz, tamirci mavi, bakkal önlüklü; çanta elde kalmaz), **berber, eczane, terzi ve sağlık ocağı** sayfasında içerisi görünür. Bu evler üç dört hücre genişliğindedir, içine oda sığmaz; kapıdan girilen hâli haritanın işidir ([ASTRA.md](ASTRA.md) iş 17).
+
+**Mokotów ve SGH** (Astra, #617): kampüs, park, yaya köprüsü, Rakowiecka 37, Iluzjon ve tramvay yerli yerinde. Kaynakları PR'da.
+
 **Müzik:** [BALANCE.md](BALANCE.md), "Sokak müziği". Kazanç tek sayıyla kesilmedi; aynı köşe, saat, hava, yorgunluk, ustalık ve zabıta belirler, sebebi her seferinde söylenir.
 
-**Denetim süresi:** 66–71 dakika süren tarayıcı işi beş makineye, on parçada ikişer dönen tekrar yirmi parçaya bölündü. Ayrıntı ve ölçülen süre [HANDOFF.md](HANDOFF.md) 3. bölümde.
+**Denetim süresi:** 66–71 dakika süren tarayıcı işi beş makineye, on parçada ikişer dönen tekrar yirmi tura, her tur iki yarıya bölündü. Hiçbir denetim silinmedi, tekrar 20/20. İş 660 makine dakikasından yaklaşık 400'e indi; ölçülen süre PR'da. Ayrıntı [HANDOFF.md](HANDOFF.md) 3. bölümde.
 
 - **Rastgele düşen denetimlerin kökü:** denetim bir düğmeye uzanırken oyun kendi kendine bir pencere açıyordu (maskeli hırsız, mesai, bir komşunun sorusu). Tarayıcı denetiminde sokak artık kendiliğinden pencere açmaz (`__se.sakin`); kendiliğinden gelmesi **sınanan** sahneler bunu kapatır. Bilinen iki tohum, 1057239795 ve 1062757710, yeniden yaşandı ve geçti.
-- **Sınav:** `tests/karin.test.ts`, `tests/mekan-denetim.ts`, `tests/hobi.test.ts`, `scripts/social-engine/karin.mjs`, `scripts/social-engine/parts.test.mjs`.
+- **Büyük harita** yarım boyanıp kışın yeniden açılınca yaz ile kar yan yana durmaz (`ui/citymap.ts`).
+- **Sınav:** `tests/karin.test.ts`, `tests/burada.test.ts`, `tests/mekan-denetim.ts`, `tests/hobi.test.ts`, `scripts/social-engine/karin.mjs`, `scripts/social-engine/parts.test.mjs`.
 
 ## W4 Açık hava
 

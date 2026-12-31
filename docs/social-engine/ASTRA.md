@@ -41,7 +41,8 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | 13 | [Her şehrin gerçek evleri](#13-her-şehrin-gerçek-evleri) | **Bitti** (PR #608–#611, otuz iki ev tipi) |
 | 14 | [Türkiye'nin kalan semtleri](#14-türkiyenin-kalan-semtleri) | **Bitti** (PR #609–#611, `social-engine-k0` içinde) |
 | 15 | [Mokotów ve SGH çevresi, gerçeği gibi](#15-mokotów-ve-sgh-çevresi-gerçeği-gibi) | **Bitti** (PR #617, denetlendi, `social-engine-yemek` içinde) |
-| 16 | [Her mekânın içi kendi işine benzesin](#16-her-mekânın-içi-kendi-işine-benzesin) | **Bekliyor** |
+| 16 | [Her mekânın içi kendi işine benzesin](#16-her-mekânın-içi-kendi-işine-benzesin) | **Bitti** (PR #618, denetlendi, `social-engine-yemek` içinde) |
+| 17 | [Berberin, eczanenin, terzinin ve sağlık ocağının odası](#17-berberin-eczanenin-terzinin-ve-sağlık-ocağının-odası) | **Bekliyor** |
 
 ## 1. Durakların binası
 
@@ -388,7 +389,7 @@ Kuralı ve düğmeleri Claude yazdı: 84 dükkânın her biri artık kendi mesle
 | Berber, terzi | Aynalı sıra | Şişeler, havlular; askıda yarım ceket | Berber koltuğu; dikiş makinesi | Berber, terzi |
 | Şube, iş hanı | Danışma | Kargo rafı | Bekleme sırası | Görevli |
 
-**Gece büfesi sokakta görünsün.** Her semtin benzin istasyonunun yanında sabaha kadar açık bir pencere var (hizmet adı `bufe`; yeri istasyondan 2–5 hücre içeride, Adalar'da iskelede). Bugün yalnız yazısı var. İstasyon duvarına küçük, sarı ışıklı bir pencere, buhar ve bir raf çiz; Varşova'da zapiekanka tahtası, yanında **ortak buzdolabı**. Geceleri uzaktan ışığı belli olsun. Resmi `Resim` olarak ver, semtlere bağlamayı Claude yapar.
+**Gece büfesi sokakta görünsün.** Her semtte, istasyona en yakın boş kaldırımda sabaha kadar açık bir pencere var (hizmet adı `bufe`; Adalar'da iskelede). İş verilirken yalnız yazısı vardı. İstasyon duvarına küçük, sarı ışıklı bir pencere, buhar ve bir raf çiz; Varşova'da zapiekanka tahtası, yanında **ortak buzdolabı**. Geceleri uzaktan ışığı belli olsun. Resmi `Resim` olarak ver, semtlere bağlamayı Claude yapar.
 
 **Nasıl yapılır**
 
@@ -404,6 +405,27 @@ Kuralı ve düğmeleri Claude yazdı: 84 dükkânın her biri artık kendi mesle
 1. `semtler`, `karin`, `mekan` sınamaları geçer (herkes tezgâhına yürüyebilir, tezgâhın önünde durulabilir).
 2. Her meslekten bir odayı 390 × 632, 320 × 568 ve yatık telefonda, gündüz ve gece aç. Oyuncu, satıcı ve kapı eşyanın arkasında kalmaz.
 3. PR'a tek bir toplu resim koy: her meslekten bir oda yan yana, **adını yazmadan**. Bakan biri dükkânın ne olduğunu bilemiyorsa o oda bitmedi.
+
+## 17. Berberin, eczanenin, terzinin ve sağlık ocağının odası
+
+Sahibi (31 Aralık 2026): "Fırın, lokanta, bakkal, eczane, berber, kahve gibi her mekân kendi işini yapsın."
+
+Eşyalarını iş 16'da çizdin, ama bu evlerin çoğu 3–5 hücre genişliğinde ve kapısı kapalı: oyuncu yalnız sayfada içeriyi görüyor. Oda için ev en az **6 × 6** hücre olmalı (`world/oda.ts: dukkan`).
+
+**Başlangıç:** `origin/social-engine-yemek`, main'e girdiyse `origin/main`. Dalın: `social-engine-astra-oda`. Tek taslak PR.
+
+**Hangi semtler, bu sırayla:** Mokotów, Śródmieście, Kadıköy, Beşiktaş, Beyoğlu, Üsküdar, Çankaya, Ulus, Konak, Karşıyaka, Bornova. Her birinde **bir berber ve bir sağlık ocağı** girilir olsun; yer varsa eczane ve terzi de. Kalan semtler bu PR'da yok.
+
+**Nasıl**
+
+- Evi, yanındaki boşluğu ya da adsız bir evi kullanarak genişlet. Gerçek bir yapının, meydanın, parkın yerini alma; sığmıyorsa o evi bırak ve PR'da adını yaz.
+- Evin `id`si, adı ve sokağa bakan yüzü aynı kalır. Binanın satırına `venue: true` ve `door` gelir, `res` kalkmaz. Oda `odalar` satırına `dukkan("berber", x, y, w)`, `dukkan("saglik", …)`, `dukkan("eczane", …)`, `dukkan("terzi", …)` diye girer. Böylece tezgâh noktaları `w.berber`, `c.berber` olur.
+- Berberde tezgâhın yerine ayna ve koltuk önde dursun; sağlık ocağında bekleme sırası kapıya yakın, perde dipte.
+- Komşunun işini değiştirme: tezgâha geçmesini Claude bağlar (`hiddenJob` satırları `kisiler` içindedir, dokunma).
+
+**Senin dosyaların:** yalnız yukarıdaki semtlerin haritası (`buildings`, `odalar`, `props`, `look` satırları) ve `render/shopfit.ts`. **Dokunma:** iş 16'daki liste.
+
+**Nasıl denetlenir:** `semtler`, `karin`, `burada`, `mekan` sınamaları geçer. Gece büfesi (`areas/index.ts: bufesi`) boş kaldırımı kendi arar; evi genişletince yeri kayabilir, `mekan-denetim.ts --yaz` tabloyu yeniler. Her odayı üç telefon ölçüsünde, gündüz ve gece aç; PR'a adsız toplu resim koy.
 
 ## Bundan sonra her teslimde
 

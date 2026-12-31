@@ -527,7 +527,16 @@ Eşin ve çocukların payı senden çıkar (tam ücretin onda sekizi); arkadaş 
 
 **Kırk hayat, 120 gün** (kenarda duran para: ortanca, parantezde onda biri ile onda dokuzu):
 
-@@TABLO@@
+| Hayat | Önce | Şimdi |
+| --- | ---: | ---: |
+| Müzik ve gündelik iş | ₺13.079 (9.017–16.260) | **₺9.289** (7.046–14.985) |
+| Yalnız müzik | ₺3.998 | **₺1.710** (1.133–4.164); kira hep ödenir, yarısı bir kez gecikir |
+| Düzenli gün, akşam müzik | ₺9.609 | ₺9.570 (8.977–13.122) |
+| Dürüst iş | ₺9.666 (6.141–13.598) | ₺9.666 (aynı) |
+| Kadrolu iş | ₺7.736 | ₺7.736 (aynı) |
+| Yalnız zaman geçirme | ₺10.326 | ₺10.326 (aynı) |
+
+Hedef ₺6.500–10.000 idi. Müzik artık düz işle yan yana durur, onu ezmez; yalnız çalan geçinir, biriktirmez.
 
 **Bir saatin karşılığı** (yol dahil, evde çalışma hariç; altı hayat, altmış gün):
 
@@ -549,7 +558,7 @@ Eşin ve çocukların payı senden çıkar (tam ücretin onda sekizi); arkadaş 
 - **Ustalık:** daha yavaş gelir; aynı akşamın üçüncü oturumu az öğretir. Yeni başlayana cesareti için biraz bozuk para bırakılır, ustaya bırakılmaz.
 - **Zabıta:** her gün aynı köşede çalanın yanına daha sık gelir.
 
-Öteki yolların kazancı değişmez: aynı tohumun `durust` hayatı kuruşu kuruşuna aynıdır. Kazanılmış para, saz ve basamak kayıtta olduğu gibi durur (`tests/hobi.test.ts`).
+Öteki yolların kazancı değişmez: `durust`, `kariyer` ve `duzen` kırk tohumda kuruşu kuruşuna aynı çıktı. Kazanılmış para, saz ve basamak kayıtta olduğu gibi durur (`tests/hobi.test.ts`).
 
 ## Hâl, mutfak ve hobi (D9a)
 
