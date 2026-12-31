@@ -321,10 +321,10 @@ spot("meet6", "meet", 60.5, 11.5, 1, 1);
 // Has Fırın: the oven at the back, the counter across the shop, bread racks on the wall
 prop("oven", 85, 3, 0);
 prop("oven", 86, 3, 1);
-prop("shelf", 88, 3, 2);
-prop("shelf", 88, 4, 3);
-prop("counter", 86, 6, 2);
-prop("counter", 87, 6, 2);
+prop("mal", 88, 3, 206); // Loaf rack, flour bin and both halves of the glass bread case.
+prop("mal", 88, 4, 205);
+prop("mal", 86, 6, 203);
+prop("mal", 87, 6, 204);
 spot("w.firin", "work", 86.5, 5.5, 0, 1);
 spot("c.firin", "cust", 86.5, 7.5, 0, -1);
 // the Tuesday market: eight stalls under striped canvas, three of them let to regular traders

@@ -3,6 +3,9 @@ import type { World } from "../core/types.ts";
 import { minuteOf } from "../core/time.ts";
 import { PROPS, type Building, venueAt, homeOfTier, isShopRoom, SHOP_ROOMS } from "../world/district.ts";
 import { type Board, CH, CW, roomCity } from "./buildings.ts";
+import { hashStr } from "../core/rng.ts";
+import { Pix, blend, hex, lt, dk } from "./pix.ts";
+import { shopTrade } from "./shopfit.ts";
 import { thing } from "./things.ts";
 import { FURN, catOn, cellsOf } from "../sim/family/house.ts";
 import { BOYALAR, boy } from "../sim/play/hobi.ts";
@@ -191,10 +194,62 @@ export function queueInteriors(scene: Scene, sealed: boolean): void {
     });
     if (f.decor) arranging(f.decor, show, (k, x, y) => Array.from({ length: FIX[k].w * FIX[k].h }, (_, i): [number, number] => [x + (i % FIX[k].w), y + Math.floor(i / FIX[k].w)]));
   }
-  if (openRoom) for (const p of PROPS) if (p.k === "rug" && venueAt(p.x, p.y) === openRoom) within.push({ d: -1, draw: () => {
+  const trade = openRoom?.id.includes(".") && shopTrade(openRoom.id);
+  if (openRoom && trade) within.push({ d: -1, draw: () => {
+    c.globalAlpha = cut[openRoom.id] * 0.58;
+    c.drawImage(finish(openRoom, trade), X(openRoom.x0), Y(openRoom.y0) - 12);
+    c.globalAlpha = 1;
+  } });
+  else if (openRoom) for (const p of PROPS) if (p.k === "rug" && venueAt(p.x, p.y) === openRoom) within.push({ d: -1, draw: () => {
     const th = thing("rug");
     c.globalAlpha = cut[openRoom.id];
     c.drawImage(th.cv, X(p.x) + th.ox, Y(p.y) + th.oy);
     c.globalAlpha = 1;
   } });
+}
+
+// A thin material layer over the district's existing floor. Cache it together
+// with its skirting. The shop's actual doors, seating and walking grid stay clear.
+const finishes = new WeakMap<Building, HTMLCanvasElement>();
+function finish(b: Building, trade: string): HTMLCanvasElement {
+  const old = finishes.get(b);
+  if (old) return old;
+  const city = roomCity(), seed = hashStr(b.id) >>> 0;
+  const w = (b.x1 - b.x0) * CW, h = (b.y1 - b.y0) * CH;
+  const g = new Pix(w, h + 12), wood = ["kitap", "okuma", "plak", "calgi", "sahne", "buro", "taki", "hali", "terzi", "giyim"].includes(trade);
+  const stone = ["hirdavat", "sanayi", "tamir", "bisiklet", "baski", "deniz", "yelken"].includes(trade);
+  const trim = hex(({ varsova: "#6b4838", ankara: "#8d4845", izmir: "#317998", istanbul: "#266466" } as Record<string, string>)[city] ?? "#475566");
+  const court = trade === "kort" || trade === "pota";
+  const tone = court ? hex("#238c74") : stone ? hex("#737f91") : wood ? hex("#a97652") : hex("#ebdabc");
+  const floor = blend(tone, trim, 0.08 + seed % 4 / 24), white = hex("#fff7e3");
+  g.r(0, 0, w, g.h, floor);
+  if (wood) {
+    const boards = city === "varsova" ? 5 : 7;
+    for (let y = 12; y < g.h; y += boards) {
+      g.r(0, y, w, 1, dk(floor, 0.8)).r(0, y + 1, w, 1, lt(floor, 0.5));
+      for (let x = (y + seed) % 25; x < w; x += 25) g.r(x, y, 1, boards, dk(floor, 0.7));
+    }
+  } else {
+    const l = city === "izmir" ? 9 : city === "ankara" ? 12 : 15;
+    for (let y = 12; y < g.h; y += l) for (let x = 0; x < w; x += l) {
+      g.r(x, y, 1, l, dk(floor, 0.55)).r(x, y, l, 1, dk(floor, 0.55));
+      if (!stone && !court) g.r(x - 1, y - 1, 3, 3, trim);
+    }
+  }
+  g.r(0, 0, w, 12, trim).r(0, 2, w, 2, lt(trim, 2)).r(0, 10, w, 2, dk(trim));
+  if (court) {
+    for (const x of [13, w - 15]) g.r(x, 43, 2, h - 41, white);
+    for (const y of [43, h - 1]) g.r(13, y, w - 26, 2, white);
+    g.r(13, 62, w - 26, 1, white).r(w >> 1, 44, 1, 18, white);
+  } else if (stone) {
+    for (let x = 5; x < w - 8; x += 7) g.l(x, 54, x + 4, 50, hex("#ffc55a"));
+    for (let i = 0; i < 11; i++) g.p((seed + i * 19) % (w - 8), 58 + i * 17 % 19, dk(floor, 1.5));
+  } else if (["hali", "elisi", "taki"].includes(trade)) {
+    const x = (w >> 1) - 22;
+    g.r(x, 51, 44, 31, trim).r(x + 2, 53, 40, 27, white).r(x + 4, 55, 36, 23, dk(trim));
+    for (const a of [x + 12, x + 22, x + 32]) for (let i = -5; i <= 5; i++) g.r(a - 5 + Math.abs(i), 66 + i, 11 - 2 * Math.abs(i), 1, i % 2 ? floor : white);
+  }
+  const canvas = g.canvas();
+  finishes.set(b, canvas);
+  return canvas;
 }
