@@ -4,7 +4,7 @@ Bu dosyayı elle değiştirme. Haritalardan ve komşuların işlerinden okunur:
 `node --experimental-strip-types --no-warnings src/games/social-engine/tests/mekan-denetim.ts --yaz`.
 `tests/karin.test.ts` aynı denetimi kural olarak tutar: işe yaramayan kapı, yemeksiz semt, uzak bakkal yazılamaz.
 
-**Özet.** 47 yer, girilen 395 kapı: 144 yemek ve erzak, 84 dükkân, 99 hizmet, 17 keyif, 48 ev, 3 kiralık dükkân.
+**Özet.** 47 yer, girilen 397 kapı: 144 yemek ve erzak, 84 dükkân, 99 hizmet, 19 keyif, 48 ev, 3 kiralık dükkân.
 İşlevsiz kapı: **0**. Bu denetimin başında (31 Aralık 2026) 85 dükkânda müşteri yalnız konuşabiliyordu, bir oda bomboştu.
 
 **Kural.** Her semtte en az bir sıcak yemek yeri, her gün açık bir bakkal, sabaha kadar açık bir pencere. İki caddenin en uzak ucundan yürüyerek kaç dakika tuttuğu tabloda.
@@ -58,7 +58,7 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Żoliborz | en çok 19 dk | 07:00–22:00, en çok 24 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Uzun Pazar (07:00–15:00); Yeşil Torba (07:00–22:00); Arka Bahçe (07:00–23:00); Uzun Pazar (07:00–15:00) |
 | Wilanów | en çok 13 dk | 07:00–22:00, en çok 20 dk | 24 saat, en çok 30 dk | Gece büfesi (24 saat); Taze Dal (07:00–22:00); Göl Molası (07:00–23:00); Kır Sofrası (09:00–17:00) |
 | Śródmieście | en çok 12 dk | 08:00–18:00, 22:00–06:00, en çok 30 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Gececi Market (08:00–18:00, 22:00–06:00); Kafe Kadife (09:00–17:00); Çorbacı (10:00–19:00); Halka satıcısı (06:30–15:30); Döner Kulesi (11:00–01:00); Süt Barı Papatya (06:00–14:00) |
-| Mokotów | en çok 18 dk | 06:00–20:00, en çok 28 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Market Kavanoz (06:00–20:00); Kafe Virgül (07:30–16:00); Fırın Altı Buçuk (03:30–12:00); Süt Barı Kepçe (08:00–15:00) |
+| Mokotów | en çok 22 dk | 06:00–20:00, en çok 25 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Market Kavanoz (06:00–20:00); Kafe Virgül (07:30–16:00); Fırın Altı Buçuk (03:30–12:00); Süt Barı Kepçe (08:00–15:00) |
 
 ## Kapı kapı
 
@@ -685,9 +685,11 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Radyo Tamiri Lehim | dükkân | eski radyoda varşova’yı ara; bozuk radyonu baktır; lehim tutmayı öğren; hurda kutusunu ayıkla |  |
 | Tuğla Kamienica | ev | yatak, ocak, dolap |  |
 | Fırın Altı Buçuk | yemek | obwarzanek, peynirli poğaça | var |
+| SGH Varşova Ekonomi Okulu | keyif | öğrenci kulüplerini gez; galeride sunuma hazırlan |  |
+| SGH Kütüphanesi | keyif | eski yıllıkları karıştır; ders notlarını temize çek |  |
 | Tenis Kulübü Toprak | dükkân | emekli çiftle bir oyun oyna; duvara karşı oyna; toprağı tırmıkla; maçı kenardan izle |  |
 | Yeşil Merdiven İş Hanı | hizmet | kendi şuben · para |  |
-| Market Kavanoz | yemek | su, peynirli sandviç, mevsim meyvesi · haftalık erzak · para | var |
+| Market Kavanoz | yemek | su, peynirli sandviç, mevsim meyvesi · haftalık erzak | var |
 | Süt Barı Kepçe | yemek | günün yemeği, mercimek çorbası · ekşi çavdar çorbası al; wiesia’yla fişleri ayır · burada işe girilir | var |
 | Bisikletçi Jant | dükkân | kampüs turu için sepet taktır; bisikletini baktır; lastik yamamayı öğren; dükkânın bisikletiyle bir tur · burada işe girilir |  |
 | Kafe Virgül | yemek | bir çay, kaşarlı tost | var |
