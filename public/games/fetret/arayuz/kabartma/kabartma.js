@@ -1179,6 +1179,9 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     maketler.ciz(maketListesi, true);
     gl.disable(gl.STENCIL_TEST);
     gl.depthMask(true);
+    // A tabletop town has one level foundation. Retain terrain depth for its
+    // shadow, then let the miniatures occlude each other above the relief.
+    gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(u.uGolge, 0);
     maketler.ciz(maketListesi, false);
   }
@@ -1366,6 +1369,8 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
       adlar: adListesi.map((a) => ({ metin: a.metin, boy: a.boy * (kam?.olc ?? 1), gorunen: a.gorunen ?? 0, noktalar: a.noktalar })),
       tabela: tabelaListesi.length,
       maket: maketListesi.length,
+      turler: [...new Set(maketListesi.map((m) => m.tur))],
+      yukselen: maketListesi.filter((m) => m.yukselme < 1).map((m) => m.yapi),
       hata: gl.getError(),
       sayfa: [GX, GY, GW, GH],
     }),

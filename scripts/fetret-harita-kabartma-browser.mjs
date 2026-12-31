@@ -249,6 +249,25 @@ try {
     const [dx, dy] = (await yeri(p, 470, 400)).map((v, i) => v - [mx2, my2][i]);
     assert.ok(dx < -50 && dy > 50, `harita sürüklenmeli: ${dx.toFixed(0)}, ${dy.toFixed(0)}`);
 
+    // Change only the fields that do not affect the flat marker signature.
+    await git(p, 609, 490, 220);
+    await durul(p);
+    await p.evaluate(() => {
+      const { A } = window.__fetretV2;
+      const d = structuredClone(A.hamDurum());
+      d.bolgeler.bursa.eser = { vakif: 2, han: 2 };
+      d.bolgeler.bursa.yikim = 3;
+      A.durumYaz(d);
+    });
+    await durul(p);
+    const imar = (await sahne(p)).kabartma;
+    for (const tur of ["cami", "medrese", "imaret", "kervansaray", "bedesten", "yanikTarla", "duman"])
+      assert.ok(imar.turler.includes(tur), tur);
+    assert.deepEqual(imar.yukselen, []);
+    await p.waitForTimeout(450);
+    assert.equal((await sahne(p)).kabartma.kare.cizim, imar.kare.cizim, "paused relief must stop drawing");
+    await p.screenshot({ path: join(cikti, "imar-1440.png") });
+
     // Kuşatma, yürüyüş, isyan.
     await p.evaluate(() => {
       const { A } = window.__fetretV2;
@@ -271,9 +290,31 @@ try {
       "isyancının adı ilin altında",
     );
     assert.equal(s.canli.yuruyus.length, 1, "yürüyen ordu");
+    for (const tur of ["mesale", "mancinik", "kusatmaCadiri"]) assert.ok(s.kabartma.turler.includes(tur), tur);
     yerlesimDenetle(s, "kuşatma");
     await p.screenshot({ path: join(cikti, "kusatma-1440.png") });
 
+    // Both reduced-motion preferences must show the final state on the first update.
+    for (const sistem of [false, true]) {
+      await p.emulateMedia({ reducedMotion: sistem ? "reduce" : "no-preference" });
+      const an = await p.evaluate(async (sistem) => {
+        if (sistem) delete document.documentElement.dataset.hareket;
+        else document.documentElement.dataset.hareket = "az";
+        const { A } = window.__fetretV2;
+        const d = structuredClone(A.hamDurum());
+        d.bolgeler.bursa.sahip = sistem ? "isa" : "mehmed";
+        d.bolgeler.bursa.yikim = 0;
+        d.bolgeler.bursa.eser.han = sistem ? 2 : 0;
+        A.durumYaz(d);
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return document.querySelector(".harita-tuval").__sahne().kabartma;
+      }, sistem);
+      assert.deepEqual(an.fetih, []);
+      assert.deepEqual(an.yukselen, []);
+      assert.equal(an.turler.includes("yanikTarla"), false);
+      assert.equal(an.turler.includes("bedesten"), sistem);
+    }
+    await p.emulateMedia({ reducedMotion: "no-preference" });
     // Kipler ve kış.
     for (const mod of ["sadakat", "gelir", "kale", "arazi", "siyasi"]) {
       await kipSec(p, mod);
