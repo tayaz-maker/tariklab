@@ -45,6 +45,7 @@ import { burasi, disarida } from "./yer.ts";
 import { kapilarOf, seferVar } from "../world/areas/index.ts";
 import { gunDo, gunNear } from "./semtgunu.ts";
 import { bosTezgah, seslen } from "./street/tezgah.ts";
+import { tezgahNear } from "./street/meslek.ts";
 
 export type Target = { kind: "npc" | "zil" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook" | "job" | "wheels" | "steal" | "off" | "use" | "dolap" | "aile"; id: string; label: string; x: number; y: number };
 
@@ -141,6 +142,7 @@ export function findTarget(w: World): Target | null {
       if (id === homeSpots(homeId(w)).bed && d < 1.7) offer({ kind: "bed", id, label: bedLabel(todOf(minuteOf(w))), x: s.x, y: s.y }, d - (p.house.folk?.length && inWindow(todOf(minuteOf(w)), hm(21, 30), hm(6)) ? 1.1 : 0), 1.7);
     } else if (s.t === "cook") {
       if (id === homeSpots(homeId(w)).cook && !(p.inv.erzak ?? 0) && p.mutfak?.dolap.length) offer({ kind: "svc", id: "mutfak", label: "Dolaba bak", x: s.x, y: s.y }, d, 1.3);
+      else if (id === homeSpots(homeId(w)).cook && !(p.inv.erzak ?? 0) && allHere()) offer({ kind: "svc", id: "mutfak", label: "Dolap boş · erzak nereden?", x: s.x, y: s.y }, d + 0.1, 1.2);
       else if (id === homeSpots(homeId(w)).cook && (p.inv.erzak ?? 0) > 0) offer({ kind: "cook", id, label: `Ocakta yemek pişir · ${p.inv.erzak} öğünlük erzak`, x: s.x, y: s.y }, d, 1.3);
     }
     else if (s.t === "dolap") {
@@ -148,6 +150,8 @@ export function findTarget(w: World): Target | null {
     } else if (SEATS.has(s.t) && !w.spots[id]) offer({ kind: "seat", id, label: "Otur", x: s.x, y: s.y }, d + 0.1, 1.2);
     else if (s.t === "fish" && !w.spots[id]) offer({ kind: "fish", id, label: p.fish >= BUCKET ? "Kova dolu · önce balıkları sat" : "Olta at", x: s.x, y: s.y }, d + 0.25, 1.1);
   }
+  const tezgah = room !== 0 && !own && allHere() ? tezgahNear(w) : null;
+  if (tezgah) offer({ kind: "svc", id: tezgah.id, label: tezgah.label, x: tezgah.x, y: tezgah.y }, tezgah.d - 0.3, 1.5);
   const shop = own ? shopTarget(w) : null;
   if (shop) offer(shop.t, shop.d, 1);
   // the paper on the wall beside a door: read by whoever stands before it, and by nobody walking past

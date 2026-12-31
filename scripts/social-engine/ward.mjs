@@ -85,6 +85,8 @@ export async function wardChecks(browser, base, out) {
     p.held = "cezaevi";
     p.sleepUntil = window.__se.minute() + 12 * 1440;
   });
+  // (from here on the evenings come by themselves)
+  await se(() => window.__se.sakin(false));
   await se(() => window.__se.speed(16));
   await page.waitForFunction(() => window.__se.world().player.career.at?.k === "icerde", null, { timeout: 60000 });
   await page.waitForSelector("#panel .an-yol", { timeout: 8000 });

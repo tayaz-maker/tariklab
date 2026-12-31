@@ -124,6 +124,8 @@ button.self { border-image-source: var(--f-cyan); }
 .clock.glow { border-image-source: var(--f-cyan); }
 .goal.fresh { animation: freshen 0.7s ease-out; }
 @keyframes freshen { 0% { transform: translateX(-16px); } 45% { transform: translateX(4px); } 100% { transform: none; } }
+.need-chip span { display: grid; text-align: left; line-height: 1.15; }
+.need-chip small { font-size: 12px; font-weight: 700; color: #fff3da; }
 .need-chip { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 10px 0 4px; background: none; border-image-source: var(--f-red); color: #ffe1e5; font-size: 14.5px; font-weight: 800; animation: urge 1.1s ease-in-out infinite; }
 @keyframes urge { 50% { transform: scale(1.04); } }
 .job { border-image-source: var(--f-red); }
@@ -454,6 +456,14 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 .sheet.city h2 span { color: var(--gold); font-size: 14px; margin-left: 6px; }
 .city-scroll { box-shadow: 0 0 0 2px #0f0920; scrollbar-color: #ab89e9 #211633; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; margin: 8px 0; background: var(--hole); touch-action: pan-x pan-y; }
 .city-scroll canvas { display: block; image-rendering: pixelated; cursor: pointer; }
+/* where one eats: what, how much, and whether anybody serves one just now */
+.yemek { display: grid; grid-template-columns: repeat(auto-fill, minmax(262px, 1fr)); gap: 4px; }
+.yemek button { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; min-height: 48px; padding: 2px 6px; text-align: left; line-height: 1.2; border: 0; border-left: 4px solid #6b5a8c; background: #241a3f; color: #cfc4ec; font: inherit; font-size: 14px; }
+.yemek button.acik { border-left-color: #5fd07a; color: #fff; }
+.yemek .ico { width: 24px; height: 24px; }
+.yemek small { display: block; font-size: 12.5px; font-weight: 600; color: #cfc4ec; }
+.yemek em { font-style: normal; font-weight: 800; text-align: right; }
+.yemek .acik em { color: #8fe8a4; }
 .place-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(166px, 1fr)); gap: 4px; }
 .place-row button { display: flex; align-items: center; gap: 6px; padding: 0 4px; text-align: left; font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
 .place-row .ico { width: 24px; height: 24px; }

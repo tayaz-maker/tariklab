@@ -348,6 +348,7 @@ export async function disChecks(browser, base, out) {
   const label = await se(() => window.__se.target()?.label ?? "");
   assert.ok(label && !/konuş/i.test(label), JSON.stringify([label, plan]));
   await page.locator("#prompt").tap();
+  await se(() => window.__se.sakin(false)); // what comes up on the blanket comes by itself
   let asked = 0;
   for (let end = Date.now() + 240000; Date.now() < end && (await se(() => !!window.__se.world().player.gezi.plan || !!window.__se.world().player.career.at)); ) {
     const way = page.locator("#panel .an-yol [data-w^='yol:']").first(),
@@ -363,6 +364,7 @@ export async function disChecks(browser, base, out) {
     });
     await page.waitForTimeout(160);
   }
+  await se(() => window.__se.sakin(true));
   assert.ok(asked >= 3 && (await se(() => window.__se.world().player.done.piknik)) === 1, String(asked));
 
   // ---- two weeks of lamps ----

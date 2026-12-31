@@ -163,7 +163,8 @@ export async function chaseChecks(browser, base, out) {
   await page.waitForFunction(() => !window.__se.world().chase, null, { timeout: 8000 });
   await page.waitForSelector("#chase", { state: "hidden", timeout: 4000 });
 
-  // ---- a hand on the shoulder ----
+  // ---- a hand on the shoulder ---- (whoever lays it there begins to speak without being asked)
+  await se(() => window.__se.sakin(false));
   await to(noon + 120, [70, 11.5], {});
   await after([{ x: 69, y: 11.5 }], { near: 25 });
   await page.waitForFunction(() => window.__se.world().convo, null, { timeout: 8000 });

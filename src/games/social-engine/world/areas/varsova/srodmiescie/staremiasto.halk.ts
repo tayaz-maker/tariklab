@@ -78,7 +78,7 @@ export const HALK: Halk = {
     { id: "bogna", ad: "Bogna Sokołowska", hitap: "Bogna", yas: 39, cins: "k", ev: "avlu", gorunus: [0, 3, 8, 6, 1, 1, 12], kalk: 7, yat: 23.5, sosyal: 0.9, sever: "stroll bench cats meet", is: ["portre ressamı", "@portre", 10, 18, ALL], bekar: true,
       own: ["Güneş gözüne giriyorsa sen dur, ben dönerim.", "İkinci çeneyi karakaleme bırakma.", "Güldün mü sağ kaşın havaya kalkıyor."],
       bio: ["Meydanda ilk günümde hiç müşteri çıkmadı, karşı balkonu çizdim.", "Resim elden ele gezerken balkona bir sandalye daha koymuşlar.", "Sahibi iner inmez onu da çizdirdi, ilk paramı o sandalyeden kazandım."] },
-    { id: "daniel", ad: "Daniel Łuczak", hitap: "Daniel", yas: 45, cins: "e", ev: "kemer", gorunus: [1, 2, 1, 3, 1, 2, 9], kalk: 5.75, yat: 22, sosyal: 0.7, sever: "home shop tea watch", is: ["kurabiye ustası", "piernik", 9, 18, SIX],
+    { id: "daniel", ad: "Daniel Łuczak", hitap: "Daniel", yas: 45, cins: "e", ev: "kemer", gorunus: [1, 2, 1, 3, 1, 2, 9], kalk: 5.75, yat: 22, sosyal: 0.7, sever: "home shop tea watch", is: ["kurabiye ustası", "@kurabiye", 9, 18, SIX],
       own: ["Anasonun kutusunu sıkı kapat.", "Tadı yarın oturur, acele etme.", "Şu kızaran köşesi tam kahvelik."],
       bio: ["Dükkânı devralırken kurabiyenin tarifine de para verdim.", "Bir kâğıda elli kişilik ölçü yazmışlar, altında da adamın gözlük numarası.", "Gözlükçüden geçerken sorası geliyor insanın, usta hâlâ burada mı diye."] },
     { id: "tosia", ad: "Antonina Węgiel", hitap: "Tosia", yas: 26, cins: "k", ev: "ev", gorunus: [0, 2, 3, 7, 1, 0, 8], kalk: 6.75, yat: 23.75, sosyal: 0.9, sever: "shop cats meet tea", is: ["piernik satıcısı", "@piernik", 9, 18, SIX, ["piernik"]], bekar: true,

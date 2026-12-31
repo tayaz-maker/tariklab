@@ -126,12 +126,14 @@ export async function dayChecks(browser, base, out) {
   await look("what came of it", "sonuc", SMALL);
   report.asked = asked;
 
-  // ---- what the year is for ----
+  // ---- what the year is for ---- (the question comes by itself)
+  await se(() => window.__se.sakin(false));
   await to(on(2024, 1, 4, 12 * 60 - 4), { yil: { y: 2023, since: on(2023, 1, 2), aims: ["para", "temiz"], from: { para: 1000 }, past: [{ y: 2022, aims: [["dost", true], ["komsu", false]], from: 100, to: 1000 }] } });
   await page.waitForFunction(() => window.__se.world().player.career.at?.id === "hedef", null, { timeout: 20000 });
   await page.waitForTimeout(300);
   if (!(await page.locator("#panel .an").isVisible())) await se(() => window.__se.open("mesai"));
   await look("what is this year for", "hedef");
+  await se(() => window.__se.sakin(true));
   await page.locator("#panel [data-w^='yol:']").first().tap();
   await page.waitForTimeout(200);
   await look("and what else", "", SMALL);

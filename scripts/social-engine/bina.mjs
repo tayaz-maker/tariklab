@@ -109,7 +109,8 @@ export async function binaChecks(browser, base, out) {
   await press("ode");
   assert.equal(await se(() => window.__se.world().player.mah.f.aidat ?? 0), 0);
 
-  // ---- a drill, at eight, on a Sunday ----
+  // ---- a drill, at eight, on a Sunday ---- (nobody sends for it)
+  await se(() => window.__se.sakin(false));
   let sun = 62;
   while ((sun + 1) % 7 !== 6) sun++;
   await home(sun * DAY + 8 * 60 + 6);

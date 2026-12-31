@@ -17,7 +17,9 @@ import { BUCKET, dative, findTarget, interact, talkChoose, talkEnd, talkStart, t
 import { chaseNow, pullOver } from "../sim/crime/chase.ts";
 import { meetNow } from "../sim/street/garage.ts";
 import { PEOPLE } from "../world/people.ts";
-import { type Lead, type Need, leadOf, leadOpts, needOf } from "../sim/time/guide.ts";
+import { ACIKTI, type Lead, type Need, leadOf, leadOpts, needOf } from "../sim/time/guide.ts";
+import { yemekIsareti, yemekListe, yemekYolu } from "./street/karin.ts";
+import { dukkanOf } from "../sim/street/meslek.ts";
 import { openingStart } from "../sim/time/opening.ts";
 import { findPath } from "../sim/path.ts";
 import { icon, iconUrl, logo, paintIcons } from "./icons.ts";
@@ -806,7 +808,7 @@ function hud(w: World, now: number): void {
     }
   }
   const pressing = $("need"),
-    body = need ? `${icon({ aclik: "tokluk", yorgun: "enerji", hasta: "saglik", moral: "moral", soguk: "kar" }[need.id], 1.5)}<b>${esc(need.text)}</b>` : "";
+    body = need ? `${icon({ aclik: "tokluk", yorgun: "enerji", hasta: "saglik", moral: "moral", soguk: "kar" }[need.id], 1.5)}<span><b>${esc(need.text)}</b>${need.yer ? `<small>${esc(need.yer)}</small>` : ""}</span>` : "";
   pressing.hidden = !need;
   if (pressing.dataset.h !== body) {
     pressing.dataset.h = body;
@@ -1175,6 +1177,11 @@ function choose(w: World, opt: string): void {
     rel = n.rel.player ?? 0,
     now = performance.now();
   if (w.player.routine.on) handOver(w, false);
+  // across a counter that has more to it than talk: its page
+  if (opt === "tezgah") {
+    w.convo = null;
+    return openService(`tezgah:${dukkanOf(n)}`);
+  }
   talkChoose(w, opt);
   if (w.player.money < money) floats.push({ text: `−${tl(money - w.player.money)}`, x: w.player.x, y: w.player.y, born: now, col: "#ffd27a" });
   if (w.player.money > money) floats.push({ text: `+${tl(w.player.money - money)}`, x: w.player.x, y: w.player.y, born: now, col: "#9be7a8" });
@@ -1551,20 +1558,20 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Görüntünün boyu</h3><div class="menu even three"><button data-z="out" aria-label="Uzaklaş">−</button><button data-z="reset">Eski boyu</button><button data-z="in" aria-label="Yaklaş">+</button></div></div>`;
   } else if (name === "map") {
     el.innerHTML = `<div class="sheet card city"><h2>Harita <span>${esc(tamAdi(burasi(w)))}</span></h2><div class="menu"><button class="primary wide" data-a="semtler"><span class="rota-ikon">${icon("harita", 1.5)}</span><span>Rota<small>Semt ya da şehir seç</small></span></button></div>
-      <h3>Duraklar</h3><div class="place-row duraklar">${durakDugme(w)}</div>
+      ${w.player.hunger >= ACIKTI ? yemekListe(w) : ""}<h3>Duraklar</h3><div class="place-row duraklar">${durakDugme(w)}</div>
       <h3>Sokaklar</h3>${haritaAnahtar()}
       <div class="city-scroll"><canvas id="city" aria-label="${esc(semtAdi(burasi(w)))} sokakları"></canvas></div>
-      <p>Dokunduğun yere yürürsün.</p>${yerDugme(w)}</div>`;
+      <p>Dokunduğun yere yürürsün.</p>${w.player.hunger >= ACIKTI ? "" : yemekListe(w)}${yerDugme(w)}</div>`;
     const cv = $<HTMLCanvasElement>("city"),
       box = cv.parentElement!;
     mapK = Math.max(12, Math.min(16, Math.floor(box.clientWidth / (W + 12))));
-    drawCity(cv, w, mapMarks(w, lead, auto), mapK, performance.now());
+    drawCity(cv, w, [...yemekIsareti(w), ...mapMarks(w, lead, auto)], mapK, performance.now());
     box.scrollLeft = cityX(w.player.x, mapK) - box.clientWidth / 2;
     // the rest of the picture comes in while one looks, a strip at each frame
     const ciz = (): void => {
       if (!cv.isConnected || !world) return;
       const more = haritaCiz(world);
-      drawCity(cv, world, mapMarks(world, lead, auto), mapK, performance.now());
+      drawCity(cv, world, [...yemekIsareti(world), ...mapMarks(world, lead, auto)], mapK, performance.now());
       if (more) requestAnimationFrame(ciz);
     };
     requestAnimationFrame(ciz);
@@ -1698,6 +1705,11 @@ $("panel").addEventListener("click", (e) => {
     if (!q) return;
     closePanel();
     return walk(world, q.x, q.y, { kind: "at", x: q.x, y: q.y, sayfa: q.sayfa });
+  }
+  if (b.dataset.yemek) {
+    const to = yemekYolu(world, b.dataset.yemek);
+    closePanel();
+    return goThere(world, to);
   }
   if (b.dataset.place) {
     const q = places(world).find((x) => x.id === b.dataset.place)!;

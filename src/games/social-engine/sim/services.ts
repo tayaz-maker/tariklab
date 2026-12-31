@@ -39,6 +39,8 @@ import { YERKOSE, yerkoseAct, yerkoseView } from "./crime/yerkose.ts";
 import { KAYIP, kayipAct, kayipView } from "./play/kayip.ts";
 import { mekanAct, mekanMi, mekanView } from "./play/mekan.ts";
 import { ozelAct, ozelMi, ozelView } from "./money/ozel.ts";
+import { bufeAct, bufeView } from "./street/karin.ts";
+import { meslekAct, meslekMi, meslekView } from "./street/meslek.ts";
 import { DIS, disEk, disEkPress, disPress, disSheets } from "./play/dis.ts";
 
 // A service is a counter rather than a person: a bank branch, a cash machine, a jeweller, a
@@ -64,6 +66,8 @@ function sheetOf(w: World, id: string): View {
   if (kapiMi(id)) return kapiView(w, id.slice(5));
   if (mekanMi(id)) return mekanView(w, id);
   if (ozelMi(id)) return ozelView(w, id);
+  if (id === "bufe") return bufeView(w);
+  if (meslekMi(id)) return meslekView(w, id);
   if (id.startsWith("yer:")) return yerView(w, id.slice(4));
   if (id.startsWith("cocuk:")) return childView(w, Number(id.slice(6)));
   if (id.startsWith("mulk:")) return doorView(w, id.slice(5));
@@ -123,6 +127,8 @@ function act(w: World, id: string, action: string, amount: number): string {
   if (kapiMi(id)) return kapiAct(w, action);
   if (mekanMi(id)) return mekanAct(w, id, action);
   if (ozelMi(id)) return ozelAct(w, id, action);
+  if (id === "bufe") return bufeAct(w, action);
+  if (meslekMi(id)) return meslekAct(w, id, action);
   const more = allHere() ? disEkPress(w, id, action, !!sheetOf(w, id).closed) : null;
   if (more !== null) return more;
   if (id.startsWith("yer:")) return yerAct(w, id.slice(4), action);

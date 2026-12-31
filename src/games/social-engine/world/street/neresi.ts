@@ -26,7 +26,7 @@ const MEKANI: Record<Tur, YerTuru> = {
 };
 /** What can be done at a counter, by the name of the counter: what kind of place that makes it, the picture, and the word if the house has another name. */
 const TEZGAH: Record<string, [YerTuru, string, string?]> = {
-  sgh: ["resmi", "defter"], daire: ["resmi", "haber"], emlak: ["ev", "hayat"],
+  bufe: ["yemek", "tokluk"], sgh: ["resmi", "defter"], daire: ["resmi", "haber"], emlak: ["ev", "hayat"],
   karakol: ["resmi", "polis"], muhtar: ["resmi", "haber", "muhtar"], ibadet: ["kultur", "yildiz"], kutup: ["kultur", "kitap"], hamam: ["keyif", "damla"], eczane: ["saglik", "saglik"], saglik: ["saglik", "saglik", "doktor"],
   gece: ["gece", "yildiz"], sokhane: ["gece", "ay"], amhane: ["gece", "ay"], berber: ["alis", "kisi"], terzi: ["alis", "dolap", "terzi"], giyim: ["alis", "dolap", "giyim"], mobilya: ["alis", "koltuk", "mobilya"],
   nalbur: ["alis", "kilit"], pasaj: ["alis", "kitap"], sahaf: ["alis", "kitap"], galeri: ["alis", "arac", "galeri"], acente: ["alis", "bavul", "turizm"], kahve: ["yemek", "cay"], salon: ["keyif", "demir", "spor salonu"], sube: ["alis", "is"], jeton: ["keyif", "istaka", "atari"], program: ["kultur", "film"],
