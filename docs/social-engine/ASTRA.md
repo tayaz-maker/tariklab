@@ -40,8 +40,8 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | 12 | [Varşova, en yüksek doğrulukla](#12-varşova-en-yüksek-doğrulukla) | **Bitti** (PR #608, denetlendi, `social-engine-k0` içinde) |
 | 13 | [Her şehrin gerçek evleri](#13-her-şehrin-gerçek-evleri) | **Bitti** (PR #608–#611, otuz iki ev tipi) |
 | 14 | [Türkiye'nin kalan semtleri](#14-türkiyenin-kalan-semtleri) | **Bitti** (PR #609–#611, `social-engine-k0` içinde) |
-| 15 | [Mokotów ve SGH çevresi, gerçeği gibi](#15-mokotów-ve-sgh-çevresi-gerçeği-gibi) | **Bekliyor** |
-| 16 | [Her mekânın içi kendi işine benzesin](#16-her-mekânın-içi-kendi-işine-benzesin) | **Bekliyor** (iş 15'ten sonra) |
+| 15 | [Mokotów ve SGH çevresi, gerçeği gibi](#15-mokotów-ve-sgh-çevresi-gerçeği-gibi) | **Bitti** (PR #617, denetlendi, `social-engine-yemek` içinde) |
+| 16 | [Her mekânın içi kendi işine benzesin](#16-her-mekânın-içi-kendi-işine-benzesin) | **Bekliyor** |
 
 ## 1. Durakların binası
 
