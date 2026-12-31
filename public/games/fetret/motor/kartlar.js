@@ -75,7 +75,7 @@ export function kartCek(durum, veri) {
 /** Olay bu şehzadeye gelebilir mi? Koşulu tutmalı, en az bir seçeneği açık olmalı; rehineye yol ve ahit kartı gelmez. */
 export function olayUygun(durum, veri, p, kart) {
   if (durum.sehzadeler[p].emanet && rehineyeUymaz(kart)) return false;
-  return kosulSaglar(durum, veri, p, kart.kosul) && kartSecenekleri(durum, veri, kart.id, p).length > 0;
+  return kosulSaglar(durum, veri, p, kart.kosul) && kart.secenekler.some((sec) => kosulSaglar(durum, veri, p, sec.kosul));
 }
 
 /** Olayı sunar: oyuncuya karar olarak, rakibe anında (yapay zekâ `yz` ağırlığıyla seçer). */
