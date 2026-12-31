@@ -4,7 +4,7 @@ import {
   ahitBul, bolgeleri, ulkeBuyuklugu, gucPayi, hamGelir, icerde, ittifakli, kusatmasi, makamSahibi, serbestler, taraftarlar, yasayanlar, musaYolda, akis, KOL } from "./durum.js";
 import { askerKotasi, divanFiyatlari, gecerliEylemler, orduTavani } from "./eylemler.js";
 import { bogazAcik } from "./sadakat.js";
-import { garnizonGucu, kaleArdinda, konakIcinde, muharebeGucu, seferHedefleri, seferTahmini, tahtSehri, teslimOlacaklar } from "./savas.js";
+import { garnizonToplami, kaleArdinda, konakIcinde, muharebeToplami, seferHedefleri, seferTahmini, tahtSehri, teslimOlacaklar } from "./savas.js";
 import { sucOrtaklari, tertipBasariOlasiligi } from "./tertip.js";
 import { AHIT_KURALI, ahitCikariBitti, ahitDegerlendir } from "./ahit.js";
 import { enGucluRakip } from "./kosul.js";
@@ -183,12 +183,13 @@ function komsuMu(durum, veri, p, a, b, yalnizKendi = false) {
 /** Merkezi, ordu başında değilken düşürebilecek kadar yakın ve güçlü rakip ordular. */
 function merkezTehditleri(durum, veri, p, merkez) {
   const liste = [];
-  const garnizon = garnizonGucu(durum, veri, merkez).toplam;
+  let garnizon;
   for (const q of serbestler(durum)) {
     if (q === p || ahitBul(durum, p, q)) continue;
     const r = durum.sehzadeler[q];
     if (r.durum !== "hukumdar" || !r.konum || r.asker < 6 || !komsuMu(durum, veri, q, r.konum, merkez) || r.konum === merkez) continue;
-    if (muharebeGucu(durum, veri, q, merkez, "saldiran").toplam >= garnizon * 0.9) liste.push(q);
+    garnizon ??= garnizonToplami(durum, veri, merkez);
+    if (muharebeToplami(durum, veri, q, merkez, "saldiran") >= garnizon * 0.9) liste.push(q);
   }
   return liste;
 }
@@ -209,7 +210,7 @@ export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
 
   const ice = icerde(durum, p);
   if (ice) {
-    const t = seferTahmini(durum, veri, p, ice, "huruc");
+    const t = seferTahmini(durum, veri, p, ice, "huruc", false);
     return t.oran >= 0.9 && eylemler.some((e) => e.tip === "sefer") ? { tip: "sefer", hedef: ice } : null;
   }
 
@@ -228,15 +229,15 @@ export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
   // Kuşatılan ile yardım.
   for (const h of seferler) {
     if (h.tur !== "yardim") continue;
-    const t = seferTahmini(durum, veri, p, h.bolge, "yardim");
+    const t = seferTahmini(durum, veri, p, h.bolge, "yardim", false);
     if (t.oran >= 0.95) dene({ tip: "sefer", hedef: h.bolge }, 60 + veri.bolge[h.bolge].gelir + (h.bolge === merkez ? 20 : 0) + (t.oran - 0.95) * 20);
   }
 
   // Yürüyen kuşatma: bitirebiliyorsan hücum et, tehlike yoksa sürdür; ev tehlikedeyse bırakıp dön.
   const kusatilan = kusatmasi(durum, p);
   if (kusatilan) {
-    const S = muharebeGucu(durum, veri, p, kusatilan, "saldiran").toplam;
-    const G = garnizonGucu(durum, veri, kusatilan).toplam;
+    const S = muharebeToplami(durum, veri, p, kusatilan, "saldiran");
+    const G = garnizonToplami(durum, veri, kusatilan);
     const evTehlikede = !guvenli(kusatilan) || bolgeleri(durum, p).some((b) => durum.kusatmalar[b] && (b === merkez || veri.sehzade[p].yurt.includes(b)));
     const hucumOlur = eylemler.some((e) => e.tip === "hucum");
     if (hucumOlur && S >= G * 1.35 * (evTehlikede ? 1.1 : 1.3)) return { tip: "hucum" };
@@ -246,7 +247,7 @@ export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
   // Sefer hedefleri.
   for (const h of seferler) {
     if (h.tur !== "saldiri") continue;
-    const t = seferTahmini(durum, veri, p, h.bolge, "saldiri");
+    const t = seferTahmini(durum, veri, p, h.bolge, "saldiri", false);
     const esik = seferEsigi(durum, veri, p, h.bolge, t, ayar);
     if (t.oran < esik) continue;
     let puan = 22 + (Math.min(t.oran, 2.2) - esik) * 25 * (0.5 + k.saldirganlik) + hedefDegeri(durum, veri, p, h.bolge, ayar) - (t.kusatmaGerekir ? 3 : 0);
@@ -305,7 +306,7 @@ export function yzOrduHamlesi(durum, veri, p, ayar = {}) {
       if (durum.bolgeler[bolgeId].sahip === p || durum.kusatmalar[bolgeId]) continue;
       const sinir = sinirdakiIllerim(durum, veri, p, bolgeId);
       if (!sinir.size || sinir.has(s.konum)) continue;
-      const t = seferTahmini(durum, veri, p, bolgeId, "saldiri");
+      const t = seferTahmini(durum, veri, p, bolgeId, "saldiri", false);
       const esik = seferEsigi(durum, veri, p, bolgeId, t, ayar);
       if (t.oran < esik) continue;
       const puan = hedefDegeri(durum, veri, p, bolgeId, ayar) + (Math.min(t.oran, 2) - esik) * 20;
@@ -623,7 +624,7 @@ export function yzKolKarari(durum, veri, p, hamle) {
     if (hamle.tip !== "sefer") return ayir;
     // Sefer kolsuz ordu ile de tutuyor mu? (Geçici olarak askeri düşür, tahmini al, geri koy.)
     s.asker -= KOL.birim;
-    const t = seferTahmini(durum, veri, p, hamle.hedef, "saldiri");
+    const t = seferTahmini(durum, veri, p, hamle.hedef, "saldiri", false);
     s.asker += KOL.birim;
     return t.oran >= 1.15 ? ayir : null;
   }
