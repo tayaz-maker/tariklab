@@ -43,7 +43,7 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Karagümrük | en çok 12 dk | 07:00–23:00, en çok 24 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Ağaran’da gece çorbası (17:00–04:00); Elek Bakkal (07:00–23:00); Basamak Çay Ocağı (07:00–23:00); Somun Lokanta (10:00–22:00); Simitçi (06:00–16:00) |
 | Büyükada | en çok 23 dk | 07:00–23:00, en çok 24 dk | 24 saat, en çok 16 dk | İskele Büfesi (24 saat); Kuzey’de kış masası (17:00–01:00); Ilgın Bakkal (07:00–23:00); Mil Çay Ocağı (07:00–23:00); Yaz Sofrası (10:00–22:00); Simitçi (06:00–16:00) |
 | Şişli | en çok 15 dk | 07:00–23:00, en çok 19 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Taşlık’ta öğle paydosu (10:00–22:00); Dolap Bakkal (07:00–23:00); Süzme Çay Ocağı (07:00–23:00); Taşlık Lokanta (10:00–22:00); Simitçi (06:00–16:00) |
-| Mecidiyeköy | en çok 12 dk | 07:00–23:00, en çok 26 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Öğlen’de ayakta servis (07:00–20:00); Viyadük altı pilavı (11:00–16:00); Sepet Bakkaliyesi (07:00–23:00); Kısa Çay Ocağı (07:00–23:00); Güveç Lokantası (10:00–22:00); Lokantacı (08:00–18:00); Simitçi (06:00–16:00) |
+| Mecidiyeköy | en çok 12 dk | 07:00–23:00, en çok 26 dk | 24 saat, en çok 28 dk | Gece büfesi (24 saat); Öğlen’de ayakta servis (07:00–20:00); Viyadük altı pilavı (11:00–16:00); Sepet Bakkaliyesi (07:00–23:00); Kısa Çay Ocağı (07:00–23:00); Güveç Lokantası (10:00–22:00); Lokantacı (08:00–18:00); Simitçi (06:00–16:00) |
 | Eyüpsultan | en çok 13 dk | 07:00–23:00, en çok 30 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Demet Bakkal (07:00–23:00); Salkım Çay Ocağı (07:00–23:00); Gül Sofrası (10:00–22:00); Simitçi (06:00–16:00) |
 | Ümraniye | en çok 17 dk | 07:00–23:00, en çok 29 dk | 24 saat, en çok 30 dk | Gece büfesi (24 saat); Ufuk Bakkal (07:00–23:00); Yonca Çay Ocağı (07:00–23:00); Tava Lokantası (10:00–22:00); Simitçi (06:00–16:00) |
 | Sarıyer | en çok 28 dk | 07:00–23:00, en çok 29 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Yamaç Bakkal (07:00–23:00); Çimen Çay Ocağı (07:00–23:00); Sahan Lokantası (10:00–22:00); Simitçi (06:00–16:00) |
@@ -52,13 +52,13 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Bakırköy | en çok 13 dk | 07:00–23:00, en çok 27 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Saz Balık (17:00–01:00); Salı Bakkalı (07:00–23:00); Telsiz Çay Ocağı (07:00–23:00); Ispanak Lokantası (10:00–22:00); Simitçi (06:00–16:00) |
 | Ataşehir | en çok 13 dk | 07:00–23:00, en çok 30 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); İçerenköy’de sıcak gözleme (08:00–19:00); Yatık Bakkal (07:00–23:00); Pota Çay Ocağı (07:00–23:00); Yaprak Lokantası (10:00–22:00); Simitçi (06:00–16:00) |
 | Emirgan | en çok 16 dk | 07:00–23:00, en çok 29 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); İstinye’de Koyda Balık (17:00–01:00); Kardel Bakkalı (07:00–23:00); Çınaraltı (07:00–23:00); Fincan Lokantası (10:00–22:00); Simitçi (06:00–16:00) |
-| Stare Miasto | en çok 16 dk | 07:00–23:00, en çok 31 dk | 24 saat, en çok 30 dk | Gece büfesi (24 saat); Kavanoz (07:00–23:00); Sarı Fincan (07:00–23:00); Çorba Kaşığı (10:00–20:00) |
+| Stare Miasto | en çok 16 dk | 07:00–23:00, en çok 31 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Kavanoz (07:00–23:00); Sarı Fincan (07:00–23:00); Çorba Kaşığı (10:00–20:00) |
 | Praga-Północ | en çok 23 dk | 07:00–23:00, en çok 20 dk | 24 saat, en çok 30 dk | Gece büfesi (24 saat); Kese (07:00–23:00); Gazete ve poğaça satıcısı (06:00–16:00); Sıcak Bardak (07:00–23:00); Üç Çatal (10:00–20:00) |
 | Wola | en çok 22 dk | 07:00–22:00, en çok 26 dk | 24 saat, en çok 30 dk | Gece büfesi (24 saat); Öğle Zili (08:00–17:00); Vagon (07:00–22:00); Yarım Mola (07:00–23:00); Öğle Zili (08:00–17:00); Salata satıcısı (06:00–14:00) |
 | Żoliborz | en çok 19 dk | 07:00–22:00, en çok 24 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Uzun Pazar (07:00–15:00); Yeşil Torba (07:00–22:00); Arka Bahçe (07:00–23:00); Uzun Pazar (07:00–15:00) |
-| Wilanów | en çok 13 dk | 07:00–22:00, en çok 20 dk | 24 saat, en çok 31 dk | Gece büfesi (24 saat); Taze Dal (07:00–22:00); Göl Molası (07:00–23:00); Kır Sofrası (09:00–17:00) |
+| Wilanów | en çok 13 dk | 07:00–22:00, en çok 20 dk | 24 saat, en çok 30 dk | Gece büfesi (24 saat); Taze Dal (07:00–22:00); Göl Molası (07:00–23:00); Kır Sofrası (09:00–17:00) |
 | Śródmieście | en çok 12 dk | 08:00–18:00, 22:00–06:00, en çok 30 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Gececi Market (08:00–18:00, 22:00–06:00); Kafe Kadife (09:00–17:00); Çorbacı (10:00–19:00); Halka satıcısı (06:30–15:30); Döner Kulesi (11:00–01:00); Süt Barı Papatya (06:00–14:00) |
-| Mokotów | en çok 18 dk | 06:00–20:00, en çok 28 dk | 24 saat, en çok 30 dk | Gece büfesi (24 saat); Market Kavanoz (06:00–20:00); Kafe Virgül (07:30–16:00); Fırın Altı Buçuk (03:30–12:00); Süt Barı Kepçe (08:00–15:00) |
+| Mokotów | en çok 18 dk | 06:00–20:00, en çok 28 dk | 24 saat, en çok 29 dk | Gece büfesi (24 saat); Market Kavanoz (06:00–20:00); Kafe Virgül (07:30–16:00); Fırın Altı Buçuk (03:30–12:00); Süt Barı Kepçe (08:00–15:00) |
 
 ## Kapı kapı
 
@@ -311,7 +311,7 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Demlik Çay Ocağı | yemek | bir çay, kaşarlı tost, tarçınlı salep | var |
 | Kepçe Lokantası | yemek | günün yemeği, mercimek çorbası | var |
 | Kemerli İş Hanı | hizmet | kendi şuben |  |
-| Kiler Bakkalı | yemek | su, peynirli sandviç, mevsim meyvesi · haftalık erzak | var |
+| Kiler Bakkalı | yemek | su, peynirli sandviç, mevsim meyvesi · haftalık erzak · gece yemeği | var |
 
 ### Sultanahmet
 
@@ -614,7 +614,7 @@ Parası olmayan pencerede askıdan ekmek alır (Varşova'da ortak buzdolabı), g
 | Sıcak Bardak | yemek | bir çay, kaşarlı tost | var |
 | Paslı Avlu | ev | yatak, ocak, dolap |  |
 | Üç Çatal | yemek | günün yemeği, mercimek çorbası · kıymalı krep al; ıvan’a boşları uzat · burada işe girilir | var |
-| Kalay İş Hanı | hizmet | kendi şuben · para |  |
+| Kalay İş Hanı | hizmet | kendi şuben · para · gece yemeği |  |
 
 ### Wola
 

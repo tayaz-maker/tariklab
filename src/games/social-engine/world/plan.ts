@@ -262,11 +262,6 @@ export type Taslak = {
   trafik?: Serit[];
   look: Look;
 };
-/** The window that is lit all night stands two steps from the pump, towards the middle of the street; a quarter without cars says itself where. */
-function bufesi(l: Service[]): Service[] {
-  const pompa = l.find((s) => s.id === "benzin");
-  return !pompa || l.some((s) => s.id === "bufe") ? [] : [{ id: "bufe", label: "Gece büfesi · 24 saat", x: pompa.x + (pompa.x > W / 2 ? -2 : 2), y: pompa.y }];
-}
 export function mapOf(q: Taslak): AreaMap {
   const p = new Plan(q.buildings),
     inside = ([x0, y0, x1, y1]: readonly (number | string)[], x: number, y: number): boolean => x >= +x0 && x < +x1 && y >= +y0 && y < +y1;
@@ -286,7 +281,7 @@ export function mapOf(q: Taslak): AreaMap {
   for (const v of q.lamps) p.lamp(...v);
   for (const [x0, y0, x1, y1] of q.solid ?? []) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) p.blocked[cell(x, y)] = 1;
   return p.done({
-    services: [...q.services, ...bufesi(q.services), ...(q.hat?.duraklar ?? []).map(([x, ad]) => ({ id: "tramvay", label: `Tramvaya bin · ${ad}`, x, y: 9.5 }))], homes: q.homes, shopRooms: q.shopRooms ?? {}, rear: q.rear ?? {}, bins: q.bins, stroll: q.stroll, routes: q.routes ?? {}, naps: q.naps ?? [],
+    services: [...q.services, ...(q.hat?.duraklar ?? []).map(([x, ad]) => ({ id: "tramvay", label: `Tramvaya bin · ${ad}`, x, y: 9.5 }))], homes: q.homes, shopRooms: q.shopRooms ?? {}, rear: q.rear ?? {}, bins: q.bins, stroll: q.stroll, routes: q.routes ?? {}, naps: q.naps ?? [],
     hours: q.hours ?? {}, boxes: q.boxes ?? [], tram: (q.hat?.duraklar ?? []).map(([x]) => x), hat: q.hat, canal: q.canal ?? [NOWHERE, NOWHERE], gangway: q.gangway ?? [NOWHERE, NOWHERE], sea: !!q.sea, park: q.park, trafik: q.trafik,
     look: { ...q.look, labels: q.look.labels ?? q.names.slice(0, -1).map(([x0, y0, x1, y1, name]) => [(x0 + x1) / 2, (y0 + y1) / 2, name]) },
     name: (x, y) => (q.names.find((r) => inside(r, x, y)) ?? q.names.at(-1)!)[4],

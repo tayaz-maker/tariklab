@@ -150,6 +150,7 @@ export async function dayChecks(browser, base, out) {
   assert.match(book, /Bu yıl/);
   await look("the notebook", "defter");
   await to(on(2024, 12, 31, 10 * 60 - 4));
+  await se(() => window.__se.sakin(false)); // and so does the last one of the year
   await page.waitForFunction(() => window.__se.world().player.career.at?.id === "hesap", null, { timeout: 20000 });
   await page.waitForTimeout(300);
   if (!(await page.locator("#panel .an").isVisible())) await se(() => window.__se.open("mesai"));
