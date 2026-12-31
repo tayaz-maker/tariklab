@@ -159,7 +159,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(200)
     pg.click('[data-x=bsr]')
     pg.wait_for_timeout(200)
-    bak('albümden başarımlara gidilir', pg.locator('.bs').count() == 21)
+    bak('albümden başarımlara gidilir', pg.locator('.bs').count() == 22)
     pg.click('[data-x=kapat]')
     pg.wait_for_timeout(200)
     pg.click('[data-x=geri]')
@@ -173,10 +173,10 @@ with sync_playwright() as p:
     pg.wait_for_timeout(500)
     pg.click('[data-a=yeni]')
     pg.wait_for_timeout(500)
-    bak('kadroda on bir yüz ve sahnesi', pg.locator('.kd[data-m] canvas').count() == 11 and pg.evaluate("ADX_SAHNE.acikMi('kadro')"))
+    bak('kadroda on iki yüz ve sahnesi', pg.locator('.kd[data-m] canvas').count() == 12 and pg.evaluate("ADX_SAHNE.acikMi('kadro')"))
     pg.click('[data-m=eroin]')
     pg.wait_for_timeout(200)
-    bak('kareye dokunmak yalnız gösterir', pg.evaluate("ADX_SAHNE.veri({}).madde") == 'eroin' and pg.locator('.kd[data-m]').count() == 11 and 'Eroin' in pg.locator('#kdet').inner_text())
+    bak('kareye dokunmak yalnız gösterir', pg.evaluate("ADX_SAHNE.veri({}).madde") == 'eroin' and pg.locator('.kd[data-m]').count() == 12 and 'Eroin' in pg.locator('#kdet').inner_text())
     bak('Devam ekranda', ustte(pg, '[data-x=sec]') == [True])
     pg.click('[data-m=eroin]')
     pg.wait_for_timeout(400)
@@ -226,7 +226,7 @@ with sync_playwright() as p:
         for (const id of Object.keys(S.SON)) de('son', { id, yazi: 'DENEME', alt: 'ALT', maddeler: ['alkol', 'buz'] }, b, h);
         for (const md of Object.keys(S.ETKI)) de('aksam', { sonuc: 'u', icilen: md, madde: md }, b, h); for (const n of [7, 14, 21]) de('aksam', { sinav: n }, b, h); }
       return [H, Object.keys(S.YER).length, Object.keys(S.SON).length, Object.keys(S.ETKI).length]; }""")
-    bak(f'{r[1]} mekân, {r[2]} son, {r[3]} etki çizilir {r[0][:3]}', not r[0] and r[2] == 12 and r[3] == 11)
+    bak(f'{r[1]} mekân, {r[2]} son, {r[3]} etki çizilir {r[0][:3]}', not r[0] and r[2] == 12 and r[3] == 12)
 
     # --- mahalle: her saat ve hava
     gune_gec(pg)
@@ -282,7 +282,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300)
     pg.click('[data-a=yeni]')
     pg.wait_for_timeout(300)
-    bak('yeni hayat madde seçimine gider', pg.locator('.kd[data-m]').count() == 11)
+    bak('yeni hayat madde seçimine gider', pg.locator('.kd[data-m]').count() == 12)
     pg.close()
     b.close()
 

@@ -39,7 +39,7 @@ sonuc += [
 ]
 if '--hizli' not in sys.argv:
     L = [('gezi', []), ('mood', []), ('vn', []), ('v7', []), ('v7b', []), ('v7c', []), ('v7d', []), ('v8', []), ('v8c', []), ('v8m', []), ('v9', []), ('v9m', []),
-         ('v10', []), ('v10b', []), ('v10m', []), ('v11', []), ('v12', []), ('v12', ['390', '844']), ('v15', []), ('v15b', []), ('v15c', []), ('v15d', []), ('v15e', []), ('v15f', []), ('v16', []), ('v16', ['webkit']), ('amhane', []), ('play', ['mix', 'alkol']), ('play', ['diren', 'kokain']), ('play', ['maske', 'bahis'])]
+         ('v10', []), ('v10b', []), ('v10m', []), ('v11', []), ('v12', []), ('v12', ['390', '844']), ('v15', []), ('v15b', []), ('v15c', []), ('v15d', []), ('v15e', []), ('v15f', []), ('v16', []), ('v16', ['webkit']), ('v17', []), ('v17', ['320', '568']), ('v17', ['1440', '900']), ('amhane', []), ('play', ['mix', 'alkol']), ('play', ['diren', 'kokain']), ('play', ['maske', 'bahis'])]
     A = [('hizli', []), ('mobil', ['390', '844', 'm']), ('mobil', ['1440', '900', 'd']), ('durum', ['1440', '900']), ('durum', ['390', '844']), ('cuma', []), ('rota', []), ('tasma', [])]
     isler = [(f"test/{a} {' '.join(k)}".strip(), py(f'test/{a}.py', *k), 'none') for a, k in L]
     isler += [(f"araclar/{a} {' '.join(k)}".strip(), py(f'araclar/{a}.py', *k), 'sorunlu: 0' if a == 'tasma' else 'none') for a, k in A]

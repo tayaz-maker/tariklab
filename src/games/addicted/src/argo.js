@@ -65,6 +65,11 @@
     'tilt': 'Oyunda ya da kumarda kaybettikçe sinirlenip mantığı kaybetme hâli. "Tilt oldum, hepsini bastım."',
     'yatmak': '"Kupon yattı": kaybetti. "Maaş yattı": hesaba geçti. Aynı kelime, iki ayrı kader.',
     'hesap kiralamak': 'Kendi banka hesabını kaçak bahis paralarının geçmesi için başkasına vermek. Ağır suçtur; "kolay para" sanan sanık olur.',
+    // --- ekran ---
+    'gizli sekme': 'Tarayıcının geçmişi kaydetmeyen penceresi. Geçmişi siler, alışkanlığı silmez.',
+    'kaydırmak': 'Bitmeyen bir listede parmakla aşağı inmek. Durma noktası bilerek konmamıştır.',
+    'jeton': 'Canlı yayınlarda ve oyunlarda gerçek paranın yerine geçen puan. Ne harcadığını unutturmak için var.',
+    'tırmanış': 'Aynı etki için hep daha uzun ve daha yenisini arama döngüsü. Davranış bağımlılıklarında toleransın karşılığı.',
     // --- yeni maddeler ---
     'hap': 'Sokakta genelde ekstaziye denir. İçinde gerçekte ne olduğu çoğu zaman belli değildir.',
     'parti malı': 'Kulüp ve partilerde dolaşan uyarıcı ve "keyif" maddeleri için genel ad.',
@@ -245,6 +250,13 @@
       gece: ['[[Kaçak site]]ye yatırım yaptın', 'Bir [[vip grup]]tan "kesin maç" aldın', 'Yeni bir sitenin [[deneme bonusu]]nu açtın'],
       kaanTeklif: ['derbi var, [[kupon]] yapalım mı ⚽💸', '[[vip grup]]tan [[banko]] geldi, gel bakalım', 'gel bizde izleyelim, [[canlı bahis]] açarız'],
       kaanMal: ['Abi bu hafta [[sürpriz]] tuttu, 40 bin çektim 🤑', 'Bende [[şike]] bilgisi var [[kanka]] 🤫 kimseye söyleme', 'Lan dün [[kombine]] son maçta yattı, intikam lazım 😤'],
+    },
+    porno: {
+      kulU: ['[[Gizli sekme]], sonra bir tane daha, sonra bir tane daha. Aradığını bulamadın; saat dört oldu.', 'Dün yeten bugün yetmedi. Kapattın, açtın; [[tırmanış]] böyle başlar. Pencerede hava ağarıyordu.', 'Kulaklık takılı, ışık kapalı, kapı kilitli. Bittiğinde oda aynı odaydı; sen biraz daha azdın.', 'Bir saat sonra ne aradığını unuttun, ama durmadın. [[Kaydırmak]] kararı parmağa bırakır.'],
+      kulK: ['On dakika. Sonra telefonu ters çevirdin. "Bak, bırakabiliyorum."', 'Kısa tuttun. Ama yatakta gözün hâlâ telefondaydı.', 'Saat on ikide kapattın. Kendinle gurur mu duysan, utansan mı, bilemedin.'],
+      gece: ['Bir siteye üye oldun, faturada adı "dijital hizmet"', 'Deneme üyeliği ücretliye dönmüş; iptal düğmesini bulamadın', 'Bir yayına gece yarısı [[jeton]] attın'],
+      kaanTeklif: ['evde tek kalma [[moruk]], gel bizde takılalım 🥱', 'dün gece dörtte çevrimiçiydin lan, gel anlat', 'o ekranla kafayı yersin [[kanka]], gel iki laflayalım'],
+      kaanMal: ['Bizim grupta ne ararsan var [[kanka]], ekleyim mi 👀', 'Abi ben o gruptan çıktım, uykum kalmadı valla', 'Lan telefonu amcaya verdim, galeri açık kalmış 💀'],
     },
   };
 

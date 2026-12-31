@@ -2,6 +2,7 @@
 const A = require('../src/engine.js');
 const SUPHE = {
   bahis: /içt|içki|sarhoş|kafan iyi|kafayı bul|doz|damar|nefes(in)? yavaş|torbacı|mal\b|madde|tolerans|yoksunluk|kriz|ayıl|şişe|kusm|gözbebe|burun|sigara sar|ot\b|esrar|hap|tablet/i,
+  porno: /içt|içki|sarhoş|kafan iyi|kafayı bul|doz\b|damar|nefes(in)? yavaş|torbacı|mal\b|madde|ayıl|şişe|kusm|gözbebe|burun|sigara sar|ot\b|esrar|hap|tablet|kullandı|kullanır|kupon|bahis|poşet|\bayık/i,
   ekstazi: /şişe|rakı|tekel|meyhane|iğne|eroin/i, ketamin: /şişe|rakı|tekel|iğne/i, xanax: /şişe|tekel|iğne|torba/i, lirika: /şişe|tekel|iğne/i,
 };
 const out = {};

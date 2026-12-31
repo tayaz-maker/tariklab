@@ -225,6 +225,34 @@
         ozelAd: 'Kayıp kovalama', ozelAc: 'Kaybettiğin her gece ertesi akşam isteği büyütür. Para eksiye düşerse kart faizi ve icra başlar.',
       },
     },
+    // Sorun izlemek değil, bırakamamak: hiçbir sahne anlatılmaz, yalnız uykuya, dikkate ve yakınlığa ne yaptığı görünür.
+    // Dayanak: DSÖ ICD-11 6C72, zorlantılı cinsel davranış bozukluğu (dürtü denetimi başlığı altında; yalnız ahlaki rahatsızlık tanı için yetmez).
+    porno: {
+      sinif: 'davranis', bagim: 0.85, kat: 'davranis', yasal: true,
+      ad: 'Porno', kisa: 'ekran', zor: 3,
+      ac: 'Bedava, gizli, bir dokunuş ötede. "Sadece on dakika." Sorun izlemek değil; bırakamamak. Uykuyu, dikkati, yanındaki insanı yavaş yavaş siler.',
+      ozellik: ['Kimse fark etmez', 'Uykuyu yer', 'Yakınlığı soğutur'],
+      yoks: [0.5, 0.75, 0.65, 0.5, 0.4, 0.25, 0.15], seyir: 'Bedende nöbet yapmaz, herkeste aynı görülmez. İlk hafta huzursuzluk, sinir, uykusuzluk ve can sıkıntısı öne çıkabilir; sonra seyrekleşen dalgalarla gelir.',
+      p: { fiyat: 0.25, tol: 1.3, yok: 0.55, sag: 0.2, gor: 0.5, tick: 1, kontrolluGor: 0.35, asiriDoz: 0 },
+      dil: {
+        sabahK: 'Gözünü açmadan elin telefona gitti. On dakika dedin; servise yetişemedin.',
+        ysg: ['Huzursuzluk. Elin sürekli cebinde, telefon cebinde değil.', 'Sinirlisin; uykuya dalamıyorsun, sessizlik fazla sesli.', 'Can sıkıntısı duvar gibi. Boş kalan her dakika oraya çağırıyor.', 'Aklın dağınık, ama bir cümleyi sonuna kadar okudun.', 'Bir dalga geldi, yirmi dakika sürdü, geçti.', 'Altı saat uyudun. Rüyanı hatırlıyorsun.', 'Biri seninle konuşurken gözünün içine baktın.'],
+        mal: 'eski telefon', stokEylem: 'Üyelik al', stokAc: 'Üç gecelik üyelik.',
+        stokAl: 'Üyelik açıldı.', gece: 'Bir siteye üye oldun, faturada adı "dijital hizmet"',
+        kulU: '[[Gizli sekme]], sonra bir tane daha, sonra bir tane daha. Aradığını bulamadın; saat dört oldu.', kulK: 'On dakika. Sonra telefonu ters çevirdin. "Bak, bırakabiliyorum."',
+        hang: 'Üç saat uyku. Gözlerin kum dolu, kafan pamuk. Aynada kendine uzun bakamadın.', yoksun: 'Telefon masada, ekranı kapalı. Yine de ona bakıyorsun.',
+        kaanTeklif: 'evde tek kalma [[moruk]], gel bizde takılalım 🥱', kaanMal: 'Bizim grupta ne ararsan var [[kanka]], ekleyim mi 👀',
+        satici: '"Geri döndün! Senin için seçtiklerimiz hazır."', saticiAd: 'Öneri algoritması',
+        yerAlt: 'Telefon, gece, kapalı kapı', fis: ['Sadece on dakika.', 'Kimseye zararın yok ki.', 'Uykun kaçtı zaten; bari kafan dağılsın.'],
+        ozelAd: 'Tırmanış', ozelAc: 'Dün yeten bugün yetmez: her uzun gece bir öncekinden uykusuz geçer, yanındakiyle arana mesafe girer. Üç temiz gece tırmanışı sıfırlar.',
+        hekimSoru: '"Sizi bu kadar yoran bir şey var mı? Gece kaçta uyuyorsunuz, ekranı kaçta kapatıyorsunuz?"',
+        poliAc: 'Davranışsal bağımlılık polikliniği: psikiyatrist, haftalık terapi ve uyku planı. Bütün günü alır: güne bununla başlamalısın. 5 gün yoksunluk çok hafifler. 10 günde bir.',
+        poli: 'Polikliniğe gittin. Cümleyi üç kere kurdun, dördüncüde çıktı. Doktor şaşırmadı: "Zorlantılı cinsel davranış; Dünya Sağlık Örgütü\'nün listesinde yeri var. Ahlak meselesi değil, denetim meselesi. Utanılacak bir şey değil." Haftalık terapi yazdı, işe uykudan başladı.',
+        sabahUyari: 'Güne ekranla başlamak, denetimin elden gittiğinin en net işaretlerinden biri.',
+        dipMetin: ['Gözlerini hastane tavanına açtın. Kaç gece uyumadığını sordular, sayamadın; metroda ayakta uyuyup düşmüşsün.', 'Ekran bedeni değil, bedeni ayakta tutan her şeyi yedi: uykuyu, yemeği, insanları.', 'Burası dip. İnsanlar dipten de dönüyor.'],
+        maskeMetin: ['Otuz gün. İş yerinde parlıyorsun; göz altların için "ekran işi" diyorsun, yalan da sayılmaz.', 'Sadece sen biliyorsun: aynı şey için her hafta bir saat daha gidiyor, bir insan daha uzaklaşıyor.', 'Maske kusursuz. Yüzü olan herkes senden biraz uzakta.'],
+      },
+    },
   };
 
   /* ---------- Karışım etkileşimleri (sınıf bazlı, nitel; doz bilgisi yok) ---------- */
@@ -233,6 +261,8 @@
     const A = MADDELER[a].sinif, B = MADDELER[b].sinif;
     const has = (x) => A === x || B === x;
     const bask = (x) => BASKILAYICI.includes(x);
+    if ((a === 'porno' && b === 'bahis') || (a === 'bahis' && b === 'porno')) return { ad: 'İki ekran', uyari: 'Bir sekmede kupon, öbüründe kaçış. Gece ikisine de yetmez, uykuya hiç kalmaz.', saglik: -1, mood: -3 };
+    if (a === 'porno' || b === 'porno') return { ad: 'Kafayla ekran', uyari: 'Madde muhakemeyi düşürür: gece uzar, sabah ağırlaşır, utanç büyür.', saglik: -1, mood: -3 };
     if (has('davranis')) return { ad: 'Kafayla kupon', uyari: 'Madde muhakemeyi düşürür: kupon büyür, kayıp derinleşir.', saglik: -1, mood: -2 };
     if (has('dissosiyatif') && (bask(A) || bask(B))) return { ad: 'Bilinç kaybı', uyari: 'Ketamin baskılayıcılarla birleşince bilinç kapanır; kusma ve nefes durması riski.', saglik: -7, mood: -2, asiriDoz: 0.12 };
     if (has('dissosiyatif') && has('uyarici')) return { ad: 'Kafa karışıklığı ve kalp yükü', uyari: 'Uyarıcı kopukluğu maskeler, kalp zorlanır.', saglik: -6, mood: -3, kalp: 0.06 };
