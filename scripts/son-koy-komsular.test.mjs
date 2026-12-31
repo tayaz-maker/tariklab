@@ -4,9 +4,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { EVENTS, NPCS } from "../public/games/son-kasaba/data.js";
-import { LIT_EVENTS, LIT_PLACE, LIT_VOICES } from "../public/games/son-kasaba/komsular.js";
+import { LIT_EVENTS, LIT_PEOPLE, LIT_PLACE, LIT_VOICES } from "../public/games/son-kasaba/komsular.js";
 import { applyTownAction, actionInfo, createTown, eventEligible, normalizeTown, validateTown } from "../public/games/son-kasaba/sim.js";
-import { VOICES, nextVoice } from "../public/games/son-kasaba/village/voices.js";
+import { VOICES, nextVoice, wordOf } from "../public/games/son-kasaba/village/voices.js";
+import { face } from "../public/games/son-kasaba/village/faces.js";
 import { PLACES } from "../public/games/son-kasaba/village/plan.js";
 import { askerOf, placeOf } from "../public/games/son-kasaba/village/where.js";
 
@@ -208,6 +209,51 @@ test("the village remembers which way was taken, and Belma Hanım talks about th
     assert.equal(gossip.length, 3);
     for (const v of gossip) assert.ok(lines.has(v[1]), `${name}: Belma Hanım keeps quiet: ${v[1]}`);
   }
+});
+
+test("each neighbour has a card: hidden until they come, true to what was decided, in three languages", async () => {
+  globalThis.window ??= { localStorage: { getItem: () => null, setItem() {} } };
+  globalThis.document ??= { documentElement: { lang: "tr" } };
+  const { neighbourCard, neighbours } = await import("../public/games/son-kasaba/presentation.js");
+  assert.deepEqual(LIT_PEOPLE.map((p) => p.id), PEOPLE);
+  const seen = new Set();
+  for (const p of LIT_PEOPLE) {
+    for (const id of p.faces) assert.match(face(id), /^<svg /, id);
+    for (const key of ["name", "work", "wants", "fears", "item", "secret"]) {
+      assert.equal(p[key].length, 3, `${p.id}.${key}`);
+      for (const text of p[key]) assert.ok(text && text.length <= 150, `${p.id}.${key}: ${text}`);
+      for (const text of p[key].slice(1)) if (key !== "name") assert.doesNotMatch(text.replace(NAMES, ""), /[ğşıİĞŞ]/, text);
+      if (key === "name") continue;
+      assert.ok(!seen.has(p[key][0]), `twice: ${p[key][0]}`);
+      seen.add(p[key][0]);
+      assert.ok(!LIT_VOICES.some((v) => v[1] === p[key][0]), "a card does not repeat what the village says");
+    }
+    assert.ok(Number(/\d+/.exec(p.work[0])[0]) >= 18, `${p.id} is an adult`);
+  }
+  const start = createTown();
+  assert.deepEqual(neighbours(start), [], "nobody stands there before they come");
+  const cards = (s) => Object.fromEntries(neighbours(s).map((one) => [one.p.id, neighbourCard(s, one)]));
+  const secretOf = (who) => LIT_PEOPLE.find((p) => p.id === who).secret[0].replaceAll("'", "&#39;");
+  const ends = {
+    first: play(() => "act").s,
+    second: play((e) => (e.exclusive && !e.after ? "decline" : "act")).s,
+    neither: play((e) => (e.exclusive ? "decline" : "act")).s,
+    refused: play(() => "decline").s,
+  };
+  for (const [name, s] of Object.entries(ends)) {
+    const all = cards(s);
+    assert.deepEqual(Object.keys(all), PEOPLE, `${name}: all six have come`);
+    for (const who of PEOPLE) {
+      assert.equal(all[who].includes(secretOf(who)), name === "first" || name === "second", `${name} ${who}: the secret belongs to a settled matter`);
+      assert.doesNotMatch(all[who], /undefined|null|NaN|\[object/, `${name} ${who}`);
+      assert.ok(wordOf(s, who), `${name} ${who}: something is overheard`);
+    }
+    assert.equal((all.bahadir.match(/is-away/g) || []).length > 0, name === "second", `${name}: Bahadır is away only when the district's team was sent for`);
+  }
+  // a card only reads: the save is the same before and after
+  const before = JSON.stringify(ends.first);
+  cards(ends.first);
+  assert.equal(JSON.stringify(ends.first), before);
 });
 
 test("a neighbour's request can be afforded or says why not, and a game without them still opens", () => {

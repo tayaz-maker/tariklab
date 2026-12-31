@@ -42,6 +42,8 @@ import { HOME_OF, HOST_AT, face } from "./village/faces.js";
 import { HOUSE, PART_ICONS, PLACE_ICONS } from "./village/icons.js";
 import { askerOf, placeOf } from "./village/where.js";
 export { askerOf };
+import { LIT_EVENTS, LIT_PEOPLE, LIT_PLACE } from "./komsular.js";
+import { wordOf } from "./village/voices.js";
 import { count, filmTitle, monthName, pageNews, reader, say } from "./village/words.js";
 
 /** New sentences carry their Polish with them; older ones are looked up by the site. */
@@ -360,6 +362,36 @@ export function personCard(s, d, short = false) {
   }<div class="talks">${button(s, `talk:${d.id}`, T("Görüş", "Talk", "Porozmawiaj"))}</div></article>`;
 }
 
+/* ---- the literary neighbours: cards read from the save, with nothing of their own to keep ---- */
+const litEvent = (id) => LIT_EVENTS.find((e) => e.id === id);
+/** Where a neighbour stands with you; null as long as they have not come. */
+function standing(s, p) {
+  const id = `lit-${p.id}`,
+    arcs = s.flags?.townArcs || {},
+    at = (x) => s.events.find((e) => e.id === x)?.status;
+  if (arcs[id] === "declined") return { mood: 18, line: T("Sana kırgın", "Hurt by you", "Ma do ciebie żal"), said: litEvent(id).choices[1] };
+  if (arcs[id]) {
+    const way = arcs[`${id}-yol`],
+      ways = LIT_EVENTS.filter((e) => e.exclusive === `${id}-yol`);
+    if (way) {
+      const e = ways.find((e) => e.branch === way),
+        gone = e.id === "lit-bahadir-ilce";
+      return { mood: e.after ? 40 : 78, away: gone, settled: true, said: e.choices[0], line: gone ? T("Şehre döndü", "Back in the city", "Z powrotem w mieście") : T("Köyde, meselesi çözüldü", "In the village, the matter is settled", "We wsi, sprawa załatwiona") };
+    }
+    if (ways.some((e) => at(e.id) === "open")) return { mood: 50, open: true, line: T("Senden cevap bekliyor", "Waiting for your answer", "Czeka na twoją odpowiedź") };
+    return { mood: 60, line: T("Köyde", "In the village", "We wsi"), said: litEvent(id).choices[0] };
+  }
+  return at(id) === "open" ? { mood: 50, open: true, line: T("Kapında", "At your door", "Stoi u twoich drzwi") } : null;
+}
+export const neighbours = (s) => LIT_PEOPLE.flatMap((p) => { const is = standing(s, p); return is ? [{ p, is }] : []; });
+export const neighbourFaces = ({ p, is }) => `<span class="faces">${p.faces.map((id) => face(id, is.mood, { away: is.away })).join("")}</span>`;
+export function neighbourCard(s, one) {
+  const { p, is } = one,
+    word = wordOf(s, p.id),
+    place = BUILDINGS.find((b) => b.id === LIT_PLACE[`lit-${p.id}`]);
+  return `<article class="person is-neighbour${is.away ? " is-away" : ""}" data-neighbour="${p.id}"><header>${neighbourFaces(one)}<div><h3>${h(T(...p.name))}</h3><p>${h(T(...p.work))}</p></div></header><p class="standing">${h(is.line)}${is.away ? "" : `<i aria-hidden="true">·</i><button type="button" class="link" data-place-card="${place.id}">${h(tr(place.name))}</button>`}</p>${word ? `<p class="npc-voice">${h(T(...word))}</p>` : ""}<ul class="about">${fact(T("İster", "Wants", "Chce"), T(...p.wants))}${fact(T("Korkar", "Fears", "Boi się"), T(...p.fears))}${fact(T("Yanında", "Carries", "Ma przy sobie"), T(...p.item))}${is.said ? fact(T("Senin kararın", "Your decision", "Twoja decyzja"), tr(is.said.label)) : ""}${is.settled ? fact(T("Sırrı", "Secret", "Sekret"), T(...p.secret)) : ""}</ul>${is.open ? `<div class="talks"><button type="button" class="act" data-screen="agenda">${T("Talebine bak", "See the request", "Zobacz prośbę")}</button></div>` : ""}</article>`;
+}
+
 /* ---- where it is heading ---- */
 // Where the village is heading if the campaign closed today, and how far it is
 // from the best ending. The endings are computed from public numbers, so the
@@ -600,7 +632,7 @@ export function townPanel(s) {
     }).join(
       "",
     )}</div><p>${npcOf(s, "elif").present ? T("Öğretmen Elif köyde.", "Teacher Elif is in the village.", "Nauczycielka Elif jest we wsi.") : T("Öğretmen Elif ayrıldı; okulu onarıp açarsan geri döner.", "Teacher Elif has left; repair and reopen the school to bring her back.", "Nauczycielka Elif wyjechała; napraw i otwórz szkołę, a wróci.")}</p>`;
-  if (screen === "people") return `<h2>${T("Köyün insanları", "The people of the village", "Ludzie ze wsi")}</h2><div class="town-grid">${NPCS.map((d) => personCard(s, d)).join("")}</div>`;
+  if (screen === "people") return `<h2>${T("Köyün insanları", "The people of the village", "Ludzie ze wsi")}</h2><div class="town-grid">${NPCS.map((d) => personCard(s, d)).join("")}</div>${neighbours(s).length ? `<h3>${T("Sonradan gelen komşular", "Neighbours who came later", "Sąsiedzi, którzy przyszli później")}</h3><div class="town-grid">${neighbours(s).map((one) => neighbourCard(s, one)).join("")}</div>` : ""}`;
   if (screen === "groups")
     return `<h2>${T("Kim ne istiyor?", "Who wants what?", "Kto czego chce?")}</h2><p class="hint">${t("Her grubun önceliği farklı. Etki ağırlığı genel halk güvenine yansır. İki grubun güveni en az 35 ise üç aylık ortak bakım koalisyonu kurabilirsin. Koalisyon bina yıpranmasını ayda 1 azaltır.", "Each group has different priorities. Influence weights contribute to public trust. Two groups with trust of at least 35 can form a three-month maintenance coalition. A coalition reduces monthly building wear by 1.")}</p><div class="town-grid is-tight">${GROUPS.map((d) => {
       const g = s.groups.find((g) => g.id === d.id);
