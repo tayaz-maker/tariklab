@@ -6,7 +6,8 @@
 //      şerit açılır; sıra hep budur;
 //   4) mevsim kapanınca özet açılır, "Zamanı akıt" saati yürütür; Ayarlar'dan kapatılınca saat durmadan akar;
 //   5) az hareket tercihinde sahne oynamaz, rapor doğrudan açılır;
-//   6) hiçbir boyda yatay taşma, ekrandan çıkan düğme ya da kesilen yazı yoktur (TR, EN, PL).
+//   6) kabartma haritada alınan ilin boyası rapor kapandıktan sonra, görünür yerde yayılır ve sonunda durur;
+//   7) hiçbir boyda yatay taşma, ekrandan çıkan düğme ya da kesilen yazı yoktur (TR, EN, PL).
 // Kullanım: node scripts/fetret-ilerleme-browser.mjs [--serve public] [--shots <klasör>]
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
@@ -234,5 +235,49 @@ for (const b of boylar) {
   console.log("Az hareket ve kapalı özet: sahne yok, rapor doğrudan, saat mevsim sonunda durmuyor.");
 }
 await tarayici.close();
+
+// 6) Kabartma harita: fetih boyası raporun altında geçip gitmez; pencere kapanınca eski sahibinin renginden başlayıp yayılır.
+{
+  const gl = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined, args: ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const p = await gl.newPage({ viewport: { width: 1024, height: 768 }, locale: "tr-TR" });
+  const hatalar = [];
+  p.on("console", (m) => m.type() === "error" && hatalar.push(m.text()));
+  p.on("pageerror", (h) => hatalar.push(h.message));
+  await p.addInitScript(() => localStorage.setItem("fetret.harita.gorunum", JSON.stringify({ su: false })));
+  await p.goto(`${kok}?sehzade=mehmed&mod=tarihi&tohum=a1&dil=tr&harita=gl`);
+  await p.waitForFunction(() => document.querySelector(".harita-tuval")?.dataset.cizim === "kabartma", null, { timeout: 90000 });
+  await p.evaluate(() => {
+    const { A } = window.__fetretV2;
+    for (let i = 0; A.bekleyenKarar() && i < 9; i++) A.kararVer(A.bekleyenKarar().secenekler[0].id);
+    A.oyna(A.ilEmirleri("ankara")[0].ham);
+    for (let i = 0; i < 40 && !document.querySelector('[data-is="gecis"]').getClientRects().length; i++) {
+      for (let k = 0; A.bekleyenKarar() && k < 9; k++) A.kararVer(A.bekleyenKarar().secenekler[0].id);
+      A.ilerle();
+    }
+  });
+  await p.keyboard.press("Enter");
+  await p.locator('[data-is="pencere"][data-tur="savas"]').waitFor();
+  const fetih = () => document.querySelector(".harita-tuval").__sahne().kabartma.fetih;
+  await p.waitForFunction(`!(${fetih})().length`, null, { timeout: 60000 }); // raporun altında geçen ilk yayılma bitti
+  await p.locator('[data-is="savas-devam"]').click();
+  const paylar = await p.evaluate(async (oku) => {
+    const fetih = new Function(`return (${oku})()`);
+    const l = [];
+    const son = performance.now() + 60000;
+    while (performance.now() < son) {
+      const f = fetih().find((x) => x.id === "ankara");
+      if (f) l.push(f.pay);
+      else if (l.length) return l;
+      await new Promise((t) => requestAnimationFrame(t));
+    }
+    return null;
+  }, String(fetih));
+  assert.ok(paylar?.length >= 2, `pencere kapanınca Ankara'nın boyası yayılır ve biter (${paylar})`);
+  assert.ok(paylar[0] < 0.35 && paylar.every((x, i) => !i || x >= paylar[i - 1]), `boya baştan başlar ve geri gitmez (${paylar.map((x) => x.toFixed(2))})`);
+  if (cikti) await p.screenshot({ path: resolve(cikti, "1024x768-tr-kabartma.png") });
+  assert.deepEqual(hatalar, []);
+  await gl.close();
+  console.log(`Kabartma: Ankara'nın boyası rapor kapanınca yayıldı (${paylar.length} kare).`);
+}
 sunucu.close();
 console.log("FETRET ilerleme tarayıcı testi geçti.");

@@ -4098,6 +4098,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       if (!azHareketTercihi()) {
         canli.efekt = canli.efekt.filter((e) => !(e.tur === "fetih" && parlayan.includes(e.il)));
         parlayan.forEach((il, i) => efektEkle("fetih", il, sonDurum.bolgeler[il]?.sahip ?? null, 380 + i * 160));
+        KB?.fetihYinele(parlayan, 380);
       }
       canliIste();
     },

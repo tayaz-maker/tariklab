@@ -506,6 +506,7 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
   const KARE = { cizim: 0, boya: 0 };
 
   const fetihler = new Map();
+  const sonFetih = new Map(); // il → son fetih boyası: pencere kapanınca harita oraya kayar, boya görünür yerde yeniden yayılır
   const cepheVer = (u, f, yon = 1) => gl.uniform4f(u.uFetih, f.cx, f.cy, f.yaricap, yon);
   const cepheSil = (u) => gl.uniform4f(u.uFetih, 0, 0, 0, 0);
   function fetihAdimi(t) {
@@ -549,10 +550,9 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     if (m.mod !== "siyasi" || M.mod !== "siyasi" || !ayar.gecis) fetihler.clear();
     else for (const [id, gelis] of Object.entries(m.fetih)) {
       const eski = M.boyalar[id] ?? { r: [0, 0, 0], g: 0 };
-      fetihler.set(id, {
-        ...murekkep(gelis, id, H.sinirlar, sinirNoktalari, bolgeHalkalari[id]),
-        bas: performance.now(), eski, sinirlar: M.sinirlar,
-      });
+      const f = { ...murekkep(gelis, id, H.sinirlar, sinirNoktalari, bolgeHalkalari[id]), bas: performance.now(), eski, sinirlar: M.sinirlar };
+      fetihler.set(id, f);
+      sonFetih.set(id, f);
     }
     M = m;
     const yeni = new Uint8Array(palet.length);
@@ -1329,6 +1329,17 @@ export async function kabartmaKur({ kanvas, H, T, adres, zorla = false, kayip = 
     maketler: maketleriVer,
     ciz,
     kirli: () => kirli,
+    /** Savaş raporu kapanınca: raporun altında geçen fetih boyası `gecikme` ms sonra yeniden yayılır (her fetih bir kez). */
+    fetihYinele(iller, gecikme = 0) {
+      if (!ayar.gecis || M.mod !== "siyasi") return;
+      for (const id of iller) {
+        const f = sonFetih.get(id);
+        if (!f) continue;
+        sonFetih.delete(id);
+        fetihler.set(id, { ...f, bas: performance.now() + gecikme, yaricap: 0 });
+        kirli = true;
+      }
+    },
     kirlet: () => (kirli = true),
     mevsimVer: (gun) => (ton = mevsimTonu(mevsimGunu(gun))),
     karVer: (k) => {
