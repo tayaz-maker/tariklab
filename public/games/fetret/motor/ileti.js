@@ -29,7 +29,9 @@ const EKLER = {
 
 /** Kalıbı doldurur. `{ad}` değeri yazar; `{ad__ek}` (yalnız Türkçe) değere hâl ekini getirir. */
 export function iletiDoldur(kalip, p = {}) {
-  return String(kalip).replace(/\{([a-zA-Z_][a-zA-Z0-9]*)(?:__([a-z]+))?\}/g, (tam, ad, ek) => {
+  const metin = String(kalip);
+  if (!metin.includes("{")) return metin;
+  return metin.replace(/\{([a-zA-Z_][a-zA-Z0-9]*)(?:__([a-z]+))?\}/g, (tam, ad, ek) => {
     const deger = p[ad];
     if (deger === undefined || deger === null) return tam;
     if (!ek) return String(deger);
@@ -63,17 +65,20 @@ export function iletiAc(m) {
  * (sayı ya da metin); oyun durumu her an düz JSON kalır.
  */
 export function ileti(k, p = null) {
-  const temiz = p ? Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined && v !== null)) : null;
+  if (!p) return { metin: iletiMetni(k), m: { k } };
   // Değer başka bir ileti olabilir (`ileti(...)` sonucu): Türkçe metni kalıba girer, kaydına `{ k, p }` yazılır.
   const turkce = {};
   const kayit = {};
-  for (const [ad, v] of Object.entries(temiz ?? {})) {
+  let dolu = false;
+  for (const [ad, v] of Object.entries(p)) {
+    if (v === undefined || v === null) continue;
+    dolu = true;
     const icIleti = v && typeof v === "object" && typeof v.metin === "string" && v.m;
     turkce[ad] = icIleti ? v.metin : v;
     kayit[ad] = icIleti ? v.m : v;
   }
   const metin = iletiMetni(k, turkce);
-  return { metin, m: Object.keys(kayit).length ? { k, p: kayit } : { k } };
+  return { metin, m: dolu ? { k, p: kayit } : { k } };
 }
 
 /** İletiyi `{ tamam: false, hata, hataM }` biçiminde döndürür (eylem reddi). */
