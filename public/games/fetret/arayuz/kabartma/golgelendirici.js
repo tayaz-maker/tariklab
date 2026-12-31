@@ -405,6 +405,7 @@ layout(location = 0) in vec3 aP;
 layout(location = 1) in vec3 aN;
 layout(location = 2) in vec4 aR;    // renk; a: güç rengi payı
 layout(location = 3) in vec4 aYer;  // harita x, y; dönüş; ölçek
+layout(location = 5) in float aYukselme;
 layout(location = 4) in vec4 aEk;   // güç rengi; oynama evresi
 uniform mat4 uPV;
 uniform float uGolge;
@@ -412,6 +413,7 @@ uniform float uZaman;
 out vec3 vN;
 out vec3 vR;
 out float vZ;
+flat out float vDuman;
 void main() {
   float c = cos(aYer.z), s = sin(aYer.z);
   vec3 p = aP;
@@ -419,7 +421,7 @@ void main() {
   float kumas = step(0.75, aR.a) * smoothstep(0.02, 0.4, abs(p.x));
   p.y += kumas * sin(uZaman * 4.0 + p.x * 9.0 + aEk.w * 6.28) * 0.05;
   vec2 q = vec2(p.x * c - p.y * s, p.x * s + p.y * c) * aYer.w;
-  float z = p.z * aYer.w;
+  float z = p.z * aYer.w * aYukselme;
   vec2 m = aYer.xy + q;
   float taban = yukseklik(aYer.xy);
   if (uGolge > 0.5) {
@@ -427,7 +429,8 @@ void main() {
     gl_Position = uPV * vec4(m, taban + 0.06, 1.0);
   } else gl_Position = uPV * vec4(m, taban + z, 1.0);
   vN = vec3(aN.x * c - aN.y * s, aN.x * s + aN.y * c, aN.z);
-  float a = aR.a;
+  vDuman = abs(aR.a - 64.0 / 255.0) < 0.001 ? 1.0 : 0.0;
+  float a = vDuman > 0.5 ? 0.0 : aR.a;
   vR = mix(aR.rgb, aEk.rgb, step(0.25, a) * (1.0 - step(0.7, a)) + step(0.95, a));
   vZ = p.z;
 }`;
@@ -435,12 +438,18 @@ export const MAKET_FS = `${BAS}${RENK}
 in vec3 vN;
 in vec3 vR;
 in float vZ;
+flat in float vDuman;
 out vec4 o;
 uniform float uGolge;
 uniform float uAlfa;
 void main() {
   if (uGolge > 0.5) {
     o = vec4(0.02, 0.015, 0.03, 0.34 * uAlfa);
+    return;
+  }
+  if (vDuman > 0.5) {
+    float a = uAlfa * 0.64 * (1.0 - smoothstep(0.06, 1.4, vZ));
+    o = vec4(vR * a, a);
     return;
   }
   vec3 n = normalize(vN);

@@ -1,5 +1,7 @@
 // FETRET kabartma haritası: oyunun durumundan sahne modeli (sahne.js `durum` girdisi). Hesap harita-tuval.js'in düz harita
 // için kurduğu modellerden çıkar (sınır türleri, ekler, işaretler): iki harita aynı şeyi söyler, yalnız çizimleri ayrıdır.
+import { sehirKur } from "./sehir.js";
+import { carpismaKur, orduMaket, yuruyenOrdular } from "./ordu.js";
 import { gelisleriIzle } from "./fetih.js";
 import { DUZEY, MAKET_BAS } from "./sahne.js";
 
@@ -34,6 +36,7 @@ const sayilas = (s) => {
  */
 export function modelKur(B) {
   const { H, veri, G, ciz } = B;
+  const carpismaOku = carpismaKur();
   const gelisler = gelisleriIzle();
   const adaSahibi = H.adalar.map((a) => a.sahip ?? null);
 
@@ -113,14 +116,25 @@ export function modelKur(B) {
       }
     }
     const maketler = [];
-    const maket = (tur, x, y, boy, guc, o = {}) => maketler.push({ tur, x, y, boy, don: 0, renk: taban(guc ? B.renk(guc) : [190, 180, 160]), evre: (sayilas(`${tur}${x}`) % 100) / 100, ...o });
+    const ekleyici = (liste) => (tur, x, y, boy, guc, o = {}) => liste.push({ tur, x, y, boy, don: 0, renk: taban(guc ? B.renk(guc) : [190, 180, 160]), evre: (sayilas(`${tur}${x}`) % 100) / 100, ...o });
+    const maket = ekleyici(maketler);
+    const kusatmalar = new Map(ordular.filter((o) => o.tur === "kusatma").map((o) => [o.il, o]));
+    // The flat map can keep the same marker signature after construction.
+    // Refresh just these instances in that case, leaving type and label caches intact.
+    const ayrinti = (d) => {
+      const ekler = [];
+      const ek = ekleyici(ekler);
+      for (const id of veri.bolgeSirasi) sehirKur(ek, id, d.bolgeler[id], ilYazi[id], kusatmalar.get(id));
+      carpismaOku(d, ilYazi, ek);
+      return { ekler, yuruyen: yuruyenOrdular(d, veri, H), gun: d.gun ?? 0, tohum: d.tohum, oyuncu: d.oyuncu };
+    };
     // Şehzade başkentinin üstünde sancağı durur; öteki şehirlerin yanında sahibinin bayrağı dalgalanır.
     for (const id of veri.bolgeSirasi) {
       const b = durum.bolgeler[id];
       const { x, y, payitaht, kasaba: kucuk, maket: boy } = ilYazi[id];
       maket(payitaht ? "payitaht" : kucuk ? "kasaba" : "sehir", x, y, boy, b.sahip, { don: payitaht ? 0 : ((sayilas(id) % 7) - 3) * 0.12, leke: payitaht ? 1.75 : 1.6 });
       if (b.sahip && !b.asi && !sancakli.has(id)) maket("bayrak", x, y, boy * 0.95, b.sahip, { yan: [0.95, -0.5, boy] });
-      if (Math.round(b.kale) >= 3) maket("kale", x, y, boy * (Math.round(b.kale) >= 4 ? 0.92 : 0.76), b.sahip, { yan: [-1.45, -0.75, boy] });
+      if (Math.round(b.kale) >= 3) maket("kale", x, y, boy * (Math.round(b.kale) >= 4 ? 0.92 : 0.76), b.sahip, { yan: [-1.45, -0.75, boy], yapi: `${id}|kale|${Math.round(b.kale)}` });
     }
     if (istanbul) maket("istanbul", istanbul.x, istanbul.y, BOY.istanbul, "bizans", { leke: 1.7 });
     for (const [id, g] of Object.entries(G.GUC)) {
@@ -135,7 +149,7 @@ export function modelKur(B) {
       const boy = o.il ? (ilYazi[o.il]?.maket ?? BOY.sehir) : BOY.baskent;
       if (o.tur === "kusatma") {
         ekle(o, "kusatma", `kusatma|${o.il}|${Math.round(o.oran * 100)}`, { kat: 2, sec: { il: o.il } });
-        maket("mancinik", o.x, o.y, boy * 0.85, o.kim, { yan: [-1.5, 0.85, boy], don: -0.45 });
+        maket("mancinik", o.x, o.y, boy * 0.85, o.kim, { yan: [-1.8, 1.35, boy], don: -0.45 });
         maket("mancinik", o.x, o.y, boy * 0.85, o.kim, { yan: [1.75, 0.95, boy], don: 3.6 });
         continue;
       }
@@ -151,7 +165,7 @@ export function modelKur(B) {
       // Yakında ordunun ordugâhı şehrin doğusunda kurulur, kalkanı ordugâhın üstünde durur.
       const yan = [1.95 + (n % 3) * 1.55, -0.15 + Math.floor(n / 3) * 1.4, boy];
       ekle({ ...o, dx: 0 }, "ordu", `${a}|ust`, { kat: 3, sec, maketli: true, yan, z: 1.0, kutu: [-13, -35, 13, 2] });
-      maket("otag", o.x, o.y, BOY.otag * (o.surgun ? 0.8 : 1), o.p, { yan, leke: 1.7 });
+      maket(orduMaket("otag", durum.sehzadeler[o.p]?.asker ?? o.asker), o.x, o.y, BOY.otag * (o.surgun ? 0.8 : 1), o.p, { yan, leke: 1.7 });
     }
     for (const o of ahitler) ekle(o, "ahit", `ahit|${o.q}|${o.kalan}|${o.ittifak ? 1 : 0}`, { kat: 2, bas: 0 });
 
@@ -178,6 +192,8 @@ export function modelKur(B) {
       isaretler: l,
       armalar,
       maketler,
+      ayrinti,
+      ilk: ayrinti(durum),
     };
   };
 }
