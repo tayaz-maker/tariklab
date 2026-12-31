@@ -55,8 +55,9 @@
       </div>
       <div id="menu-nick" class="stack" hidden>
         <h2 class="menu-bas">Tabelaya adını yaz</h2>
-        <label class="dim" for="lakap">Lakap · semt Avlu Semti</label>
+        <label class="dim" for="lakap">Lakabın</label>
         <input id="lakap" maxlength="16" placeholder="Adsız" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next">
+        <div id="yurt-secim" class="yurt"></div>
         <div class="menu-acts">
           <button type="button" class="btn primary" data-act="menu" data-go="origin">Devam</button>
           <button type="button" class="btn ghost" data-act="menu" data-go="home">Vazgeç</button>
@@ -128,6 +129,7 @@
       <p class="tag">Kısaca, sade bir dille.</p>
 
       <h3>Oyun ne anlatıyor</h3>
+      <p>Avlu Semti'ni Türkiye'nin on iki şehrinden birinde, istediğin semte kurarsın. Kabadayı olunca kendi şehrinin öbür semtleri ve en yakın iki şehir açılır; sonra her kademede üç şehir daha. Haftada bir yola çıkarsın: semt tutmaya ya da gönül almaya.</p>
       <p>Avlu Semti'nde adsız başlıyorsun. İş yapa yapa ad kazanır, adla adam toplar, adamla sokak tutarsın. Her iş iz bırakır: dosyan büyür, polis yaklaşır. Amaç mahallede yükselirken dosyayı şişirmemek.</p>
 
       <h3>Bir gün nasıl geçer</h3>
@@ -191,6 +193,7 @@
 <script src="../shared/depth-framework.js"></script>
 <script src="content.js"></script>
 <script src="network.js"></script>
+<script src="ulke.js"></script>
 <script src="map-model.js"></script>
 <script src="map-view.js"></script>
 <script src="portre.js"></script>
@@ -266,6 +269,7 @@
     { id: "takvim", label: "Takvim", ico: "takvim" },
     { id: "adamlar", label: "Adamlar", ico: "adamlar" },
     { id: "harita", label: "Harita", ico: "harita" },
+    { id: "ulke", label: "Türkiye", ico: "ulke" },
     { id: "isler", label: "İşler", ico: "isler" },
     { id: "pazar", label: "Pazar", ico: "pazar" },
     { id: "emlak", label: "Emlak", ico: "emlak" },
@@ -546,7 +550,7 @@
     if (S.flags.oyunSonu && ["menu", "slot", "copy", "load", "silok", "yardim-ac", "yardim-kapat", "save", "nav", "navdetay", "side", "new-confirm", "new-cancel"].indexOf(code) < 0) return "Bu hayatın defteri kapandı.";
     if(S.flags.oyunSonu&&code==="nav")return "Bu hayat sona erdi; sonuç ve menü açık.";
     if (UI.sahne && ["job-emir", "job-tamam", "rnd-karar", "sahne-hizli", "save", "yardim-ac", "yardim-kapat", "side"].indexOf(code) < 0) return "Önce açık sahneyi tamamla.";
-    if (p.id && ["inbox", "nav", "cal", "man", "street", "semt-ac", "semt-git", "org-ata", "org-bosalt", "sehir-ac", "sehir-kapat"].indexOf(code) < 0) {
+    if (p.id && ["inbox", "nav", "cal", "man", "street", "semt-ac", "semt-git", "org-ata", "org-bosalt", "sehir-ac", "sehir-kapat", "ulke-sec", "ulke-il", "ulke-tut", "ulke-git", "yurt-sec", "yurt-il", "yurt-kur"].indexOf(code) < 0) {
       var paper = inboxBy(p.id);
       if (paper && paper.kapali) return "Bu kâğıt zaten kapandı.";
     }
@@ -598,6 +602,7 @@
     if (code === "front-sec") {if(muhtarKilit()) return "Önce muhtarın desteği gerekli.";if(S.flags.aklamaFront===p.id) return "Bu paravan zaten açık.";if(!AKLAMA_FRONT[p.id]||S.kasa<AKLAMA_FRONT[p.id].masraf) return "İlk haftanın masrafı kasada bulunmalı.";}
     if (code === "semt-ac") { if (!stageAt("agabey")) return "Ağabey olmadan mahalle açılmaz."; var sem=semtBy(p.id); if(!sem||sem.id==="avlu") return "Bu mahalle zaten açık."; if(sem.acik) return "Bu mahalle zaten açık."; if(p.id==="esik"&&!semtBy("kuzey").acik) return "Önce Kuzey Avlu açılır."; if(ownN()<3) return "Önce Avlu Semti'nde üç sokak tut."; if(S.kasa<sem.bedel) return "Kasada ₺"+sem.bedel.toLocaleString("tr-TR")+" gerekli."; }
     if (code === "semt-git") { var gz=semtBy(p.id); if(!gz||!gz.acik||gz.id==="avlu") return "Açık bir mahalle seç."; if(gz.visitWeek===S.week) return "Bu hafta o mahalleye gidildi."; if(S.kasa<5000) return "Kasada ₺5.000 gerekli."; }
+    if (code === "ulke-tut" || code === "ulke-git") return ulkeSebep(code, p);
     if (code === "org-ata") { if(!stageAt("agabey")) return "Alt ekip ağabeylikte açılır."; if(["sokak","kasa","goz"].indexOf(p.id)<0) return "Böyle bir masa yok."; var lead=manBy(p.kind); if(!canManage(lead)) return "Bu adam masaya oturamaz."; }
     if (code === "org-bosalt") { if(!stageAt("agabey")) return "Alt ekip ağabeylikte açılır."; if(!ensureGenisleme().crews.some(function(c){return c.role===p.id;})) return "Bu masa zaten boş."; }
     if (code === "sehir-ac") { var sh=ensureGenisleme().sehir; if(!stageAt("baba")) return "Şehir masası baba kademesinde açılır."; if(!acikSemtSayisi()) return "Önce bir mahalle daha aç."; if(sh.acik) return "Masa zaten açık."; if(S.kasa<25000) return "Kasada ₺25.000 gerekli."; }
@@ -1130,7 +1135,73 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     return ensureGenisleme().semtler.filter(function (s) { return s.id === id; })[0];
   }
   function acikSemtSayisi() {
-    return ensureGenisleme().semtler.filter(function (s) { return s.id !== "avlu" && s.acik; }).length;
+    return ensureGenisleme().semtler.filter(function (s) { return s.id !== "avlu" && s.acik; }).length + (S.ulke ? ulkeSemtSayisi() : 0);
+  }
+  /* ---- TÜRKİYE: başka semtler, başka şehirler. Kurallar ve harita ulke.js'te ---- */
+  function ulkeDurum() {
+    if (!S.ulke) S.ulke = window.RaconUlke.normalize(null);
+    return S.ulke;
+  }
+  function ulkeSemtSayisi() {
+    return Object.keys(ulkeDurum().tut).length;
+  }
+  function ulkeSebep(code, p) {
+    var U = window.RaconUlke, u = ulkeDurum(), ev = U.ev(u), c = U.sehri(p.id);
+    if (!c) return "Böyle bir semt yok.";
+    if (p.id === ev) return "Burası zaten evin.";
+    var kd = U.kademe(ev, c.id);
+    if (!U.acik(ev, c.id, S.stage)) return { kabadayi: "Bu yol kabadayı olunca açılır.", agabey: "Bu yol ağabey olunca açılır.", baba: "Bu yol baba olunca açılır.", aile_reisi: "Bu yol aile reisi olunca açılır." }[kd];
+    if (code === "ulke-tut") {
+      if (!U.YOLLAR[p.kind]) return "Böyle bir yol yok.";
+      if (u.tut[p.id]) return "Bu semt zaten senin.";
+      if (ownN() < 2) return "Önce Avlu Semti'nde iki sokak tut.";
+    } else if (!u.tut[p.id]) return "Bu semt senin değil.";
+    if (u.yol === S.week) return "Bu hafta yola çıktın; haftaya.";
+    var gerek = U.yolParasi(ev, p.id) + (code === "ulke-tut" ? U.fiyat(ev, p.id, p.kind) : 0);
+    if (S.kasa < gerek) return "Kasada ₺" + gerek.toLocaleString("tr-TR") + " gerekli.";
+    return "";
+  }
+  /* Yola çıkmak haftanın işidir: yol parası her durumda gider, semtin bedeli ancak iş olunca. */
+  function ulkeTut(id, yol) {
+    var U = window.RaconUlke, u = ulkeDurum(), ev = U.ev(u), c = U.sehri(id), t = U.SEMT[id];
+    var yolPara = U.yolParasi(ev, id), fiyat = U.fiyat(ev, id, yol);
+    u.yol = S.week;
+    cashChange(-yolPara);
+    defter(c.ad + " yolu · " + fmtPara(-yolPara));
+    if (rng() * 100 < U.sans(yol, S.rep)) {
+      var ilk = !c.semt.some(function (x) { return u.tut[x] || x === ev; });
+      cashChange(-fiyat);
+      u.tut[id] = { week: S.week, sadakat: yol === "masa" ? 55 : yol === "al" ? 45 : 35, gidis: S.week };
+      addRep("nam", ilk ? 5 : 3);
+      if (yol === "goz") { addRep("racon", -3); filePressure(5, c.ad + " işi"); }
+      defter(t.ad + " tutuldu · " + fmtPara(-fiyat));
+      pushInbox(t.ad + " senin.", { al: "Para masaya kondu, " + t.reis + " anahtarı bıraktı.", masa: t.reis + " çayını bitirdi, elini uzattı. Söz kesildi.", goz: t.reis + " gece yarısı eşyasını topladı. Karakol da duydu." }[yol] + " " + c.ad + " defterine adın yazıldı.", { href: "ulke" });
+    } else {
+      if (yol === "goz") { addRep("nam", -2); filePressure(3, c.ad + " işi"); } else addRep("saygi", -1);
+      pushInbox(c.ad + " yolu boşa gitti.", yol === "goz" ? t.reis + " yerinden kıpırdamadı. Sokak güldü, karakol yazdı." : t.reis + " çayı bitirdi, kalktı. Söz çıkmadı.", { href: "ulke" });
+    }
+  }
+  function ulkeGit(id) {
+    var U = window.RaconUlke, u = ulkeDurum(), t = u.tut[id], yolPara = U.yolParasi(U.ev(u), id);
+    u.yol = S.week;
+    cashChange(-yolPara);
+    t.gidis = S.week;
+    t.sadakat = clamp(t.sadakat + 12, 0, 100);
+    defter(U.SEMT[id].ad + " uğrandı · " + fmtPara(-yolPara));
+  }
+  function ulkeHafta() {
+    if (!window.RaconUlke) return;
+    var U = window.RaconUlke, u = ulkeDurum();
+    U.hafta(u, !!crewOfRole("sokak")).forEach(function (o) {
+      var t = U.SEMT[o.id];
+      if (o.koptu) {
+        addRep("nam", -2);
+        pushInbox(t.ad + " elden gitti.", "Uzun süre uğramadın, kimse adını anmaz oldu. " + t.reis + " geri döndü.", { href: "ulke" });
+      } else if (o.pay) {
+        cashChange(o.pay, true);
+        defter(t.ad + " payı · +" + o.pay);
+      }
+    });
   }
   function crewOfRole(role) {
     var row = ensureGenisleme().crews.filter(function (c) { return c.role === role; })[0];
@@ -1183,6 +1254,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       g.semtler.forEach(function (s) { if (s.acik && s.id !== "avlu") s.sadakat = clamp(s.sadakat + 1, 0, 100); });
     }
     if (S.flags.gozIndirim || g.sehir.acik) recalcDosya();
+    ulkeHafta();
   }
   function canonStreets() {
     return [
@@ -1198,6 +1270,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     var cs = canonStreets();
     return {
       kind: "racon_v1",
+      ulke: window.RaconUlke.normalize(null),
       week: 1,
       day: 1,
       stage: "serseri",
@@ -1282,6 +1355,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       rivals: arr(raw.rivals, b.rivals),
       streets: arr(raw.streets, b.streets),
       ag: window.RaconAg.normalize(raw.ag),
+      ulke: window.RaconUlke.normalize(raw.ulke),
       cops: arr(raw.cops, []),
       calendar: arr(raw.calendar, []),
       jobs: arr(raw.jobs, []).map(migrateJob),
@@ -1505,6 +1579,9 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     S.debt = o.debt || 0;
     S.men = S.men.filter(function (m) { return o.men.indexOf(m.id) >= 0; });
     S.inbox = [{ id: "in_1", title: o.paper, body: o.body, week: 1, read: false }];
+    S.ulke = window.RaconUlke.normalize({ yurt: UI.yurt || "eyup" });
+    var huy = window.RaconUlke.SEMT[window.RaconUlke.ev(S.ulke)].huy, ek = window.RaconUlke.HUY[huy].ek;
+    if (huy === "kasa") { S.kasa += ek; cashNormalize(S); } else S.rep[huy] = clamp(S.rep[huy] + ek, 0, 100);
     UI.originId = id;
   }
   function fillNight() {
@@ -4581,7 +4658,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
   }
   var NAV_GRUP = [
     { ad: ["Bugün", "Today", "Dziś"], ids: ["olaylar", "takvim"] },
-    { ad: ["Mahalle", "The block", "Dzielnica"], ids: ["isler", "hayat", "mahalleler"], tel: true },
+    { ad: ["Mahalle", "The block", "Dzielnica"], ids: ["isler", "hayat", "ulke"], tel: true },
     { ad: ["Kadro", "The crew", "Ekipa"], ids: ["adamlar", "ekip", "husumet"] },
     { ad: ["Defter", "The ledger", "Księga"], ids: ["emniyet", "siralama", "masa"] }
   ];
@@ -4622,8 +4699,8 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     app.classList.toggle("nav-kisa", m === "kisa");
   }
   function raconNavLabel(n) {
-    var names = {olaylar:"Events",takvim:"Calendar",adamlar:"Crew",harita:"Map",isler:"Jobs",pazar:"Market",emlak:"Property",hayat:"Life",emniyet:"Police",husumet:"Rivalry",kasa:"Cash",siralama:"Rankings",mahalleler:"Districts",ekip:"Subcrew",aklama:"Laundering",savci:"Prosecutor",masa:"Desk",hanedan:"Dynasty",rehber:"Contacts",arac:"Garage",kumar:"Gambling"};
-    var polish = {olaylar:"Wydarzenia",takvim:"Kalendarz",adamlar:"Ekipa",harita:"Mapa",isler:"Roboty",pazar:"Targ",emlak:"Lokale",hayat:"Życie",emniyet:"Policja",husumet:"Rywalizacja",kasa:"Kasa",siralama:"Ranking",mahalleler:"Dzielnice",ekip:"Podekipa",aklama:"Pranie pieniędzy",savci:"Prokurator",masa:"Biurko",hanedan:"Dynastia",rehber:"Kontakty",arac:"Garaż",kumar:"Hazard"};
+    var names = {olaylar:"Events",takvim:"Calendar",adamlar:"Crew",harita:"Map",isler:"Jobs",pazar:"Market",emlak:"Property",hayat:"Life",emniyet:"Police",husumet:"Rivalry",kasa:"Cash",siralama:"Rankings",mahalleler:"Districts",ulke:"Country",ekip:"Subcrew",aklama:"Laundering",savci:"Prosecutor",masa:"Desk",hanedan:"Dynasty",rehber:"Contacts",arac:"Garage",kumar:"Gambling"};
+    var polish = {olaylar:"Wydarzenia",takvim:"Kalendarz",adamlar:"Ekipa",harita:"Mapa",isler:"Roboty",pazar:"Targ",emlak:"Lokale",hayat:"Życie",emniyet:"Policja",husumet:"Rywalizacja",kasa:"Kasa",siralama:"Ranking",mahalleler:"Dzielnice",ulke:"Kraj",ekip:"Podekipa",aklama:"Pranie pieniędzy",savci:"Prokurator",masa:"Biurko",hanedan:"Dynastia",rehber:"Kontakty",arac:"Garaż",kumar:"Hazard"};
     if (dilKodu() === "pl") return polish[n.id] || n.label;
     return raconText(n.label, names[n.id]);
   }
@@ -4775,6 +4852,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     emlak: ["Dilsiz Çatı, ahşap evler", "Dilsiz Çatı, the timber houses", "Dilsiz Çatı, drewniane domy"], hayat: ["Son Kepenk, rıhtım", "Son Kepenk, the quay", "Son Kepenk, nabrzeże"],
     emniyet: ["Karakolun önü", "Outside the station", "Przed komisariatem"], husumet: ["Kül Merdiven, lokalin kapısı", "Kül Merdiven, the club door", "Kül Merdiven, drzwi lokalu"],
     kasa: ["Bakır Eşik, sarrafın önü", "Bakır Eşik, outside the jeweller", "Bakır Eşik, przed jubilerem"], siralama: ["Çift Kandil, tepe", "Çift Kandil, the hilltop", "Çift Kandil, wzgórze"],
+    ulke: ["Haritanın başı", "Over the map", "Nad mapą"],
     mahalleler: ["Avlu Semti", "Avlu district", "Dzielnica Avlu"], ekip: ["Kahvenin arka odası", "The back room", "Zaplecze kawiarni"], masa: ["Lokalin arka odası", "The club's back room", "Zaplecze lokalu"]
   };
   function ekranOzet() {
@@ -5747,6 +5825,10 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     var districtIncome = expansion.semtler.reduce(function (sum, district) {
       return sum + districtWeeklyPay(district, ownN(), clamp(district.sadakat + managerBonus, 0, 100));
     }, 0);
+    var ulke = ulkeDurum(), ulkeIner = crewOfRole("sokak") ? 1 : 3;
+    districtIncome += Object.keys(ulke.tut).reduce(function (sum, id) {
+      return sum + window.RaconUlke.pay(window.RaconUlke.ev(ulke), id, Math.max(0, ulke.tut[id].sadakat - ulkeIner));
+    }, 0);
     var cityIncome = expansion.sehir.acik ? 1500 : 0;
     var recurring = weeklyPassive() + investmentIncome + districtIncome + cityIncome;
     var rows = S.defter.slice(-10).reverse().map(function (line) {
@@ -5942,6 +6024,79 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     }).join("");
     return '<div class="uc">' + rows + '</div><p class="dim" style="margin-top:14px">Yeni sokak eklenmez. Mahalle, avludaki altı sokağın üstünde sadakat ve pay kaydıdır.</p>';
   }
+  /* Şehir ve semt seçimi: yeni hayatın ilk sayfasında ve eski kayıtta bir kez. */
+  function yurtSecim(harita) {
+    var U = window.RaconUlke, d = dilNo(), id = UI.yurt || (UI.yurt = "eyup"), c = U.sehri(id), t = U.SEMT[id];
+    var dugme = function (act, k, ad, on) {
+      return '<button type="button" class="btn' + (on ? " primary" : "") + '" data-act="' + act + '" data-id="' + k + '" aria-pressed="' + on + '" data-i18n-skip data-pl-skip>' + esc(ad) + "</button>";
+    };
+    return (harita ? '<div class="u-kap" id="u-kap">' + U.ciz({ yurt: id, sec: id, act: "yurt-sec", kapaliYok: true }) + "</div>" : "") +
+      '<p class="dim">' + esc(tx("Avlu Semti nerede? Önce şehir.", "Where does Avlu stand? The city first.", "Gdzie leży Avlu? Najpierw miasto.")) + "</p>" +
+      '<div class="u-sira" id="u-iller">' + U.SEHIR.map(function (x) { return dugme("yurt-il", x.id, x.ad, x === c); }).join("") + "</div>" +
+      '<div class="u-sira">' + c.semt.map(function (x) { return dugme("yurt-sec", x, U.SEMT[x].ad, x === id); }).join("") + "</div>" +
+      '<p class="u-soz">' + esc(t.soz[d]) + " <b>" + esc(U.HUY[t.huy].ad[d]) + "</b></p>";
+  }
+  function dilNo() { return { tr: 0, en: 1, pl: 2 }[dilKodu()] || 0; }
+  function kademeYol(k) {
+    return { kabadayi: tx("kabadayı olunca", "as a tough guy", "jako zabijaka"), agabey: tx("ağabey olunca", "as a big brother", "jako starszy brat"), baba: tx("baba olunca", "as a father", "jako ojciec"), aile_reisi: tx("aile reisi olunca", "as head of the family", "jako głowa rodziny") }[k];
+  }
+  /* Harita dosyası ilk bakışta gelir; gelince yalnız çizim yerine konur, ekran baştan kurulmaz. */
+  function ulkeHaritaKoy() {
+    var kap = document.getElementById("u-kap");
+    if (!kap || window.RaconUlke.hazir()) return;
+    window.RaconUlke.getir().then(function () { UI.menu === "nick" && UI.mode === "menu" ? fillYurt() : S && S.screen === "ulke" && UI.mode === "play" && render(); }, function () {
+      kap.textContent = tx("Harita gelmedi; aşağıdaki listeden seç.", "The map did not arrive; choose from the list below.", "Mapa nie dotarła; wybierz z listy poniżej.");
+    });
+  }
+  function fillYurt() {
+    var kap = document.getElementById("yurt-secim");
+    if (!kap) return;
+    var sira = document.getElementById("u-iller"), sol = sira ? sira.scrollLeft : 0;
+    kap.innerHTML = yurtSecim(true);
+    sira = document.getElementById("u-iller");
+    var on = sira && sira.querySelector && sira.querySelector('[aria-pressed="true"]');
+    if (sira) sira.scrollLeft = sol;
+    if (on && on.offsetLeft != null && (on.offsetLeft < sira.scrollLeft || on.offsetLeft + on.offsetWidth > sira.scrollLeft + sira.clientWidth)) sira.scrollLeft = on.offsetLeft - (sira.clientWidth - on.offsetWidth) / 2;
+    ulkeHaritaKoy();
+  }
+  function drawUlke() {
+    var U = window.RaconUlke, u = ulkeDurum(), d = dilNo();
+    if (!u.yurt) {
+      return '<div class="card"><h3>' + esc(tx("Avlu Semti nerede?", "Where does Avlu stand?", "Gdzie leży Avlu?")) + "</h3><p>" +
+        esc(tx("Türkiye'nin yolları açıldı. Bir kez seçersin: Avlu Semti hangi şehirde, hangi semtte? Başka hiçbir şey değişmez.", "The roads of Türkiye are open. You choose once: in which city and quarter does Avlu stand? Nothing else changes.", "Drogi Turcji są otwarte. Wybierasz raz: w jakim mieście i dzielnicy leży Avlu? Nic innego się nie zmienia.")) + '</p><div class="yurt">' + yurtSecim(true) +
+        '</div><div class="acts"><button type="button" class="btn primary" data-act="yurt-kur">' + esc(tx("Buraya kur", "Set it here", "Umieść tutaj")) + "</button></div></div>";
+    }
+    var ev = u.yurt, id = U.sehri(UI.ulkeSemt) ? UI.ulkeSemt : ev, c = U.sehri(id), t = U.SEMT[id], tut = u.tut[id];
+    var acik = U.acik(ev, c.id, S.stage);
+    var toplam = Object.keys(u.tut).reduce(function (n, k) { return n + U.pay(ev, k, u.tut[k].sadakat); }, 0);
+    var govde;
+    if (id === ev) govde = "<p>" + esc(tx("Evin. Avlu Semti ve altı sokağı burada.", "Home. Avlu and its six streets are here.", "Dom. Tu leży Avlu i jej sześć ulic.")) + "</p>";
+    else if (tut) govde = "<p>" + esc(tx("Senin. " + tut.week + ". haftadan beri.", "Yours since week " + tut.week + ".", "Twoje od tygodnia " + tut.week + ".")) + "</p>" +
+      barrow(tx("Sadakat", "Loyalty", "Lojalność"), tut.sadakat, 100, tut.sadakat < 20 ? "red" : "green") +
+      '<p class="dim">' + esc(tx("Haftalık pay ", "Weekly cut ", "Tygodniowa działka ") + lira(U.pay(ev, id, tut.sadakat)) + tx(" temiz. Sadakat 20'nin altına inerse pay kesilir, sıfırda semt elden gider.", ", clean. Below 20 loyalty the cut stops; at zero the quarter is lost.", ", czysta. Poniżej 20 lojalności działka ustaje; przy zerze tracisz dzielnicę.")) + "</p>" +
+      '<div class="acts"><button type="button" class="btn primary" data-act="ulke-git" data-id="' + id + '">' + esc(tx("Uğra", "Pay a visit", "Odwiedź")) + " · " + lira(U.yolParasi(ev, id)) + "</button></div>" +
+      '<p class="dim">' + esc(tx("Uğrayınca sadakat 12 artar.", "A visit adds 12 loyalty.", "Wizyta dodaje 12 lojalności.")) + "</p>";
+    else if (!acik) govde = '<p class="u-kilit">' + cizIkon("kilit") + " " + esc(c.ad + ": " + kademeYol(U.kademe(ev, c.id)) + tx(" açılır.", " the road opens.", " droga się otworzy.")) + "</p>";
+    else govde = "<p>" + esc(tx("Bugün ", "Held today by ", "Dziś trzyma to ")) + "<b>" + esc(t.reis) + "</b>" + esc(tx(" tutuyor: ", ": ", ": ") + t.isi[d].charAt(0).toLocaleLowerCase(["tr", "en", "pl"][d]) + t.isi[d].slice(1) + ".") + "</p>" +
+      '<p class="dim">' + esc(tx("Haftalık pay ", "Weekly cut ", "Tygodniowa działka ") + lira(U.pay(ev, id, 100)) + tx(". Yol parası ", ". The road costs ", ". Droga kosztuje ") + lira(U.yolParasi(ev, id)) + tx("; iş olmazsa yalnız o gider.", "; if it fails, that is all you lose.", "; gdy się nie uda, tracisz tylko to.")) + "</p>" +
+      '<div class="u-yollar">' + Object.keys(U.YOLLAR).map(function (y) {
+        var yo = U.YOLLAR[y];
+        return '<div><button type="button" class="btn' + (y === "masa" ? " primary" : "") + '" data-act="ulke-tut" data-id="' + id + '" data-kind="' + y + '">' + esc(yo.ad[d]) + " · " + lira(U.fiyat(ev, id, y)) + "</button>" +
+          "<p>" + esc(tx("Şans %" + U.sans(y, S.rep), "Chance " + U.sans(y, S.rep) + "%", "Szansa " + U.sans(y, S.rep) + "%")) + '</p><p class="dim">' + esc(yo.not[d]) + "</p></div>";
+      }).join("") + "</div>";
+    var iller = U.sira(ev).map(function (x) {
+      var ac = U.acik(ev, x.id, S.stage), bende = x.semt.filter(function (k) { return k === ev || u.tut[k]; }).length;
+      return '<button type="button" class="u-il-dugme' + (x === c ? " on" : "") + (ac ? "" : " kilit") + '" data-act="ulke-il" data-id="' + x.id + '" aria-pressed="' + (x === c) + '"><b data-i18n-skip data-pl-skip>' + esc(x.ad) + "</b><span>" +
+        (ac ? bende + " / " + x.semt.length : cizIkon("kilit") + " " + esc(kademeAd(U.kademe(ev, x.id)))) + "</span></button>";
+    }).join("");
+    return '<div class="u-iki"><div class="card u-levha"><div class="u-kap" id="u-kap">' + U.ciz({ yurt: ev, stage: S.stage, tut: u.tut, sec: id, il: UI.ulkeYakin ? c.id : "", act: "ulke-sec" }) + "</div>" +
+      '<div class="u-alt"><button type="button" class="btn ghost" data-act="ulke-yakin">' + esc(UI.ulkeYakin ? tx("Bütün Türkiye", "All of Türkiye", "Cała Turcja") : tx(c.ad + " yakından", c.ad + " up close", c.ad + " z bliska")) + '</button><span class="dim">Natural Earth · GeoNames</span></div></div>' +
+      '<div class="card u-semt"><h3><span data-i18n-skip data-pl-skip>' + esc(t.ad) + '</span> <small data-i18n-skip data-pl-skip>' + esc(c.ad) + "</small></h3><p>" + esc(t.soz[d]) + "</p>" +
+      (c.semt.length > 1 ? '<div class="u-sira">' + c.semt.map(function (k) { return '<button type="button" class="btn' + (k === id ? " on" : "") + '" data-act="ulke-sec" data-id="' + k + '" aria-pressed="' + (k === id) + '" data-i18n-skip data-pl-skip>' + esc(U.SEMT[k].ad) + "</button>"; }).join("") + "</div>" : "") + govde + "</div>" +
+      '<div class="card u-liste"><h3>' + esc(tx("On iki şehir", "Twelve cities", "Dwanaście miast")) + '</h3><p class="dim">' + esc(tx("En yakından en uzağa. Dışarıda " + ulkeSemtSayisi() + " semtin var, haftada " + lira(toplam) + " getirir. " + (u.yol === S.week ? "Bu hafta yola çıktın." : "Bu haftanın yolculuğu duruyor."), "From the nearest to the farthest. Quarters outside: " + ulkeSemtSayisi() + ", " + lira(toplam) + " a week. " + (u.yol === S.week ? "You have been on the road this week." : "This week's trip is still yours."), "Od najbliższego do najdalszego. Dzielnice poza domem: " + ulkeSemtSayisi() + ", " + lira(toplam) + " tygodniowo. " + (u.yol === S.week ? "W tym tygodniu już byłeś w drodze." : "Podróż tego tygodnia wciąż przed tobą."))) + '</p><div class="u-iller">' + iller + "</div></div></div>" +
+      /* Ağabeylikte açılan iki uydurma mahalle de buradan yönetilir; menüde ayrı yer tutmaz. */
+      (navOpen("mahalleler") ? '<h2 class="bas" style="margin-top:20px">' + esc(tx("Avlu'nun yanı başı", "Next door to Avlu", "Tuż obok Avlu")) + "</h2>" + drawMahalleler() : "");
+  }
   function drawMasa() {
     var sh = ensureGenisleme().sehir;
     var govde = sh.acik
@@ -6016,6 +6171,9 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     var acilan = t.kademe === "agabey" ? ["mahalleler", "ekip"] : t.kademe === "baba" ? ["masa"] : [];
     var satir = [];
     if (acilan.length) satir.push([tx("Açıldı", "Opened", "Odblokowano"), acilan.map(function (id) { return raconNavLabel(navBul(id)); }).join(", ")]);
+    var U = window.RaconUlke, uev = U.ev(ulkeDurum());
+    var yollar = U.sira(uev).filter(function (c) { return U.kademe(uev, c.id) === t.kademe; });
+    if (yollar.length) satir.push([tx("Yolu açılan şehir", "Roads now open", "Otwarte drogi"), yollar.map(function (c) { return c.ad; }).join(", ")]);
     if (sofra) satir.push([tx("Sofra", "Your table", "Stół"), tx("haftada " + lira(sofra), lira(sofra) + " a week", lira(sofra) + " tygodniowo")]);
     if (t.geldi.length) satir.push([tx("El öpmeye geldi", "Came to pay respect", "Przyszli z szacunkiem"), t.geldi.join(", ")]);
     if (t.gelmedi.length) satir.push([tx("Gelmedi", "Stayed away", "Nie przyszli"), t.gelmedi.join(", ")]);
@@ -6171,6 +6329,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     if (S.screen === "kasa") return drawKasa();
     if (S.screen === "siralama") return drawSiralama();
     if (["rehber", "arac", "kumar"].indexOf(S.screen) >= 0) return telGovde(S.screen);
+    if (S.screen === "ulke") return drawUlke();
     if (S.screen === "mahalleler") return navOpen("mahalleler") ? drawMahalleler() : drawLocked(S.screen);
     if (S.screen === "ekip") return navOpen("ekip") ? drawEkip() : drawLocked(S.screen);
     if (S.screen === "masa") return navOpen("masa") ? drawMasa() : drawLocked(S.screen);
@@ -6186,6 +6345,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     });
     if (which === "yedek") document.getElementById("yedek-txt").value = exportText();
     if (which === "origin") fillOrigin();
+    if (which === "nick") fillYurt();
     if (which === "nick" && !darMi()) setTimeout(function () { var l = document.getElementById("lakap"); if (l && !l.hidden && l.focus) l.focus(); }, 60);
     UI.menuGiris = true;
   }
@@ -6327,6 +6487,7 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
     drawNav();
     drawSide();
     drawStage();
+    ulkeHaritaKoy();
     drawTelefon();
     if (raconOutcomeHost && raconOutcomeWorld === S) raconMakbuzKoy();
     drawModal();
@@ -6482,6 +6643,22 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       document.getElementById("yardim").hidden = true;
       return;
     }
+    if (code === "yurt-il" || code === "yurt-sec" || code === "ulke-il" || code === "ulke-sec") {
+      var U = window.RaconUlke, il = U.SEHIR.filter(function (x) { return x.id === payload.id; })[0];
+      var hedefSemt = code.slice(-3) === "-il" ? (il ? il.semt[0] : "") : payload.id;
+      if (!U.sehri(hedefSemt)) return;
+      if (code.indexOf("yurt") === 0) {
+        UI.yurt = hedefSemt;
+        if (UI.mode === "menu") { fillYurt(); return; }
+      } else {
+        if (code === "ulke-il" && S.ulke && U.sehri(S.ulke.yurt || "eyup") === il) hedefSemt = S.ulke.yurt || "eyup";
+        UI.ulkeSemt = hedefSemt;
+      }
+      render();
+      // on a phone the quarter's card lies above the list one has just pressed
+      if (code === "ulke-il" && darMi()) document.querySelector(".u-levha")?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      return;
+    }
     if (!S) return;
     if (code === "navdetay" && darMi()) {
       UI.navAcik = !UI.navAcik;
@@ -6536,6 +6713,13 @@ var ROL_PERSON = { berber: "berber", kapici: "kapıcı", kahveci: "kahveci" };
       render();
       return;
     }
+    if (code === "ulke-yakin") { UI.ulkeYakin = !UI.ulkeYakin; render(); return; }
+    if (code === "yurt-kur") {
+      if (S && !ulkeDurum().yurt) { S.ulke.yurt = UI.yurt || "eyup"; delete S.ulke.tut[S.ulke.yurt]; UI.ulkeSemt = S.ulke.yurt; }
+      persist(); render(); return;
+    }
+    if (code === "ulke-tut") { ulkeTut(payload.id, payload.kind); persist(); render(); return; }
+    if (code === "ulke-git") { ulkeGit(payload.id); persist(); render(); return; }
     if (code === "semt-ac") {
       var sem = semtBy(payload.id);
       if (sem && !sem.acik && sem.id !== "avlu" && S.kasa >= sem.bedel) {
