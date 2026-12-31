@@ -110,13 +110,15 @@ async function ac(genislik, yukseklik, dokunmatik, { sorgu = "harita=gl", dil = 
   await p.goto(`http://127.0.0.1:${sunucu.address().port}/games/fetret/arayuz/v2/index.html?sehzade=mehmed&mod=esnek&zorluk=sehzade&tohum=kabartma&dil=${dil}&${sorgu}`, { waitUntil: "load" });
   await p.waitForSelector('[data-is="harita"][data-hazir="1"]', { timeout: 60000 });
   const kapat = p.getByRole("button", { name: /haritaya bak|look at the map|spójrz na mapę/i });
-  await kapat
-    .first()
-    .waitFor({ timeout: 6000 })
-    .then(() => kapat.first().click())
-    .catch(() => {});
   await p.waitForFunction(() => ["kabartma", "duz"].includes(document.querySelector(".harita-tuval")?.dataset.cizim), null, { timeout: 90000 });
   await durul(p);
+  // The first decision can arrive while the relief shaders are compiling.
+  // Never sample the parchment in place of the map.
+  if (await kapat.first().isVisible()) {
+    await kapat.first().click();
+    await kapat.first().waitFor({ state: "hidden" });
+    await durul(p);
+  }
   return { baglam, p, hatalar };
 }
 const biner = (a, b, pay) => a[0] < b[2] - pay && a[2] > b[0] + pay && a[1] < b[3] - pay && a[3] > b[1] + pay;

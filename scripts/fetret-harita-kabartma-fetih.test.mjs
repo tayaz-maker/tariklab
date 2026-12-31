@@ -33,4 +33,3 @@ test("ink travels from the shared edge or city and reaches all disconnected piec
   const yedek = murekkep(yer, "b", [], [], halkalar);
   assert.deepEqual([yedek.cx, yedek.cy], [3, 4]);
 });
-

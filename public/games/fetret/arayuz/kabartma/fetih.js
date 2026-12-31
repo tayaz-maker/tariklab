@@ -50,4 +50,3 @@ export function murekkep({ x, y, nereden }, id, sinirlar, yollar, halkalar) {
   for (const h of halkalar) for (const [u, v] of h) r = Math.max(r, Math.hypot(u / 10 - cx, v / 10 - cy));
   return { cx, cy, r: r + 5 };
 }
-
