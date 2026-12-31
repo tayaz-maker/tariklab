@@ -420,7 +420,7 @@ export function haritaBolumuKur(A, { bildir = () => {}, ilPaneli = null, ilSecil
     if (!nesne) return;
     const g = A.haritaGirdisi();
     if (!g) return;
-    nesne.guncelle(g.durum, { mod: kip, seciliIl, hedefler: g.hedefler, tehdit: g.tehdit });
+    nesne.guncelle(g.durum, { mod: kip, seciliIl, hedefler: g.hedefler, tehdit: g.tehdit, baslangicIlleri: g.baslangicIlleri });
     araclariCiz(g);
   }
 
@@ -464,8 +464,21 @@ export function haritaBolumuKur(A, { bildir = () => {}, ilPaneli = null, ilSecil
 
   return {
     kok,
+    /** Haritanın sahnesi: üstünde açılan şeritler (gecis.js) buraya konur. */
+    sahne,
     kur,
     guncelle,
+    /** Harita kipini değiştirir (Taht yolu penceresindeki "Haritada göster": Fetihler). */
+    kipSec(id) {
+      if (!HM?.HARITA_MODLARI.some((x) => x.id === id)) return;
+      kip = id;
+      guncelle();
+    },
+    /** El değiştiren iller: harita ilkine kayar, illerin çevresi parlar, sancak dikilir. */
+    elDegisti(iller) {
+      const l = iller.filter((il) => A.ilBilgisi(il));
+      if (nesne && l.length) nesne.elDegisti?.(l);
+    },
     /** Panelden il seçimi (sürüm 2): il haritada seçilir, görünüm ona kayar, il kartı açılır. */
     ilSec(id) {
       if (!nesne || !A.ilBilgisi(id)) return;

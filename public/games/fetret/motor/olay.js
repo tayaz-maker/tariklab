@@ -139,6 +139,23 @@ function tekrarUygun(durum, p, kart) {
   return Boolean(kart.tekrar) && durum.gun - son >= (kart.tekrarGun ?? OLAY.tekrarGun);
 }
 
+// The prepared deck is shared across days. Keep its original iteration order
+// and look up cards again when a different deck is supplied (e.g. a scenario).
+const desteler = new WeakMap();
+function olayDestesi(veri) {
+  let d = desteler.get(veri);
+  if (!d || d.sira !== veri.olaySirasi || d.kart !== veri.kart || d.boy !== veri.olaySirasi.length) {
+    const kartlar = veri.olaySirasi.map((id) => veri.kart[id]);
+    d = {
+      kart: veri.kart, sira: veri.olaySirasi, boy: kartlar.length,
+      tetikli: kartlar.filter((k) => k.zorunlu),
+      rastgele: kartlar.filter((k) => k.mtth),
+    };
+    desteler.set(veri, d);
+  }
+  return d;
+}
+
 /**
  * Tetikli olaylar (`olay` + `zorunlu`): koşulu (çoğunlukla bir tarih aralığı) tuttuğu ilk gün, zar atılmadan gelir.
  * Oyuncunun önünde karar beklese de sıraya girer: tarihî bir dönüm noktası kaçmaz. Her şehzadeye bir kez gelir
@@ -148,10 +165,9 @@ export function tetiklileriIsle(durum, veri, { uygunMu, sun }) {
   const cikanlar = [];
   for (const p of veri.sehzadeSirasi) {
     if (!durum.sehzadeler[p].hayatta) continue;
-    for (const id of veri.olaySirasi) {
+    for (const kart of olayDestesi(veri).tetikli) {
       if (durum.sonuc || !durum.sehzadeler[p].hayatta) break;
-      const kart = veri.kart[id];
-      if (!kart.zorunlu || !tekrarUygun(durum, p, kart) || !uygunMu(p, kart)) continue;
+      if (!tekrarUygun(durum, p, kart) || !uygunMu(p, kart)) continue;
       olayKaydet(durum, p, kart.id);
       sun(p, kart);
       cikanlar.push({ kim: p, kart: kart.id });
@@ -173,12 +189,21 @@ export function olaylariIsle(durum, veri, { uygunMu, sun }) {
     if (!s.hayatta) continue;
     // Oyuncunun önünde karar beklerken yeni olay yığılmaz (zar da atılmaz).
     if (p === durum.oyuncu && durum.bekleyen.length) continue;
-    const uygun = veri.olaySirasi
-      .map((id) => veri.kart[id])
-      .filter((k) => k.mtth && tekrarUygun(durum, p, k) && uygunMu(p, k));
-    if (!uygun.length) continue;
-    const z = olayZari(durum);
-    if (z >= olayOlasiligi(uygun.map((k) => k.mtth), olayTavani(durum, p))) continue;
+    // An empty pool consumes no roll. Once the first eligible card is
+    // found the daily roll is certain to be used. A roll above the cap
+    // cannot select any card, regardless of the rest of the pool.
+    let uygun, z, tavan;
+    for (const k of olayDestesi(veri).rastgele) {
+      if (!tekrarUygun(durum, p, k) || !uygunMu(p, k)) continue;
+      if (!uygun) {
+        z = olayZari(durum);
+        tavan = olayTavani(durum, p);
+        if (z >= gunlukOlasilik(tavan)) break;
+        uygun = [];
+      }
+      uygun.push(k);
+    }
+    if (!uygun || z >= olayOlasiligi(uygun.map((k) => k.mtth), tavan)) continue;
     // Olay çıktı: hangisi olduğu ikinci bir olay zarıyla, 1/mtth ağırlığıyla seçilir.
     const agirlik = uygun.map((k) => 1 / k.mtth);
     const toplam = agirlik.reduce((a, b) => a + b, 0);

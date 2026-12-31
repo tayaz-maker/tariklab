@@ -441,25 +441,41 @@
     "ad": "Emir Süleyman",
     "tanitim": "He holds the treasury, the archives and the viziers in Edirne. He can sit at the table with Byzantium and Venice; but to the gazis he is a compromising gentleman, and half of Rumelia really belongs to the march lords.",
     "tarihOzeti": "One of Bayezid's elder sons. After the defeat at Ankara he crossed into Rumelia with the officers of state and ruled from Edirne; in 1403 he made a treaty with Byzantium and the Latins. In 1411 he was defeated by his brother Musa and killed while fleeing; the sources differ on how he was killed.",
-    "sarayTanitimi": "The throne, treasury and viziers of Edirne are at your command, my Prince; yet the march lords look not to your table but to your sword."
+    "sarayTanitimi": "The throne, treasury and viziers of Edirne are at your command, my Prince; yet the march lords look not to your table but to your sword.",
+    "anaHedef": {
+     "ad": "Bayezid's inheritance",
+     "aciklama": "Hold every province and keep all four bars of legitimacy above 45: even while a brother lives, both shores are gathered in one hand."
+    }
    },
    "mehmed": {
     "ad": "Mehmed Çelebi",
     "tanitim": "Starts small among the Turkmen beys of Amasya-Tokat and grows slowly. His patience, his tutor Bayezid Paşa and his steady allies are his greatest capital.",
     "tarihOzeti": "After the battle he withdrew to the Amasya-Tokat region and waged the struggle in Anatolia from there. He defeated his brothers İsa and Musa; after Çamurlu in 1413 he remained the sole ruler and gathered the state together again.",
-    "sarayTanitimi": "The castle of Amasya is small, your patience great, my Prince; the beys of Rum are your neighbours today, your servants tomorrow."
+    "sarayTanitimi": "The castle of Amasya is small, your patience great, my Prince; the beys of Rum are your neighbours today, your servants tomorrow.",
+    "anaHedef": {
+     "ad": "Gather the state",
+     "aciklama": "Hold every province and keep all four bars of legitimacy above 45: even while a brother lives, both shores are gathered in one hand."
+    }
    },
    "musa": {
     "ad": "Musa Çelebi",
     "tanitim": "A landless prince held in another's keeping, captured with his father at Ankara. His cards are the march lords of Rumelia, Wallachia and Sheikh Bedreddin; all or nothing.",
     "tarihOzeti": "He is reported to have been captured with his father at Ankara; as Timur withdrew, he left him with the lord of Germiyan. In 1409 he crossed into Rumelia by way of Wallachia, overthrew Süleyman in 1411 and ruled from Edirne. In 1413 he was defeated by Mehmed and killed.",
-    "sarayTanitimi": "You have neither province nor army, my Prince; but the raiders along the Danube who speak your name are not few."
+    "sarayTanitimi": "You have neither province nor army, my Prince; but the raiders along the Danube who speak your name are not few.",
+    "anaHedef": {
+     "ad": "The throne of both shores",
+     "aciklama": "Hold 36 provinces with Edirne among them: the prince who came back from exile becomes the true master of the country."
+    }
    },
    "isa": {
     "ad": "İsa Çelebi",
     "tanitim": "Bursa is his, but rivals surround him on every side. In history he was the first to fall; to reverse his fate he must knock on the doors of the beyliks and of his elder brother.",
     "tarihOzeti": "He seized Bursa while Timur was still in Anatolia. He was defeated by his brother Mehmed, tried once more with Süleyman's support and was defeated again. The sources differ on the date of his death (between 1403 and 1406).",
-    "sarayTanitimi": "Bursa, your forefathers' throne, is yours, my Prince; so is the shadow of two elder brothers. Who knocks early at a friend's door wins."
+    "sarayTanitimi": "Bursa, your forefathers' throne, is yours, my Prince; so is the shadow of two elder brothers. Who knocks early at a friend's door wins.",
+    "anaHedef": {
+     "ad": "The throne of both shores",
+     "aciklama": "Hold 36 provinces with Bursa among them: the prince who began weakest becomes the true master of the country."
+    }
    }
   },
   "aile": {

@@ -180,9 +180,10 @@ export function etkiParcalari(veri, etki) {
   const p = [];
   if (!etki) return p;
   const n_ = dilIsaretli;
-  if (etki.akce) p.push(parca(t("etki.akce", { n: n_(etki.akce) }), etki.akce));
-  if (etki.asker) p.push(parca(t("etki.asker", { n: n_(etki.asker), adet: etki.asker }), etki.asker));
-  for (const [m, n] of Object.entries(etki.mesruiyet ?? {})) p.push(parca(t("etki.mesruiyet", { alan: t(`mesruiyet.${m}`), n: n_(n) }), n));
+  // `alan`: satırın değiştirdiği kalem (akçe, asker ya da dört destekten biri); yeni arayüz ne işe yaradığını yanına yazar.
+  if (etki.akce) p.push({ ...parca(t("etki.akce", { n: n_(etki.akce) }), etki.akce), alan: "akce" });
+  if (etki.asker) p.push({ ...parca(t("etki.asker", { n: n_(etki.asker), adet: etki.asker }), etki.asker), alan: "asker" });
+  for (const [m, n] of Object.entries(etki.mesruiyet ?? {})) p.push({ ...parca(t("etki.mesruiyet", { alan: t(`mesruiyet.${m}`), n: n_(n) }), n), alan: m });
   for (const [id, n] of Object.entries(etki.sadakat ?? {})) p.push(parca(t("etki.sadakat", { kim: ad(veri, id), n: n_(n) }), n));
   for (const [id, n] of Object.entries(etki.hafiza ?? {})) p.push(parca(t(n > 0 ? "etki.hatir" : "etki.kirginlik", { kim: ad(veri, id), n: n_(n) }), n));
   for (const [b, sahip] of Object.entries(etki.bolge ?? {})) {

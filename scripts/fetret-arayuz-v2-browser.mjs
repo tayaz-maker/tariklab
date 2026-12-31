@@ -110,9 +110,26 @@ async function kapakYaziKontrasti(sayfa) {
   };
 }
 
+/**
+ * Oyuncu gibi geçer: kararı verir, sonuç sayfasında "Devam et"e basar; geçiş sahnesi, savaş raporu ve mevsim özeti
+ * çıktıysa onları da kapatır. Önünde bir şey kalmayınca ya da `sinir` kadar karar verilip sonucu geçilince döner.
+ */
 async function kararlariVer(sayfa, sinir = 8) {
-  for (let i = 0; i < sinir && (await pencereAcik(sayfa)); i++) {
-    await sayfa.locator('[data-is="olay-penceresi"] .v2-secenek:not([disabled])').first().click();
+  let verilen = 0;
+  for (let i = 0; i < 40; i++) {
+    const ne = await sayfa.evaluate(() => {
+      const gorunur = (x) => Boolean(x?.getClientRects().length);
+      if (gorunur(document.querySelector('[data-is="gecis"]'))) return "gecis";
+      if (gorunur(document.querySelector('[data-is="ek-katman"] [data-is="pencere-kapat"]'))) return "pencere";
+      const olay = document.querySelector('[data-is="olay-penceresi"]');
+      return gorunur(olay) ? (olay.dataset.hal === "sonuc" ? "sonuc" : olay.dataset.hal === "son" ? null : "karar") : null;
+    });
+    if (!ne || (ne === "karar" && verilen >= sinir)) return;
+    if (ne === "karar") verilen++;
+    if (ne === "gecis") await sayfa.keyboard.press("Enter");
+    else if (ne === "pencere") await sayfa.locator('[data-is="ek-katman"] [data-is="pencere-kapat"]').click();
+    else if (ne === "sonuc") await sayfa.locator('[data-is="sonuc-devam"]').click();
+    else await sayfa.locator('[data-is="olay-penceresi"] .v2-secenek:not([disabled])').first().click();
     await sayfa.waitForTimeout(60);
   }
 }
@@ -155,8 +172,10 @@ try {
     const odak = () => sayfa.evaluate(() => ({ is: document.activeElement?.dataset.is ?? null, klavye: document.activeElement?.matches(":focus-visible"), ipucu: document.querySelectorAll(".v2-ipucu").length }));
     // Farenin sanal imleci sol üstte, kimliğin üstünde başlar: yeni Chromium pencere kapanınca oraya "üzerine gelme" yollar.
     await sayfa.mouse.move(1160, 100); // panelin başlık resmi: ipucusu yoktur
-    for (let i = 0; i < 8 && (await pencereAcik(sayfa)); i++) {
-      await sayfa.locator('[data-is="olay-penceresi"] .v2-secenek:not([disabled])').first().focus();
+    for (let i = 0; i < 16 && (await pencereAcik(sayfa)); i++) {
+      // Karardan sonra pencere sonuç sayfasına döner ve odak "Devam et"tedir: ikinci Enter sürdürür.
+      if ((await sayfa.locator('[data-is="olay-penceresi"]').getAttribute("data-hal")) === "sonuc") assert.equal((await odak()).is, "sonuc-devam", "sonuç sayfasında odak Devam et'tedir");
+      else await sayfa.locator('[data-is="olay-penceresi"] .v2-secenek:not([disabled])').first().focus();
       await sayfa.keyboard.press("Enter");
       await sayfa.waitForTimeout(120);
     }
@@ -486,6 +505,10 @@ try {
   {
     const { baglam, sayfa, hatalar } = await oyunAc("sehzade=mehmed&mod=esnek&tohum=yatay", { width: 750, height: 342 });
     await kararlariVer(sayfa);
+    // Kararın ne değiştirdiğini sonuç sayfası yazar: kapanınca aynı söz bir de balon olmaz.
+    await sayfa.waitForTimeout(300);
+    assert.equal(await sayfa.locator('[data-is="bildirimler"] > *').count(), 0, "karar sonrası balon çıkmaz (sonuç sayfası söyledi)");
+    await sayfa.evaluate((l) => l.forEach((x) => window.__fetretV2.bildir(x)), [...BALONLAR, "Deneme 3: üçüncü haber de sırasını bekler."]);
     let enCok = 0;
     for (let i = 0; i < 12; i++) {
       enCok = Math.max(enCok, await sayfa.locator('[data-is="bildirimler"] > *').count());

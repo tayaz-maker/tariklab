@@ -1,6 +1,8 @@
 // FETRET kabartma haritası: oyunun durumundan çizim listeleri. Boyalar, sınır türleri, ülke adları, yer adları ve
 // işaretler (tabela), şehir ve ordu maketleri burada kurulur; çizimi kabartma.js yapar. Kurallar düz haritayla aynıdır:
 // renk sahibi söyler, altın çizgi oyuncunun toprağıdır, ad başkasının toprağına yazılmaz.
+import { carpismaAdimi } from "./ordu.js";
+import { gorunenKutu } from "./kamera.js";
 import { gucAdYerleri } from "./ad-yerlestir.js";
 import { yerlestir } from "./tabela-yerlestir.js";
 
@@ -323,7 +325,42 @@ export function sahneKur(KB, B) {
     return l;
   }
 
+  // Only the full marker update calls durum(). Keep track of the lightweight
+  // updates too. G belongs to this map and is restored when relief is detached.
+  const ilYenile = G.ilDurumuYenile;
+  let bekleyen = null;
+  function ilGuncelle(d) {
+    ilYenile(d);
+    bekleyen = d;
+  }
+  G.ilDurumuYenile = ilGuncelle;
+  let ayrintiOku, son, temel, yuruyen;
   let maketTemel = [];
+  const yukselen = new Map();
+  let savaslar = [];
+  function ayrintilariKur(a) {
+    const t = performance.now();
+    const devam = son && a.tohum === son.tohum && a.oyuncu === son.oyuncu && a.gun >= son.gun && a.gun - son.gun <= 30;
+    if (!devam || !KB.ayar.gecis) {
+      yukselen.clear();
+      savaslar = [];
+    }
+    maketTemel = temel.slice();
+    yuruyen = a.yuruyen;
+    KB.mevsimVer(a.gun);
+    for (const m of a.ekler) {
+      if (!m.carpisma) maketTemel.push(m);
+      else if (devam && KB.ayar.gecis) savaslar.push({ m, bas: t });
+    }
+    const yapilar = new Set();
+    for (const { yapi } of maketTemel) {
+      if (!yapi) continue;
+      yapilar.add(yapi);
+      if (devam && KB.ayar.gecis && !son.yapilar.has(yapi)) yukselen.set(yapi, t);
+    }
+    son = { yapilar, gun: a.gun, tohum: a.tohum, oyuncu: a.oyuncu };
+    maketImzasi = "";
+  }
   let maketImzasi = "";
   let gezenler = [];
   let sonKar = -1;
@@ -333,7 +370,7 @@ export function sahneKur(KB, B) {
    * bas, son, z, alfa, kat, sec }], maketler: [{ tur, x, y, boy, don, renk }] }
    */
   function durum(m) {
-    KB.siyasi({ boyalar: m.boyalar, sinirlar: m.sinirlar, cerceveler: m.cerceveler, konuklar: m.konuklar, dogal: m.mod === "arazi" ? 1 : 0 });
+    KB.siyasi({ mod: m.mod, fetih: m.fetih, boyalar: m.boyalar, sinirlar: m.sinirlar, cerceveler: m.cerceveler, konuklar: m.konuklar, dogal: m.mod === "arazi" ? 1 : 0 });
     if (m.kar !== sonKar) KB.karVer((sonKar = m.kar));
     // Adların yeri yalnız topraklar, kip ya da vurgu değişince aranır (ordular her gün değişir, adlar değişmez).
     const alfa = m.mod === "siyasi" ? 1 : 0.62;
@@ -392,8 +429,10 @@ export function sahneKur(KB, B) {
     for (const r of m.armalar) kayitlar.push({ ...r, ...isaretTabelasi(r.anahtar, r.kutu, r.ciz), tur: "arma", sabit: true, oncelik: 5, bas: 0, son: DUZEY[1], arma: r.guc });
     kayitlar.push(...sabitler);
     hazirlanan = 0;
-    maketTemel = m.maketler;
-    maketImzasi = "";
+    bekleyen = null;
+    temel = m.maketler;
+    ayrintiOku = m.ayrinti;
+    ayrintilariKur(m.ilk);
     yerlesim = null;
     KB.kirlet();
   }
@@ -405,23 +444,43 @@ export function sahneKur(KB, B) {
     // Boy sırası korunur (payitaht kasabadan büyük kalsın): alt ve üst sınır maketin boyuyla orantılıdır.
     return Math.min(Math.max(px, boy * 2.75), boy * 5.4) / olc;
   };
-  function maketleriGuncelle(olc) {
-    if (olc < MAKET_BAS * 0.95) {
+  function maketleriGuncelle(k, t) {
+    const { olc } = k;
+    const yakin = olc >= DUZEY[2] && KB.ayar.maket;
+    if (!yakin || !KB.ayar.gecis) {
+      yukselen.clear();
+      savaslar = [];
+    }
+    if (olc < MAKET_BAS * 0.95 || !KB.ayar.maket) {
       if (maketImzasi !== "yok") KB.maketler([]);
       maketImzasi = "yok";
-      return;
+      return false;
     }
-    const imza = `${Math.round(Math.log2(olc) * 14)}|${gezenler.map((g) => `${g.x.toFixed(2)},${g.y.toFixed(2)}`)}`;
-    if (maketImzasi === imza) return;
-    maketImzasi = imza;
-    KB.maketler(
-      [...maketTemel, ...gezenler].map((m) => {
-        const olcek = maketOlcegi(m.boy, olc);
-        // Yanındaki şehre göre duran maket (ordugâh, mancınık): uzaklığı şehrin o ölçekteki boyuyla orantılıdır.
-        const u = m.yan ? maketOlcegi(m.yan[2], olc) : 0;
-        return { ...m, olcek, x: m.x + (m.yan ? m.yan[0] * u : 0), y: m.y + (m.yan ? m.yan[1] * u : 0) };
-      }),
-    );
+    for (const [id, bas] of yukselen) if (t - bas >= 820) yukselen.delete(id);
+    if (savaslar.length) savaslar = savaslar.filter((a) => t - a.bas < 1050);
+    // Cull outside the frustum with extra room for the tallest building, shadows,
+    // camera tilt and a whole pan cell. Reuse instance buffers within each cell.
+    const imza = [yakin, Math.round(Math.log2(olc) * 14), Math.floor(k.cx / 32), Math.floor(k.cy / 32), k.W, k.Y, ...gezenler.map((g) => `${g.x.toFixed(2)},${g.y.toFixed(2)}`)].join("|");
+    if (maketImzasi === imza) return false;
+    const [x0, y0, x1, y1] = gorunenKutu(k, 100);
+    const liste = [];
+    let surer = false;
+    function ekle(m) {
+      if (m.yakin && !yakin) return;
+      if (m.x < x0 - 80 || m.x > x1 + 80 || m.y < y0 - 80 || m.y > y1 + 80) return;
+      const olcek = maketOlcegi(m.boy, olc);
+      const u = m.yan ? maketOlcegi(m.yan[2], olc) : 0;
+      const bas = yukselen.get(m.yapi);
+      const pay = bas == null ? 1 : Math.max(0, (t - bas) / 820);
+      surer ||= pay < 1 || Boolean(m.carpisma);
+      liste.push({ ...m, olcek, x: m.x + (m.yan ? m.yan[0] * u : 0), y: m.y + (m.yan ? m.yan[1] * u : 0), yukselme: pay * pay * (3 - 2 * pay) });
+    }
+    for (const m of maketTemel) ekle(m);
+    gezenler.forEach((m, i) => ekle({ ...m, tur: yuruyen[i] ?? m.tur }));
+    for (const a of savaslar) ekle(carpismaAdimi(a.m, Math.max(0, (t - a.bas) / 1050)));
+    maketImzasi = surer ? "" : imza;
+    KB.maketler(liste);
+    return surer;
   }
   /** Kaydın harita noktası: yanındaki maketin üstünde duran kalkan maketle birlikte kayar. */
   const kayitYeri = (k, olc) => {
@@ -507,7 +566,7 @@ export function sahneKur(KB, B) {
     }
     // Belirme ve kaybolma 150 ms'de tamamlanır.
     const gecen = Math.min(0.1, Math.max(0, (t - sonT) / 1000));
-    const adim = gecen / 0.15;
+    const adim = KB.ayar.gecis ? gecen / 0.15 : 1;
     const suzul = 1 - Math.exp(-gecen / 0.055);
     sonT = t;
     let surer = false;
@@ -522,7 +581,7 @@ export function sahneKur(KB, B) {
       let g = gorunurluk.get(y.k.anahtar);
       if (!g) gorunurluk.set(y.k.anahtar, (g = { alfa: 0, dx: y.dx, dy: y.dy }));
       const uz = Math.hypot(y.dx - g.dx, y.dy - g.dy);
-      if (uz < 0.6 || g.alfa <= 0) [g.dx, g.dy] = [y.dx, y.dy];
+      if (!KB.ayar.gecis || uz < 0.6 || g.alfa <= 0) [g.dx, g.dy] = [y.dx, y.dy];
       else {
         g.dx += (y.dx - g.dx) * suzul;
         g.dy += (y.dy - g.dy) * suzul;
@@ -586,6 +645,8 @@ export function sahneKur(KB, B) {
     },
     /** Harita kalkıyor: ad işçisi kapanır. */
     birak() {
+      if (G.ilDurumuYenile === ilGuncelle) G.ilDurumuYenile = ilYenile;
+      bekleyen = null;
       adIstegi++;
       if (isci) isci.kapat();
       isci = false;
@@ -604,10 +665,14 @@ export function sahneKur(KB, B) {
     kare(v, t, { durgun, kutular, W, Y }) {
       const k = KB.kameraOf(v);
       KB.kameraVer(k);
-      maketleriGuncelle(k.olc);
+      if (bekleyen && ayrintiOku) {
+        ayrintilariKur(ayrintiOku(bekleyen));
+        bekleyen = null;
+      }
+      const hareket = maketleriGuncelle(k, t);
       const s1 = tabelalariGuncelle(t, !durgun, kutular, { W, Y, imza: `${v.x}|${v.y}|${v.w}|${W}|${Y}|${KB.ayar.maket}|${KB.ayar.egim}` });
       const s2 = KB.ciz(v, t, { durgun });
-      return { surer: s1 || s2.surer };
+      return { surer: hareket || s1 || s2.surer };
     },
     /** Kutular (haritanın üstündeki düğmeler) ya da ayar değişti: yazılar yeniden yerleşir. */
     yenile() {

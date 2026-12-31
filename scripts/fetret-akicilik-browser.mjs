@@ -36,6 +36,16 @@ async function ac({ en = 1440, boy = 900, sehzade = "mehmed", sorgu = "" } = {})
     window.__kararlar = () => {
       for (let i = 0; i < 30 && A.bekleyenKarar(); i++) A.kararVer(A.bekleyenKarar().secenekler[0].id);
     };
+    // Bekleyen kararı verir, geçiş sahnesini ve açık pencereyi oyuncu gibi kapatır; kapattığı bir şey varsa true döner.
+    window.__kapat = () => {
+      const karar = Boolean(A.bekleyenKarar());
+      window.__kararlar();
+      const sahne = document.querySelector('[data-is="gecis"]:not([hidden])');
+      sahne?.click();
+      const pencere = document.querySelector('[data-is="ek-katman"]:not([hidden]) [data-is="pencere-kapat"]');
+      pencere?.click();
+      return karar || Boolean(sahne) || Boolean(pencere);
+    };
     window.__kararlar();
   });
   return { baglam, p, hatalar };
@@ -54,14 +64,18 @@ const akit = (p, gun) =>
           if (d.gun === gun) {
             if (A.saatDurumu().calisiyor) A.oynatDuraklat();
             const metin = JSON.stringify(d);
-            // O gün çıkan karar ve pencere de kapatılır ki arkadaki düğmelere basılabilsin.
-            window.__kararlar();
-            document.querySelector('[data-is="ek-katman"]:not([hidden]) [data-is="pencere-kapat"]')?.click();
-            return tamam(metin);
+            // O gün çıkan karar, sahne ve pencereler de (savaş raporunun ardından mevsim özeti) sırayla kapatılır ki
+            // arkadaki düğmelere basılabilsin; üç kare üst üste açık bir şey kalmayınca biter.
+            let bos = 0;
+            const topla = () => {
+              bos = window.__kapat() ? 0 : bos + 1;
+              if (performance.now() > son) return hata(new Error("pencereler kapanmadı"));
+              return bos >= 3 ? tamam(metin) : requestAnimationFrame(topla);
+            };
+            return topla();
           }
           if (d.gun > gun || performance.now() > son) return hata(new Error(`gün ${d.gun}, hedef ${gun}`));
-          window.__kararlar();
-          document.querySelector('[data-is="ek-katman"]:not([hidden]) [data-is="pencere-kapat"]')?.click();
+          window.__kapat();
           if (!A.saatDurumu().calisiyor) document.querySelector('[data-is="oynat"]').click();
           requestAnimationFrame(kare);
         };

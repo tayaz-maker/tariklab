@@ -810,8 +810,12 @@ const davranis = [];
   await sayfa.focus(`[data-is=olay-penceresi] [data-secenek]`);
   await sayfa.keyboard.press("Enter");
   await sayfa.waitForTimeout(200);
+  // Pencere kararın sonucuna döner, odak "Devam et"tedir (K-155); ikinci Enter sürdürür.
+  assert.equal(await odak(), "pencere:button[sonuc-devam]", "davranış: karardan sonra odak sonucun Devam et düğmesinde");
+  await sayfa.keyboard.press("Enter");
+  await sayfa.waitForTimeout(200);
   const sonra = await odak();
-  assert.ok(sonra !== "body", `davranış: karardan sonra odak boşa düştü (${sonra})`);
+  assert.ok(sonra !== "body", `davranış: sonuçtan sonra odak boşa düştü (${sonra})`);
   // Motor yığını: saat en yüksek hızda akarken tarih her karede ilerler ve tarih ipucu fareyle açılır.
   const yigin = await sayfa.evaluate(() => window.__fetretV2.A.yigin);
   if (yigin) {

@@ -284,8 +284,8 @@ test("boyut ve kaynak: veri dosyası sıkıştırılmış 100 KB'ın altında; m
   // Bağdaştırıcı: varsayılan tuval haritası; ?harita=v3 SVG haritaya, ?harita=v2 eski haritaya döner.
   const adaptor = ham("arayuz/v2/durum-adaptoru.js").toString("utf8");
   assert.match(adaptor, /secim === "v2" \? import\("\.\.\/harita-v2\.js"\) : secim === "v3" \? import\("\.\.\/harita-v3\.js"\) : import\("\.\.\/harita-tuval\.js"\)/);
-  // Kip listesi SVG haritayla aynı (düğmeler ve testler ortak).
+  // Kip listesi SVG haritayla aynı (düğmeler ve testler ortak); Fetihler kipi (K-155) yalnız tuval ve kabartma haritadadır.
   const kipler = (kaynak) => [...kaynak.matchAll(/\{ id: "(\w+)", ad: "/g)].map((m) => m[1]);
-  assert.deepEqual(kipler(KAYNAK), kipler(ham("arayuz/harita-v3.js").toString("utf8")));
-  assert.deepEqual(kipler(KAYNAK), ["siyasi", "sadakat", "gelir", "kale", "arazi"]);
+  assert.deepEqual(kipler(KAYNAK), [...kipler(ham("arayuz/harita-v3.js").toString("utf8")), "fetih"]);
+  assert.deepEqual(kipler(KAYNAK), ["siyasi", "sadakat", "gelir", "kale", "arazi", "fetih"]);
 });

@@ -39,20 +39,28 @@ export function gundenTura(gun) {
 const MUHAREBE_KAYITLARI = new Set(["sefer", "kusatma", "hucum", "karsilama"]);
 
 /** Oyuncunun durumundan, mevsim kapanışında karşılaştırılacak küçük bir özet çıkarır. */
-export function mevsimIzi(durum) {
+export function mevsimIzi(durum, bas = 0) {
   const p = durum.oyuncu;
   const benim = (bolge) => durum.bolgeler[bolge]?.sahip === p;
   const kusatmalar = Object.entries(durum.kusatmalar ?? {});
   const gunluk = durum.gunluk ?? [];
-  const bana = (g) => g.kim === p || g.hedef === p;
+  // Two snapshots can start at the same journal offset when the caller
+  // only compares their counts. The default still covers the full history.
+  let muharebe = 0, yuruyen = 0, ulufe = 0;
+  for (let i = bas; i < gunluk.length; i++) {
+    const g = gunluk[i];
+    if (g.tip === "yuruyus" && g.hedef === p) yuruyen++;
+    else if (g.tip === "ulufe" && g.kim === p) ulufe++;
+    else if ((g.kim === p || g.hedef === p) && MUHAREBE_KAYITLARI.has(g.tip)) muharebe++;
+  }
   return {
     tur: durum.tur,
     // Oyuncunun taraf olduğu çarpışmalar ve üstüne yürüyen ordular (günlükteki sayıları).
-    muharebe: gunluk.reduce((n, g) => n + (MUHAREBE_KAYITLARI.has(g.tip) && bana(g) ? 1 : 0), 0),
-    yuruyen: gunluk.reduce((n, g) => n + (g.tip === "yuruyus" && g.hedef === p ? 1 : 0), 0),
+    muharebe,
+    yuruyen,
     akce: durum.sehzadeler[p]?.akce ?? 0,
     // Oyuncunun ödeyemediği ulufe sayısı (motor hazineyi sıfırda tutar; eksiye düştüğü günlükten anlaşılır).
-    ulufe: gunluk.reduce((n, g) => n + (g.tip === "ulufe" && g.kim === p ? 1 : 0), 0),
+    ulufe,
     // Topraklarımdaki kuşatmalar ve benim yürüttüğüm kuşatmalar.
     banaKarsi: kusatmalar.filter(([b]) => benim(b)).map(([b]) => b),
     benim: kusatmalar.filter(([, k]) => k.kim === p).map(([b]) => b),

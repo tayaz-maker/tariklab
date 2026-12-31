@@ -4,6 +4,9 @@
 // Köşe: konum (3 kayan), normal (3 kayan), renk (4 bayt). Rengin alfası: 0 kendi rengi; 128 güç rengi (çadır);
 // 200 kendi renginde, 255 güç renginde rüzgârda dalgalanan kumaş (bayrağın kenarı ve gövdesi).
 
+import { ORDU_MODELLERI } from "./ordu.js";
+import { SEHIR_MODELLERI } from "./sehir.js";
+
 const TAS = [206, 194, 168];
 const TAS_KOYU = [170, 156, 130];
 const SIVA = [238, 229, 208];
@@ -193,6 +196,7 @@ function mahalle(g, n, r0, r1, tohum, { bos = () => false, renkler = [KIREMIT, K
 }
 
 const MODELLER = {
+  ...SEHIR_MODELLERI,
   /** Payitaht: kubbeli ulu cami, iki minare, mahalle ve arkada iç kale. */
   payitaht(g) {
     g.kutu(0, 0, 0, 0.86, 0.66, 0.26, TAS);
@@ -301,40 +305,7 @@ const MODELLER = {
     g2.sur(-0.09, -0.11, 0.13, -0.11, 0.5, { kalin: 0.03 });
     for (const v of g2.k) g.k.push([v[0], v[1], v[2] + 0.2, ...v.slice(3)]);
   },
-  /** Ordugâh: güç renginde otağ, bez çadırlar, tuğlar ve sancak. */
-  otag(g) {
-    g.cadir(0, 0, 0.4, 0.66, [255, 255, 255], 128);
-    g.boru(0, 0, 0.2, 0.42, 0.42, 0.05, YALDIZ, { n: 12, ust: false });
-    for (const [x, y, r] of [
-      [-0.72, 0.18, 0.2],
-      [0.7, 0.3, 0.2],
-      [-0.5, -0.56, 0.18],
-      [0.52, -0.5, 0.18],
-      [0.02, 0.76, 0.18],
-      [-0.42, 0.68, 0.16],
-      [0.92, -0.14, 0.16],
-    ])
-      g.cadir(x, y, r, r * 1.6, BEZ);
-    for (const x of [-0.42, 0.44]) {
-      g.boru(x, 0.42, 0, 0.018, 0.014, 0.72, AHSAP, { n: 5 });
-      g.boru(x, 0.42, 0.5, 0.075, 0.03, 0.2, TUG, { n: 6 });
-      g.kubbe(x, 0.42, 0.72, 0.045, YALDIZ, { n: 6, kat: 2, basik: 1 });
-    }
-    g.bayrak(0.08, 0.52, 1.18, 0.6, 0.36);
-  },
-  /** Yürüyen kol: mızraklı askerler, önde sancak. x yönünde yürür. */
-  asker(g) {
-    const er = (x, y) => {
-      g.boru(x, y, 0, 0.058, 0.05, 0.2, [255, 255, 255], { n: 6, al: 128 });
-      g.kubbe(x, y, 0.2, 0.048, [214, 176, 142], { n: 6, kat: 2, basik: 1 });
-      g.boru(x, y, 0.235, 0.05, 0, 0.12, SIVA, { n: 6 });
-      g.boru(x + 0.055, y + 0.05, 0, 0.009, 0.009, 0.5, AHSAP, { n: 4 });
-      g.boru(x + 0.055, y + 0.05, 0.5, 0.018, 0, 0.07, [200, 206, 212], { n: 4 });
-    };
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) er(-0.62 + i * 0.22, -0.36 + j * 0.24);
-    er(0.42, 0);
-    g.bayrak(0.5, 0.02, 1.0, 0.52, 0.32);
-  },
+  ...ORDU_MODELLERI,
   /** Kuşatma: mancınık ve birkaç çadır. */
   mancinik(g) {
     g.kutu(0, 0, 0.05, 0.62, 0.3, 0.06, AHSAP);
@@ -385,36 +356,43 @@ export function maketleriKur(gl, tampon) {
     gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 12);
     gl.enableVertexAttribArray(2);
     gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 28, 24);
-    const o = tampon(new Float32Array(8), gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);
-    for (const i of [3, 4]) {
+    const o = tampon(new Float32Array(9), gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW);
+    for (const i of [3, 4, 5]) {
       gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, (i - 3) * 16);
+      gl.vertexAttribPointer(i, i === 5 ? 1 : 4, gl.FLOAT, false, 36, (i - 3) * 16);
       gl.vertexAttribDivisor(i, 1);
     }
     gl.bindVertexArray(null);
     return { v, n: k.length, o, sayi: 0 };
   };
   return {
-    /** liste: [{ tur, x, y, don, olcek, renk: [0-1 x3], evre }] */
+    /** Nine floats per instance: position (2), angle, scale, colour (3), phase, height fraction. */
     kur(liste) {
       for (const t of Object.values(tur)) t.sayi = 0;
       const grup = {};
       for (const m of liste) (grup[m.tur] ??= []).push(m);
       for (const [ad, l] of Object.entries(grup)) {
         const t = (tur[ad] ??= kurTur(ad));
-        const v = new Float32Array(l.length * 8);
-        l.forEach((m, i) => v.set([m.x, m.y, m.don ?? 0, m.olcek, ...(m.renk ?? [1, 1, 1]), m.evre ?? 0], i * 8));
+        const v = new Float32Array(l.length * 9);
+        l.forEach((m, i) => v.set([m.x, m.y, m.don ?? 0, m.olcek, ...(m.renk ?? [1, 1, 1]), m.evre ?? 0, m.yukselme ?? 1], i * 9));
         gl.bindBuffer(gl.ARRAY_BUFFER, t.o);
         gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW);
         t.sayi = l.length;
       }
     },
-    ciz() {
+    ciz(liste, golge) {
       for (const t of Object.values(tur)) {
-        if (!t.sayi) continue;
+        if (!t.sayi || t === tur.duman) continue;
         gl.bindVertexArray(t.v);
         gl.drawArraysInstanced(gl.TRIANGLES, 0, t.n, t.sayi);
       }
+      // Draw translucent smoke last so it never hides an opaque model.
+      const d = tur.duman;
+      if (golge || !d?.sayi) return;
+      gl.depthMask(false);
+      gl.bindVertexArray(d.v);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, d.n, d.sayi);
+      gl.depthMask(true);
     },
   };
 }

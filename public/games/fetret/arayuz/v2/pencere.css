@@ -115,11 +115,13 @@
 
 .v2-olay-anlati,
 .v2-olay-karar {
+  --olay-ic: var(--bosluk-5);
+
   display: grid;
   align-content: start;
   gap: var(--bosluk-3);
   min-width: 0;
-  padding: var(--bosluk-5);
+  padding: var(--olay-ic);
 }
 
 /* Künye: zaman, başlık ve sağında mum mühür (süs, aria-hidden); yazı mühürün altına girmez. */
@@ -495,7 +497,7 @@ html:not([data-tarih-rozeti="goster"]) .v2-secenek .v2-secenek-etiket.guven {
 
   .v2-olay-anlati,
   .v2-olay-karar {
-    padding: var(--bosluk-3);
+    --olay-ic: var(--bosluk-3);
   }
 }
 
@@ -1568,7 +1570,7 @@ html:not([data-tarih-rozeti="goster"]) .v2-secenek .v2-secenek-etiket.guven {
 @media (max-width: 599.98px) and (min-height: 480.02px), (max-width: 599.98px) and (orientation: portrait) {
   .v2-olay-anlati,
   .v2-olay-karar {
-    padding: var(--bosluk-4);
+    --olay-ic: var(--bosluk-4);
   }
 
   .v2-olay-karar {
@@ -1649,5 +1651,633 @@ html:not([data-tarih-rozeti="goster"]) .v2-secenek .v2-secenek-etiket.guven {
 @media (prefers-contrast: more) {
   .v2-secenek {
     box-shadow: inset 0 0 0 1px var(--cizgi);
+  }
+}
+
+/* ===================================================================== kararın sonucu, mevsim özeti, Taht yolu */
+.v2-kalemler {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-kalem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--bosluk-3);
+  min-height: 3.25rem;
+  padding: 0.3125rem 0;
+  animation: v2-satir-gir 260ms calc(var(--sira, 0) * 70ms + 120ms) var(--egri) both;
+}
+
+.v2-kalem + .v2-kalem {
+  border-top: var(--cizgi-ince) solid var(--cizgi-soluk);
+}
+
+.v2-kalem-yazi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--bosluk-2);
+  line-height: 1.3;
+}
+
+.v2-kalem-ne {
+  flex: 1 0 100%;
+  font-size: var(--boy-etiket);
+  color: var(--metin-ikincil);
+}
+
+.v2-kalem-deger {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  font-size: 1.125rem;
+  white-space: nowrap;
+}
+
+.v2-kalem-once {
+  font-size: var(--boy-kucuk);
+  color: var(--metin-ikincil);
+}
+
+.v2-kalem-fark {
+  min-width: 2.25rem;
+  font-size: var(--boy-kucuk);
+  font-weight: var(--kalinlik-kalin);
+  text-align: right;
+}
+
+.v2-etki-ne {
+  margin-left: 0.375rem;
+  font-size: var(--boy-etiket);
+  color: var(--metin-ikincil);
+}
+
+.v2-olay-muhur:where(.v2-olay-sonuc *) {
+  animation: v2-muhur-bas 420ms 160ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.v2-sonuc-baslik {
+  font-size: var(--boy-ara-baslik);
+}
+
+.v2-kalemler ~ .v2-sonuc-baslik {
+  margin-top: var(--bosluk-2);
+}
+
+.v2-sonuc-not {
+  color: var(--metin-ikincil);
+}
+
+/* Sonuç sayfasında "Devam et" hep görünür. Kısa telefonda az önce görülen resim yinelenmez, yer değişene kalır. */
+.v2-olay-karar.v2-sonuc {
+  padding-bottom: 0;
+}
+
+.v2-olay-sahneli.v2-olay-sonuc .v2-olay-karar {
+  grid-template-rows: none;
+}
+
+.v2-olay-karar.v2-sonuc > .v2-olay-alt {
+  position: sticky;
+  bottom: 0;
+  margin: auto calc(-1 * var(--olay-ic)) 0;
+  padding: var(--bosluk-3) var(--olay-ic) max(var(--bosluk-3), var(--guvenli-alt));
+  border-top: var(--cizgi-ince) solid var(--cizgi-varak);
+  background: var(--zemin-panel);
+}
+
+@media (max-width: 599.98px) and (max-height: 740px) {
+  .v2-olay-sonuc > .v2-olay-bant {
+    display: none;
+  }
+}
+
+.v2-sonuc-ayrica,
+.v2-sonuc-oneri {
+  display: grid;
+  gap: var(--bosluk-1);
+}
+
+.v2-olay-karar.v2-sonuc .v2-sonuc-devam {
+  flex: 1 1 auto;
+  color: var(--dugme-birincil-metin);
+}
+
+.v2-olay-karar.v2-sonuc .v2-sonuc-devam:hover {
+  background: var(--renk-varak);
+  color: var(--dugme-birincil-metin);
+}
+
+.v2-oneri-git {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--bosluk-3);
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--bosluk-2) var(--bosluk-3);
+  border: var(--cizgi-ince) solid var(--cizgi-varak);
+  border-radius: var(--yaricap-1);
+  background: var(--zemin-kart);
+  color: var(--metin);
+  font: var(--kalinlik-kalin) 1.0625rem / 1.25 var(--yazi-baslik);
+  text-align: left;
+}
+
+.v2-oneri-git:hover {
+  background: var(--zemin-girdi);
+}
+
+.v2-pencere-bolum {
+  display: grid;
+  gap: var(--bosluk-1);
+}
+
+.v2-pencere-bolum > h3 {
+  font-size: var(--boy-ara-baslik);
+}
+
+/* Savaşın ve mevsimin ardından açılan pencerede asıl düğme altta hep görünür. */
+.v2-pencere-son {
+  position: sticky;
+  bottom: calc(-1 * var(--bosluk-5));
+  margin-inline: calc(-1 * var(--bosluk-5));
+  padding: var(--bosluk-3) var(--bosluk-5);
+  border-top: var(--cizgi-ince) solid var(--cizgi-varak);
+  background: var(--zemin-panel);
+}
+
+.v2-pencere-son .dgm-birincil {
+  flex: 1 1 9rem;
+}
+
+.v2-pencere .v2-mevsim-resmi {
+  aspect-ratio: 5 / 2;
+  height: auto;
+  object-fit: cover;
+}
+
+.v2-mevsim-giris {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--bosluk-4);
+  font: italic 400 1.1875rem / 1.35 var(--yazi-baslik);
+}
+
+.v2-mevsim-giris > span {
+  font: var(--kalinlik-yari) var(--boy-kucuk) / 1.6 var(--yazi-govde);
+  color: var(--renk-yaldiz-acik);
+}
+
+.v2-mevsim-hedef {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--bosluk-3);
+  padding: var(--bosluk-2) var(--bosluk-3);
+  border: var(--cizgi-ince) solid var(--cizgi-varak);
+  background: var(--zemin-kart);
+}
+
+.v2-mevsim-hedef > span:last-child {
+  display: grid;
+}
+
+.v2-mevsim-hedef strong {
+  font: var(--kalinlik-kalin) 1.125rem / 1.25 var(--yazi-baslik);
+  color: var(--renk-varak);
+}
+
+.v2-mevsim-kardesler {
+  display: grid;
+  gap: var(--bosluk-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-mevsim-kardesler .v2-kalem-fark {
+  display: inline-block;
+}
+
+.v2-mevsim-kardesler > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--bosluk-2);
+}
+
+.v2-mevsim-oneriler {
+  display: grid;
+  gap: var(--bosluk-2);
+}
+
+.v2-yol-pano {
+  display: grid;
+  gap: var(--bosluk-2);
+}
+
+.v2-yol-buyuk {
+  font: var(--kalinlik-kalin) 1.5rem / 1 var(--yazi-baslik);
+  color: var(--metin-ikincil);
+}
+
+.v2-yol-buyuk > strong {
+  font-size: 2.75rem;
+  color: var(--renk-varak);
+}
+
+.v2-yol-ray {
+  position: relative;
+  display: block;
+  height: 0.75rem;
+  background: var(--zemin-girdi);
+}
+
+.v2-yol-ray-dolgu {
+  display: block;
+  height: 100%;
+  background: var(--renk-yaldiz-acik);
+  transform-origin: 0 50%;
+  animation: v2-ray-dol 900ms var(--egri) both;
+}
+
+.v2-yol-ray-bas {
+  position: absolute;
+  inset-block: -0.25rem;
+  width: 2px;
+  background: var(--metin);
+}
+
+/* Desteğin kartı (üst çubukta Hanedan, Ulema, Gaziler, Halk): 35 ve 60 çentikli çizgi, dört kısa madde. */
+.v2-destek-olcek {
+  position: relative;
+  display: block;
+  height: 0.5rem;
+  margin-block: var(--bosluk-1);
+  background: linear-gradient(90deg, transparent calc(35% - 1px), var(--metin) calc(35% - 1px) calc(35% + 1px), transparent calc(35% + 1px) calc(60% - 1px), var(--metin) calc(60% - 1px) calc(60% + 1px), transparent calc(60% + 1px)), var(--zemin-girdi);
+}
+
+.v2-destek-olcek > span {
+  display: block;
+  height: 100%;
+  background: var(--renk-yaldiz-acik);
+  opacity: 0.8;
+}
+
+.v2-destek-olcek[data-tavir="huzursuz"] > span {
+  background: var(--etki-eksi);
+}
+
+.v2-destek-olcek[data-tavir="sadik"] > span {
+  background: var(--etki-arti);
+}
+
+.v2-destek-madde > strong {
+  color: var(--renk-yaldiz-acik);
+}
+
+.v2-destek-istek {
+  padding-top: var(--bosluk-2);
+  border-top: var(--cizgi-ince) solid var(--cizgi-soluk);
+}
+
+/* ===================================================================== geçiş sahneleri (gecis.js) */
+.v2-gecis {
+  --portre-boyu: min(12.5rem, 34vh);
+
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--katman-bildirim) + 5);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--bosluk-5);
+  overflow: hidden;
+  padding: var(--bosluk-5) var(--bosluk-4);
+  background: var(--renk-murdum-derin);
+  color: var(--metin);
+  cursor: pointer;
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: v2-belir 180ms ease-out both;
+}
+
+/* Üst çubuktaki artı eksi rozetleri (shared/canlilik) sahnenin üstünde uçuşmaz. */
+html[data-gecis="1"] .cl-root {
+  visibility: hidden;
+}
+
+.v2-gecis[hidden] {
+  display: none;
+}
+
+.v2-gecis-arka {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+  animation: v2-gecis-yaklas 3400ms ease-out both;
+}
+
+.v2-gecis-perde {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--renk-murdum-derin), transparent 32% 62%, var(--renk-murdum-derin));
+}
+
+.v2-gecis-gec {
+  position: absolute;
+  inset: auto 0 max(var(--bosluk-5), var(--guvenli-alt));
+  font-size: var(--boy-kucuk);
+  color: var(--metin-ikincil);
+  animation: v2-belir 300ms 900ms both;
+}
+
+.v2-sahne-baslik {
+  position: relative;
+  display: grid;
+  gap: var(--bosluk-1);
+  font-size: var(--boy-govde);
+  color: var(--metin-ikincil);
+  animation: v2-sahne-in 420ms 80ms var(--egri) both;
+}
+
+.v2-sahne-baslik > strong {
+  font: var(--kalinlik-kalin) clamp(2rem, 1.4rem + 3vw, 3.25rem) / 1.05 var(--yazi-baslik);
+  color: var(--renk-varak);
+}
+
+.v2-sahne-ordular {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--bosluk-2);
+  width: min(34rem, 100%);
+}
+
+.v2-sahne-taraf,
+.v2-sahne-tek {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--bosluk-2);
+  min-width: 0;
+}
+
+.v2-sahne-taraf > strong,
+.v2-sahne-tek > strong {
+  font: var(--kalinlik-kalin) 1.3125rem / 1.15 var(--yazi-baslik);
+}
+
+.v2-sahne-taraf[data-yer="sol"] {
+  animation: v2-gir-sol 520ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+.v2-sahne-taraf[data-yer="sag"] {
+  animation: v2-gir-sag 520ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+.v2-sahne-portre {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(6.5rem, 30vw, 10rem);
+  height: var(--portre-boyu);
+  overflow: hidden;
+  background: var(--zemin-kart);
+  box-shadow: 0 0 0 2px var(--sehzade, var(--cizgi-varak)), var(--golge-2);
+}
+
+.v2-sahne-portre .v2-portre-resim {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.v2-sahne-portre .v2-desen-serit {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.625rem;
+}
+
+.v2-sahne-asker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--metin-ikincil);
+}
+
+/* Çarpışma: iki kılıç iki yandan iner ve çakışır, bozulanın portresi solar ve düşer, hüküm damga gibi basılır. */
+.v2-sahne-kilic {
+  width: clamp(4.5rem, 22vw, 7.5rem);
+  height: var(--portre-boyu);
+  overflow: visible;
+}
+
+.v2-sahne-kilic > [data-yer="sol"] {
+  animation: v2-kilic-sol 420ms 480ms cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+
+.v2-sahne-kilic > [data-yer="sag"] {
+  animation: v2-kilic-sag 420ms 480ms cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+
+.v2-kilic-namlu {
+  fill: var(--renk-kagit);
+  stroke: var(--renk-murdum-derin);
+  stroke-width: 1.2;
+}
+
+.v2-kilic-kabza {
+  fill: var(--renk-yaldiz-acik);
+  stroke: var(--renk-murdum-derin);
+  stroke-width: 1.2;
+}
+
+.v2-kilic-parilti {
+  fill: var(--renk-varak);
+  opacity: 0;
+  animation: v2-parilti 380ms 880ms ease-out;
+}
+
+.v2-sahne-taraf[data-galip="0"] .v2-sahne-portre {
+  animation: v2-maglup 700ms 1150ms ease-in both;
+}
+
+.v2-sahne-hukum {
+  position: relative;
+  padding: 0 var(--bosluk-5);
+  border-block: 3px solid currentcolor;
+  color: var(--etki-eksi);
+  font: var(--kalinlik-kalin) clamp(2.5rem, 2rem + 3vw, 4rem) / 1.2 var(--yazi-baslik);
+  animation: v2-damga 380ms 1150ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.v2-sahne-hukum[data-kazandim="1"] {
+  color: var(--renk-varak);
+}
+
+.v2-gecis[data-tur="olum"] .v2-portre-resim {
+  filter: grayscale(1);
+}
+
+.v2-gecis[data-tur="olum"] .v2-sahne-portre {
+  animation: v2-sol-yavas 2600ms ease-out both;
+}
+
+.v2-sahne-tek > strong {
+  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  color: var(--renk-varak);
+}
+
+.v2-sahne-tek > :not(.v2-sahne-portre) {
+  animation: v2-sahne-in 480ms 360ms var(--egri) both;
+}
+
+/* Alçak ekran (yatay telefon): sahne yan yana ve küçük. */
+@media (max-height: 480px) {
+  .v2-gecis {
+    --portre-boyu: 6.875rem;
+
+    gap: var(--bosluk-2);
+  }
+
+  .v2-sahne-portre {
+    width: 5.5rem;
+  }
+
+  .v2-sahne-hukum {
+    font-size: 2rem;
+  }
+
+  .v2-gecis-gec {
+    inset: auto max(var(--bosluk-5), var(--guvenli-sag)) max(var(--bosluk-3), var(--guvenli-alt)) auto;
+  }
+}
+
+/* Oyunun açtığı pencereler yerinde belirir (düğmeler ilk andan yerindedir); oyuncunun açtığı menü beklemez. Olayın resmi ağır ağır aydınlanır. Resim büyütülmez: sahne
+   hiçbir an kırpılmadan (16:9) görünür. */
+.v2-olay,
+.v2-pencere:is([data-tur="savas"], [data-tur="mevsim"]) {
+  animation: v2-belir 200ms ease-out both;
+}
+
+.v2-olay:not(.v2-olay-sonuc) > .v2-olay-bant-sahne img {
+  animation: v2-belir 700ms ease-out both;
+}
+
+@keyframes v2-satir-gir {
+  from {
+    opacity: 0;
+    transform: translateX(-0.5rem);
+  }
+}
+
+@keyframes v2-muhur-bas {
+  from {
+    opacity: 0;
+    transform: scale(2.4) rotate(-18deg);
+  }
+}
+
+@keyframes v2-ray-dol {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes v2-gecis-yaklas {
+  from {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes v2-sahne-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+@keyframes v2-gir-sol {
+  from {
+    opacity: 0;
+    transform: translateX(-60vw);
+  }
+}
+
+@keyframes v2-gir-sag {
+  from {
+    opacity: 0;
+    transform: translateX(60vw);
+  }
+}
+
+@keyframes v2-kilic-sol {
+  from {
+    opacity: 0;
+    transform: translate(-70px, -30px) rotate(-70deg);
+  }
+}
+
+@keyframes v2-kilic-sag {
+  from {
+    opacity: 0;
+    transform: translate(70px, -30px) rotate(70deg);
+  }
+}
+
+@keyframes v2-parilti {
+  from {
+    opacity: 0.9;
+    transform: scale(0.1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes v2-maglup {
+  to {
+    opacity: 0.35;
+    transform: translateY(0.75rem) rotate(-3deg);
+  }
+}
+
+@keyframes v2-damga {
+  from {
+    opacity: 0;
+    transform: scale(2.2) rotate(-6deg);
+  }
+}
+
+@keyframes v2-sol-yavas {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-olay,
+  .v2-pencere:is([data-tur="savas"], [data-tur="mevsim"]),
+  .v2-olay:not(.v2-olay-sonuc) > .v2-olay-bant-sahne img,
+  .v2-kalem,
+  .v2-olay-sonuc .v2-olay-muhur,
+  .v2-yol-ray-dolgu {
+    animation: none;
   }
 }

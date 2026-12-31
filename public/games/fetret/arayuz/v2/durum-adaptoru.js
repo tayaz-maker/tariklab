@@ -207,6 +207,16 @@ export const IL_ENGELLERI = Object.freeze(["karar", "tutsak", "rehine", "kusatma
 /** Öneri listesinin boyu ve seferin önerilmesi için en az güç oranı (il kartındaki "üstünsün" eşiği). */
 export const ONERI = Object.freeze({ enCok: 3, seferOrani: 1.15, hedefOrani: 0.9 });
 
+/**
+ * Karşılaştırılan kalemler (karar sonucu, mevsim özeti, Taht yolu penceresi), gösterim sırasıyla. İlk üçü sayım, son dördü
+ * 0-100 destektir. Adları `kalem.ad.<id>`, ne işe yaradıkları `kalem.ne.<id>`.
+ */
+export const KALEMLER = Object.freeze(["il", "akce", "asker", "hanedan", "ulema", "gazi", "halk"]);
+/** Saatin kendiliğinden durduğu ama ekranda karar ya da pencere açmayan nedenler; metinleri `durdu.<neden>`. */
+export const DURUS_NEDENLERI = Object.freeze(["dusman_sinirda", "kusatma_sonucu", "hazine_ekside", "mevsim_ozeti"]);
+/** Mevsim özetinde en çok bu kadar haber yazılır. */
+export const OZET_HABERI = 4;
+
 /** Meşruiyet bu kadar (puan) değişince sarayda bir yüz tepki verir; altı sessiz geçer (mevsimlik küçük akış). */
 export const MESRUIYET_TEPKISI = 1;
 /** Sütunun yüzü: önce makam sahibi, yoksa bu türlerden en sadık adam. */
@@ -271,7 +281,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
 
   function satirlar(etki) {
     if (!etki) return [];
-    return etkiParcalari(veri, etki).map((p) => ({ metin: p.metin, ton: p.ton, yon: yonBul(p.metin) }));
+    return etkiParcalari(veri, etki).map((p) => ({ metin: p.metin, ton: p.ton, yon: yonBul(p.metin), alan: p.alan ?? null }));
   }
 
   // Otomatik kayıt (sürüm 2): oyuncunun her kararından, her işinden ve her mevsim sonundan sonra ayrı bir anahtara
@@ -307,6 +317,8 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       return null;
     }
   }
+  const MEVSIM_BASI = "tariklab.fetret.v2.mevsimBasi";
+  let mevsimBasi = null;
   // Bu oyunun otomatik kaydı başladı mı? Karar verilmeden kayıt yazılmaz (açılış ekranı boş bir "sürdür" göstermesin,
   // eski oyunun kaydı "önceki"ye boşuna taşınmasın): sekme gizlenince yazılan kayıt da bu kurala uyar.
   let otoBasladi = false;
@@ -320,6 +332,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       }
       depo.setItem(OTOMATIK, motor.kayitMetni(durum));
       depo.setItem(`${OTOMATIK}.bilgi`, JSON.stringify({ etiket: ozet().zaman, oyuncu: durum.oyuncu }));
+      depo.setItem(MEVSIM_BASI, JSON.stringify(mevsimBasi));
       otoBasladi = true;
     } catch {
       /* depo dolu ya da kapalı: otomatik kayıt atlanır, oyun sürer */
@@ -376,6 +389,8 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     bekleyeniYaz(); // kapanan oyunun son hâli
     kararSakli = false;
     otoBasladi = true;
+    durum = yeni;
+    mevsimBasiKur({ yukleme: true });
     durumuDegistir(yeni, "yukle", {});
     saatKur();
     bildir("saat", {});
@@ -429,6 +444,93 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     return liste;
   }
 
+  // ---------------------------------------------------------------- ilerleme: neyin ne kadar değiştiği
+  /** Oyuncunun başlangıç paketi (senaryo verisinden): ilerleme hep oyunun ilk gününe göre ölçülür. */
+  const baslangicPaketi = () => veri.senaryo?.[durum.senaryo]?.sehzadeler?.[durum.oyuncu]?.baslangic ?? veri.sehzade[durum.oyuncu]?.baslangic ?? {};
+  const illeri = (d, q) => veri.bolgeSirasi.filter((id) => d.bolgeler[id]?.sahip === q);
+  /** Karşılaştırılan kalemlerin (KALEMLER) o durumdaki değerleri; üst çubuğun yazdığı tam sayılarla aynı (motor.ozet). */
+  function olcum(d) {
+    const s = d.sehzadeler[d.oyuncu];
+    const o = { il: illeri(d, d.oyuncu).length, akce: Math.floor(s.akce), asker: Math.round(s.asker) };
+    for (const id of KALEMLER.slice(3)) o[id] = Math.round(s.mesruiyet[id] ?? 0);
+    return o;
+  }
+  const tavri = (n) => (typeof motor.hizipTavri === "function" ? motor.hizipTavri(n) : n >= 60 ? "sadik" : n < 35 ? "huzursuz" : "kararsiz");
+  const tavirAdi = (tavir) => ceviri(`motor.hizip.tavir.${tavir}`, motor.TAVIR_ADI?.[tavir] ?? tavir);
+  /** İki ölçümün farkı: her kalemin öncesi, sonrası, farkı; destekte ayrıca tavır (sadık, kararsız, huzursuz) değiştiyse adı. */
+  const kiyasla = (once, sonra) =>
+    KALEMLER.map((id, i) => {
+      const destek = i >= 3;
+      const [t0, t1] = destek ? [tavri(once[id]), tavri(sonra[id])] : [null, null];
+      return { id, ad: m(`kalem.ad.${id}`), destek, once: once[id], sonra: sonra[id], fark: sonra[id] - once[id], tavir: t1, tavirAd: destek ? tavirAdi(t1) : null, tavirDegisti: t0 !== t1 };
+    });
+
+  /**
+   * İki durum arasında oyuncunun gözüne sokulması gerekenler: aldığı ve yitirdiği iller, ölen kardeşler, koltuğun
+   * varise geçmesi, tamamlanan hedefler. Kabuk bunlara geçiş sahnesi ve harita şeridi gösterir.
+   */
+  function onemliDegisimler(once, sonra) {
+    const o = { fetih: [], kayip: [], olum: [], hedef: [], varis: null };
+    if (!once || !sonra || once.oyuncu !== sonra.oyuncu) return o;
+    const p = sonra.oyuncu;
+    for (const id of veri.bolgeSirasi) {
+      const [e, y] = [once.bolgeler[id]?.sahip ?? null, sonra.bolgeler[id]?.sahip ?? null];
+      if (e === y) continue;
+      if (y === p) o.fetih.push({ il: id, ilAd: ilAdi(id), eskiAd: ad(e) });
+      else if (e === p) o.kayip.push({ il: id, ilAd: ilAdi(id), yeniAd: ad(y), asi: Boolean(sonra.bolgeler[id]?.asi) });
+    }
+    for (const q of veri.sehzadeSirasi) {
+      const [e, y] = [once.sehzadeler[q], sonra.sehzadeler[q]];
+      if (q !== p && e.hayatta && !y.hayatta) o.olum.push({ id: q, ad: ad(q), failAd: ad(y.olum?.fail ?? null), benden: y.olum?.fail === p, kalan: veri.sehzadeSirasi.filter((x) => x !== p && sonra.sehzadeler[x].hayatta).length });
+    }
+    const varis = sonra.sehzadeler[p].varis;
+    if (varis && varis.uye !== once.sehzadeler[p].varis?.uye) o.varis = { id: p, ad: varisAdi(varis), babaAd: varis.baba ?? null };
+    const eskiHedef = new Set(Object.keys(once.sehzadeler[p].hedefler ?? {}));
+    for (const id of Object.keys(sonra.sehzadeler[p].hedefler ?? {})) if (!eskiHedef.has(id) && veri.hedef?.[id]) o.hedef.push({ id, ad: veri.hedef[id].ad, odulSatirlari: satirlar(veri.hedef[id].odul) });
+    return o;
+  }
+
+  // Mevsimin başındaki hâl (mevsimBasi): mevsim kapanınca özet buna göre yazılır. Oyun kaydına girmez; otomatik kayıtla
+  // birlikte ayrı anahtara yazılır (sayfa mevsimin ortasında kapanıp açılırsa özet yine tam olsun). Eşi yoksa özet
+  // kaldığı yerden sayar.
+  const mevsimKimligi = () => `${durum.tohum}|${durum.oyuncu}|${durum.tur}`;
+  const kardesIlleri = (d) => Object.fromEntries(veri.sehzadeSirasi.filter((q) => q !== d.oyuncu).map((q) => [q, illeri(d, q).length]));
+  function mevsimBasiKur({ yukleme = false } = {}) {
+    if (!durum) return;
+    if (yukleme) {
+      try {
+        const k = JSON.parse(depo?.getItem(MEVSIM_BASI) ?? "null");
+        if (k?.kimlik === mevsimKimligi() && KALEMLER.every((id) => Number.isFinite(k.olcum?.[id])) && k.iller) return void (mevsimBasi = k);
+      } catch {
+        /* kayıt bozuk: bugünden sayılır */
+      }
+    }
+    mevsimBasi = { kimlik: mevsimKimligi(), olcum: olcum(durum), iller: kardesIlleri(durum) };
+  }
+  /** Kapanan mevsimin özeti; ardından yeni mevsimin başı yazılır. */
+  function mevsimiKapat() {
+    const basi = mevsimBasi;
+    const biten = durum.tur - 1;
+    const p = durum.oyuncu;
+    const haberler = gorunenler(durum.gunluk, p)
+      .filter((g) => g.t === biten && (g.kim === p || g.hedef === p || g.veri?.eski === p || ["kardes_kani", "varis", "aile_olum", "dunya"].includes(g.tip)) && !["kart", "hedef"].includes(g.tip))
+      .map(haberGorunumu)
+      .filter((g) => !g.siradan)
+      .slice(-OZET_HABERI)
+      .map((g) => g.metin);
+    const simdi = kardesIlleri(durum);
+    const ozetNesnesi = {
+      bitenAd: turZamani(biten),
+      yeniAd: turZamani(durum.tur),
+      mevsim: C ? (C.gun.gunBilgisi(durum.gun).mevsim ?? null) : null,
+      kalemler: kiyasla(basi?.olcum ?? olcum(durum), olcum(durum)),
+      kardesler: veri.sehzadeSirasi.filter((q) => q !== p).map((q) => ({ id: q, ad: ad(q), hayatta: Boolean(durum.sehzadeler[q].hayatta), il: simdi[q], fark: simdi[q] - (basi?.iller?.[q] ?? simdi[q]) })),
+      haberler,
+    };
+    mevsimBasiKur();
+    return ozetNesnesi;
+  }
+
   /** Motoru çağıran ortak yazma yolu: hata varsa durum değişmez. */
   function yaz(sebep, cagri) {
     if (!durum) return { tamam: false, hata: m("hata.baslamadi") };
@@ -436,13 +538,19 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     const r = cagri(durum);
     if (!r?.sonuc?.tamam) return { ...(r?.sonuc ?? {}), tamam: false, hata: r?.sonuc?.hata ? iletiCevir(r.sonuc.hataM, r.sonuc.hata) : m("hata.olmadi") };
     const yeniHaberler = gorunenler(r.durum.gunluk.slice(onceki), r.durum.oyuncu).map(haberGorunumu);
-    const tepkiler = mesruiyetTepkileri(durum, r.durum);
-    durumuDegistir(r.durum, sebep, { yeniHaberler, tepkiler });
+    const once = durum;
+    const tepkiler = mesruiyetTepkileri(once, r.durum);
+    const kalemler = kiyasla(olcum(once), olcum(r.durum));
+    const onemli = onemliDegisimler(once, r.durum);
+    const kapandi = r.durum.tur !== once.tur && !r.durum.sonuc;
+    durum = r.durum;
+    const mevsimOzeti = kapandi ? mevsimiKapat() : null;
+    durumuDegistir(r.durum, sebep, { yeniHaberler, tepkiler, onemli, kalemler, mevsimOzeti });
     if (saat && C) {
       if (durum.sonuc) C.saat.nedenleDurdur(saat, "oyun_sonu");
       else if (durum.bekleyen.length) C.saat.nedenleDurdur(saat, "karar_olayi");
     }
-    return { ...r.sonuc, tamam: true, yeniHaberler, tepkiler };
+    return { ...r.sonuc, tamam: true, yeniHaberler, tepkiler, kalemler, onemli };
   }
 
   // Takvim adları: motor Türkçe ad verir ("Güz 1402", "1 Eylül 1402"); arayüz kimliğe çevirip sözlükten yazar
@@ -721,7 +829,8 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     // İşçi görünümün ağır sorgularını da hazırlar: bugünün özeti, yapılabilecek işler, tehditler.
     onbellek = g.hazir ? { ozet: g.hazir.ozet, eylemMetni: g.hazir.eylemler, hamTehdit: g.hazir.tehditler } : {};
     saat.gun = durum.gun;
-    if (ciz) bildir(g.mevsimBitti ? "mevsim" : "gun", { nedenler: g.nedenler, yeniHaberler, tepkiler });
+    const mevsimOzeti = durum.tur !== once.tur && !durum.sonuc ? mevsimiKapat() : null;
+    if (ciz) bildir(g.mevsimBitti ? "mevsim" : "gun", { nedenler: g.nedenler, yeniHaberler, tepkiler, onemli: onemliDegisimler(once, durum), kalemler: kiyasla(olcum(once), olcum(durum)), mevsimOzeti });
     return g.nedenler;
   }
 
@@ -1086,6 +1195,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       otoBasladi = false;
       durum = yeni;
       onbellek = {};
+      mevsimBasiKur();
       saatKur();
       bildir("oyun", { nesil });
       isciyiHazirla();
@@ -1175,7 +1285,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
       const sehzadeler = veri.sehzadeSirasi.map((q) => ({ id: q, ad: ad(q), renk: veri.sehzade[q].renk ?? null, hayatta: Boolean(durum.sehzadeler[q]?.hayatta) }));
       // Açılış görünümü oyuncunun ülkesini (bütün illerini) ekrana sığdırır; ülkesi yoksa yalnız açılış ili kullanılır.
       const acilisIlleri = veri.bolgeSirasi.filter((id) => durum.bolgeler[id]?.sahip === durum.oyuncu);
-      return { durum, veri, hedefler, tehdit, acilisIli, acilisIlleri, sehzadeler };
+      return { durum, veri, hedefler, tehdit, acilisIli, acilisIlleri, sehzadeler, baslangicIlleri: A.baslangicIlleri() };
     },
 
     /**
@@ -1485,6 +1595,81 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     },
 
     /**
+     * Taht yolu şeridi: ana hedefin sayılan koşulu (il), oyunun başındaki il sayısı ve ne kadar yaklaşıldığı. `tutan`:
+     * koşul tutuyorsa üst üste geçen mevsim. Dönen: { il, gereken, bas, fark, oran, tutan, tutanGereken, kardes, kardesToplam }.
+     */
+    yol() {
+      if (!durum || typeof motor.anaHedefDurumu !== "function") return null;
+      return (onbellek.yol ??= (() => {
+        const p = durum.oyuncu;
+        const a = motor.anaHedefDurumu(durum, veri, p);
+        const kosul = veri.sehzade[p].anaHedef.kosul;
+        const il = illeri(durum, p).length;
+        const bas = (baslangicPaketi().bolgeler ?? []).length;
+        const gereken = kosul.sahipSayisi?.enAz ?? kosul.sahip?.length ?? 1;
+        const kardes = veri.sehzadeSirasi.filter((q) => q !== p);
+        return { il, gereken, bas, fark: il - bas, oran: Math.min(1, il / gereken), tutan: a.mevsim, tutanGereken: a.gerekenMevsim, kardes: kardes.filter((q) => durum.sehzadeler[q].hayatta).length, kardesToplam: kardes.length };
+      })());
+    },
+
+    /** Oyunun ilk gününden bugüne: kalemlerin başı, bugünü, farkı. */
+    bastanBeri() {
+      if (!durum) return [];
+      const b = baslangicPaketi();
+      const bas = { il: (b.bolgeler ?? []).length, akce: b.akce ?? 0, asker: b.asker ?? 0 };
+      for (const id of KALEMLER.slice(3)) bas[id] = Math.round(b.mesruiyet?.[id] ?? 50);
+      return kiyasla(bas, olcum(durum));
+    },
+
+    /** Oyunun başında oyuncunun olan iller (haritanın Fetihler kipi için). */
+    baslangicIlleri: () => (durum ? [...(baslangicPaketi().bolgeler ?? [])] : []),
+
+    /**
+     * Bir desteğin (Hanedan, Ulema, Gaziler, Halk) bugünkü karşılığı, motorun kendi hesabından: tavrı, açık isteği ve
+     * `etki`: gazilerde savaş gücüne katkısı (yüzde), halkta toplanan verginin payı (yüzde), hanedan ve ulemada saraydaki
+     * adamların sadakatine ortalama katkısı (puan). `fetva`: ulemada fetvanın verildiği eşik.
+     */
+    destek(id) {
+      if (!durum) return null;
+      const p = durum.oyuncu;
+      const s = durum.sehzadeler[p];
+      const deger = Math.round(s.mesruiyet[id]);
+      const tavir = tavri(s.mesruiyet[id]);
+      const h_ = A.hizipler().find((x) => x.id === id) ?? null;
+      let etki = null;
+      if (id === "gazi") {
+        // Muharebe gücü çarpanının (motor/savas.js: 0,8 + gazi/250 + halk/500 - bezginlik) gazilerden gelen payı: 50 iken sıfır.
+        const oteki = 0.8 + s.mesruiyet.halk / 500 - (s.bezginlik ?? 0) * 0.01;
+        etki = Math.round(((oteki + s.mesruiyet.gazi / 250) / (oteki + 0.2) - 1) * 100);
+      }
+      else if (id === "halk") {
+        const k = motor.gelirDokumu(durum, veri, p)?.kalemler.find((x) => x.m?.k === "d.ekonomi.halkinHosnutlugu");
+        etki = Math.round((k?.carpan ?? 0.55 + s.mesruiyet.halk / 200) * 100);
+      } else if (typeof motor.sadakatDokumu === "function") {
+        const l = veri.aktorSirasi
+          .filter((a) => veri.aktor[a].tur !== "disguc" && durum.aktorler[a]?.hayatta && durum.aktorler[a].taraf === p)
+          .map((a) => motor.sadakatDokumu(durum, veri, a, p).kalemler.find((x) => x.m?.k === "d.sadakat.mesruiyet" && x.m?.p?.alan?.k === `ad.mesruiyet.${id}`)?.deger ?? 0);
+        etki = l.length ? yuvarla(l.reduce((t, n) => t + n, 0) / l.length) : null;
+      }
+      const fetva = id === "ulema" && typeof motor.fetvaEsigi === "function" ? motor.fetvaEsigi(durum, veri, p) : null;
+      return { id, deger, tavir, tavirAd: tavirAdi(tavir), etki, fetva, talep: h_?.talep ?? null, kalanGun: h_?.kalan ?? null, odul: motor.HIZIP?.odul ?? 0, ceza: motor.HIZIP?.ceza ?? 0 };
+    },
+
+    /** Saat kendiliğinden durduysa ve ekranda bunu söyleyen bir pencere yoksa nedeni (DURUS_NEDENLERI); yoksa null. */
+    durusNedeni() {
+      const n = saat && !saat.calisiyor && !engel() ? saat.durmaNedeni : null;
+      return DURUS_NEDENLERI.includes(n) ? n : null;
+    },
+
+    /** Mevsim sonunda saat durup özet açılsın mı (saat ayarı; Ayarlar penceresinden değişir). */
+    mevsimOzetiAcik: () => !saat || saat.durmalar.mevsim_ozeti !== false,
+    mevsimOzetiAyarla(acik) {
+      if (!saat) return;
+      saat.durmalar.mevsim_ozeti = Boolean(acik);
+      saatAyariYaz();
+    },
+
+    /**
      * "Şimdi ne yapabilirsin": bugün verilebilecek işlerden en çok üçü, önem sırasıyla. Oyuncunun zaten gördüğü
      * sayılardan seçilir (motorun sefer tahmini, boş makam, hazine); yeni kural ya da gizli bilgi yoktur. Yer kaldıysa
      * sonuncusu zamanı akıtmaktır. Dönen: [{ tur, ... , eylem?, il?, sekme? }].
@@ -1771,7 +1956,7 @@ export function adaptorKur({ veri, motor = MOTOR, cekirdek = null, depo = null, 
     /** Dört zümre (hizip): hoşnutluk, tavır, açık talep. */
     hizipler() {
       if (!durum) return [];
-      return (ozet().hizipler ?? []).map((x) => ({ id: x.id, ad: x.ad, memnuniyet: Math.round(x.memnuniyet), tavir: x.tavir, tavirAd: ceviri(`motor.hizip.tavir.${x.tavir}`, motor.TAVIR_ADI?.[x.tavir] ?? x.tavir), talep: x.talep ? (x.talep.metin ?? x.talep.ad ?? null) : null, uyeler: (x.uyeler ?? []).map(ad) }));
+      return (ozet().hizipler ?? []).map((x) => ({ id: x.id, ad: x.ad, memnuniyet: Math.round(x.memnuniyet), tavir: x.tavir, tavirAd: ceviri(`motor.hizip.tavir.${x.tavir}`, motor.TAVIR_ADI?.[x.tavir] ?? x.tavir), talep: x.talep ? (x.talep.metin ?? x.talep.ad ?? null) : null, kalan: x.talep ? Math.max(0, x.talep.kalan ?? 0) : null, uyeler: (x.uyeler ?? []).map(ad) }));
     },
 
     /** Kardeşler: öbür şehzadelerin görünen hâli, oyuncuyla ahdi ve kini. */

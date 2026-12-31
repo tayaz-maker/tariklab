@@ -62,6 +62,7 @@ export const HARITA_MODLARI = [
   { id: "gelir", ad: "Gelir", aciklama: "İlin vergi geliri; yıkım geliri düşürür. Kenar boyası ilin sahibini gösterir." },
   { id: "kale", ad: "Kale", aciklama: "Sur düzeyi, huzursuzluk ve kuşatmalar." },
   { id: "arazi", ad: "Arazi", aciklama: "İlin arazisi: ova, kıyı ya da dağlık. Dağlık ilde savunan üstündür." },
+  { id: "fetih", ad: "Fetihler", aciklama: "Başta senin olan iller kendi renginde, sonradan aldıkların altın, yitirdiklerin kızıl." },
 ];
 
 // ---------------------------------------------------------------- renk
@@ -992,6 +993,8 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
   let sonDurum = null;
   let sonSecenek = { mod: "siyasi", seciliIl: null, hedefler: {}, tehdit: {} };
   let vurgu = null;
+  let parlayan = []; // az önce el değiştiren iller (elDegisti): çevreleri bir süre altınla çizilir
+  let parlayanZamani = 0;
   let fareCapasi = null; // farenin üstünde durduğu çapa (üst katman çerçevesini çizer)
   let gucBolgeleri = [];
   let sahipEki = [];
@@ -1013,7 +1016,13 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     return koyult(zeminRengi(b.sahip), oran);
   };
 
-  function guncelle(durum, { mod = "siyasi", seciliIl = null, hedefler = {}, tehdit = {} } = {}) {
+  /** Fetihler kipi: il oyunun başında oyuncunun muydu, şimdi onun mu ("yurt" | "yeni" | "yitik" | null). */
+  function fetihHali(durum, id, bas) {
+    const simdi = durum.bolgeler[id].sahip === durum.oyuncu;
+    return simdi ? (bas.includes(id) ? "yurt" : "yeni") : bas.includes(id) ? "yitik" : null;
+  }
+
+  function guncelle(durum, { mod = "siyasi", seciliIl = null, hedefler = {}, tehdit = {}, baslangicIlleri = [] } = {}) {
     sonDurum = durum;
     sonSecenek = { mod, seciliIl, hedefler, tehdit };
     kok.dataset.mod = mod;
@@ -1041,6 +1050,10 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       } else if (mod === "gelir") boya = { r: css(rampa(ilGeliri(durum, veri, id), RAMPA_GELIR)) };
       else if (mod === "kale") boya = { r: css(rampa(b.kale, RAMPA_KALE)) };
       else if (mod === "arazi") boya = { r: css(J[{ ova: "arazi-ova", kiyi: "arazi-kiyi", dag: "arazi-dag" }[veri.bolge[id].arazi] ?? "arazi-ova"]) };
+      else if (mod === "fetih") {
+        const hal = fetihHali(durum, id, baslangicIlleri);
+        boya = { r: css(hal === "yurt" ? zeminRengi(durum.oyuncu) : hal === "yeni" ? YALDIZ : hal === "yitik" ? J["renk-sangar"] : J["rampa-sadakat-50"]) };
+      }
       // Sahip ile fiilî kontrol ayrıysa iki renkli şerit (geniş şerit sahibin, dar şerit kontrol edenin).
       else if (b.sahip && kontrol && kontrol !== b.sahip) boya = { serit: [css(zeminRengi(b.sahip)), css(kontrol === "asi" ? J["renk-sangar"] : zeminRengi(kontrol))] };
       else if (b.asi) boya = { asi: 1 };
@@ -1055,7 +1068,10 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         const bey = veri.beyBolgesi[id];
         ek = bey && durum.aktorler[bey]?.hayatta ? `${veri.aktor[bey].ad.split(" ")[0]} ${Math.round(durum.aktorler[bey].sadakat[durum.oyuncu])}` : "";
       } else if (mod === "arazi") ek = ["ova", "kiyi", "dag"].includes(veri.bolge[id].arazi) ? t(`harita.arazi.${veri.bolge[id].arazi}`) : "";
-      else if (b.asi) ek = b.asi.ad;
+      else if (mod === "fetih") {
+        const hal = fetihHali(durum, id, baslangicIlleri);
+        ek = hal === "yeni" ? t("harita.ek.yeni") : hal === "yitik" ? t("harita.ek.yitik") : "";
+      } else if (b.asi) ek = b.asi.ad;
       else if (b.sahip && kontrol && kontrol !== b.sahip) ek = t("harita.ek.elinde", { sahip: G.kisaAd(b.sahip), kontrol: G.kisaAd(kontrol) });
       else if (b.sahip && ilYazisi[id].kasaba)
         ek = ""; // kasabada sahibin adı yazılmaz: rengi, flaması ve Güçler listesi söyler
@@ -2665,6 +2681,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
         cerceve(ustundeGeo.yol, 3.6, 1.6);
         c.globalAlpha = 1;
       }
+      for (const id of parlayan) cerceve(ilGeo[id].yol, 5, 2.6);
       if (m.seciliIl && ilGeo[m.seciliIl]) cerceve(ilGeo[m.seciliIl].yol, 5, 2.6);
       if (odak?.__geo) cerceve(odak.__geo.yol, 5.5, 3);
       else if (odak === istanbulCapasi && odak) {
@@ -3271,6 +3288,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
    * Katman durumu değiştirmez ve tıklanmaz; yalnız bir şey kıpırdarken kare ister. Az hareket tercihinde yürüyen ordu
    * yerinde durur (günün payıyla), efekt ve nabız çizilmez.
    */
+  const PARLAMA_MS = 3400; // el değiştiren ilin altın çevresi bu kadar durur
   const CANLI_SURE = { fetih: 1900, muharebe: 2300, akin: 1900, isyan: 2100, isaret: 1700 };
   const CANLI_EN_COK_EFEKT = 12;
   const CANLI_EFEKT_OLC = 1.35; // efektler ordu işaretinden iri: kalabalık haritada göz kaçırmasın
@@ -3620,6 +3638,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       if (tehditte) l.push({ bolge: id, tur: "tehdit" });
       else if (hedef) l.push({ bolge: id, tur: hedef === "sefer" ? "sefer" : "intikal" });
     }
+    for (const id of parlayan) l.push({ bolge: id, tur: "secili" });
     if (UM.seciliIl && H.iller[UM.seciliIl]) l.push({ bolge: UM.seciliIl, tur: "secili" });
     if (odak?.__bolge) l.push({ bolge: odak.__bolge, tur: "odak" });
     const ustunde = fareCapasi?.__bolge;
@@ -4059,6 +4078,30 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
       if (!azHareketTercihi()) efektEkle("isaret", il, null, 250);
       canliIste();
     },
+    /**
+     * El değiştiren iller (kabuk, pencereler kapanınca çağırır): harita ilkine kayar, illerin çevresi altınla çizilir,
+     * yeni sahibinin sancağı yeniden dikilir. Fetih savaş raporunun altında kalıp görülmeden bitmesin diye.
+     */
+    elDegisti: (iller) => {
+      const [x, y] = H.iller[iller[0]].etiket;
+      const v = varilacak();
+      const w = Math.max(enKucuk(), Math.min(v.w, gw / 2.4));
+      const h = (w * gh) / gw;
+      canlandir({ x: x - w / 2, y: y - h / 2, w, h }, 420);
+      parlayan = iller.filter((il) => H.iller[il]);
+      clearTimeout(parlayanZamani);
+      parlayanZamani = setTimeout(() => {
+        parlayan = [];
+        cerceveKirlet();
+      }, PARLAMA_MS);
+      cerceveKirlet();
+      if (!azHareketTercihi()) {
+        canli.efekt = canli.efekt.filter((e) => !(e.tur === "fetih" && parlayan.includes(e.il)));
+        parlayan.forEach((il, i) => efektEkle("fetih", il, sonDurum.bolgeler[il]?.sahip ?? null, 380 + i * 160));
+        KB?.fetihYinele(parlayan, 380);
+      }
+      canliIste();
+    },
     /** Saat başladı ya da durdu: canlı katman kare istemeye başlar ya da son kareyi çizip durur. */
     zamanDegisti: () => {
       canli.kirli = true;
@@ -4067,6 +4110,7 @@ export function haritaKur(kap, { harita: yedek, veri, olaylar, adlar = null, ilA
     /** Harita sayfadan kalkıyor (yeni oyun): ekran kartı belleği ve gözlemci bırakılır. */
     birak: () => {
       kb.nesil++;
+      clearTimeout(parlayanZamani);
       gozlem.disconnect();
       cancelAnimationFrame(kareId);
       KS?.birak();

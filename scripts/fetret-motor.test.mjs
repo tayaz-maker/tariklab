@@ -30,7 +30,7 @@ const yap = (d, kalip) => {
 };
 /** Timur'u Anadolu'dan çıkarıp boğazları açan (rehineyi de serbest bırakan), kartsız, sakin bir sınama durumu. */
 const sakin = (sehzade, ek = {}) => {
-  const d = M.klon(oyun(sehzade, ek));
+  const d = oyun(sehzade, ek);
   d.bayraklar.timurAnadoluda = false;
   for (const p of veri.sehzadeSirasi) d.sehzadeler[p].emanet = false;
   d.bekleyen = [];
@@ -654,11 +654,10 @@ test("öldürmezsen o seni hedef alır: kin rakibin sefer hedefini, tertibini, s
   for (let i = 0; i < 96; i++) {
     // Yalnız kin ölçülsün: İsa'nın "beyleri çağır" kararı (ordusunu büyütür, beyliklerin hatırını harcar; kinsizken de
     // saldırganlaştırır, sürgünde sığınacak kapıyı daraltır) ön oynatmada ve ölçüm süresince beklemede tutulur.
-    const bas = M.klon(hazirOyun({ sehzade: "mehmed", mod: "alternatif", tohum: `kinb-${i}` }));
+    const bas = hazirOyun({ sehzade: "mehmed", mod: "alternatif", tohum: `kinb-${i}` });
     bas.bayraklar.cagri_isa = CAGRISIZ;
-    let d = mevsimGecir(bas, 6);
+    const d = mevsimGecir(bas, 6);
     if (d.sonuc || !d.sehzadeler.isa.hayatta || d.sehzadeler.isa.durum === "tutsak" || d.sehzadeler.mehmed.durum !== "hukumdar") continue;
-    d = M.klon(d);
     d.bekleyen = [];
     esirDus(d, veri, "mehmed", "isa", "sınama");
     d.bekleyen = [];
@@ -666,7 +665,7 @@ test("öldürmezsen o seni hedef alır: kin rakibin sefer hedefini, tertibini, s
     d.bayraklar.cagri_isa = CAGRISIZ;
     const kinsizKopya = M.klon(d);
     kinsizKopya.sehzadeler.isa.kin.mehmed = 0;
-    kinliIs += dusmanca(mevsimGecir(M.klon(d), 6), d.tur);
+    kinliIs += dusmanca(mevsimGecir(d, 6), d.tur);
     kinsizIs += dusmanca(mevsimGecir(kinsizKopya, 6), d.tur);
     oyun++;
   }
@@ -864,7 +863,7 @@ test("emanet: Timur Anadolu'dayken rehine Musa ne saray değiştirebilir ne sefe
 });
 
 test("boğazlar: Timur Anadolu'dayken kapalı; açılınca gemisi ya da gemili dostu olan geçer", () => {
-  const d = M.klon(oyun("suleyman"));
+  const d = oyun("suleyman");
   d.bekleyen = [];
   d.sehzadeler.suleyman.konum = "gelibolu";
   assert.equal(d.bayraklar.timurAnadoluda, true);
@@ -1387,7 +1386,7 @@ test("ücretli askerin sonuçları: ulufesi ağırdır, ulufe çıkmazsa hepsi d
   let e = r;
   const askerOnce = r.sehzadeler.suleyman.asker;
   for (let i = 0; i < U.sure - 1; i++) {
-    e = M.klon(mevsimGecir(e, 1));
+    e = mevsimGecir(e, 1);
     e.sehzadeler.suleyman.akce = 1000; // hazine dolu: firar olmasın
     if (i < U.sure - 2) assert.equal(e.sehzadeler.suleyman.ucretli, U.boluk, `${i + 1}. mevsim sonunda ücretli hâlâ orduda olmalı`);
   }
@@ -1618,7 +1617,7 @@ test("alternatif modda dünya olayları kayar ya da hiç olmaz; kayma tohumla be
   assert.ok(takvimler.size > 20, "alternatif takvimler birbirinin kopyası");
   assert.ok(kayan > 60 && iptal > 10);
   // Kayan olay günlükte "alternatif" etiketiyle ve tarihteki mevsimiyle görünür.
-  const d = M.klon(M.yeniOyun(veri, { sehzade: "isa", mod: "alternatif", tohum: "alt-0" }));
+  const d = M.yeniOyun(veri, { sehzade: "isa", mod: "alternatif", tohum: "alt-0" });
   d.dunya.bayezid_olumu = 5;
   d.bekleyen = [];
   d.tur = 5;

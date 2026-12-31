@@ -442,6 +442,155 @@ html[data-ekran="oyun"] body {
   color: var(--deniz-yazi);
 }
 
+/* ---------- Taht yolu şeridi: haritanın üstünde tek satır; solda nerede olduğun, sağda sıradaki iş ---------- */
+.v2-yol-kap {
+  container: yol / inline-size;
+  flex: none;
+}
+
+.v2-yol-serit {
+  display: grid;
+  grid-template-columns: minmax(max-content, min(26%, 15rem)) minmax(0, 1fr);
+  flex: none;
+  border-bottom: var(--cizgi-ince) solid var(--cizgi-varak);
+  background: var(--zemin-koyu);
+  color: var(--metin);
+}
+
+.v2-yol-serit[hidden] {
+  display: none;
+}
+
+.v2-yol-serit > button {
+  position: relative;
+  min-width: 0;
+  min-height: 2.875rem;
+  padding: 0 var(--bosluk-3);
+  border: 0;
+  background: none;
+  color: var(--metin);
+  line-height: 1.2;
+  text-align: left;
+}
+
+.v2-yol-serit > button:hover {
+  background: var(--zemin-kart);
+}
+
+.v2-yol-serit > button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--odak-renk);
+}
+
+.v2-yol-hedef {
+  display: grid;
+  align-content: center;
+  padding-bottom: 0.4375rem;
+}
+
+.v2-yol-ust {
+  overflow: hidden;
+  font-size: var(--boy-etiket);
+  color: var(--metin-ikincil);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.v2-yol-sayi {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  white-space: nowrap;
+}
+
+.v2-yol-fark[data-yon="arti"] {
+  color: var(--etki-arti);
+}
+
+.v2-yol-fark[data-yon="eksi"] {
+  color: var(--etki-eksi);
+}
+
+/* Çizginin altın dolgusu tuttuğun iller, çentiği oyunun başındaki yerindir. */
+.v2-yol-cizgi {
+  position: absolute;
+  inset: auto var(--bosluk-3) 0.25rem;
+  height: 4px;
+  overflow: hidden;
+  background: var(--zemin-girdi);
+}
+
+.v2-yol-dolgu {
+  position: absolute;
+  inset: 0;
+  background: var(--renk-yaldiz-acik);
+  transform: scaleX(var(--oran, 0));
+  transform-origin: 0 50%;
+  transition: transform 900ms var(--egri);
+}
+
+.v2-yol-bas {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--bas, 0) * 100%);
+  width: 2px;
+  background: var(--zemin-koyu);
+}
+
+.v2-yol-is {
+  display: grid;
+  grid-template: "simge ust ok" auto "simge metin ok" auto / auto minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  column-gap: var(--bosluk-2);
+  border-left: var(--cizgi-ince) solid var(--cizgi-soluk);
+}
+
+.v2-yol-simge {
+  display: grid;
+  grid-area: simge;
+}
+
+.v2-yol-is > .v2-yol-ust {
+  grid-area: ust;
+}
+
+.v2-yol-metin {
+  grid-area: metin;
+  overflow: hidden;
+  font: var(--kalinlik-kalin) 1.0625rem / 1.2 var(--yazi-baslik);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.v2-yol-ok {
+  grid-area: ok;
+  color: var(--renk-yaldiz-acik);
+}
+
+.v2-yol-is[data-hal="karar"] .v2-yol-metin {
+  color: var(--renk-varak);
+}
+
+.v2-yol-is[data-hal="uyari"] .v2-yol-ust {
+  color: var(--etki-eksi);
+}
+
+/* Uzun ad: "Sırada" çekilir, iş iki satıra yazılır (yol-seridi.js, sigdir). Duruş nedeni hiç çekilmez. */
+.v2-yol-is[data-uzun="1"]:not([data-hal="uyari"]) > .v2-yol-ust {
+  display: none;
+}
+
+.v2-yol-is[data-uzun="1"]:not([data-hal="uyari"]) {
+  grid-template: "simge metin ok" auto / auto minmax(0, 1fr) auto;
+}
+
+.v2-yol-is[data-uzun="1"]:not([data-hal="uyari"]) > .v2-yol-metin {
+  font-size: 0.9375rem;
+  line-height: 1.15;
+  white-space: normal;
+  overflow: visible;
+}
+
 .v2-harita-sahne {
   position: relative;
   display: grid;
@@ -696,7 +845,7 @@ html[data-ekran="oyun"] body {
 
 /* ---------- haritanın kendi kutuları (harita-tuval.js: Güçler, İşaretler, köşe notu, il kartı, kip notu) ----------
    Listeler koyudur; işaretlerin anahtarı ve tarih notları belgedir, kâğıt kalır. */
-.v2-harita :is(.h3-gucler, .h3-il-kart, .h3-kip-notu, .h3-not) {
+.v2-harita :is(.h3-gucler, .h3-il-kart, .h3-not) {
   border: 0;
   border-radius: var(--yaricap-1);
   background: var(--arac-zemin, var(--renk-murdum-derin));
@@ -818,9 +967,9 @@ html[data-ekran="oyun"] body {
   letter-spacing: 0;
 }
 
+/* Kipin açıklaması kip düğmesinin altında, seçilen dilde yazar; haritanın kendi (yalnız Türkçe) kopyası gizlenir. */
 .v2-harita .h3-kip-notu {
-  padding: var(--bosluk-1) var(--bosluk-3);
-  font-style: normal;
+  display: none;
 }
 
 .v2-harita .h3-isaretler[open] .h3-isaret-liste,
@@ -874,7 +1023,7 @@ html[data-ekran="oyun"] body {
     max-width: calc(100% - 16px);
   }
 
-  .v2-harita .h3-sol-alt > :is(.h3-il-kart, .h3-kip-notu) {
+  .v2-harita .h3-sol-alt > .h3-il-kart {
     order: -1;
     flex: 0 1 auto;
     max-width: 100%;
@@ -1909,10 +2058,6 @@ html[data-ekran="oyun"] body {
     inset: var(--bosluk-2) max(var(--bosluk-2), var(--guvenli-sag)) auto max(var(--bosluk-2), var(--guvenli-sol));
   }
 
-  /* Kipin açıklaması kip düğmesinin altında yazar; sol alttaki ikinci kopyası telefonda gizlenir. */
-  .v2-harita .h3-kip-notu {
-    display: none;
-  }
 }
 
 @media (max-width: 359.98px) {
@@ -1923,6 +2068,86 @@ html[data-ekran="oyun"] body {
   .v2-karar-cip .ikon,
   .v2-cark-mevsim {
     display: none;
+  }
+}
+
+/* Telefon: İngilizce ve Lehçede uzun birim ("provinces") düşer; Türkçedeki "il" kalır. */
+@container yol (max-width: 26rem) {
+  .v2-yol-hedef[data-tutan="0"] .v2-yol-birim:not(:lang(tr)) {
+    display: none;
+  }
+}
+
+/* Dar şerit (dar telefon, yatay telefon): simgenin yeri de yazıya kalır. */
+@container yol (max-width: 23.4rem) {
+  .v2-yol-simge {
+    display: none;
+  }
+
+  .v2-yol-is {
+    grid-template: "ust ok" auto "metin ok" auto / minmax(0, 1fr) auto;
+  }
+
+  .v2-yol-is[data-uzun="1"]:not([data-hal="uyari"]) {
+    grid-template: "metin ok" auto / minmax(0, 1fr) auto;
+  }
+
+  .v2-yol-metin {
+    font-size: 1rem;
+  }
+}
+
+/* En dar şerit (paneli yanda duran 600-660 px tablet, 568 ve 480 px yatay telefon; harita 190-300 px): yalnız il sayısı ve
+   iki satıra inebilen iş kalır. */
+@container yol (max-width: 18.75rem) {
+  .v2-yol-serit {
+    grid-template-columns: fit-content(46cqi) minmax(0, 1fr);
+  }
+
+  .v2-yol-serit > button {
+    padding-inline: var(--bosluk-2);
+  }
+
+  .v2-yol-cizgi {
+    inset-inline: var(--bosluk-2);
+  }
+
+  .v2-yol-is {
+    grid-template: "metin" auto / minmax(0, 1fr);
+  }
+
+  :is(.v2-yol-ok, .v2-yol-fark, .v2-yol-ust) {
+    display: none;
+  }
+
+  .v2-yol-hedef[data-tutan="0"] .v2-yol-birim:not(:lang(tr)) {
+    display: inline;
+  }
+
+  .v2-yol-sayi {
+    font-size: var(--boy-kucuk);
+    line-height: 1.1;
+    white-space: normal;
+  }
+
+  .v2-yol-metin {
+    font-size: 0.875rem;
+    line-height: 1.08;
+    white-space: normal;
+    overflow: visible;
+  }
+}
+
+/* 480 px yatay telefon: uzun adlı iş üç satıra inebilir. */
+@container yol (max-width: 13rem) {
+  .v2-yol-hedef > .v2-yol-sayi {
+    font-size: var(--boy-etiket);
+    line-height: 1.05;
+  }
+
+  .v2-yol-is > .v2-yol-metin.v2-yol-metin {
+    font-size: var(--boy-etiket);
+    line-height: 1.1;
   }
 }
 
@@ -2141,5 +2366,108 @@ html[data-ekran="oyun"] body {
 @media (prefers-contrast: more) {
   .v2-mes-cubuk {
     outline: 1px solid var(--metin);
+  }
+}
+
+/* ===================================================================== sancak şeridi: il alındı, yitti, hedef tamam */
+.v2-mujde {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  z-index: var(--katman-panel);
+  container: mujde / inline-size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--bosluk-3);
+  width: min(27rem, calc(100% - 1.5rem));
+  padding: var(--bosluk-3) clamp(var(--bosluk-3), 6%, var(--bosluk-5));
+  color: var(--renk-murekkep);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.v2-mujde[hidden] {
+  display: none;
+}
+
+/* Kâğıt ortadan iki yana açılır; üstünde ve altında yaldız çizgi. */
+.v2-mujde-zemin {
+  position: absolute;
+  inset: 0;
+  border-block: 3px solid var(--mujde-renk, var(--renk-yaldiz));
+  background: var(--renk-parsomen-acik);
+  box-shadow: var(--golge-2);
+  animation: v2-mujde-ac 420ms var(--egri) both;
+}
+
+.v2-mujde[data-ton="iyi"] {
+  --mujde-renk: var(--renk-zumrut);
+}
+
+.v2-mujde[data-ton="kotu"] {
+  --mujde-renk: var(--renk-sangar);
+}
+
+.v2-mujde > .pikon,
+.v2-mujde-yazi {
+  position: relative;
+  animation: v2-belir 260ms 220ms ease-out both;
+}
+
+.v2-mujde-yazi {
+  display: grid;
+  line-height: 1.3;
+}
+
+.v2-mujde-yazi > strong {
+  font: var(--kalinlik-kalin) 1.375rem / 1.15 var(--yazi-baslik);
+}
+
+/* Yatay telefon: harita alçaktır, şerit üst kenarına yaslanır. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .v2-mujde {
+    top: 0.5rem;
+    transform: translateX(-50%);
+  }
+}
+
+/* Dar harita (yatay telefon, paneli yanda duran dar tablet): simge düşer, yazı küçülür; şerit haritayı örtmez. */
+@container mujde (max-width: 17rem) {
+  .v2-mujde > .pikon {
+    display: none;
+  }
+
+  .v2-mujde-yazi {
+    font-size: var(--boy-etiket);
+    line-height: 1.2;
+  }
+
+  .v2-mujde-yazi > strong {
+    font-size: 1.0625rem;
+  }
+}
+
+@keyframes v2-mujde-ac {
+  from {
+    transform: scaleX(0.04);
+  }
+}
+
+@keyframes v2-belir {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-mujde-zemin,
+  .v2-mujde > .pikon,
+  .v2-mujde-yazi {
+    animation: none;
+  }
+
+  .v2-yol-dolgu {
+    transition: none;
   }
 }

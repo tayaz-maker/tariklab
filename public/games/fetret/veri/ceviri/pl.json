@@ -441,25 +441,41 @@
     "ad": "Emir Sulejman",
     "tanitim": "W Edirne ma skarbiec, archiwum i wezyrów. Może zasiąść do stołu z Bizancjum i Wenecją; ale w oczach gazich jest ugodowym panem, a połowa Rumelii w istocie należy do bejów pogranicza.",
     "tarihOzeti": "Jeden ze starszych synów Bajazyda. Po klęsce pod Ankarą przeszedł z dostojnikami państwa do Rumelii i panował w Edirne; w 1403 zawarł układ z Bizancjum i łacinnikami. W 1411 pokonał go brat Musa, a Sulejman zginął w ucieczce; źródła różnie opisują, jak go zabito.",
-    "sarayTanitimi": "Tron, skarbiec i wezyrowie Edirne są na twoje rozkazy, mój Książę; lecz bejowie pogranicza patrzą nie na twój stół, a na twój miecz."
+    "sarayTanitimi": "Tron, skarbiec i wezyrowie Edirne są na twoje rozkazy, mój Książę; lecz bejowie pogranicza patrzą nie na twój stół, a na twój miecz.",
+    "anaHedef": {
+     "ad": "Dziedzictwo Bajazyda",
+     "aciklama": "Trzymaj wszystkie prowincje i utrzymaj cztery paski poparcia powyżej 45: choćby brat żył, oba brzegi są w jednym ręku."
+    }
    },
    "mehmed": {
     "ad": "Mehmed Czelebi",
     "tanitim": "Zaczyna skromnie wśród turkmeńskich bejów Amasyi i Tokatu i rośnie powoli. Jego największym kapitałem są cierpliwość, wychowawca Bajazyd Pasza i pewni sojusznicy.",
     "tarihOzeti": "Po bitwie wycofał się w region Amasyi i Tokatu i stamtąd prowadził walkę w Anatolii. Pokonał braci Isę i Musę; po Çamurlu w 1413 został jedynym władcą i na nowo zjednoczył państwo.",
-    "sarayTanitimi": "Zamek w Amasyi jest mały, twoja cierpliwość wielka, mój Książę; bejowie Rumu są dziś twoimi sąsiadami, jutro sługami twojej Porty."
+    "sarayTanitimi": "Zamek w Amasyi jest mały, twoja cierpliwość wielka, mój Książę; bejowie Rumu są dziś twoimi sąsiadami, jutro sługami twojej Porty.",
+    "anaHedef": {
+     "ad": "Zbierz państwo na nowo",
+     "aciklama": "Trzymaj wszystkie prowincje i utrzymaj cztery paski poparcia powyżej 45: choćby brat żył, oba brzegi są w jednym ręku."
+    }
    },
    "musa": {
     "ad": "Musa Czelebi",
     "tanitim": "Bezziemny książę w cudzej pieczy, wzięty do niewoli wraz z ojcem pod Ankarą. Jego atuty to bejowie pogranicza Rumelii, Wołoszczyzna i szejch Bedreddin; wszystko albo nic.",
     "tarihOzeti": "Według przekazów dostał się do niewoli wraz z ojcem pod Ankarą; Timur, wycofując się, zostawił go u władcy Germijanu. W 1409 przez Wołoszczyznę przeszedł do Rumelii, w 1411 obalił Sulejmana i panował w Edirne. W 1413 pokonał go Mehmed i Musa zginął.",
-    "sarayTanitimi": "Nie masz ani prowincji, ani wojska, mój Książę; ale nad Dunajem niemało jest zagończyków, którzy wymawiają twoje imię."
+    "sarayTanitimi": "Nie masz ani prowincji, ani wojska, mój Książę; ale nad Dunajem niemało jest zagończyków, którzy wymawiają twoje imię.",
+    "anaHedef": {
+     "ad": "Tron obu brzegów",
+     "aciklama": "Trzymaj 36 prowincji, a wśród nich Edirne: książę, który wrócił z wygnania, staje się prawdziwym panem kraju."
+    }
    },
    "isa": {
     "ad": "Isa Czelebi",
     "tanitim": "Bursa należy do niego, ale ze wszystkich stron otaczają go rywale. W historii upadł pierwszy; by odwrócić los, musi pukać do drzwi bejlików i starszego brata.",
     "tarihOzeti": "Zajął Bursę, gdy Timur był jeszcze w Anatolii. Pokonał go brat Mehmed; z pomocą Sulejmana spróbował raz jeszcze i znów przegrał. Źródła różnie podają datę jego śmierci (między 1403 a 1406).",
-    "sarayTanitimi": "Bursa, tron przodków, jest twoja, mój Książę; podobnie cień dwóch starszych braci. Wygrywa, kto wcześnie zapuka do drzwi przyjaciela."
+    "sarayTanitimi": "Bursa, tron przodków, jest twoja, mój Książę; podobnie cień dwóch starszych braci. Wygrywa, kto wcześnie zapuka do drzwi przyjaciela.",
+    "anaHedef": {
+     "ad": "Tron obu brzegów",
+     "aciklama": "Trzymaj 36 prowincji, a wśród nich Bursę: książę, który zaczynał najsłabszy, staje się prawdziwym panem kraju."
+    }
    }
   },
   "aile": {

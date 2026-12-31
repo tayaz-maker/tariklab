@@ -26,10 +26,14 @@ Bu belgede tarih iddiası yoktur. Kabuktaki tarih metinlerinin hepsi motordan ve
 | `ust-cubuk.js` | Üst çubuk ve HUD: portre, tarih, oynat/hız/ilerle, kaynaklar, bekleyen karar, dört meşruiyet |
 | `secim.js` | Başlangıç akışı (Senaryo seç → Şehzade seç → Başla): iki senaryo kartı; dört büyük portre kartı (Tarihî'de zorluk rozeti, zafer oranı ve tarih özeti), Alternatif'te zorluk seçimi, motorda varsa Sıkı/Esnek akış seçimi, oyun kodu (§10) |
 | `senaryo.json` | Başlangıç akışının verisi: senaryo adları, imalı cümleleri ve açıklamaları, zorluk adları, şehzade başına zorluk ve özet (Fable doldurur; şema §10) |
-| `olay.js` | Olay (karar) penceresi ve oyun sonu görünümü |
+| `olay.js` | Olay (karar) penceresi, kararın sonuç sayfası (K-155) ve oyun sonu görünümü |
 | `ipucu.js` | İpucu sistemi (üzerine gelme, tık, basılı tutma, klavye odağı; telefonda alt sayfa) |
 | `sekme.js` | Beş bölüm (`BOLUMLER`), on panel (`SEKMELER`): masaüstünde ray, telefonda alt gezinti, bölümün içinde alt sekmeler (K-149); "Nasıl kazanırsın" kutusu, Hedefler ve süzgeçli Günlük |
 | `rehber.js` | İlk adımlar rehberi: harita ile kardeş şeridi arasında bir satır; adımlar oyuncunun gerçek işiyle ilerler (K-150) |
+| `yol-seridi.js` | Taht yolu şeridi (K-155): haritanın üstünde tek satır; solda tuttuğun il / tahtın istediği il ve başından beri fark, sağda sıradaki iş (karar, duruş nedeni ya da ilk öneri). Ekrana değil kendi enine göre sadeleşir (`@container yol`); uzun ad iki satıra iner, şeridin boyu değişmez |
+| `oneri.js` | Bir önerinin (`A.oneriler`) tam ve kısa yazısı; şerit, sonuç sayfası ve mevsim özeti aynı cümleyi kullanır |
+| `kalemler.js` | "Ne değişti" listesi: kalemin öncesi, sonrası, farkı ve ne işe yaradığı (`KALEMLER`); zümre isteğinin yazısı |
+| `gecis.js` | Geçiş sahneleri (savaş, ölüm, varis; en çok 3,2 sn, dokununca ya da tuşla geçilir) ve haritanın üstünde açılan sancak şeridi (il alındı, yitti, hedef tamam) |
 | `cekmece.js` | Sağ panel / alt çekmece (kapalı, yarım, tam; tutamakla sürükleme) |
 | `harita-bolmesi.js` | Harita alanı: parşömen harita (v3 atlasının tuval çizicisi; `?harita=v3` ile SVG, `?harita=v2` ile eski v2 haritası), kip düğmesi (açılan listede her kipin açıklaması, K-152) ve yakınlık düğmeleri, il ve saray ipuçları (il seçilince ipucu sabit açılır), dar ekranda iki payitaht ve oyuncunun yöresine açılış. Haritanın HTML katmanları (Güçler listesi, "Sınırlar yaklaşıktır" notu, il kartı) v2'de en az 12 px yazı ve 44 px dokunma hedefiyle çizilir (v2.css) |
 | `portre.js` | Portre resmi ve çerçevesi (renk + desen şeridi + sancak yedeği) |
@@ -92,6 +96,11 @@ Yığına özgü modüller yalnız motor `gunuIlerlet` verdiğinde yüklenir; bu
 | `ilerle()` | bir adım | bir mevsim (`turuBitir`) | bir gün (`adimAt`) |
 | `eylemler()` | `[{tip, ad, kararAd, soz, sinif, divanGucu, metin, akce, bekleme{n, birim} \| null}]`; `kararAd` ve `soz` `veri.karar[tip]`'ten (yoksa `null`); `akce` motorun `eylemBedeli`'nden (bedelsizse `null`) | `divanGucu: null`; `bekleme` yalnız salmada (`SALMA_ARASI` mevsim) | `divanGucu` motordan; `bekleme` karar verisinden (`beklemeGun`, gün) |
 | `zaferYolu()`, `oneriler()`, `ilEngeli(id)`, `ilIsleri(id)` | Divan, Hedefler, il kartı (K-150, K-151) | | |
+| `yol()`, `bastanBeri()`, `baslangicIlleri()` | Taht yolu (K-155): `{il, gereken, bas, fark, oran, tutan, tutanGereken, kardes, kardesToplam}`; kalemlerin oyunun ilk gününden bugüne farkı; Fetihler kipi için baştaki iller. Baş hep senaryonun verisinden okunur | | |
+| `destek(id)` | Hanedan, ulema, gazi ya da halkın bugünkü karşılığı: `{deger, tavir, etki, fetva, talep, kalanGun, odul, ceza}`; `etki` motorun kendi hesabıdır (savaş gücü çarpanı, vergi çarpanı, adamların sadakati) ve testle ona bağlıdır | | |
+| `kararVer(id).kalemler`, `.onemli` | kararın değiştirdiği kalemler `[{id, once, sonra, fark, tavirAd, tavirDegisti}]` ve önemli değişimler `{fetih, kayip, olum, hedef, varis}` | | |
+| abone olayı `{sebep, yeniHaberler, tepkiler, onemli, kalemler, mevsimOzeti}` | gün, mevsim, karar ve işte; `mevsimOzeti` yalnız mevsim kapanınca. Mevsimin başı `tariklab.fetret.v2.mevsimBasi` anahtarında, otomatik kayıtla birlikte yazılır | | |
+| `durusNedeni()`, `mevsimOzetiAcik()`, `mevsimOzetiAyarla(acik)` | saatin kendiliğinden durma nedeni (`DURUS_NEDENLERI`) ve mevsim sonunda durma ayarı | `null` | saat çekirdeğinden |
 | `sekmeSayaclari()`, `hedefler()`, `gunluk({sinir})`, `oyunSonu()`, `dil()` | paneller | | |
 | `haritaGirdisi()` | `{durum, veri, hedefler{il: "intikal" \| "sefer"}, tehdit{il: düzey}, acilisIli, sehzadeler[{id, ad, renk, hayatta}]}`; oyun yoksa `null`. `durum` ve `veri` motorun kendisidir, kabuk içlerini okumaz, olduğu gibi harita modülüne verir (harita motorun yapılarını okuyan bir görünüm modülüdür) | | |
 | `ilBilgisi(id)`, `ulkeBilgisi(id)` | il: `{ad, sahipAd, asi, asiAd, gelir, insan, kale, huzursuzluk, yikim, bey{ad, sadakat} \| null, ordular[{ad, asker}], kusatanAd}`; saray: `{ad, tarafAd, sadakat, ahit, konuklar[]}`; bilinmeyen id `null` | | |

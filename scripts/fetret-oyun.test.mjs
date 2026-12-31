@@ -127,9 +127,13 @@ test("kart akışı: kararlar rastgele verilince kart havuzunun geniş kesimi g�
           kurali: true,
           tohum: `kart-${sehzade}-${mod}-${i}`,
           kontrol: (d) => {
-            for (const b of d.bekleyen) if (b.tip === "kart") assert.ok(b.secenekler.length >= 1, `${b.kart}: seçeneksiz kart sunuldu`);
+            let cekilis = 0;
+            for (const b of d.bekleyen) if (b.tip === "kart") {
+              assert.ok(b.secenekler.length >= 1, `${b.kart}: seçeneksiz kart sunuldu`);
+              if (!veri.kart[b.kart].olay) cekilis++;
+            }
             // Sınır mevsim çekilişi içindir; tarih tetikli olaylar (gün esaslı) ayrıca sıraya girer.
-            assert.ok(d.bekleyen.filter((b) => b.tip === "kart" && !veri.kart[b.kart].olay).length <= 3, "bir mevsimde çok fazla kart");
+            assert.ok(cekilis <= 3, "bir mevsimde çok fazla kart");
           },
         });
         assert.deepEqual(r.reddedilen, []);
@@ -228,7 +232,7 @@ test("zorluk düzeyleri: üçü de baştan sona oynanır; zorluk geliri değişt
 test("Kırşehir zinciri (oyuncu Mehmed, tarihî mod): anlaşma, Musa'yı salıverme, İsfendiyar'a mektup, sonra geçiş", () => {
   // 1409 ilkbaharına atlanmış sınama durumu: kardeşler hayatta, Musa Germiyan'da konuk.
   // Oyuncuya rastgele olay gelmez: olay saati mevsim ortasında durdurur, zincirin takvimini kaydırır.
-  let d = olaysiz(M.klon(hazirOyun({ sehzade: "mehmed", mod: "tarihi", tohum: "zincir" })));
+  let d = olaysiz(hazirOyun({ sehzade: "mehmed", mod: "tarihi", tohum: "zincir" }));
   d.bayraklar.timurAnadoluda = false;
   d.bayraklar.timurHayatta = false;
   d.bayraklar.bayezidOldu = true;

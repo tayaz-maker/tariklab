@@ -1,10 +1,10 @@
 import { HARAC } from "./diplomasi.js";
 import { ileti, kalemAdi } from "./ileti.js";
-import { AILE, rehineleri } from "./aile.js";
+import { AILE, haneUyeleri, rehineleri } from "./aile.js";
 import { kes, sinirla, zarAralik } from "./rng.js";
 import { MESRUIYET } from "./veri.js";
 import {
-  aktorOzellik, bolgeleri, gucPayi, gunlugeYaz, icerde, mesruiyetOrtalamasi, ozellikVar, servetPayi, siyasetVar, yasayanlar,
+  aktorOzellik, bolgeleri, gucPayi, gucPuani, gunlugeYaz, icerde, mesruiyetOrtalamasi, ozellikVar, servetPayi, siyasetVar, yasayanlar,
 } from "./durum.js";
 
 /** Bir aktörün bir şehzadeye geçmesi / onu bırakması için eşikler. */
@@ -31,13 +31,13 @@ export const ESIK = {
  * şehzade o yakada toprak tutmalı ya da o yakaya komşu bir sarayda sürgün olmalıdır.
  * Ulema, dış güçler ve maiyet erkânı (efendisiyle gezen vezirler, kapıkulu) için böyle bir sınır yoktur.
  */
-export function erisir(durum, veri, aktorId, p) {
+export function erisir(durum, veri, aktorId, p, iller = null) {
   const a = veri.aktor[aktorId];
   const s = durum.sehzadeler[p];
   // Rehine şehzadenin yanında yalnız kendi maiyeti durabilir; kimse açıktan onun safını tutamaz.
   if (s.emanet) return Boolean(a.maiyet);
   if (a.tur === "disguc" || a.tur === "ulema" || a.maiyet) return true;
-  if (bolgeleri(durum, p).some((b) => veri.bolge[b].yaka === a.yaka)) return true;
+  for (const id of iller ?? Object.keys(durum.bolgeler)) if (durum.bolgeler[id].sahip === p && veri.bolge[id].yaka === a.yaka) return true;
   if (s.konum && veri.bolge[s.konum].yaka === a.yaka) return true;
   return s.durum === "surgun" && Boolean(veri.saray[s.saray]?.komsu.some((b) => veri.bolge[b].yaka === a.yaka));
 }
@@ -48,94 +48,114 @@ export function erisir(durum, veri, aktorId, p) {
  * Beyler güçlüye, dış güçler zayıfa meyleder (agirlik.guc işareti). Arayüz bu dökümü aynen gösterir.
  */
 export function sadakatDokumu(durum, veri, aktorId, p, on = null) {
+  const kalemler = [];
+  return { toplam: sadakatHesabi(durum, veri, aktorId, p, on, kalemler), kalemler };
+}
+
+export function sadakatHedefi(durum, veri, aktorId, p, on = null) {
+  return sadakatHesabi(durum, veri, aktorId, p, on, null);
+}
+
+// Round each contribution before summing. Only the UI needs the translated
+// messages and their parameters, but both paths must visit terms in order.
+function sadakatHesabi(durum, veri, aktorId, p, on, kalemler) {
   const a = veri.aktor[aktorId];
   const kayit = durum.aktorler[aktorId];
   const s = durum.sehzadeler[p];
-  const kalemler = [];
-  if (!s.hayatta) return { toplam: 0, kalemler };
-  const ekle = (yazi, deger) => {
+  if (!s.hayatta) return 0;
+  let toplam = 0;
+  const ekle = (anahtar, deger, parametre = null) => {
     const v = Math.round(deger * 10) / 10;
-    if (v !== 0) kalemler.push({ ...kalemAdi(yazi), deger: v });
+    if (v === 0) return;
+    toplam += v;
+    if (kalemler) kalemler.push({ ...kalemAdi(ileti(anahtar, parametre)), deger: v });
   };
   const oz = (x) => aktorOzellik(veri, aktorId, x);
-  const n = Math.max(1, yasayanlar(durum).length);
+  const n = on?.n ?? Math.max(1, yasayanlar(durum).length);
   const benim = kayit.taraf === p;
 
-  ekle(ileti("d.sadakat.eskiBaglarVeMizac"), a.taban[p]);
+  ekle("d.sadakat.eskiBaglarVeMizac", a.taban[p]);
   for (const m of MESRUIYET) {
     let agirlik = a.agirlik[m];
     if (m === "gazi" && oz("gazi")) agirlik *= 1.15;
     if (m === "ulema" && oz("dindar")) agirlik *= 1.15;
     if (m === "halk" && oz("halkci")) agirlik *= 1.15;
-    ekle(ileti("d.sadakat.mesruiyet", { alan: ileti(`ad.mesruiyet.${m}`) }), agirlik * (s.mesruiyet[m] - 50) * 0.35);
+    ekle("d.sadakat.mesruiyet", agirlik * (s.mesruiyet[m] - 50) * 0.35, kalemler ? { alan: ileti(`ad.mesruiyet.${m}`) } : null);
   }
   const gucAgirligi = a.agirlik.guc * (oz("temkinli") ? 1.5 : 1);
-  ekle(a.agirlik.guc < 0 ? ileti("d.sadakat.gucDengesiZayifiTutar") : ileti("d.sadakat.gucDengesiGucluyuTutar"), gucAgirligi * ((on ? on.guc[p] : gucPayi(durum, veri, p)) - 1 / n) * 70);
-  ekle(ileti("d.sadakat.hazineninDolgunlugu"), a.agirlik.servet * (oz("tamahkar") ? 1.5 : 1) * ((on ? on.servet[p] : servetPayi(durum, p)) - 1 / n) * 40);
+  ekle(a.agirlik.guc < 0 ? "d.sadakat.gucDengesiZayifiTutar" : "d.sadakat.gucDengesiGucluyuTutar", gucAgirligi * ((on ? on.guc[p] : gucPayi(durum, veri, p)) - 1 / n) * 70);
+  ekle("d.sadakat.hazineninDolgunlugu", a.agirlik.servet * (oz("tamahkar") ? 1.5 : 1) * ((on ? on.servet[p] : servetPayi(durum, p)) - 1 / n) * 40);
   const ihsanCarpani = (oz("tamahkar") ? 1.3 : 1) * (ozellikVar(veri, p, "comert") && kayit.lutuf[p] > 0 ? 1.25 : 1);
-  ekle(ileti("d.sadakat.ihsanVeTeveccuh"), kayit.lutuf[p] * ihsanCarpani);
-  ekle(kayit.hafiza[p] >= 0 ? ileti("d.sadakat.hatir") : ileti("d.sadakat.kirginlikVeKin"), kayit.hafiza[p]);
-  ekle(ileti("d.sadakat.kardesKani"), -(a.agirlik.kan + (oz("dindar") ? 3 : 0)) * s.kan * 2.5);
-  if (a.bolge && durum.bolgeler[a.bolge].sahip === p) ekle(ileti("d.sadakat.iliniOTutuyor"), 8);
-  if (durum.ittifak[p]?.[aktorId]) ekle(ileti("d.sadakat.ahit"), 8);
-  if (durum.evlilik[p]?.[aktorId]) ekle(ileti("d.sadakat.evlilikBagi"), 6);
-  if (durum.harac[p]?.[aktorId] !== undefined) ekle(ileti("d.sadakat.onaHaracOduyor"), HARAC.sadakat);
-  if (a.tur === "disguc" && rehineleri(durum, p, aktorId).length) ekle(ileti("d.sadakat.rehinesiElinde"), AILE.rehineSadakat);
-  if (s.durum === "surgun" && s.saray === aktorId) ekle(ileti("d.sadakat.misafirHakki"), 5);
-  if (benim && kayit.makam) ekle(ileti("d.sadakat.divandaMakamiVar"), oz("hirsli") ? 16 : 10);
-  if (benim && !kayit.makam && oz("hirsli")) ekle(ileti("d.sadakat.makamBekliyor"), -8);
-  if (benim && oz("sadik")) ekle(ileti("d.sadakat.sadakatYemini"), 8);
+  ekle("d.sadakat.ihsanVeTeveccuh", kayit.lutuf[p] * ihsanCarpani);
+  ekle(kayit.hafiza[p] >= 0 ? "d.sadakat.hatir" : "d.sadakat.kirginlikVeKin", kayit.hafiza[p]);
+  ekle("d.sadakat.kardesKani", -(a.agirlik.kan + (oz("dindar") ? 3 : 0)) * s.kan * 2.5);
+  if (a.bolge && durum.bolgeler[a.bolge].sahip === p) ekle("d.sadakat.iliniOTutuyor", 8);
+  if (durum.ittifak[p]?.[aktorId]) ekle("d.sadakat.ahit", 8);
+  if (durum.evlilik[p]?.[aktorId]) ekle("d.sadakat.evlilikBagi", 6);
+  if (durum.harac[p]?.[aktorId] !== undefined) ekle("d.sadakat.onaHaracOduyor", HARAC.sadakat);
+  if (a.tur === "disguc" && (on?.rehineler ? on.rehineler[p].has(aktorId) : rehineleri(durum, p, aktorId).length)) ekle("d.sadakat.rehinesiElinde", AILE.rehineSadakat);
+  if (s.durum === "surgun" && s.saray === aktorId) ekle("d.sadakat.misafirHakki", 5);
+  if (benim && kayit.makam) ekle("d.sadakat.divandaMakamiVar", oz("hirsli") ? 16 : 10);
+  if (benim && !kayit.makam && oz("hirsli")) ekle("d.sadakat.makamBekliyor", -8);
+  if (benim && oz("sadik")) ekle("d.sadakat.sadakatYemini", 8);
   if (oz("gazi")) {
     const hristiyanAhit = Object.keys(durum.ittifak[p] ?? {}).filter((g) => veri.aktor[g]?.hristiyan).length;
-    if (hristiyanAhit) ekle(ileti("d.sadakat.kafirleAhit"), -Math.min(12, 4 * hristiyanAhit));
-    if (siyasetVar(durum, p, "akin_serbest")) ekle(ileti("d.sadakat.akinSerbest"), 3);
-    if (siyasetVar(durum, p, "ahde_vefa")) ekle(ileti("d.sadakat.akinYasak"), -3);
+    if (hristiyanAhit) ekle("d.sadakat.kafirleAhit", -Math.min(12, 4 * hristiyanAhit));
+    if (siyasetVar(durum, p, "akin_serbest")) ekle("d.sadakat.akinSerbest", 3);
+    if (siyasetVar(durum, p, "ahde_vefa")) ekle("d.sadakat.akinYasak", -3);
   }
   if (oz("halkci")) {
-    if (siyasetVar(durum, p, "garibe_arka")) ekle(ileti("d.sadakat.garibeArkaCikiyor"), 5);
-    if (siyasetVar(durum, p, "avariz")) ekle(ileti("d.sadakat.halkiEziyor"), -4);
+    if (siyasetVar(durum, p, "garibe_arka")) ekle("d.sadakat.garibeArkaCikiyor", 5);
+    if (siyasetVar(durum, p, "avariz")) ekle("d.sadakat.halkiEziyor", -4);
   }
-  if (oz("magrur") && mesruiyetOrtalamasi(durum, p) < 45) ekle(ileti("d.sadakat.zayifHukumdaraBasEgmez"), -6);
+  if (oz("magrur") && mesruiyetOrtalamasi(durum, p) < 45) ekle("d.sadakat.zayifHukumdaraBasEgmez", -6);
   for (const r of a.rakip ?? []) {
     const rk = durum.aktorler[r];
-    if (rk.hayatta && rk.taraf === p && rk.makam && !(benim && kayit.makam)) ekle(ileti("d.sadakat.rakibi", { aktor: veri.aktor[r].ad }), -8);
+    if (rk.hayatta && rk.taraf === p && rk.makam && !(benim && kayit.makam)) ekle("d.sadakat.rakibi", -8, kalemler ? { aktor: veri.aktor[r].ad } : null);
   }
   for (const d of a.dost ?? []) {
     const dk = durum.aktorler[d];
-    if (dk.hayatta && dk.taraf === p) ekle(ileti("d.sadakat.dostu", { aktor: veri.aktor[d].ad }), 5);
+    if (dk.hayatta && dk.taraf === p) ekle("d.sadakat.dostu", 5, kalemler ? { aktor: veri.aktor[d].ad } : null);
   }
   // Şehzadenin mizacı
   if (ozellikVar(veri, p, "sert")) {
-    if (a.tur === "vezir" || a.tur === "ucbeyi" || (a.tur === "bey" && a.bolge)) ekle(ileti("d.sadakat.sertHukumdardanCekinir"), a.maiyet && benim ? 0 : -4);
-    if (oz("halkci")) ekle(ileti("d.sadakat.sertligiHalkaDegilBeye"), 4);
+    if (a.tur === "vezir" || a.tur === "ucbeyi" || (a.tur === "bey" && a.bolge)) ekle("d.sadakat.sertHukumdardanCekinir", a.maiyet && benim ? 0 : -4);
+    if (oz("halkci")) ekle("d.sadakat.sertligiHalkaDegilBeye", 4);
   }
-  if (ozellikVar(veri, p, "adil") && (a.tur === "ulema" || a.tur === "tuccar")) ekle(ileti("d.sadakat.adaletineGuvenir"), 3);
+  if (ozellikVar(veri, p, "adil") && (a.tur === "ulema" || a.tur === "tuccar")) ekle("d.sadakat.adaletineGuvenir", 3);
   if (ozellikVar(veri, p, "sulhsever")) {
-    if (a.hristiyan) ekle(ileti("d.sadakat.sulhseverBilinir"), 4);
-    if (a.tur === "ucbeyi") ekle(ileti("d.sadakat.fazlaSulhsever"), -3);
+    if (a.hristiyan) ekle("d.sadakat.sulhseverBilinir", 4);
+    if (a.tur === "ucbeyi") ekle("d.sadakat.fazlaSulhsever", -3);
   }
   if (ozellikVar(veri, p, "gazi_sehzade")) {
-    if (a.tur === "ucbeyi") ekle(ileti("d.sadakat.gaziSehzade"), GAZI_SEHZADE_UC);
-    if (a.hristiyan) ekle(ileti("d.sadakat.akincilarinSehzadesi"), -3);
+    if (a.tur === "ucbeyi") ekle("d.sadakat.gaziSehzade", GAZI_SEHZADE_UC);
+    if (a.hristiyan) ekle("d.sadakat.akincilarinSehzadesi", -3);
   }
-  let toplam = kalemler.reduce((t, k) => t + k.deger, 0);
   if (s.durum === "tutsak") {
-    ekle(ileti("d.sadakat.zincirdeBirSehzade"), -toplam * 0.5);
-    toplam *= 0.5;
+    // The displayed penalty is rounded; the actual total is simply halved.
+    const yari = toplam * 0.5;
+    if (kalemler) ekle("d.sadakat.zincirdeBirSehzade", -yari);
+    toplam = yari;
   }
-  return { toplam: sinirla(toplam, 0, 100), kalemler };
+  return sinirla(toplam, 0, 100);
 }
 
-export function sadakatHedefi(durum, veri, aktorId, p, on = null) {
-  return sadakatDokumu(durum, veri, aktorId, p, on).toplam;
-}
-
-/** Güç ve servet payları tur içinde aktörden aktöre değişmez; toplu hesapta bir kez çıkarılır. */
-function onHesap(durum, veri) {
-  const on = { guc: {}, servet: {} };
-  for (const p of veri.sehzadeSirasi) {
-    on.guc[p] = gucPayi(durum, veri, p);
-    on.servet[p] = servetPayi(durum, p);
+// Freeze power and wealth shares at the start of the pass. Allegiance,
+// appointments and province ownership can change between actors; read them live.
+function onHesap(durum, veri, yasayan = yasayanlar(durum)) {
+  const on = { guc: {}, servet: {}, n: Math.max(1, yasayan.length), rehineler: {} };
+  let guc = 0;
+  let servet = 0;
+  for (const p of yasayan) {
+    on.guc[p] = gucPuani(durum, veri, p);
+    on.servet[p] = Math.max(0, durum.sehzadeler[p].akce);
+    guc += on.guc[p];
+    servet += on.servet[p];
+    on.rehineler[p] = new Set(haneUyeleri(durum, p).map((id) => durum.aile[id].rehine));
+  }
+  for (const p of yasayan) {
+    on.guc[p] = guc > 0 ? on.guc[p] / guc : 0;
+    on.servet[p] = servet > 0 ? on.servet[p] / servet : 0;
   }
   return on;
 }
@@ -194,7 +214,8 @@ export function makamdanDusur(durum, aktorId) {
 export function sadakatGuncelle(durum, veri) {
   const degisimler = [];
   const yasayan = yasayanlar(durum);
-  const on = onHesap(durum, veri);
+  const on = onHesap(durum, veri, yasayan);
+  const iller = Object.keys(durum.bolgeler);
   for (const id of veri.aktorSirasi) {
     const a = veri.aktor[id];
     const k = durum.aktorler[id];
@@ -216,7 +237,7 @@ export function sadakatGuncelle(durum, veri) {
     const eski = k.taraf && durum.sehzadeler[k.taraf].hayatta ? k.taraf : null;
     let enIyi = null;
     for (const p of yasayan) {
-      if (durum.sehzadeler[p].durum === "tutsak" || !erisir(durum, veri, id, p)) continue;
+      if (durum.sehzadeler[p].durum === "tutsak" || !erisir(durum, veri, id, p, iller)) continue;
       if (enIyi === null || k.sadakat[p] > k.sadakat[enIyi]) enIyi = p;
     }
     let yeni = eski;
@@ -226,7 +247,7 @@ export function sadakatGuncelle(durum, veri) {
       yeni = eski;
     } else if (eski === null) {
       if (enIyi && k.sadakat[enIyi] >= ESIK.katil) yeni = enIyi;
-    } else if (durum.sehzadeler[eski].durum === "tutsak" || !erisir(durum, veri, id, eski)) {
+    } else if (durum.sehzadeler[eski].durum === "tutsak" || !erisir(durum, veri, id, eski, iller)) {
       yeni = enIyi && k.sadakat[enIyi] >= ESIK.gecis ? enIyi : null;
     } else if (enIyi && enIyi !== eski && k.sadakat[enIyi] >= ESIK.gecis && k.sadakat[enIyi] >= k.sadakat[eski] + ESIK.fark) {
       yeni = enIyi;
@@ -281,6 +302,9 @@ function safIletisi(veri, d) {
 export function aktorSahada(durum, veri, aktorId, p, bolgeId) {
   const a = veri.aktor[aktorId];
   if (a.tur === "disguc") return Boolean(veri.sinir[aktorId]?.includes(bolgeId)) && a.guc > 0;
-  if (a.maiyet) return !icerde(durum, p) || icerde(durum, p) === bolgeId;
+  if (a.maiyet) {
+    const kale = icerde(durum, p);
+    return !kale || kale === bolgeId;
+  }
   return a.yaka === veri.bolge[bolgeId].yaka;
 }

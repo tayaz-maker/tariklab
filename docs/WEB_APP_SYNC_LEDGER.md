@@ -3885,3 +3885,15 @@ and saves are untouched. What was found and repaired:
 - A long word in a message card breaks where the card ends on a 320 px telephone.
 - The game's own checks run each of the twenty suites in three parts, the longest first. None was removed or loosened.
 - Refresh the generated web bundle. No permissions or native interfaces change.
+
+## 2026-12-31 — FETRET shows what happened, what it is for and what to do next
+
+- A decision no longer closes its window at once: the window turns to the result, with every number that changed (before and after), what that number is for, and what happens next.
+- A strip above the map always shows how many provinces the prince holds of those the throne takes, how many were won since the start, and the next step. Both halves open what they name.
+- When a season closes, a summary opens (it can be switched off in Settings); until now the clock stopped there without saying why. The strip names the other reasons the clock stops by itself.
+- The cards of the four supports and of Divan Power say what they do, what happens when they fall, how to raise them, and their effect today, read from the engine's own sums.
+- Battles, the death of a brother and the passing of the claim to an heir have a short silent scene that a touch or a key skips and that reduced motion leaves out. A province taken or lost and a goal reached open a ribbon on the map, and the map moves there once the report is closed. New map view: Conquests.
+- On the relief map the colour of a taken province spreads from the border the army crossed, or from its city (#623). Close up, endowments, inns, walls, siege camps, ruined fields and revolt torches stand on the models, armies come in four sizes, and the colours of the land follow the calendar. The spread that ran under the battle report plays once more when the report is closed. The flat map is unchanged.
+- The engine works out a day about five times faster (#624) with the same results: past journal entries are shared instead of copied, and rival decisions no longer build reports nobody reads. The balance tool can export final states and exact sample counts.
+- No rule, number, difficulty or saved field changed. One new local key, `tariklab.fetret.v2.mevsimBasi`, remembers how the season began; losing it only shortens one summary.
+- Native follow-up: refresh the generated web bundle. No permissions or native interfaces change.

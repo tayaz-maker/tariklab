@@ -221,6 +221,7 @@ export function panellerKur(A, B) {
     const isler = [...tip("asker").map((e) => [e, askerIsi]), ...tip("taraftar", "vergi", "divan", "ucretli", "cagri", "ilan", "kacis").map((e) => [e, sadeIs])].filter(([e]) => !onerilen.has(e));
     const siginma = tip("siginma");
     const tehditler = A.tehditler();
+    const makamlar = A.makamlar();
     const salma = A.kararBilgisi("vergi");
     const dolu = u.divan.ep >= u.divan.epToplam && L.some((e) => e.divanGucu > 0);
     // Uyarılar: üstüne yürüyen ordu ve sürgünden dönüş yolu. Dolu Divan Gücü başlıktaki satırda, boşta duran akçe önerilerde söylenir.
@@ -235,7 +236,7 @@ export function panellerKur(A, B) {
           {},
           h("strong", { class: "sayi" }, m("panel.divanOzet", { ep: u.divan.ep, toplam: u.divan.epToplam })),
           h("span", { class: "v2-noktalar", "aria-hidden": "true" }, Array.from({ length: u.divan.epToplam }, (_, i) => h("span", { class: ["v2-nokta", i < u.divan.ep ? "v2-nokta-dolu" : ""] }))),
-          h("p", { class: ["v2-panel-ozet-alt", dolu ? "v2-divan-dolu" : ""] }, dolu ? m("panel.divan.dolu") : u.divan.divanArtisi !== null ? `${m("panel.divan.bedel")} ${m("panel.divan.artis", { n: isaretli(u.divan.divanArtisi) })}` : m("panel.divan.bedel")),
+          h("p", { class: ["v2-panel-ozet-alt", dolu ? "v2-divan-dolu" : ""] }, dolu ? m("panel.divan.dolu") : u.divan.divanArtisi !== null ? `${m("panel.divan.bedel")} ${m("panel.divan.artis", { n: isaretli(u.divan.divanArtisi) })} ${m("panel.divan.tavan", { n: u.divan.epToplam })}` : m("panel.divan.bedel")),
         ),
       ),
       engelNotu(),
@@ -265,6 +266,15 @@ export function panellerKur(A, B) {
             salma.kalanGun > 0 ? h("p", { class: "v2-panel-not" }, m("panel.divan.salmaBekle", n_(salma.kalanGun))) : null,
           )
         : null,
+      // Divan'ın kendisi: gücün sınırı büyümez, makamlar dolar. Boş makam kaldıysa buradan görünür, Saray'da doldurulur.
+      u.sonuc || !makamlar.length
+        ? null
+        : h(
+            "button",
+            { type: "button", class: "v2-divan-makam", "data-is": "divan-makam", onclick: () => B.sekmeAc("saray") },
+            h("span", { class: "v2-is-metin" }, h("strong", {}, m("panel.divan.makam", { n: makamlar.filter((x) => x.sahip).length, toplam: makamlar.length })), h("span", { class: "v2-is-alt" }, m("panel.divan.makamNot"))),
+            ikon("ileri", { sinif: "ikon-kucuk" }),
+          ),
       siginma.length ? h("div", { class: "v2-is-dizi" }, h("span", { class: "v2-is-dizi-baslik" }, m("panel.divan.sarayDegistir")), siginma.map((e) => is(e, { sinif: "v2-is-kucuk", simge: null }))) : null,
       tehditler.length
         ? bolum(

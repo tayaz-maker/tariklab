@@ -1043,6 +1043,34 @@
   list-style: disc;
 }
 
+/* Divan makamları: kaçı dolu, neye yarar; dokununca Saray açılır. */
+.v2-divan-makam {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--bosluk-3);
+  width: 100%;
+  min-height: 3.25rem;
+  padding: var(--bosluk-2) var(--bosluk-3);
+  border: 0;
+  border-radius: var(--yaricap-1);
+  background: var(--zemin-kart);
+  color: var(--metin);
+  text-align: left;
+}
+
+.v2-divan-makam > * {
+  grid-area: 1 / 2;
+}
+
+.v2-divan-makam > .v2-is-metin {
+  grid-area: 1 / 1;
+}
+
+.v2-divan-makam:hover {
+  background: var(--zemin-girdi);
+}
+
 /* ===================================================================== tercihler */
 @media (max-width: 599.98px) {
   .v2-olcek-satir > :first-child {

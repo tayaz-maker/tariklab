@@ -332,10 +332,23 @@ export function gucPuani(durum, veri, p) {
   return tumAsker(s) + 1.5 * hamGelir(durum, veri, p);
 }
 
-export function gucPayi(durum, veri, p) {
+// A decision observes one position. Never retain its shares across a move.
+// Keep the original summation order and divide each score by that same sum.
+export function gucPaylari(durum, veri) {
+  const paylar = {};
+  const sirasi = Object.keys(durum.sehzadeler);
   let toplam = 0;
-  for (const q of yasayanlar(durum)) toplam += gucPuani(durum, veri, q);
-  return toplam > 0 ? gucPuani(durum, veri, p) / toplam : 0;
+  for (const q of sirasi) {
+    const puan = gucPuani(durum, veri, q);
+    paylar[q] = puan;
+    toplam += puan;
+  }
+  for (const q of sirasi) paylar[q] = toplam > 0 ? paylar[q] / toplam : 0;
+  return paylar;
+}
+
+export function gucPayi(durum, veri, p) {
+  return gucPaylari(durum, veri)[p];
 }
 
 export function servetPayi(durum, p) {

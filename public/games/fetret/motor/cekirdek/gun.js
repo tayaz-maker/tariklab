@@ -99,17 +99,28 @@ export function gundenTarihe(gunNo) {
   };
 }
 
+// A small bounded cache for the same historical date windows tested each day.
+// Start and end dates use different defaults for omitted months and days.
+const tarihOnbellegi = [new Map(), new Map()];
+
 /**
  * "1403-03-09", "1403-03" ya da "1403" biçimindeki metni oyun gününe çevirir.
  * Eksik parça için dönemin ilk günü alınır; `son: true` ise son günü.
  */
 export function metindenGune(metin, { son = false } = {}) {
-  const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(String(metin).trim());
+  const tablo = tarihOnbellegi[son ? 1 : 0];
+  const anahtar = String(metin).trim();
+  const eski = tablo.get(anahtar);
+  if (eski !== undefined) return eski;
+  const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(anahtar);
   if (!m) throw new RangeError(`Tarih metni okunamadı: ${metin}`);
   const yil = Number(m[1]);
   const ay = m[2] ? Number(m[2]) : son ? 12 : 1;
   const gun = m[3] ? Number(m[3]) : son ? aydakiGunSayisi(yil, ay) : 1;
-  return tarihtenGune(yil, ay, gun);
+  const sonuc = tarihtenGune(yil, ay, gun);
+  if (tablo.size >= 512) tablo.clear();
+  tablo.set(anahtar, sonuc);
+  return sonuc;
 }
 
 /** Haftanın günü: 0 = Pazar ... 6 = Cumartesi. */
