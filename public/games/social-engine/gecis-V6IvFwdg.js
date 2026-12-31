@@ -1,1 +1,0 @@
-export{mt as gec}from"./world-DBeUFAG8.js";

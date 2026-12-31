@@ -3881,5 +3881,7 @@ and saves are untouched. What was found and repaired:
 - Eleven quarters have 38 rooms for the four trades (#621). Whoever keeps one stands at the counter by day; the second counter at the street door is gone. Seven counters none of the neighbours keeps have somebody who comes in to work and is not saved.
 - A life saved before this finds the neighbours at their new counters; whoever was given another job in that life keeps it. Save version 11 and all keys are unchanged.
 - The two at the microphones of the club in Kadıköy are no longer late to their own broadcast when they are still on the way (80 nights: 4 missed before, none now).
+- Whoever walks to an interview or to work at a door that a counter shares is let in there: the counter a step nearer no longer opens instead. The button is redrawn on every frame, and a press does what was written on it when the finger came down.
+- A long word in a message card breaks where the card ends on a 320 px telephone.
 - The game's own checks run each of the twenty suites in three parts, the longest first. None was removed or loosened.
 - Refresh the generated web bundle. No permissions or native interfaces change.

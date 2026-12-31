@@ -49,9 +49,12 @@ import { tezgahNear } from "./street/meslek.ts";
 
 export type Target = { kind: "npc" | "zil" | "cat" | "seat" | "bed" | "stand" | "fish" | "svc" | "cook" | "job" | "wheels" | "steal" | "off" | "use" | "dolap" | "aile"; id: string; label: string; x: number; y: number };
 
+const MEANT = -1e6;
 const SEATS = new Set(["bench", "teaOut", "teaIn", "aga", "lok", "home", "kulup"]);
 
-export function findTarget(w: World): Target | null {
+/** What is in reach, and of that what the player is there for. With `kast` something is meant already (it was written on the button when the finger came down, or
+ *  the walk was to it): that comes first, a step further away too. */
+export function findTarget(w: World, kast?: (t: Target) => boolean): Target | null {
   const p = w.player;
   if (p.sleepUntil || w.convo) return null;
   if (p.seat) return { kind: "stand", id: p.seat, label: SPOTS[p.seat].t === "fish" ? `Oltayı topla · kovada ${p.fish} balık` : "Kalk", x: p.x, y: p.y };
@@ -77,6 +80,7 @@ export function findTarget(w: World): Target | null {
   let best: Target | null = null,
     bestD = 99;
   const offer = (t: Target, d: number, reach: number) => {
+    if (kast?.(t) && d <= reach + 0.8) d = MEANT;
     if (d <= reach && d < bestD) {
       best = t;
       bestD = d;
@@ -84,7 +88,8 @@ export function findTarget(w: World): Target | null {
   };
   const bell = room === 0 && own ? doorTrade(w) : null;
   if (bell) offer({ kind: "zil", ...bell }, Math.hypot(bell.x - p.x, bell.y - p.y) - 1.2, 0.2);
-  if (work && room === roomAt(Math.floor(work.x), Math.floor(work.y))) offer({ kind: "job", id: "kariyer", label: `${work.label} · ${work.name}`, x: work.x, y: work.y }, Math.hypot(work.x - p.x, work.y - p.y) - 1.1, 0.7);
+  // (whoever is expected at this hour is expected: a counter that shares the door does not come before it)
+  if (work && room === roomAt(Math.floor(work.x), Math.floor(work.y))) offer({ kind: "job", id: "kariyer", label: `${work.label} · ${work.name}`, x: work.x, y: work.y }, Math.hypot(work.x - p.x, work.y - p.y) - 1.5, 0.3);
   if (stop && room === 0) offer({ kind: "job", id: "is", label: `${stop.label} · ${stop.name}`, x: stop.x, y: stop.y }, at - 1, 0.7);
   const wh = room === 0 ? wheelsNear(w, 1.15) : null;
   if (wh) {
@@ -232,9 +237,8 @@ export function findTarget(w: World): Target | null {
 const isNight = (tod: number): boolean => tod >= hm(20) || tod < hm(5);
 const bedLabel = (tod: number): string => (isNight(tod) ? "Uyu · sabaha kadar" : "Uzan · kısa bir şekerleme");
 
-export function interact(w: World): boolean {
-  const t = findTarget(w),
-    p = w.player,
+export function interact(w: World, t = findTarget(w)): boolean {
+  const p = w.player,
     m = minuteOf(w);
   if (!t) {
     // nobody quite in reach: call out to the nearest neighbour who is still within earshot

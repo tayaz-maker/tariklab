@@ -14,7 +14,7 @@ import { loanLimit } from "../sim/money/finance.ts";
 import { drugPrice } from "../sim/time/winter.ts";
 import { answer, glut, makeGig, oddDone } from "../sim/phone.ts";
 import { ORIGINS, PEOPLE } from "../world/people.ts";
-import { isOpen } from "../world/map.ts";
+import { SERVICES, isOpen, roomAt } from "../world/map.ts";
 import { findPath } from "../sim/path.ts";
 import { interact, findTarget } from "../sim/player.ts";
 import { decodeSave } from "../sim/save.ts";
@@ -122,6 +122,39 @@ test("from the card in the window to the first day: a time in the agenda, three 
     assert.equal(p.routine.work.k, "isim", "the days are set by it");
   }
   assert.ok(taken >= 7 && taken < 12, `${taken} of 12 were taken on: neither a formality nor a wall`);
+});
+
+test("whoever is expected at a door finds that door, also where a counter shares it and stands a step nearer", () => {
+  const w = fresh(3),
+    p = w.player,
+    shared: string[] = [];
+  for (const post of POSTS) {
+    if (post.uzakta || post.yol) continue;
+    w.convo = p.held = p.seat = null;
+    p.sleepUntil = 0;
+    p.career.job = p.career.at = null;
+    p.career.seek = { post: post.id, m: minuteOf(w) + 10, ref: "" };
+    for (const [dx, dy] of [[0, 0], [-0.3, 0], [0.3, 0], [-0.45, 0], [0.45, 0], [0, 0.3], [0, 0.45]]) {
+      [p.x, p.y] = [post.x + dx, post.y + dy];
+      if (!isOpen(Math.floor(p.x), Math.floor(p.y)) || roomAt(Math.floor(p.x), Math.floor(p.y)) !== roomAt(Math.floor(post.x), Math.floor(post.y))) continue;
+      assert.equal(findTarget(w)?.id, "kariyer", `${post.id} from ${dx}, ${dy}: ${findTarget(w)?.label}`);
+    }
+    // and what one means comes first: the counter beside it can still be asked for
+    const by = SERVICES.find((q) => q.id !== "kapi" && Math.hypot(q.x - post.x, q.y - post.y) < 0.45);
+    if (!by) continue;
+    shared.push(post.id);
+    [p.x, p.y] = [post.x, post.y];
+    assert.equal(findTarget(w, (t) => t.kind === "svc" && t.id === by.id)?.id, by.id);
+  }
+  assert.ok(shared.includes("buro") && shared.includes("nalbur"), shared.join());
+  // a step too far for a hand, and near enough for what was on the button when it came down
+  const buro = postOf("buro");
+  p.career.seek = { post: "buro", m: minuteOf(w) + 10, ref: "" };
+  [p.x, p.y] = [buro.x + 2.3, buro.y];
+  assert.notEqual(findTarget(w)?.id, "kariyer");
+  assert.equal(findTarget(w, (t) => t.id === "kariyer")?.id, "kariyer");
+  [p.x, p.y] = [buro.x + 4, buro.y];
+  assert.notEqual(findTarget(w, (t) => t.id === "kariyer")?.id, "kariyer", "and not from across the street");
 });
 
 test("an interview nobody comes to is remembered, and what a post asks for is asked for", () => {

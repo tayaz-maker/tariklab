@@ -657,7 +657,8 @@ button.link { min-height: 44px; padding: 0 4px; background: none; border: 0; col
 }
 /* a message arriving while one walks */
 .ping { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 52px; margin: 0; padding: 0 8px 0 2px; background: none; color: var(--paper); text-align: left; font-size: 14px; font-weight: 600; line-height: 1.3; border: calc(3 * var(--u)) solid transparent; border-image: var(--f-cyan) 3 fill / calc(3 * var(--u)) stretch; }
-.ping span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ping span { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; hyphens: auto; overflow-wrap: anywhere; }
+@media (max-width: 340px) { .ping { gap: 4px; padding-right: 4px; } }
 .ping b { display: block; color: #ffe08a; font-size: 13px; }
 .ping.in { animation: drop var(--settle-ms, 320ms) ease-out; }
 @keyframes drop { from { opacity: 0; transform: translateX(-24px); } }
