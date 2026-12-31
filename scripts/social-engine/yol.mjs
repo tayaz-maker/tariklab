@@ -156,6 +156,7 @@ export async function yolChecks(browser, base, out) {
       m = window.__se.minute();
     w.olay = { id: "kapkac", x: 41.5, y: 11.4, m, until: m + 30, st: "var" };
   });
+  await se(() => window.__se.sakin(false)); // whoever is caught turns round without being asked
   await page.waitForFunction(() => window.__se.world().olay?.st === "kac", null, { timeout: 9000 });
   const from = await se(() => window.__se.world().olay.kx);
   await page.waitForFunction((x) => Math.abs((window.__se.world().olay?.kx ?? x) - x) > 2, from, { timeout: 9000 });
@@ -167,6 +168,7 @@ export async function yolChecks(browser, base, out) {
   await page.waitForSelector("#panel .an-yol", { timeout: 9000 });
   assert.match(await page.textContent("#panel"), /çanta/i);
   assert.equal(await se(() => window.__se.world().player.done.yakaladi), 1);
+  await se(() => window.__se.sakin(true));
 
   // ---- a heart, with one's own two hands ----
   for (const how of ["finger", "keys"]) {
@@ -287,6 +289,7 @@ export async function yolChecks(browser, base, out) {
   await page.waitForFunction(() => !document.querySelector("#sleep-pic").hidden, null, { timeout: 9000 });
   assert.match(await page.textContent("#sleep-label"), /Ağva/);
   await look("while one is there", "uzakta");
+  await se(() => window.__se.sakin(false)); // what is met on the road is met by itself
   let asked = 0;
   for (let end = Date.now() + 240000; Date.now() < end && (await se(() => !!window.__se.world().player.yol.at || !!window.__se.world().player.career.at)); ) {
     const way = page.locator("#panel .an-yol [data-w^='yol:']").first(),
@@ -307,6 +310,7 @@ export async function yolChecks(browser, base, out) {
     });
     await page.waitForTimeout(160);
   }
+  await se(() => window.__se.sakin(true));
   const home = await se(() => [window.__se.world().player.yol.gitti.agva > 0, window.__se.world().player.held, window.__se.world().player.done.kartpostal ?? 0]);
   assert.ok(asked >= 3 && home[0] && home[1] === null, JSON.stringify([asked, home]));
 

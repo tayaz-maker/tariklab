@@ -18,6 +18,7 @@ import * as L from "../../world/lines.ts";
 import { say } from "./npc.ts";
 import { oddDone, takeNumber } from "../phone.ts";
 import { roadChoose } from "../street/wheels.ts";
+import { askidan } from "../street/karin.ts";
 import { guestChoose } from "../family/house.ts";
 import { crewTalk } from "../crime/crew.ts";
 import { aimTalk } from "./aims.ts";
@@ -306,6 +307,9 @@ function choose(w: World, optId: string): boolean {
       rel(4);
       text = soz(w, rnd(w), L.RENT_PAID, "RENT_PAID", n);
     }
+  } else if (optId === "askida") {
+    text = askidan(w);
+    custom();
   } else if (optId.startsWith("buy:")) {
     const item = { ...ITEMS[optId.slice(4)], price: priceFor(n, optId.slice(4), p, w) };
     if (p.money < item.price) text = soz(w, rnd(w), L.BUY_POOR, "BUY_POOR", n);

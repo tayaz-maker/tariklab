@@ -53,8 +53,12 @@ export async function sokakChecks(browser, base, out) {
       if (picture) await page.screenshot({ path: join(out, `sokak-${picture}.png`) });
     },
     out2 = async () => {
-      if (!(await page.locator("#soz .soz-ler").isVisible())) await page.tap("#soz [data-s='ac']");
-      await page.waitForSelector("#soz .soz-ler");
+      // the words fold up again by themselves after a while: on a slow machine between the look and the tap, which then only opens what was to be read
+      for (let i = 0; i < 6 && !(await page.locator("#soz .soz-ler").isVisible()); i++) {
+        await page.tap("#soz [data-s='ac']", { timeout: 3000 }).catch(() => {});
+        await page.waitForSelector("#soz .soz-ler", { timeout: 1500 }).catch(() => {});
+      }
+      await page.waitForSelector("#soz .soz-ler", { timeout: 5000 });
     };
 
   // ---- by thumb ----

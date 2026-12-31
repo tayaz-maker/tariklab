@@ -23,7 +23,8 @@ import { meetNow } from "../sim/street/garage.ts";
 import { vardir } from "../sim/play/dis.ts";
 import { gorusNow, iceride, kapi } from "../sim/crime/gorus.ts";
 import { genitive } from "../core/suffix.ts";
-import { START_MIN, TPM, dayOf, hm, minuteOf } from "../core/time.ts";
+import { START_MIN, TPM, dayOf, hm, minuteOf, dateOf } from "../core/time.ts";
+import { seasonShown } from "../core/season.ts";
 
 /** `goal`: the next thing to do, marked with an arrow rather than a ring. */
 export type Mark = { x: number; y: number; col: string; goal?: boolean; /** A small picture in a frame instead of a ring: a friend's face, one's own scooter. */ pic?: HTMLCanvasElement };
@@ -158,7 +159,8 @@ const bos: Frame = { at: (_, x, y) => [x, y], alpha: 0, target: null, showPlayer
 
 /** One more strip of it. Says whether there is anything left to paint. */
 export function haritaCiz(w: World): boolean {
-  const m = minuteOf(w), key = `${HERE.n}|${Math.floor(dayOf(m) / 10)}`;
+  // a map half painted in autumn and opened again in the snow begins anew: summer and winter do not stand side by side on it
+  const m = minuteOf(w), { mo, d } = dateOf(m), key = `${HERE.n}|${Math.floor(dayOf(m) / 10)}|${seasonShown(mo, d).map((v) => Math.round(v * 4)).join("")}`;
   if (resim?.key !== key) {
     const cv = resim?.cv ?? document.createElement("canvas"), tuval = document.createElement("canvas");
     cv.width = EN * CW;

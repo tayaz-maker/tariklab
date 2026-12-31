@@ -40,7 +40,7 @@ function chart(): void {
 
 /** Ways already found, for as long as nobody moves the furniture: the same errand is walked over and over. */
 const known = new Map<number, number[]>();
-const KEEP = 6000;
+const KEEP = 20000;
 // FIFO, without walking past old deletions in the map to find the oldest key.
 const keys = new Uint32Array(KEEP);
 let oldest = 0;

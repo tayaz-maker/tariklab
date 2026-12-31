@@ -11,7 +11,7 @@ import { step, stepMany } from "../sim/engine.ts";
 import { mutfakOf } from "../sim/family/ev.ts";
 import { FURN, thingNear } from "../sim/family/house.ts";
 import {
-  BOYALAR, TUVAL, akildan, aletVar, ayinda, boy, calis, calisWhy, deger, ek, hobiDates, hobiMinute, hobiOf, hobiOptions, hobiSay, hobiSheet, kac, kursYaz, mikCal, mikNow, mikYaz, resimAct, resimWhy, resimYap, salon, sokakCal, sokakWhy, sonCuma, sula, topla, tuvale, yolu,
+  BOYALAR, TUVAL, akildan, aletVar, ayinda, boy, calis, calisWhy, deger, ek, hobiDates, hobiMinute, hobiOf, hobiOptions, hobiSay, hobiSheet, kac, kursYaz, mikCal, mikNow, mikYaz, resimAct, resimWhy, resimYap, salon, sokakCal, sokakHali, sokakWhy, sonCuma, sula, topla, tuvale, yolu,
 } from "../sim/play/hobi.ts";
 import { belgePay } from "../sim/street/meclis.ts";
 import { serviceAct, serviceView } from "../sim/services.ts";
@@ -415,4 +415,87 @@ test("the page says all of it; what stands at home is reached for with the butto
   const h = u.player.hobi!;
   assert.ok((h.k.muzik?.xp ?? 0) > 0 && h.resim.length > 0, JSON.stringify([h.k, h.resim.length]));
   assert.ok(h.saksi[0], "and the mint is alive");
+});
+
+test("what the street gives runs out where it is asked too often, and one can read why before a string is touched", () => {
+  const w = life(9, 60, hm(18), STREET),
+    p = w.player,
+    f = hobiOf(w).f;
+  crowd(w, 8);
+  hobiOf(w).k.muzik = { lv: 5, xp: 500, m: 0, n: 0 };
+  const fresh = sokakHali(w);
+  assert.equal(fresh.taze, 1);
+  assert.match(fresh.neden.join(), /köşe taze.*iş çıkışı/);
+  assert.match(JSON.stringify(hobiSheet(w)), /Köşe taze, iş çıkışı kalabalığı\./, "on the button, before it is pressed");
+  sokakCal(w, 0.7);
+  free(w);
+  const again = sokakHali(w).taze;
+  assert.ok(again < 0.7, `the same faces: ${again}`);
+  assert.equal(sokakHali(w, p.x + 30, p.y).taze, 1, "another corner has not heard it");
+  assert.equal(f.sokakN, 1);
+  assert.ok(p.energy < 100, "it takes something out of one");
+  // half of it is forgotten by the next evening, all of it within the week, and nothing is kept in mind for ever
+  to(w, 61, hm(18));
+  assert.ok(sokakHali(w).taze > again && sokakHali(w).taze < 1);
+  to(w, 72, hm(18));
+  assert.ok(sokakHali(w).taze > 0.99);
+  p.x += 30;
+  crowd(w, 8);
+  sokakCal(w, 0.7);
+  free(w);
+  assert.equal(Object.keys(f).filter((k) => k.startsWith("kose:")).length, 2, "one corner and its day");
+});
+
+test("the hour, a wet pavement, the third set and a day of carrying boxes all count; mastery is not a matter of a week", () => {
+  const w = life(11, 60, hm(18), STREET),
+    p = w.player,
+    f = hobiOf(w).f;
+  hobiOf(w).k.muzik = { lv: 3, xp: 200, m: 0, n: 0 };
+  const evening = sokakHali(w).saat;
+  to(w, 60, hm(10, 30));
+  assert.ok(sokakHali(w).saat < evening * 0.7);
+  const m = minuteOf(w);
+  w.weather = { kind: "rain", from: m - 60, to: m - 5 };
+  assert.ok(sokakHali(w).hava < 1);
+  assert.match(sokakHali(w).neden.join(), /yağmur yeni dindi/);
+  w.weather = { kind: "clear", from: 0, to: 0 };
+  assert.equal(sokakHali(w).yorgun, 0);
+  f.is0 = 4;
+  p.done.gig = 7;
+  assert.ok(sokakHali(w).yorgun >= 0.17, "three jobs since morning");
+  assert.match(sokakHali(w).neden.join(), /ellerin ağır/);
+  p.done.gig = 4;
+  Object.assign(f, { sokakGun: dayOf(m), sokakN: 3 });
+  assert.ok(sokakHali(w).yorgun >= 0.13, "the fourth set of the day");
+  // who plays three times every day and practises once is no master within two weeks
+  const v = life(12, 60, hm(12), STREET);
+  hobiOf(v).k.muzik = { lv: 1, xp: 28, m: 0, n: 0 };
+  let day = 60;
+  while (kac(v.player, "muzik") < 5 && day < 160) {
+    for (const h of [12, 16, 19]) {
+      to(v, day, hm(h));
+      crowd(v, 7);
+      v.weather = { kind: "clear", from: 0, to: 0 };
+      sokakCal(v, 0.6);
+      free(v);
+    }
+    day++;
+  }
+  assert.ok(day - 60 >= 14 && day - 60 <= 60, `${day - 60} days`);
+});
+
+test("a life saved before the street kept count opens as it was, and is paid as anybody is", () => {
+  const w = life(13, 60, hm(17), STREET),
+    p = w.player;
+  hobiOf(w).k.muzik = { lv: 5, xp: 700, m: 0, n: 0 };
+  hobiOf(w).f = { sokak: 240, sokakta: minuteOf(w) - DAY };
+  p.done.gig = 90;
+  crowd(w, 8);
+  const cash = p.money;
+  assert.equal(sokakHali(w).yorgun, 0, "ninety jobs of the past are not today's");
+  assert.equal(sokakWhy(w), "");
+  sokakCal(w, 0.8);
+  assert.ok(p.money > cash + 5 && p.money < cash + 45, `₺${p.money - cash}`);
+  assert.equal(hobiOf(w).f.sokak, 241);
+  assert.equal(kac(p, "muzik"), 5, "nobody unlearns");
 });

@@ -62,9 +62,12 @@ export async function tasinmaChecks(browser, base, out) {
     Object.assign(p, { x, y, seat: null, held: null, sleepUntil: 0, hunger: 10, energy: 95, thirst: 0 });
     w.convo = null;
   });
+  // the lorry comes by itself, and so does what follows it
+  await se(() => window.__se.sakin(false));
   await answer("the lorry", "kamyon", 1);
   await answer("leave is taken", "veda", 0);
   await answer("the new door", "yeni", 1);
+  await se(() => window.__se.sakin(true));
   assert.equal(await se(() => window.__se.world().place), "kadikoy");
   await se(() => {
     const s = window.__se, p = s.world().player, [x, y] = s.home(true);

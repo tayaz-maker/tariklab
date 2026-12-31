@@ -162,6 +162,7 @@ export async function estateChecks(browser, base, out) {
   await open("esya", "cagir");
   await look("who can be called", "cagir");
   await press("soyle:pide", /Kurye/);
+  await se(() => window.__se.sakin(false)); // whoever brings it rings by themselves
   await shut();
   for (let i = 0; i < 90 && !(await page.locator("#panel .an").count()); i++) {
     await alone();
@@ -174,6 +175,7 @@ export async function estateChecks(browser, base, out) {
   await page.waitForTimeout(200);
   if (await page.locator('#panel [data-w="kapat"]').count()) await page.locator('#panel [data-w="kapat"]').tap();
   await shut();
+  await se(() => window.__se.sakin(true));
 
   // ---- work that was asked for: taken, sat down to, handed over ----
   await se(() => {

@@ -84,8 +84,12 @@ export async function taniChecks(browser, base, out) {
   await shut();
   await page.waitForTimeout(300);
   await look("the street with half a face", "maske", SMALL);
-  await counter("suc");
-  await press("maske");
+  // (a tap that falls while the page is being written again is nobody's: it is pressed until the scarf is down, as a thumb would)
+  for (let i = 0; i < 3 && (await se(() => window.__se.world().player.law.maske)); i++) {
+    await counter("suc");
+    await press("maske");
+  }
+  assert.ok(!(await se(() => window.__se.world().player.law.maske)), "the scarf comes down again");
 
   // ---- something is done before it, with a face and with everything that goes with it ----
   await se(() => {

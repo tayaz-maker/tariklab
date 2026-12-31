@@ -8,5 +8,8 @@ export const YEMEK_PL: typeof ITEMS = {
   pho: { label: "Bir kâse pho", price: 11, hunger: -56, energy: 5, done: "ate", warm: 48 },
   halka: { label: "Obwarzanek", price: 1.5, hunger: -22, energy: 1, done: "ate" },
   piernik: { label: "Tarçınlı piernik", price: 2.5, hunger: -14, energy: 4, done: "shop" },
+  // out of the window that is lit all night: half a baguette under the grill, and beetroot in a paper cup
+  zapiekanka: { label: "Mantarlı zapiekanka", price: 7, hunger: -46, energy: 4, done: "ate", warm: 20 },
+  barszcz: { label: "Bardakta pancar çorbası", price: 5, hunger: -24, energy: 4, done: "ate", warm: 45 },
   salata: { label: "Bir kutu salata", price: 6, hunger: -30, energy: 3, done: "ate" },
 };

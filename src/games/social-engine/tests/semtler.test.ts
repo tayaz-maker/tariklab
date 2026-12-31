@@ -95,7 +95,11 @@ for (const { id, ad, getir } of SEMTLER) {
     for (let i = 0; i < 2 * DAY * TPM && w.place && !w.over; i++) {
       step(w);
       if (i % (240 * TPM) === 0) Object.assign(p, { hunger: 20, energy: 90 });
-      if (i % (15 * TPM) || p.held || p.sleepUntil || w.fight || p.career.at) continue;
+      if (i % (15 * TPM)) continue;
+      // a brawl or a page that nobody answers would stand there for the rest of the two days: it is put away, and the next one is asked
+      w.fight = null;
+      p.career.at = null;
+      if (p.held || p.sleepUntil) continue;
       const about = w.npcs.filter((n) => n.area && visible(n)),
         n = about.length ? about[rnd(about.length)] : undefined,
         at = n && [[0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]].map(([a, b]) => [n.x + a, n.y + b]).find(([x, y]) => isOpen(Math.floor(x), Math.floor(y)));

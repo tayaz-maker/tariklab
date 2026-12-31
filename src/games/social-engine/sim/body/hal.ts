@@ -17,6 +17,7 @@ import { bakimAct, bakimlar, duyguMinute, halOf, nedenler } from "./duygu.ts";
 import { evAct, evMinute, evPress, evTale, mutfakSheet, tamiratSheet } from "../family/ev.ts";
 import { amacAdim, amacSec, hevesAct, hevesMinute, hevesOf, hevesOwn, hevesView, huySec, istekSoz, istekYol, uygunlar } from "./heves.ts";
 import { zanaatPress, zanaatSheet } from "../play/zanaat.ts";
+import { erzakMinute } from "../street/karin.ts";
 import { dersDo, dersKimle, dersNow, hobiAct, hobiDates, hobiMinute, hobiPress, hobiSheet, hobiTale, kac, mikCal, mikNow, type Kapi } from "../play/hobi.ts";
 import { who } from "../people/told.ts";
 
@@ -54,6 +55,7 @@ export function halMinute(w: World, m: number): void {
   const ask = (id: string, what: string, own = false): void => sor(w, id, what, own);
   duyguMinute(w, m);
   hobiMinute(w, m);
+  erzakMinute(w);
   evMinute(w, m, ask);
   hevesMinute(w, m, ask);
 }

@@ -156,7 +156,8 @@ export async function familyChecks(browser, base, out) {
   await look("sixteen on the telephone", "ekran");
   await shut();
 
-  // ---- it rings, and is taken up ----
+  // ---- it rings, and is taken up ---- (by itself, as telephones do)
+  await se(() => window.__se.sakin(false));
   await until((await minute()) + 1440, [33.5, 22.5]);
   await se(() => {
     const w = window.__se.world();
@@ -174,6 +175,7 @@ export async function familyChecks(browser, base, out) {
   await answered();
   await shut();
 
+  await se(() => window.__se.sakin(true));
   // ---- everything they ring about, everything that comes up between people under one roof ----
   let rings = 0;
   await se(() => {

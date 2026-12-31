@@ -49,6 +49,8 @@ import { gorduSoz } from "../body/govde.ts";
 import { MAMA_N, dogKnown, mamaPrice } from "./kopek.ts";
 import { tkmWhy } from "../play/kart.ts";
 import { semtSoz } from "../street/semt.ts";
+import { askidaWhy } from "../street/karin.ts";
+import { meslekSor } from "../street/meslek.ts";
 import { evSahibi } from "../upkeep.ts";
 import { atWork, KIND_OF, priceFor, canShovel, tillOf, FISH_PRICE } from "../work/errands.ts";
 
@@ -76,12 +78,14 @@ export function options(w: World, n: Npc, hurry: boolean): ConvoOpt[] {
   const m = minuteOf(w);
   // whoever has a great deal against somebody sells them nothing
   if (atWork(n) && n.job?.sells && heart(n, m) > -9)
-    for (const id of n.job.sells) if ((!ITEMS[id].cold || heatingSeason(m)) && !soldOut(w, n, id, KIND_OF[id] ?? "gida")) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ${tl(priceFor(n, id, w.player, w))}` });
+    for (const id of n.job.sells) if ((!ITEMS[id].cold || heatingSeason(m)) && !soldOut(w, n, id, KIND_OF[id] ?? "gida")) o.push({ id: `buy:${id}`, label: `${ITEMS[id].label} al · ${tl(priceFor(n, id, w.player, w))}${ITEMS[id].hunger <= -14 ? ` · tokluk +${-ITEMS[id].hunger}` : ""}` });
   const post = atWork(n) || n.hidden ? postAt(w, n.id) : undefined;
   if (post && !p.career.seek && !lacks(w, post)) o.push({ id: "kadro", label: `Kadrolu eleman arıyormuşsun: ${post.rungs[0].title.toLocaleLowerCase("tr")}` });
   if (canShovel(w, n, m)) o.push({ id: "shovel", label: "Dükkânın önündeki karı küreyeyim mi?" });
   if (atWork(n) && canHelpAtMarket(n, m) && p.done.marketDay !== dayOf(m)) o.push({ id: "pazarIs", label: `Tezgâha yardım edeyim mi? · öğlene kadar, ${tl(MARKET_HAND.pay)}` });
   if (atWork(n) && groceryPrice(n)) o.push({ id: "erzak", label: `${groceryPrice(n) === GROCERY_PRICE.pazar ? "Haftalık pazar erzakı" : "Bir haftalık erzak"} (${GROCERY_MEALS} öğün) · ${tl(groceryPrice(n))}` });
+  if (allHere() && atWork(n) && groceryPrice(n) && !askidaWhy(w)) o.push({ id: "askida", label: "Askıda ekmek var mı?" });
+  if (allHere()) o.push(...meslekSor(n));
   if (allHere() && atWork(n) && groceryPrice(n) && dogKnown(w)) o.push({ id: "mama", label: `Köpek maması (${MAMA_N} öğün) · ${tl(mamaPrice(w))}` });
   if (atWork(n) && tillOf(n) === "balik" && p.fish) o.push({ id: "sell", label: `Balıkları sat (${p.fish}) · ${tl(p.fish * FISH_PRICE)}` });
   if (atWork(n) && L.PARCEL[tillOf(n)] && !p.errand) o.push({ id: "job", label: "Yapılacak bir iş var mı?" });

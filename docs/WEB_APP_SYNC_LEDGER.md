@@ -3866,3 +3866,12 @@ and saves are untouched. What was found and repaired:
 
 - ws 8.23.1→8.23.4 (override) and js-yaml 4.3.2→4.3.3, for advisories published this month. Both are build tools; nothing of them reaches the browser.
 - Native follow-up: no.
+
+## 2026-12-31 — SOCIAL ENGINE food, trades, street music
+
+- Every quarter of every city has a warm meal, a grocer and a window that is open all night. Hunger names the nearest open place and a press walks there; the map lists where one eats, with price, filling value and hours. Whoever has no money can take the bread somebody else has paid for, once a day.
+- Eighty-four shops do their own trade instead of only talking. None of it earns money.
+- Busking pays less at a corner that has just heard one, in the rain, at empty hours and with tired hands, and says why. Money already earned is untouched.
+- The barber, chemist, clinic, tailor, bath, coffee house and the other counters every quarter shares carry the name of their own house and of whoever works there, instead of Daramcık's. Houses too narrow for a room show their inside on the page. Whoever stands at a counter is dressed for the trade.
+- Mokotów is rebuilt around the SGH campus and Pole Mokotowskie (#617), and 84 shops have interiors of their own trade (#618).
+- Refresh the generated web bundle. Save version 11 and all keys are unchanged; new counters live in the open `done` table, so older saves open as they were. No permissions or native interfaces change.

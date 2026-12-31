@@ -40,6 +40,9 @@ Bu belge ChatGPT Codex Astra içindir. Sahibi yalnız "SOCIAL ENGINE'e devam et"
 | 12 | [Varşova, en yüksek doğrulukla](#12-varşova-en-yüksek-doğrulukla) | **Bitti** (PR #608, denetlendi, `social-engine-k0` içinde) |
 | 13 | [Her şehrin gerçek evleri](#13-her-şehrin-gerçek-evleri) | **Bitti** (PR #608–#611, otuz iki ev tipi) |
 | 14 | [Türkiye'nin kalan semtleri](#14-türkiyenin-kalan-semtleri) | **Bitti** (PR #609–#611, `social-engine-k0` içinde) |
+| 15 | [Mokotów ve SGH çevresi, gerçeği gibi](#15-mokotów-ve-sgh-çevresi-gerçeği-gibi) | **Bitti** (PR #617, denetlendi, `social-engine-yemek` içinde) |
+| 16 | [Her mekânın içi kendi işine benzesin](#16-her-mekânın-içi-kendi-işine-benzesin) | **Bitti** (PR #618, denetlendi, `social-engine-yemek` içinde) |
+| 17 | [Berberin, eczanenin, terzinin ve sağlık ocağının odası](#17-berberin-eczanenin-terzinin-ve-sağlık-ocağının-odası) | **Bekliyor** |
 
 ## 1. Durakların binası
 
@@ -312,6 +315,117 @@ Sahibi (29 Aralık 2026): "astra hızlı çalıştığı için kapsamını geni�
 ## 14. Türkiye'nin kalan semtleri
 
 Varşova bitince, iş 11'in plan kuralları ve iş 13'ün evleriyle, şehir şehir: önce İstanbul'un, sonra Ankara'nın, sonra İzmir'in kalan semtleri. Ölçü iş 12'nin ölçüsüdür: gerçek sıra, doğru yaka, kaynaklı tablo, önce ve sonra resmi. Daramcık hariç. Şehir başına ayrı PR.
+
+## 15. Mokotów ve SGH çevresi, gerçeği gibi
+
+Sahibi (31 Aralık 2026), "Mokotów ve SGH çevresi gerçeğine benziyor mu" satırı için: "hala eksikleri ve hataları var. astra düzeltsin." Burası **sahibinin okulu ve eski mahallesi**; her köşesini bilir.
+
+**Başlangıç:** `origin/social-engine-yemek` (31 Aralık'ın işi orada; main'e girdiyse `origin/main`). Dalın: `social-engine-astra-mokotow`.
+
+**Haritada bugün yanlış ya da eksik olan** (31 Aralık'ta bakıldı):
+
+| Yer | Bugün | Gerçekte |
+|---|---|---|
+| Pole Mokotowskie | Bar ile market arasında bir gölet; arkasında sıra sıra ev | Şehrin en büyük parklarından. Caddenin iki yakasında sürer, iki parçayı al. Niepodległości üstündeki **yaya köprüsü** bağlar. Kuzey-batı bütünüyle yeşil olmalı: çayır, su, yol, ağaç, uzakta Biblioteka Narodowa. O tarafın arka sırasında ev durmaz |
+| Market, bisikletçi, atölye, kort | Parkın içinde, yan yana | Parkın yerini alıyorlar. Rakowiecka'nın güney yakasına ya da Puławska ile Wiśniowa çevresine taşı; park açılsın |
+| SGH, G binası (al. Niepodległości 162) | Kubbe alçak, düz bir tümsek; önünde piknik örtüsü ve büfe | Ana giriş **caddeye** bakar: geniş merdiven, yanında iki yanı korkuluklu uzun rampa, camlı kapılar, önünde otopark ve bisiklet tamir direği. Kubbe **basamaklı cam piramit**: 28 metre en, yerden 40 metre, 224 pencere. Binanın en belirgin parçası odur; gece içinden ışır |
+| SGH, A binası (Rakowiecka 24) | **Yok** | 1926'nın deney pavyonu. Rakowiecka'nın üstünde durur; betonarme iskelet, büyük cam yüzeyler, saçak altında **seramik levhalar**. Sokaktan gelen önce bunu görür |
+| SGH kütüphanesi (B, Rakowiecka 22B) | Rakowiecka'ya cepheli, G'ye bitişik | 1931. **Kuzeyde, Batorego tarafında**, bahçenin arkasında. A ile aynı kare plan, neredeyse bütünüyle cam. Önünde ağaçlı iç bahçe |
+| SGH'nin S binası (Batorego 8) | Yok | Yeni bina: pembemsi beton çapraz kuşakların içinde cam küp, terasları ve çatısı yeşil. 2017'den sonra açıldı; çiz, yılını PR'a yaz |
+| Rakowiecka'nın güneyi, SGH'nin karşısı | Süt barı, kafe, fırın, kamienica dizisi | Karşıda eski **Mokotów Cezaevi** (Rakowiecka 37) uzun duvarıyla durur, bugün müzedir. Ağırbaşlı: şaka, dükkân ve gece mekânı yanına konmaz. Süt barı ve kafeyi Wiśniowa ile Puławska arasına al |
+| al. Niepodległości | İki ağaçlı dar bir meydan | Çok şeritli, orta refüjlü, ağaçlı geniş eksen; metro girişleri iki yakada. G ile Sabinki (al. Niepodległości 147) caddenin **karşılıklı** iki yakasında |
+| Domaniewska ofisleri (“Mordor”) | Kilisenin bitişiğinde, Rakowiecka'da | Służewiec'te, birkaç kilometre güneyde. Haritanın en ucunda, açık bir boşlukla ayrılmış dursun; sığmıyorsa evin kimliğini koru, Rakowiecka'daki gerçek bir ofise çevir |
+| Tramvay | Ray yok | Puławska'da ve Rakowiecka'da tramvay gider. Önce ztm.waw.pl'den güncel hattı doğrula; `hat` alanı yalnız gerçekten rayı olan caddeye konur (örnek: `wola.ts`) |
+| Kino Iluzjon | Yok | Narbutta 50A'nın yuvarlak binası; Eski Mokotów'un en kolay tanınan yapılarından |
+| Plac Unii Lubelskiej | Yok | Puławska'nın başı: iki küçük 1818 gümrük evi, yanında cam kule. Doğu ucunda, uzakta görünsün |
+| Arkadaki sokaklar | Her yerde aynı iki katlı kiremit çatılı ev | Eski Mokotów: üç-beş katlı, düz çatılı, yuvarlak köşeli iki savaş arası apartmanı ve bahçeli villa. Kendi ev tiplerini kullan (`evler.yapilar.ts`) |
+
+Bu tablodaki her satırı **önce kendin iki kaynakla doğrula**; yanlışım varsa kaynağıyla düzelt, körü körüne çizme. Kaynak başlangıcı: sgh.waw.pl/en/campus-history, sgh.waw.pl/en/architectural-accessibility-sgh, gazeta.sgh.waw.pl/en/node/2025, whitemad.pl (SGH ana binası), Leśniakowska'nın yazısı (czasopisma.pan.pl, 1/29/2011), SGH kampüs planı (gazeta.sgh.waw.pl, 2016 özel sayısı, s. 3), openstreetmap.org/#map=17/52.2089/21.0088.
+
+**Doğru olanlar kalsın:** Sabinki'nin yeri, św. Andrzej Bobola kilisesi, Pole Mokotowskie metrosu, Pałac Szustra ve Gołębnik'in Morskie Oko parkında oluşu, Królikarnia.
+
+**İçeri [Öneri]:** SGH'ye girilebilsin. G binasında **Aula Spadochronowa**: kare avlu, çevresinde katlı galeriler ve direkler, tepeden basamaklı camın ışığı, yerde öğrenci masaları. Kütüphanede sütunlu okuma salonu. Oda ekliyorsan binaya `venue`, `door` ve `odalar` satırı yaz; `sgh` hizmeti kapıda kalır.
+
+**Dosyalar:** yalnız `world/areas/varsova/mokotow/**` ve `world/areas/varsova/{evler,ortak}.yapilar.ts` (oradaki var olan çizimi başka semt için değiştirme, ekle). **Kimlikler değişmez** (`mok.*`, `c.*`, `w.*`), kimsenin işi ve evi boşta kalmaz.
+
+**Nasıl denetlenir**
+
+1. `node --experimental-strip-types --no-warnings src/games/social-engine/tests/semt-kurallari.ts src/games/social-engine/world/areas/varsova/mokotow/mokotow.ts mokotow` "tamam" der; `node --experimental-strip-types --test src/games/social-engine/tests/{semtler,karin,mekan}.test.ts` geçer. `karin.test.ts`in tablo sınaması senden sonra kızarabilir: `… tests/mekan-denetim.ts --yaz` ile yenile, o belgeyi gönder.
+2. Önizlemede 390 × 632, 320 × 568, yatık telefon ve masaüstü; gündüz, gece, kar. Haritayı da aç: adlar yapıların üstüne binmesin.
+3. PR'da tablo: yapı, gerçek yeri, oyundaki yeri, kaynak; önce ve sonra harita resmi; **gerçek fotoğraf ile oyundaki hâli yan yana** (bağlantı ver, fotoğrafı depoya koyma): G, A, kütüphane, kubbe, Iluzjon, park köprüsü.
+4. Son soru: "SGH'de dört yıl okuyan biri metrodan çıkınca nerede olduğunu anlar mı?" Cevap hayırsa bitmedi.
+
+## 16. Her mekânın içi kendi işine benzesin
+
+Sahibi (31 Aralık 2026): "Fırın, lokanta, bakkal, eczane, berber, kahve gibi her mekân kendi işini yapsın. Birbirinin kopyası olan ya da boş kalan oda kalmasın."
+
+Kuralı ve düğmeleri Claude yazdı: 84 dükkânın her biri artık kendi mesleğini yapıyor (`world/street/meslek.ts`), nerede ne yapıldığı [YEMEK_VE_MEKANLAR.md](YEMEK_VE_MEKANLAR.md) tablosunda. **Resim buna yetişmedi:** hepsi aynı oda. Yeşil tezgâh, çizgili kilim, köşede saksı, bir sandık; fırında bile ocak yerine market rafı var, tenis kulübü elbise askısı.
+
+**Başlangıç:** `origin/social-engine-yemek` ya da main'e girdiyse `origin/main`. Dalın: `social-engine-astra-ic-mekan`.
+
+**Hangi odada ne duracak**
+
+| Meslek (`DUKKAN`taki adı) | Tezgâh | Raf, ocak, makine | Masa ve gereç | İnsan |
+|---|---|---|---|---|
+| Fırın (`mok.firin`, Daramcık Has Fırın) | Camlı ekmek tezgâhı, tartı | Taş ağızlı odun fırını (içi kızıl), kürek, tel raflarda somun | Un çuvalı, hamur teknesi | Önlüklü, unlu |
+| Lokanta, süt barı | Buharı tüten yemek küvetleri | Ocak üstünde tencere, davlumbaz | Örtülü masa; Varşova'da tepsi ve fiyat tahtası | Kepçeli aşçı |
+| Bakkal, market | Kasa, sakız ve pil | Gıda rafı, süt dolabı, ekmek dolabı | Sebze kasası, boş damacana | Bakkal |
+| Çay ocağı, kafe | Türkiye'de semaver ve bardak dizisi; Varşova'da kahve makinesi ve pasta camı | Demlik, tepsi | Küçük masa, tabure | Ocakçı, barista |
+| Kitapçı, okuma salonu (`kitap`, `okuma`) | Üstü kitap yığılı alçak masa | Duvar boyu kitaplık, merdiven | Okuma koltuğu, lamba; salonda uzun masalar | Gözlüklü |
+| Plakçı, çalgıcı (`plak`, `calgi`) | Pikap, kulaklık | Plak kasaları; duvarda bağlama, gitar, keman | Tabure, nota sehpası | Satıcı |
+| Kırtasiye, baskı, büro (`kagit`, `baski`, `buro`) | Fotokopi makinesi; baskı presi; masa ve mühür | Kâğıt topu, dosya rafı | Kesme masası, afiş askısı | Kolluklu |
+| Hırdavatçı (`hirdavat`) | Üstünde terazi | Kırk küçük çekmece, asılı alet | Merdiven, kova | Usta |
+| Tamirci, saatçi, atölye (`tamir`, `saat`, `sanayi`) | Lehim masası, büyüteç; torna | Radyo rafı; duvar saatleri; bakır bobin | Parça kutuları, yerde talaş | Önlüklü |
+| El işi, takı, halı (`elisi`, `taki`, `hali`) | Alçak çalışma masası | Bakır kap, çini tabak, çerçeve; tel ve boncuk; üst üste halı, askıda halı | Minder | Usta |
+| Çiçekçi (`cicek`) | Kâğıt rulosu, makas | Kovalarda demetler, saksı rafı | Musluk, ıslak yer | Eldivenli |
+| Bisikletçi (`bisiklet`) | Alet panosu | Tavandan jantlar, tamir sehpasında bisiklet | Pompa | Yağlı önlük |
+| Kumaş, tuhafiye, giyim, forma, çanta (`kumas`, `dikis`, `giyim`, `forma`, `canta`) | Metre çakılı kesim masası | Kumaş topları; makara duvarı; askı; forma duvarı; çanta askısı | Dikiş makinesi, boy aynası, manken | Mezuralı |
+| Gözlükçü (`gozluk`) | Ayna ve çerçeve tepsisi | Işıklı çerçeve rafı | Harf tablosu, ölçü koltuğu | Beyaz önlük |
+| Baharat, turşu, şeker (`baharat`, `tursu`, `seker`) | Terazi, külah | Çuvallar ve kavanoz; fıçılar; bakır kazan ve şeker kavanozu | Tabure | Önlüklü |
+| Denizci, yelken (`deniz`, `yelken`) | Misina makarası | Olta dizisi, ağ; serili yelken, halat | Can yeleği, kova | Kasketli |
+| Züccaciye (`ev`) | Paket kâğıdı | Bardak, tencere, tabak rafı | Tavandan sarkan kaplar | Satıcı |
+| Kort, sahne (`kort`, `sahne`) | Raket ve top tezgâhı; ışık masası | Kupa rafı, soyunma dolabı; dekor paneli, perde | Bank; sahne ve sandalyeler | Antrenör; amir |
+| Eczane, sağlık ocağı | Camlı tezgâh, terazi | İlaç çekmeceleri | Bekleme koltuğu; muayene masası, perde | Beyaz önlük |
+| Berber, terzi | Aynalı sıra | Şişeler, havlular; askıda yarım ceket | Berber koltuğu; dikiş makinesi | Berber, terzi |
+| Şube, iş hanı | Danışma | Kargo rafı | Bekleme sırası | Görevli |
+
+**Gece büfesi sokakta görünsün.** Her semtte, istasyona en yakın boş kaldırımda sabaha kadar açık bir pencere var (hizmet adı `bufe`; Adalar'da iskelede). İş verilirken yalnız yazısı vardı. İstasyon duvarına küçük, sarı ışıklı bir pencere, buhar ve bir raf çiz; Varşova'da zapiekanka tahtası, yanında **ortak buzdolabı**. Geceleri uzaktan ışığı belli olsun. Resmi `Resim` olarak ver, semtlere bağlamayı Claude yapar.
+
+**Nasıl yapılır**
+
+- `world/oda.ts`: `dukkan(...)`ın aldığı mal adlarına yenilerini ekle ya da mesleğe göre kendi oda işlevini yaz. **Nokta adları değişmez**: `w.<ad>` tezgâhın arkası, `c.<ad>` önü, `b.<ad>` rafın önü; kapıdan `c.` noktasına yürünebilir kalır. Aynı meslekte bile şehirden şehre yer döşemesi, duvar ve raf rengi değişsin.
+- Aynı semtte iki oda birbirine benzemez. 47 yerin hepsi biter; meslek meslek git, bir mesleği bitirince kaydet.
+- Bir odanın resmi 60 hücreyi, bir mesleğin çizimi 6 KB'ı geçmesin; ortak parçayı kopyalama, al.
+
+**Senin dosyaların:** `world/oda.ts`, `render/shopfit.ts`, `render/furniture.ts`, `render/things.ts` (yalnız yeni eşya ve `mal`), `render/interiors.ts` (yalnız duvar ve döşeme), `world/areas/**` içinde yalnız `odalar` ve `props` satırları.
+**Dokunma:** `sim/**`, `ui/**`, `tests/**`, `scripts/**`, `public/**`, `world/street/meslek.ts`, `world/street/karin.ts`, `world/areas/index.ts`, `world/plan.ts`, hiçbir semtin `kisiler`, `isler`, `mekanlar`, `services` satırı. Daramcık'ın kendi odalarını bozma; Has Fırın ve Karabatak örnek olsun.
+
+**Nasıl denetlenir**
+
+1. `semtler`, `karin`, `mekan` sınamaları geçer (herkes tezgâhına yürüyebilir, tezgâhın önünde durulabilir).
+2. Her meslekten bir odayı 390 × 632, 320 × 568 ve yatık telefonda, gündüz ve gece aç. Oyuncu, satıcı ve kapı eşyanın arkasında kalmaz.
+3. PR'a tek bir toplu resim koy: her meslekten bir oda yan yana, **adını yazmadan**. Bakan biri dükkânın ne olduğunu bilemiyorsa o oda bitmedi.
+
+## 17. Berberin, eczanenin, terzinin ve sağlık ocağının odası
+
+Sahibi (31 Aralık 2026): "Fırın, lokanta, bakkal, eczane, berber, kahve gibi her mekân kendi işini yapsın."
+
+Eşyalarını iş 16'da çizdin, ama bu evlerin çoğu 3–5 hücre genişliğinde ve kapısı kapalı: oyuncu yalnız sayfada içeriyi görüyor. Oda için ev en az **6 × 6** hücre olmalı (`world/oda.ts: dukkan`).
+
+**Başlangıç:** `origin/social-engine-yemek`, main'e girdiyse `origin/main`. Dalın: `social-engine-astra-oda`. Tek taslak PR.
+
+**Hangi semtler, bu sırayla:** Mokotów, Śródmieście, Kadıköy, Beşiktaş, Beyoğlu, Üsküdar, Çankaya, Ulus, Konak, Karşıyaka, Bornova. Her birinde **bir berber ve bir sağlık ocağı** girilir olsun; yer varsa eczane ve terzi de. Kalan semtler bu PR'da yok.
+
+**Nasıl**
+
+- Evi, yanındaki boşluğu ya da adsız bir evi kullanarak genişlet. Gerçek bir yapının, meydanın, parkın yerini alma; sığmıyorsa o evi bırak ve PR'da adını yaz.
+- Evin `id`si, adı ve sokağa bakan yüzü aynı kalır. Binanın satırına `venue: true` ve `door` gelir, `res` kalkmaz. Oda `odalar` satırına `dukkan("berber", x, y, w)`, `dukkan("saglik", …)`, `dukkan("eczane", …)`, `dukkan("terzi", …)` diye girer. Böylece tezgâh noktaları `w.berber`, `c.berber` olur.
+- Berberde tezgâhın yerine ayna ve koltuk önde dursun; sağlık ocağında bekleme sırası kapıya yakın, perde dipte.
+- Komşunun işini değiştirme: tezgâha geçmesini Claude bağlar (`hiddenJob` satırları `kisiler` içindedir, dokunma).
+
+**Senin dosyaların:** yalnız yukarıdaki semtlerin haritası (`buildings`, `odalar`, `props`, `look` satırları) ve `render/shopfit.ts`. **Dokunma:** iş 16'daki liste.
+
+**Nasıl denetlenir:** `semtler`, `karin`, `burada`, `mekan` sınamaları geçer. Gece büfesi (`areas/index.ts: bufesi`) boş kaldırımı kendi arar; evi genişletince yeri kayabilir, `mekan-denetim.ts --yaz` tabloyu yeniler. Her odayı üç telefon ölçüsünde, gündüz ve gece aç; PR'a adsız toplu resim koy.
 
 ## Bundan sonra her teslimde
 

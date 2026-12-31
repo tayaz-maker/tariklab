@@ -17,7 +17,9 @@ import { BUCKET, dative, findTarget, interact, talkChoose, talkEnd, talkStart, t
 import { chaseNow, pullOver } from "../sim/crime/chase.ts";
 import { meetNow } from "../sim/street/garage.ts";
 import { PEOPLE } from "../world/people.ts";
-import { type Lead, type Need, leadOf, leadOpts, needOf } from "../sim/time/guide.ts";
+import { ACIKTI, type Lead, type Need, leadOf, leadOpts, needOf } from "../sim/time/guide.ts";
+import { yemekIsareti, yemekListe, yemekYolu } from "./street/karin.ts";
+import { dukkanOf } from "../sim/street/meslek.ts";
 import { openingStart } from "../sim/time/opening.ts";
 import { findPath } from "../sim/path.ts";
 import { icon, iconUrl, logo, paintIcons } from "./icons.ts";
@@ -97,6 +99,8 @@ let mode: "title" | "play" = "title";
 let paused = false;
 let panel: string | null = null;
 let speed = 1;
+/** Only for the page checks (window.__se.sakin): nothing begins by itself. */
+let sakin = false;
 let acc = 0;
 let last = performance.now();
 const view: View = { x: 24, y: 17, zoom: 1.4 };
@@ -530,7 +534,13 @@ function frame(now: number): void {
     while (acc >= TICK_MS && n < 240) {
       remember(w);
       if (mode === "play") applyInput(w);
+      const { at } = w.player.career, { fight, convo } = w;
       step(w);
+      if (sakin) {
+        if (!at) w.player.career.at = null;
+        if (!fight) w.fight = null;
+        if (!convo) w.convo = null;
+      }
       acc -= TICK_MS;
       n++;
       // A slow frame can span twelve fast minutes. The ones after waking up or leaving a counter
@@ -798,7 +808,7 @@ function hud(w: World, now: number): void {
     }
   }
   const pressing = $("need"),
-    body = need ? `${icon({ aclik: "tokluk", yorgun: "enerji", hasta: "saglik", moral: "moral", soguk: "kar" }[need.id], 1.5)}<b>${esc(need.text)}</b>` : "";
+    body = need ? `${icon({ aclik: "tokluk", yorgun: "enerji", hasta: "saglik", moral: "moral", soguk: "kar" }[need.id], 1.5)}<span><b>${esc(need.text)}</b>${need.yer ? `<small>${esc(need.yer)}</small>` : ""}</span>` : "";
   pressing.hidden = !need;
   if (pressing.dataset.h !== body) {
     pressing.dataset.h = body;
@@ -919,7 +929,7 @@ function hud(w: World, now: number): void {
   pr.hidden = busy || (!target && !p.routine.on && !document.body.hasAttribute("data-touch"));
   if (w.convo) spoke = { id: w.convo.npc, x: p.x, y: p.y };
   const near = inHand(w, target),
-    does = p.routine.on ? { icon: "el", verb: "Devral", of: "direksiyon sende" } : near ? deed(near, touching()) : touching() && auto ? { icon: "kapat", verb: "Dur", of: "" } : touching() && lead?.at ? { icon: "git", verb: "Git", of: goWhere(w, lead) } : null,
+    does = p.routine.on ? { icon: "el", verb: "Devral", of: "direksiyon sende" } : near ? deed(near, touching(), w) : touching() && auto ? { icon: "kapat", verb: "Dur", of: "" } : touching() && lead?.at ? { icon: "git", verb: "Git", of: goWhere(w, lead) } : null,
     face = does ? `<img class="ico" alt="" src="${iconUrl(does.icon)}" /><b>${esc(does.verb)}</b><span>${esc(does.of)}</span><kbd>E</kbd>` : `<img class="ico" alt="" src="${iconUrl("el")}" />`;
   if (pr.dataset.h !== face) {
     pr.dataset.h = face;
@@ -1167,6 +1177,11 @@ function choose(w: World, opt: string): void {
     rel = n.rel.player ?? 0,
     now = performance.now();
   if (w.player.routine.on) handOver(w, false);
+  // across a counter that has more to it than talk: its page
+  if (opt === "tezgah") {
+    w.convo = null;
+    return openService(`tezgah:${dukkanOf(n)}`);
+  }
   talkChoose(w, opt);
   if (w.player.money < money) floats.push({ text: `−${tl(money - w.player.money)}`, x: w.player.x, y: w.player.y, born: now, col: "#ffd27a" });
   if (w.player.money > money) floats.push({ text: `+${tl(w.player.money - money)}`, x: w.player.x, y: w.player.y, born: now, col: "#9be7a8" });
@@ -1543,20 +1558,20 @@ function openPanel(name: string, tab = "goals"): void {
       <h3>Görüntünün boyu</h3><div class="menu even three"><button data-z="out" aria-label="Uzaklaş">−</button><button data-z="reset">Eski boyu</button><button data-z="in" aria-label="Yaklaş">+</button></div></div>`;
   } else if (name === "map") {
     el.innerHTML = `<div class="sheet card city"><h2>Harita <span>${esc(tamAdi(burasi(w)))}</span></h2><div class="menu"><button class="primary wide" data-a="semtler"><span class="rota-ikon">${icon("harita", 1.5)}</span><span>Rota<small>Semt ya da şehir seç</small></span></button></div>
-      <h3>Duraklar</h3><div class="place-row duraklar">${durakDugme(w)}</div>
+      ${w.player.hunger >= ACIKTI ? yemekListe(w) : ""}<h3>Duraklar</h3><div class="place-row duraklar">${durakDugme(w)}</div>
       <h3>Sokaklar</h3>${haritaAnahtar()}
       <div class="city-scroll"><canvas id="city" aria-label="${esc(semtAdi(burasi(w)))} sokakları"></canvas></div>
-      <p>Dokunduğun yere yürürsün.</p>${yerDugme(w)}</div>`;
+      <p>Dokunduğun yere yürürsün.</p>${w.player.hunger >= ACIKTI ? "" : yemekListe(w)}${yerDugme(w)}</div>`;
     const cv = $<HTMLCanvasElement>("city"),
       box = cv.parentElement!;
     mapK = Math.max(12, Math.min(16, Math.floor(box.clientWidth / (W + 12))));
-    drawCity(cv, w, mapMarks(w, lead, auto), mapK, performance.now());
+    drawCity(cv, w, [...yemekIsareti(w), ...mapMarks(w, lead, auto)], mapK, performance.now());
     box.scrollLeft = cityX(w.player.x, mapK) - box.clientWidth / 2;
     // the rest of the picture comes in while one looks, a strip at each frame
     const ciz = (): void => {
       if (!cv.isConnected || !world) return;
       const more = haritaCiz(world);
-      drawCity(cv, world, mapMarks(world, lead, auto), mapK, performance.now());
+      drawCity(cv, world, [...yemekIsareti(world), ...mapMarks(world, lead, auto)], mapK, performance.now());
       if (more) requestAnimationFrame(ciz);
     };
     requestAnimationFrame(ciz);
@@ -1690,6 +1705,11 @@ $("panel").addEventListener("click", (e) => {
     if (!q) return;
     closePanel();
     return walk(world, q.x, q.y, { kind: "at", x: q.x, y: q.y, sayfa: q.sayfa });
+  }
+  if (b.dataset.yemek) {
+    const to = yemekYolu(world, b.dataset.yemek);
+    closePanel();
+    return goThere(world, to);
   }
   if (b.dataset.place) {
     const q = places(world).find((x) => x.id === b.dataset.place)!;
@@ -2334,6 +2354,8 @@ if (qa) {
         return d && [d[0] + 0.5, d[1] + 0.5];
       },
       target: () => (world ? findTarget(world) : null),
+      /** Where a place of the quarter one is in stands: maps are redrawn, and a check asks rather than knows. */
+      yeri: (id: string) => (SPOTS[id] ? [SPOTS[id].x, SPOTS[id].y] : null),
       venue: () => (world ? (venueAt(world.player.x, world.player.y)?.id ?? null) : null),
       goto: (x: number, y: number) => {
         if (world) walk(world, x, y);
@@ -2361,6 +2383,10 @@ if (qa) {
       },
       speed: (v: number) => {
         speed = Math.max(0.25, Math.min(16, v));
+      },
+      /** A quiet street: nobody rings, stops one or breaks in of their own accord. What a check puts there itself stays. */
+      sakin: (on: boolean) => {
+        sakin = on;
       },
       minute: () => (world ? minuteOf(world) : 0),
       /** Show the district as on a day of the year (month, day); 0 goes back to the game's own date. */
@@ -2399,6 +2425,7 @@ if (qa) {
       git: async (id: string) => {
         await semtiGetir(id);
         const { gec } = await import("../sim/gecis.ts");
+        auto = null; // a walk begun in the other quarter ends there
         if (world) gec(world, id);
         if (world) world.player.done[`semt:${id}`] = 1;
       },

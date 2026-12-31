@@ -100,9 +100,11 @@ export async function crewChecks(browser, base, out) {
   await page.waitForTimeout(900);
   await look("a raid on its way");
   await page.screenshot({ path: join(out, "phone-raid.png") });
+  await se(() => window.__se.sakin(false)); // they strike first
   await page.tap("#goal"); // the card walks there
   await page.waitForFunction(() => window.__se.world().fight?.why === "baskin", null, { timeout: 30000 }).catch(async () => assert.fail(`nobody came to blows: ${JSON.stringify(await se(() => { const w = window.__se.world(), p = w.player; return [window.__se.minute(), p.crew.raid, w.turf.rihtim, p.x, p.y, p.held, p.sleepUntil, w.convo?.npc, w.fight?.why, window.__se.venue(), p.crew.log.slice(-2)]; }))}`));
   await page.waitForSelector("#panel > .fight");
+  await se(() => window.__se.sakin(true));
   await page.waitForTimeout(500);
   await page.screenshot({ path: join(out, "phone-raid-fight.png") });
   await look("a fight for a corner");
