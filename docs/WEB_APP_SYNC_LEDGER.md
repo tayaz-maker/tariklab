@@ -3821,3 +3821,43 @@ and saves are untouched. What was found and repaired:
 - The summary of passed days keeps its exact figures and ends with a line from the street. An answered event keeps its own title above the outcome. Shelters and kiosks turn see-through in front of the player. A life that begins in Warsaw starts on its feet, so the first button leads to the door instead of the bed.
 - Refresh the generated web bundle. Save version 11, keys, rules, permissions and native interfaces are unchanged.
 - The purse shows a change only for money earned or spent, not when a life is opened or lira become złoty. The new-day band fits one line on a phone.
+
+## 2026-12-31 — Çete Savaşları: the whole country
+
+- Twelve cities and 29 quarters instead of four quarters of İstanbul. A new game chooses its city and quarter; that city is open at once. From level 3 every level opens one more city, the nearest first, the last at 13. A second sheet of the map (Türkiye) loads when it is opened, in the city view and in the phone.
+- Each quarter gives something of its own, has a rival who sits there and a face. Jobs, rivals and attacks of a closed city wait until it opens.
+- Save keys are unchanged. `turf` holds more quarters; a save from before loads with the four it has and the owners of the others are seated on opening (`eksikRakipler`). New achievements: `sehir_uc`, `ulke`.
+- New asset: `src/game/ulke-veri.ts` (A120), Natural Earth and GeoNames. No new permissions or dependencies.
+- Native follow-up: yes. Same rules, texts and map data.
+
+## 2026-12-31 — Racon Manager: the country
+
+- New page "Türkiye" (`ulke.js`, `ulke-veri.js`): the same twelve cities and 29 quarters. A new game chooses its home quarter; an older save is asked once. Rank opens cities; a quarter is held by money, by a word at the table or by a show of force, keeps its loyalty through visits and pays every week.
+- "Mahalleler" left the menu and stands on this page. The save gains `ulke`; no key is renamed and no field is dropped.
+- New asset: `public/games/racon/ulke-veri.js` (A121). Turkish, English and Polish.
+- Native follow-up: yes. Same rules and texts.
+
+## 2026-12-31 — ADDICTED: a twelfth addiction, and a warning when nothing is saved
+
+- Compulsive pornography use as a behavioural addiction (`porno`), after ICD-11 6C72. Nothing explicit is shown or told; the game is about sleep, attention, closeness and shame. Its own withdrawal, evening choices, phone actions (a membership, a lunch break, a lock on the screen), escalation (`tirman`), clinic, endings, duel, picture and one achievement.
+- When the browser cannot write the save, the player is told at once and once a day, not on the thirtieth.
+- Key `addicted_kayit_v3` is unchanged. New optional fields: `tirman`, `filtre`. No new permissions, assets or dependencies.
+- Native follow-up: yes. Same texts and rules.
+
+## 2026-12-31 — Irrevocable: photographs stay with their journey
+
+- A save code of another journey no longer brings up the photographs of the one it replaces; the question says so beforehand. A code of the same journey keeps them. New journeys carry a number (`no`); older saves are told apart by their diaries.
+- Keys `irv.*` are unchanged. English and Polish for the one new sentence.
+- Native follow-up: no.
+
+## 2026-12-31 — Son Köy: cards for the literary neighbours
+
+- The six neighbours who come later stand in the phone's contacts with a face and a card: who they are, what they want and fear, what is overheard, what you decided and, once their matter is settled, a secret. The cards read the save and keep nothing.
+- Save keys and fields are unchanged. Turkish, English and Polish. No new assets.
+- Native follow-up: yes. Same cards.
+
+## 2026-12-31 — Home page and Sources
+
+- "Son oynadığın" follows every way into a game (a shared link, a typed address, the way back), not only the shelf. Key `tariklab.portal.son` is unchanged.
+- A cover on Sources opens its game. The credits name Natural Earth and GeoNames for the two new maps.
+- Native follow-up: no.
