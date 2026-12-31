@@ -1,5 +1,5 @@
 // Every check the browser job runs, in the order one machine would take them, and how long each took there. bot.mjs plays them; SE_PART=2/5 plays the
-// third fifth, so that five machines share what took one of them more than an hour. scripts/social-engine-parts.test.mjs sees to it that the parts
+// third fifth, so that five machines share what took one of them more than an hour. parts.test.mjs sees to it that the parts
 // together are this whole list, that nothing on it was lost, and that a new check cannot be written and forgotten.
 import { phoneChecks } from "./phone.mjs";
 import { eyesOnly } from "./eyes.mjs";

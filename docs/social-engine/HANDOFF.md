@@ -527,12 +527,13 @@ tramCar`); görünüm vagonu oraya çizer, böylece binen de inen de vagonun yan
 npx tsc --noEmit -p src/games/social-engine/tsconfig.json           # tip denetimi
 npx eslint src/games/social-engine scripts/social-engine            # lint
 node --test scripts/social-engine-core.test.mjs scripts/silence.test.mjs scripts/social-engine/serve.test.mjs
-node --experimental-strip-types --test --test-concurrency=2 src/games/social-engine/tests/*.test.ts
+node scripts/social-engine/takim.mjs                                # bütün sınama, en uzun dosya önce (ad yazılırsa yalnız o: takim.mjs heir save)
 node --experimental-strip-types src/games/social-engine/tests/watcher.ts 200 14 1
 node --experimental-strip-types scripts/social-engine/stress.mjs 1 7200
 node scripts/social-engine/build.mjs && node scripts/social-engine/build.mjs --check
 node scripts/social-engine/serve.mjs &                              # 127.0.0.1:8098
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome node scripts/social-engine/bot.mjs
+SE_PART=0/5 … bot.mjs   ·   SE_ONLY=karin,hal … bot.mjs               # beşte biri, ya da adıyla seçilenler
 git diff --check origin/main...HEAD                                 # CI "changes" işi bunu ister
 node scripts/social-engine/balance.mjs all 200 180                  # on bir yol × 200 hayat × 180 gün (saatler sürer, sürdürülebilir)
                                                                     # GitHub'da on makineyle yarım saat: Actions → SOCIAL ENGINE balance → Run workflow (elle)
@@ -562,7 +563,7 @@ Bilinmesi gerekenler:
 - **Aynı anda tek yayın.** Yayın iş akışı, commit artık `main`'in başı değilse reddeder. İki işi birlikte çıkarmak için ilkini birleştir, yayınlamadan ikincisini birleştir, sonuncuyu yayınla.
 - Force-push yapılmaz; rebase sonrası yeni dal adı kullanılır.
 - `scripts/social-engine-core.test.mjs` dosyasının özeti `scripts/ci-optimization.test.mjs` içinde sabitlenmiştir; sarmalayıcı değişirse o sabit de güncellenir. Aynı test ortak `unit` parçalarını `[0,1,2,3]` olarak sabitler; bunlar zorunlu kontrol olabilir, adları değiştirilmemelidir.
-- Oyunun kendi iş akışı (`social-engine-quality.yml`): 20 tekrar on makineye bölünmüştür, süre sınırı 28 dakikadır (yavaş makine ikisini 16 dakikada bitirir); `simulation` işi hepsi geçerse geçer.
+@@AKIS@@
 - `npm audit --audit-level=high` CI'de zorunludur; yeni bir uyarı bütün PR'ları düşürür. Çözüm genelde `npm audit fix` (yalnızca kilit dosyası).
 
 ## 4. Sınama anahtarları (yalnızca `?qa=1` ile)
