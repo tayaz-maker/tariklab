@@ -135,6 +135,19 @@ test("the two of them are at the microphones at night, three have come to listen
   for (const id of [...K.sunan, ...K.gelen]) assert.notEqual(w.npcs.find((n) => n.id === id)!.hidden, "away");
 });
 
+test("nobody is late to their own broadcast: whoever is still on the way when it begins is at the microphone", () => {
+  for (const seed of [2, 6]) {
+    const w = there(seed);
+    for (let i = 0; i < 3; i++) {
+      until(w, next(w, hm(0, 30)));
+      for (const id of K.sunan) {
+        const n = w.npcs.find((q) => q.id === id)!;
+        assert.ok((n.flu ?? 0) > minuteOf(w) || (n.hurt ?? 0) > minuteOf(w) || venueAt(n.x, n.y)?.id === K.ev, `${seed}, night ${i}: ${id} is at ${n.x}, ${n.y}`);
+      }
+    }
+  }
+});
+
 test("at half past two the lamp goes out and one stands in the street", () => {
   const w = joined(6);
   before(w);

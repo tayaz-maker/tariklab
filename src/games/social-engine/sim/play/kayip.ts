@@ -311,7 +311,8 @@ function toplan(w: World, k: Kulup, n: number, m: number): void {
 function otur(w: World, k: Kulup, id: string, yer: string, m: number, was = "nobet"): void {
   const o = w.npcs.find((x) => x.id === id),
     s = SPOTS[yer];
-  if (!o || !s || w.spots[yer] || o.hidden === "away" || (o.flu ?? 0) > m || (o.hurt ?? 0) > m || w.convo?.npc === id) return;
+  // (a chair somebody is on the way to is kept for them; they are not kept from it by that)
+  if (!o || !s || (w.spots[yer] && w.spots[yer] !== id) || o.hidden === "away" || (o.flu ?? 0) > m || (o.hurt ?? 0) > m || w.convo?.npc === id) return;
   release(w, o);
   w.spots[yer] = id;
   Object.assign(o, { hidden: null, x: s.x, y: s.y, fx: s.fx, fy: s.fy, path: [], pi: 0, goal: null, tram: null, act: till(was, m + ((k.to - todOf(m) + DAY) % DAY) - (was === "work" ? 0 : rint2(w, 3, 14)), yer) });

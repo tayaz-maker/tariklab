@@ -3875,3 +3875,11 @@ and saves are untouched. What was found and repaired:
 - The barber, chemist, clinic, tailor, bath, coffee house and the other counters every quarter shares carry the name of their own house and of whoever works there, instead of Daramcık's. Houses too narrow for a room show their inside on the page. Whoever stands at a counter is dressed for the trade.
 - Mokotów is rebuilt around the SGH campus and Pole Mokotowskie (#617), and 84 shops have interiors of their own trade (#618).
 - Refresh the generated web bundle. Save version 11 and all keys are unchanged; new counters live in the open `done` table, so older saves open as they were. No permissions or native interfaces change.
+
+## 2026-12-31 — SOCIAL ENGINE barbers, clinics, pharmacies and tailors one walks into
+
+- Eleven quarters have 38 rooms for the four trades (#621). Whoever keeps one stands at the counter by day; the second counter at the street door is gone. Seven counters none of the neighbours keeps have somebody who comes in to work and is not saved.
+- A life saved before this finds the neighbours at their new counters; whoever was given another job in that life keeps it. Save version 11 and all keys are unchanged.
+- The two at the microphones of the club in Kadıköy are no longer late to their own broadcast when they are still on the way (80 nights: 4 missed before, none now).
+- The game's own checks run each of the twenty suites in three parts, the longest first. None was removed or loosened.
+- Refresh the generated web bundle. No permissions or native interfaces change.

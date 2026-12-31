@@ -8,7 +8,8 @@ import { gec } from "../sim/gecis.ts";
 import { hm } from "../core/time.ts";
 import { BUILDINGS, FIRST, SERVICES, SPOTS, isHere, venueAt } from "../world/district.ts";
 import { ulkeOf } from "../world/ulke.ts";
-import { isGiysisi } from "../render/isgiysi.ts";
+import { isGiysisi, yabanciUsta } from "../render/isgiysi.ts";
+import { decodeSave, encodeSave } from "../sim/save.ts";
 import { shopTrade } from "../render/shopfit.ts";
 import { SEMTLER, semtiGetir } from "../world/areas/index.ts";
 import { TEZGAHTA } from "../world/street/burada.ts";
@@ -132,4 +133,46 @@ test("the night window stands clear of every door, and has its picture on the st
     }
     for (const q of SERVICES) if (q !== b && isHere(q) && Math.abs(q.y - b.y) < 2.5) assert.ok(q.x - b.x <= -2.9 || q.x - b.x >= sag, `${s.id}: it stands on ${q.label}`);
   }
+});
+
+test("a barber with a room stands in it by day: one goes in, and there is no second counter at the door", async () => {
+  let odali = 0, ustali = 0;
+  // (one life that goes to all of them: the barber of the last quarter does not stand in for the barber of this one)
+  const w = createWorld(5);
+  for (const s of SEMTLER.filter((q) => q.getir)) {
+    await semtiGetir(s.id);
+    gec(w, s.id, 0);
+    for (const is of ["berber", "saglik", "eczane", "terzi"]) {
+      const q = SPOTS[`w.${is}`], b = q && venueAt(q.x, q.y), hizmet = SERVICES.filter((v) => v.id === is && isHere(v));
+      if (!b) continue;
+      assert.equal(hizmet.length, 1, `${s.id} ${is}: ${hizmet.map((v) => v.label).join(", ")}`);
+      assert.equal(venueAt(hizmet[0].x, hizmet[0].y)?.id, b.id, `${s.id} ${is}: the counter is outside`);
+      const biri = w.npcs.find((n) => n.area === s.id && n.job?.spot === q.id), usta = yabanciUsta(w, b, hm(12));
+      assert.ok(biri ? !usta : usta, `${s.id} ${is}: ${biri ? "two behind one counter" : "nobody there"}`);
+      if (usta) {
+        assert.deepEqual([usta.x, usta.y], [q.x, q.y]);
+        assert.ok(Object.values(usta.look).every((v) => Number.isInteger(v) && v! >= 0), `${s.id} ${is}: ${JSON.stringify(usta.look)}`);
+        assert.equal(yabanciUsta(w, b, hm(3)), null, "and nobody by night");
+        assert.equal(yabanciUsta(w, b, hm(13))!.look, usta.look);
+        ustali++;
+      }
+      odali++;
+    }
+  }
+  assert.ok(odali >= 38 && ustali <= 8, `${odali} rooms, ${ustali} of them kept by somebody from elsewhere`);
+});
+
+test("a life saved before the barber had a room finds him in it, and whoever has other work keeps it", async () => {
+  await semtiGetir("konak");
+  const w = createWorld(5);
+  gec(w, "konak", 0);
+  const usta = w.npcs.find((n) => n.id === "kon.tunahan")!, rest = w.npcs.find((n) => n.area === "konak" && n.job?.kind === "vendor" && n !== usta)!;
+  assert.equal(usta.job!.spot, "w.berber");
+  usta.job = { kind: "hidden", label: "berber", door: [18, 8], place: "kon.berber", start: hm(9), end: hm(20), days: 63 };
+  rest.job = { ...rest.job!, label: "tezgâhtar", spot: "w.dk" };
+  const q = decodeSave(encodeSave(w))!;
+  assert.equal(q.npcs.find((n) => n.id === usta.id)!.job!.spot, "w.berber");
+  assert.equal(q.npcs.find((n) => n.id === rest.id)!.job!.spot, "w.dk");
+  const once = encodeSave(q);
+  assert.equal(encodeSave(decodeSave(once)!), once);
 });

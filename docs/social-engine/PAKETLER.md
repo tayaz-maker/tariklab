@@ -1695,7 +1695,14 @@ Claude'un denetiminde bulunup düzeltilenler:
 
 **Aynı berber kırk altı semtte.** Denetimde çıktı: Konak'taki berberin sayfasında "Berber Cemil", Beyoğlu'ndaki sağlık ocağında "Köşe Han" yazıyordu; eczane, terzi, hamam, kahve, muhtar, nalbur, pasaj da öyle. Artık her sayfa kendi binasının adını taşır, karşılayan o semtte çalışan kişidir (Keser Saç'ta Tunahan). `sim/street/burada.ts`.
 
-**İç mekânlar** (çizim Astra, #618): 84 dükkân ve ortak odalar kendi mesleğinin eşyasıyla döşendi. Claude ekledi: tezgâhtaki kişi işine göre giyinir (aşçı ve eczacı beyaz, tamirci mavi, bakkal önlüklü; çanta elde kalmaz), **berber, eczane, terzi ve sağlık ocağı** sayfasında içerisi görünür. Bu evler üç dört hücre genişliğindedir, içine oda sığmaz; kapıdan girilen hâli haritanın işidir ([ASTRA.md](ASTRA.md) iş 17).
+**İç mekânlar** (çizim Astra, #618): 84 dükkân ve ortak odalar kendi mesleğinin eşyasıyla döşendi. Claude ekledi: tezgâhtaki kişi işine göre giyinir (aşçı ve eczacı beyaz, tamirci mavi, bakkal önlüklü; çanta elde kalmaz), **berber, eczane, terzi ve sağlık ocağı** sayfasında içerisi görünür. Bu evlerin çoğu üç dört hücre genişliğindedir, içine oda sığmaz.
+
+**On bir semtte kapıdan girilir** (harita ve çizim Astra, #621): 11 berber, 11 sağlık ocağı, 9 eczane, 7 terzi. Mokotów, Śródmieście, Kadıköy, Beşiktaş, Beyoğlu, Üsküdar, Çankaya, Ulus, Konak, Karşıyaka, Bornova. Claude bağladı:
+
+- Odası olan evin ustası gündüz **tezgâhında durur**; sokaktaki ikinci düğme kalktı, içeri girilir (`world/areas/index.ts: tezgahaGecir`). Harita bir eve oda verince bu kendiliğinden olur.
+- Komşulardan kimsenin çalışmadığı yedi tezgâhta **dışarıdan gelen biri** durur; adı bilinmez, kayda girmez (`render/isgiysi.ts: yabanciUsta`). Sahibi Varşova listesini verince yerlerine komşu geçer.
+- **Eski kayıt:** komşunun işi yeni haritadaki yerine taşınır; bu hayatta başka iş bulmuş olan işinde kalır (`sim/save-map.ts: isleriTazele`).
+- Beşiktaş terzisi, Beyoğlu terzisi ve eczanesi, Ulus eczanesi komşuları arasında sığmadı; onlarda içerisi sayfada görünür.
 
 **Mokotów ve SGH** (Astra, #617): kampüs, park, yaya köprüsü, Rakowiecka 37, Iluzjon ve tramvay yerli yerinde. Kaynakları PR'da.
 
