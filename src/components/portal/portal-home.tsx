@@ -2,13 +2,13 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { GAME_CATEGORIES, GAMES, type CatalogGame, type GameCategory } from "@/lib/games";
 import { catalogEntry, useLang } from "@/lib/i18n";
+import { LAST_GAME_KEY } from "@/lib/last-game";
 import { bookPhoto, bookSpine } from "./books";
 import { LanguageToggle } from "./language-toggle";
 import { Life } from "./life";
 import { LIGHTS_OUT, openBook, warmBook } from "./opening";
 import "./portal.css";
 
-const LAST_KEY = "tariklab.portal.son";
 const PLACE_KEY = "tariklab.portal.yer";
 /** So long a hand rests on a spine before the book comes out: whoever only passes by moves nothing. */
 const HAND = 45;
@@ -45,7 +45,6 @@ function useEnter() {
   const { lang } = useLang();
   return (game: CatalogGame, photo?: HTMLImageElement | null) => {
     const href = game.href ?? "/";
-    write("localStorage", LAST_KEY, game.slug);
     write("sessionStorage", PLACE_KEY, String(Math.round(window.scrollY)));
     const dark = openBook({ slug: game.slug, title: catalogEntry(lang, game.slug, game).title, href }, photo);
     window.setTimeout(() => void navigate({ to: href }), dark ? LIGHTS_OUT : 0);
@@ -242,7 +241,7 @@ export function PortalHome() {
     );
   // Only the browser knows which game was played last; the server leaves the ribbon out.
   const [last, setLast] = useState<string | null>(null);
-  useLayoutEffect(() => setLast(read("localStorage", LAST_KEY)), []);
+  useLayoutEffect(() => setLast(read("localStorage", LAST_GAME_KEY)), []);
   return (
     <div className="home" lang={lang}>
       <header className="home-bar">

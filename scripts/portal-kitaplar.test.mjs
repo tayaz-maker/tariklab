@@ -126,6 +126,7 @@ test("home and Sources share the cabinet, the letters and the golden T", () => {
   assert.match(credits, /face\.src = "\/brand\/kitap\/" \+ \(BOOKS\[slug\] \|\| slug\) \+ "-480\.webp"/);
   for (const source of [portalCss, credits]) assert.match(source, /url\("\/brand\/kitap\/tac\.webp"\)/, "the bar is the crown of the cabinet");
   assert.match(credits, /\{ "son-koy-manager": "son-kasaba" \}/);
+  assert.match(credits, /door\.href = link\.getAttribute\("href"\);\s+door\.className = "face-link";\s+door\.tabIndex = -1;\s+door\.setAttribute\("aria-hidden", "true"\);/, "a cover opens its game; the keyboard meets it once, by name");
 });
 
 test("the books walk from the home page to the shelf of Sources and back", () => {
