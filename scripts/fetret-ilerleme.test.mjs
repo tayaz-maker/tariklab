@@ -213,3 +213,17 @@ test("geçişler: sahne kısa ve atlanır, az harekette oynamaz; saat sahnede du
     assert.ok(ozellikler.length && ozellikler.every((o) => o === "transform" || o === "opacity"), `${ad}: ${ozellikler}`);
   }
 });
+
+test("taht yolu penceresi: ana hedefin adı ve açıklaması İngilizce ve Lehçede de yazılı", async () => {
+  const { icerikCevirisiUygula } = await import(pathToFileURL(join(V2, "durum-adaptoru.js")).href);
+  for (const dil of ["en", "pl"]) {
+    const ham = await oku("veri/oyun_verisi.json");
+    const turkce = Object.fromEntries(ham.sehzadeler.map((z) => [z.id, { ...z.anaHedef }]));
+    icerikCevirisiUygula(ham, (await oku(`veri/ceviri/${dil}.json`)).oyun);
+    for (const z of ham.sehzadeler)
+      for (const alan of ["ad", "aciklama"]) {
+        assert.notEqual(z.anaHedef[alan], turkce[z.id][alan], `${dil}: ${z.id} anaHedef.${alan} çevrilmemiş`);
+        for (const n of turkce[z.id].aciklama.match(/\d+/g) ?? []) assert.ok(z.anaHedef.aciklama.includes(n), `${dil}: ${z.id} sayısı ${n} çeviride yok`);
+      }
+  }
+});

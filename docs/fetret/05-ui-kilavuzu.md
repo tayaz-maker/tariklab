@@ -196,7 +196,7 @@ yatay yazılır, iki geçiş noktası (Gelibolu, İstanbul Boğazı) simgeyle i�
 
 ### 5.5 Kipler ve etkileşim
 
-- Kipler: Siyasi, Sadakat, Gelir, Kale + **Arazi**. Her kipte renk cetveli (lejant) zorunlu.
+- Kipler: Siyasi, Sadakat, Gelir, Kale, **Arazi**, **Fetihler** (K-155: baştaki iller kendi renginde, alınanlar altın, yitirilenler kızıl). Her kipte renk cetveli (lejant) zorunlu.
 - Sürükleme, kıstırma, çift dokunma, atalet; "ile ortala" düğmesi; klavyeyle il seçimi (ok tuşları komşu ile gider, Enter seçer).
 - Harita kipi ve yakınlaştırma düğmeleri 44 px (bugün 34–40 px).
 
@@ -210,7 +210,10 @@ yatay yazılır, iki geçiş noktası (Gelibolu, İstanbul Boğazı) simgeyle i�
 | **Sağ panel / alt çekmece** | Sekmeler: Divan, İller, Saray, Aile, Ordu, Diplomasi, Entrika, Hedefler, Defter, Günlük. Telefonda alt gezinti: Divan, İller, Aile, Hedefler, Daha Fazla. |
 | **Olay penceresi** | Üst görsel bandı, başlık, metin, seçenek düğmeleri (her birinde 1–3 etki satırı), "Tarihte" notu. Telefonda tam ekran sayfa. |
 | **Muharebe penceresi** | Yeni. İki taraf kartı, tür tür bölükler, çarpan listesi, safha sonuçları, kayıp, esir, ganimet. |
-| **Mevsim özeti** | Yeni. Gelir-gider, değişen sadakatler, biten ve başlayan etkenler, tamamlanan hedefler. |
+| **Mevsim özeti** | Mevsim kapanınca saat durur ve özet açılır (K-155): tamamlanan hedefler, değişen kalemler (öncesi → sonrası, ne işe yaradığı), şimdi ne yapılabileceği, zümrelerin isteği, kardeşler, öne çıkan haberler. Ayarlar'dan kapatılır. |
+| **Kararın sonucu** | Karar verilince aynı pencere sonuca döner (K-155): seçilen hüküm, olan biten, ne değişti, şimdi ne olacak, "Devam et" (hep ekranda). |
+| **Taht yolu şeridi** | Haritanın üstünde tek satır: solda ilerleme, sağda sıradaki iş. İkisi de düğmedir. |
+| **Geçiş sahnesi ve sancak şeridi** | Savaş, ölüm ve varis için ekranı kaplayan 2,7-3,2 sn'lik sahne; il ve hedef için haritanın üstünde şerit. Dokununca ya da tuşla geçilir, ses yok, "hareketi azalt" açıkken sahne oynamaz. |
 | **Antlaşma penceresi** | Yeni. Taraflar, maddeler, süre, ihlal cezası. |
 | **Aile ağacı** | Yeni. Bayezid'den aşağı; kişiye dokununca portre, özellikler, ilişkiler, "Tarihte" notu. |
 | **Şehzade seçim ekranı** | Mevcut ekran dört portre kartına dönüşür: ad, unvan, zorluk, başlangıç yeri, üç özellik, kısa özet, "Seç". |

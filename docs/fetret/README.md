@@ -31,6 +31,7 @@ the shell releases its WebGL context and removes its visibility and reduced-moti
 ```bash
 node --test 'scripts/fetret-*.test.mjs'
 node scripts/fetret-arayuz-v2-browser.mjs          # the opening cover, game screens and saves, Chromium
+node scripts/fetret-ilerleme-browser.mjs             # what a decision did, the road to the throne, battle and season, Chromium
 node scripts/fetret-harita-kabartma-browser.mjs      # the map, Chromium
 node scripts/fetret-denge.mjs --oyun 200             # balance
 ```

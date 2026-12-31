@@ -2166,14 +2166,15 @@ html[data-gecis="1"] .cl-root {
   }
 }
 
-/* Pencere yerinde belirir (düğmeler ilk andan yerindedir); olayın resmi hafifçe yaklaşıktan yerine oturur. */
+/* Oyunun açtığı pencereler yerinde belirir (düğmeler ilk andan yerindedir); oyuncunun açtığı menü beklemez. Olayın resmi ağır ağır aydınlanır. Resim büyütülmez: sahne
+   hiçbir an kırpılmadan (16:9) görünür. */
 .v2-olay,
-.v2-pencere {
+.v2-pencere:is([data-tur="savas"], [data-tur="mevsim"]) {
   animation: v2-belir 200ms ease-out both;
 }
 
 .v2-olay:not(.v2-olay-sonuc) > .v2-olay-bant-sahne img {
-  animation: v2-gecis-yaklas 1400ms var(--egri) both;
+  animation: v2-belir 700ms ease-out both;
 }
 
 @keyframes v2-satir-gir {
@@ -2272,7 +2273,7 @@ html[data-gecis="1"] .cl-root {
 
 @media (prefers-reduced-motion: reduce) {
   .v2-olay,
-  .v2-pencere,
+  .v2-pencere:is([data-tur="savas"], [data-tur="mevsim"]),
   .v2-olay:not(.v2-olay-sonuc) > .v2-olay-bant-sahne img,
   .v2-kalem,
   .v2-olay-sonuc .v2-olay-muhur,

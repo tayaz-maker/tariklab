@@ -2050,6 +2050,50 @@ html[data-ekran="oyun"] body {
   }
 }
 
+/* Dar telefon: Taht yolu şeridinde simgenin yeri de yazıya kalır. */
+@media (max-width: 374.98px) {
+  .v2-yol-simge {
+    display: none;
+  }
+
+  .v2-yol-is {
+    grid-template: "ust ok" auto "metin ok" auto / minmax(0, 1fr) auto;
+  }
+
+  .v2-yol-metin {
+    font-size: 1rem;
+  }
+}
+
+/* Dar yatay telefon: harita bölmesi 190 px'e iner; şeritte yalnız il sayısı ve iki satıra inebilen iş kalır. */
+@media (max-width: 639.98px) and (max-height: 480px) and (orientation: landscape) {
+  .v2-yol-serit {
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+  }
+
+  .v2-yol-serit > button {
+    padding-inline: var(--bosluk-2);
+  }
+
+  .v2-yol-cizgi {
+    inset-inline: var(--bosluk-2);
+  }
+
+  .v2-yol-is {
+    grid-template: "metin" auto / minmax(0, 1fr);
+  }
+
+  :is(.v2-yol-simge, .v2-yol-ok, .v2-yol-fark, .v2-yol-is > .v2-yol-ust) {
+    display: none;
+  }
+
+  .v2-yol-metin {
+    font-size: 0.9375rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+}
+
 /* ===================================================================== yatay telefon */
 @media (max-height: 480px) and (orientation: landscape) {
   .v2-govde {
