@@ -121,5 +121,5 @@ export function carpismaAdimi(m, t) {
   const mesafe = ara + (m.galip ? -0.18 : 1.1) * cekil;
   const boy = m.boy * Math.min(1, t * 10, (1 - t) * 6);
   const don = (m.yon === 1 ? 0 : Math.PI) + (m.galip ? 0 : cekil * 0.6);
-  return { ...m, boy, don, yan: [-1.85 - m.yon * mesafe, 0.74, m.boy] };
+  return { ...m, boy, don, yan: [-2.2 - m.yon * mesafe, 1.56, m.boy] };
 }
