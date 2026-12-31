@@ -9,10 +9,10 @@ export const HALK: Halk = {
   binalar: {
     blok: ["Puławska Bloğu", "geniş caddede on katlı blok"], tugla: ["Tuğla Kamienica", "savaş öncesinden kalma, balkonlu"], villa: ["Bahçeli Villa", "sarmaşıklı, iki katlı, alçak çitli"],
     levha: ["Büyük Levha Blok", "1970’lerin hazır duvarlı bloğu, girişleri numaralı"], yeni: ["Yeni Site", "kapısında güvenlik kulübesi, cam balkon"], yurt: ["Sabinki Öğrenci Yurdu", "akademik; girilir, mutfağı ortak"],
-    sgh: ["SGH Varşova Ekonomi Okulu", "Al. Niepodległości 162; ana bina ve piramit camlı aula"], kutuphane: ["SGH Kütüphanesi", "okulun yanında, uzun pencereli"], sutbari: ["Süt Barı Kepçe", "öğrencinin mutfağı; girilir"],
+    sgh: ["SGH Varşova Ekonomi Okulu", "Al. Niepodległości 162; ana bina ve piramit camlı aula"], kutuphane: ["SGH Kütüphanesi", "bahçenin ardında, Batorego tarafında"], sutbari: ["Süt Barı Kepçe", "öğrencinin mutfağı; girilir"],
     kahve: ["Kafe Virgül", "ders çalışılan kahve; girilir"], bisiklet: ["Bisikletçi Jant", "atölye; girilir"], market: ["Market Kavanoz", "küçük, her şey var; girilir"], eczane: ["Kestane Eczanesi", "yeşil haç"],
     firin: ["Fırın Altı Buçuk", "sabah kuyruğu; girilir"], ofis: ["Domaniewska Ofisleri", "cam ofisler, öğlen kuyruğu"], kres: ["Anaokulu Kirpi", "renkli çit"], klinik: ["Mokotów Polikliniği", "sıra numarası"],
-    bar: ["Bar Çim Saat", "parkın kenarında, yazın şezlong"], tamir: ["Radyo Tamiri Lehim", "vitrinde lambalı radyolar; girilir"], tenis: ["Tenis Kulübü Toprak", "kiremit rengi kort"], muze: ["Królikarnia", "yuvarlak salonlu küçük saray, heykel müzesi"],
+    bar: ["Bar Çim Saat", "Puławska köşesinde, yazın dışarıda masa"], tamir: ["Radyo Tamiri Lehim", "vitrinde lambalı radyolar; girilir"], tenis: ["Tenis Kulübü Toprak", "kiremit rengi kort"], muze: ["Królikarnia", "yuvarlak salonlu küçük saray, heykel müzesi"],
   },
   satirlar: [
     { id: "teresa", ad: "Teresa Wójcik", hitap: "Pani Teresa", yas: 57, cins: "k", ev: "yurt", gorunus: [0, 5, 3, 7, 3, 2, 68], kalk: 5.5, yat: 23, sosyal: 0.8, sever: "tea watch home cats", is: ["yurdun kapı görevlisi", "yurt", 7, 19, SIX],
